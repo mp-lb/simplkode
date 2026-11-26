@@ -1,0 +1,60 @@
+import type { DesktopDownload } from "@/components/desktop-download"
+
+const releasesUrl = "https://github.com/mp-lb/releases/releases"
+
+const releaseIndexUrl =
+  "https://raw.githubusercontent.com/mp-lb/releases/main/feeds/simplcode/release.json"
+
+// Only these stable, allowlisted installer names are offered.
+const installers = [
+  {
+    name: "simplcode-arm64.dmg",
+    label: "macOS · Apple Silicon (.dmg)",
+    platform: "macos",
+  },
+  {
+    name: "simplcode-windows-x64.exe",
+    label: "Windows · x86-64 (.exe)",
+    platform: "windows",
+  },
+  {
+    name: "simplcode-linux-amd64.deb",
+    label: "Linux · Debian / Ubuntu (.deb, x86-64)",
+    platform: "linux",
+    format: "deb",
+  },
+  {
+    name: "simplcode-linux-x86_64.rpm",
+    label: "Linux · Fedora / RPM-based (.rpm, x86-64)",
+    platform: "linux",
+    format: "rpm",
+  },
+] satisfies (Omit<DesktopDownload, "url"> & { name: string })[]
+
+type ReleaseIndex = { tag: string; assets: Record<string, string> }
+
+/** Reads the published ArcNet release index for the latest desktop release. */
+export const getDesktopDownloads = async () => {
+  const response = await fetch(releaseIndexUrl, {
+    next: { revalidate: 300 },
+  }).catch(() => null)
+
+  const release: ReleaseIndex | null = response?.ok
+    ? await response.json().catch(() => null)
+    : null
+
+  if (!release || !/^simplcode-desktop-v\d+\.\d+\.\d+$/.test(release.tag))
+    return { downloads: [], releaseUrl: releasesUrl }
+
+  const tag = encodeURIComponent(release.tag)
+
+  const assetUrl = (name: string) =>
+    `${releasesUrl}/download/${tag}/${encodeURIComponent(name)}`
+
+  return {
+    releaseUrl: `${releasesUrl}/tag/${tag}`,
+    downloads: installers
+      .filter(({ name }) => release.assets[name] === assetUrl(name))
+      .map(({ name, ...installer }) => ({ ...installer, url: assetUrl(name) })),
+  }
+}

@@ -146,6 +146,10 @@ Setup and updates: `fm read extensions/electron/README.md --store mp-lb/fssstack
 Preserve the configured Electron Kit integration: window state, renderer-failure reload, `keepWindowAvailable` and the update feed in `apps/desktop/src/setupUpdates.ts`. See `fm read extensions/electron/integration.md --store mp-lb/fssstack`. When ArcNet is installed, activate its desktop release capability as part of Electron setup: `fm read desktop-releases.md --store mp-lb/arcnet`. Preserve release holds and custom workflows.
 
 
+### Releases
+
+ArcNet's managed `.github/workflows/release-desktop.yaml` builds signed and notarized macOS arm64 (DMG/ZIP), Linux x64 (DEB/RPM) and Windows x64 (NSIS) installers when manually dispatched on `main`. It publishes tag `simplcode-desktop-v<version>` to `mp-lb/releases` and updates the feed at `https://raw.githubusercontent.com/mp-lb/releases/main/feeds/simplcode/`, which `apps/desktop/src/setupUpdates.ts` uses. Bump `apps/desktop/package.json#version` before each release. The landing page reads `feeds/simplcode/release.json` through `apps/landing-page/lib/getDesktopDownloads.ts`. Verify with `pnpm exec arcnet desktop verify --repository mp-lb/releases --tag <tag> --linux --windows`.
+
 <!-- arcnet -->
 
 ## ArcNet
