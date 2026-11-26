@@ -8,6 +8,9 @@ importers:
 
   .:
     devDependencies:
+      '@mp-lb/arcnet':
+        specifier: 0.7.31
+        version: 0.7.31
       '@mp-lb/fssstack-config':
         specifier: 0.3.1
         version: 0.3.1(@typescript-eslint/parser@8.59.3(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-config-next@16.4.6(@typescript-eslint/parser@8.59.3(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(prettier@3.8.3)(typescript@5.9.3)
@@ -43,7 +46,7 @@ importers:
     dependencies:
       '@mp-lb/electron-kit':
         specifier: 0.1.10
-        version: 0.1.10(electron@44.11.5)(react@19.3.1)(vite@7.3.3(@types/node@20.19.39)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.20.6)(yaml@2.9.1))
+        version: 0.1.10(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@20.19.39)(esbuild@0.25.12)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
       '@mp-lb/simplcode-core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -1101,6 +1104,11 @@ packages:
     resolution: {integrity: sha512-rgR9yxSaAJ+bcsi/XroT/S2AfPiIWloXAnrdfYSCms9ivVju0ishu/wW0J21Ho6+ZOR1r7RyeRbjiRuF87ix5Q==}
     engines: {node: '>=20'}
 
+  '@mp-lb/arcnet@0.7.31':
+    resolution: {integrity: sha512-Z8rwnZZ8iJIb6UhFnBvQYPsmS4LohLZMUjMu4rulAwC1BwO3NoTnyaFiTMQ4llaQmBsv69XQX9oK5XrxwgfPYg==}
+    engines: {node: '>=22'}
+    hasBin: true
+
   '@mp-lb/electron-kit@0.1.10':
     resolution: {integrity: sha512-fkHPhHF94lgRyWJ3QAyyX8XPNIHoJWzeo94rfpCiTKbXL+9HHDSnlqIVjf81ZvZ5axAnePDIrBwHcblCfW5uyQ==}
     peerDependencies:
@@ -1112,6 +1120,11 @@ packages:
         optional: true
       vite:
         optional: true
+
+  '@mp-lb/forum-secrets@0.2.7':
+    resolution: {integrity: sha512-hXZmMa4jQuRGb03e8k1Z3BV04YUAlBA4Nt3G0MGIxjW3yiinRpqrm+X/voNOu15d+hVnZxf59ZH2QPrzB3F64A==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   '@mp-lb/fssstack-config@0.3.1':
     resolution: {integrity: sha512-JyBK9fVzSfdu8XyIIb33+o6jT9dnByJBP1juTrtirkkXJQU+DtZYfrXUHnU17NspK61NGw0V80VhIl0hVHBjPw==}
@@ -5730,6 +5743,11 @@ packages:
     resolution: {integrity: sha512-YgvUTfwqyc7UXVMrB+SImsVYSmTS8X/tSrtdNZMImM+n7+QTriRXyXim0mBrTXNeqzVF0KWGgHPeiyViFFrNDw==}
     engines: {node: '>=18'}
 
+  yaml@2.8.1:
+    resolution: {integrity: sha512-lcYcMxX2PO9XMGvAJkJ3OsNMw+/7FKes7/hgerGUYWIoWu5j/+YQqcZr5JnPZWzOsEBgMbSbiSTn/dv/69Mkpw==}
+    engines: {node: '>= 14.6'}
+    hasBin: true
+
   yaml@2.9.1:
     resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
     engines: {node: '>= 14.6'}
@@ -5760,6 +5778,9 @@ packages:
     engines: {node: '>=18.0.0'}
     peerDependencies:
       zod: ^3.25.0 || ^4.0.0
+
+  zod@4.4.1:
+    resolution: {integrity: sha512-a6ENMBBGZBsnlSebQ/eKCguSBeGKSf4O7BPnqVPmYGtpBYI7VSqoVqw+QcB7kPRjbqPwhYTpFbVj/RqNz/CT0Q==}
 
   zod@4.4.3:
     resolution: {integrity: sha512-ytENFjIJFl2UwYglde2jchW2Hwm4GJFLDiSXWdTrJQBIN9Fcyp7n4DhxJEiWNAJMV1/BqWfW/kkg71UDcHJyTQ==}
@@ -6560,12 +6581,19 @@ snapshots:
       '@modelcontextprotocol/core': 2.4.0
       zod: 4.4.3
 
-  '@mp-lb/electron-kit@0.1.10(electron@44.11.5)(react@19.3.1)(vite@7.3.3(@types/node@20.19.39)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.20.6)(yaml@2.9.1))':
+  '@mp-lb/arcnet@0.7.31':
+    dependencies:
+      '@mp-lb/forum-secrets': 0.2.7
+      commander: 14.0.3
+      yaml: 2.8.1
+      zod: 4.4.1
+
+  '@mp-lb/electron-kit@0.1.10(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@20.19.39)(esbuild@0.25.12)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))':
     dependencies:
       electron: 44.11.5
     optionalDependencies:
       react: 19.3.1
-      vite: 7.3.3(@types/node@20.19.39)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.20.6)(yaml@2.9.1)
+      vite: 8.3.8(@types/node@20.19.39)(esbuild@0.25.12)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1)
 
   '@mp-lb/electron-kit@0.1.10(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@24.19.3)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))':
     dependencies:
@@ -6573,6 +6601,8 @@ snapshots:
     optionalDependencies:
       react: 19.3.1
       vite: 8.3.8(@types/node@24.19.3)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1)
+
+  '@mp-lb/forum-secrets@0.2.7': {}
 
   '@mp-lb/fssstack-config@0.3.1(@typescript-eslint/parser@8.59.3(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-config-next@16.4.6(@typescript-eslint/parser@8.59.3(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(prettier@3.10.1)(typescript@5.9.3)':
     dependencies:
@@ -11442,6 +11472,22 @@ snapshots:
       tsx: 4.20.6
       yaml: 2.9.1
 
+  vite@8.3.8(@types/node@20.19.39)(esbuild@0.25.12)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1):
+    dependencies:
+      lightningcss: 1.33.0
+      picomatch: 4.0.7
+      postcss: 8.5.33
+      rolldown: 1.2.19
+      tinyglobby: 0.2.17
+    optionalDependencies:
+      '@types/node': 20.19.39
+      esbuild: 0.25.12
+      fsevents: 2.3.3
+      jiti: 2.7.0
+      tsx: 4.20.6
+      yaml: 2.9.1
+    optional: true
+
   vite@8.3.8(@types/node@24.19.3)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
@@ -11610,6 +11656,8 @@ snapshots:
 
   yallist@5.0.0: {}
 
+  yaml@2.8.1: {}
+
   yaml@2.9.1: {}
 
   yargs-parser@21.1.1: {}
@@ -11635,5 +11683,7 @@ snapshots:
   zod-validation-error@4.0.2(zod@4.4.3):
     dependencies:
       zod: 4.4.3
+
+  zod@4.4.1: {}
 
   zod@4.4.3: {}

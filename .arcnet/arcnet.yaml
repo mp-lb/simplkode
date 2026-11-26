@@ -1,0 +1,38 @@
+version: 1
+project: simplcode
+repository: mp-lb/simplcode
+environment: mp-lb
+variables:
+  store: mp-lb/mp-lb
+  paths:
+    - /admin/standard-variables.json
+    - /projects/simplcode/variables.json
+vercel:
+  dnsZone: mp-lb.dev
+  sites:
+    landing-page:
+      domain: simplcode.mp-lb.dev
+      mode: new
+      projectName: arcnet.simplcode.landing-page
+      root: apps/landing-page
+secrets:
+  sources:
+    - key: ARCNET_STANDARD_SECRETS_KEY
+      store: mp-lb/mp-lb
+      path: /admin/standard-secrets.json.enc
+    - key: ARCNET_PROJECT_SECRETS_KEY
+      store: mp-lb/mp-lb
+      path: /projects/simplcode/secrets.json.enc
+  consumers:
+    deploy:
+      CLOUDFLARE_API_TOKEN: CLOUDFLARE_API_TOKEN
+      VERCEL_API_TOKEN: VERCEL_API_TOKEN
+      VERCEL_TOKEN: VERCEL_API_TOKEN
+    desktopRelease:
+      GH_TOKEN: DESKTOP_RELEASES_GITHUB_TOKEN
+    desktop:
+      CSC_LINK: CSC_LINK
+      CSC_KEY_PASSWORD: CSC_KEY_PASSWORD
+      APPLE_ID: APPLE_ID
+      APPLE_APP_SPECIFIC_PASSWORD: APPLE_APP_SPECIFIC_PASSWORD
+      APPLE_TEAM_ID: APPLE_TEAM_ID
