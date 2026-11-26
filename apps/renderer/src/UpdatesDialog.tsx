@@ -10,6 +10,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { Progress } from "@/components/ui/progress"
+import { getDevBuild } from "./getDevBuild"
 import { updates } from "./updates"
 
 const clampPercent = (value: number) =>
@@ -27,6 +28,8 @@ export function UpdatesDialog() {
     installUpdate,
   } = useUpdates(updates)
 
+  const isDev = getDevBuild() !== undefined
+
   const reopenManually =
     status?.status === "ready" && status.reopenManually === true
 
@@ -42,7 +45,11 @@ export function UpdatesDialog() {
             Simplcode {appVersion || "(unknown version)"}
           </DialogDescription>
         </DialogHeader>
-        <p className="text-sm">{describeStatus(status)}</p>
+        <p className="text-sm">
+          {isDev
+            ? "Updates are off in development builds."
+            : describeStatus(status)}
+        </p>
         {status?.status === "downloading" ? (
           <Progress
             aria-label="Download progress"
@@ -60,7 +67,7 @@ export function UpdatesDialog() {
           ) : (
             <Button
               variant="outline"
-              disabled={isChecking || isDownloading}
+              disabled={isDev || isChecking || isDownloading}
               onClick={() => void checkForUpdates()}
             >
               Check for updates

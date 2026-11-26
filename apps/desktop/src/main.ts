@@ -13,6 +13,9 @@ import {
 } from "electron";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { applyDevIdentity } from "./devBuild/applyDevIdentity";
+import { buildInfoArgument } from "./devBuild/buildInfoArgument";
+import { readBuildInfo } from "./devBuild/readBuildInfo";
 import { isAppUrl } from "./isAppUrl";
 import { registerGreeting } from "./registerGreeting";
 import { setupUpdates } from "./setupUpdates";
@@ -22,6 +25,14 @@ import { setupUpdates } from "./setupUpdates";
 const rendererFile = join(__dirname, "renderer/index.html");
 const devUrl = app.isPackaged ? undefined : process.env.DESKTOP_DEV_URL;
 const appUrl = devUrl ?? pathToFileURL(rendererFile).href;
+
+// Dev builds run beside the installed app under their own name, data folder,
+// icon and taskbar entry. This must happen before the app is ready.
+const build = readBuildInfo();
+const devIcon = join(__dirname, "../dev-assets/icon-dev.png");
+
+const devIdentity =
+  build.kind === "dev" ? applyDevIdentity(build, devIcon) : undefined;
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -36,11 +47,14 @@ const createMainWindow = () => {
       width: 1280,
       height: 850,
       show: !linux,
-      icon:
-        app.isPackaged && linux
+      title: devIdentity?.title ?? "Simplcode",
+      icon: devIdentity
+        ? devIcon
+        : linux
           ? join(__dirname, "../assets/icon-linux.png")
           : undefined,
       webPreferences: {
+        additionalArguments: [`${buildInfoArgument}${JSON.stringify(build)}`],
         nodeIntegration: false,
         contextIsolation: true,
         sandbox: true,
@@ -50,6 +64,9 @@ const createMainWindow = () => {
   );
 
   rememberWindowState(window);
+  // Keep the dev title; the renderer's <title> would otherwise replace it.
+  if (devIdentity)
+    window.on("page-title-updated", (event) => event.preventDefault());
   if (linux) window.once("ready-to-show", () => window.show());
 
   window.webContents.setWindowOpenHandler(({ url }) => {
@@ -80,7 +97,8 @@ const createMainWindow = () => {
 };
 
 void app.whenReady().then(() => {
-  // Keep Electron's development icon; packaged macOS apps use the bundle icon.
+  // Packaged macOS apps use the bundle icon; dev builds show the dev icon.
+  if (devIdentity) app.dock?.setIcon(devIcon);
   if (process.platform !== "darwin") Menu.setApplicationMenu(null);
 
   registerGreeting(() => mainWindow);

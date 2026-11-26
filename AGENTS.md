@@ -146,6 +146,17 @@ Setup and updates: `fm read extensions/electron/README.md --store mp-lb/fssstack
 Preserve the configured Electron Kit integration: window state, renderer-failure reload, `keepWindowAvailable` and the update feed in `apps/desktop/src/setupUpdates.ts`. See `fm read extensions/electron/integration.md --store mp-lb/fssstack`. When ArcNet is installed, activate its desktop release capability as part of Electron setup: `fm read desktop-releases.md --store mp-lb/arcnet`. Preserve release holds and custom workflows.
 
 
+### Dev builds
+
+Anything run from a checkout (`app.isPackaged` false) is a dev build. `apps/desktop/src/devBuild/` gives it its own identity before the app is ready, so it runs beside the installed release without sharing state or a dock entry:
+
+- app name `Simplcode Dev` (`Simplcode Dev (<instance>)` for other Zap instances) and its own `userData` folder;
+- window title `<name> · <branch>`, the amber DEV icon from `apps/desktop/dev-assets/` (not packaged), and an amber strip in the renderer showing the branch and instance;
+- a separate taskbar identity: on Linux it sets the Wayland app id / window class to `simplcode-dev[-<instance>]` and writes a hidden matching entry to `~/.local/share/applications/` so the dock shows the dev icon; on Windows it sets its own AppUserModelID; on macOS it sets the dock icon;
+- updates are off (Electron Kit skips checks when unpackaged, and the dialog says so).
+
+Main passes the build identity (`buildInfoSchema` in `packages/core`) to the sandboxed preload as a command-line argument; the preload exposes it as `window.simplcode.build`.
+
 ### Releases
 
 ArcNet's managed `.github/workflows/release-desktop.yaml` builds signed and notarized macOS arm64 (DMG/ZIP), Linux x64 (DEB/RPM) and Windows x64 (NSIS) installers when manually dispatched on `main`. It publishes tag `simplcode-desktop-v<version>` to `mp-lb/releases` and updates the feed at `https://raw.githubusercontent.com/mp-lb/releases/main/feeds/simplcode/`, which `apps/desktop/src/setupUpdates.ts` uses. Bump `apps/desktop/package.json#version` before each release. The landing page reads `feeds/simplcode/release.json` through `apps/landing-page/lib/getDesktopDownloads.ts`. Verify with `pnpm exec arcnet desktop verify --repository mp-lb/releases --tag <tag> --linux --windows`.

@@ -6,6 +6,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { DevBanner } from "./DevBanner"
+import { getDevBuild } from "./getDevBuild"
 import { UpdatesDialog } from "./UpdatesDialog"
 import { useGreeting } from "./useGreeting"
 
@@ -14,8 +16,11 @@ export function App() {
 
   return (
     <div className="flex min-h-svh flex-col">
+      <DevBanner />
       <header className="flex items-center justify-between border-b px-4 py-2">
-        <span className="font-medium">🎼 Simplcode</span>
+        <span className="font-medium">
+          🎼 Simplcode{getDevBuild() ? " Dev" : ""}
+        </span>
         <UpdatesDialog />
       </header>
       <main className="flex flex-1 items-center justify-center p-6">

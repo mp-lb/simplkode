@@ -19,3 +19,9 @@ export type Greeting = z.infer<typeof greetingSchema>;
 export const createGreeting = (input: GreetingInput): Greeting => ({
   message: `Hello, ${input.name}.`,
 });
+
+export {
+  buildInfoSchema,
+  type BuildInfo,
+  type DevBuildInfo,
+} from "./buildInfoSchema";
