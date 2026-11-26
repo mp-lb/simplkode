@@ -1,0 +1,89 @@
+project: simplcode
+profiles:
+  default:
+    env-files: [.env.local, .env]
+    services: [renderer, desktop]
+  landing:
+    env-files: [.env.local, .env]
+    services: [landing-page]
+homepage: http://localhost:${RENDERER_PORT}
+ports:
+  - RENDERER_PORT
+  - LANDING_PAGE_PORT
+links:
+  - name: landing-page
+    url: http://localhost:${LANDING_PAGE_PORT}
+native:
+  renderer:
+    cmd: pnpm --filter @mp-lb/simplcode-renderer dev --host 0.0.0.0 --port ${RENDERER_PORT} --strictPort
+    env: "*"
+  desktop:
+    cmd: pnpm --filter @mp-lb/simplcode-desktop dev
+    env: "*"
+    depends-on: [renderer]
+  landing-page:
+    cmd: pnpm --filter @mp-lb/simplcode-landing-page dev
+    env: "*"
+tasks:
+  scripts:
+    desc: Introduce this project
+    cmds:
+      - pnpm --dir packages/scripts exec tsx index.ts
+  augment-docs-site:
+    cmds:
+      - pnpm exec tsx packages/scripts/augmentDocsSite.ts {{REST}}
+  scripts-test:
+    cmds:
+      - pnpm --dir packages/scripts test
+  scripts-check:
+    desc: Lint and typecheck project scripts
+    cmds:
+      - pnpm exec eslint packages/scripts
+      - pnpm --dir packages/scripts run typecheck
+  context-build:
+    cmds:
+      - |
+        set -eu
+        context_temp=$(mktemp -d)
+        trap 'rm -rf "$context_temp"' EXIT
+        mdcompile context/index.md --silent -o "$context_temp/local.md"
+        fm compile --stdin -o "$context_temp/shared.md" < "$context_temp/local.md"
+        cp "$context_temp/shared.md" AGENTS.md
+        cp "$context_temp/shared.md" CLAUDE.md
+  setup:
+    cmds:
+      - pnpm install
+  build:
+    cmds:
+      - pnpm build
+  lint:
+    cmds:
+      - |
+        if [ -n "{{REST}}" ]; then
+          pnpm exec eslint {{REST}}
+        else
+          pnpm lint
+        fi
+  check:
+    cmds:
+      - zap task lint -- {{REST}}
+      - pnpm typecheck
+  typecheck:
+    cmds:
+      - pnpm typecheck
+  test:
+    cmds:
+      - pnpm test
+  desktop-package:
+    desc: Build an unsigned local desktop package for this OS
+    cmds:
+      - |
+        if [ "$(uname)" = "Darwin" ]; then
+          pnpm --filter @mp-lb/simplcode-desktop package:local
+        else
+          pnpm --filter @mp-lb/simplcode-desktop package:linux-local
+        fi
+  worktree-setup:
+    cmds:
+      - pnpm install
+      - cp "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.env" . 2>/dev/null || true

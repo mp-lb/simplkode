@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "nodes": [
+    {
+      "name": "@mp-lb/simplcode-core",
+      "dependencies": []
+    },
+    {
+      "name": "@mp-lb/simplcode-desktop",
+      "dependencies": [
+        "@mp-lb/simplcode-core",
+        "@mp-lb/simplcode-renderer"
+      ]
+    },
+    {
+      "name": "@mp-lb/simplcode-landing-page",
+      "dependencies": []
+    },
+    {
+      "name": "@mp-lb/simplcode-renderer",
+      "dependencies": []
+    },
+    {
+      "name": "@mp-lb/simplcode-scripts",
+      "dependencies": []
+    }
+  ],
+  "cycles": []
+}

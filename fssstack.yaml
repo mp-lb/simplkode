@@ -1,0 +1,18 @@
+type: fssstack
+name: Simplcode
+emoji: 🎼
+description: "A coding agent orchestrator."
+githubRepository: mp-lb/simplcode
+projectSlug: simplcode
+packagePrefix: "@mp-lb"
+shadcnPreset: b1ZhP52ye
+frontends:
+  - name: landing-page
+    type: react-nextjs
+  - name: renderer
+    type: react-vite
+backends: []
+libs: []
+extensions:
+  - arcnet
+  - electron

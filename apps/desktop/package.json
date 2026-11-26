@@ -1,0 +1,84 @@
+{
+  "name": "@mp-lb/simplcode-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "dist/main.js",
+  "scripts": {
+    "dev": "pnpm build && electron .",
+    "build": "tsup && pnpm --filter @mp-lb/simplcode-renderer build && rm -rf dist/renderer && cp -R ../renderer/dist dist/renderer",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "package": "pnpm build && electron-builder --mac --publish never",
+    "package:local": "pnpm build && electron-builder --mac --dir --publish never -c.mac.identity=null -c.mac.notarize=false -c.mac.hardenedRuntime=false",
+    "package:linux-local": "pnpm build && electron-builder --linux --dir --publish never"
+  },
+  "devDependencies": {
+    "@mp-lb/simplcode-renderer": "workspace:*",
+    "@types/node": "20.19.39",
+    "electron": "44.11.5",
+    "electron-builder": "26.8.1",
+    "tsup": "8.5.0",
+    "typescript": "5.9.3",
+    "vitest": "4.0.16"
+  },
+  "build": {
+    "appId": "dev.mp-lb.simplcode",
+    "productName": "Simplcode",
+    "directories": {
+      "output": "out",
+      "buildResources": "assets"
+    },
+    "files": [
+      "dist/**/*",
+      "assets/**/*"
+    ],
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.developer-tools",
+      "icon": "assets/icon.png",
+      "hardenedRuntime": true,
+      "notarize": true
+    },
+    "artifactName": "Simplcode-${arch}.${ext}",
+    "linux": {
+      "target": [
+        "deb",
+        "rpm"
+      ],
+      "icon": "assets/icon-linux.png",
+      "category": "Development",
+      "executableName": "simplcode-desktop",
+      "maintainer": "MAP Lab",
+      "description": "A coding agent orchestrator."
+    },
+    "deb": {
+      "packageName": "simplcode-desktop",
+      "artifactName": "Simplcode-linux-${arch}.${ext}"
+    },
+    "rpm": {
+      "packageName": "simplcode-desktop",
+      "artifactName": "Simplcode-linux-${arch}.${ext}"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "artifactName": "Simplcode-windows-${arch}.${ext}"
+    }
+  },
+  "homepage": "https://simplcode.mp-lb.dev",
+  "desktopName": "simplcode-desktop.desktop",
+  "dependencies": {
+    "@mp-lb/electron-kit": "0.1.10",
+    "@mp-lb/simplcode-core": "workspace:*",
+    "electron-updater": "6.8.11",
+    "zod": "4.4.3"
+  }
+}

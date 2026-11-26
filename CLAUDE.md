@@ -1,0 +1,147 @@
+<!-- Standard -->
+
+## Agent context
+
+Agent instructions are compiled from reusable blocks in `context/`, with `context/index.md` listing the blocks in order. This keeps shared and project-specific instructions easy to maintain.
+
+Edit the blocks and index in `context/`. Run `zap task context-build` when you want to regenerate `AGENTS.md` and `CLAUDE.md`, and commit both outputs together. Shared context updates do not require downstream projects to recompile: the committed files remain the project’s chosen snapshot until it opts into a refresh. New projects compile once during setup.
+
+
+
+## Code style
+
+- Use PascalCase for components
+- Files should have 1 export, and should be named the same. E.g. MyComponent lives in MyComponent.tsx
+- Use camelCase for constants, functions, mongo collections
+- Use train_case for typed strings
+- File routers are an exception
+- Generally 1 function/class per file
+
+### Functional decomposition
+
+Good functional decomposition is essential. This applies to react components, hooks, backend functions. Continuously abstract and centralise important code. Functions should be small and "do one thing".
+
+### Code organization
+
+Maintain an extreme approach to code organization. Functions/components should never be large or complex. Generally every function should have it's own file. Those files should be well organised. Continuously break down programs and organise files so that it's always crystal clear what modules relate to each other. You have permission to do this at all times. Flag concerns with the developer if unsure.
+
+Take extra care when organizing tests.
+
+### Tech debt
+
+In general, follow the boy scout principle. But if you come across tech debt that's too big to address, add a .md doc to docs/tech-debt and raise it with the user.
+
+
+## Project
+
+Simplcode 🎼 is a coding agent orchestrator, shipped as an Electron desktop app. It is a pnpm workspace: applications live in `apps/`, shared packages in `packages/`, and shared tooling config in `etc/`.
+
+- `apps/desktop` (`@mp-lb/simplcode-desktop`): Electron main process and sandboxed preload. Orchestration and anything needing Node or the OS runs here. Its build bundles `apps/renderer` into `dist/renderer`.
+- `apps/renderer` (`@mp-lb/simplcode-renderer`): React + Vite + shadcn UI loaded by the desktop window. It is not deployed as a website. It talks to the main process only through the `window.simplcode` preload bridge (`src/desktop.ts`).
+- `apps/landing-page` (`@mp-lb/simplcode-landing-page`): Next.js marketing and download page.
+- `packages/core` (`@mp-lb/simplcode-core`): domain logic and Zod schemas shared by main and renderer.
+
+There is no backend service, database or authentication. State belongs to the desktop app on the user's machine.
+
+Run `zap up` to start the renderer dev server and the Electron window (default profile). `zap --profile landing up` runs the landing page. `zap task desktop-package` builds an unsigned local package for the host OS.
+
+On Linux hosts that restrict unprivileged user namespaces (Ubuntu 24+), the unpackaged Electron binary cannot start its Chromium sandbox. Set `ELECTRON_DISABLE_SANDBOX=1` in your local, uncommitted `.env` for development only. Never disable sandboxing in code or packaged builds.
+
+To audit this project against the FSS Stack reference, follow [audit.md](../audit.md).
+
+## Standards and extensions
+
+When asked to “read the xyz standard”, list the available standards with `fm ls standards --store mp-lb/fssstack`, then read the matching file with `fm read standards/<file>.md --store mp-lb/fssstack`. Read the relevant guidance before changing the corresponding code; do not guess a filename when the match is unclear.
+
+Discover extensions with `fm ls extensions --store mp-lb/fssstack`, then read `fm read extensions/<extension>/README.md --store mp-lb/fssstack` for setup or updates. Follow the installed project's configuration and preserve its specific behavior.
+
+Read guidance remotely as needed. Do not create a project Forum store or `.forum/` documentation sync configuration, or install local mirrors of standards, extensions, skills or examples. Keep project-specific documentation in `docs/`.
+
+
+## Development
+
+Use Zapper for processes and tasks: `zap status`, `zap up`, `zap logs <service> --no-follow`, and `zap task <task>`. Inspect the existing stack before starting another copy. Services and tasks that need environment variables must receive Zapper's resolved environment.
+
+Keep service names, dynamic ports and task commands in `zap.yaml`; do not hardcode development ports. Non-secret defaults live in `.env.local`; secrets belong in ignored `.env` or the configured secret source. Never put secret values in context.
+
+The canonical tool versions are `.node-version` and `package.json#packageManager`; preserve them when changing local tooling or CI.
+
+### Local tool versions
+
+Mise is the base layer: it selects Node and the package manager. Zapper runs tasks and services on top of those tools. Run `mise trust` and `mise install` for checkout setup. With mise’s shell integration or shims configured, run commands normally, such as `zap task <task>`. Otherwise use `mise exec -- <command>` to select the project’s pinned tools.
+
+Read Node from `.node-version` and pnpm from `package.json#packageManager`; `mise.toml` reads these pins rather than duplicating them. npm projects use npm bundled with Node. Preserve the project's versions and package manager. Keep locally built CLI entrypoints in a version-independent PATH directory so switching Node does not hide `zap` or `fm`.
+
+
+## Validation
+
+Run the applicable configured checks, tests and builds; use `zap task check`, `zap task test` and `zap task build` where available. Run focused checks and follow project-specific validation instructions; report checks that could not run.
+
+
+## Scripts
+
+Write project scripts in TypeScript in the package that owns the behaviour, or `packages/scripts` when there is no natural owner, and include them in normal lint and typecheck checks. Expose each script as a thin Zap task that invokes it with `tsx` (for example, `zap t somemigration` runs `packages/scripts/somemigration.ts`); keep CI callers aligned when moving scripts.
+
+
+## Documentation
+
+Keep project-specific documentation in `docs/` and update it with behavior changes. Follow the project's own instructions for any Forum sync mapping; read shared standards and extension setup from their Forum stores.
+
+### Documentation layout
+
+This project's docs live under `docs/` with a fixed layout — keep to it:
+
+- **Root = project surface.** Only top-level, act-on-it files belong at the root
+  of `docs/`: `README.md`, `STORY.md`, the task board (`*.board.json`), and any
+  studies/positioning you want at eye level. Don't drop loose docs here.
+- **`docs/internals/` = this project's own docs.** Every system/engineering doc —
+  feature docs, architecture notes, setup runbooks, how-things-work explainers —
+  lives here. When you write a doc about how something works, it goes in
+  `docs/internals/`, never loose at the root.
+- **Shared standards and extensions** live in Forum. Read them directly from
+  `mp-lb/fssstack` (under `standards/` and `extensions/`).
+- **`docs/public/`** *(libraries only)* — the opt-in published surface the docs
+  site renders (see `fm read standards/libs.md --store mp-lb/fssstack`). Everything else in `docs/` is
+  unpublished by default.
+
+The project documentation block states whether `docs/` syncs to a dedicated
+Forum store. Do not copy shared standards or extensions into it.
+
+
+## Frontend
+
+Use shadcn/ui consistently for supported UI patterns. Reuse installed components before creating anything new; when a suitable component is missing, install it through the CLI rather than hand-building a substitute. Use the existing `cn` utility for conditional classes.
+
+Run these commands from the frontend package containing `components.json`:
+
+```sh
+pnpm dlx shadcn@latest list @shadcn
+pnpm dlx shadcn@latest search @shadcn -q dialog
+pnpm dlx shadcn@latest add dialog
+```
+
+`components.json` defines component aliases and the theme CSS location; resolve its `aliases.ui` through the app's TypeScript aliases to find installed components. Review existing files before installation and preserve local customizations; do not blindly use `--overwrite`.
+
+Use the shared theme tokens and existing component variants for colors, typography, spacing and radii. UI consistency takes priority over making one screen look different. Do not override theme-owned styles in individual components without a concrete reason; make intentional design-system changes at the shared theme or component level.
+
+CLI reference: https://ui.shadcn.com/docs/cli.
+
+### Loading UI
+
+When the Shad augmentation is installed, use its `FullScreenLoading` and dot-matrix loader for full-screen application/session readiness and root Suspense gates. Keep inline loaders inline and preserve the project theme. Electron offline recovery must use packaged assets, independently of the hosted frontend.
+
+Read `fm read shad.md --store mp-lb/augmentations` for registry installation and verification.
+
+
+## Desktop application
+
+This project uses Electron. Keep main-process, preload and renderer responsibilities separate. Preserve `nodeIntegration: false`, `contextIsolation: true`, and sandboxing; expose narrow validated preload APIs instead of raw IPC.
+
+The window loads the bundled renderer from `dist/renderer` when packaged, and `DESKTOP_DEV_URL` (the renderer's Vite dev server, set in `.env.local`) in development. There is no hosted frontend, so no offline recovery page is needed. The default Zap profile runs the renderer and desktop services. A source build does not refresh an already packaged app: use the configured packaging task and verify the packaged result.
+
+Local unsigned packaging, signing and release distribution are different operations. Follow the project's delivery instructions for releases, authentication handoff, offline recovery and updates.
+
+Setup and updates: `fm read extensions/electron/README.md --store mp-lb/fssstack`.
+
+Preserve the configured Electron Kit integration: window state, renderer-failure reload, `keepWindowAvailable` and the update feed in `apps/desktop/src/setupUpdates.ts`. See `fm read extensions/electron/integration.md --store mp-lb/fssstack`. When ArcNet is installed, activate its desktop release capability as part of Electron setup: `fm read desktop-releases.md --store mp-lb/arcnet`. Preserve release holds and custom workflows.
+
