@@ -1,0 +1,108 @@
+# Managed by ArcNet desktop setup v1
+name: Release desktop apps
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: arcnet-desktop-release
+  cancel-in-progress: false
+defaults:
+  run:
+    shell: bash
+jobs:
+  discover:
+    if: github.repository == 'mp-lb/simplcode' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    outputs:
+      has_apps: ${{ steps.apps.outputs.has_apps }}
+      apps: ${{ steps.apps.outputs.apps }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: package.json
+      - run: pnpm install --frozen-lockfile
+      - id: apps
+        run: pnpm exec arcnet desktop ci --github-output "$GITHUB_OUTPUT"
+
+  build:
+    needs: discover
+    if: needs.discover.outputs.has_apps == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.discover.outputs.apps) }}
+        platform: [mac, linux, windows]
+    runs-on: ${{ matrix.platform == 'mac' && 'blacksmith-6vcpu-macos-latest' || matrix.platform == 'windows' && 'windows-2025' || 'ubuntu-24.04' }}
+    env:
+      APP_PATH: ${{ matrix.app.path }}
+      PLATFORM: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: package.json
+      - name: Configure Windows workspace scripts
+        if: runner.os == 'Windows'
+        run: echo 'npm_config_script_shell=C:/Program Files/Git/bin/bash.exe' >> "$GITHUB_ENV"
+      - name: Install Linux packaging tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libgtk-3-0t64 libnss3 libgbm1 libasound2t64 rpm cpio libarchive-tools
+      - run: pnpm install --frozen-lockfile
+      - name: Build and verify native installers
+        env:
+          CI: "true"
+          ARCNET_STANDARD_SECRETS_KEY: ${{ secrets.ARCNET_STANDARD_SECRETS_KEY }}
+          ARCNET_PROJECT_SECRETS_KEY: ${{ secrets.ARCNET_PROJECT_SECRETS_KEY }}
+        run: pnpm exec arcnet desktop build --app "$APP_PATH" --platform "$PLATFORM"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.app.slug }}-${{ matrix.platform }}
+          if-no-files-found: error
+          path: |
+            out/arcnet-desktop/${{ matrix.app.slug }}/${{ matrix.platform }}/*.dmg
+            out/arcnet-desktop/${{ matrix.app.slug }}/${{ matrix.platform }}/*.zip
+            out/arcnet-desktop/${{ matrix.app.slug }}/${{ matrix.platform }}/*.deb
+            out/arcnet-desktop/${{ matrix.app.slug }}/${{ matrix.platform }}/*.rpm
+            out/arcnet-desktop/${{ matrix.app.slug }}/${{ matrix.platform }}/*.exe
+            out/arcnet-desktop/${{ matrix.app.slug }}/${{ matrix.platform }}/*.yml
+
+  publish:
+    needs: [discover, build]
+    if: needs.discover.outputs.has_apps == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.discover.outputs.apps) }}
+    runs-on: ubuntu-24.04
+    env:
+      APP_PATH: ${{ matrix.app.path }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: package.json
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-${{ matrix.app.slug }}-*
+          merge-multiple: true
+          path: out/arcnet-desktop/${{ matrix.app.slug }}/release
+      - name: Publish complete release and update feed
+        env:
+          CI: "true"
+          ARCNET_STANDARD_SECRETS_KEY: ${{ secrets.ARCNET_STANDARD_SECRETS_KEY }}
+          ARCNET_PROJECT_SECRETS_KEY: ${{ secrets.ARCNET_PROJECT_SECRETS_KEY }}
+        run: pnpm exec arcnet desktop publish --app "$APP_PATH"
