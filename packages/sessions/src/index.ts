@@ -1,0 +1,36 @@
+/**
+ * Simplcode's sessions interface: the one way clients start, drive and watch
+ * agent chat sessions. Nothing here knows how the server runs them.
+ */
+export { Attachment } from "./prompt/Attachment.ts";
+export { AttachmentId } from "./prompt/AttachmentId.ts";
+export { Prompt } from "./prompt/Prompt.ts";
+export { Upload } from "./prompt/Upload.ts";
+export { UploadRequest } from "./prompt/UploadRequest.ts";
+export { Model } from "./provider/Model.ts";
+export { ModelChoice } from "./provider/ModelChoice.ts";
+export { Provider } from "./provider/Provider.ts";
+export { ProviderId } from "./provider/ProviderId.ts";
+export { ApprovalDecision } from "./requests/ApprovalDecision.ts";
+export { ApprovalRequest } from "./requests/ApprovalRequest.ts";
+export { PendingRequest } from "./requests/PendingRequest.ts";
+export { Question } from "./requests/Question.ts";
+export { QuestionRequest } from "./requests/QuestionRequest.ts";
+export { RequestId } from "./requests/RequestId.ts";
+export { RequestResponse } from "./requests/RequestResponse.ts";
+export { SessionError } from "./rpc/SessionError.ts";
+export { SessionsRpcs } from "./rpc/SessionsRpcs.ts";
+export { Access } from "./session/Access.ts";
+export { Session } from "./session/Session.ts";
+export { SessionId } from "./session/SessionId.ts";
+export { SessionStatus } from "./session/SessionStatus.ts";
+export { applyTranscriptEvent } from "./transcript/applyTranscriptEvent.ts";
+export { AssistantEntry } from "./transcript/AssistantEntry.ts";
+export { Entry } from "./transcript/Entry.ts";
+export { NoticeEntry } from "./transcript/NoticeEntry.ts";
+export { ThinkingEntry } from "./transcript/ThinkingEntry.ts";
+export { ToolEntry } from "./transcript/ToolEntry.ts";
+export { ToolKind } from "./transcript/ToolKind.ts";
+export { Transcript } from "./transcript/Transcript.ts";
+export { TranscriptEvent } from "./transcript/TranscriptEvent.ts";
+export { UserEntry } from "./transcript/UserEntry.ts";

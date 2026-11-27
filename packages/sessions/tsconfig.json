@@ -1,0 +1,5 @@
+{
+  // Same compiler settings as the server that implements these sessions.
+  "extends": "../../etc/tsconfig.t3-port.json",
+  "include": ["src"]
+}

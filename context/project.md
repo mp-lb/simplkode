@@ -6,6 +6,7 @@ Simplcode 🎼 is a coding agent orchestrator, shipped as an Electron desktop ap
 - `apps/renderer` (`@mp-lb/simplcode-renderer`): React + Vite + shadcn UI loaded by the desktop window. It is not deployed as a website. It reaches the main process through the `window.simplcode` and `window.desktopBridge` preload bridges, and the local server over HTTP and WebSocket. `src/t3` holds code ported from T3 Code's web app; `src/sessions` is Simplcode's own session UI.
 - `apps/landing-page` (`@mp-lb/simplcode-landing-page`): Next.js marketing and download page.
 - `packages/core` (`@mp-lb/simplcode-core`): domain logic and Zod schemas shared by main and renderer.
+- `packages/sessions` (`@mp-lb/simplcode-sessions`): Simplcode's sessions interface, the one way clients start, drive and watch chat sessions. Clients use it instead of the ported T3 Code packages. See [docs/internals/sessions-interface.md](docs/internals/sessions-interface.md).
 - `packages/contracts` (`@mp-lb/simplcode-contracts`): session contracts ported from T3 Code (Effect Schema). See [docs/internals/t3-port.md](docs/internals/t3-port.md).
 - `apps/server`, `packages/shared`, `packages/provider-core` and the other ported packages: T3 Code's chat session engine (orchestration, the Claude and Codex adapters, persistence), ported as described in [docs/internals/t3-port.md](docs/internals/t3-port.md). The desktop app will run `apps/server` as a local child process and talk to it over WebSocket RPC.
 
