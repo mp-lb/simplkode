@@ -9,8 +9,9 @@ import { rewritePackageNames } from "./rewritePackageNames";
 
 /**
  * Copies upstream files into their mapped locations and records them. With
- * `withDependencies`, follows imports into any mapped area, skipping files
- * already ported (so local changes and stubs are never overwritten).
+ * `withDependencies`, also copies what newly copied files import, stopping
+ * at files already ported (so local changes and stubs are never overwritten
+ * or walked through) and at the manifest's cuts, which it reports instead.
  */
 export const copyUpstreamFiles = (
   paths: string[],
@@ -23,11 +24,22 @@ export const copyUpstreamFiles = (
   const visited = new Set<string>();
   const copied: string[] = [];
   const unmapped = new Set<string>();
+  const cut = new Set<string>();
+
+  const isCut = (path: string) =>
+    manifest.cuts.some((prefix) => path.startsWith(prefix));
 
   while (queue.length > 0) {
     const source = queue.shift() as string;
     if (visited.has(source)) continue;
     visited.add(source);
+
+    const isRequested = paths.includes(source);
+
+    if (!isRequested && isCut(source)) {
+      cut.add(source);
+      continue;
+    }
 
     const target = mapUpstreamPath(source, manifest.mappings);
 
@@ -36,17 +48,17 @@ export const copyUpstreamFiles = (
       continue;
     }
 
-    const contents = readUpstreamFile(checkout, commit, source);
     const existing = manifest.files[target];
-    const isRequested = paths.includes(source);
 
-    if (!existing || (force && isRequested)) {
-      const destination = join(manifestFile.repoRoot, target);
-      mkdirSync(dirname(destination), { recursive: true });
-      writeFileSync(destination, rewritePackageNames(contents));
-      manifest.files[target] = { source, commit, status: "copied" };
-      copied.push(target);
-    }
+    if (existing && !(force && isRequested)) continue;
+
+    const contents = readUpstreamFile(checkout, commit, source);
+
+    const destination = join(manifestFile.repoRoot, target);
+    mkdirSync(dirname(destination), { recursive: true });
+    writeFileSync(destination, rewritePackageNames(contents));
+    manifest.files[target] = { source, commit, status: "copied" };
+    copied.push(target);
 
     if (withDependencies)
       for (const specifier of findImportSpecifiers(contents)) {
@@ -56,5 +68,9 @@ export const copyUpstreamFiles = (
   }
 
   manifestFile.write(manifest);
-  return { copied, unmapped: [...unmapped].sort() };
+  return {
+    copied,
+    unmapped: [...unmapped].sort(),
+    cut: [...cut].sort(),
+  };
 };

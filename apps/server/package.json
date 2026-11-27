@@ -1,7 +1,7 @@
 {
   "name": "@mp-lb/simplcode-server",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.1.13",
   "type": "module",
   "exports": {
     "./*": {
@@ -26,6 +26,7 @@
     "@mp-lb/simplcode-secret-provider-core": "workspace:*",
     "@mp-lb/simplcode-shared": "workspace:*",
     "@mp-lb/simplcode-source-control-core": "workspace:*",
+    "@mp-lb/simplcode-source-control-definitions": "workspace:*",
     "@mp-lb/simplcode-tailscale": "workspace:*",
     "diff": "8.0.3",
     "effect": "4.1.5",

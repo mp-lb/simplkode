@@ -13,6 +13,7 @@ import type {
   RuntimeMode,
 } from "@mp-lb/simplcode-contracts";
 import * as Context from "effect/Context";
+import type * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 
 export interface ProviderTurnOrigin {
@@ -44,6 +45,13 @@ export interface ProviderTurnReport {
   readonly context?: ProviderTurnAnalyticsContext;
 }
 
+export interface RunSettledReport {
+  readonly runId: RunId;
+  readonly status: OrchestrationV2ProviderTurn["status"];
+  readonly completedAt: DateTime.Utc;
+  readonly childrenRunning: boolean;
+}
+
 export class ProviderTurnAnalytics extends Context.Reference<{
   readonly runStarted: (input: {
     readonly runId: RunId;
@@ -51,9 +59,11 @@ export class ProviderTurnAnalytics extends Context.Reference<{
     readonly context: ProviderTurnAnalyticsContext;
   }) => Effect.Effect<void>;
   readonly turnCompleted: (report: ProviderTurnReport) => Effect.Effect<void>;
+  readonly runSettled: (report: RunSettledReport) => Effect.Effect<void>;
 }>("t3/telemetry/ProviderTurnAnalytics", {
   defaultValue: () => ({
     runStarted: () => Effect.void,
     turnCompleted: () => Effect.void,
+    runSettled: () => Effect.void,
   }),
 }) {}

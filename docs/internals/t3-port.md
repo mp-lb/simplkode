@@ -45,7 +45,7 @@ Scope is decided top-down; porting goes bottom-up.
 
 1. **Contracts** (done), with their tests.
 2. **Claude and Codex adapters** (done): `orchestration-v2/Adapters/ClaudeAdapterV2.ts` and `CodexAdapterV2.ts`, with everything they import. That's 253 files and about 160k lines, including 57k lines of generated Codex app-server schema. Their own tests run through T3's orchestrator test harness, so they arrive with the engine. Every other runnable upstream test passes (about 1,950).
-3. **Engine:** the Orchestrator and its runtime layer (`orchestration-v2/Orchestrator.ts`, `runtimeLayer.ts`), with real persistence (`node:sqlite`).
+3. **Engine** (done): the Orchestrator and its runtime layer (`orchestration-v2/Orchestrator.ts`, `runtimeLayer.ts`). With the adapters that's about 590 files and 290k lines, with 37 stubs. `runtimeLayer.ts` is trimmed to leave out workflows, peer links, secret requests, feedback cards and guest sharing. Its own tests and the adapters' run through T3's orchestration testkit, which is next.
 4. **Transport:** the session subset of the WebSocket RPC, with the desktop app spawning the server the way T3's `DesktopBackendManager` does.
 5. **Client runtime:** connection, thread state and commands.
 6. **Chat UI:** the chat view top-down, with workspace panels (git, terminal, preview) stubbed out and Simplcode's container around it.
@@ -64,13 +64,17 @@ Scope is decided top-down; porting goes bottom-up.
   - If it's a feature Simplcode doesn't have, write a stub that reports it as absent: a no-op service layer, an empty registry, a lookup that finds nothing. Give the stub only the members ported code uses, copying upstream code where callers need real behaviour (for example the secret-field helpers in `sourceControlHostSecrets.ts`).
   - If it's a registry of things Simplcode doesn't ship, such as the packaged provider clients, trim the importer and mark it `modified`. The planner then follows the modified file's own imports.
 - **Cut whole features at their root.** Check what a cut saves with `plan ... --cut=<prefix>` before stubbing its leaves. Cutting T3's managed Codex (`provider/CodexManagedRuntime.ts`) removed the auth, ownership and cloud stack from the adapters' scope. Drop copied files that leave the scope, so every ported file compiles.
+- **Trim composition roots instead of stubbing services only to wire them in.** `runtimeLayer.ts` builds every engine service; dropping a feature's wiring there (marked `modified`) beats stubbing a service nothing else calls.
+- **Skip tests that exercise stubbed behaviour.** List them under `skippedTests` in `t3-port.json` with the reason; `tests` won't copy them again.
 - **Look for files imports don't reach.** The planner only follows imports, so check for entry scripts started by path (such as `process-launcher.ts`), JSON assets, and test fixtures outside `src`.
 
 ## Tooling
 
 - Effect is pinned to T3's version (4.1.5).
+- Ported packages typecheck with `@effect/tsgo` (`effect-tsgo tsrs`), as T3 does. tsc 5.9 infers some Effect code differently and is much slower.
+- `apps/server`'s version is T3's at the pinned commit (0.1.13), because the provider compatibility rules in `model-manifest.json` key on it. Bump it with the commit.
 - Ported packages extend `etc/tsconfig.t3-port.json`, which matches T3's compiler settings.
-- Their tests use vitest 5 through `etc/vitest.t3-port.config.ts`, which aliases T3's `vite-plus/test` import to vitest.
+- Their tests use vitest 5 through `etc/vitest.t3-port.config.ts`, which aliases T3's `vite-plus/test` import to vitest and copies T3's test settings: 60-second timeouts, faked timers, and setup files that keep the person's git config and provider credentials out of tests.
 - `pnpm-workspace.yaml` drops the Claude Agent SDK's bundled binaries, as T3 does, because Simplcode runs the installed `claude`.
 - T3's patches to `effect`, `@effect/platform-node-shared` and its markdown stack (micromark, mdast, the LLM math tokenizer) live in `patches/`, with matching pins in `pnpm-workspace.yaml`. Ported code relies on them. The `@effect/vitest` patch isn't taken, because it points at vite-plus.
 - Ported packages pin the versions in T3's lockfile where they differ from a fresh resolve, such as `@anthropic-ai/claude-agent-sdk` 0.3.321 and its `@anthropic-ai/sdk` 0.93.0 peer.

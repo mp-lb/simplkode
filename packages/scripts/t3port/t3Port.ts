@@ -48,6 +48,11 @@ if (command === "copy" && positional.length > 0) {
     console.log(`Not copied (no mapping for their area):`);
     for (const path of result.unmapped) console.log(`  ${path}`);
   }
+
+  if (result.cut.length > 0) {
+    console.log(`Not copied (cut; stub or port explicitly):`);
+    for (const path of result.cut) console.log(`  ${path}`);
+  }
 } else if (command === "plan" && positional.length > 0) {
   const plan = planPort(positional, cuts);
 
