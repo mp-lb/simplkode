@@ -3,6 +3,8 @@
 // Grow this only as ported code needs more of the upstream interface.
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
+import { SimplcodeUnsupportedError } from "@mp-lb/simplcode-shared/simplcodeUnsupported";
 
 export interface ServiceLauncherProcess {
   readonly connected: boolean;
@@ -32,11 +34,23 @@ export const ServiceLauncherHostProcess = Context.Reference<ServiceLauncherProce
 
 export const resolveServiceLauncherMode = () => Effect.succeed({ managed: false });
 
-// Generated placeholders (`zap t t3port -- stub-cuts`): ported code uses these,
-// but Simplcode doesn't support them; they throw when used.
-/* eslint-disable */
-import { unsupported as unsupportedExport, unsupportedLayer as emptyLayer, unsupportedLayerFactory as emptyLayerFactory } from "@mp-lb/simplcode-shared/simplcodeUnsupported";
-export type ServiceLauncherClient<_A = any, _B = any, _C = any, _D = any> = any;
-export const ServiceLauncherClient: any = unsupportedExport("apps/server/src/cloud/serviceLauncherClient.ts", "ServiceLauncherClient");
-export type layer<_A = any, _B = any, _C = any, _D = any> = any;
-export const layer: any = emptyLayer;
+/** Talks to T3's boot-service launcher; Simplcode's server is never managed by one. */
+export class ServiceLauncherClient extends Context.Service<
+  ServiceLauncherClient,
+  {
+    readonly managed: boolean;
+    readonly protocol: undefined;
+    readonly requestUpdate: (input: {
+      readonly targetVersion: string;
+      readonly dbPath: string;
+    }) => Effect.Effect<string>;
+    readonly prepareTrial: (input: { readonly baseDir: string }) => Effect.Effect<undefined>;
+  }
+>()("t3/cloud/serviceLauncherClient") {}
+
+export const layer = Layer.succeed(ServiceLauncherClient, {
+  managed: false,
+  protocol: undefined,
+  requestUpdate: () => Effect.die(new SimplcodeUnsupportedError("self-update through a launcher")),
+  prepareTrial: () => Effect.succeed(undefined),
+});

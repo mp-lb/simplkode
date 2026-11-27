@@ -1,11 +1,24 @@
-// Generated stub for T3 Code's apps/server/src/environmentTheme.ts.
-// Simplcode doesn't port this feature: layers provide nothing, and anything
-// else throws SimplcodeUnsupportedError when used. Regenerate with
-// `zap t t3port -- stub-cuts`, or replace it with a hand-written stub.
-/* eslint-disable */
-import { unsupported, unsupportedLayer, unsupportedLayerFactory } from "@mp-lb/simplcode-shared/simplcodeUnsupported";
+// Stub for T3 Code's apps/server/src/environmentTheme.ts.
+// Simplcode doesn't port environment themes: there are none, and nothing
+// changes. Grow this only as ported code needs more of the upstream
+// interface.
+import type { EnvironmentTheme } from "@mp-lb/simplcode-contracts";
+import * as Context from "effect/Context";
+import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
+import * as Stream from "effect/Stream";
 
-export type EnvironmentThemeService<_A = any, _B = any, _C = any, _D = any> = any;
-export const EnvironmentThemeService: any = unsupported("apps/server/src/environmentTheme.ts", "EnvironmentThemeService");
-export type layer<_A = any, _B = any, _C = any, _D = any> = any;
-export const layer: any = unsupportedLayer;
+export class EnvironmentThemeService extends Context.Service<
+  EnvironmentThemeService,
+  {
+    readonly current: Effect.Effect<ReadonlyArray<EnvironmentTheme>>;
+    readonly streamChanges: Stream.Stream<ReadonlyArray<EnvironmentTheme>>;
+    /** Unported upstream members: calling one throws. */
+    readonly [member: string]: any;
+  }
+>()("t3/environmentTheme/EnvironmentThemeService") {}
+
+export const layer = Layer.succeed(EnvironmentThemeService, {
+  current: Effect.succeed([]),
+  streamChanges: Stream.never,
+});

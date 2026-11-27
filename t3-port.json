@@ -304,6 +304,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
     },
+    "apps/server/src/bootstrap.ts": {
+      "source": "apps/server/src/bootstrap.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "apps/server/src/checkpointing/CheckpointDiffQuery.test.ts": {
       "source": "apps/server/src/checkpointing/CheckpointDiffQuery.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -346,6 +351,11 @@
     },
     "apps/server/src/claudeModelOptions.ts": {
       "source": "apps/server/src/claudeModelOptions.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/server/src/cli/config.ts": {
+      "source": "apps/server/src/cli/config.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -4969,6 +4979,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "apps/server/src/server.ts": {
+      "source": "apps/server/src/server.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
     "apps/server/src/serverActivation.ts": {
       "source": "apps/server/src/serverActivation.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -5418,6 +5433,11 @@
       "source": "apps/server/src/worktreesDirectory.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
+    },
+    "apps/server/src/ws.ts": {
+      "source": "apps/server/src/ws.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
     },
     "packages/contracts/src/acpRegistry.test.ts": {
       "source": "packages/contracts/src/acpRegistry.test.ts",

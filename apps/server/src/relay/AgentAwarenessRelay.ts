@@ -1,11 +1,26 @@
-// Generated stub for T3 Code's apps/server/src/relay/AgentAwarenessRelay.ts.
-// Simplcode doesn't port this feature: layers provide nothing, and anything
-// else throws SimplcodeUnsupportedError when used. Regenerate with
-// `zap t t3port -- stub-cuts`, or replace it with a hand-written stub.
-/* eslint-disable */
-import { unsupported, unsupportedLayer, unsupportedLayerFactory } from "@mp-lb/simplcode-shared/simplcodeUnsupported";
+// Stub for T3 Code's apps/server/src/relay/AgentAwarenessRelay.ts.
+// Simplcode has no T3 Connect relay to publish agent activity to, so every
+// call does nothing. Grow this only as ported code needs more of the upstream
+// interface.
+import type { ThreadId } from "@mp-lb/simplcode-contracts";
+import * as Context from "effect/Context";
+import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
+import type * as Scope from "effect/Scope";
 
-export type AgentAwarenessRelay<_A = any, _B = any, _C = any, _D = any> = any;
-export const AgentAwarenessRelay: any = unsupported("apps/server/src/relay/AgentAwarenessRelay.ts", "AgentAwarenessRelay");
-export type layer<_A = any, _B = any, _C = any, _D = any> = any;
-export const layer: any = unsupportedLayer;
+export class AgentAwarenessRelay extends Context.Service<
+  AgentAwarenessRelay,
+  {
+    readonly publishThread: (threadId: ThreadId) => Effect.Effect<void>;
+    readonly drain: Effect.Effect<void>;
+    readonly requestCatchUp: () => Effect.Effect<void>;
+    readonly start: () => Effect.Effect<void, never, Scope.Scope>;
+  }
+>()("t3/relay/AgentAwarenessRelay") {}
+
+export const layer = Layer.succeed(AgentAwarenessRelay, {
+  publishThread: () => Effect.void,
+  drain: Effect.void,
+  requestCatchUp: () => Effect.void,
+  start: () => Effect.void,
+});

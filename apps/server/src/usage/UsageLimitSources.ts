@@ -1,11 +1,30 @@
 // Stub for T3 Code's apps/server/src/usage/UsageLimitSources.ts.
 // Simplcode doesn't poll external usage-limit sources (such as CLIProxy
-// hubs), so no fallback reset time is known, as in the upstream reference's
-// default. Grow this only as ported code needs more of the upstream
-// interface.
-import type { ProviderDriverKind } from "@mp-lb/simplcode-contracts";
+// hubs): there are none, and no fallback reset time is known, as in the
+// upstream reference's default. Grow this only as ported code needs more of
+// the upstream interface.
+import type { ProviderDriverKind, UsageLimitSourceSnapshot } from "@mp-lb/simplcode-contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
+import * as Stream from "effect/Stream";
+
+export class UsageLimitSources extends Context.Service<
+  UsageLimitSources,
+  {
+    readonly current: Effect.Effect<ReadonlyArray<UsageLimitSourceSnapshot>>;
+    readonly streamChanges: Stream.Stream<ReadonlyArray<UsageLimitSourceSnapshot>>;
+    readonly refresh: Effect.Effect<void>;
+    /** Unported upstream members: calling one throws. */
+    readonly [member: string]: any;
+  }
+>()("t3/usage/UsageLimitSources") {}
+
+export const layer = Layer.succeed(UsageLimitSources, {
+  current: Effect.succeed([]),
+  streamChanges: Stream.never,
+  refresh: Effect.void,
+});
 
 export class UsageLimitResetFallback extends Context.Reference<{
   readonly resetAt: (
@@ -17,13 +36,6 @@ export class UsageLimitResetFallback extends Context.Reference<{
   defaultValue: () => ({ resetAt: () => Effect.succeed(null) }),
 }) {}
 
-// Generated placeholders (`zap t t3port -- stub-cuts`): ported code uses these,
-// but Simplcode doesn't support them; they throw when used.
-/* eslint-disable */
-import { unsupported as unsupportedExport, unsupportedLayer as emptyLayer, unsupportedLayerFactory as emptyLayerFactory } from "@mp-lb/simplcode-shared/simplcodeUnsupported";
-export type UsageLimitSources<_A = any, _B = any, _C = any, _D = any> = any;
-export const UsageLimitSources: any = unsupportedExport("apps/server/src/usage/UsageLimitSources.ts", "UsageLimitSources");
-export type layer<_A = any, _B = any, _C = any, _D = any> = any;
-export const layer: any = emptyLayer;
-export type layerResetFallback<_A = any, _B = any, _C = any, _D = any> = any;
-export const layerResetFallback: any = emptyLayer;
+export const layerResetFallback = Layer.succeed(UsageLimitResetFallback, {
+  resetAt: () => Effect.succeed(null),
+});

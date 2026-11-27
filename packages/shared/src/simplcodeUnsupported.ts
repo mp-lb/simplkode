@@ -1,6 +1,7 @@
 // Simplcode's own module (not ported from T3 Code): the runtime behind
 // generated stubs for T3 features Simplcode doesn't port. See
 // docs/internals/t3-port.md and `zap t t3port -- stub-cuts`.
+import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
 export class SimplcodeUnsupportedError extends Error {
@@ -47,3 +48,17 @@ export const unsupportedLayer: any = Layer.empty;
 
 /** For layer factories: whatever they're given, they provide nothing. */
 export const unsupportedLayerFactory: any = () => Layer.empty;
+
+/**
+ * Handlers for every RPC in a group, each failing as unsupported. Spread
+ * them before the handlers Simplcode serves.
+ */
+export const unsupportedHandlers = (group: {
+  readonly requests: ReadonlyMap<string, unknown>;
+}): Record<string, () => Effect.Effect<never>> =>
+  Object.fromEntries(
+    [...group.requests.keys()].map((tag) => [
+      tag,
+      () => Effect.die(new SimplcodeUnsupportedError(`RPC ${tag}`)),
+    ]),
+  );
