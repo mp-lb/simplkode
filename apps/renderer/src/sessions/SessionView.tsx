@@ -1,22 +1,22 @@
 import {
   AuthOrchestrationOperateScope,
+  DEFAULT_RUNTIME_MODE,
   type EnvironmentId,
   type ThreadId,
 } from "@mp-lb/simplcode-contracts"
 import { scopeThreadRef } from "@mp-lb/simplcode-client-runtime/environment"
 import { useMemo, useState } from "react"
+import { deriveTimelineEntriesFromVisibleTurnItems } from "~/session-logic"
 import { useThreadProjection } from "~/state/entities"
 import { useEnvironmentScope } from "~/state/session"
-import { useOrchestrationCommand } from "~/state/use-orchestration-command"
-import { threadEnvironment } from "~/state/threads"
-import { deriveTimelineEntriesFromVisibleTurnItems } from "~/session-logic"
-import { newMessageId } from "~/lib/utils"
-import { DEFAULT_INTERACTION_MODE, DEFAULT_RUNTIME_MODE } from "~/types"
-import { MessageComposer } from "./MessageComposer"
+import { SessionComposer } from "./SessionComposer"
+import { ApprovalCard } from "./approvals/ApprovalCard"
+import { usePendingApprovals } from "./approvals/usePendingApprovals"
+import { useRespondToApproval } from "./approvals/useRespondToApproval"
 import { runningStatuses } from "./runningStatuses"
-import { TimelineRow } from "./TimelineRow"
+import { TimelineRow } from "./timeline/TimelineRow"
 
-/** A session: its timeline, and a composer for follow-ups and stopping. */
+/** A session: its timeline, any approval it waits on, and its composer. */
 export function SessionView({
   environmentId,
   threadId,
@@ -34,18 +34,12 @@ export function SessionView({
     environmentId,
     AuthOrchestrationOperateScope
   )
-  const startTurn = useOrchestrationCommand(threadEnvironment.startTurn, {
-    reportFailure: false,
-  })
-  const interruptTurn = useOrchestrationCommand(
-    threadEnvironment.interruptTurn,
-    {
-      reportFailure: false,
-    }
-  )
   const [error, setError] = useState<string | null>(null)
-
   const projection = thread?.projection
+  const approvals = usePendingApprovals(projection)
+  const approval = approvals[0]
+  const { respond, responding } = useRespondToApproval(environmentId, threadId)
+
   const entries = useMemo(
     () =>
       projection
@@ -72,53 +66,40 @@ export function SessionView({
       <div className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 p-4">
           {entries.map((entry) => (
-            <TimelineRow key={entry.id} entry={entry} />
+            <TimelineRow
+              key={entry.id}
+              environmentId={environmentId}
+              entry={entry}
+            />
           ))}
         </div>
       </div>
-      <div className="mx-auto w-full max-w-3xl p-4 pt-0">
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 p-4 pt-0">
+        {approval ? (
+          <ApprovalCard
+            approval={approval}
+            responding={responding.has(approval.requestId)}
+            disabled={!canOperate}
+            onRespond={(decision) => {
+              void respond(approval.requestId, decision).then((ok) => {
+                if (!ok) setError("The approval couldn't be sent.")
+              })
+            }}
+          />
+        ) : null}
         {error ? (
-          <p role="alert" className="mb-2 text-sm text-destructive">
+          <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         ) : null}
-        <MessageComposer
-          placeholder={
-            !canOperate
-              ? "Signing in…"
-              : running
-                ? "Steer or queue a message…"
-                : "Reply…"
-          }
-          disabled={!canOperate}
+        <SessionComposer
+          environmentId={environmentId}
+          threadId={threadId}
+          modelSelection={projection?.thread.modelSelection ?? null}
+          runtimeMode={projection?.thread.runtimeMode ?? DEFAULT_RUNTIME_MODE}
+          canOperate={canOperate}
           running={running}
-          onStop={() =>
-            void interruptTurn({ environmentId, input: { threadId } })
-          }
-          onSend={async (text) => {
-            setError(null)
-            const result = await startTurn({
-              environmentId,
-              input: {
-                threadId,
-                message: {
-                  messageId: newMessageId(),
-                  role: "user",
-                  text,
-                  attachments: [],
-                },
-                runtimeMode: DEFAULT_RUNTIME_MODE,
-                interactionMode: DEFAULT_INTERACTION_MODE,
-                createdAt: new Date().toISOString(),
-              },
-            })
-
-            if (result._tag === "Success") return true
-
-            setError("The message couldn't be sent.")
-
-            return false
-          }}
+          onError={setError}
         />
       </div>
     </div>

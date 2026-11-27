@@ -8,9 +8,9 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { usePrimaryEnvironmentId } from "~/state/environments"
 import { useEnvironmentScope } from "~/state/session"
+import { DraftComposer } from "./DraftComposer"
 import { lastFolderAtom } from "./lastFolderAtom"
-import { MessageComposer } from "./MessageComposer"
-import { useStartSession } from "./useStartSession"
+import { MessageComposer } from "./composer/MessageComposer"
 
 /** A draft: nothing exists until the first message starts the session. */
 export function NewSessionView({
@@ -26,7 +26,6 @@ export function NewSessionView({
   )
   const [folder, setFolder] = useAtom(lastFolderAtom)
   const [error, setError] = useState<string | null>(null)
-  const startSession = useStartSession()
 
   const pickFolder = async () => {
     const picked = await window.desktopBridge?.pickFolder({
@@ -47,31 +46,22 @@ export function NewSessionView({
         <Folder />
         <span className="truncate">{folder ?? "Choose a folder"}</span>
       </Button>
-      <MessageComposer
-        placeholder={
-          !environmentId
-            ? "Connecting to the agent server…"
-            : !canOperate
-              ? "Signing in…"
-              : "What should we work on?"
-        }
-        disabled={!environmentId || !canOperate || !folder}
-        onSend={async (text) => {
-          if (!environmentId || !folder) return false
-
-          setError(null)
-
-          try {
-            onStarted(await startSession({ environmentId, folder, text }))
-
-            return true
-          } catch (cause) {
-            setError(cause instanceof Error ? cause.message : String(cause))
-
-            return false
-          }
-        }}
-      />
+      {environmentId ? (
+        <DraftComposer
+          environmentId={environmentId}
+          folder={folder}
+          canOperate={canOperate}
+          onStarted={onStarted}
+          onError={setError}
+        />
+      ) : (
+        <MessageComposer
+          environmentId={null}
+          placeholder="Connecting to the agent server…"
+          disabled
+          onSend={async () => false}
+        />
+      )}
       {error ? (
         <p role="alert" className="text-sm text-destructive">
           {error}

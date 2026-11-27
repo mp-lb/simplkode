@@ -1,13 +1,16 @@
-import type { EnvironmentId } from "@mp-lb/simplcode-contracts"
+import type {
+  ChatAttachment,
+  EnvironmentId,
+  ModelSelection,
+  RuntimeMode,
+} from "@mp-lb/simplcode-contracts"
 import * as Cause from "effect/Cause"
 import { useAtomCommand } from "~/state/use-atom-command"
 import { useOrchestrationCommand } from "~/state/use-orchestration-command"
 import { projectEnvironment } from "~/state/projects"
 import { threadEnvironment } from "~/state/threads"
-import { readEnvironment, readEnvironmentProviders } from "~/state/environments"
-import { resolveProjectDefaultProviderModelSelection } from "~/providerInstances"
 import { newMessageId, newThreadId } from "~/lib/utils"
-import { DEFAULT_INTERACTION_MODE, DEFAULT_RUNTIME_MODE } from "~/types"
+import { DEFAULT_INTERACTION_MODE } from "~/types"
 
 /**
  * Starts a session in a folder with its first message. Sessions have no
@@ -26,6 +29,9 @@ export function useStartSession() {
     environmentId: EnvironmentId
     folder: string
     text: string
+    attachments: ChatAttachment[]
+    modelSelection: ModelSelection
+    runtimeMode: RuntimeMode
   }) => {
     const scratch = await openScratch({
       environmentId: input.environmentId,
@@ -37,24 +43,13 @@ export function useStartSession() {
         `The local server couldn't open a project for sessions: ${describeFailure(scratch.cause)}`
       )
 
-    const settings = readEnvironment(input.environmentId)?.serverConfig
-      ?.settings
-    const modelSelection = settings
-      ? resolveProjectDefaultProviderModelSelection(
-          readEnvironmentProviders(input.environmentId) ?? [],
-          settings,
-          scratch.value.id
-        )
-      : null
-
-    if (!modelSelection)
-      throw new Error(
-        "No agent is ready. Check that Claude or Codex is installed."
-      )
-
+    const { modelSelection, runtimeMode } = input
     const threadId = newThreadId()
     const createdAt = new Date().toISOString()
-    const title = input.text.split("\n")[0]!.slice(0, 80)
+    const title =
+      input.text.split("\n")[0]!.slice(0, 80) ||
+      input.attachments[0]?.name ||
+      "New session"
     const result = await startTurn({
       environmentId: input.environmentId,
       input: {
@@ -63,18 +58,18 @@ export function useStartSession() {
           messageId: newMessageId(),
           role: "user",
           text: input.text,
-          attachments: [],
+          attachments: input.attachments,
         },
         modelSelection,
         titleSeed: title,
-        runtimeMode: DEFAULT_RUNTIME_MODE,
+        runtimeMode,
         interactionMode: DEFAULT_INTERACTION_MODE,
         bootstrap: {
           createThread: {
             projectId: scratch.value.id,
             title,
             modelSelection,
-            runtimeMode: DEFAULT_RUNTIME_MODE,
+            runtimeMode,
             interactionMode: DEFAULT_INTERACTION_MODE,
             branch: null,
             worktreePath: input.folder,
