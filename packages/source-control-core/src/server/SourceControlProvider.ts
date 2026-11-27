@@ -244,4 +244,4 @@ export class SourceControlProvider extends Context.Service<
       readonly force?: boolean;
     }) => Effect.Effect<void, SourceControlProviderError>;
   }
->()("@mp-lb/simplcode-source-control-core/server/SourceControlProvider") {}
+>()("@t3tools/source-control-core/server/SourceControlProvider") {}

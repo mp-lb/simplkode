@@ -7,6 +7,9 @@ import { readUpstreamFile } from "./readUpstreamFile";
 import { resolveUpstreamImport } from "./resolveUpstreamImport";
 import { rewritePackageNames } from "./rewritePackageNames";
 
+/** Package names are rewritten in code only; data such as transcripts is copied as is. */
+const isCode = (path: string) => /\.[cm]?[jt]sx?$/.test(path);
+
 /**
  * Copies upstream files into their mapped locations and records them. With
  * `withDependencies`, also copies what newly copied files import, stopping
@@ -56,11 +59,15 @@ export const copyUpstreamFiles = (
 
     const destination = join(manifestFile.repoRoot, target);
     mkdirSync(dirname(destination), { recursive: true });
-    writeFileSync(destination, rewritePackageNames(contents));
+    writeFileSync(
+      destination,
+      isCode(source) ? rewritePackageNames(contents) : contents,
+    );
+
     manifest.files[target] = { source, commit, status: "copied" };
     copied.push(target);
 
-    if (withDependencies)
+    if (withDependencies && isCode(source))
       for (const specifier of findImportSpecifiers(contents)) {
         const resolved = resolveUpstreamImport(checkout, source, specifier);
         if (resolved && !resolved.includes(".test.")) queue.push(resolved);

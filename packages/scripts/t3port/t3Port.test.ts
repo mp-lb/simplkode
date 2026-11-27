@@ -41,6 +41,10 @@ test("rewrites T3 package names to Simplcode's scope", () => {
   );
 
   assert.equal(rewritePackageNames(`import "effect";`), `import "effect";`);
+  assert.equal(
+    rewritePackageNames(`const name = "effect-codex-app-server";`),
+    `const name = "effect-codex-app-server";`,
+  );
 });
 
 test("reverses the package name rewrite", () => {

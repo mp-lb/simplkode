@@ -1,25 +1,38 @@
 import { unscopedPackages } from "./unscopedPackages";
 
-const unscoped = new RegExp(
-  `(["'])(${unscopedPackages.join("|")})(?=["'/])`,
-  "g",
-);
+/** Where a module specifier appears: imports, re-exports, dynamic imports and mocks. */
+const specifierPattern =
+  /((?:import|export)\s[^'"]*?from\s+|import\(\s*|^import\s+|vi\.(?:mock|doMock|importActual)\(\s*)(["'])([^"']+)\2/gm;
 
-/** T3 Code's internal packages are published under Simplcode's scope here. */
+const rewriteSpecifiers = (
+  source: string,
+  rewrite: (specifier: string) => string,
+): string =>
+  source.replace(
+    specifierPattern,
+    (_match, prefix: string, quote: string, specifier: string) =>
+      `${prefix}${quote}${rewrite(specifier)}${quote}`,
+  );
+
+const unscoped = new RegExp(`^(${unscopedPackages.join("|")})(?=/|$)`);
+
+/**
+ * T3 Code's internal packages are published under Simplcode's scope here.
+ * Only module specifiers change, never strings such as recorded output.
+ */
 export const rewritePackageNames = (source: string): string =>
-  source
-    .replace(/(["'])@t3tools\//g, "$1@mp-lb/simplcode-")
-    .replace(unscoped, "$1@mp-lb/simplcode-$2");
+  rewriteSpecifiers(source, (specifier) =>
+    specifier
+      .replace(/^@t3tools\//, "@mp-lb/simplcode-")
+      .replace(unscoped, "@mp-lb/simplcode-$1"),
+  );
 
 const local = new RegExp(
-  `(["'])@mp-lb/simplcode-(?:(${unscopedPackages.join("|")})|([^/"']+))`,
-  "g",
+  `^@mp-lb/simplcode-(?:(${unscopedPackages.join("|")})(?=/|$)|)`,
 );
 
 /** Reverses `rewritePackageNames`, so ported files resolve against upstream. */
 export const unrewritePackageNames = (source: string): string =>
-  source.replace(
-    local,
-    (_match, quote: string, unscoped?: string, scoped?: string) =>
-      unscoped ? `${quote}${unscoped}` : `${quote}@t3tools/${scoped}`,
+  rewriteSpecifiers(source, (specifier) =>
+    specifier.replace(local, (_match, name?: string) => name ?? "@t3tools/"),
   );

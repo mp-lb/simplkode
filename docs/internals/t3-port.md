@@ -45,7 +45,8 @@ Scope is decided top-down; porting goes bottom-up.
 
 1. **Contracts** (done), with their tests.
 2. **Claude and Codex adapters** (done): `orchestration-v2/Adapters/ClaudeAdapterV2.ts` and `CodexAdapterV2.ts`, with everything they import. That's 253 files and about 160k lines, including 57k lines of generated Codex app-server schema. Their own tests run through T3's orchestrator test harness, so they arrive with the engine. Every other runnable upstream test passes (about 1,950).
-3. **Engine** (done): the Orchestrator and its runtime layer (`orchestration-v2/Orchestrator.ts`, `runtimeLayer.ts`). With the adapters that's about 590 files and 290k lines, with 37 stubs. `runtimeLayer.ts` is trimmed to leave out workflows, peer links, secret requests, feedback cards and guest sharing. Its own tests and the adapters' run through T3's orchestration testkit, which is next.
+3. **Engine** (done): the Orchestrator and its runtime layer (`orchestration-v2/Orchestrator.ts`, `runtimeLayer.ts`). With the adapters that's about 590 files and 290k lines, with 41 stubs. `runtimeLayer.ts` is trimmed to leave out workflows, peer links, secret requests, feedback cards and guest sharing.
+   - Its testkit is ported too (`orchestration-v2/testkit`), with the Claude and Codex replay fixtures: recorded provider transcripts replayed through the real Orchestrator, covering turns, tool calls, approvals, interrupts, steering, subagents, plans and rollback. Cursor's recovery case and the CLIProxy usage-limit case are removed from their suites.
 4. **Transport:** the session subset of the WebSocket RPC, with the desktop app spawning the server the way T3's `DesktopBackendManager` does.
 5. **Client runtime:** connection, thread state and commands.
 6. **Chat UI:** the chat view top-down, with workspace panels (git, terminal, preview) stubbed out and Simplcode's container around it.
@@ -66,7 +67,8 @@ Scope is decided top-down; porting goes bottom-up.
 - **Cut whole features at their root.** Check what a cut saves with `plan ... --cut=<prefix>` before stubbing its leaves. Cutting T3's managed Codex (`provider/CodexManagedRuntime.ts`) removed the auth, ownership and cloud stack from the adapters' scope. Drop copied files that leave the scope, so every ported file compiles.
 - **Trim composition roots instead of stubbing services only to wire them in.** `runtimeLayer.ts` builds every engine service; dropping a feature's wiring there (marked `modified`) beats stubbing a service nothing else calls.
 - **Skip tests that exercise stubbed behaviour.** List them under `skippedTests` in `t3-port.json` with the reason; `tests` won't copy them again.
-- **Look for files imports don't reach.** The planner only follows imports, so check for entry scripts started by path (such as `process-launcher.ts`), JSON assets, and test fixtures outside `src`.
+- **Look for files imports don't reach.** The planner only follows imports, so check for entry scripts started by path (such as `process-launcher.ts`), JSON assets, recorded transcripts (`testkit/fixtures/*/<provider>_transcript.ndjson`, copied for Claude and Codex only), test fixtures outside `src`, and integration tests whose names don't match a source file (`*.integration.test.ts`).
+- **Package names change only in module specifiers.** Strings that name T3 packages, such as Effect service tags (`"@t3tools/shared/HostProcess/Platform"`), stay as upstream wrote them, so stubs copy upstream tags verbatim.
 
 ## Tooling
 

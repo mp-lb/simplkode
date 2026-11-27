@@ -37,3 +37,8 @@ export const layer = Layer.succeed(PortDiscovery, {
   trackAgent: () => () => {},
   watchAgentCommandStops: () => Effect.void,
 });
+
+export const layerTest = Layer.mock(PortDiscovery)({
+  trackAgent: () => () => undefined,
+  watchAgentCommandStops: () => Effect.void,
+});

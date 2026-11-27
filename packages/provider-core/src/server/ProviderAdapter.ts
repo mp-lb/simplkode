@@ -915,4 +915,4 @@ export class ProviderAdapterV2 extends Context.Service<
       input: ProviderAdapterV2OpenSessionInput,
     ) => Effect.Effect<ProviderAdapterV2SessionRuntime, ProviderAdapterV2Error, Scope.Scope>;
   }
->()("@mp-lb/simplcode-provider-core/server/ProviderAdapter/ProviderAdapterV2") {}
+>()("@t3tools/provider-core/server/ProviderAdapter/ProviderAdapterV2") {}

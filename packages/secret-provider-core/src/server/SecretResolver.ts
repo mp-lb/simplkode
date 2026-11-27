@@ -28,7 +28,7 @@ export class SecretResolver extends Context.Service<
     /** The name the user gave a secret provider, or its id when it has none or is gone. */
     readonly label: (provider: SecretReference["provider"]) => Effect.Effect<string>;
   }
->()("@mp-lb/simplcode-secret-provider-core/server/SecretResolver") {}
+>()("@t3tools/secret-provider-core/server/SecretResolver") {}
 
 const cacheKey = (reference: SecretReference) =>
   `${reference.provider}\u0000${reference.reference}`;

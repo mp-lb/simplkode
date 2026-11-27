@@ -140,4 +140,4 @@ export class SourceControlHost extends Context.Service<
       ) => Effect.Effect<VcsSwitchRefResult, GitCommandError>;
     };
   }
->()("@mp-lb/simplcode-source-control-core/server/SourceControlHost") {}
+>()("@t3tools/source-control-core/server/SourceControlHost") {}

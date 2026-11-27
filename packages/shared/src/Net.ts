@@ -60,7 +60,7 @@ export interface NetServiceShape {
 }
 
 export class NetService extends Context.Service<NetService, NetServiceShape>()(
-  "@mp-lb/simplcode-shared/Net/NetService",
+  "@t3tools/shared/Net/NetService",
 ) {}
 
 /** @public */

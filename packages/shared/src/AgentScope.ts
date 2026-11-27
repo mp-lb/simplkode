@@ -43,7 +43,7 @@ export interface AgentScopeCommand {
   readonly unit?: string | undefined;
 }
 
-export const AgentScope = Context.Reference<AgentScopeShape>("@mp-lb/simplcode-shared/AgentScope", {
+export const AgentScope = Context.Reference<AgentScopeShape>("@t3tools/shared/AgentScope", {
   defaultValue: () => ({
     wrap: ({ command, args }) => Effect.succeed({ command, args }),
     oomKilled: () => Effect.succeed(false),
@@ -54,7 +54,7 @@ export const AgentScope = Context.Reference<AgentScopeShape>("@mp-lb/simplcode-s
 });
 
 export const AgentScopeThreadId = Context.Reference<string | undefined>(
-  "@mp-lb/simplcode-shared/AgentScope/ThreadId",
+  "@t3tools/shared/AgentScope/ThreadId",
   { defaultValue: () => undefined },
 );
 

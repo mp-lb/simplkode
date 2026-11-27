@@ -152,7 +152,7 @@ export class McpProviderSessions extends Context.Service<
       id: string,
     ) => Effect.Effect<KeptApprovalRequest | undefined>;
   }
->()("@mp-lb/simplcode-provider-core/server/McpProviderSessions") {}
+>()("@t3tools/provider-core/server/McpProviderSessions") {}
 
 interface PageInput {
   readonly html?: unknown;
