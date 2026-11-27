@@ -17,7 +17,6 @@ import { applyDevIdentity } from "./devBuild/applyDevIdentity";
 import { buildInfoArgument } from "./devBuild/buildInfoArgument";
 import { readBuildInfo } from "./devBuild/readBuildInfo";
 import { isAppUrl } from "./isAppUrl";
-import { registerSessions } from "./sessions/registerSessions";
 import { setupUpdates } from "./setupUpdates";
 
 // The renderer is bundled into the app. In development, DESKTOP_DEV_URL points
@@ -101,8 +100,6 @@ void app.whenReady().then(async () => {
   if (devIdentity) app.dock?.setIcon(devIcon);
   if (process.platform !== "darwin") Menu.setApplicationMenu(null);
 
-  const sessions = await registerSessions(() => mainWindow);
-  app.on("before-quit", () => sessions.closeAll());
   mainWindow = createMainWindow();
   keepWindowAvailable(app, mainWindow, nativeAutoUpdater);
   setupUpdates(() => mainWindow);

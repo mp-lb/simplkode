@@ -15,7 +15,6 @@
     "@fontsource-variable/ibm-plex-sans": "5.3.0",
     "@mp-lb/electron-kit": "0.1.10",
     "@mp-lb/simplcode-core": "workspace:*",
-    "@mp-lb/simplcode-session": "workspace:*",
     "@tailwindcss/vite": "^4",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",

@@ -41,13 +41,9 @@ Simplcode 🎼 is a coding agent orchestrator, shipped as an Electron desktop ap
 - `apps/landing-page` (`@mp-lb/simplcode-landing-page`): Next.js marketing and download page.
 - `packages/core` (`@mp-lb/simplcode-core`): domain logic and Zod schemas shared by main and renderer.
 - `packages/contracts` (`@mp-lb/simplcode-contracts`): session contracts ported from T3 Code (Effect Schema). See [docs/internals/t3-port.md](docs/internals/t3-port.md).
-- `packages/provider-core` (`@mp-lb/simplcode-provider-core`): the contract every agent provider implements (`AgentProvider`, normalized `AgentEvent`s).
-- `packages/provider-claude` (`@mp-lb/simplcode-provider-claude`): Claude Code through the Claude Agent SDK. Future providers (Codex, Gemini, …) get their own `provider-*` package.
-- `packages/session` (`@mp-lb/simplcode-session`): the core session experience: session schemas, the event reducer and `SessionManager`. Platform-neutral; hosts inject providers and a store.
+- `apps/server`, `packages/shared`, `packages/provider-core` and the other ported packages: T3 Code's chat session engine (orchestration, the Claude and Codex adapters, persistence), ported as described in [docs/internals/t3-port.md](docs/internals/t3-port.md). The desktop app will run `apps/server` as a local child process and talk to it over WebSocket RPC.
 
-The `provider-core`, `provider-claude` and `session` packages are interim, and will be replaced by their T3 Code ports. How the interim version works: [docs/internals/sessions.md](docs/internals/sessions.md).
-
-There is no backend service, database or authentication. State belongs to the desktop app on the user's machine.
+There is no hosted backend or authentication. The local server keeps its state in SQLite on the user's machine.
 
 Run `zap up` to start the renderer dev server and the Electron window (default profile). `zap --profile landing up` runs the landing page. `zap task desktop-package` builds an unsigned local package for the host OS.
 

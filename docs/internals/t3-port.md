@@ -37,8 +37,6 @@ The tool mirrors paths within each mapping in `t3-port.json`:
 | `packages/client-runtime/src`                 | `packages/client-runtime/src` | Planned                                                                                     |
 | `apps/web/src`                                | `apps/renderer/src`           | Planned: chat UI                                                                            |
 
-The interim packages built before the port (`interim-provider-core`, `provider-claude`, `session`) and the renderer's `sessions/` UI keep the app usable until their ported replacements work, then get deleted.
-
 ## Order
 
 Scope is decided top-down; porting goes bottom-up.
