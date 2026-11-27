@@ -29,7 +29,7 @@ export function SessionSidebar({
   onSelect,
 }: SessionSidebarProps) {
   return (
-    <Sidebar>
+    <Sidebar collapsible="none" className="w-full border-r-0">
       <SidebarHeader>
         <span className="px-2 py-1 text-sm font-medium">
           🎼 Simplcode{getDevBuild() ? " Dev" : ""}

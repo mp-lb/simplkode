@@ -47,6 +47,15 @@ const installBridge = (overrides: Partial<SessionsBridge> = {}) => {
   return sessions
 }
 
+/**
+ * Types into the message box. Focuses it directly: in jsdom every element has
+ * a zero-size box, so the resize handle's hit area swallows clicks.
+ */
+const typeMessage = async (text: string) => {
+  screen.getByRole("textbox", { name: "Message" }).focus()
+  await userEvent.keyboard(text)
+}
+
 afterEach(() => {
   delete window.simplcode
   localStorage.clear()
@@ -59,10 +68,7 @@ describe("App", () => {
 
     expect(screen.getByRole("heading", { name: "New session" })).toBeVisible()
     await screen.findByText("/home/ada")
-    await userEvent.type(
-      screen.getByRole("textbox", { name: "Message" }),
-      "Fix the tests{Enter}"
-    )
+    await typeMessage("Fix the tests{Enter}")
 
     expect(sessions.create).toHaveBeenCalledWith({
       providerId: "claude",
@@ -102,7 +108,7 @@ describe("App", () => {
     render(<App />)
 
     await screen.findByText("/home/ada")
-    await userEvent.type(screen.getByRole("textbox"), "Hi{Enter}")
+    await typeMessage("Hi{Enter}")
     expect(await screen.findByRole("alert")).toHaveTextContent("No claude")
   })
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { DevBanner } from "../DevBanner"
+import { ResizableSidebarLayout } from "../layout/ResizableSidebarLayout"
 import { NewSessionView } from "./NewSessionView"
 import type { Selection } from "./Selection"
 import { SessionSidebar } from "./SessionSidebar"
@@ -24,25 +25,30 @@ export function SessionsScreen() {
   return (
     <TooltipProvider>
       <SidebarProvider className="min-h-0 flex-1">
-        <SessionSidebar
-          summaries={sessions.summaries}
-          selection={selection}
-          onSelect={setSelection}
-        />
-        <SidebarInset className="min-h-0 min-w-0">
-          <DevBanner />
-          {selection.kind === "draft" ? (
-            <NewSessionView
-              onCreate={async (input) => {
-                const session = await sessions.create(input)
-                setSelection({ kind: "session", id: session.id })
-                return session
-              }}
+        <ResizableSidebarLayout
+          sidebar={
+            <SessionSidebar
+              summaries={sessions.summaries}
+              selection={selection}
+              onSelect={setSelection}
             />
-          ) : selected ? (
-            <SessionView session={selected} />
-          ) : null}
-        </SidebarInset>
+          }
+        >
+          <SidebarInset className="h-full min-h-0 min-w-0">
+            <DevBanner />
+            {selection.kind === "draft" ? (
+              <NewSessionView
+                onCreate={async (input) => {
+                  const session = await sessions.create(input)
+                  setSelection({ kind: "session", id: session.id })
+                  return session
+                }}
+              />
+            ) : selected ? (
+              <SessionView session={selected} />
+            ) : null}
+          </SidebarInset>
+        </ResizableSidebarLayout>
       </SidebarProvider>
     </TooltipProvider>
   )

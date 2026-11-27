@@ -20,7 +20,7 @@ export function FolderPicker({ folder, onChange }: FolderPickerProps) {
       size="sm"
       onClick={() => void pick()}
       title="Choose the folder the agent works in"
-      className="max-w-full text-muted-foreground"
+      className="min-w-0 shrink text-muted-foreground"
     >
       <FolderIcon />
       <span className="truncate font-mono">{folder}</span>
