@@ -1,0 +1,31 @@
+/** How a ported file relates to its T3 Code source. */
+export type PortStatus =
+  /** Identical to upstream apart from rewritten package names. */
+  | "copied"
+  /** Started from upstream, then changed for Simplcode. */
+  | "modified"
+  /** Stands in for an upstream file we don't want yet (or ever). */
+  | "stub";
+
+export type PortedFile = {
+  /** Path in the T3 Code repository. */
+  source: string;
+  /** The upstream commit the file was taken from. */
+  commit: string;
+  status: PortStatus;
+};
+
+/** `t3-port.json`: the record of everything ported from T3 Code. */
+export type PortManifest = {
+  upstream: {
+    repository: string;
+    /** Local clone used as the source; `~` is expanded. */
+    checkout: string;
+    /** Commit new copies are taken from. */
+    commit: string;
+  };
+  /** Upstream directory → Simplcode directory. Paths mirror inside them. */
+  mappings: Record<string, string>;
+  /** Keyed by Simplcode path. */
+  files: Record<string, PortedFile>;
+};

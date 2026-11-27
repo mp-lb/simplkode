@@ -2,6 +2,10 @@
   "schemaVersion": 1,
   "nodes": [
     {
+      "name": "@mp-lb/simplcode-contracts",
+      "dependencies": []
+    },
+    {
       "name": "@mp-lb/simplcode-core",
       "dependencies": []
     },

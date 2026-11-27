@@ -32,6 +32,10 @@ tasks:
   augment-docs-site:
     cmds:
       - pnpm exec tsx packages/scripts/augmentDocsSite.ts {{REST}}
+  t3port:
+    desc: Port code from T3 Code (copy, frontier, mark)
+    cmds:
+      - pnpm exec tsx packages/scripts/t3port/t3Port.ts {{REST}}
   scripts-test:
     cmds:
       - pnpm --dir packages/scripts test

@@ -40,11 +40,12 @@ Simplcode 🎼 is a coding agent orchestrator, shipped as an Electron desktop ap
 - `apps/renderer` (`@mp-lb/simplcode-renderer`): React + Vite + shadcn UI loaded by the desktop window. It is not deployed as a website. It talks to the main process only through the `window.simplcode` preload bridge (`src/DesktopBridge.ts`).
 - `apps/landing-page` (`@mp-lb/simplcode-landing-page`): Next.js marketing and download page.
 - `packages/core` (`@mp-lb/simplcode-core`): domain logic and Zod schemas shared by main and renderer.
+- `packages/contracts` (`@mp-lb/simplcode-contracts`): session contracts ported from T3 Code (Effect Schema). See [docs/internals/t3-port.md](docs/internals/t3-port.md).
 - `packages/provider-core` (`@mp-lb/simplcode-provider-core`): the contract every agent provider implements (`AgentProvider`, normalized `AgentEvent`s).
 - `packages/provider-claude` (`@mp-lb/simplcode-provider-claude`): Claude Code through the Claude Agent SDK. Future providers (Codex, Gemini, …) get their own `provider-*` package.
 - `packages/session` (`@mp-lb/simplcode-session`): the core session experience: session schemas, the event reducer and `SessionManager`. Platform-neutral; hosts inject providers and a store.
 
-How sessions work end to end: [docs/internals/sessions.md](docs/internals/sessions.md).
+The `provider-core`, `provider-claude` and `session` packages are interim, and will be replaced by their T3 Code ports. How the interim version works: [docs/internals/sessions.md](docs/internals/sessions.md).
 
 There is no backend service, database or authentication. State belongs to the desktop app on the user's machine.
 
@@ -56,7 +57,7 @@ To audit this project against the FSS Stack reference, follow [audit.md](../audi
 
 ## Based on T3 Code
 
-Simplcode is heavily based on [T3 Code](https://github.com/pingdotgg/t3code). Keep a clone at `~/Work/_scratch/t3code` and use it as the reference implementation. If it's missing, clone it there; pull before relying on it. Look at how T3 Code does something before designing it from scratch, then adapt it to Simplcode's conventions rather than copying blindly.
+Simplcode is heavily based on [T3 Code](https://github.com/pingdotgg/t3code). Keep a clone at `~/Work/_scratch/t3code` and use it as the reference implementation. If it's missing, clone it there; pull before relying on it.
 
 Think of Simplcode as T3 Code stripped down to its bare essentials. The essentials are:
 
@@ -66,7 +67,11 @@ Think of Simplcode as T3 Code stripped down to its bare essentials. The essentia
 
 Everything else is out, such as the built-in browser and terminals. When in doubt, leave it out.
 
-**There are no projects.** In T3 Code almost everything lives inside a project (working without one is possible but exceptional). Simplcode has no project concept at all: it's just agents. Don't port project-scoped models, settings, navigation or UI; when T3 Code code assumes a project, redesign it around agents instead.
+**Port the chat session, reinvent its container.** Everything inside a chat session (contracts, the orchestration engine, provider adapters, the server connection, client thread state, chat UI) is copied from T3 Code rather than rewritten. What Simplcode reinvents is the container around a session: how sessions are created, listed and opened.
+
+**There are no projects.** Users never see a project. T3 Code's engine needs one per thread, so a hidden project stands in for each folder; don't build project-scoped settings, navigation or UI.
+
+Port with `zap t t3port -- <command>` and follow [docs/internals/t3-port.md](docs/internals/t3-port.md): copy files with the tool (never by hand), don't restyle ported files, mark changed files `modified`, and cut unwanted dependencies with stubs at service boundaries.
 
 ## Standards and extensions
 

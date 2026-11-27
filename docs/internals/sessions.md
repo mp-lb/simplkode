@@ -1,5 +1,7 @@
 # Sessions
 
+> **Interim.** This describes the first, hand-built version. It's being replaced by code ported from T3 Code; see [t3-port.md](t3-port.md).
+
 A session is one conversation with an agent, running in a folder. (Earlier notes may call these chats.)
 
 ## Packages
