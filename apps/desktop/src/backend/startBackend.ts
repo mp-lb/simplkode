@@ -53,7 +53,6 @@ export const startBackend = async (input: {
 
   return {
     httpBaseUrl,
-    wsBaseUrl: `ws://127.0.0.1:${port}`,
     bearerToken,
     stop: () => child.kill("SIGTERM"),
   };

@@ -1,11 +1,12 @@
-import { AppAtomRegistryProvider } from "~/rpc/atomRegistry"
-import { I18nProvider } from "~/i18n/I18nProvider"
 import { getDesktop } from "./getDesktop"
+import { SessionsConnectionProvider } from "./server/SessionsConnectionProvider"
 import { SessionsScreen } from "./sessions/SessionsScreen"
 
-/** The window: T3 Code's state (atoms, i18n) around Simplcode's screens. */
+/** The window: the local server's sessions. */
 export function App() {
-  if (!getDesktop()) {
+  const desktop = getDesktop()
+
+  if (!desktop) {
     return (
       <main className="flex h-svh items-center justify-center p-6">
         <p role="alert">Open Simplcode in the desktop app.</p>
@@ -14,12 +15,10 @@ export function App() {
   }
 
   return (
-    <I18nProvider>
-      <AppAtomRegistryProvider>
-        <div className="flex h-svh flex-col">
-          <SessionsScreen />
-        </div>
-      </AppAtomRegistryProvider>
-    </I18nProvider>
+    <SessionsConnectionProvider server={desktop.server}>
+      <div className="flex h-svh flex-col">
+        <SessionsScreen />
+      </div>
+    </SessionsConnectionProvider>
   )
 }

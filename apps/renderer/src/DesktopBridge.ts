@@ -5,6 +5,11 @@ import type { BuildInfo } from "@mp-lb/simplcode-core"
 export type DesktopBridge = {
   build: BuildInfo
   updater: UpdaterApi
+  /** The local server that runs sessions. */
+  server: {
+    httpBaseUrl: string
+    bearerToken: () => Promise<string>
+  }
 }
 
 declare global {

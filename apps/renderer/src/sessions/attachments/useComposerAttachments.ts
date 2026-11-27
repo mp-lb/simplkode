@@ -1,12 +1,16 @@
-import type { EnvironmentId } from "@mp-lb/simplcode-contracts"
 import { useCallback, useState } from "react"
+import { useSessionsConnection } from "../../server/useSessionsConnection"
 import type { ComposerAttachment } from "./ComposerAttachment"
 import { createComposerAttachment } from "./createComposerAttachment"
-import { releaseAttachment } from "./releaseAttachment"
 import { uploadAttachment } from "./uploadAttachment"
 
+const releasePreview = (attachment: ComposerAttachment) => {
+  if (attachment.previewUrl) URL.revokeObjectURL(attachment.previewUrl)
+}
+
 /** The composer's attachments: each uploads as soon as it's added. */
-export function useComposerAttachments(environmentId: EnvironmentId | null) {
+export function useComposerAttachments() {
+  const connection = useSessionsConnection()
   const [attachments, setAttachments] = useState<ComposerAttachment[]>([])
 
   const update = useCallback(
@@ -21,39 +25,37 @@ export function useComposerAttachments(environmentId: EnvironmentId | null) {
 
   const add = useCallback(
     (files: ReadonlyArray<File>) => {
-      if (!environmentId || files.length === 0) return
+      if (!connection || files.length === 0) return
 
       const added = files.map(createComposerAttachment)
 
       setAttachments((current) => [...current, ...added])
 
       for (const attachment of added)
-        void uploadAttachment(environmentId, attachment).then((upload) =>
+        void uploadAttachment(connection, attachment).then((upload) =>
           update(attachment.id, upload)
         )
     },
-    [environmentId, update]
+    [connection, update]
   )
 
-  const remove = useCallback(
-    (attachment: ComposerAttachment) => {
-      setAttachments((current) =>
-        current.filter((candidate) => candidate.id !== attachment.id)
-      )
-      releaseAttachment(environmentId, attachment)
-    },
-    [environmentId]
-  )
+  // A removed upload is never sent; the server discards unsent uploads.
+  const remove = useCallback((attachment: ComposerAttachment) => {
+    setAttachments((current) =>
+      current.filter((candidate) => candidate.id !== attachment.id)
+    )
+
+    releasePreview(attachment)
+  }, [])
 
   /** Forgets the attachments after a send; the server now owns the uploads. */
   const clear = useCallback(() => {
     setAttachments((current) => {
-      for (const attachment of current)
-        if (attachment.previewUrl) URL.revokeObjectURL(attachment.previewUrl)
+      current.forEach(releasePreview)
 
       return []
     })
   }, [])
 
-  return { attachments, add, remove, clear }
+  return { attachments, add, remove, clear, canAttach: connection !== null }
 }

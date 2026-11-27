@@ -1,15 +1,12 @@
-import {
-  ProviderDriverKind,
-  ProviderInstanceId,
-} from "@mp-lb/simplcode-contracts"
+import { ProviderId } from "@mp-lb/simplcode-sessions"
 import { describe, expect, it } from "vitest"
 import type { ModelOption } from "./ModelOption"
 import { filterModelOptions } from "./filterModelOptions"
 
 const option = (model: string, title: string): ModelOption => ({
   key: model,
-  selection: { instanceId: ProviderInstanceId.make("claudeAgent"), model },
-  driverKind: ProviderDriverKind.make("claudeAgent"),
+  choice: { provider: ProviderId.make("claude"), model },
+  providerId: ProviderId.make("claude"),
   title,
   description: `Claude · ${model}`,
   isDefault: false,
@@ -29,6 +26,7 @@ describe("filterModelOptions", () => {
     expect(filterModelOptions(options, "HAIKU").map((o) => o.key)).toEqual([
       "claude-haiku-4-5",
     ])
+
     expect(filterModelOptions(options, "opus-5").map((o) => o.key)).toEqual([
       "claude-opus-5-5",
     ])

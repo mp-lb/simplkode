@@ -1,68 +1,33 @@
-import type { EnvironmentId } from "@mp-lb/simplcode-contracts"
-import { resolveAssetUrl } from "@mp-lb/simplcode-client-runtime/state/assets"
-import { runAttachmentUploadCycle } from "@mp-lb/simplcode-client-runtime/state/attachments"
-import * as Effect from "effect/Effect"
-import { appAtomRegistry } from "~/rpc/atomRegistry"
-import { readPreparedConnection } from "~/state/session"
+import type { SessionsConnection } from "../../server/SessionsConnection"
+import { callSessions } from "../../server/callSessions"
 import type { ComposerAttachment } from "./ComposerAttachment"
-import { attachmentEnvironment } from "./attachmentEnvironment"
 import { uploadBytes } from "./uploadBytes"
 
-/** Uploads an attachment with T3 Code's upload cycle; resolves to its new state. */
+/** Uploads an attachment to the local server; resolves to its new state. */
 export async function uploadAttachment(
-  environmentId: EnvironmentId,
+  connection: SessionsConnection,
   attachment: ComposerAttachment
 ): Promise<ComposerAttachment["upload"]> {
-  const result = await Effect.runPromise(
-    runAttachmentUploadCycle({
-      registry: appAtomRegistry,
-      createUploadUrl: attachmentEnvironment.createUploadUrl,
-      remove: attachmentEnvironment.remove,
-      environmentId,
-      upload:
-        attachment.kind === "image"
-          ? {
-              type: "image",
-              name: attachment.name,
-              mimeType: attachment.mimeType as never,
-              sizeBytes: attachment.sizeBytes,
-            }
-          : {
-              type: "file",
-              name: attachment.name,
-              mimeType: attachment.mimeType,
-              sizeBytes: attachment.sizeBytes,
-            },
-      resolveUploadUrl: (relativeUrl) => {
-        const connection = readPreparedConnection(environmentId)
-
-        return connection
-          ? resolveAssetUrl(connection.httpBaseUrl, relativeUrl)
-          : null
-      },
-      transport: (url) =>
-        Effect.tryPromise((signal) =>
-          uploadBytes({
-            url,
-            file: attachment.file,
-            mimeType: attachment.mimeType,
-            signal,
-          })
-        ),
+  const prepared = await callSessions(
+    connection.client.prepareUpload({
+      name: attachment.name,
+      mimeType: attachment.file.type,
+      sizeBytes: attachment.file.size,
     })
   )
 
-  if (result.status === "uploaded")
-    return { status: "ready", attachmentId: result.attachmentId }
+  if (!prepared.ok) return { status: "failed", reason: prepared.message }
 
-  console.error("Attachment upload failed", result.step, result.error)
+  try {
+    await uploadBytes({
+      url: new URL(prepared.value.uploadUrl, connection.httpBaseUrl).toString(),
+      file: attachment.file,
+    })
+  } catch (error) {
+    console.error("Attachment upload failed", error)
 
-  return { status: "failed", reason: describeUploadFailure(result.step) }
+    return { status: "failed", reason: "Upload failed" }
+  }
+
+  return { status: "ready", attachmentId: prepared.value.attachmentId }
 }
-
-const describeUploadFailure = (step: "mint" | "resolve-url" | "transfer") =>
-  step === "mint"
-    ? "Upload couldn't start"
-    : step === "resolve-url"
-      ? "Not connected"
-      : "Upload failed"

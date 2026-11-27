@@ -10,8 +10,8 @@ Think of Simplcode as T3 Code stripped down to its bare essentials. The essentia
 
 Everything else is out, such as the built-in browser and terminals. When in doubt, leave it out.
 
-**Port the chat session, reinvent its container.** Everything inside a chat session (contracts, the orchestration engine, provider adapters, the server connection, client thread state, chat UI) is copied from T3 Code rather than rewritten. What Simplcode reinvents is the container around a session: how sessions are created, listed and opened.
+**Port the engine, seal it behind the sessions interface.** T3 Code's engine (contracts, orchestration, provider adapters, persistence) is copied rather than rewritten, and lives only inside the server. Everything users and clients see is Simplcode's own and goes through the sessions interface (`packages/sessions`, see [docs/internals/sessions-interface.md](docs/internals/sessions-interface.md)). No T3 type or concept may cross it: `apps/server/src/sessions` is the one place that translates.
 
-**There are no projects.** Users never see a project. T3 Code's engine needs one per thread, so a hidden project stands in for each folder; don't build project-scoped settings, navigation or UI.
+**There are no projects or folders.** Users never pick a project or folder. T3 Code's engine needs a project per thread, so every session belongs to its hidden scratch project and runs in its own hidden folder; users mention projects in the prompt. Don't build project-scoped settings, navigation or UI.
 
 Port with `zap t t3port -- <command>` and follow [docs/internals/t3-port.md](docs/internals/t3-port.md): copy files with the tool (never by hand), don't restyle ported files, mark changed files `modified`, and cut unwanted dependencies with stubs at service boundaries.

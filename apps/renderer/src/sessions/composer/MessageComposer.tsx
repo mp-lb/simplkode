@@ -1,15 +1,14 @@
-import type { ChatAttachment, EnvironmentId } from "@mp-lb/simplcode-contracts"
+import type { AttachmentId } from "@mp-lb/simplcode-sessions"
 import { ArrowUp, Square } from "lucide-react"
 import { type ReactNode, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import { toChatAttachments } from "../attachments/toChatAttachments"
+import { readyAttachmentIds } from "../attachments/readyAttachmentIds"
 import { useComposerAttachments } from "../attachments/useComposerAttachments"
 import { AttachButton } from "./AttachButton"
 import { AttachmentStrip } from "./AttachmentStrip"
 
 type MessageComposerProps = {
-  environmentId: EnvironmentId | null
   placeholder: string
   disabled?: boolean
   running?: boolean
@@ -17,7 +16,7 @@ type MessageComposerProps = {
   leadingControls?: ReactNode
   /** Controls beside the send button, such as the model. */
   trailingControls?: ReactNode
-  onSend: (text: string, attachments: ChatAttachment[]) => Promise<boolean>
+  onSend: (text: string, attachments: AttachmentId[]) => Promise<boolean>
   onStop?: () => void
 }
 
@@ -26,7 +25,6 @@ type MessageComposerProps = {
  * attached, pasted or dropped; sending waits until they've uploaded.
  */
 export function MessageComposer({
-  environmentId,
   placeholder,
   disabled = false,
   running = false,
@@ -37,9 +35,12 @@ export function MessageComposer({
 }: MessageComposerProps) {
   const [text, setText] = useState("")
   const [sending, setSending] = useState(false)
-  const { attachments, add, remove, clear } =
-    useComposerAttachments(environmentId)
-  const ready = toChatAttachments(attachments)
+
+  const { attachments, add, remove, clear, canAttach } =
+    useComposerAttachments()
+
+  const ready = readyAttachmentIds(attachments)
+
   const canSend =
     !disabled &&
     !sending &&
@@ -100,7 +101,7 @@ export function MessageComposer({
         }}
       />
       <div className="flex items-center gap-1 p-1">
-        <AttachButton disabled={disabled || !environmentId} onFiles={add} />
+        <AttachButton disabled={disabled || !canAttach} onFiles={add} />
         {leadingControls}
         <div className="flex-1" />
         {trailingControls}

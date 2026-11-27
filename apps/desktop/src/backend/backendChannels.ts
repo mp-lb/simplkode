@@ -1,9 +1,6 @@
-/** IPC channels behind the preload's `desktopBridge`, in T3 Code's shape. */
+/** IPC channels behind the preload's `simplcode.server`. */
 export const backendChannels = {
-  /** Synchronous: the window reads its server's URLs while it boots. */
-  getBootstraps: "simplcode:backend:get-bootstraps",
+  /** Synchronous: the window reads its server's address while it boots. */
+  getHttpBaseUrl: "simplcode:backend:get-http-base-url",
   getBearerToken: "simplcode:backend:get-bearer-token",
-  pickFolder: "simplcode:backend:pick-folder",
-  getClientSettings: "simplcode:backend:get-client-settings",
-  setClientSettings: "simplcode:backend:set-client-settings",
 } as const;

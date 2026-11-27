@@ -1,89 +1,72 @@
-import type { EnvironmentId, ThreadId } from "@mp-lb/simplcode-contracts"
+import type { SessionId } from "@mp-lb/simplcode-sessions"
 import { useAtom } from "jotai"
-import { AccessModePicker } from "./access/AccessModePicker"
-import { lastRuntimeModeAtom } from "./access/lastRuntimeModeAtom"
-import { useSupportedRuntimeModes } from "./access/useSupportedRuntimeModes"
+import { callSessions } from "../server/callSessions"
+import { useSessionsConnection } from "../server/useSessionsConnection"
+import { AccessPicker } from "./access/AccessPicker"
+import { lastAccessAtom } from "./access/lastAccessAtom"
+import { supportedAccess } from "./access/supportedAccess"
 import { MessageComposer } from "./composer/MessageComposer"
+import { useProviders } from "./data/useProviders"
 import { ModelPicker } from "./model/ModelPicker"
-import { lastModelSelectionAtom } from "./model/lastModelSelectionAtom"
-import { resolveDraftModelSelection } from "./model/resolveDraftModelSelection"
-import { useModelOptions } from "./model/useModelOptions"
-import { useStartSession } from "./useStartSession"
+import { lastModelAtom } from "./model/lastModelAtom"
+import { resolveDraftModel } from "./model/resolveDraftModel"
+import { toModelOptions } from "./model/toModelOptions"
 
-/** The composer of a draft: its first message starts the session. */
+/** The composer of a draft: its first prompt starts the session. */
 export function DraftComposer({
-  environmentId,
-  folder,
-  canOperate,
   onStarted,
   onError,
 }: {
-  environmentId: EnvironmentId
-  folder: string | null
-  canOperate: boolean
-  onStarted: (threadId: ThreadId) => void
+  onStarted: (id: SessionId) => void
   onError: (message: string | null) => void
 }) {
-  const options = useModelOptions(environmentId)
-  const [lastModel, setLastModel] = useAtom(lastModelSelectionAtom)
-  const [runtimeMode, setRuntimeMode] = useAtom(lastRuntimeModeAtom)
-  const modelSelection = resolveDraftModelSelection(options, lastModel)
-  const modes = useSupportedRuntimeModes(
-    environmentId,
-    modelSelection?.instanceId ?? null
-  )
-  const startSession = useStartSession()
+  const connection = useSessionsConnection()
+  const providers = useProviders()
+  const options = toModelOptions(providers ?? [])
+  const [lastModel, setLastModel] = useAtom(lastModelAtom)
+  const [lastAccess, setLastAccess] = useAtom(lastAccessAtom)
+  const model = resolveDraftModel(options, lastModel)
+  const levels = supportedAccess(providers, model?.provider ?? null)
+  const access = levels.includes(lastAccess) ? lastAccess : levels[0]!
 
   return (
     <MessageComposer
-      environmentId={environmentId}
       placeholder={
-        !canOperate
-          ? "Signing in…"
-          : !modelSelection
+        !connection || !providers
+          ? "Connecting to the local server…"
+          : !model
             ? "No agent is ready. Check that Claude or Codex is installed."
             : "What should we work on?"
       }
-      disabled={!canOperate || !folder || !modelSelection}
+      disabled={!connection || !model}
       leadingControls={
-        <AccessModePicker
-          modes={modes}
-          value={modes.includes(runtimeMode) ? runtimeMode : modes[0]!}
-          onChange={setRuntimeMode}
-        />
+        <AccessPicker levels={levels} value={access} onChange={setLastAccess} />
       }
       trailingControls={
-        <ModelPicker
-          options={options}
-          value={modelSelection}
-          onChange={setLastModel}
-        />
+        <ModelPicker options={options} value={model} onChange={setLastModel} />
       }
       onSend={async (text, attachments) => {
-        if (!folder || !modelSelection) return false
+        if (!connection || !model) return false
 
         onError(null)
 
-        try {
-          onStarted(
-            await startSession({
-              environmentId,
-              folder,
-              text,
-              attachments,
-              modelSelection,
-              runtimeMode: modes.includes(runtimeMode)
-                ? runtimeMode
-                : modes[0]!,
-            })
-          )
+        const result = await callSessions(
+          connection.client.start({
+            prompt: { text, attachments },
+            model,
+            access,
+          })
+        )
 
-          return true
-        } catch (cause) {
-          onError(cause instanceof Error ? cause.message : String(cause))
+        if (!result.ok) {
+          onError(result.message)
 
           return false
         }
+
+        onStarted(result.value)
+
+        return true
       }}
     />
   )

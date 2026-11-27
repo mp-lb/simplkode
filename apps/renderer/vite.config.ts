@@ -10,8 +10,6 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": resolve(import.meta.dirname, "./src"),
-      // Code ported from T3 Code's apps/web imports through `~`.
-      "~": resolve(import.meta.dirname, "./src/t3"),
     },
   },
 })

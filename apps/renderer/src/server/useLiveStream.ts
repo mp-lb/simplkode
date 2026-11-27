@@ -1,0 +1,43 @@
+import * as Effect from "effect/Effect"
+import * as Fiber from "effect/Fiber"
+import * as Schedule from "effect/Schedule"
+import * as Stream from "effect/Stream"
+import { useEffect, useState } from "react"
+
+/**
+ * Follows a stream while mounted, folding its items into state. Each
+ * (re)start of the stream begins again from `initial`; a failed stream
+ * restarts after a second.
+ */
+export function useLiveStream<A, S>(
+  stream: Stream.Stream<A, unknown> | null,
+  initial: S,
+  fold: (state: S, item: A) => S
+): S {
+  const [state, setState] = useState(initial)
+
+  useEffect(() => {
+    if (!stream) return
+
+    const fiber = Effect.runFork(
+      stream.pipe(
+        Stream.onStart(Effect.sync(() => setState(initial))),
+        Stream.runForEach((item) =>
+          Effect.sync(() => setState((current) => fold(current, item)))
+        ),
+        Effect.tapCause((cause) =>
+          Effect.sync(() => console.warn("Live stream failed", cause))
+        ),
+        Effect.retry(Schedule.spaced("1 second"))
+      )
+    )
+
+    return () => {
+      Effect.runFork(Fiber.interrupt(fiber))
+    }
+    // `initial` and `fold` are fixed for a given stream.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stream])
+
+  return state
+}

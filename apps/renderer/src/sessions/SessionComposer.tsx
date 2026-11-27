@@ -1,134 +1,88 @@
-import type {
-  EnvironmentId,
-  ModelSelection,
-  RuntimeMode,
-  ThreadId,
-} from "@mp-lb/simplcode-contracts"
+import type { Session } from "@mp-lb/simplcode-sessions"
 import { useSetAtom } from "jotai"
-import { newMessageId } from "~/lib/utils"
-import { useOrchestrationCommand } from "~/state/use-orchestration-command"
-import { threadEnvironment } from "~/state/threads"
-import { DEFAULT_INTERACTION_MODE } from "~/types"
-import { AccessModePicker } from "./access/AccessModePicker"
-import { lastRuntimeModeAtom } from "./access/lastRuntimeModeAtom"
-import { useSupportedRuntimeModes } from "./access/useSupportedRuntimeModes"
+import { callSessions } from "../server/callSessions"
+import { useSessionsConnection } from "../server/useSessionsConnection"
+import { AccessPicker } from "./access/AccessPicker"
+import { lastAccessAtom } from "./access/lastAccessAtom"
+import { supportedAccess } from "./access/supportedAccess"
 import { MessageComposer } from "./composer/MessageComposer"
+import { useProviders } from "./data/useProviders"
 import { ModelPicker } from "./model/ModelPicker"
-import { lastModelSelectionAtom } from "./model/lastModelSelectionAtom"
-import { useModelOptions } from "./model/useModelOptions"
+import { lastModelAtom } from "./model/lastModelAtom"
+import { toModelOptions } from "./model/toModelOptions"
 
-/** A session's composer: follow-ups, stopping, and its model and access mode. */
+/** A session's composer: follow-ups, stopping, and its model and access level. */
 export function SessionComposer({
-  environmentId,
-  threadId,
-  modelSelection,
-  runtimeMode,
-  canOperate,
-  running,
+  session,
   onError,
 }: {
-  environmentId: EnvironmentId
-  threadId: ThreadId
-  modelSelection: ModelSelection | null
-  runtimeMode: RuntimeMode
-  canOperate: boolean
-  running: boolean
+  session: Session
   onError: (message: string | null) => void
 }) {
-  const command = { reportFailure: false } as const
-  const startTurn = useOrchestrationCommand(
-    threadEnvironment.startTurn,
-    command
+  const connection = useSessionsConnection()
+  const providers = useProviders()
+  const setLastModel = useSetAtom(lastModelAtom)
+  const setLastAccess = useSetAtom(lastAccessAtom)
+
+  // A session keeps its provider; only that provider's models are offered.
+  const options = toModelOptions(providers ?? []).filter(
+    (option) => option.providerId === session.model.provider
   )
-  const interruptTurn = useOrchestrationCommand(
-    threadEnvironment.interruptTurn,
-    command
-  )
-  const setModelSelection = useOrchestrationCommand(
-    threadEnvironment.setModelSelection,
-    command
-  )
-  const setRuntimeMode = useOrchestrationCommand(
-    threadEnvironment.setRuntimeMode,
-    command
-  )
-  const setLastModel = useSetAtom(lastModelSelectionAtom)
-  const setLastRuntimeMode = useSetAtom(lastRuntimeModeAtom)
-  // A session keeps its agent; only that agent's models are offered.
-  const options = useModelOptions(environmentId).filter(
-    (option) => option.selection.instanceId === modelSelection?.instanceId
-  )
-  const modes = useSupportedRuntimeModes(
-    environmentId,
-    modelSelection?.instanceId ?? null
-  )
+
+  const busy = session.status !== "idle"
+
+  const call = async (effect: Parameters<typeof callSessions>[0]) => {
+    onError(null)
+
+    const result = await callSessions(effect)
+
+    if (!result.ok) onError(result.message)
+
+    return result.ok
+  }
 
   return (
     <MessageComposer
-      environmentId={environmentId}
-      placeholder={
-        !canOperate
-          ? "Signing in…"
-          : running
-            ? "Steer or queue a message…"
-            : "Reply…"
-      }
-      disabled={!canOperate}
-      running={running}
+      placeholder={busy ? "Steer the agent…" : "Reply…"}
+      disabled={!connection}
+      running={busy}
       leadingControls={
-        <AccessModePicker
-          modes={modes}
-          value={runtimeMode}
-          disabled={!canOperate}
-          onChange={(mode) => {
-            setLastRuntimeMode(mode)
-            void setRuntimeMode({
-              environmentId,
-              input: { threadId, runtimeMode: mode },
-            })
+        <AccessPicker
+          levels={supportedAccess(providers, session.model.provider)}
+          value={session.access}
+          disabled={!connection}
+          onChange={(access) => {
+            setLastAccess(access)
+            if (connection)
+              void call(connection.client.update({ id: session.id, access }))
           }}
         />
       }
       trailingControls={
         <ModelPicker
           options={options}
-          value={modelSelection}
-          disabled={!canOperate}
-          onChange={(selection) => {
-            setLastModel(selection)
-            void setModelSelection({
-              environmentId,
-              input: { threadId, modelSelection: selection },
-            })
+          value={session.model}
+          disabled={!connection}
+          onChange={(model) => {
+            setLastModel(model)
+            if (connection)
+              void call(connection.client.update({ id: session.id, model }))
           }}
         />
       }
-      onStop={() => void interruptTurn({ environmentId, input: { threadId } })}
-      onSend={async (text, attachments) => {
-        onError(null)
-
-        const result = await startTurn({
-          environmentId,
-          input: {
-            threadId,
-            message: {
-              messageId: newMessageId(),
-              role: "user",
-              text,
-              attachments,
-            },
-            runtimeMode,
-            interactionMode: DEFAULT_INTERACTION_MODE,
-            createdAt: new Date().toISOString(),
-          },
-        })
-
-        if (result._tag === "Success") return true
-
-        onError("The message couldn't be sent.")
-
-        return false
+      onStop={() => {
+        if (connection) void call(connection.client.stop({ id: session.id }))
       }}
+      onSend={async (text, attachments) =>
+        connection
+          ? call(
+              connection.client.send({
+                id: session.id,
+                prompt: { text, attachments },
+              })
+            )
+          : false
+      }
     />
   )
 }

@@ -1,41 +1,36 @@
 # Porting from T3 Code
 
-Simplcode reuses T3 Code's chat session wholesale and reinvents only the container around it. The port is incremental: decide scope from the top (entry files and cuts), then copy bottom-up, one layer at a time, so every layer compiles and tests against what's already there.
+Simplcode reuses T3 Code's chat engine wholesale and seals it behind its own sessions interface ([sessions-interface.md](sessions-interface.md)). The port is incremental: decide scope from the top (entry files and cuts), then copy bottom-up, one layer at a time, so every layer compiles and tests against what's already there.
 
 ## The boundary
 
-**The session (ported from T3 Code)**
+**The engine (ported from T3 Code, inside the server)**
 
 - **Contracts:** Effect Schema types for threads, runs, attempts, execution nodes, messages, provider sessions, runtime requests (approvals and questions), checkpoints; plus the RPC group.
 - **Engine:** T3's orchestration-v2, which is event-sourced. Commands go to the Orchestrator, which decides events and side effects under per-thread locks. Events and projections commit in one SQLite transaction, and an outbox worker runs the side effects (start, steer or interrupt a provider turn; respond to a request; checkpoint; rollback).
 - **Providers:** `ProviderAdapterV2` and the Claude and Codex adapters.
-- **Connection:** Effect RPC over WebSocket to a server process that the desktop app spawns.
-- **Client state:** client-runtime's per-thread subscription (a snapshot, then events) and its command operations, read in React through Effect atoms.
-- **Chat UI:** timeline, composer, attachments, reasoning, tool rows, approvals.
+- **Server:** T3's `server.ts` and `ws.ts`, trimmed to what the engine needs.
 
-**The container (Simplcode's own)**
+**Simplcode's own**
 
-- Creating, listing, naming, archiving and opening sessions: the sidebar, routes, the new-session draft, and the header.
-- **No projects for users.** T3 requires a `projectId` on every thread, but a thread's working folder is its own `worktreePath`, and the project is mostly a default folder plus a settings key. Simplcode gives each folder a hidden project, as T3's "No project" mode already does for scratch threads, and always sets the thread's `worktreePath`.
-
-**The seam:** `orchestration.launchThread` / `thread.create` (with `projectId` and `worktreePath`), `orchestration.subscribeShell` for the session list, and a chat view keyed by `{ environmentId, threadId }`.
+- **The sessions interface** (`packages/sessions`): nine calls, with no T3 concept in them.
+- **The translation** (`apps/server/src/sessions`): serves the interface at `GET /sessions` by driving T3's RPC handlers in-process (`makeEngineClientFactory` in `ws.ts`), and translates threads, projections and provider instances into sessions, transcripts and providers. Nothing else in Simplcode touches the engine.
+- **The desktop UI** (`apps/renderer`): talks only to the sessions interface. No T3 client code is ported.
+- **No projects for users.** T3 requires a `projectId` on every thread. Every session belongs to the engine's scratch project and runs in its own folder under the server home (`sessions/<id>`), through T3's existing-worktree strategy.
 
 ## Layout
 
 The tool mirrors paths within each mapping in `t3-port.json`:
 
-| T3 Code                                       | Simplcode                     | Status                                                                                      |
-| --------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------- |
-| `packages/contracts/src`                      | `packages/contracts/src`      | All ported                                                                                  |
-| `packages/shared/src`                         | `packages/shared/src`         | What the adapters need                                                                      |
-| `packages/provider-core/src`                  | `packages/provider-core/src`  | What the adapters need                                                                      |
-| `packages/effect-codex-app-server/{src,test}` | same                          | What the Codex adapter needs                                                                |
-| `packages/tailscale/src`                      | `packages/tailscale/src`      | All ported                                                                                  |
-| `packages/provider-acp/src`                   | `packages/provider-acp/src`   | One stub: the Linux process-tree controller                                                 |
-| `apps/server/src`                             | `apps/server/src`             | Claude and Codex adapters and their dependencies; engine, persistence and transport to come |
-| `apps/desktop/src/backend`                    | `apps/desktop/src/backend`    | Planned: spawning the server                                                                |
-| `packages/client-runtime/src`                 | `packages/client-runtime/src` | Planned                                                                                     |
-| `apps/web/src`                                | `apps/renderer/src`           | Planned: chat UI                                                                            |
+| T3 Code                                       | Simplcode                    | Status                                                       |
+| --------------------------------------------- | ---------------------------- | ------------------------------------------------------------ |
+| `packages/contracts/src`                      | `packages/contracts/src`     | All ported                                                   |
+| `packages/shared/src`                         | `packages/shared/src`        | What the adapters need                                       |
+| `packages/provider-core/src`                  | `packages/provider-core/src` | What the adapters need                                       |
+| `packages/effect-codex-app-server/{src,test}` | same                         | What the Codex adapter needs                                 |
+| `packages/tailscale/src`                      | `packages/tailscale/src`     | All ported                                                   |
+| `packages/provider-acp/src`                   | `packages/provider-acp/src`  | One stub: the Linux process-tree controller                  |
+| `apps/server/src`                             | `apps/server/src`            | Engine, Claude and Codex adapters, persistence and transport |
 
 ## Order
 
@@ -46,8 +41,8 @@ Scope is decided top-down; porting goes bottom-up.
 3. **Engine** (done): the Orchestrator and its runtime layer (`orchestration-v2/Orchestrator.ts`, `runtimeLayer.ts`). With the adapters that's about 590 files and 290k lines, with 41 stubs. `runtimeLayer.ts` is trimmed to leave out workflows, peer links, secret requests, feedback cards and guest sharing.
    - Its testkit is ported too (`orchestration-v2/testkit`), with the Claude and Codex replay fixtures: recorded provider transcripts replayed through the real Orchestrator, covering turns, tool calls, approvals, interrupts, steering, subagents, plans and rollback. Cursor's recovery case and the CLIProxy usage-limit case are removed from their suites.
 4. **Server and transport** (done for the session path): T3's `server.ts` and `ws.ts`, trimmed to the session subset, behind Simplcode's entry point `apps/server/src/simplcode/main.ts`. It serves T3's HTTP auth routes and the WebSocket RPC (orchestration, server config and settings, provider auth, projects, files, MCP apps); every other RPC and unported HTTP route group fails as unsupported. `pnpm --filter @mp-lb/simplcode-server smoke [folder] [message]` starts it as the desktop app will (bootstrap token on fd 3), signs in, and runs one real Claude session over the socket. Next: the desktop app spawning it, as T3's `DesktopBackendManager` does.
-5. **Desktop and client** (done for the session path): the desktop app starts the server (`apps/desktop/src/backend`) and exposes the part of T3's `window.desktopBridge` its connection code uses. `packages/client-runtime` is T3's client runtime, and `apps/renderer/src/t3` (alias `~`) holds T3's web wiring: connection runtime, atom registry, thread and project state, i18n and timeline derivation. The renderer compiles with T3's web compiler settings and typechecks with tsgo.
-6. **Chat UI** (first version): Simplcode's own screens in `apps/renderer/src/sessions` read T3's atoms and run its commands. A session runs in the server's scratch project with its folder as the workspace (T3's existing-worktree strategy), so there are no user-visible projects. The composer handles attachments (T3's signed upload URLs; images, files, and document text via `bin.ts __document-text`), a model picker (Forum's design, fed by T3's provider instances; a session keeps its agent), and T3's access modes. Pending approvals show as a card above the composer, answered with T3's `respondToApproval`. Reasoning items render as collapsible thinking rows. Not yet: questions from the agent (`user_input` requests), reasoning effort and other model options, rich tool rows.
+5. **Desktop app** (done): the desktop app starts the server as T3's does (`apps/desktop/src/backend`) and gives the window its address and a bearer token (`window.simplcode.server`).
+6. **Sessions interface** (done): `packages/sessions` defines it, `apps/server/src/sessions` serves it over the engine, and the renderer's screens (`apps/renderer/src/sessions`) use only it. This replaced the first version of the UI, which ran on T3's client runtime (`packages/client-runtime` and T3's web wiring in `apps/renderer/src/t3`); both were deleted.
 
 ## Rules
 
@@ -66,7 +61,7 @@ Scope is decided top-down; porting goes bottom-up.
 - **Generate stubs for whole cut subsystems.** `zap t t3port -- stub-cuts` writes a placeholder for every cut module ported code imports, exporting just the names it uses (typed `any`): layers provide nothing, and anything else throws `SimplcodeUnsupportedError` when called or yielded. It also tops up hand-written stubs with names they lack. Placeholders are only safe off the happy path: anything called at startup or on the session path needs a hand-written stub with real types and behaviour (for example `cloud/traceRelayRequest.ts`, which wraps every HTTP request).
 - **Trim composition roots instead of stubbing services only to wire them in.** `runtimeLayer.ts` builds every engine service; dropping a feature's wiring there (marked `modified`) beats stubbing a service nothing else calls.
 - **Skip tests that exercise stubbed behaviour.** List them under `skippedTests` in `t3-port.json` with the reason; `tests` won't copy them again.
-- **The resolver follows package export maps and apps/web's `~` alias.** A ported package that T3 imports through named subpaths (such as `@t3tools/client-runtime/model-traits`) needs T3's `exports` map in its package.json.
+- **The resolver follows package export maps.** A ported package that T3 imports through named subpaths needs T3's `exports` map in its package.json.
 - **Look for files imports don't reach.** The planner only follows imports, so check for entry scripts started by path (such as `process-launcher.ts`), JSON assets, recorded transcripts (`testkit/fixtures/*/<provider>_transcript.ndjson`, copied for Claude and Codex only), test fixtures outside `src`, and integration tests whose names don't match a source file (`*.integration.test.ts`).
 - **Package names change only in module specifiers.** Strings that name T3 packages, such as Effect service tags (`"@t3tools/shared/HostProcess/Platform"`), stay as upstream wrote them, so stubs copy upstream tags verbatim.
 

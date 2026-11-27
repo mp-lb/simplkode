@@ -32,7 +32,7 @@ export function ModelPickerItem({
       onClick={onSelect}
     >
       <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center bg-background text-foreground ring-1 ring-border">
-        <ProviderIcon driverKind={option.driverKind} className="size-4" />
+        <ProviderIcon providerId={option.providerId} className="size-4" />
       </span>
       <span className="min-w-0 flex-1">
         <span

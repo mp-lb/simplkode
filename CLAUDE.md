@@ -37,10 +37,10 @@ In general, follow the boy scout principle. But if you come across tech debt tha
 Simplcode 🎼 is a coding agent orchestrator, shipped as an Electron desktop app. It is a pnpm workspace: applications live in `apps/`, shared packages in `packages/`, and shared tooling config in `etc/`.
 
 - `apps/desktop` (`@mp-lb/simplcode-desktop`): Electron main process and sandboxed preload. Orchestration and anything needing Node or the OS runs here. Its build bundles `apps/renderer` into `dist/renderer`.
-- `apps/renderer` (`@mp-lb/simplcode-renderer`): React + Vite + shadcn UI loaded by the desktop window. It is not deployed as a website. It reaches the main process through the `window.simplcode` and `window.desktopBridge` preload bridges, and the local server over HTTP and WebSocket. `src/t3` holds code ported from T3 Code's web app; `src/sessions` is Simplcode's own session UI.
+- `apps/renderer` (`@mp-lb/simplcode-renderer`): React + Vite + shadcn UI loaded by the desktop window. It is not deployed as a website. It reaches the main process through the `window.simplcode` preload bridge, and the local server only through the sessions interface (`packages/sessions`). `src/sessions` holds the session screens.
 - `apps/landing-page` (`@mp-lb/simplcode-landing-page`): Next.js marketing and download page.
 - `packages/core` (`@mp-lb/simplcode-core`): domain logic and Zod schemas shared by main and renderer.
-- `packages/sessions` (`@mp-lb/simplcode-sessions`): Simplcode's sessions interface, the one way clients start, drive and watch chat sessions. Clients use it instead of the ported T3 Code packages. See [docs/internals/sessions-interface.md](docs/internals/sessions-interface.md).
+- `packages/sessions` (`@mp-lb/simplcode-sessions`): Simplcode's sessions interface, the one way clients start, drive and watch chat sessions. Clients never use the ported T3 Code packages; `apps/server/src/sessions` is the only code that touches both. See [docs/internals/sessions-interface.md](docs/internals/sessions-interface.md).
 - `packages/contracts` (`@mp-lb/simplcode-contracts`): session contracts ported from T3 Code (Effect Schema). See [docs/internals/t3-port.md](docs/internals/t3-port.md).
 - `apps/server`, `packages/shared`, `packages/provider-core` and the other ported packages: T3 Code's chat session engine (orchestration, the Claude and Codex adapters, persistence), ported as described in [docs/internals/t3-port.md](docs/internals/t3-port.md). The desktop app will run `apps/server` as a local child process and talk to it over WebSocket RPC.
 
@@ -64,9 +64,9 @@ Think of Simplcode as T3 Code stripped down to its bare essentials. The essentia
 
 Everything else is out, such as the built-in browser and terminals. When in doubt, leave it out.
 
-**Port the chat session, reinvent its container.** Everything inside a chat session (contracts, the orchestration engine, provider adapters, the server connection, client thread state, chat UI) is copied from T3 Code rather than rewritten. What Simplcode reinvents is the container around a session: how sessions are created, listed and opened.
+**Port the engine, seal it behind the sessions interface.** T3 Code's engine (contracts, orchestration, provider adapters, persistence) is copied rather than rewritten, and lives only inside the server. Everything users and clients see is Simplcode's own and goes through the sessions interface (`packages/sessions`, see [docs/internals/sessions-interface.md](docs/internals/sessions-interface.md)). No T3 type or concept may cross it: `apps/server/src/sessions` is the one place that translates.
 
-**There are no projects.** Users never see a project. T3 Code's engine needs one per thread, so a hidden project stands in for each folder; don't build project-scoped settings, navigation or UI.
+**There are no projects or folders.** Users never pick a project or folder. T3 Code's engine needs a project per thread, so every session belongs to its hidden scratch project and runs in its own hidden folder; users mention projects in the prompt. Don't build project-scoped settings, navigation or UI.
 
 Port with `zap t t3port -- <command>` and follow [docs/internals/t3-port.md](docs/internals/t3-port.md): copy files with the tool (never by hand), don't restyle ported files, mark changed files `modified`, and cut unwanted dependencies with stubs at service boundaries.
 

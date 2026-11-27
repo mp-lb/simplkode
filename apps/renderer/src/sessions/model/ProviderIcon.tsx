@@ -1,18 +1,22 @@
-import type { ProviderDriverKind } from "@mp-lb/simplcode-contracts"
 import { Bot } from "lucide-react"
-import { ClaudeAI, OpenAI } from "~/components/Icons"
+import { AntigravityIcon } from "./icons/AntigravityIcon"
+import { ClaudeIcon } from "./icons/ClaudeIcon"
+import { OpenAIIcon } from "./icons/OpenAIIcon"
 
-/** The agent's logo: Claude, Codex (OpenAI), or a generic bot. */
+/** A provider's logo, or a generic bot for providers without one. */
 export function ProviderIcon({
-  driverKind,
+  providerId,
   className,
 }: {
-  driverKind: ProviderDriverKind | null
+  providerId: string | null
   className?: string
 }) {
-  if (driverKind === "claudeAgent") return <ClaudeAI className={className} />
+  if (providerId === "claude") return <ClaudeIcon className={className} />
 
-  if (driverKind === "codex") return <OpenAI className={className} />
+  if (providerId === "codex") return <OpenAIIcon className={className} />
+
+  if (providerId === "antigravity")
+    return <AntigravityIcon className={className} />
 
   return <Bot className={className} />
 }

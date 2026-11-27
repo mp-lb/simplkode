@@ -1,4 +1,4 @@
-import type { ModelSelection } from "@mp-lb/simplcode-contracts"
+import type { ModelChoice } from "@mp-lb/simplcode-sessions"
 import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import {
@@ -11,11 +11,11 @@ import { ModelPickerItem } from "./ModelPickerItem"
 import { ModelPickerSearch } from "./ModelPickerSearch"
 import { ProviderIcon } from "./ProviderIcon"
 import { filterModelOptions } from "./filterModelOptions"
-import { modelOptionKey } from "./modelOptionKey"
+import { modelChoiceKey } from "./modelChoiceKey"
 
 /**
  * The composer's model picker (Forum's design): an icon button showing the
- * agent's logo, opening a searchable list of models.
+ * provider's logo, opening a searchable list of models.
  */
 export function ModelPicker({
   options,
@@ -24,19 +24,21 @@ export function ModelPicker({
   onChange,
 }: {
   options: ReadonlyArray<ModelOption>
-  value: ModelSelection | null
+  value: ModelChoice | null
   disabled?: boolean
-  onChange: (selection: ModelSelection) => void
+  onChange: (choice: ModelChoice) => void
 }) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
   const [activeKey, setActiveKey] = useState<string | null>(null)
-  const selectedKey = value ? modelOptionKey(value) : null
+  const selectedKey = value ? modelChoiceKey(value) : null
   const selected = options.find((option) => option.key === selectedKey)
+
   const visible = useMemo(
     () => filterModelOptions(options, query),
     [options, query]
   )
+
   const active =
     visible.find((option) => option.key === activeKey) ??
     visible.find((option) => option.key === selectedKey) ??
@@ -45,7 +47,7 @@ export function ModelPicker({
   const pick = (option: ModelOption | undefined) => {
     if (!option) return
 
-    onChange(option.selection)
+    onChange(option.choice)
     setOpen(false)
   }
 
@@ -85,7 +87,7 @@ export function ModelPicker({
         }
       >
         <ProviderIcon
-          driverKind={selected?.driverKind ?? null}
+          providerId={selected?.providerId ?? value?.provider ?? null}
           className="size-4"
         />
       </PopoverTrigger>

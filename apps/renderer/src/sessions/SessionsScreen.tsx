@@ -1,8 +1,7 @@
-import type { ThreadId } from "@mp-lb/simplcode-contracts"
+import type { SessionId } from "@mp-lb/simplcode-sessions"
 import { useState } from "react"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
-import { usePrimaryEnvironmentId } from "~/state/environments"
 import { DevBanner } from "../DevBanner"
 import { ResizableSidebarLayout } from "../layout/ResizableSidebarLayout"
 import { NewSessionView } from "./NewSessionView"
@@ -11,8 +10,7 @@ import { SessionView } from "./SessionView"
 
 /** The sidebar of sessions beside the open session or a new draft. */
 export function SessionsScreen() {
-  const environmentId = usePrimaryEnvironmentId()
-  const [selectedId, setSelectedId] = useState<ThreadId | null>(null)
+  const [selectedId, setSelectedId] = useState<SessionId | null>(null)
 
   return (
     <TooltipProvider>
@@ -24,12 +22,8 @@ export function SessionsScreen() {
         >
           <SidebarInset className="h-full min-h-0 min-w-0">
             <DevBanner />
-            {selectedId && environmentId ? (
-              <SessionView
-                key={selectedId}
-                environmentId={environmentId}
-                threadId={selectedId}
-              />
+            {selectedId ? (
+              <SessionView key={selectedId} id={selectedId} />
             ) : (
               <NewSessionView onStarted={setSelectedId} />
             )}
