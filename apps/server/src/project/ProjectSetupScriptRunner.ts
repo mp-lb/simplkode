@@ -112,6 +112,8 @@ export type ProjectSetupScriptRunnerError = typeof ProjectSetupScriptRunnerError
 export class ProjectSetupScriptRunner extends Context.Service<
   ProjectSetupScriptRunner,
   {
+    /** Unported upstream members: calling one throws. */
+    readonly [member: string]: any;
     readonly runForThread: (
       input: ProjectSetupScriptRunnerInput,
     ) => Effect.Effect<ProjectSetupScriptRunnerResult, ProjectSetupScriptRunnerError>;

@@ -31,6 +31,8 @@ export interface SourceControlCloneOptions {
 export class SourceControlRepositoryService extends Context.Service<
   SourceControlRepositoryService,
   {
+    /** Unported upstream members: calling one throws. */
+    readonly [member: string]: any;
     readonly prepareClone: (
       input: SourceControlCloneRepositoryInput,
     ) => Effect.Effect<SourceControlPreparedClone, SourceControlRepositoryError>;

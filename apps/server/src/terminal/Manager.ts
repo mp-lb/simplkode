@@ -15,6 +15,8 @@ export class TerminalCwdRecovery extends Context.Reference<
 export class TerminalManager extends Context.Service<
   TerminalManager,
   {
+    /** Unported upstream members: calling one throws. */
+    readonly [member: string]: any;
     readonly close: (input: {
       readonly threadId: string;
       readonly terminalId?: string;

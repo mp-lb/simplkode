@@ -52,3 +52,10 @@ export function writeSecretFieldValues(
     ...values.map(([serverHost, value]) => [serverHost ?? "", value] as const),
   ]);
 }
+
+// Generated placeholders (`zap t t3port -- stub-cuts`): ported code uses these,
+// but Simplcode doesn't support them; they throw when used.
+/* eslint-disable */
+import { unsupported as unsupportedExport, unsupportedLayer as emptyLayer, unsupportedLayerFactory as emptyLayerFactory } from "@mp-lb/simplcode-shared/simplcodeUnsupported";
+export type invalidateSettingsSecrets<_A = any, _B = any, _C = any, _D = any> = any;
+export const invalidateSettingsSecrets: any = unsupportedExport("apps/server/src/sourceControl/sourceControlHostSecrets.ts", "invalidateSettingsSecrets");

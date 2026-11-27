@@ -17,6 +17,15 @@ export interface ResourceAttributionRecord {
 export class ResourceAttribution extends Context.Service<
   ResourceAttribution,
   {
+    /** Unported upstream members: calling one throws. */
+    readonly [member: string]: any;
     readonly record: (input: ResourceAttributionRecord) => Effect.Effect<void>;
   }
 >()("t3/resourceTelemetry/ResourceAttribution") {}
+
+// Generated placeholders (`zap t t3port -- stub-cuts`): ported code uses these,
+// but Simplcode doesn't support them; they throw when used.
+/* eslint-disable */
+import { unsupported as unsupportedExport, unsupportedLayer as emptyLayer, unsupportedLayerFactory as emptyLayerFactory } from "@mp-lb/simplcode-shared/simplcodeUnsupported";
+export type layer<_A = any, _B = any, _C = any, _D = any> = any;
+export const layer: any = emptyLayer;

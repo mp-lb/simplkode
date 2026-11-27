@@ -19,6 +19,8 @@ export interface AgentCommandStopWatcher {
 export class PortDiscovery extends Context.Service<
   PortDiscovery,
   {
+    /** Unported upstream members: calling one throws. */
+    readonly [member: string]: any;
     /** Counts a running agent until the returned function is called. */
     readonly trackAgent: () => () => void;
     readonly watchAgentCommandStops: (

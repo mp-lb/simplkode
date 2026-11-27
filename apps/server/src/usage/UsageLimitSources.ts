@@ -16,3 +16,14 @@ export class UsageLimitResetFallback extends Context.Reference<{
 }>("t3/usage/UsageLimitResetFallback", {
   defaultValue: () => ({ resetAt: () => Effect.succeed(null) }),
 }) {}
+
+// Generated placeholders (`zap t t3port -- stub-cuts`): ported code uses these,
+// but Simplcode doesn't support them; they throw when used.
+/* eslint-disable */
+import { unsupported as unsupportedExport, unsupportedLayer as emptyLayer, unsupportedLayerFactory as emptyLayerFactory } from "@mp-lb/simplcode-shared/simplcodeUnsupported";
+export type UsageLimitSources<_A = any, _B = any, _C = any, _D = any> = any;
+export const UsageLimitSources: any = unsupportedExport("apps/server/src/usage/UsageLimitSources.ts", "UsageLimitSources");
+export type layer<_A = any, _B = any, _C = any, _D = any> = any;
+export const layer: any = emptyLayer;
+export type layerResetFallback<_A = any, _B = any, _C = any, _D = any> = any;
+export const layerResetFallback: any = emptyLayer;

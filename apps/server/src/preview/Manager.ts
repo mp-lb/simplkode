@@ -9,6 +9,8 @@ import * as Layer from "effect/Layer";
 export class PreviewManager extends Context.Service<
   PreviewManager,
   {
+    /** Unported upstream members: calling one throws. */
+    readonly [member: string]: any;
     readonly close: (input: { readonly threadId: ThreadId }) => Effect.Effect<void>;
   }
 >()("t3/preview/Manager/PreviewManager") {}

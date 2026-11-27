@@ -19,6 +19,8 @@ export type PullRequestError = PullRequestUnavailableError | PullRequestOperatio
 export class PullRequestService extends Context.Service<
   PullRequestService,
   {
+    /** Unported upstream members: calling one throws. */
+    readonly [member: string]: any;
     readonly summary: (
       input: PullRequestRef,
       options?: {
