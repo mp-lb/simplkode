@@ -27,10 +27,13 @@ export const resolveUpstreamImport = (
     const match =
       /^@t3tools\/([^/]+)(\/.*)?$/.exec(specifier) ??
       /^([^@/][^/]*)(\/.*)?$/.exec(specifier);
+
     if (!match?.[1]) return undefined;
+
     if (!specifier.startsWith("@") && !unscopedPackages.includes(match[1])) {
       return undefined;
     }
+
     base = `packages/${match[1]}/src${match[2] ?? "/index"}`;
   }
 
