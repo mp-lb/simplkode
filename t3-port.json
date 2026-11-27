@@ -812,7 +812,7 @@
     "apps/server/src/observability/RpcInstrumentation.ts": {
       "source": "apps/server/src/observability/RpcInstrumentation.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
+      "status": "copied"
     },
     "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.testkit.ts": {
       "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.testkit.ts",
@@ -5152,7 +5152,7 @@
     "apps/server/src/terminal/OutputProtocol.ts": {
       "source": "apps/server/src/terminal/OutputProtocol.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
+      "status": "copied"
     },
     "apps/server/src/textGeneration/ClaudeTextGeneration.ts": {
       "source": "apps/server/src/textGeneration/ClaudeTextGeneration.ts",

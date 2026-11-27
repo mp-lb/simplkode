@@ -1,11 +1,16 @@
-// Generated stub for T3 Code's apps/server/src/telemetry/FeatureUsage.ts.
-// Simplcode doesn't port this feature: layers provide nothing, and anything
-// else throws SimplcodeUnsupportedError when used. Regenerate with
-// `zap t t3port -- stub-cuts`, or replace it with a hand-written stub.
-/* eslint-disable */
-import { unsupported, unsupportedLayer, unsupportedLayerFactory } from "@mp-lb/simplcode-shared/simplcodeUnsupported";
+// Stub for T3 Code's apps/server/src/telemetry/FeatureUsage.ts.
+// Simplcode sends no product analytics, so no request or command counts as
+// a feature use. Grow this only as ported code needs more of the upstream
+// interface.
+export interface FeatureUsage {
+  readonly feature: string;
+  readonly variant?: string;
+}
 
-export type commandFeatureUsage<_A = any, _B = any, _C = any, _D = any> = any;
-export const commandFeatureUsage: any = unsupported("apps/server/src/telemetry/FeatureUsage.ts", "commandFeatureUsage");
-export type featureUsage<_A = any, _B = any, _C = any, _D = any> = any;
-export const featureUsage: any = unsupported("apps/server/src/telemetry/FeatureUsage.ts", "featureUsage");
+export function featureUsage(_method: string, _payload: unknown): FeatureUsage | undefined {
+  return undefined;
+}
+
+export function commandFeatureUsage(_command: unknown): FeatureUsage | undefined {
+  return undefined;
+}

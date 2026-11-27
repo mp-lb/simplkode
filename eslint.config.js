@@ -1,15 +1,22 @@
 import { readFileSync } from "node:fs";
 import { createBaseEslintConfig } from "@mp-lb/fssstack-config/eslint";
 
-// Code ported from T3 Code keeps upstream's structure and style so it stays
-// diffable against upstream; t3-port.json lists those files.
-const portedFiles = Object.keys(
-  JSON.parse(readFileSync(new URL("./t3-port.json", import.meta.url), "utf8"))
-    .files,
-);
+// Packages ported from T3 Code keep upstream's structure and style so they
+// stay diffable against upstream, and type-aware linting of their type graph
+// exhausts memory; t3-port.json's mappings name them. Simplcode's own files
+// inside them are kept to Prettier and the typecheck instead.
+const portedPackages = [
+  ...new Set(
+    Object.values(
+      JSON.parse(
+        readFileSync(new URL("./t3-port.json", import.meta.url), "utf8"),
+      ).mappings,
+    ).map((target) => `${target.split("/").slice(0, 2).join("/")}/**`),
+  ),
+];
 
 export default [
-  { ignores: portedFiles },
+  { ignores: portedPackages },
   ...createBaseEslintConfig({
     project: [
       "./apps/**/tsconfig.json",

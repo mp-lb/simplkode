@@ -1485,7 +1485,8 @@ export const layerWsRpc = (
       const projectService = yield* ProjectService.ProjectService;
       const managedFolders = yield* ManagedProjectFolders.ManagedProjectFolders;
       const scratchThreadPromotion = yield* ScratchThreadPromotion.ScratchThreadPromotion;
-      const eventLoopMonitor = { latestNoticeableStall: Effect.succeed(undefined) } as any; // Simplcode: EventLoopMonitor isn't ported; nothing is available.
+      // Simplcode: EventLoopMonitor isn't ported, so no stall is ever reported.
+      const eventLoopMonitor = { latestNoticeableStall: Effect.succeed(undefined) };
       const threadSearch = unsupported("ws.ts", "ThreadSearch.ThreadSearch"); // Simplcode: ThreadSearch isn't ported.
 
       const providerSessionsV2 = yield* ProviderSessionManager.ProviderSessionManagerV2;
@@ -1645,7 +1646,7 @@ export const layerWsRpc = (
       const hostResources = unsupported("ws.ts", "HostResources.HostResources"); // Simplcode: HostResources isn't ported.
       const processResourceMonitor = unsupported("ws.ts", "ProcessResourceMonitor.ProcessResourceMonitor"); // Simplcode: ProcessResourceMonitor isn't ported.
       const resourceTelemetry = unsupported("ws.ts", "ResourceTelemetry.ResourceTelemetry"); // Simplcode: ResourceTelemetry isn't ported.
-      const relayClient = yield* RelayClient.RelayClient;
+      const relayClient = unsupported("ws.ts", "RelayClient.RelayClient"); // Simplcode: T3 Connect isn't ported.
       // Webhook URLs start agents; expose them only to operate-scoped sessions while keeping tasks readable.
       const withVisibleWebhookUrls = (result: ScheduledTaskListResult): ScheduledTaskListResult =>
         currentSession.scopes.includes(AuthOrchestrationOperateScope)
@@ -2257,12 +2258,8 @@ export const layerWsRpc = (
         [WS_METHODS.serverUpdateSettings]:
           /* Request instrumentation already owns the span; keep this helper in that context. */
           Effect.fnUntraced(function* ({ patch, providerInstanceMutation }) {
-            const deviceHosts = patch.deviceHosts
-              ? yield* remoteSshDeviceHosts(patch.deviceHosts).pipe(
-                  Effect.provide(deviceHostContext),
-                )
-              : undefined;
-            const nextPatch = { ...patch, ...(deviceHosts ? { deviceHosts } : {}) };
+            // Simplcode: device hosts aren't ported, so their settings pass through unresolved.
+            const nextPatch = patch;
             const settings = yield* providerInstanceMutation === undefined
               ? serverSettings.updateSettings(nextPatch)
               : serverSettings.updateProviderInstance(providerInstanceMutation, nextPatch);
@@ -2686,6 +2683,8 @@ export const layer = Layer.unwrap(
                 rpcInstrumentationLayer,
               ),
             ),
+            // Simplcode: a server that fails to start would otherwise just never answer.
+            Effect.tapCause((cause) => Effect.logError("WebSocket RPC server failed", cause)),
             Effect.forkScoped,
           );
           return httpEffect;

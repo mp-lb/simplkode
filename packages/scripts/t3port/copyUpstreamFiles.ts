@@ -38,20 +38,18 @@ export const copyUpstreamFiles = (
     visited.add(source);
 
     const isRequested = paths.includes(source);
+    const target = mapUpstreamPath(source, manifest.mappings);
+    const existing = target === undefined ? undefined : manifest.files[target];
 
-    if (!isRequested && isCut(source)) {
+    if (!isRequested && !existing && isCut(source)) {
       cut.add(source);
       continue;
     }
-
-    const target = mapUpstreamPath(source, manifest.mappings);
 
     if (target === undefined) {
       unmapped.add(source);
       continue;
     }
-
-    const existing = manifest.files[target];
 
     if (existing && !(force && isRequested)) continue;
 
