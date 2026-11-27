@@ -14,18 +14,22 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "0.3.332",
     "@effect/platform-node-shared": "4.1.5",
     "@mp-lb/simplcode-contracts": "workspace:*",
     "@mp-lb/simplcode-effect-codex-app-server": "workspace:*",
     "@mp-lb/simplcode-provider-core": "workspace:*",
     "@mp-lb/simplcode-shared": "workspace:*",
+    "@mp-lb/simplcode-tailscale": "workspace:*",
     "effect": "4.1.5",
+    "proper-lockfile": "4.1.2",
     "stream-chain": "^4.4.2",
     "stream-json": "3.7.0"
   },
   "devDependencies": {
     "@effect/vitest": "4.1.5",
     "@types/node": "24.12.4",
+    "@types/proper-lockfile": "4.1.4",
     "vitest": "5.1.1"
   }
 }

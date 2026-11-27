@@ -2,7 +2,10 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { findImportSpecifiers } from "./findImportSpecifiers";
 import { mapUpstreamPath } from "./mapUpstreamPath";
-import { rewritePackageNames } from "./rewritePackageNames";
+import {
+  rewritePackageNames,
+  unrewritePackageNames,
+} from "./rewritePackageNames";
 
 test("maps upstream paths by the longest matching directory", () => {
   const mappings = {
@@ -38,6 +41,12 @@ test("rewrites T3 package names to Simplcode's scope", () => {
   );
 
   assert.equal(rewritePackageNames(`import "effect";`), `import "effect";`);
+});
+
+test("reverses the package name rewrite", () => {
+  const upstream = `import "@t3tools/shared/x";\nimport "effect-codex-app-server/client";\nimport "effect";`;
+
+  assert.equal(unrewritePackageNames(rewritePackageNames(upstream)), upstream);
 });
 
 test("finds imports, re-exports, dynamic and side-effect imports", () => {

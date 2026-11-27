@@ -1,7 +1,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { findImportSpecifiers } from "./findImportSpecifiers";
+import type { PortStatus } from "./PortManifest";
 import { resolveUpstreamImport } from "./resolveUpstreamImport";
+import { unrewritePackageNames } from "./rewritePackageNames";
+
+/** A ported file, keyed by its upstream path. */
+export type LocalFile = { path: string; status: PortStatus };
 
 export type UpstreamGraph = {
   /** File → the in-scope upstream files it imports. */
@@ -15,13 +20,31 @@ export type UpstreamGraph = {
  * Walks the upstream import graph from the entry files, stopping at files
  * that match a cut prefix (features we don't want) and skipping tests.
  * Reads the checkout's working tree, which should be at the pinned commit.
+ *
+ * Ported files override that: a cut file we ported anyway is in scope, a
+ * stub is a leaf, and a modified file is walked by its local imports.
  */
 export const buildUpstreamGraph = (
   checkout: string,
   entries: string[],
   cuts: string[],
+  ported: Map<string, LocalFile> = new Map(),
 ): UpstreamGraph => {
-  const isCut = (path: string) => cuts.some((cut) => path.startsWith(cut));
+  const isCut = (path: string) =>
+    !ported.has(path) && cuts.some((cut) => path.startsWith(cut));
+
+  const readImports = (file: string, source: string) => {
+    const local = ported.get(file);
+
+    if (local?.status === "stub") return [];
+
+    return findImportSpecifiers(
+      local?.status === "modified"
+        ? unrewritePackageNames(readFileSync(local.path, "utf8"))
+        : source,
+    );
+  };
+
   const dependencies = new Map<string, string[]>();
   const cutImports = new Map<string, string[]>();
   const lines = new Map<string, number>();
@@ -34,7 +57,7 @@ export const buildUpstreamGraph = (
 
     const source = readFileSync(join(checkout, file), "utf8");
 
-    const imported = findImportSpecifiers(source)
+    const imported = readImports(file, source)
       .map((specifier) => resolveUpstreamImport(checkout, file, specifier))
       .filter((path): path is string => !!path && !path.includes(".test."));
 

@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { buildUpstreamGraph } from "./buildUpstreamGraph";
 import { layerGraph } from "./layerGraph";
 import { manifestFile } from "./manifestFile";
@@ -20,6 +21,12 @@ export const planPort = (entries: string[], cuts: string[]) => {
     manifestFile.checkoutPath(manifest),
     entries,
     [...manifest.cuts, ...cuts],
+    new Map(
+      Object.entries(manifest.files).map(([path, file]) => [
+        file.source,
+        { path: join(manifestFile.repoRoot, path), status: file.status },
+      ]),
+    ),
   );
 
   const describe = (source: string) => ({
