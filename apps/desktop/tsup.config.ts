@@ -7,6 +7,8 @@ export default defineConfig({
   platform: "node",
   target: "node20",
   clean: true,
+  // Bundled ESM dependencies (the Claude Agent SDK) read import.meta.url.
+  shims: true,
   external: ["electron"],
   noExternal: [/^(?!electron$).*/],
 });

@@ -78,6 +78,8 @@
   "dependencies": {
     "@mp-lb/electron-kit": "0.1.10",
     "@mp-lb/simplcode-core": "workspace:*",
+    "@mp-lb/simplcode-provider-claude": "workspace:*",
+    "@mp-lb/simplcode-session": "workspace:*",
     "electron-updater": "6.8.11",
     "zod": "4.4.3"
   }

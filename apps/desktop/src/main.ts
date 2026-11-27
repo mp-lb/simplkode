@@ -17,7 +17,7 @@ import { applyDevIdentity } from "./devBuild/applyDevIdentity";
 import { buildInfoArgument } from "./devBuild/buildInfoArgument";
 import { readBuildInfo } from "./devBuild/readBuildInfo";
 import { isAppUrl } from "./isAppUrl";
-import { registerGreeting } from "./registerGreeting";
+import { registerSessions } from "./sessions/registerSessions";
 import { setupUpdates } from "./setupUpdates";
 
 // The renderer is bundled into the app. In development, DESKTOP_DEV_URL points
@@ -96,12 +96,13 @@ const createMainWindow = () => {
   return window;
 };
 
-void app.whenReady().then(() => {
+void app.whenReady().then(async () => {
   // Packaged macOS apps use the bundle icon; dev builds show the dev icon.
   if (devIdentity) app.dock?.setIcon(devIcon);
   if (process.platform !== "darwin") Menu.setApplicationMenu(null);
 
-  registerGreeting(() => mainWindow);
+  const sessions = await registerSessions(() => mainWindow);
+  app.on("before-quit", () => sessions.closeAll());
   mainWindow = createMainWindow();
   keepWindowAvailable(app, mainWindow, nativeAutoUpdater);
   setupUpdates(() => mainWindow);
