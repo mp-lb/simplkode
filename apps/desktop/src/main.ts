@@ -16,6 +16,7 @@ import { pathToFileURL } from "node:url";
 import { applyDevIdentity } from "./devBuild/applyDevIdentity";
 import { buildInfoArgument } from "./devBuild/buildInfoArgument";
 import { readBuildInfo } from "./devBuild/readBuildInfo";
+import { registerBackend } from "./backend/registerBackend";
 import { isAppUrl } from "./isAppUrl";
 import { setupUpdates } from "./setupUpdates";
 
@@ -99,6 +100,8 @@ void app.whenReady().then(async () => {
   // Packaged macOS apps use the bundle icon; dev builds show the dev icon.
   if (devIdentity) app.dock?.setIcon(devIcon);
   if (process.platform !== "darwin") Menu.setApplicationMenu(null);
+
+  registerBackend();
 
   mainWindow = createMainWindow();
   keepWindowAvailable(app, mainWindow, nativeAutoUpdater);
