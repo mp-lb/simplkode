@@ -16,7 +16,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@mp-lb/simplcode-provider-core": "workspace:*",
+    "@mp-lb/simplcode-interim-provider-core": "workspace:*",
     "zod": "4.4.3"
   }
 }

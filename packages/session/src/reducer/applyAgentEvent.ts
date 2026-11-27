@@ -1,4 +1,4 @@
-import type { AgentEvent } from "@mp-lb/simplcode-provider-core";
+import type { AgentEvent } from "@mp-lb/simplcode-interim-provider-core";
 import type { Session } from "../schemas/sessionSchema";
 import type { SessionItem } from "../schemas/sessionItemSchema";
 import type { AppliedEvent } from "./AppliedEvent";

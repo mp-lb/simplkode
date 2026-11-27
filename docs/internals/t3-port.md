@@ -27,20 +27,21 @@ The tool mirrors paths within each mapping in `t3-port.json`:
 | T3 Code | Simplcode | Status |
 | --- | --- | --- |
 | `packages/contracts/src` | `packages/contracts/src` | Session closure ported (27 files) |
-| `packages/shared/src` | `packages/shared/src` | Planned |
-| `packages/provider-core/src` | `packages/provider-core/src` | Planned; replaces the interim package |
-| `apps/server/src` | `apps/server/src` | Planned: engine, persistence, transport, adapters |
+| `packages/shared/src` | `packages/shared/src` | Engine layer 0 ported |
+| `packages/provider-core/src` | `packages/provider-core/src` | Engine layer 0 ported |
+| `apps/server/src` | `apps/server/src` | Engine layer 0 ported: engine, persistence, transport and adapters to come |
 | `apps/desktop/src/backend` | `apps/desktop/src/backend` | Planned: spawning the server |
 | `packages/client-runtime/src` | `packages/client-runtime/src` | Planned |
 | `apps/web/src` | `apps/renderer/src` | Planned: chat UI |
 
-The interim packages built before the port (`provider-core`, `provider-claude`, `session`) and the renderer's `sessions/` UI keep the app usable until their ported replacements work, then get deleted.
+The interim packages built before the port (`interim-provider-core`, `provider-claude`, `session`) and the renderer's `sessions/` UI keep the app usable until their ported replacements work, then get deleted.
 
 ## Order
 
 Scope is decided top-down; porting goes bottom-up. With the current cuts, the engine (entries `orchestration-v2/Orchestrator.ts` and `runtimeLayer.ts`) is 543 files and about 205k lines in 33 layers, needing 56 stubs. Layers 0–11 are shared utilities, the rest of the contracts (including RPC), persistence and process helpers. Layers 12 and up are the engine itself, version control and checkpoints, provider-core, and the project and workspace services.
 
 1. **Contracts** (done). They're self-contained, so they were copied with their tests (94 pass).
+   - Engine layer 0 (done): 190 leaf files across shared, provider-core and the server, with one stub (`sourceControl/SourceControlProviderRegistry.ts`). The 31 runnable upstream test files pass (291 tests).
 2. **Engine:** create `apps/server` starting from the Orchestrator and its runtime layer. Use real persistence (`node:sqlite`). Stub feature services (terminal, preview, source control, pull requests, guest share, peers, workflows, scheduled tasks, secrets, MCP apps) as no-op layers.
 3. **Claude adapter** inside the server.
 4. **Transport:** the session subset of the WebSocket RPC, with the desktop app spawning the server the way T3's `DesktopBackendManager` does.
@@ -51,6 +52,8 @@ Scope is decided top-down; porting goes bottom-up. With the current cuts, the en
 
 - **Copy with the tool, never by hand.** `zap t t3port -- copy <upstream-path> [--with-deps]` reads the pinned commit, rewrites `@t3tools/*` to `@mp-lb/simplcode-*`, and records each file in `t3-port.json`. Copying never overwrites a file that's already ported unless you pass `--force`.
 - **Plan leaves first.** `zap t t3port -- plan <upstream-entry>... [--summary]` walks everything the entries import, stopping at the `cuts` in `t3-port.json` (features we don't port), and prints it in layers: each layer depends only on the layers below it, so it can be copied, compiled and tested once those are in. It also lists the stubs the cuts require. Decide scope top-down (entries and cuts), then port bottom-up, layer by layer.
+- **Install what T3 installs.** `zap t t3port -- deps` lists the npm packages ported files import, with the versions T3 declares; install those versions.
+- **Bring tests across as they become runnable.** `zap t t3port -- tests` copies upstream tests for ported files once everything they import is ported or installed (`--verbose` shows what the rest are waiting for). Run it after each layer.
 - **Find the next work.** `zap t t3port -- frontier` lists upstream files that ported code imports but that aren't ported yet. Each one gets copied, stubbed or cut.
 - **Don't restyle ported files.** They keep T3's structure and style so they stay diffable against upstream. ESLint skips every file in `t3-port.json`. Simplcode's conventions apply to new code: the container, stubs and glue.
 - **Record changes.** After editing a ported file, run `zap t t3port -- mark <path> modified`. A stub replacing an upstream file is marked `stub` and starts with a comment naming what it stands in for.
@@ -61,4 +64,5 @@ Scope is decided top-down; porting goes bottom-up. With the current cuts, the en
 - Effect is pinned to T3's version (4.1.5).
 - Ported packages extend `etc/tsconfig.t3-port.json`, which matches T3's compiler settings.
 - Their tests use vitest 5 through `etc/vitest.t3-port.config.ts`, which aliases T3's `vite-plus/test` import to vitest.
+- `pnpm-workspace.yaml` drops the Claude Agent SDK's bundled binaries, as T3 does, because Simplcode runs the installed `claude`.
 - T3's own toolchain (vite-plus, tsgo, oxlint plugins) isn't adopted; the copied code compiles with standard TypeScript.

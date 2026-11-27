@@ -1,5 +1,5 @@
 import type { SDKPartialAssistantMessage } from "@anthropic-ai/claude-agent-sdk";
-import type { AgentEvent } from "@mp-lb/simplcode-provider-core";
+import type { AgentEvent } from "@mp-lb/simplcode-interim-provider-core";
 import type { ClaudeMappingState } from "./ClaudeMappingState";
 
 export const mapStreamEvent = (

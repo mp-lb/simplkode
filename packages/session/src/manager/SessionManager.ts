@@ -1,4 +1,7 @@
-import type { AgentEvent, AgentSession } from "@mp-lb/simplcode-provider-core";
+import type {
+  AgentEvent,
+  AgentSession,
+} from "@mp-lb/simplcode-interim-provider-core";
 import { applyAgentEvent } from "../reducer/applyAgentEvent";
 import {
   createSessionInputSchema,

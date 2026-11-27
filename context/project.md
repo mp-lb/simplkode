@@ -7,11 +7,11 @@ Simplcode 🎼 is a coding agent orchestrator, shipped as an Electron desktop ap
 - `apps/landing-page` (`@mp-lb/simplcode-landing-page`): Next.js marketing and download page.
 - `packages/core` (`@mp-lb/simplcode-core`): domain logic and Zod schemas shared by main and renderer.
 - `packages/contracts` (`@mp-lb/simplcode-contracts`): session contracts ported from T3 Code (Effect Schema). See [docs/internals/t3-port.md](docs/internals/t3-port.md).
-- `packages/provider-core` (`@mp-lb/simplcode-provider-core`): the contract every agent provider implements (`AgentProvider`, normalized `AgentEvent`s).
+- `packages/interim-provider-core` (`@mp-lb/simplcode-interim-provider-core`): the contract every agent provider implements (`AgentProvider`, normalized `AgentEvent`s).
 - `packages/provider-claude` (`@mp-lb/simplcode-provider-claude`): Claude Code through the Claude Agent SDK. Future providers (Codex, Gemini, …) get their own `provider-*` package.
 - `packages/session` (`@mp-lb/simplcode-session`): the core session experience: session schemas, the event reducer and `SessionManager`. Platform-neutral; hosts inject providers and a store.
 
-The `provider-core`, `provider-claude` and `session` packages are interim, and will be replaced by their T3 Code ports. How the interim version works: [docs/internals/sessions.md](docs/internals/sessions.md).
+The `interim-provider-core`, `provider-claude` and `session` packages are interim, and will be replaced by their T3 Code ports. How the interim version works: [docs/internals/sessions.md](docs/internals/sessions.md).
 
 There is no backend service, database or authentication. State belongs to the desktop app on the user's machine.
 

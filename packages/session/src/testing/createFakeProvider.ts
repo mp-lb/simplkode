@@ -1,7 +1,7 @@
 import type {
   AgentProvider,
   AgentSessionOptions,
-} from "@mp-lb/simplcode-provider-core";
+} from "@mp-lb/simplcode-interim-provider-core";
 import { vi } from "vitest";
 
 /** A provider whose sessions record calls and let tests emit events. */

@@ -1,4 +1,4 @@
-import type { AgentProvider } from "@mp-lb/simplcode-provider-core";
+import type { AgentProvider } from "@mp-lb/simplcode-interim-provider-core";
 import type { SessionChange } from "../schemas/sessionChangeSchema";
 import type { SessionStore } from "./SessionStore";
 

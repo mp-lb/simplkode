@@ -1,5 +1,5 @@
 import type { query, SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import type { AgentEvent } from "@mp-lb/simplcode-provider-core";
+import type { AgentEvent } from "@mp-lb/simplcode-interim-provider-core";
 import { describe, expect, it, vi } from "vitest";
 import { createMessageQueue } from "./createMessageQueue";
 import { startClaudeSession } from "./startClaudeSession";

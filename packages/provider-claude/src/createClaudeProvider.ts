@@ -1,4 +1,4 @@
-import type { AgentProvider } from "@mp-lb/simplcode-provider-core";
+import type { AgentProvider } from "@mp-lb/simplcode-interim-provider-core";
 import type { ClaudeProviderOptions } from "./ClaudeProviderOptions";
 import { startClaudeSession } from "./startClaudeSession";
 

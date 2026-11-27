@@ -1,5 +1,5 @@
 import type { SDKResultMessage } from "@anthropic-ai/claude-agent-sdk";
-import type { AgentEvent } from "@mp-lb/simplcode-provider-core";
+import type { AgentEvent } from "@mp-lb/simplcode-interim-provider-core";
 
 export const mapResultMessage = (message: SDKResultMessage): AgentEvent[] => {
   if (message.subtype === "success" && !message.is_error)

@@ -1,4 +1,6 @@
+import { copyReadyTests } from "./copyReadyTests";
 import { copyUpstreamFiles } from "./copyUpstreamFiles";
+import { findPortedDependencies } from "./findPortedDependencies";
 import { findPortFrontier } from "./findPortFrontier";
 import { markPortedFile } from "./markPortedFile";
 import { planPort } from "./planPort";
@@ -11,8 +13,15 @@ const usage = `Port code from T3 Code (see docs/internals/t3-port.md).
       --with-deps follows imports into mapped areas; --force re-copies
       the named files even if already ported.
   plan <upstream-entry>... [--cut=<upstream-prefix>]... [--summary]
+       [--copy-through=<layer>]
       Show what porting the entries takes, leaves first, stopping at cut
       prefixes (features to stub instead). Lists the stubs needed.
+      --copy-through copies every mapped, unported file up to that layer.
+  tests [--verbose]
+      Copy upstream tests for ported files whose imports are all available.
+      --verbose lists the tests still waiting and what they need.
+  deps
+      List npm packages that ported files import, with T3's versions.
   frontier
       List upstream files that ported code imports but isn't ported yet.
   mark <simplcode-path> <copied|modified|stub> [upstream-path]
@@ -65,11 +74,54 @@ if (command === "copy" && positional.length > 0) {
     `Total: ${files.length} files, ${total(files)} lines; ${files.filter((file) => file.ported).length} ported.`,
   );
 
+  const copyThrough = args.find((arg) => arg.startsWith("--copy-through="));
+
+  if (copyThrough) {
+    const through = Number(copyThrough.slice("--copy-through=".length));
+    const wanted = plan.layers.slice(0, through + 1).flat();
+    const unmapped = wanted.filter((file) => !file.mapped);
+
+    const result = copyUpstreamFiles(
+      wanted
+        .filter((file) => file.mapped && !file.ported)
+        .map((file) => file.source),
+    );
+
+    console.log(
+      `Copied ${result.copied.length} file(s) through layer ${through}.`,
+    );
+
+    if (unmapped.length > 0)
+      console.log(
+        `Skipped ${unmapped.length} unmapped file(s), e.g. ${unmapped[0]!.source}`,
+      );
+  }
+
   console.log(`Stubs needed (${plan.stubs.length}):`);
   for (const stub of flags.has("--summary")
     ? plan.stubs.slice(0, 25)
     : plan.stubs)
     console.log(`  ${stub.source} (imported by ${stub.importers})`);
+} else if (command === "tests") {
+  const result = copyReadyTests();
+
+  console.log(`Copied ${result.copied.length} test file(s).`);
+  for (const path of result.copied) console.log(`  ${path}`);
+  console.log(
+    `${result.waiting.length} test file(s) still waiting on imports.`,
+  );
+
+  if (flags.has("--verbose"))
+    for (const entry of result.waiting)
+      console.log(`  ${entry.test}: ${entry.missing.join(", ")}`);
+} else if (command === "deps") {
+  for (const group of findPortedDependencies()) {
+    console.log(group.upstream);
+    for (const dependency of group.dependencies)
+      console.log(
+        `  ${dependency.name} ${dependency.version ?? "(not declared upstream)"}`,
+      );
+  }
 } else if (command === "frontier") {
   const frontier = findPortFrontier();
   if (frontier.length === 0) console.log("Nothing missing.");

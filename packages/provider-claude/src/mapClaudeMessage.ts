@@ -1,5 +1,5 @@
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import type { AgentEvent } from "@mp-lb/simplcode-provider-core";
+import type { AgentEvent } from "@mp-lb/simplcode-interim-provider-core";
 import type { ClaudeMappingState } from "./ClaudeMappingState";
 import { mapAssistantMessage } from "./mapAssistantMessage";
 import { mapResultMessage } from "./mapResultMessage";

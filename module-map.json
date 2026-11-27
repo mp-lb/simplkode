@@ -19,18 +19,25 @@
       ]
     },
     {
+      "name": "@mp-lb/simplcode-interim-provider-core",
+      "dependencies": []
+    },
+    {
       "name": "@mp-lb/simplcode-landing-page",
       "dependencies": []
     },
     {
       "name": "@mp-lb/simplcode-provider-claude",
       "dependencies": [
-        "@mp-lb/simplcode-provider-core"
+        "@mp-lb/simplcode-interim-provider-core"
       ]
     },
     {
       "name": "@mp-lb/simplcode-provider-core",
-      "dependencies": []
+      "dependencies": [
+        "@mp-lb/simplcode-contracts",
+        "@mp-lb/simplcode-shared"
+      ]
     },
     {
       "name": "@mp-lb/simplcode-renderer",
@@ -44,9 +51,23 @@
       "dependencies": []
     },
     {
+      "name": "@mp-lb/simplcode-server",
+      "dependencies": [
+        "@mp-lb/simplcode-contracts",
+        "@mp-lb/simplcode-provider-core",
+        "@mp-lb/simplcode-shared"
+      ]
+    },
+    {
       "name": "@mp-lb/simplcode-session",
       "dependencies": [
-        "@mp-lb/simplcode-provider-core"
+        "@mp-lb/simplcode-interim-provider-core"
+      ]
+    },
+    {
+      "name": "@mp-lb/simplcode-shared",
+      "dependencies": [
+        "@mp-lb/simplcode-contracts"
       ]
     }
   ],

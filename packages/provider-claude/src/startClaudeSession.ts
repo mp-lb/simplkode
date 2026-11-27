@@ -3,7 +3,7 @@ import type {
   AgentEvent,
   AgentSession,
   AgentSessionOptions,
-} from "@mp-lb/simplcode-provider-core";
+} from "@mp-lb/simplcode-interim-provider-core";
 import type { ClaudeProviderOptions } from "./ClaudeProviderOptions";
 import { createClaudeMappingState } from "./ClaudeMappingState";
 import { createMessageQueue } from "./createMessageQueue";
