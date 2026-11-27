@@ -14,7 +14,9 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@effect/platform-node-shared": "4.1.5",
     "@mp-lb/simplcode-contracts": "workspace:*",
+    "@mp-lb/simplcode-effect-codex-app-server": "workspace:*",
     "@mp-lb/simplcode-provider-core": "workspace:*",
     "@mp-lb/simplcode-shared": "workspace:*",
     "effect": "4.1.5",

@@ -28,3 +28,13 @@ overrides:
   "@anthropic-ai/claude-agent-sdk>@anthropic-ai/claude-agent-sdk-linux-x64-musl": "-"
   "@anthropic-ai/claude-agent-sdk>@anthropic-ai/claude-agent-sdk-win32-arm64": "-"
   "@anthropic-ai/claude-agent-sdk>@anthropic-ai/claude-agent-sdk-win32-x64": "-"
+  # Pin patched packages (as T3 Code does) so installs cannot drift past the patch.
+  effect: 4.1.5
+  "@effect/platform-node-shared": 4.1.5
+  # One copy, matching T3 Code's lockfile; mixed copies break micromark's types.
+  micromark-util-types: 2.0.2
+
+# Ported T3 Code relies on its patches to these packages (see patches/).
+patchedDependencies:
+  effect@4.1.5: patches/effect@4.1.5.patch
+  "@effect/platform-node-shared@4.1.5": patches/@effect__platform-node-shared@4.1.5.patch

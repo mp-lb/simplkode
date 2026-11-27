@@ -31,6 +31,11 @@ test("rewrites T3 package names to Simplcode's scope", () => {
     ),
     `import { A } from "@mp-lb/simplcode-contracts";\nimport "@mp-lb/simplcode-shared/x";`,
   );
+  assert.equal(
+    rewritePackageNames(`import { C } from "effect-codex-app-server/client";`),
+    `import { C } from "@mp-lb/simplcode-effect-codex-app-server/client";`,
+  );
+  assert.equal(rewritePackageNames(`import "effect";`), `import "effect";`);
 });
 
 test("finds imports, re-exports, dynamic and side-effect imports", () => {
