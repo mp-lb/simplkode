@@ -42,6 +42,7 @@ overrides:
   micromark-extension-gfm-table: 2.1.1
   "remark-math>micromark-extension-math": npm:micromark-extension-llm-math@3.1.0
   "@ff-labs/fff-node": 0.11.0
+  gt-i18n: 1.0.40
 
 # Ported T3 Code relies on its patches to these packages (see patches/).
 patchedDependencies:
@@ -53,3 +54,4 @@ patchedDependencies:
   mdast-util-to-hast@13.2.1: patches/mdast-util-to-hast@13.2.1.patch
   micromark-extension-gfm-table@2.1.1: patches/micromark-extension-gfm-table@2.1.1.patch
   "@ff-labs/fff-node@0.11.0": patches/@ff-labs__fff-node@0.11.0.patch
+  gt-i18n@1.0.40: patches/gt-i18n@1.0.40.patch

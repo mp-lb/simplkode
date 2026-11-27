@@ -1,0 +1,31 @@
+{
+  "name": "@mp-lb/simplcode-client-runtime",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "exports": {
+    "./*": {
+      "types": "./src/*.ts",
+      "import": "./src/*.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "effect-tsgo tsrs --noEmit -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@mp-lb/simplcode-contracts": "workspace:*",
+    "@mp-lb/simplcode-provider-core": "workspace:*",
+    "@mp-lb/simplcode-shared": "workspace:*",
+    "@mp-lb/simplcode-source-control-core": "workspace:*",
+    "@mp-lb/simplcode-source-control-definitions": "workspace:*",
+    "effect": "4.1.5",
+    "gt-i18n": "1.0.40"
+  },
+  "devDependencies": {
+    "@effect/platform-node": "4.1.5",
+    "@effect/vitest": "4.1.5",
+    "@types/node": "24.12.4",
+    "vitest": "5.1.1"
+  }
+}
