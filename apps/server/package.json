@@ -10,7 +10,7 @@
     }
   },
   "scripts": {
-    "typecheck": "tsc --project tsconfig.json --noEmit",
+    "typecheck": "effect-tsgo tsrs --noEmit -p tsconfig.json",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
@@ -18,11 +18,13 @@
     "@anthropic-ai/sdk": "0.93.0",
     "@effect/platform-node": "4.1.5",
     "@effect/platform-node-shared": "4.1.5",
+    "@ff-labs/fff-node": "0.11.0",
     "@mp-lb/simplcode-contracts": "workspace:*",
     "@mp-lb/simplcode-effect-codex-app-server": "workspace:*",
     "@mp-lb/simplcode-provider-acp": "workspace:*",
     "@mp-lb/simplcode-provider-core": "workspace:*",
     "@mp-lb/simplcode-shared": "workspace:*",
+    "@mp-lb/simplcode-source-control-core": "workspace:*",
     "@mp-lb/simplcode-tailscale": "workspace:*",
     "diff": "8.0.3",
     "effect": "4.1.5",

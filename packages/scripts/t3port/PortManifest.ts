@@ -31,6 +31,11 @@ export type PortManifest = {
    * stops at them; ported code that imports them gets a stub instead.
    */
   cuts: string[];
+  /**
+   * Upstream tests not to port, with why: usually they exercise behaviour a
+   * stub removes, such as recognizing GitHub remotes.
+   */
+  skippedTests?: Record<string, string>;
   /** Keyed by Simplcode path. */
   files: Record<string, PortedFile>;
 };

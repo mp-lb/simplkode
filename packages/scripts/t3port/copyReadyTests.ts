@@ -12,8 +12,9 @@ const providedByConfig = new Set(["vite-plus/test"]);
 
 /**
  * Copies upstream tests for ported files once everything they import is in:
- * upstream files must be ported and npm packages installed. Returns the
- * tests still waiting and what each is missing.
+ * upstream files must be ported and npm packages installed. Tests listed in
+ * the manifest's `skippedTests` are never copied. Returns the tests still
+ * waiting and what each is missing.
  */
 export const copyReadyTests = () => {
   const manifest = manifestFile.read();
@@ -32,7 +33,12 @@ export const copyReadyTests = () => {
     const test = file.source.replace(/\.tsx?$/, ".test.ts");
     const target = mapUpstreamPath(test, manifest.mappings);
 
-    if (!target || ported.has(test) || !existsSync(join(checkout, test)))
+    if (
+      !target ||
+      ported.has(test) ||
+      test in (manifest.skippedTests ?? {}) ||
+      !existsSync(join(checkout, test))
+    )
       continue;
 
     const requireFrom = createRequire(join(manifestFile.repoRoot, target));
