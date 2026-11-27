@@ -22,7 +22,9 @@ export class UsageLimitSources extends Context.Service<
 
 export const layer = Layer.succeed(UsageLimitSources, {
   current: Effect.succeed([]),
-  streamChanges: Stream.never,
+  // Emits the (empty) current value once, as upstream's does: readers pair it
+  // with provider changes and would otherwise never see one.
+  streamChanges: Stream.concat(Stream.succeed([]), Stream.never),
   refresh: Effect.void,
 });
 

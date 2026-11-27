@@ -50,7 +50,6 @@ import {
 } from "./httpResponseErrorGuard.ts";
 import { resolveLauncherPath } from "./cloud/pinnedRuntime.ts";
 import { fixPath } from "./os-jank.ts";
-import * as Ws from "./ws.ts";
 import { sessionsRoute } from "./sessions/sessionsRoute.ts";
 import * as UnsupportedHttpApiGroups from "./simplcode/unsupportedHttpApiGroups.ts";
 import * as AgentScopeLive from "./process/agentScope.ts";
@@ -668,8 +667,8 @@ const layerMakeRoutes = Layer.mergeAll(
     ServerHttp.layerDesktopReadinessProofRoute,
     ServerHttp.layerAssetRoute,
     ServerHttp.layerAttachmentUploadRoute,
-    Ws.layer,
-    // Simplcode: the sessions interface clients use (src/sessions).
+    // Simplcode: clients use only the sessions interface (src/sessions), which
+    // drives T3's RPC handlers in-process; T3's own socket (Ws.layer) isn't served.
     sessionsRoute,
   ),
 ).pipe(
