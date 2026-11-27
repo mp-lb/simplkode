@@ -2,7 +2,6 @@ import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import type { Writable } from "node:stream";
-import type { BackendConnection } from "./BackendConnection";
 import { exchangeBootstrapToken } from "./exchangeBootstrapToken";
 import { findFreePort } from "./findFreePort";
 import { renderBootstrap } from "./renderBootstrap";
@@ -11,7 +10,8 @@ import { waitForServer } from "./waitForServer";
 /**
  * Starts the local server (T3 Code's, in apps/server) as a child process,
  * the way T3's desktop app does: Electron runs it as Node, with a bootstrap
- * token on file descriptor 3. Resolves once it's signed in.
+ * token on file descriptor 3. The URLs are known at once; the bearer token
+ * resolves once the server is up and has accepted the bootstrap token.
  */
 export const startBackend = async (input: {
   /** apps/server/src/simplcode/main.ts, or its bundle once packaged. */
@@ -44,13 +44,17 @@ export const startBackend = async (input: {
     ),
   );
 
-  await Promise.race([waitForServer(httpBaseUrl), exited]);
+  const bearerToken = Promise.race([waitForServer(httpBaseUrl), exited]).then(
+    () => exchangeBootstrapToken(httpBaseUrl, token),
+  );
 
-  const connection: BackendConnection = {
+  // Logged here; the renderer sees the rejection when it asks for the token.
+  bearerToken.catch((error: unknown) => console.error(error));
+
+  return {
     httpBaseUrl,
     wsBaseUrl: `ws://127.0.0.1:${port}`,
-    bearerToken: await exchangeBootstrapToken(httpBaseUrl, token),
+    bearerToken,
+    stop: () => child.kill("SIGTERM"),
   };
-
-  return { connection, stop: () => child.kill("SIGTERM") };
 };

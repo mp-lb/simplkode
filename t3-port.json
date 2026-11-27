@@ -21,7 +21,8 @@
     "packages/provider-cursor/src": "packages/provider-cursor/src",
     "packages/provider-muse/src": "packages/provider-muse/src",
     "packages/provider-opencode/src": "packages/provider-opencode/src",
-    "packages/client-runtime/src": "packages/client-runtime/src"
+    "packages/client-runtime/src": "packages/client-runtime/src",
+    "apps/web/src": "apps/renderer/src/t3"
   },
   "cuts": [
     "apps/server/src/terminal",
@@ -127,6 +128,731 @@
     "packages/client-runtime/src/threadPullRequests.test.ts": "Tests recognizing GitHub, GitLab and other source control hosts; the source control registries are empty."
   },
   "files": {
+    "apps/renderer/src/gt.config.json": {
+      "source": "apps/web/gt.config.json",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/assets/projectFaviconCache.ts": {
+      "source": "apps/web/src/assets/projectFaviconCache.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/branding.logic.ts": {
+      "source": "apps/web/src/branding.logic.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/branding.ts": {
+      "source": "apps/web/src/branding.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/browser/webUrl.ts": {
+      "source": "apps/web/src/browser/webUrl.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/clientPersistenceStorage.ts": {
+      "source": "apps/web/src/clientPersistenceStorage.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/closedViewStore.ts": {
+      "source": "apps/web/src/closedViewStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/cloud/dpop.ts": {
+      "source": "apps/web/src/cloud/dpop.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/cloud/managedRelayLayer.ts": {
+      "source": "apps/web/src/cloud/managedRelayLayer.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/cloud/publicConfig.ts": {
+      "source": "apps/web/src/cloud/publicConfig.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/chat/composerAttachmentFiles.ts": {
+      "source": "apps/web/src/components/chat/composerAttachmentFiles.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/chat/ComposerControl.tsx": {
+      "source": "apps/web/src/components/chat/ComposerControl.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/chat/composerProviderState.tsx": {
+      "source": "apps/web/src/components/chat/composerProviderState.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/chat/draftHeroTransition.ts": {
+      "source": "apps/web/src/components/chat/draftHeroTransition.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/chat/providerIconUtils.ts": {
+      "source": "apps/web/src/components/chat/providerIconUtils.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/chat/TraitsPicker.tsx": {
+      "source": "apps/web/src/components/chat/TraitsPicker.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/chat/useComposerMenuState.ts": {
+      "source": "apps/web/src/components/chat/useComposerMenuState.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/files/projectFilesQueryState.ts": {
+      "source": "apps/web/src/components/files/projectFilesQueryState.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/preview/previewConstants.ts": {
+      "source": "apps/web/src/components/preview/previewConstants.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/pullRequest/changeRequestTerm.ts": {
+      "source": "apps/web/src/components/pullRequest/changeRequestTerm.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/pullRequest/pullRequestDiff.logic.ts": {
+      "source": "apps/web/src/components/pullRequest/pullRequestDiff.logic.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/settings/scopedSettings.ts": {
+      "source": "apps/web/src/components/settings/scopedSettings.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/settings/settingsScope.ts": {
+      "source": "apps/web/src/components/settings/settingsScope.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/Sidebar.logic.ts": {
+      "source": "apps/web/src/components/Sidebar.logic.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/ui/badge.tsx": {
+      "source": "apps/web/src/components/ui/badge.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/ui/button.tsx": {
+      "source": "apps/web/src/components/ui/button.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/ui/closing-positioner.tsx": {
+      "source": "apps/web/src/components/ui/closing-positioner.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/ui/input.tsx": {
+      "source": "apps/web/src/components/ui/input.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/ui/menu.tsx": {
+      "source": "apps/web/src/components/ui/menu.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/ui/shared-tooltip.tsx": {
+      "source": "apps/web/src/components/ui/shared-tooltip.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/ui/spinner.tsx": {
+      "source": "apps/web/src/components/ui/spinner.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/ui/toast.logic.ts": {
+      "source": "apps/web/src/components/ui/toast.logic.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/ui/toast.tsx": {
+      "source": "apps/web/src/components/ui/toast.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/ui/toastHelpers.ts": {
+      "source": "apps/web/src/components/ui/toastHelpers.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/ui/tooltip.tsx": {
+      "source": "apps/web/src/components/ui/tooltip.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/composerDraftStore.ts": {
+      "source": "apps/web/src/composerDraftStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/confirmDialog.ts": {
+      "source": "apps/web/src/confirmDialog.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/connection/catalog.ts": {
+      "source": "apps/web/src/connection/catalog.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/connection/clientMetadata.ts": {
+      "source": "apps/web/src/connection/clientMetadata.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/connection/desktopLocal.ts": {
+      "source": "apps/web/src/connection/desktopLocal.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/connection/platform.ts": {
+      "source": "apps/web/src/connection/platform.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/connection/runtime.ts": {
+      "source": "apps/web/src/connection/runtime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/connection/storage.ts": {
+      "source": "apps/web/src/connection/storage.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/connection/threadTriageOutboxStore.ts": {
+      "source": "apps/web/src/connection/threadTriageOutboxStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/contextMenuFallback.ts": {
+      "source": "apps/web/src/contextMenuFallback.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/env.ts": {
+      "source": "apps/web/src/env.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/environments/primary/auth.ts": {
+      "source": "apps/web/src/environments/primary/auth.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/environments/primary/desktopAuth.ts": {
+      "source": "apps/web/src/environments/primary/desktopAuth.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/environments/primary/httpClient.ts": {
+      "source": "apps/web/src/environments/primary/httpClient.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/environments/primary/httpLayer.ts": {
+      "source": "apps/web/src/environments/primary/httpLayer.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/environments/primary/target.ts": {
+      "source": "apps/web/src/environments/primary/target.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/guestPage.ts": {
+      "source": "apps/web/src/guestPage.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/hooks/useCopyToClipboard.ts": {
+      "source": "apps/web/src/hooks/useCopyToClipboard.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/hooks/useDeadline.ts": {
+      "source": "apps/web/src/hooks/useDeadline.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/hooks/useHandleNewThread.ts": {
+      "source": "apps/web/src/hooks/useHandleNewThread.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/hooks/useLocalStorage.ts": {
+      "source": "apps/web/src/hooks/useLocalStorage.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/hooks/useScratchProject.ts": {
+      "source": "apps/web/src/hooks/useScratchProject.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/hooks/useSettings.ts": {
+      "source": "apps/web/src/hooks/useSettings.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/hooks/useStableCallback.ts": {
+      "source": "apps/web/src/hooks/useStableCallback.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/hooks/useTheme.ts": {
+      "source": "apps/web/src/hooks/useTheme.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/hooks/useThreadRouteTarget.ts": {
+      "source": "apps/web/src/hooks/useThreadRouteTarget.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/hostedPairing.ts": {
+      "source": "apps/web/src/hostedPairing.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/i18n/I18nProvider.tsx": {
+      "source": "apps/web/src/i18n/I18nProvider.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/i18n/initializeI18n.ts": {
+      "source": "apps/web/src/i18n/initializeI18n.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/i18n/locales.ts": {
+      "source": "apps/web/src/i18n/locales.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/i18n/messages.ts": {
+      "source": "apps/web/src/i18n/messages.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/i18n/runtime.ts": {
+      "source": "apps/web/src/i18n/runtime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/keybindings.ts": {
+      "source": "apps/web/src/keybindings.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/keyboardLayout.ts": {
+      "source": "apps/web/src/keyboardLayout.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/lib/attachmentUploadState.ts": {
+      "source": "apps/web/src/lib/attachmentUploadState.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/lib/backgroundActivityReporter.ts": {
+      "source": "apps/web/src/lib/backgroundActivityReporter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/lib/chatThreadActions.ts": {
+      "source": "apps/web/src/lib/chatThreadActions.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/lib/composerContextRecords.ts": {
+      "source": "apps/web/src/lib/composerContextRecords.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/lib/composerContextReferences.ts": {
+      "source": "apps/web/src/lib/composerContextReferences.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/lib/contextChipAccents.ts": {
+      "source": "apps/web/src/lib/contextChipAccents.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/lib/documentActivity.ts": {
+      "source": "apps/web/src/lib/documentActivity.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/lib/draftWorkspaceDefaults.ts": {
+      "source": "apps/web/src/lib/draftWorkspaceDefaults.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/lib/editableFocus.ts": {
+      "source": "apps/web/src/lib/editableFocus.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/lib/elementContext.ts": {
+      "source": "apps/web/src/lib/elementContext.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/lib/imageCanvas.ts": {
+      "source": "apps/web/src/lib/imageCanvas.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/lib/imageCompression.ts": {
+      "source": "apps/web/src/lib/imageCompression.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/lib/imageCompression.worker.ts": {
+      "source": "apps/web/src/lib/imageCompression.worker.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/lib/observeIntersection.ts": {
+      "source": "apps/web/src/lib/observeIntersection.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/lib/previewFocus.ts": {
+      "source": "apps/web/src/lib/previewFocus.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/lib/runtime.ts": {
+      "source": "apps/web/src/lib/runtime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/lib/storage.ts": {
+      "source": "apps/web/src/lib/storage.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/lib/t3ProjectFileDefaults.ts": {
+      "source": "apps/web/src/lib/t3ProjectFileDefaults.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/lib/terminalContext.ts": {
+      "source": "apps/web/src/lib/terminalContext.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/lib/terminalFocus.ts": {
+      "source": "apps/web/src/lib/terminalFocus.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/lib/utils.ts": {
+      "source": "apps/web/src/lib/utils.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/lib/visibleAnimation.ts": {
+      "source": "apps/web/src/lib/visibleAnimation.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/lib/windowControlsOverlay.ts": {
+      "source": "apps/web/src/lib/windowControlsOverlay.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/linkedThreadSurface.ts": {
+      "source": "apps/web/src/linkedThreadSurface.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/localApi.ts": {
+      "source": "apps/web/src/localApi.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/localEnvironment.ts": {
+      "source": "apps/web/src/localEnvironment.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/modelOrdering.ts": {
+      "source": "apps/web/src/modelOrdering.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/modelPickerVisibility.ts": {
+      "source": "apps/web/src/modelPickerVisibility.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/modelSelection.ts": {
+      "source": "apps/web/src/modelSelection.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/observability/clientTracer.ts": {
+      "source": "apps/web/src/observability/clientTracer.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/previewStateStore.ts": {
+      "source": "apps/web/src/previewStateStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/projectScripts.ts": {
+      "source": "apps/web/src/projectScripts.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/providerInstances.ts": {
+      "source": "apps/web/src/providerInstances.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/providerModels.ts": {
+      "source": "apps/web/src/providerModels.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/reviewCommentContext.ts": {
+      "source": "apps/web/src/reviewCommentContext.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/rightPanelLayout.ts": {
+      "source": "apps/web/src/rightPanelLayout.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/rightPanelStore.ts": {
+      "source": "apps/web/src/rightPanelStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/rpc/atomRegistry.ts": {
+      "source": "apps/web/src/rpc/atomRegistry.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/rpc/requestLatencyState.ts": {
+      "source": "apps/web/src/rpc/requestLatencyState.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/session-logic.ts": {
+      "source": "apps/web/src/session-logic.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/shortcutModifierState.ts": {
+      "source": "apps/web/src/shortcutModifierState.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/sidebarProjectGrouping.ts": {
+      "source": "apps/web/src/sidebarProjectGrouping.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/assets.ts": {
+      "source": "apps/web/src/state/assets.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/entities.ts": {
+      "source": "apps/web/src/state/entities.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/environmentAtomList.ts": {
+      "source": "apps/web/src/state/environmentAtomList.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/environments.ts": {
+      "source": "apps/web/src/state/environments.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/filesystem.ts": {
+      "source": "apps/web/src/state/filesystem.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/olderSettledShelf.ts": {
+      "source": "apps/web/src/state/olderSettledShelf.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/orchestration.ts": {
+      "source": "apps/web/src/state/orchestration.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/paginatedBranches.ts": {
+      "source": "apps/web/src/state/paginatedBranches.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/presentation.ts": {
+      "source": "apps/web/src/state/presentation.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/primaryEnvironment.ts": {
+      "source": "apps/web/src/state/primaryEnvironment.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/projectClones.ts": {
+      "source": "apps/web/src/state/projectClones.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/projects.ts": {
+      "source": "apps/web/src/state/projects.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/queries.ts": {
+      "source": "apps/web/src/state/queries.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/query.ts": {
+      "source": "apps/web/src/state/query.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/relay.ts": {
+      "source": "apps/web/src/state/relay.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/revisionedQuery.ts": {
+      "source": "apps/web/src/state/revisionedQuery.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/server.ts": {
+      "source": "apps/web/src/state/server.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/serverProviders.logic.ts": {
+      "source": "apps/web/src/state/serverProviders.logic.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/session.ts": {
+      "source": "apps/web/src/state/session.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/shell.ts": {
+      "source": "apps/web/src/state/shell.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/sourceControl.ts": {
+      "source": "apps/web/src/state/sourceControl.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/threads.ts": {
+      "source": "apps/web/src/state/threads.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/use-atom-command.ts": {
+      "source": "apps/web/src/state/use-atom-command.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/use-orchestration-command.ts": {
+      "source": "apps/web/src/state/use-orchestration-command.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/vcs.ts": {
+      "source": "apps/web/src/state/vcs.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/state/waitForAtomValue.ts": {
+      "source": "apps/web/src/state/waitForAtomValue.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/terminalUiStateStore.ts": {
+      "source": "apps/web/src/terminalUiStateStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/themeBackground.ts": {
+      "source": "apps/web/src/themeBackground.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/themeCss.ts": {
+      "source": "apps/web/src/themeCss.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/themePalette.ts": {
+      "source": "apps/web/src/themePalette.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/threadRoutes.ts": {
+      "source": "apps/web/src/threadRoutes.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/types.ts": {
+      "source": "apps/web/src/types.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/uiStateStore.ts": {
+      "source": "apps/web/src/uiStateStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/vite-env.d.ts": {
+      "source": "apps/web/src/vite-env.d.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "apps/server/src/assets/AssetAccess.ts": {
       "source": "apps/server/src/assets/AssetAccess.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -5462,6 +6188,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
+    "packages/client-runtime/src/authorization/index.ts": {
+      "source": "packages/client-runtime/src/authorization/index.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/client-runtime/src/authorization/remote.test.ts": {
       "source": "packages/client-runtime/src/authorization/remote.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -5517,6 +6248,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/client-runtime/src/connection/diagnosis.ts": {
+      "source": "packages/client-runtime/src/connection/diagnosis.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/client-runtime/src/connection/driver.test.ts": {
       "source": "packages/client-runtime/src/connection/driver.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -5537,6 +6273,16 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/client-runtime/src/connection/hostFreeze.ts": {
+      "source": "packages/client-runtime/src/connection/hostFreeze.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/connection/index.ts": {
+      "source": "packages/client-runtime/src/connection/index.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/client-runtime/src/connection/layer.ts": {
       "source": "packages/client-runtime/src/connection/layer.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -5554,6 +6300,11 @@
     },
     "packages/client-runtime/src/connection/onboarding.ts": {
       "source": "packages/client-runtime/src/connection/onboarding.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/connection/outdatedHostUpdate.ts": {
+      "source": "packages/client-runtime/src/connection/outdatedHostUpdate.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -5617,6 +6368,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/client-runtime/src/contractLabels.ts": {
+      "source": "packages/client-runtime/src/contractLabels.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/client-runtime/src/environment/descriptor.ts": {
       "source": "packages/client-runtime/src/environment/descriptor.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -5632,8 +6388,33 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/client-runtime/src/environment/index.ts": {
+      "source": "packages/client-runtime/src/environment/index.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/environment/scoped.ts": {
+      "source": "packages/client-runtime/src/environment/scoped.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/errors/errorTrace.ts": {
+      "source": "packages/client-runtime/src/errors/errorTrace.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/errors/index.ts": {
+      "source": "packages/client-runtime/src/errors/index.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/client-runtime/src/errors/network.ts": {
       "source": "packages/client-runtime/src/errors/network.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/errors/orchestration.ts": {
+      "source": "packages/client-runtime/src/errors/orchestration.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -5657,13 +6438,68 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/client-runtime/src/errors/transport.ts": {
+      "source": "packages/client-runtime/src/errors/transport.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/imageAttachmentSize.ts": {
+      "source": "packages/client-runtime/src/imageAttachmentSize.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/linkedThread.ts": {
+      "source": "packages/client-runtime/src/linkedThread.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/locales.ts": {
+      "source": "packages/client-runtime/src/locales.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/markdownImages.ts": {
+      "source": "packages/client-runtime/src/markdownImages.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/mediaReference.ts": {
+      "source": "packages/client-runtime/src/mediaReference.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/mediaSource.ts": {
+      "source": "packages/client-runtime/src/mediaSource.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/modelTraits.ts": {
+      "source": "packages/client-runtime/src/modelTraits.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/client-runtime/src/operations/commands.ts": {
       "source": "packages/client-runtime/src/operations/commands.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/client-runtime/src/operations/projects.ts": {
+      "source": "packages/client-runtime/src/operations/projects.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/client-runtime/src/platform/capabilities.ts": {
       "source": "packages/client-runtime/src/platform/capabilities.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/platform/hostYield.ts": {
+      "source": "packages/client-runtime/src/platform/hostYield.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/platform/index.ts": {
+      "source": "packages/client-runtime/src/platform/index.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -5677,8 +6513,23 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/client-runtime/src/platform/shellCacheEncoding.ts": {
+      "source": "packages/client-runtime/src/platform/shellCacheEncoding.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/client-runtime/src/platform/source.ts": {
       "source": "packages/client-runtime/src/platform/source.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/platform/storageDocument.ts": {
+      "source": "packages/client-runtime/src/platform/storageDocument.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/platform/threadCacheEncoding.ts": {
+      "source": "packages/client-runtime/src/platform/threadCacheEncoding.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -5687,13 +6538,38 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/client-runtime/src/projectFaviconCache.ts": {
+      "source": "packages/client-runtime/src/projectFaviconCache.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/client-runtime/src/providerClients.ts": {
       "source": "packages/client-runtime/src/providerClients.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
+    "packages/client-runtime/src/pullRequestQuery.ts": {
+      "source": "packages/client-runtime/src/pullRequestQuery.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/pullRequestReply.ts": {
+      "source": "packages/client-runtime/src/pullRequestReply.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/relay/cloudAccountService.ts": {
+      "source": "packages/client-runtime/src/relay/cloudAccountService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/client-runtime/src/relay/discovery.ts": {
       "source": "packages/client-runtime/src/relay/discovery.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/relay/dpopProof.ts": {
+      "source": "packages/client-runtime/src/relay/dpopProof.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -5707,6 +6583,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/client-runtime/src/relay/index.ts": {
+      "source": "packages/client-runtime/src/relay/index.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/client-runtime/src/relay/managedRelay.test.ts": {
       "source": "packages/client-runtime/src/relay/managedRelay.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -5714,6 +6595,11 @@
     },
     "packages/client-runtime/src/relay/managedRelay.ts": {
       "source": "packages/client-runtime/src/relay/managedRelay.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/relay/managedRelayState.ts": {
+      "source": "packages/client-runtime/src/relay/managedRelayState.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -5729,6 +6615,11 @@
     },
     "packages/client-runtime/src/rpc/http.ts": {
       "source": "packages/client-runtime/src/rpc/http.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/rpc/index.ts": {
+      "source": "packages/client-runtime/src/rpc/index.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -5754,6 +6645,16 @@
     },
     "packages/client-runtime/src/state/archivedThreads.ts": {
       "source": "packages/client-runtime/src/state/archivedThreads.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/assets.ts": {
+      "source": "packages/client-runtime/src/state/assets.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/attachments.ts": {
+      "source": "packages/client-runtime/src/state/attachments.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -5832,6 +6733,21 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/client-runtime/src/state/fileMetadata.ts": {
+      "source": "packages/client-runtime/src/state/fileMetadata.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/filesystem.ts": {
+      "source": "packages/client-runtime/src/state/filesystem.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/gitActions.ts": {
+      "source": "packages/client-runtime/src/state/gitActions.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/client-runtime/src/state/models.ts": {
       "source": "packages/client-runtime/src/state/models.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -5862,8 +6778,78 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/client-runtime/src/state/outdatedServerUpdate.ts": {
+      "source": "packages/client-runtime/src/state/outdatedServerUpdate.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/presentation.ts": {
+      "source": "packages/client-runtime/src/state/presentation.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/projectCommands.ts": {
+      "source": "packages/client-runtime/src/state/projectCommands.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/projectEntities.ts": {
+      "source": "packages/client-runtime/src/state/projectEntities.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/projectGrouping.ts": {
+      "source": "packages/client-runtime/src/state/projectGrouping.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/projectRemoval.ts": {
+      "source": "packages/client-runtime/src/state/projectRemoval.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/projects.ts": {
+      "source": "packages/client-runtime/src/state/projects.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/projectTrackedFolders.ts": {
+      "source": "packages/client-runtime/src/state/projectTrackedFolders.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/providerInstanceDisplay.ts": {
+      "source": "packages/client-runtime/src/state/providerInstanceDisplay.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/pullRequestDiffHttp.ts": {
+      "source": "packages/client-runtime/src/state/pullRequestDiffHttp.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/pullRequestRouting.ts": {
+      "source": "packages/client-runtime/src/state/pullRequestRouting.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/pullRequests.ts": {
+      "source": "packages/client-runtime/src/state/pullRequests.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/pullRequestStatsPersistence.ts": {
+      "source": "packages/client-runtime/src/state/pullRequestStatsPersistence.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/client-runtime/src/state/queryPersistence.ts": {
       "source": "packages/client-runtime/src/state/queryPersistence.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/relayDiscovery.ts": {
+      "source": "packages/client-runtime/src/state/relayDiscovery.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -5902,6 +6888,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/client-runtime/src/state/sharedSettings.ts": {
+      "source": "packages/client-runtime/src/state/sharedSettings.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/client-runtime/src/state/shell.ts": {
       "source": "packages/client-runtime/src/state/shell.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -5932,6 +6923,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/client-runtime/src/state/sourceControl.ts": {
+      "source": "packages/client-runtime/src/state/sourceControl.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/client-runtime/src/state/steadyShells.ts": {
       "source": "packages/client-runtime/src/state/steadyShells.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -5954,6 +6950,11 @@
     },
     "packages/client-runtime/src/state/subagentRuntime.ts": {
       "source": "packages/client-runtime/src/state/subagentRuntime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/threadActivityAnnouncement.ts": {
+      "source": "packages/client-runtime/src/state/threadActivityAnnouncement.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -6027,6 +7028,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/client-runtime/src/state/threadInbox.ts": {
+      "source": "packages/client-runtime/src/state/threadInbox.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/client-runtime/src/state/threadLifecycle.ts": {
       "source": "packages/client-runtime/src/state/threadLifecycle.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -6057,6 +7063,16 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/client-runtime/src/state/threadSearch.ts": {
+      "source": "packages/client-runtime/src/state/threadSearch.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/threadSettled.ts": {
+      "source": "packages/client-runtime/src/state/threadSettled.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/client-runtime/src/state/threadShell.ts": {
       "source": "packages/client-runtime/src/state/threadShell.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -6067,8 +7083,18 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/client-runtime/src/state/threadSort.ts": {
+      "source": "packages/client-runtime/src/state/threadSort.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/client-runtime/src/state/threadState.ts": {
       "source": "packages/client-runtime/src/state/threadState.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/threadStream.ts": {
+      "source": "packages/client-runtime/src/state/threadStream.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -6117,6 +7143,46 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/client-runtime/src/state/turnItemPresentation.ts": {
+      "source": "packages/client-runtime/src/state/turnItemPresentation.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/vcs.ts": {
+      "source": "packages/client-runtime/src/state/vcs.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/vcsAction.ts": {
+      "source": "packages/client-runtime/src/state/vcsAction.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/vcsCommandScheduler.ts": {
+      "source": "packages/client-runtime/src/state/vcsCommandScheduler.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/vcsRef.ts": {
+      "source": "packages/client-runtime/src/state/vcsRef.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/vcsRefInvalidation.ts": {
+      "source": "packages/client-runtime/src/state/vcsRefInvalidation.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/state/vcsStatusRevalidation.ts": {
+      "source": "packages/client-runtime/src/state/vcsStatusRevalidation.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/t3ToolSummary.ts": {
+      "source": "packages/client-runtime/src/t3ToolSummary.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/client-runtime/src/threadPullRequests.ts": {
       "source": "packages/client-runtime/src/threadPullRequests.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -6129,6 +7195,26 @@
     },
     "packages/client-runtime/src/work-log/commandLabel.ts": {
       "source": "packages/client-runtime/src/work-log/commandLabel.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/work-log/itemDetail.ts": {
+      "source": "packages/client-runtime/src/work-log/itemDetail.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/work-log/presentation.ts": {
+      "source": "packages/client-runtime/src/work-log/presentation.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/work-log/t3ToolSentences.ts": {
+      "source": "packages/client-runtime/src/work-log/t3ToolSentences.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/client-runtime/src/work-log/toolPresentation.ts": {
+      "source": "packages/client-runtime/src/work-log/toolPresentation.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -7377,6 +8463,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/shared/src/composerContextClipboard.ts": {
+      "source": "packages/shared/src/composerContextClipboard.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/shared/src/composerContextLegacy.test.ts": {
       "source": "packages/shared/src/composerContextLegacy.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -7579,6 +8670,11 @@
     },
     "packages/shared/src/image.ts": {
       "source": "packages/shared/src/image.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/shared/src/imageDimensions.ts": {
+      "source": "packages/shared/src/imageDimensions.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -7862,6 +8958,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/shared/src/pinOrderKey.ts": {
+      "source": "packages/shared/src/pinOrderKey.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/shared/src/preview.test.ts": {
       "source": "packages/shared/src/preview.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -7914,6 +9015,11 @@
     },
     "packages/shared/src/qrCode.ts": {
       "source": "packages/shared/src/qrCode.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/shared/src/relayAuth.ts": {
+      "source": "packages/shared/src/relayAuth.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -8127,6 +9233,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/shared/src/themeCss.ts": {
+      "source": "packages/shared/src/themeCss.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/shared/src/themePalettes.ts": {
       "source": "packages/shared/src/themePalettes.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -8177,6 +9288,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/shared/src/toolActivityCopy.ts": {
+      "source": "packages/shared/src/toolActivityCopy.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/shared/src/toolOutput.test.ts": {
       "source": "packages/shared/src/toolOutput.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -8192,8 +9308,18 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/shared/src/usageFormat.ts": {
+      "source": "packages/shared/src/usageFormat.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/shared/src/usageLimits.ts": {
       "source": "packages/shared/src/usageLimits.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/shared/src/usageMerge.ts": {
+      "source": "packages/shared/src/usageMerge.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },

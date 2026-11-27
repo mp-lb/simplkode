@@ -101,7 +101,7 @@ void app.whenReady().then(async () => {
   if (devIdentity) app.dock?.setIcon(devIcon);
   if (process.platform !== "darwin") Menu.setApplicationMenu(null);
 
-  registerBackend();
+  await registerBackend();
 
   mainWindow = createMainWindow();
   keepWindowAvailable(app, mainWindow, nativeAutoUpdater);

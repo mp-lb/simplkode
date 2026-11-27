@@ -66,11 +66,11 @@ export function StateLayout({
   tone = "default",
 }: {
   action?: React.ReactNode
-  className?: string
-  containerClassName?: string
+  className?: string | undefined
+  containerClassName?: string | undefined
   description?: React.ReactNode
   icon?: LucideIcon
-  presentation?: StatePresentation
+  presentation?: StatePresentation | undefined
   title: React.ReactNode
   tone?: StateTone
 }) {

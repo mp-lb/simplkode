@@ -1,11 +1,18 @@
 {
-  "extends": "../../etc/tsconfig.react-vite-app.json",
+  // The renderer compiles with T3 Code's web settings, because code ported
+  // from apps/web (src/t3, alias `~`) is part of the same program.
+  "extends": "../../etc/tsconfig.t3-port.json",
   "compilerOptions": {
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
-    "types": ["vite/client"],
-    "noEmit": true,
+    "module": "Preserve",
+    "moduleResolution": "Bundler",
+    "erasableSyntaxOnly": false,
+    "verbatimModuleSyntax": false,
+    "jsx": "react-jsx",
+    "lib": ["ES2023", "ES2024.Promise", "ESNext.Disposable", "DOM", "DOM.Iterable"],
+    "types": ["vite/client", "node"],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "~/*": ["./src/t3/*"]
     }
   },
   "include": ["src"]

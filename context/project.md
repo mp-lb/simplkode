@@ -3,7 +3,7 @@
 Simplcode 🎼 is a coding agent orchestrator, shipped as an Electron desktop app. It is a pnpm workspace: applications live in `apps/`, shared packages in `packages/`, and shared tooling config in `etc/`.
 
 - `apps/desktop` (`@mp-lb/simplcode-desktop`): Electron main process and sandboxed preload. Orchestration and anything needing Node or the OS runs here. Its build bundles `apps/renderer` into `dist/renderer`.
-- `apps/renderer` (`@mp-lb/simplcode-renderer`): React + Vite + shadcn UI loaded by the desktop window. It is not deployed as a website. It talks to the main process only through the `window.simplcode` preload bridge (`src/DesktopBridge.ts`).
+- `apps/renderer` (`@mp-lb/simplcode-renderer`): React + Vite + shadcn UI loaded by the desktop window. It is not deployed as a website. It reaches the main process through the `window.simplcode` and `window.desktopBridge` preload bridges, and the local server over HTTP and WebSocket. `src/t3` holds code ported from T3 Code's web app; `src/sessions` is Simplcode's own session UI.
 - `apps/landing-page` (`@mp-lb/simplcode-landing-page`): Next.js marketing and download page.
 - `packages/core` (`@mp-lb/simplcode-core`): domain logic and Zod schemas shared by main and renderer.
 - `packages/contracts` (`@mp-lb/simplcode-contracts`): session contracts ported from T3 Code (Effect Schema). See [docs/internals/t3-port.md](docs/internals/t3-port.md).

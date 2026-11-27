@@ -51,7 +51,7 @@ export const dotmSquareComponents = [
 export function getRandomDotmSquare(): DotmSquareComponent {
   return dotmSquareComponents[
     Math.floor(Math.random() * dotmSquareComponents.length)
-  ]
+  ] as DotmSquareComponent
 }
 
 export {
