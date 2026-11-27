@@ -18,8 +18,9 @@ const usage = `Port code from T3 Code (see docs/internals/t3-port.md).
       Show what porting the entries takes, leaves first, stopping at cut
       prefixes (features to stub instead). Lists the stubs needed.
       --copy-through copies every mapped, unported file up to that layer.
-  tests [--verbose]
-      Copy upstream tests for ported files whose imports are all available.
+  tests [simplcode-path-prefix...] [--verbose]
+      Copy upstream tests for ported files whose imports are all available,
+      only under the given paths when any are passed.
       --verbose lists the tests still waiting and what they need.
   deps
       List npm packages that ported files import, with T3's versions.
@@ -112,7 +113,7 @@ if (command === "copy" && positional.length > 0) {
     : plan.stubs)
     console.log(`  ${stub.source} (imported by ${stub.importers})`);
 } else if (command === "tests") {
-  const result = copyReadyTests();
+  const result = copyReadyTests(positional);
 
   console.log(`Copied ${result.copied.length} test file(s).`);
   for (const path of result.copied) console.log(`  ${path}`);

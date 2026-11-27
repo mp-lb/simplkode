@@ -16,7 +16,7 @@ const providedByConfig = new Set(["vite-plus/test"]);
  * the manifest's `skippedTests` are never copied. Returns the tests still
  * waiting and what each is missing.
  */
-export const copyReadyTests = () => {
+export const copyReadyTests = (onlyUnder: ReadonlyArray<string> = []) => {
   const manifest = manifestFile.read();
   const checkout = manifestFile.checkoutPath(manifest);
 
@@ -32,6 +32,12 @@ export const copyReadyTests = () => {
 
     const test = file.source.replace(/\.tsx?$/, ".test.ts");
     const target = mapUpstreamPath(test, manifest.mappings);
+
+    if (
+      onlyUnder.length > 0 &&
+      !onlyUnder.some((prefix) => target?.startsWith(prefix))
+    )
+      continue;
 
     if (
       !target ||
