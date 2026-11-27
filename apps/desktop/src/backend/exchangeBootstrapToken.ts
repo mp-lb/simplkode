@@ -1,7 +1,9 @@
 // T3's OAuth token exchange (packages/contracts/src/auth.ts).
 const grantType = "urn:ietf:params:oauth:grant-type:token-exchange";
+
 const bootstrapTokenType =
   "urn:t3:params:oauth:token-type:environment-bootstrap";
+
 const accessTokenType = "urn:ietf:params:oauth:token-type:access_token";
 
 /** Trades the bootstrap token for a bearer token the renderer can use. */
@@ -20,6 +22,7 @@ export const exchangeBootstrapToken = async (
       client_label: "Simplcode desktop",
     }),
   });
+
   const body = (await response.json()) as { access_token?: string };
 
   if (!response.ok || !body.access_token)
