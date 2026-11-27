@@ -26,6 +26,11 @@ export type PortManifest = {
   };
   /** Upstream directory → Simplcode directory. Paths mirror inside them. */
   mappings: Record<string, string>;
+  /**
+   * Upstream path prefixes for features Simplcode doesn't port. Planning
+   * stops at them; ported code that imports them gets a stub instead.
+   */
+  cuts: string[];
   /** Keyed by Simplcode path. */
   files: Record<string, PortedFile>;
 };
