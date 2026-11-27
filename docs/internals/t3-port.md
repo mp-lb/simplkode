@@ -8,7 +8,7 @@ Simplcode reuses T3 Code's chat engine wholesale and seals it behind its own ses
 
 - **Contracts:** Effect Schema types for threads, runs, attempts, execution nodes, messages, provider sessions, runtime requests (approvals and questions), checkpoints; plus the RPC group.
 - **Engine:** T3's orchestration-v2, which is event-sourced. Commands go to the Orchestrator, which decides events and side effects under per-thread locks. Events and projections commit in one SQLite transaction, and an outbox worker runs the side effects (start, steer or interrupt a provider turn; respond to a request; checkpoint; rollback).
-- **Providers:** `ProviderAdapterV2` and the Claude and Codex adapters.
+- **Providers:** `ProviderAdapterV2` and four drivers: Claude, Codex, OpenCode (open models such as GLM and Kimi) and Antigravity (Google's Gemini, over the Agent Client Protocol).
 - **Server:** T3's `server.ts` and `ws.ts`, trimmed to what the engine needs.
 
 **Simplcode's own**
@@ -22,15 +22,17 @@ Simplcode reuses T3 Code's chat engine wholesale and seals it behind its own ses
 
 The tool mirrors paths within each mapping in `t3-port.json`:
 
-| T3 Code                                       | Simplcode                    | Status                                                       |
-| --------------------------------------------- | ---------------------------- | ------------------------------------------------------------ |
-| `packages/contracts/src`                      | `packages/contracts/src`     | All ported                                                   |
-| `packages/shared/src`                         | `packages/shared/src`        | What the adapters need                                       |
-| `packages/provider-core/src`                  | `packages/provider-core/src` | What the adapters need                                       |
-| `packages/effect-codex-app-server/{src,test}` | same                         | What the Codex adapter needs                                 |
-| `packages/tailscale/src`                      | `packages/tailscale/src`     | All ported                                                   |
-| `packages/provider-acp/src`                   | `packages/provider-acp/src`  | One stub: the Linux process-tree controller                  |
-| `apps/server/src`                             | `apps/server/src`            | Engine, Claude and Codex adapters, persistence and transport |
+| T3 Code                                       | Simplcode                    | Status                                      |
+| --------------------------------------------- | ---------------------------- | ------------------------------------------- |
+| `packages/contracts/src`                      | `packages/contracts/src`     | All ported                                  |
+| `packages/shared/src`                         | `packages/shared/src`        | What the adapters need                      |
+| `packages/provider-core/src`                  | `packages/provider-core/src` | What the adapters need                      |
+| `packages/effect-codex-app-server/{src,test}` | same                         | What the Codex adapter needs                |
+| `packages/tailscale/src`                      | `packages/tailscale/src`     | All ported                                  |
+| `packages/provider-acp/src`                   | `packages/provider-acp/src`  | One stub: the Linux process-tree controller |
+| `apps/server/src`                             | `apps/server/src`            | Engine, drivers, persistence and transport  |
+| `packages/provider-opencode/src`              | same                         | The OpenCode driver                         |
+| `packages/{provider-acp,effect-acp}/src`      | same                         | The Agent Client Protocol, for Antigravity  |
 
 ## Order
 
@@ -41,6 +43,7 @@ Scope is decided top-down; porting goes bottom-up.
 3. **Engine** (done): the Orchestrator and its runtime layer (`orchestration-v2/Orchestrator.ts`, `runtimeLayer.ts`). With the adapters that's about 590 files and 290k lines, with 41 stubs. `runtimeLayer.ts` is trimmed to leave out workflows, peer links, secret requests, feedback cards and guest sharing.
    - Its testkit is ported too (`orchestration-v2/testkit`), with the Claude and Codex replay fixtures: recorded provider transcripts replayed through the real Orchestrator, covering turns, tool calls, approvals, interrupts, steering, subagents, plans and rollback. Cursor's recovery case and the CLIProxy usage-limit case are removed from their suites.
 4. **Server** (done): T3's `server.ts` and `ws.ts`, trimmed to what the engine needs, behind Simplcode's entry point `apps/server/src/simplcode/main.ts`. It serves T3's HTTP auth routes (sign-in and WebSocket tickets), the attachment upload and asset routes, and the sessions interface at `/sessions`. T3's own WebSocket (`/ws`) isn't served: its handlers run in-process behind the sessions interface, and the ones Simplcode doesn't use fail as unsupported. `pnpm --filter @mp-lb/simplcode-server smoke [message] [provider] [model]` starts the server as the desktop app does (bootstrap token on fd 3), signs in, and runs one real session through the sessions interface (`SMOKE_SERVER_LOGS=1` shows the server's logs).
+   4b. **OpenCode and Antigravity drivers** (done): registered in `provider/builtInDrivers.ts`, with OpenCode's runtime and Antigravity's installation restored in `server.ts`. T3 ships both turned off; Simplcode turns them on by default (`DEFAULT_DISABLED_PROVIDER_DRIVERS` and their `enabled` settings defaults), since it has no settings screen. Each reports itself unavailable until its CLI is installed and signed in.
 5. **Desktop app** (done): the desktop app starts the server as T3's does (`apps/desktop/src/backend`) and gives the window its address and a bearer token (`window.simplcode.server`).
 6. **Sessions interface** (done): `packages/sessions` defines it, `apps/server/src/sessions` serves it over the engine, and the renderer's screens (`apps/renderer/src/sessions`) use only it. This replaced the first version of the UI, which ran on T3's client runtime (`packages/client-runtime` and T3's web wiring in `apps/renderer/src/t3`); both were deleted.
 
