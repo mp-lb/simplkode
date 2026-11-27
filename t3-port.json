@@ -203,6 +203,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "apps/renderer/src/t3/components/chat/runtimeModeConfig.ts": {
+      "source": "apps/web/src/components/chat/runtimeModeConfig.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "apps/renderer/src/t3/components/chat/TraitsPicker.tsx": {
       "source": "apps/web/src/components/chat/TraitsPicker.tsx",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -215,6 +220,11 @@
     },
     "apps/renderer/src/t3/components/files/projectFilesQueryState.ts": {
       "source": "apps/web/src/components/files/projectFilesQueryState.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/t3/components/Icons.tsx": {
+      "source": "apps/web/src/components/Icons.tsx",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -856,22 +866,37 @@
     "apps/server/src/assets/AssetAccess.ts": {
       "source": "apps/server/src/assets/AssetAccess.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
+      "status": "copied"
     },
     "apps/server/src/assets/AssetSigner.ts": {
       "source": "apps/server/src/assets/AssetSigner.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
+      "status": "copied"
+    },
+    "apps/server/src/assets/AttachmentUpload.test.ts": {
+      "source": "apps/server/src/assets/AttachmentUpload.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
     },
     "apps/server/src/assets/AttachmentUpload.ts": {
       "source": "apps/server/src/assets/AttachmentUpload.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
+      "status": "copied"
+    },
+    "apps/server/src/assets/icns.test.ts": {
+      "source": "apps/server/src/assets/icns.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/server/src/assets/icns.ts": {
+      "source": "apps/server/src/assets/icns.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
     },
     "apps/server/src/assets/MediaFile.ts": {
       "source": "apps/server/src/assets/MediaFile.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
+      "status": "copied"
     },
     "apps/server/src/assets/NativeAppIconResolver.ts": {
       "source": "apps/server/src/assets/NativeAppIconResolver.ts",
@@ -1030,6 +1055,11 @@
     },
     "apps/server/src/background/KeepAwake.ts": {
       "source": "apps/server/src/background/KeepAwake.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "stub"
+    },
+    "apps/server/src/bin.ts": {
+      "source": "apps/server/src/bin.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
     },
@@ -5318,6 +5348,16 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "apps/server/src/provider/documentTextWorker.test.ts": {
+      "source": "apps/server/src/provider/documentTextWorker.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/server/src/provider/documentTextWorker.ts": {
+      "source": "apps/server/src/provider/documentTextWorker.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "apps/server/src/provider/Drivers/AntigravityUsage.ts": {
       "source": "apps/server/src/provider/Drivers/AntigravityUsage.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -5565,6 +5605,11 @@
     },
     "apps/server/src/provider/unavailableProviderSnapshot.ts": {
       "source": "apps/server/src/provider/unavailableProviderSnapshot.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/server/src/provider/userInputAttachments.test.ts": {
+      "source": "apps/server/src/provider/userInputAttachments.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },

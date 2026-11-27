@@ -1,9 +1,13 @@
-// Generated stub for T3 Code's apps/server/src/assets/AssetSigner.ts.
-// Simplcode doesn't port this feature: layers provide nothing, and anything
-// else throws SimplcodeUnsupportedError when used. Regenerate with
-// `zap t t3port -- stub-cuts`, or replace it with a hand-written stub.
-/* eslint-disable */
-import { unsupported, unsupportedLayer, unsupportedLayerFactory } from "@mp-lb/simplcode-shared/simplcodeUnsupported";
+import * as Context from "effect/Context";
+import * as Layer from "effect/Layer";
 
-export type layer<_A = any, _B = any, _C = any, _D = any> = any;
-export const layer: any = unsupportedLayer;
+import * as PayloadSigner from "../auth/PayloadSigner.ts";
+import type * as ServerSecretStore from "../auth/ServerSecretStore.ts";
+
+/** Signs asset and attachment-upload URLs; both share one key. */
+export class AssetSigner extends Context.Service<
+  AssetSigner,
+  PayloadSigner.PayloadSigner<ServerSecretStore.SecretStoreError>
+>()("t3/assets/AssetSigner") {}
+
+export const layer = Layer.effect(AssetSigner, PayloadSigner.make("asset-access-signing-key"));

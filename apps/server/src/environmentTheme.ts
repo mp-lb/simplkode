@@ -22,3 +22,12 @@ export const layer = Layer.succeed(EnvironmentThemeService, {
   current: Effect.succeed([]),
   streamChanges: Stream.never,
 });
+
+/** Themes have no backgrounds in Simplcode. */
+export function findThemeBackground(
+  _themesDir: string,
+  _themeId: string,
+  _entries?: ReadonlySet<string>,
+): { readonly path: string; readonly revision: string } | null {
+  return null;
+}

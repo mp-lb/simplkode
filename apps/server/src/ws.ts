@@ -23,7 +23,11 @@ import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
-import { unsupported, unsupportedHandlers } from "@mp-lb/simplcode-shared/simplcodeUnsupported";
+import {
+  SimplcodeUnsupportedError,
+  unsupported,
+  unsupportedHandlers,
+} from "@mp-lb/simplcode-shared/simplcodeUnsupported";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Queue from "effect/Queue";
@@ -2282,6 +2286,17 @@ export const layerWsRpc = (
               ),
             ),
           ),
+
+        // Simplcode: chat attachments upload through T3's signed upload URLs.
+        [WS_METHODS.attachmentsCreateUploadUrl]: (input) => issueAttachmentUploadUrl(input),
+        [WS_METHODS.attachmentsDelete]: (input) => deletePendingAttachment(input.attachmentId),
+        [WS_METHODS.assetsPersistChatAttachments]: (input) =>
+          persistChatAttachments(input).pipe(Effect.map((attachments) => ({ attachments }))),
+        // Simplcode: only attachment previews are served; other asset kinds belong to cut features.
+        [WS_METHODS.assetsCreateUrl]: (input) =>
+          input.resource._tag === "attachment"
+            ? issueAssetUrl({ resource: input.resource })
+            : Effect.die(new SimplcodeUnsupportedError(`assets.createUrl(${input.resource._tag})`)),
 
         [WS_METHODS.projectsEnsureScratch]: () =>
           managedFolders.ensureScratchProject.pipe(
