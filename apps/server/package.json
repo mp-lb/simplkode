@@ -29,6 +29,7 @@
     "@mp-lb/simplcode-provider-muse": "workspace:*",
     "@mp-lb/simplcode-provider-opencode": "workspace:*",
     "@mp-lb/simplcode-secret-provider-core": "workspace:*",
+    "@mp-lb/simplcode-sessions": "workspace:*",
     "@mp-lb/simplcode-shared": "workspace:*",
     "@mp-lb/simplcode-source-control-core": "workspace:*",
     "@mp-lb/simplcode-source-control-definitions": "workspace:*",

@@ -1,0 +1,35 @@
+import type { Access, ModelChoice, SessionId } from "@mp-lb/simplcode-sessions";
+import { ThreadId } from "@mp-lb/simplcode-contracts";
+import * as Effect from "effect/Effect";
+import { newIds } from "../newIds.ts";
+import type { SessionsDeps } from "../SessionsDeps.ts";
+import { accessToRuntimeMode } from "../translate/accessToRuntimeMode.ts";
+import { toModelSelection } from "../translate/toModelSelection.ts";
+import { dispatch } from "./dispatch.ts";
+
+/** Changes a session's model or access level from its next turn. */
+export const updateSession = (
+  deps: SessionsDeps,
+  input: {
+    readonly id: SessionId;
+    readonly model?: ModelChoice | undefined;
+    readonly access?: Access | undefined;
+  },
+) =>
+  Effect.gen(function* () {
+    const threadId = ThreadId.make(input.id);
+    if (input.model !== undefined)
+      yield* dispatch(deps, {
+        type: "thread.model-selection.set",
+        commandId: newIds.command(),
+        threadId,
+        modelSelection: toModelSelection(input.model),
+      });
+    if (input.access !== undefined)
+      yield* dispatch(deps, {
+        type: "thread.runtime-mode.set",
+        commandId: newIds.command(),
+        threadId,
+        runtimeMode: accessToRuntimeMode(input.access),
+      });
+  });

@@ -384,6 +384,9 @@ importers:
       '@mp-lb/simplcode-secret-provider-core':
         specifier: workspace:*
         version: link:../../packages/secret-provider-core
+      '@mp-lb/simplcode-sessions':
+        specifier: workspace:*
+        version: link:../../packages/sessions
       '@mp-lb/simplcode-shared':
         specifier: workspace:*
         version: link:../../packages/shared

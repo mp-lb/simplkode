@@ -1,0 +1,47 @@
+import type { Provider } from "@mp-lb/simplcode-sessions";
+import {
+  defaultInstanceIdForDriver,
+  type ServerProvider,
+} from "@mp-lb/simplcode-contracts";
+import { toProviderId } from "./providerIds.ts";
+import { runtimeModeToAccess } from "./runtimeModeToAccess.ts";
+
+const allAccess: Provider["access"] = ["ask", "edits", "auto", "full"];
+
+/** Whether the engine can start sessions with this provider now. */
+const isReady = (provider: ServerProvider) =>
+  provider.enabled &&
+  provider.installed &&
+  (provider.status === "ready" ||
+    provider.modelsRetained === true ||
+    (provider.status === "warning" &&
+      provider.auth.status === "authenticated" &&
+      provider.models.length > 0));
+
+/**
+ * Our provider for one of the engine's provider instances. Only each driver's
+ * default instance is a provider; extra instances are left out (null).
+ */
+export const toProvider = (provider: ServerProvider): Provider | null => {
+  if (provider.instanceId !== defaultInstanceIdForDriver(provider.driver))
+    return null;
+  const ready = isReady(provider);
+  const access = provider.supportedRuntimeModes?.map(runtimeModeToAccess) ?? [];
+
+  return {
+    id: toProviderId(provider.instanceId),
+    name: provider.displayName ?? provider.driver,
+    status: ready ? "ready" : "unavailable",
+    message: ready
+      ? null
+      : (provider.unavailableReason ??
+        provider.message ??
+        (provider.enabled ? "Not installed or signed in." : "Turned off.")),
+    models: provider.models.map((model) => ({
+      id: model.slug,
+      name: model.name,
+      isDefault: model.isDefault === true,
+    })),
+    access: access.length > 0 ? access : allAccess,
+  };
+};

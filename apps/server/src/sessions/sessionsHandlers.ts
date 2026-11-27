@@ -1,0 +1,25 @@
+import { SessionsRpcs } from "@mp-lb/simplcode-sessions";
+import { listSessions } from "./calls/listSessions.ts";
+import { prepareUpload } from "./calls/prepareUpload.ts";
+import { respondToRequest } from "./calls/respondToRequest.ts";
+import { sendPrompt } from "./calls/sendPrompt.ts";
+import { startSession } from "./calls/startSession.ts";
+import { stopSession } from "./calls/stopSession.ts";
+import { updateSession } from "./calls/updateSession.ts";
+import { watchProviders } from "./calls/watchProviders.ts";
+import { watchSession } from "./calls/watchSession.ts";
+import type { SessionsDeps } from "./SessionsDeps.ts";
+
+/** The sessions interface's calls, each answered by the engine through `deps`. */
+export const sessionsHandlers = (deps: SessionsDeps) =>
+  SessionsRpcs.of({
+    start: (input) => startSession(deps, input),
+    send: (input) => sendPrompt(deps, input),
+    stop: (input) => stopSession(deps, input),
+    respond: (input) => respondToRequest(deps, input),
+    update: (input) => updateSession(deps, input),
+    list: () => listSessions(deps),
+    watch: (input) => watchSession(deps, input),
+    providers: () => watchProviders(deps),
+    prepareUpload: (input) => prepareUpload(deps, input),
+  });

@@ -20,7 +20,7 @@ import { SessionError } from "./SessionError.ts";
  */
 export const SessionsRpcs = RpcGroup.make(
   /** Starts a session with its first prompt. `access` defaults to `full`. */
-  Rpc.make("sessions.start", {
+  Rpc.make("start", {
     payload: {
       prompt: Prompt,
       model: ModelChoice,
@@ -30,22 +30,22 @@ export const SessionsRpcs = RpcGroup.make(
     error: SessionError,
   }),
   /** Sends a follow-up prompt. While the agent works, it steers the agent. */
-  Rpc.make("sessions.send", {
+  Rpc.make("send", {
     payload: { id: SessionId, prompt: Prompt },
     error: SessionError,
   }),
   /** Stops the agent's current work. The session stays open for more prompts. */
-  Rpc.make("sessions.stop", {
+  Rpc.make("stop", {
     payload: { id: SessionId },
     error: SessionError,
   }),
   /** Answers something the agent asked. */
-  Rpc.make("sessions.respond", {
+  Rpc.make("respond", {
     payload: { id: SessionId, requestId: RequestId, response: RequestResponse },
     error: SessionError,
   }),
   /** Changes the model or access level; applies from the next turn. */
-  Rpc.make("sessions.update", {
+  Rpc.make("update", {
     payload: {
       id: SessionId,
       model: Schema.optional(ModelChoice),
@@ -54,24 +54,24 @@ export const SessionsRpcs = RpcGroup.make(
     error: SessionError,
   }),
   /** Every session, newest first, re-sent whenever any of them changes. */
-  Rpc.make("sessions.list", {
+  Rpc.make("list", {
     success: Schema.Array(Session),
     stream: true,
   }),
   /** One session's transcript: a snapshot, then each change to it. */
-  Rpc.make("sessions.watch", {
+  Rpc.make("watch", {
     payload: { id: SessionId },
     success: TranscriptEvent,
     error: SessionError,
     stream: true,
   }),
   /** The providers on this machine and their models, re-sent when they change. */
-  Rpc.make("sessions.providers", {
+  Rpc.make("providers", {
     success: Schema.Array(Provider),
     stream: true,
   }),
   /** Prepares an attachment; the client then sends its bytes to the upload URL. */
-  Rpc.make("sessions.prepareUpload", {
+  Rpc.make("prepareUpload", {
     payload: UploadRequest,
     success: Upload,
     error: SessionError,

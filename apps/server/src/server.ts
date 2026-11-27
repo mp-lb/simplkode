@@ -51,6 +51,7 @@ import {
 import { resolveLauncherPath } from "./cloud/pinnedRuntime.ts";
 import { fixPath } from "./os-jank.ts";
 import * as Ws from "./ws.ts";
+import { sessionsRoute } from "./sessions/sessionsRoute.ts";
 import * as UnsupportedHttpApiGroups from "./simplcode/unsupportedHttpApiGroups.ts";
 import * as AgentScopeLive from "./process/agentScope.ts";
 import * as ExternalLauncher from "./process/externalLauncher.ts";
@@ -668,6 +669,8 @@ const layerMakeRoutes = Layer.mergeAll(
     ServerHttp.layerAssetRoute,
     ServerHttp.layerAttachmentUploadRoute,
     Ws.layer,
+    // Simplcode: the sessions interface clients use (src/sessions).
+    sessionsRoute,
   ),
 ).pipe(
   Layer.provide(layerThreadIssueService),

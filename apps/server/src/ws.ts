@@ -126,7 +126,7 @@ import {
   HttpServerRespondable,
   HttpServerResponse,
 } from "effect/http";
-import { RpcGroup, RpcSerialization, RpcServer } from "effect/rpc";
+import { RpcGroup, RpcSerialization, RpcServer, RpcTest } from "effect/rpc";
 
 import * as CheckpointDiffQuery from "./checkpointing/CheckpointDiffQuery.ts";
 import * as NativeChildWorkQuery from "./orchestration-v2/NativeChildWorkQuery.ts";
@@ -2617,6 +2617,47 @@ export const layerWsRpc = (
       );
     }),
   );
+
+// Simplcode: the sessions interface (src/sessions) drives these same handlers
+// in-process, as the connection's authenticated session. Built with the route,
+// like `layer` below: some services exist only while layers are built.
+export const makeEngineClientFactory = Effect.gen(function* () {
+  const providerMaintenanceRunner = yield* ProviderMaintenanceRunner.ProviderMaintenanceRunner;
+  const threadIssues = yield* ThreadIssueService.ThreadIssueService;
+  const sql = yield* SqlClient.SqlClient;
+  return (session: EnvironmentAuth.AuthenticatedSession) =>
+    RpcTest.makeClient(ServerWsRpcGroup, { flatten: true }).pipe(
+      Effect.provide(
+        Layer.mergeAll(
+          layerWsRpc(
+            session,
+            {},
+            unsupported("ws.ts", "ServerBrowser.ServerBrowser"),
+            unsupported("ws.ts", "ServerBrowser.profileReporter"),
+            { secretReferences: false, httpUsageLimitSources: false },
+          ),
+          RpcAuthorization.layer(session.scopes, () => Effect.void),
+          rpcInstrumentationLayer,
+        ).pipe(
+          Layer.provideMerge(RpcSerialization.layerJson),
+          Layer.provide(DefectReporter.layer),
+          Layer.provide(Layer.succeed(SqlClient.SqlClient, sql)),
+          Layer.provide(
+            Layer.succeed(
+              ProviderMaintenanceRunner.ProviderMaintenanceRunner,
+              providerMaintenanceRunner,
+            ),
+          ),
+          Layer.provide(Layer.succeed(ThreadIssueService.ThreadIssueService, threadIssues)),
+          Layer.provide(NpmRelease.layer),
+        ),
+      ),
+    );
+});
+
+export type EngineClient = Effect.Success<
+  ReturnType<Effect.Success<typeof makeEngineClientFactory>>
+>;
 
 // Default socket-level Defect frames end every pending client request.
 export const WS_RPC_SERVER_OPTIONS = {
