@@ -68,7 +68,10 @@
     "apps/server/src/project/RepositoryIdentityResolver.test.ts": "Tests recognizing GitHub, GitLab and Azure DevOps remotes; sourceControlDefinitions is an empty registry.",
     "apps/server/src/environment/ServerEnvironment.test.ts": "Tests cloud agent-activity publishing and voice transcription, which cloud/config.ts and speech/platform.ts stub out.",
     "apps/server/src/git/GitManager.test.ts": "Tests source control workflows (pull requests, provider discovery), which the source control stubs remove.",
-    "apps/server/src/serverRuntimeState.test.ts": "Tests rendering T3's boot service units, which cloud/bootService.ts stubs out."
+    "apps/server/src/serverRuntimeState.test.ts": "Tests rendering T3's boot service units, which cloud/bootService.ts stubs out.",
+    "apps/server/src/policy/ManagedPolicy.test.ts": "Tests policies naming T3's packaged providers, which managedProviders.ts trims.",
+    "apps/server/src/serverSettings.test.ts": "Tests source control host and OpenCode secrets, which the stubs and settingsSecrets.ts trim.",
+    "apps/server/src/provider/CodexInstallation.test.ts": "Builds fake launchers with a C compiler (cc), which dev machines may not have. Re-add when one is."
   },
   "files": {
     "apps/server/src/attachmentPaths.ts": {
@@ -3646,8 +3649,23 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "apps/server/src/provider/builtInDrivers.ts": {
+      "source": "apps/server/src/provider/builtInDrivers.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
     "apps/server/src/provider/builtInProviderCatalog.ts": {
       "source": "apps/server/src/provider/builtInProviderCatalog.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/server/src/provider/ClaudeCodeModelRoutes.test.ts": {
+      "source": "apps/server/src/provider/ClaudeCodeModelRoutes.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/server/src/provider/ClaudeCodeModelRoutes.ts": {
+      "source": "apps/server/src/provider/ClaudeCodeModelRoutes.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -3663,6 +3681,11 @@
     },
     "apps/server/src/provider/ClaudeModelManifest.ts": {
       "source": "apps/server/src/provider/ClaudeModelManifest.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/server/src/provider/ClaudeProvider.ts": {
+      "source": "apps/server/src/provider/ClaudeProvider.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -3711,6 +3734,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "apps/server/src/provider/CodexInstallation.ts": {
+      "source": "apps/server/src/provider/CodexInstallation.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "apps/server/src/provider/codexLaunchArgs.test.ts": {
       "source": "apps/server/src/provider/codexLaunchArgs.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -3753,6 +3781,16 @@
     },
     "apps/server/src/provider/CodexMcpElicitation.ts": {
       "source": "apps/server/src/provider/CodexMcpElicitation.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/server/src/provider/codexModelCatalog.test.ts": {
+      "source": "apps/server/src/provider/codexModelCatalog.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/server/src/provider/codexModelCatalog.ts": {
+      "source": "apps/server/src/provider/codexModelCatalog.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -3801,6 +3839,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "apps/server/src/provider/Drivers/ClaudeDriver.ts": {
+      "source": "apps/server/src/provider/Drivers/ClaudeDriver.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "apps/server/src/provider/Drivers/ClaudeExecutable.test.ts": {
       "source": "apps/server/src/provider/Drivers/ClaudeExecutable.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -3818,6 +3861,16 @@
     },
     "apps/server/src/provider/Drivers/ClaudeHome.ts": {
       "source": "apps/server/src/provider/Drivers/ClaudeHome.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/server/src/provider/Drivers/ClaudeMaintenance.test.ts": {
+      "source": "apps/server/src/provider/Drivers/ClaudeMaintenance.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/server/src/provider/Drivers/ClaudeMaintenance.ts": {
+      "source": "apps/server/src/provider/Drivers/ClaudeMaintenance.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -3841,8 +3894,28 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "apps/server/src/provider/Drivers/claudeUsage.ts": {
+      "source": "apps/server/src/provider/Drivers/claudeUsage.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/server/src/provider/Drivers/CodexDriver.ts": {
+      "source": "apps/server/src/provider/Drivers/CodexDriver.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
     "apps/server/src/provider/Drivers/CodexHomeLayout.ts": {
       "source": "apps/server/src/provider/Drivers/CodexHomeLayout.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/server/src/provider/Drivers/codexUsage.test.ts": {
+      "source": "apps/server/src/provider/Drivers/codexUsage.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/server/src/provider/Drivers/codexUsage.ts": {
+      "source": "apps/server/src/provider/Drivers/codexUsage.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -3886,6 +3959,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "apps/server/src/provider/ProviderAuthService.test.ts": {
+      "source": "apps/server/src/provider/ProviderAuthService.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "apps/server/src/provider/ProviderAuthService.ts": {
       "source": "apps/server/src/provider/ProviderAuthService.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -3893,6 +3971,21 @@
     },
     "apps/server/src/provider/providerCompatibility.ts": {
       "source": "apps/server/src/provider/providerCompatibility.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/server/src/provider/ProviderCredentialStore.test.ts": {
+      "source": "apps/server/src/provider/ProviderCredentialStore.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/server/src/provider/ProviderCredentialStore.ts": {
+      "source": "apps/server/src/provider/ProviderCredentialStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/server/src/provider/ProviderHostLive.ts": {
+      "source": "apps/server/src/provider/ProviderHostLive.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -3911,10 +4004,20 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "apps/server/src/provider/ProviderInstanceRegistryHydration.ts": {
+      "source": "apps/server/src/provider/ProviderInstanceRegistryHydration.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
     "apps/server/src/provider/ProviderInstanceRegistryMutator.ts": {
       "source": "apps/server/src/provider/ProviderInstanceRegistryMutator.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
+    },
+    "apps/server/src/provider/ProviderOrchestrationAdapterInfrastructure.ts": {
+      "source": "apps/server/src/provider/ProviderOrchestrationAdapterInfrastructure.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
     },
     "apps/server/src/provider/ProviderRegistry.ts": {
       "source": "apps/server/src/provider/ProviderRegistry.ts",
@@ -3928,6 +4031,16 @@
     },
     "apps/server/src/provider/providerStatusCache.ts": {
       "source": "apps/server/src/provider/providerStatusCache.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/server/src/provider/resetCreditCoordinator.test.ts": {
+      "source": "apps/server/src/provider/resetCreditCoordinator.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/server/src/provider/resetCreditCoordinator.ts": {
+      "source": "apps/server/src/provider/resetCreditCoordinator.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -4001,6 +4114,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "apps/server/src/serverLifecycleEvents.ts": {
+      "source": "apps/server/src/serverLifecycleEvents.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "apps/server/src/serverOwnership.ts": {
       "source": "apps/server/src/serverOwnership.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -4061,6 +4179,16 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
     },
+    "apps/server/src/textGeneration/ClaudeTextGeneration.ts": {
+      "source": "apps/server/src/textGeneration/ClaudeTextGeneration.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/server/src/textGeneration/CodexTextGeneration.ts": {
+      "source": "apps/server/src/textGeneration/CodexTextGeneration.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "apps/server/src/textGeneration/TextGeneration.ts": {
       "source": "apps/server/src/textGeneration/TextGeneration.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -4093,6 +4221,11 @@
     },
     "apps/server/src/textGeneration/ThreadTitleLinks.ts": {
       "source": "apps/server/src/textGeneration/ThreadTitleLinks.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/server/src/usage/CodexUsageHistory.ts": {
+      "source": "apps/server/src/usage/CodexUsageHistory.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -5026,6 +5159,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/provider-core/src/server/instanceIdentity.ts": {
+      "source": "packages/provider-core/src/server/instanceIdentity.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/provider-core/src/server/maintenance.ts": {
       "source": "packages/provider-core/src/server/maintenance.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -5033,6 +5171,16 @@
     },
     "packages/provider-core/src/server/maintenanceResolver.ts": {
       "source": "packages/provider-core/src/server/maintenanceResolver.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/provider-core/src/server/managedProvider.test.ts": {
+      "source": "packages/provider-core/src/server/managedProvider.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/provider-core/src/server/managedProvider.ts": {
+      "source": "packages/provider-core/src/server/managedProvider.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -5136,6 +5284,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "packages/provider-core/src/server/ProviderHost.ts": {
+      "source": "packages/provider-core/src/server/ProviderHost.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "packages/provider-core/src/server/ProviderLatestVersions.test.ts": {
       "source": "packages/provider-core/src/server/ProviderLatestVersions.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -5178,6 +5331,11 @@
     },
     "packages/provider-core/src/server/snapshotProbe.ts": {
       "source": "packages/provider-core/src/server/snapshotProbe.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/provider-core/src/server/snapshotSettings.ts": {
+      "source": "packages/provider-core/src/server/snapshotSettings.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
