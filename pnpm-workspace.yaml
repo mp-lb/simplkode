@@ -33,8 +33,21 @@ overrides:
   "@effect/platform-node-shared": 4.1.5
   # One copy, matching T3 Code's lockfile; mixed copies break micromark's types.
   micromark-util-types: 2.0.2
+  # T3 Code's markdown stack: patched packages, with remark-math using the
+  # LLM-friendly math tokenizer (\( \) and \[ \] delimiters).
+  mdast-util-math: 3.0.0
+  micromark-extension-llm-math: 3.1.0
+  micromark: 4.0.2
+  mdast-util-to-hast: 13.2.1
+  micromark-extension-gfm-table: 2.1.1
+  "remark-math>micromark-extension-math": npm:micromark-extension-llm-math@3.1.0
 
 # Ported T3 Code relies on its patches to these packages (see patches/).
 patchedDependencies:
   effect@4.1.5: patches/effect@4.1.5.patch
   "@effect/platform-node-shared@4.1.5": patches/@effect__platform-node-shared@4.1.5.patch
+  mdast-util-math@3.0.0: patches/mdast-util-math@3.0.0.patch
+  micromark-extension-llm-math@3.1.0: patches/micromark-extension-llm-math@3.1.0.patch
+  micromark@4.0.2: patches/micromark@4.0.2.patch
+  mdast-util-to-hast@13.2.1: patches/mdast-util-to-hast@13.2.1.patch
+  micromark-extension-gfm-table@2.1.1: patches/micromark-extension-gfm-table@2.1.1.patch
