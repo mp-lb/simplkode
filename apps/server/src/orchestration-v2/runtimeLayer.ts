@@ -136,7 +136,11 @@ const layerCommandOutputHubProvided = CommandOutputHub.layer.pipe(
   Layer.provide(Layer.merge(layerEventSink, ProjectionStore.layer)),
 );
 
-const layerProviderSessionManagerProvided = ProviderSessionManager.layer.pipe(
+// Simplcode: T3's tool server for agents isn't served, so sessions don't attach it, and agents
+// aren't told about T3 tools they don't have.
+const layerProviderSessionManagerProvided = ProviderSessionManager.layerWithOptions({
+  configureMcp: false,
+}).pipe(
   Layer.provide(
     Layer.mergeAll(
       layerCommandOutputHubProvided,
