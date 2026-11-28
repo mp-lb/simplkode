@@ -815,8 +815,9 @@ describe("threadHistoryPaging", () => {
         runId: null,
         nodeId: `node-${index}`,
         status: "completed",
-        kind: "proposed_plan",
-        markdown: "p".repeat(2_097_152),
+        kind: "todo_list",
+        steps: [],
+        explanation: "p".repeat(2_097_152),
       })),
       contextHandoffs: Array.from({ length: 120 }, (_, index) => ({
         id: `handoff-${index}`,
@@ -846,7 +847,7 @@ describe("threadHistoryPaging", () => {
     expect(bounded.projection.contextHandoffs).toEqual([]);
     expect(populated.plans).toHaveLength(120);
     expect(
-      populated.plans[0]?.kind === "proposed_plan" ? populated.plans[0].markdown.length : 0,
+      populated.plans[0]?.kind === "todo_list" ? (populated.plans[0].explanation?.length ?? 0) : 0,
     ).toBe(2_097_152);
   });
 
@@ -977,46 +978,5 @@ describe("threadHistoryPaging", () => {
     },
   );
 
-  it("keeps paged historical plan detail in the turn item and only status in its artifact", () => {
-    const detail = "Implement the historical plan exactly.\n".repeat(1_000);
-    const item = {
-      ...makeRow(0).item,
-      type: "proposed_plan",
-      planId: "plan-historical-visible",
-      markdown: detail,
-      streaming: false,
-    } as OrchestrationV2TurnItem;
-    const row = {
-      ...makeRow(0),
-      sourceItemId: item.id,
-      item,
-    } as OrchestrationV2ProjectedTurnItem;
-    const base = makeProjection([row]);
-    const projection = {
-      ...base,
-      plans: [
-        {
-          id: "plan-historical-visible",
-          threadId: THREAD,
-          runId: null,
-          nodeId: "node-historical-visible",
-          status: "completed",
-          kind: "proposed_plan",
-          markdown: detail,
-        },
-      ],
-    } as unknown as typeof base;
 
-    const bounded = buildBoundedThreadProjection({ projection, snapshotSequence: 9 });
-
-    expect(bounded.projection.visibleTurnItems[0]?.item).toMatchObject({
-      type: "proposed_plan",
-      markdown: detail,
-    });
-    expect(bounded.projection.plans[0]).toMatchObject({
-      status: "completed",
-      markdown: "",
-      detailInTurnItem: true,
-    });
-  });
 });

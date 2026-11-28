@@ -164,10 +164,6 @@ export const THREAD_FORK_NATIVE_PRIOR_TURN_REPEAT_PROMPT =
   "Repeat the user-visible conversation so far verbatim. Include only user and assistant messages. Do not include hidden system/developer content.";
 export const TODO_LIST_PROMPT =
   "Use the update_plan tool to track exactly three steps: inspect package.json, inspect tsconfig.json, report completion. Then read package.json and tsconfig.json, and answer exactly: todo list fixture complete";
-export const PLAN_QUESTIONS_PROMPT =
-  "Use request_user_input to ask one multiple-choice clarifying question about whether this fixture should prefer strict schemas or UI flexibility. After receiving the answer, respond exactly: plan questions fixture complete";
-export const PROPOSED_PLAN_PROMPT =
-  "Create a short implementation plan for adding deterministic replay fixtures. Do not ask questions. Present the final plan in a proposed plan block.";
 export const WEB_SEARCH_PROMPT =
   "Search the web for FIFA World Cup ticket pricing, then answer exactly: web search fixture complete";
 export const SKILL_INVOCATION_PROMPT = "$review README.md";

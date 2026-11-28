@@ -187,7 +187,6 @@ const OpenCode2ProviderCapabilities = {
   planning: {
     emitsPlanUpdated: true,
     emitsTodoList: true,
-    emitsProposedPlan: false,
     supportsStructuredQuestions: true,
     planDeltasHaveItemIds: false,
   },
@@ -475,8 +474,6 @@ const sessionRules = (
           })),
       ]),
   ...grants,
-  // Plan edits are re-allowed only for plan paths; free-tier sessions refuse denied shell/read.
-  ...(policy.interactionMode === "plan" ? [rule("edit", "deny")] : []),
   ...paths,
   ...mcpRules(mcpServerName),
 ];
@@ -795,8 +792,8 @@ const sameModel = (left: ModelRef, right: ModelRef | undefined) =>
   left.id === right?.id &&
   (left.variant ?? "default") === (right?.variant ?? "default");
 
-const agentFor = (input: ProviderAdapter.ProviderAdapterV2TurnInput) =>
-  input.runtimePolicy.interactionMode === "plan" ? "plan" : "build";
+// Simplcode: no plan mode, so sessions always use OpenCode's build agent.
+const agentFor = (_input: ProviderAdapter.ProviderAdapterV2TurnInput) => "build";
 
 const commandOf = (text: string) => {
   const match = /^\/(\S+)(?:\s+([\s\S]*))?$/.exec(text.trim());
@@ -4170,11 +4167,8 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       policy: RulesPolicy,
       appThreadId: string | null,
     ) {
-      const plan = policy.interactionMode === "plan";
       const paths =
-        policy.runtimeMode === "full-access" && !plan
-          ? []
-          : yield* pathsFor(thread.directory, plan ? [thread.agent, "plan"] : [thread.agent]);
+        policy.runtimeMode === "full-access" ? [] : yield* pathsFor(thread.directory, [thread.agent]);
       return sessionRules(
         policy,
         paths,

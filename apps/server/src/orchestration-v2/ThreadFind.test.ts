@@ -3,7 +3,6 @@ import { searchableMessageSegments } from "@mp-lb/simplcode-shared/threadFindTex
 import {
   EventId,
   MessageId,
-  PlanId,
   RunId,
   RuntimeRequestId,
   TurnItemId,
@@ -112,11 +111,11 @@ function item(
   id: string,
   ordinal: number,
   text: string,
-  kind: "user_message" | "assistant_message" | "proposed_plan" = "assistant_message",
+  kind: "user_message" | "assistant_message" = "assistant_message",
   owner = threadId,
 ): Extract<
   OrchestrationV2TurnItem,
-  { type: "user_message" | "assistant_message" | "proposed_plan" }
+  { type: "user_message" | "assistant_message" }
 > {
   const base = {
     id: TurnItemId.make(id),
@@ -134,8 +133,6 @@ function item(
     completedAt: at(100 - ordinal),
     updatedAt: at(1),
   };
-  if (kind === "proposed_plan")
-    return { ...base, type: kind, planId: PlanId.make(id), markdown: text, streaming: false };
   if (kind === "user_message")
     return {
       ...base,
@@ -378,41 +375,6 @@ describe("V2 thread find", () => {
     }).pipe(Effect.provide(layerTest)),
   );
 
-  it.effect("searches visible rendered messages and plans in canonical item order", () =>
-    Effect.gen(function* () {
-      const projection = yield* setup;
-      yield* putItems([
-        item("user", 1, "Check **the build**", "user_message"),
-        item("assistant", 2, "check the build twice: check the build"),
-        item("plan-item", 3, "# Check the build\nShip it", "proposed_plan"),
-        item("url", 4, "[documentation](https://hidden.example/needle)"),
-      ]);
-      const matches = [];
-      for (let index = 0; index < 4; index++) {
-        const result = yield* projection.searchThread({
-          threadId,
-          query: "CHECK THE BUILD",
-          index,
-        });
-        assert.equal(result.totalMatches, 4);
-        matches.push(result.match);
-      }
-      assert.deepEqual(matches, [
-        { entryId: "user", runId, occurrence: 0 },
-        { entryId: "assistant", runId, occurrence: 0 },
-        { entryId: "assistant", runId, occurrence: 1 },
-        { entryId: "plan-item", runId, occurrence: 0 },
-      ]);
-      assert.equal(
-        (yield* projection.searchThread({ threadId, query: "hidden.example" })).totalMatches,
-        0,
-      );
-      assert.equal(
-        (yield* projection.searchThread({ threadId, query: "check", index: 99 })).activeIndex,
-        3,
-      );
-    }).pipe(Effect.provide(layerTest)),
-  );
 
   it.effect("skips the empty-response fallback the timeline hides beside an HTML render", () =>
     Effect.gen(function* () {
@@ -439,29 +401,6 @@ describe("V2 thread find", () => {
     }).pipe(Effect.provide(layerTest)),
   );
 
-  it.effect("searches displayed skill labels and invalidates parsed text when labels change", () =>
-    Effect.gen(function* () {
-      const projection = yield* setup;
-      yield* putItems([item("skill", 1, "Use $test-t3-app now")]);
-      const input = {
-        threadId,
-        query: "T3 App Testing",
-        skills: [{ name: "test-t3-app", displayName: "T3 App Testing" }],
-      };
-      assert.equal((yield* projection.searchThread(input)).totalMatches, 1);
-      assert.equal((yield* projection.searchThread({ ...input, skills: [] })).totalMatches, 0);
-      yield* putItems(
-        [item("skill-plan", 2, "# Verify\nUse $test-t3-app now", "proposed_plan")],
-        "plan",
-      );
-      assert.equal((yield* projection.searchThread(input)).totalMatches, 1);
-      assert.equal(
-        (yield* projection.searchThread({ ...input, query: "$test-t3-app" })).totalMatches,
-        1,
-      );
-      assert.equal((yield* projection.searchThread({ ...input, query: "App" })).totalMatches, 2);
-    }).pipe(Effect.provide(layerTest)),
-  );
 
   it.effect("searches only the picture file chips visible in the viewer's theme", () =>
     Effect.gen(function* () {

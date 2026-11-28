@@ -737,7 +737,7 @@ export function buildBoundedThreadProjection(input: {
 
   const visiblePlanIds = new Set(
     turnItems.flatMap((item) =>
-      item.type === "proposed_plan" || item.type === "todo_list" ? [String(item.planId)] : [],
+      item.type === "todo_list" ? [String(item.planId)] : [],
     ),
   );
   const visibleHandoffIds = new Set(
@@ -753,9 +753,7 @@ export function buildBoundedThreadProjection(input: {
     .map((plan) =>
       plan.status === "active" || plan.id === latestTodoList?.id
         ? plan
-        : plan.kind === "proposed_plan"
-          ? { ...plan, markdown: "", detailInTurnItem: true as const }
-          : { ...plan, explanation: undefined, detailInTurnItem: true as const },
+        : { ...plan, explanation: undefined, detailInTurnItem: true as const },
     );
   const contextHandoffs = input.projection.contextHandoffs
     .filter(

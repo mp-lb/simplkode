@@ -434,6 +434,15 @@ async function waitForReplayDelay(afterMs: number, signal: AbortSignal): Promise
   }
 }
 
+function withoutPlanModeTools(
+  disallowedTools: ClaudeAdapterV2.ClaudeAgentSdkQueryOptions["disallowedTools"],
+): { readonly disallowedTools?: Array<string> } {
+  const rest = (disallowedTools ?? []).filter(
+    (tool) => !ClaudeAdapterV2.CLAUDE_PLAN_MODE_TOOLS.includes(tool),
+  );
+  return rest.length === 0 ? {} : { disallowedTools: rest };
+}
+
 function stableClaudeQueryOptions(
   options: ClaudeAdapterV2.ClaudeAgentSdkQueryOptions,
 ): ClaudeAdapterV2.ClaudeAgentSdkQueryOptions {
@@ -442,7 +451,8 @@ function stableClaudeQueryOptions(
     tools: options.tools,
     permissionMode: options.permissionMode,
     ...(options.allowedTools === undefined ? {} : { allowedTools: options.allowedTools }),
-    ...(options.disallowedTools === undefined ? {} : { disallowedTools: options.disallowedTools }),
+    // Simplcode always disallows Claude's plan tools; recordings predate that.
+    ...withoutPlanModeTools(options.disallowedTools),
     ...(options.settings === undefined ? {} : { settings: options.settings }),
     ...(options.allowDangerouslySkipPermissions === true
       ? { allowDangerouslySkipPermissions: true }

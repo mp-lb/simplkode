@@ -59,7 +59,6 @@ export const FullProviderCapabilitiesV2 = {
   planning: {
     emitsPlanUpdated: true,
     emitsTodoList: true,
-    emitsProposedPlan: true,
     supportsStructuredQuestions: true,
     planDeltasHaveItemIds: true,
   },

@@ -14,7 +14,7 @@ Main code: `apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts` (the a
 | Scope         | Not enforced yet. Claude can enforce all three scopes (write-blocking settings plus its sandbox)        |
 | Attachments   | Images (gif, jpeg, png, webp) and PDFs inline; other files by path                                      |
 | Subagents     | Native, shown as child threads; background tasks wake the agent                                         |
-| Plan mode     | Reachable today; to be disabled                                                                         |
+| Plan mode     | Off: its plan tools are disallowed                                                                      |
 | Usage limits  | Five-hour and seven-day windows, live updates, reset credits                                            |
 | Tests         | 20 Claude replay fixtures plus shared ones, run by `ClaudeReplayFixtures.integration.test.ts`           |
 
@@ -75,9 +75,7 @@ Claude's own subagents become child threads. Background commands, the Monitor to
 
 ## Plan mode
 
-Claude enters plan mode when the engine asks (Simplcode never does), from a `--permission-mode plan` launch argument, or when the agent calls its own `EnterPlanMode` tool. The engine always denies `ExitPlanMode`: it records the plan as a proposed plan and tells Claude to stop.
-
-To forbid it ([No plan mode](../sessions-interface.md#no-plan-mode)): pass `disallowedTools: ["EnterPlanMode", "ExitPlanMode"]` (the option exists but nothing sets it), drop plan from launch arguments, then remove the engine's plan handling.
+Off ([No plan mode](../sessions-interface.md#no-plan-mode)). Every query disallows Claude's `EnterPlanMode` and `ExitPlanMode` tools (`CLAUDE_PLAN_MODE_TOOLS`), so the agent can't enter plan mode itself, and a `--permission-mode plan` launch argument is ignored. The engine has no plan mode to ask for and no proposed plans. The replay testkit leaves the two tools out when comparing query options, since the recordings predate this.
 
 ## Steering and interruption
 

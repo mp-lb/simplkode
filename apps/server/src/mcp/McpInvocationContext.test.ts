@@ -88,10 +88,10 @@ it("acts at an administrator's ceiling for a client approved above it", () => {
   // A narrower request and the approved mode still win below the ceiling.
   expect(
     modes(
-      scope("full-access", { runtimeMode: "approval-required", interactionMode: "plan" }),
+      scope("full-access", { runtimeMode: "approval-required", interactionMode: "default" }),
       "auto",
     ),
-  ).toEqual({ runtimeMode: "approval-required", interactionMode: "plan" });
+  ).toEqual({ runtimeMode: "approval-required", interactionMode: "default" });
   expect(modes(scope("auto-accept-edits"), "auto").runtimeMode).toBe("auto-accept-edits");
   expect(modes(scope("full-access")).runtimeMode).toBe("full-access");
   // The scope says what the ceiling is, for a thread caller too.

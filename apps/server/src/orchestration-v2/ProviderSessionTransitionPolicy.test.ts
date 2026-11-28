@@ -14,15 +14,6 @@ const base = {
   workspace: "/repo",
 };
 
-it("reuses compatible sessions and treats interaction mode as turn-scoped", () => {
-  assert.deepEqual(
-    decideProviderSessionTransition({
-      current: base,
-      target: { ...base, interactionMode: "plan", available: true },
-    }),
-    { type: "reuse" },
-  );
-});
 
 it("uses the adapter's selection transition classification", () => {
   assert.deepEqual(

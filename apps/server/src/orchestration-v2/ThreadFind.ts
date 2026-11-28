@@ -82,14 +82,8 @@ function textKey(
   theme: TextKey["theme"],
 ) {
   return new TextKey({
-    text:
-      item.type === "proposed_plan"
-        ? item.markdown
-        : item.type === "user_message" || item.type === "assistant_message"
-          ? item.text
-          : "",
-    role:
-      item.type === "proposed_plan" ? "plan" : item.type === "user_message" ? "user" : "assistant",
+    text: item.type === "user_message" || item.type === "assistant_message" ? item.text : "",
+    role: item.type === "user_message" ? "user" : "assistant",
     streaming: item.type === "assistant_message" && item.streaming,
     hasContext: item.type === "user_message" && item.context !== undefined,
     cwd,

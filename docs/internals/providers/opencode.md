@@ -15,7 +15,7 @@ Main code: `packages/provider-opencode/src/server/` (`driver.ts`, `status.ts`, `
 | Scope         | Edits are controlled by permission rules; there's no OS sandbox                                            |
 | Attachments   | 1.x: images, text and PDF up to 20 MB; 2.x: images only; both also pass paths                              |
 | Subagents     | Native child sessions, including background ones                                                           |
-| Plan mode     | OpenCode's `plan` agent; Simplcode never selects it                                                        |
+| Plan mode     | Off: sessions always use the `build` agent                                                                 |
 | Usage limits  | Token counts per step; limits from the server or OpenCode Go                                               |
 | Tests         | Unit tests for helpers; the replay fixtures exist but never run                                            |
 
@@ -73,7 +73,7 @@ Native. 2.x tracks OpenCode's subagent tool, including background subagents whos
 
 ## Plan mode
 
-OpenCode has a native `plan` agent. The adapter switches to it only when the engine asks for plan mode, which Simplcode never does, so sessions always use `build`. Unclear whether the model can pick `plan` for a subagent call.
+Off. OpenCode has a native `plan` agent, but the engine has no plan mode, so 2.x sessions always use `build` and 1.x uses `build` unless a model option names another agent (Simplcode sends none). Unclear whether the model can pick `plan` for a subagent call.
 
 ## Steering and interruption
 

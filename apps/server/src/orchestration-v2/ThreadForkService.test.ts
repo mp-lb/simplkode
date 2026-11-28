@@ -43,7 +43,7 @@ function makeSourceThread(): OrchestrationV2AppThread {
     providerInstanceId,
     modelSelection,
     runtimeMode: "full-access",
-    interactionMode: "plan",
+    interactionMode: "default",
     branch: "feature/source",
     worktreePath: "/tmp/source-worktree",
     activeProviderThreadId: ProviderThreadId.make("provider-thread:fork-snoozed-source"),

@@ -136,15 +136,8 @@ import { openCode2ToolCallInput } from "./opencode2_tool_call/input.ts";
 import { assertOpenCode2ToolCallOutput } from "./opencode2_tool_call/output.ts";
 import { assertOpenCodeSubagentOutput } from "./opencode_subagent/output.ts";
 import { assertOpenCodeBackgroundWakeOutput } from "./opencode_background_wake/output.ts";
-import {
-  assertPlanQuestionsOutput,
-} from "./plan_questions/output.ts";
-import { assertOpenCodePlanQuestionsOutput } from "./plan_questions/opencode_output.ts";
-import { planQuestionsInput } from "./plan_questions/input.ts";
 import { acpTitledMultiSelectInput } from "./acp_titled_multiselect/input.ts";
 import { assertAcpTitledMultiSelectOutput } from "./acp_titled_multiselect/output.ts";
-import { assertProposedPlanCursorOutput } from "./proposed_plan/cursor_output.ts";
-import { proposedPlanInput } from "./proposed_plan/input.ts";
 import { assertQueuedTurnOutput } from "./queued_turn/output.ts";
 import { queuedTurnInput } from "./queued_turn/input.ts";
 import { assertSimpleClaudeOutput } from "./simple/claude_output.ts";
@@ -778,20 +771,6 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
           model: "grok-composer-2.5-fast",
         },
         assertOutput: assertGrokSubagentLineageOutput,
-      },
-    ],
-  },
-  {
-    name: "acp_elicitation",
-    buildInput: planQuestionsInput,
-    providers: [
-      // Grok Build uses removed session/elicitation; cover the registry driver until it supports standard elicitation/create.
-      {
-        driver: ProviderDriverKind.make("acpRegistry"),
-        transcriptFile: new URL("./acp_elicitation/registry_transcript.ndjson", import.meta.url),
-        modelSelection: ACP_REGISTRY_MODEL_SELECTION,
-        runtimePolicyOverride: READ_ONLY_NEVER_POLICY,
-        assertOutput: assertPlanQuestionsOutput,
       },
     ],
   },
@@ -1586,39 +1565,6 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
         transcriptFile: new URL("./web_search/claude_transcript.ndjson", import.meta.url),
         modelSelection: CLAUDE_MODEL_SELECTION,
         assertOutput: assertClaudeWebSearchOutput,
-      },
-    ],
-  },
-  {
-    name: "plan_questions",
-    buildInput: planQuestionsInput,
-    providers: [
-      {
-        driver: ProviderDriverKind.make("grok"),
-        transcriptFile: new URL("./plan_questions/grok_transcript.ndjson", import.meta.url),
-        modelSelection: GROK_MODEL_SELECTION,
-        runtimePolicyOverride: READ_ONLY_NEVER_POLICY,
-        assertOutput: assertPlanQuestionsOutput,
-      },
-      {
-        driver: ProviderDriverKind.make("opencode"),
-        transcriptFile: new URL("./plan_questions/opencode_transcript.ndjson", import.meta.url),
-        modelSelection: OPENCODE_MODEL_SELECTION,
-        runtimePolicyOverride: READ_ONLY_NEVER_POLICY,
-        assertOutput: assertOpenCodePlanQuestionsOutput,
-      },
-    ],
-  },
-  {
-    name: "proposed_plan",
-    buildInput: proposedPlanInput,
-    providers: [
-      {
-        driver: ProviderDriverKind.make("cursor"),
-        transcriptFile: new URL("./proposed_plan/cursor_transcript.ndjson", import.meta.url),
-        modelSelection: CURSOR_MODEL_SELECTION,
-        runtimePolicyOverride: READ_ONLY_NEVER_POLICY,
-        assertOutput: assertProposedPlanCursorOutput,
       },
     ],
   },

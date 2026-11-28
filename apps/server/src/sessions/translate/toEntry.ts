@@ -55,13 +55,6 @@ export const toEntry = (
         text: item.text,
         streaming: item.streaming,
       };
-    case "proposed_plan":
-      return {
-        ...base,
-        type: "assistant",
-        text: item.markdown,
-        streaming: item.streaming,
-      };
     case "reasoning":
       return {
         ...base,

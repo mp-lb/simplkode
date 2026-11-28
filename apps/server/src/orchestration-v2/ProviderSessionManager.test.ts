@@ -5181,12 +5181,6 @@ it.effect.each([{ name: "default load key", normalizeThreadLoadModelSelection: u
             },
             policy: runtimePolicy,
           },
-          {
-            name: "runtime policy",
-            providerThread: secondProviderThread,
-            selection: modelSelection,
-            policy: { ...runtimePolicy, interactionMode: "plan" },
-          },
         ] satisfies ReadonlyArray<{
           name: string;
           providerThread: OrchestrationV2ProviderThread;

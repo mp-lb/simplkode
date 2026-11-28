@@ -291,7 +291,6 @@ describe("orchestration V2 contracts", () => {
       planning: {
         emitsPlanUpdated: true,
         emitsTodoList: true,
-        emitsProposedPlan: false,
         supportsStructuredQuestions: true,
         planDeltasHaveItemIds: false,
       },
@@ -491,7 +490,6 @@ describe("thread open stats", () => {
       pendingRuntimeRequest: null,
       latestVisibleMessage: null,
       latestUserMessageAt: null,
-      hasActionableProposedPlan: false,
       itemCount: 0,
       visibleItemCount: 0,
       createdAt: "2026-10-01T00:00:00.000Z",

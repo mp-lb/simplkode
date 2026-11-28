@@ -710,7 +710,6 @@ export const ClaudeProviderCapabilitiesV2 = {
   planning: {
     emitsPlanUpdated: true,
     emitsTodoList: true,
-    emitsProposedPlan: true,
     supportsStructuredQuestions: true,
     planDeltasHaveItemIds: false,
   },
@@ -2577,6 +2576,9 @@ const subagentDeviceInstructions: HookCallback = () =>
     },
   });
 
+// Simplcode: agents act rather than propose plans, so Claude never gets its plan-mode tools.
+export const CLAUDE_PLAN_MODE_TOOLS: ReadonlyArray<string> = ["EnterPlanMode", "ExitPlanMode"];
+
 export function makeClaudeQueryOptions(input: {
   readonly modelSelection: ModelSelection;
   readonly modelCatalog?: ClaudeModelCatalog;
@@ -2616,7 +2618,7 @@ export function makeClaudeQueryOptions(input: {
     "add-dir": _launchArgAddDir,
     // claudeLaunchArgPluginDirectories reads every --plugin-dir into plugins.
     "plugin-dir": launchArgPluginDir,
-    "permission-mode": launchArgPermissionMode,
+    "permission-mode": launchArgPermissionModeRaw,
     "dangerously-skip-permissions": launchArgSkipPermissions,
     "append-system-prompt": launchArgAppendSystemPrompt,
     "append-system-prompt-file": _launchArgAppendSystemPromptFile,
@@ -2626,6 +2628,9 @@ export function makeClaudeQueryOptions(input: {
   } = input.settings === undefined
     ? {}
     : parseCliArgs(input.settings.launchArgs, claudeLaunchArgParseOptions).flags;
+  // Simplcode: a plan-mode launch argument is ignored, like the plan tools.
+  const launchArgPermissionMode =
+    launchArgPermissionModeRaw === "plan" ? undefined : launchArgPermissionModeRaw;
   // Claude Code overwrites its CLI append text with the SDK's initialize
   // appendSystemPrompt, so launch-argument text has to travel in that value.
   // The CLI puts file text before inline text and trims one trailing newline.
@@ -2719,7 +2724,7 @@ export function makeClaudeQueryOptions(input: {
     ...threadIdentity,
     ...(input.resumeSessionAt === undefined ? {} : { resumeSessionAt: input.resumeSessionAt }),
     ...(input.allowedTools === undefined ? {} : { allowedTools: [...input.allowedTools] }),
-    ...(input.disallowedTools === undefined ? {} : { disallowedTools: [...input.disallowedTools] }),
+    disallowedTools: [...new Set([...(input.disallowedTools ?? []), ...CLAUDE_PLAN_MODE_TOOLS])],
     ...(input.canUseTool === undefined ? {} : { canUseTool: input.canUseTool }),
     ...(input.allowDangerouslySkipPermissions === true
       ? { allowDangerouslySkipPermissions: true }
@@ -3786,9 +3791,6 @@ function readOnlyPolicyAllowsGlobalReads(
 function permissionModeForClaudeRuntimePolicy(
   runtimePolicy: ProviderAdapter.ProviderAdapterV2RuntimePolicy,
 ): PermissionMode {
-  if (runtimePolicy.interactionMode === "plan") {
-    return "plan";
-  }
   if (runtimePolicy.approvalPolicy === "never") {
     switch (sandboxPolicyKindForClaudeRuntimePolicy(runtimePolicy)) {
       case "readOnly":
@@ -3880,16 +3882,6 @@ export function claudeRuntimeQueryPolicyForRuntimePolicy(
       ? runtimePolicy.runtimeMode === "approval-required" ||
         runtimePolicy.runtimeMode === "auto-accept-edits"
       : runtimePolicy.approvalPolicy !== "never");
-
-  if (permissionMode === "plan") {
-    return {
-      permissionMode,
-      ...(readOnlyTools === undefined ? {} : { tools: readOnlyTools }),
-      ...(allowedTools === undefined ? {} : { allowedTools }),
-      // Claude routes Plan-mode writes to the callback even in Auto or Full access.
-      installPermissionCallback: true,
-    };
-  }
 
   return {
     permissionMode,
@@ -6161,15 +6153,6 @@ function claudeTaskSteps(tasks: ClaudeTaskList): ReadonlyArray<OrchestrationV2Pl
   return [...tasks].map(([id, task]) => ({ id: `task-${id}`, ...task }));
 }
 
-function claudeProposedPlan(input: unknown): string | null {
-  const value =
-    typeof input === "object" && input !== null && Reflect.get(input, "type") === "record"
-      ? Reflect.get(input, "value")
-      : input;
-  const plan = typeof value === "object" && value !== null ? Reflect.get(value, "plan") : undefined;
-  return typeof plan === "string" && plan.trim().length > 0 ? plan.trim() : null;
-}
-
 export interface ClaudeAdapterV2Options {
   readonly instanceId: ProviderInstanceId;
   readonly settings: ClaudeSettings;
@@ -6945,7 +6928,6 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
           >(),
         );
         const absorbedWakes = yield* Ref.make(new Set<string>());
-        const heldProposedPlansByToolUseId = new Map<string, string>();
         // /clear moves a live process to a new native session; persist that one so a reopen resumes it.
         const clearedNativeSessions = new Map<string, string>();
         const runtimeContext = yield* Effect.context<never>();
@@ -9116,9 +9098,8 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
         const emitClaudePlanProjection = Effect.fnUntraced(function* (input: {
           readonly context: ActiveClaudeTurnContext;
           readonly nativeItemId: string;
-          readonly kind: "todo_list" | "proposed_plan";
+          readonly kind: "todo_list";
           readonly steps?: ReadonlyArray<OrchestrationV2PlanStep>;
-          readonly markdown?: string;
         }) {
           const updatedAt = yield* DateTime.now;
           const projectionNativeItemId = `${input.kind}:${input.nativeItemId}`;
@@ -9145,33 +9126,22 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
           const todoStatus = steps.every((step) => step.status === "completed")
             ? "completed"
             : "active";
-          const plan: OrchestrationV2PlanArtifact =
-            input.kind === "todo_list"
-              ? {
-                  id: planId,
-                  threadId: input.context.input.threadId,
-                  runId: input.context.input.runId,
-                  nodeId,
-                  kind: "todo_list",
-                  status: todoStatus,
-                  steps,
-                }
-              : {
-                  id: planId,
-                  threadId: input.context.input.threadId,
-                  runId: input.context.input.runId,
-                  nodeId,
-                  kind: "proposed_plan",
-                  status: "active",
-                  markdown: input.markdown ?? "",
-                };
+          const plan: OrchestrationV2PlanArtifact = {
+            id: planId,
+            threadId: input.context.input.threadId,
+            runId: input.context.input.runId,
+            nodeId,
+            kind: "todo_list",
+            status: todoStatus,
+            steps,
+          };
           const node: OrchestrationV2ExecutionNode = {
             id: nodeId,
             threadId: input.context.input.threadId,
             runId: input.context.input.runId,
             parentNodeId: input.context.input.rootNodeId,
             rootNodeId: input.context.input.rootNodeId,
-            kind: input.kind === "todo_list" ? "todo_list" : "plan",
+            kind: "todo_list",
             status: "completed",
             countsForRun: false,
             providerThreadId: input.context.input.providerThread.id,
@@ -9201,16 +9171,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             completedAt: updatedAt,
             updatedAt,
           };
-          const turnItem: OrchestrationV2TurnItem =
-            input.kind === "todo_list"
-              ? { ...common, type: "todo_list", planId, steps }
-              : {
-                  ...common,
-                  type: "proposed_plan",
-                  planId,
-                  markdown: input.markdown ?? "",
-                  streaming: false,
-                };
+          const turnItem: OrchestrationV2TurnItem = { ...common, type: "todo_list", planId, steps };
           const latestPlanKey = `${input.context.input.threadId}:${input.kind}`;
           const previousPlan = (yield* Ref.get(latestPlanByKind)).get(latestPlanKey);
           yield* Effect.all(
@@ -12688,16 +12649,6 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
                   toolName: toolUse.name.replace(/^mcp__claude_ai_/u, "mcp__"),
                 }),
             });
-            const heldPlan = heldProposedPlansByToolUseId.get(toolUse.id);
-            if (heldPlan !== undefined) {
-              heldProposedPlansByToolUseId.delete(toolUse.id);
-              yield* emitClaudePlanProjection({
-                context,
-                nativeItemId: toolUse.id,
-                kind: "proposed_plan",
-                markdown: heldPlan,
-              }).pipe(Effect.orDie);
-            }
           }
 
           for (const { toolResult, output } of claudeToolResultEntriesFromMessage(message)) {
@@ -13424,10 +13375,9 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
 
           if (
             heldForEcho &&
-            toolName !== "ExitPlanMode" &&
             (toolName === "AskUserQuestion" || requiresClaudeApproval(context))
           ) {
-            // The SDK blocks prompt echoes on permission answers; release held output except for ExitPlanMode.
+            // The SDK blocks prompt echoes on permission answers, so release held output.
             yield* releaseHeldRootFrames(context);
             if (startToolCall) {
               yield* ensureToolCallStarted({
@@ -13508,38 +13458,6 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
                   },
                   toolUseID: callbackOptions.toolUseID,
                 } satisfies PermissionResult);
-          }
-
-          if (toolName === "ExitPlanMode") {
-            const markdown = claudeProposedPlan(nativeToolInput);
-            if (markdown !== null && heldToolUseIds(context).has(nativeRequestId)) {
-              heldProposedPlansByToolUseId.set(nativeRequestId, markdown);
-            } else if (markdown !== null) {
-              yield* emitClaudePlanProjection({
-                context,
-                nativeItemId: nativeRequestId,
-                kind: "proposed_plan",
-                markdown,
-              });
-            }
-            return {
-              behavior: "deny",
-              message:
-                "The client captured your proposed plan. Stop here and wait for the user's feedback or implementation request in a later turn.",
-              toolUseID: callbackOptions.toolUseID,
-            } satisfies PermissionResult;
-          }
-
-          if (
-            context.input.runtimePolicy.interactionMode === "plan" &&
-            context.input.runtimePolicy.approvalPolicy === "never"
-          ) {
-            return {
-              behavior: "deny",
-              message:
-                "This tool requires approval in Plan mode, but approvals are disabled for this thread.",
-              toolUseID: callbackOptions.toolUseID,
-            } satisfies PermissionResult;
           }
 
           if (!requiresClaudeApproval(context)) {
@@ -14155,23 +14073,6 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             !replaceStaleProcess &&
             existing.selection.queryIdentity === compiledSelection.queryIdentity
           ) {
-            // A denied ExitPlanMode leaves Claude in plan mode. Restore only from plan:
-            // Auto/default may reflect a policy restriction that forbids restoring bypass.
-            if (existing.permissionMode === "plan" && existing.openedPermissionMode !== "plan") {
-              existing.permissionMode = yield* existing.query
-                .setPermissionMode(existing.openedPermissionMode)
-                .pipe(
-                  Effect.as(existing.openedPermissionMode),
-                  Effect.catchTags({
-                    ClaudeAgentSdkQueryRunnerError: (error) =>
-                      existing.openedPermissionMode === "bypassPermissions"
-                        ? existing.query
-                            .setPermissionMode("default")
-                            .pipe(Effect.as("default" as const))
-                        : Effect.fail(error),
-                  }),
-                );
-            }
             return existing;
           }
 
