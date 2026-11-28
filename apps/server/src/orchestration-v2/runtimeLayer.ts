@@ -1,26 +1,17 @@
 // Modified from T3 Code: Simplcode doesn't port workflows, peer links, secret
 // requests, feedback cards or guest sharing, so their services aren't wired in.
-import * as WorktreeBranchSync from "./WorktreeBranchSync.ts";
-import * as UsageLimitRecoveryWorker from "./UsageLimitRecoveryWorker.ts";
-import * as Scheduler from "../scheduling/Scheduler.ts";
 import * as Layer from "effect/Layer";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as OrchestrationCommandReceipts from "../persistence/OrchestrationCommandReceipts.ts";
 import * as OrchestrationEventStore from "../persistence/OrchestrationEventStore.ts";
 import * as McpAppModelContext from "../mcpApps/McpAppModelContext.ts";
 import * as PreviewAgentActivity from "../preview/PreviewAgentActivity.ts";
-import * as McpAppRequests from "../mcpApps/McpAppRequests.ts";
-import * as McpSignIn from "../mcpApps/McpSignIn.ts";
-import * as ProviderSessionRuntime from "../persistence/ProviderSessionRuntime.ts";
 import * as TextGeneration from "../textGeneration/TextGeneration.ts";
 import * as ProviderAuthService from "../provider/ProviderAuthService.ts";
 import * as ProviderInstallationGate from "../provider/ProviderInstallationGate.ts";
-import * as AgentSessionImporter from "../project/AgentSessionImporter.ts";
-import * as AgentSessionScanner from "../project/AgentSessionScanner.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.ts";
 import * as ManagedProjectFolders from "../project/ManagedProjectFolders.ts";
-import * as ScratchThreadPromotion from "../project/ScratchThreadPromotion.ts";
 import * as CheckpointCaptureService from "./CheckpointCaptureService.ts";
 import * as CheckpointService from "./CheckpointService.ts";
 import * as CheckpointRollbackService from "./CheckpointRollbackService.ts";
@@ -263,25 +254,6 @@ const layerOrchestratorProvided = Orchestrator.layer.pipe(
   ),
 );
 
-// One scanner serves the wizard's scan and imports, so imports can reuse its candidates.
-const layerAgentSessionScannerProvided = AgentSessionScanner.layer.pipe(
-  Layer.provide(ProviderSessionRuntime.layer),
-);
-const layerAgentSessionImporterProvided = AgentSessionImporter.layer.pipe(
-  Layer.provide(
-    Layer.mergeAll(
-      layerAgentSessionScannerProvided,
-      layerProjectService,
-      layerOrchestratorProvided,
-      layerEventSink,
-      IdAllocator.layer,
-      ProviderSessionRuntime.layer,
-      ProviderAdapterRegistry.layerFromProviderInstanceRegistry,
-      ThreadCommandExecutor.layer,
-    ),
-  ),
-);
-
 const layerThreadManagementProvided = ThreadManagementService.layerWithLegacyImporter.pipe(
   Layer.provide(
     Layer.mergeAll(
@@ -321,15 +293,6 @@ const layerScheduledTaskProvided = ScheduledTaskService.layer.pipe(
       layerThreadManagementProvided,
       layerManagedProjectFoldersProvided,
     ),
-  ),
-);
-const layerScratchThreadPromotionProvided = ScratchThreadPromotion.layer.pipe(
-  Layer.provide(
-    Layer.mergeAll(
-      layerManagedProjectFoldersProvided,
-      layerThreadManagementProvided,
-      layerScheduledTaskProvided,
-    ).pipe(Layer.provideMerge(layerProjectService)),
   ),
 );
 const layerProviderContinuationWorkerProvided = ProviderContinuationService.layer.pipe(
@@ -381,26 +344,9 @@ const layerProviderRuntimeRecoveryProvided = ProviderRuntimeRecoveryService.laye
   ),
 );
 
-const layerMcpAppRequestsProvided = McpAppRequests.layer.pipe(
-  Layer.provide(
-    Layer.mergeAll(
-      McpAppModelContext.layer,
-      layerOrchestratorProvided,
-      layerThreadManagementProvided,
-      layerProviderSessionManagerProvided,
-    ),
-  ),
-);
-
-const layerMcpSignInProvided = McpSignIn.layer.pipe(
-  Layer.provide(Layer.merge(layerThreadManagementProvided, layerProviderSessionManagerProvided)),
-);
-
 export const layer = Layer.mergeAll(
   layerCommandOutputHubProvided,
   layerOrchestratorProvided,
-  layerMcpAppRequestsProvided,
-  layerMcpSignInProvided,
   layerThreadManagementProvided,
   layerEffectWorkerProvided,
   layerProviderSessionManagerProvided,
@@ -411,30 +357,14 @@ export const layer = Layer.mergeAll(
 );
 
 export const layerProduction = Layer.mergeAll(
-  WorktreeBranchSync.layer.pipe(
-    Layer.provide(Layer.merge(layerThreadManagementProvided, ProjectionStore.layer)),
-  ),
   layer,
   layerManagedProjectFoldersProvided,
   layerThreadLaunchProvided,
   layerScheduledTaskProvided,
-  layerScratchThreadPromotionProvided,
-  UsageLimitRecoveryWorker.layer.pipe(
-    Layer.provide(
-      Layer.mergeAll(
-        ProjectionStore.layer,
-        layerThreadManagementProvided,
-        layerOrchestratorProvided,
-      ),
-    ),
-  ),
   layerProviderContinuationWorkerProvided,
-  layerAgentSessionScannerProvided,
-  layerAgentSessionImporterProvided,
   EffectOutbox.layerPruneWorker.pipe(Layer.provide(EffectOutbox.layer)),
 ).pipe(
   Layer.provide(ResourceCleanupService.layer.pipe(Layer.provide(layerScheduledTaskProvided))),
   Layer.provideMerge(layerProjectService),
-  Layer.provide(Scheduler.layer),
   Layer.provideMerge(layerEventInfrastructure),
 );

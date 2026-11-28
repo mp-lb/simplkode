@@ -142,7 +142,12 @@
     "apps/server/src/orchestration-v2/threadSnapshotBody.test.ts": "Tests a feature Simplcode removed.",
     "packages/shared/src/orchestrationV2BoundedSnapshot.test.ts": "Tests a feature Simplcode removed.",
     "apps/server/src/persistence/DatabaseMaintenance.test.ts": "Tests a feature Simplcode removed.",
-    "apps/server/src/git/sharedCheckoutGuard.test.ts": "Tests a feature Simplcode removed."
+    "apps/server/src/git/sharedCheckoutGuard.test.ts": "Tests a feature Simplcode removed.",
+    "apps/server/src/orchestration-v2/UsageLimitRecoveryWorker.test.ts": "Tests a feature Simplcode removed.",
+    "apps/server/src/scheduling/Scheduler.test.ts": "Tests a feature Simplcode removed.",
+    "apps/server/src/project/AgentSessionJson.test.ts": "Tests a feature Simplcode removed.",
+    "apps/server/src/orchestration-v2/WorktreeBranchSync.test.ts": "Tests a feature Simplcode removed.",
+    "apps/server/src/mcpApps/McpAppRequests.test.ts": "Tests a feature Simplcode removed."
   },
   "files": {
     "apps/server/scripts/acp-mock-agent.ts": {
@@ -600,23 +605,8 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/mcpApps/McpAppRequests.test.ts": {
-      "source": "apps/server/src/mcpApps/McpAppRequests.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/mcpApps/McpAppRequests.ts": {
-      "source": "apps/server/src/mcpApps/McpAppRequests.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "apps/server/src/mcpApps/McpAppSnapshot.ts": {
       "source": "apps/server/src/mcpApps/McpAppSnapshot.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/mcpApps/McpSignIn.ts": {
-      "source": "apps/server/src/mcpApps/McpSignIn.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -2805,16 +2795,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/orchestration-v2/UsageLimitRecoveryWorker.test.ts": {
-      "source": "apps/server/src/orchestration-v2/UsageLimitRecoveryWorker.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/UsageLimitRecoveryWorker.ts": {
-      "source": "apps/server/src/orchestration-v2/UsageLimitRecoveryWorker.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "apps/server/src/orchestration-v2/UserFacingErrors.test.ts": {
       "source": "apps/server/src/orchestration-v2/UserFacingErrors.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -2857,16 +2837,6 @@
     },
     "apps/server/src/orchestration-v2/workflowFileRead.ts": {
       "source": "apps/server/src/orchestration-v2/workflowFileRead.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/WorktreeBranchSync.test.ts": {
-      "source": "apps/server/src/orchestration-v2/WorktreeBranchSync.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/WorktreeBranchSync.ts": {
-      "source": "apps/server/src/orchestration-v2/WorktreeBranchSync.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -3730,11 +3700,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/persistence/ProviderSessionRuntime.ts": {
-      "source": "apps/server/src/persistence/ProviderSessionRuntime.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "apps/server/src/persistence/reconcileV2PreviewMigration.test.ts": {
       "source": "apps/server/src/persistence/reconcileV2PreviewMigration.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -3860,26 +3825,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/project/AgentSessionImporter.ts": {
-      "source": "apps/server/src/project/AgentSessionImporter.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/project/AgentSessionJson.test.ts": {
-      "source": "apps/server/src/project/AgentSessionJson.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/project/AgentSessionJson.ts": {
-      "source": "apps/server/src/project/AgentSessionJson.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/project/AgentSessionScanner.ts": {
-      "source": "apps/server/src/project/AgentSessionScanner.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
     "apps/server/src/project/gitCloneProgress.ts": {
       "source": "apps/server/src/project/gitCloneProgress.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -3942,11 +3887,6 @@
     },
     "apps/server/src/project/RepositoryIdentityResolver.ts": {
       "source": "apps/server/src/project/RepositoryIdentityResolver.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/project/ScratchThreadPromotion.ts": {
-      "source": "apps/server/src/project/ScratchThreadPromotion.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -4554,21 +4494,6 @@
       "source": "apps/server/src/scheduledTasks/ScheduledTaskService.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
-    },
-    "apps/server/src/scheduling/DueHint.ts": {
-      "source": "apps/server/src/scheduling/DueHint.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/scheduling/Scheduler.test.ts": {
-      "source": "apps/server/src/scheduling/Scheduler.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/scheduling/Scheduler.ts": {
-      "source": "apps/server/src/scheduling/Scheduler.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
     },
     "apps/server/src/secrets/secretProviderDefinitions.ts": {
       "source": "apps/server/src/secrets/secretProviderDefinitions.ts",
