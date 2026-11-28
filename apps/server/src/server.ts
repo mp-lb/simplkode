@@ -49,7 +49,6 @@ import * as ProviderLatestVersions from "@mp-lb/simplcode-provider-core/server/P
 import * as McpProviderSessions from "@mp-lb/simplcode-provider-core/server/McpProviderSessions";
 import * as OpenCodeRuntime from "@mp-lb/simplcode-provider-opencode/server/OpenCodeRuntime";
 import * as OpenCodeServerLedger from "@mp-lb/simplcode-provider-opencode/server/OpenCodeServerLedger";
-import * as ProviderMaintenanceRunner from "./provider/providerMaintenanceRunner.ts";
 import * as DocumentText from "./provider/DocumentText.ts";
 import * as CheckpointDiffQuery from "./checkpointing/CheckpointDiffQuery.ts";
 import * as CheckpointStore from "./checkpointing/CheckpointStore.ts";
@@ -109,7 +108,6 @@ import * as DesktopTelemetryReceiver from "./resourceTelemetry/DesktopTelemetryR
 import * as RuntimeLayer from "./orchestration-v2/runtimeLayer.ts";
 import * as ThreadViewers from "./orchestration-v2/ThreadViewers.ts";
 import * as ProjectStore from "./orchestration-v2/ProjectStore.ts";
-import * as ThreadIssueService from "./orchestration-v2/ThreadIssueService.ts";
 import * as RunFinalizationService from "./orchestration-v2/RunFinalizationService.ts";
 import * as ProjectionStoreV2 from "./orchestration-v2/ProjectionStore.ts";
 import { makePersistedServerRuntimeState } from "./serverRuntimeState.ts";
@@ -269,7 +267,6 @@ const layerPullRequestService = PullRequestService.layer;
 
 
 // One instance serves MCP link calls and refreshes snapshots on thread events.
-const layerThreadIssueService = ThreadIssueService.layer;
 
 const layerGitManager = GitManager.layer.pipe(
   Layer.provide(Layer.merge(ProjectionStoreV2.layer, ProjectStore.layer)),
@@ -515,9 +512,7 @@ const layerMakeRoutes = Layer.mergeAll(
     sessionsRoute,
   ),
 ).pipe(
-  Layer.provide(layerThreadIssueService),
   Layer.provide(layerServerSettings),
-  Layer.provide(ProviderMaintenanceRunner.layer),
   Layer.provide(layerCommandReadiness),
   Layer.provide(ServerHttp.layerBrowserApiCors),
   Layer.provide(ServerHttp.layerHttpCompression),

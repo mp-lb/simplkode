@@ -148,7 +148,11 @@
     "apps/server/src/project/AgentSessionJson.test.ts": "Tests a feature Simplcode removed.",
     "apps/server/src/orchestration-v2/WorktreeBranchSync.test.ts": "Tests a feature Simplcode removed.",
     "apps/server/src/mcpApps/McpAppRequests.test.ts": "Tests a feature Simplcode removed.",
-    "apps/server/src/orchestration-v2/legacy/LegacyV1ThreadImporter.test.ts": "Tests importing T3 Code v1 threads; Simplcode never has any."
+    "apps/server/src/orchestration-v2/legacy/LegacyV1ThreadImporter.test.ts": "Tests importing T3 Code v1 threads; Simplcode never has any.",
+    "apps/server/src/provider/providerMaintenanceCommandCoordinator.test.ts": "Tests a feature Simplcode removed.",
+    "apps/server/src/issue/linkedThreads.test.ts": "Tests a feature Simplcode removed.",
+    "apps/server/src/orchestration-v2/ThreadIssueService.test.ts": "Tests a feature Simplcode removed.",
+    "apps/server/src/provider/providerMaintenanceRunner.test.ts": "Tests a feature Simplcode removed."
   },
   "files": {
     "apps/server/scripts/acp-mock-agent.ts": {
@@ -548,16 +552,6 @@
     },
     "apps/server/src/imageMime.ts": {
       "source": "apps/server/src/imageMime.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/issue/linkedThreads.test.ts": {
-      "source": "apps/server/src/issue/linkedThreads.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/issue/linkedThreads.ts": {
-      "source": "apps/server/src/issue/linkedThreads.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -2716,16 +2710,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/orchestration-v2/ThreadIssueService.test.ts": {
-      "source": "apps/server/src/orchestration-v2/ThreadIssueService.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/ThreadIssueService.ts": {
-      "source": "apps/server/src/orchestration-v2/ThreadIssueService.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "apps/server/src/orchestration-v2/ThreadLaunchService.ts": {
       "source": "apps/server/src/orchestration-v2/ThreadLaunchService.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -4398,26 +4382,6 @@
     },
     "apps/server/src/provider/ProviderInstanceRegistryMutator.ts": {
       "source": "apps/server/src/provider/ProviderInstanceRegistryMutator.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/providerMaintenanceCommandCoordinator.test.ts": {
-      "source": "apps/server/src/provider/providerMaintenanceCommandCoordinator.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/providerMaintenanceCommandCoordinator.ts": {
-      "source": "apps/server/src/provider/providerMaintenanceCommandCoordinator.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/providerMaintenanceRunner.test.ts": {
-      "source": "apps/server/src/provider/providerMaintenanceRunner.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/providerMaintenanceRunner.ts": {
-      "source": "apps/server/src/provider/providerMaintenanceRunner.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
