@@ -62,3 +62,26 @@ export const unsupportedHandlers = (group: {
       () => Effect.die(new SimplcodeUnsupportedError(`RPC ${tag}`)),
     ]),
   );
+
+/**
+ * A stub service: the given members answer, and every other member is a
+ * placeholder that throws `SimplcodeUnsupportedError` when called.
+ */
+export const partlyUnsupported = <A extends object, K extends string = never>(
+  module: string,
+  name: string,
+  members: A,
+): A & UnsupportedMembers<K> =>
+  new Proxy(members, {
+    get(target, property) {
+      if (typeof property === "symbol" || property in target)
+        return Reflect.get(target, property);
+      return unsupported(module, `${name}.${property}`);
+    },
+  }) as A & UnsupportedMembers<K>;
+
+/** A member a stub service leaves out, typed so ported callers still compile. */
+export type UnsupportedMember = (...args: Array<any>) => Effect.Effect<any, any>;
+
+/** The named members a stub service leaves out. */
+export type UnsupportedMembers<K extends string> = { readonly [P in K]: UnsupportedMember };
