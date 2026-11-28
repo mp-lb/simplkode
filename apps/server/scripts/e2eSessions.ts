@@ -1,6 +1,6 @@
 // Simplcode dev tool (not from T3 Code): runs real sessions through the
-// sessions interface covering an image attachment, an approval, a question
-// and stopping, and exits non-zero if any of them misbehaves.
+// sessions interface covering an image attachment, an approval, a question,
+// stopping and a subagent, and exits non-zero if any of them misbehaves.
 //
 //   pnpm --filter @mp-lb/simplcode-server e2e [provider] [model]
 import {
@@ -11,6 +11,7 @@ import {
   type Transcript,
 } from "@mp-lb/simplcode-sessions";
 import * as Effect from "effect/Effect";
+import * as Stream from "effect/Stream";
 
 import { followSession } from "./dev/followSession.ts";
 import { greenPng } from "./dev/greenPng.ts";
@@ -176,6 +177,48 @@ const stop = (client: SessionsClient, model: ModelChoice) =>
     );
   });
 
+const sessionCount = (client: SessionsClient) =>
+  client.list().pipe(
+    Stream.runHead,
+    Effect.map((sessions) =>
+      sessions._tag === "Some" ? sessions.value.length : 0,
+    ),
+  );
+
+// The harness's own subagents stay inside the session: they show in its
+// transcript, never as sessions of their own.
+const subagent = (client: SessionsClient, model: ModelChoice) =>
+  Effect.gen(function* () {
+    console.log("\n# subagent");
+    const before = yield* sessionCount(client);
+    const id = yield* client.start({
+      prompt: {
+        text: "Use your Agent tool to start one subagent, and have it work out 17 times 23. When it reports back, reply with only the number.",
+        attachments: [],
+      },
+      model,
+    });
+    const transcript = yield* followSession(client, id, isFinished);
+    yield* check(
+      "subagent ran",
+      transcript.entries.some(
+        (entry) => entry.type === "tool" && entry.kind === "agent",
+      ),
+      "no agent entry in the transcript",
+    );
+    yield* check(
+      "subagent answer reached the session",
+      replies(transcript).includes("391"),
+      replies(transcript),
+    );
+    const after = yield* sessionCount(client);
+    yield* check(
+      "subagent isn't listed as a session",
+      after === before + 1,
+      `${after - before} new sessions`,
+    );
+  });
+
 const program = Effect.gen(function* () {
   const client = yield* makeSessionsClient(
     sessionsSocketUrl({
@@ -184,7 +227,7 @@ const program = Effect.gen(function* () {
     }),
   );
   const model = yield* readyModel(client, providerId, modelId);
-  for (const scenario of [imageAttachment, approval, question, stop])
+  for (const scenario of [imageAttachment, approval, question, stop, subagent])
     yield* scenario(client, model).pipe(
       Effect.catchCause((cause) => check(scenario.name, false, String(cause))),
     );

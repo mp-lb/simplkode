@@ -26,6 +26,12 @@ The orchestrator stays simple. It doesn't do git, worktrees, branches, pull requ
 
 Why: agents are capable enough to manage this, and keeping it out of the core keeps the abstraction small and reusable. T3 Code made the opposite choice because it's built around one workflow (thread, branch, pull request). Simplcode is built around agents.
 
+### Subagents stay inside the box; delegation lives above it
+
+A harness's own subagents (Claude spinning up helpers when it judges that helps) just work, and stay inside their session: they show as steps in its transcript, never as sessions of their own, and clients don't need to know about them.
+
+One agent handing work to another session, and waiting for it, is delegation. That belongs to the layer above, possibly a separate app (a task board or message queue) driving Simplcode through this interface. Simplcode doesn't give agents tools to start or message other sessions.
+
 ### Undo comes from the harness, not from git
 
 Editing an earlier message rewinds the conversation to it, and can optionally put the files back as they were then. Simplcode doesn't snapshot files itself, and doesn't use git for this. Restoring files is the harness's job: Claude Code backs up each file before changing it (the SDK's `enableFileCheckpointing` and `rewindFiles`). Providers without such a feature can rewind the conversation but not the files. Simplcode shows no diffs. (planned: rewinding with or without files.)
