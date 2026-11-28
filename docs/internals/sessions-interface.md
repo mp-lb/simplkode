@@ -46,6 +46,10 @@ Most people keep their projects in one folder. Simplcode asks for it once, as a 
 
 Sessions start in their own hidden scratch folder rather than the repos folder, so agents don't leave stray files there. A provider that needs folders up front gets the session's chosen folders, or the repos folder when none were chosen.
 
+### Provider setup belongs to the adapters
+
+Signing in to a provider, its usage limits and reset times, and installing or updating its CLI are part of each provider's adapter, alongside how it runs turns. They're critical to using an agent at all, so the interface exposes them per provider (planned), in Simplcode's own terms.
+
 ### Claude comes first
 
 Claude Code is the priority provider. Other providers follow its behaviour where they can, and their limits show up as fewer options rather than as different concepts.
@@ -64,7 +68,7 @@ Claude Code is the priority provider. Other providers follow its behaviour where
 | `providers`     | A live list of the providers on this machine and their models.                      |
 | `prepareUpload` | Prepares an attachment; the client then POSTs its bytes to the returned URL.        |
 
-Planned: `start` and `update` take optional `scope` and `folders`, sessions report them, and providers list the scopes they support.
+Planned: `start` and `update` take optional `scope` and `folders`, sessions report them, and providers list the scopes they support. Providers also get calls to sign in and out, report usage limits, and install or update their CLI.
 
 The protocol is an Effect RPC group, `SessionsRpcs`, so the server and every client share one typed definition. `makeSessionsClient(sessionsSocketUrl({ httpBaseUrl, bearerToken }))` gives a typed client (`client.start(...)`, `client.watch(...)`) that reconnects on its own.
 
