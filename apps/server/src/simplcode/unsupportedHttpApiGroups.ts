@@ -1,5 +1,5 @@
 // Simplcode's own module (not ported from T3 Code). T3's HTTP API contract
-// includes route groups for features Simplcode doesn't port; the API builder
+// includes route groups Simplcode's clients don't use; the API builder
 // still needs a handler for every endpoint, so these answer each with a
 // SimplcodeUnsupportedError defect.
 import {
@@ -12,6 +12,8 @@ import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import * as Layer from "effect/Layer";
 
 type UnsupportedGroup =
+  | "orchestration"
+  | "projects"
   | "mcpOAuth"
   | "pullRequests"
   | "voice"
@@ -41,8 +43,10 @@ const voiceBodyLimit = Layer.succeed(
   (effect) => effect,
 );
 
-/** Handler groups for every route group of an unported feature. */
+/** Handler groups for every route group Simplcode leaves out. */
 export const layer = Layer.mergeAll(
+  unsupportedGroup("orchestration"),
+  unsupportedGroup("projects"),
   unsupportedGroup("mcpOAuth"),
   unsupportedGroup("pullRequests"),
   unsupportedGroup("voice").pipe(Layer.provideMerge(voiceBodyLimit)),

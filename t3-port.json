@@ -126,7 +126,23 @@
     "packages/shared/src/providerAuthReturnUrl.test.ts": "Tests code Simplcode doesn't use, removed as dead code.",
     "packages/shared/src/relayJwt.test.ts": "Tests code Simplcode doesn't use, removed as dead code.",
     "packages/shared/src/relayTracing.test.ts": "Tests code Simplcode doesn't use, removed as dead code.",
-    "packages/shared/src/relayUrl.test.ts": "Tests code Simplcode doesn't use, removed as dead code."
+    "packages/shared/src/relayUrl.test.ts": "Tests code Simplcode doesn't use, removed as dead code.",
+    "apps/server/src/orchestration-v2/http.test.ts": "Tests a feature Simplcode removed.",
+    "apps/server/src/persistence/DatabaseStorage.test.ts": "Tests a feature Simplcode removed.",
+    "apps/server/src/orchestration-v2/testkit/ProviderReplayHarness.test.ts": "Tests a feature Simplcode removed.",
+    "packages/shared/src/telemetryId.test.ts": "Tests a feature Simplcode removed.",
+    "packages/shared/src/relayClient.test.ts": "Tests a feature Simplcode removed.",
+    "apps/server/src/keybindings.test.ts": "Tests a feature Simplcode removed.",
+    "apps/server/src/project/ProjectMutation.test.ts": "Tests a feature Simplcode removed.",
+    "apps/server/src/provider/documentTextWorker.test.ts": "Tests a feature Simplcode removed.",
+    "apps/server/src/observability/RpcInstrumentation.test.ts": "Tests a feature Simplcode removed.",
+    "apps/server/src/terminal/OutputProtocol.test.ts": "Tests a feature Simplcode removed.",
+    "apps/server/src/socketHeartbeat.test.ts": "Tests a feature Simplcode removed.",
+    "apps/server/src/orchestration-v2/ThreadStream.test.ts": "Tests a feature Simplcode removed.",
+    "apps/server/src/orchestration-v2/threadSnapshotBody.test.ts": "Tests a feature Simplcode removed.",
+    "packages/shared/src/orchestrationV2BoundedSnapshot.test.ts": "Tests a feature Simplcode removed.",
+    "apps/server/src/persistence/DatabaseMaintenance.test.ts": "Tests a feature Simplcode removed.",
+    "apps/server/src/git/sharedCheckoutGuard.test.ts": "Tests a feature Simplcode removed."
   },
   "files": {
     "apps/server/scripts/acp-mock-agent.ts": {
@@ -234,16 +250,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/auth/McpOAuth.ts": {
-      "source": "apps/server/src/auth/McpOAuth.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/auth/mcpOAuthHttp.ts": {
-      "source": "apps/server/src/auth/mcpOAuthHttp.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/auth/PairingGrantStore.test.ts": {
       "source": "apps/server/src/auth/PairingGrantStore.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -256,11 +262,6 @@
     },
     "apps/server/src/auth/PayloadSigner.ts": {
       "source": "apps/server/src/auth/PayloadSigner.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/auth/replayMarkers.ts": {
-      "source": "apps/server/src/auth/replayMarkers.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -328,11 +329,6 @@
       "source": "apps/server/src/background/HostPowerMonitor.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
-    },
-    "apps/server/src/background/KeepAwake.ts": {
-      "source": "apps/server/src/background/KeepAwake.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
     },
     "apps/server/src/bin.ts": {
       "source": "apps/server/src/bin.ts",
@@ -409,73 +405,13 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
     },
-    "apps/server/src/cloud/CliState.ts": {
-      "source": "apps/server/src/cloud/CliState.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/cloud/CliTokenManager.ts": {
-      "source": "apps/server/src/cloud/CliTokenManager.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/cloud/CloudLink.ts": {
-      "source": "apps/server/src/cloud/CloudLink.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/cloud/config.ts": {
       "source": "apps/server/src/cloud/config.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
     },
-    "apps/server/src/cloud/ConnectReachability.ts": {
-      "source": "apps/server/src/cloud/ConnectReachability.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/cloud/environmentKeys.ts": {
-      "source": "apps/server/src/cloud/environmentKeys.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/cloud/http.ts": {
-      "source": "apps/server/src/cloud/http.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/cloud/ManagedEndpointRuntime.ts": {
-      "source": "apps/server/src/cloud/ManagedEndpointRuntime.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/cloud/managedTunnelStartup.ts": {
-      "source": "apps/server/src/cloud/managedTunnelStartup.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/cloud/npmRelease.ts": {
-      "source": "apps/server/src/cloud/npmRelease.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/cloud/pinnedRuntime.ts": {
       "source": "apps/server/src/cloud/pinnedRuntime.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/cloud/publicConfig.ts": {
-      "source": "apps/server/src/cloud/publicConfig.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/cloud/RelayClientLedger.ts": {
-      "source": "apps/server/src/cloud/RelayClientLedger.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/cloud/relayTracing.ts": {
-      "source": "apps/server/src/cloud/relayTracing.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
     },
@@ -499,11 +435,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
     },
-    "apps/server/src/cloud/updateHandoff.ts": {
-      "source": "apps/server/src/cloud/updateHandoff.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/codexModelOptions.test.ts": {
       "source": "apps/server/src/codexModelOptions.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -524,48 +455,8 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/desktopUpdate/DesktopAppUpdate.ts": {
-      "source": "apps/server/src/desktopUpdate/DesktopAppUpdate.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/device/DeviceHubProxy.ts": {
-      "source": "apps/server/src/device/DeviceHubProxy.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/device/DeviceService.ts": {
       "source": "apps/server/src/device/DeviceService.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/device/localSshDeviceHost.ts": {
-      "source": "apps/server/src/device/localSshDeviceHost.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/diagnostics/ProcessDiagnostics.ts": {
-      "source": "apps/server/src/diagnostics/ProcessDiagnostics.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/diagnostics/ProcessResourceMonitor.ts": {
-      "source": "apps/server/src/diagnostics/ProcessResourceMonitor.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/diagnostics/TraceDiagnostics.ts": {
-      "source": "apps/server/src/diagnostics/TraceDiagnostics.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/environment/DirectEndpoints.ts": {
-      "source": "apps/server/src/environment/DirectEndpoints.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/environment/RemoteOpenTargets.ts": {
-      "source": "apps/server/src/environment/RemoteOpenTargets.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
     },
@@ -594,11 +485,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
     },
-    "apps/server/src/feedback/FeedbackStore.ts": {
-      "source": "apps/server/src/feedback/FeedbackStore.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/git/detachStackFrame.ts": {
       "source": "apps/server/src/git/detachStackFrame.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -624,35 +510,10 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/git/refreshPushedPullRequests.ts": {
-      "source": "apps/server/src/git/refreshPushedPullRequests.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/git/remoteRefs.ts": {
       "source": "apps/server/src/git/remoteRefs.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
-    },
-    "apps/server/src/git/sharedCheckoutGuard.test.ts": {
-      "source": "apps/server/src/git/sharedCheckoutGuard.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/git/sharedCheckoutGuard.ts": {
-      "source": "apps/server/src/git/sharedCheckoutGuard.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/guest/GuestShareService.ts": {
-      "source": "apps/server/src/guest/GuestShareService.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/guest/http.ts": {
-      "source": "apps/server/src/guest/http.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
     },
     "apps/server/src/http.ts": {
       "source": "apps/server/src/http.ts",
@@ -684,21 +545,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/issue/IssueService.ts": {
-      "source": "apps/server/src/issue/IssueService.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/issue/IssueTrackerConnections.ts": {
-      "source": "apps/server/src/issue/IssueTrackerConnections.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/issue/IssueTrackerRegistry.ts": {
-      "source": "apps/server/src/issue/IssueTrackerRegistry.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/issue/linkedThreads.test.ts": {
       "source": "apps/server/src/issue/linkedThreads.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -709,25 +555,10 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/keybindings.test.ts": {
-      "source": "apps/server/src/keybindings.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/keybindings.ts": {
-      "source": "apps/server/src/keybindings.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "apps/server/src/legacyServerOwner.ts": {
       "source": "apps/server/src/legacyServerOwner.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
-    },
-    "apps/server/src/mcp/McpHttpServer.ts": {
-      "source": "apps/server/src/mcp/McpHttpServer.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
     },
     "apps/server/src/mcp/McpInvocationContext.test.ts": {
       "source": "apps/server/src/mcp/McpInvocationContext.test.ts",
@@ -756,11 +587,6 @@
     },
     "apps/server/src/mcp/McpToolExposure.ts": {
       "source": "apps/server/src/mcp/McpToolExposure.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/mcp/PreviewAutomationBroker.ts": {
-      "source": "apps/server/src/mcp/PreviewAutomationBroker.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
     },
@@ -794,16 +620,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/milestones/MilestoneHub.ts": {
-      "source": "apps/server/src/milestones/MilestoneHub.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/milestones/OrchestrationMilestones.ts": {
-      "source": "apps/server/src/milestones/OrchestrationMilestones.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/noCopyOnWrite.ts": {
       "source": "apps/server/src/noCopyOnWrite.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -819,21 +635,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
     },
-    "apps/server/src/observability/DefectReporter.ts": {
-      "source": "apps/server/src/observability/DefectReporter.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/observability/EventLoopMonitor.ts": {
-      "source": "apps/server/src/observability/EventLoopMonitor.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/observability/HeapSnapshot.ts": {
-      "source": "apps/server/src/observability/HeapSnapshot.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/observability/Metrics.test.ts": {
       "source": "apps/server/src/observability/Metrics.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -841,26 +642,6 @@
     },
     "apps/server/src/observability/Metrics.ts": {
       "source": "apps/server/src/observability/Metrics.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/observability/Observability.ts": {
-      "source": "apps/server/src/observability/Observability.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/observability/OtlpEndpointCheck.ts": {
-      "source": "apps/server/src/observability/OtlpEndpointCheck.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/observability/RpcInstrumentation.test.ts": {
-      "source": "apps/server/src/observability/RpcInstrumentation.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/observability/RpcInstrumentation.ts": {
-      "source": "apps/server/src/observability/RpcInstrumentation.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -1024,11 +805,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/orchestration-v2/DelegatedTaskQuestionReactor.ts": {
-      "source": "apps/server/src/orchestration-v2/DelegatedTaskQuestionReactor.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/orchestration-v2/DispatchModeLimit.test.ts": {
       "source": "apps/server/src/orchestration-v2/DispatchModeLimit.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -1074,21 +850,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/orchestration-v2/http.test.ts": {
-      "source": "apps/server/src/orchestration-v2/http.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/http.ts": {
-      "source": "apps/server/src/orchestration-v2/http.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/IdleCompactionService.ts": {
-      "source": "apps/server/src/orchestration-v2/IdleCompactionService.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/orchestration-v2/legacy/LegacyV1ThreadImporter.ts": {
       "source": "apps/server/src/orchestration-v2/legacy/LegacyV1ThreadImporter.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -1118,11 +879,6 @@
       "source": "apps/server/src/orchestration-v2/modelSwitch.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/NativeChildWorkQuery.ts": {
-      "source": "apps/server/src/orchestration-v2/NativeChildWorkQuery.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
     },
     "apps/server/src/orchestration-v2/NotificationMailbox.ts": {
       "source": "apps/server/src/orchestration-v2/NotificationMailbox.ts",
@@ -1279,11 +1035,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/orchestration-v2/PullRequestSyncReactor.ts": {
-      "source": "apps/server/src/orchestration-v2/PullRequestSyncReactor.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/orchestration-v2/pullRequestWatch.test.ts": {
       "source": "apps/server/src/orchestration-v2/pullRequestWatch.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -1293,11 +1044,6 @@
       "source": "apps/server/src/orchestration-v2/pullRequestWatch.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/PullRequestWatchReactor.ts": {
-      "source": "apps/server/src/orchestration-v2/PullRequestWatchReactor.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
     },
     "apps/server/src/orchestration-v2/QueuedRunOrder.test.ts": {
       "source": "apps/server/src/orchestration-v2/QueuedRunOrder.test.ts",
@@ -2909,11 +2655,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/orchestration-v2/testkit/ProviderReplayHarness.test.ts": {
-      "source": "apps/server/src/orchestration-v2/testkit/ProviderReplayHarness.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "apps/server/src/orchestration-v2/testkit/ProviderReplayHarness.ts": {
       "source": "apps/server/src/orchestration-v2/testkit/ProviderReplayHarness.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -3024,41 +2765,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/orchestration-v2/ThreadPullRequestService.ts": {
-      "source": "apps/server/src/orchestration-v2/ThreadPullRequestService.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/orchestration-v2/ThreadSearch.ts": {
-      "source": "apps/server/src/orchestration-v2/ThreadSearch.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/orchestration-v2/ThreadSettlementService.ts": {
-      "source": "apps/server/src/orchestration-v2/ThreadSettlementService.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/orchestration-v2/threadSnapshotBody.test.ts": {
-      "source": "apps/server/src/orchestration-v2/threadSnapshotBody.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/threadSnapshotBody.ts": {
-      "source": "apps/server/src/orchestration-v2/threadSnapshotBody.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/ThreadStream.test.ts": {
-      "source": "apps/server/src/orchestration-v2/ThreadStream.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/ThreadStream.ts": {
-      "source": "apps/server/src/orchestration-v2/ThreadStream.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "apps/server/src/orchestration-v2/ThreadTitleRegenerationService.test.ts": {
       "source": "apps/server/src/orchestration-v2/ThreadTitleRegenerationService.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -3154,11 +2860,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/orchestration-v2/workflowScriptQuery.ts": {
-      "source": "apps/server/src/orchestration-v2/workflowScriptQuery.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "apps/server/src/orchestration-v2/WorktreeBranchSync.test.ts": {
       "source": "apps/server/src/orchestration-v2/WorktreeBranchSync.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -3179,51 +2880,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/peer/http.ts": {
-      "source": "apps/server/src/peer/http.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/peer/linkThreadHttp.ts": {
-      "source": "apps/server/src/peer/linkThreadHttp.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/peer/PeerClientPairing.ts": {
-      "source": "apps/server/src/peer/PeerClientPairing.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/peer/PeerForwarding.ts": {
-      "source": "apps/server/src/peer/PeerForwarding.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/peer/PeerLinkRequests.ts": {
-      "source": "apps/server/src/peer/PeerLinkRequests.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/peer/PeerLinks.ts": {
-      "source": "apps/server/src/peer/PeerLinks.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/peer/PeerMcpClient.ts": {
-      "source": "apps/server/src/peer/PeerMcpClient.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/peer/PeerThreadRelay.ts": {
-      "source": "apps/server/src/peer/PeerThreadRelay.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/peer/RemoteDelegation.ts": {
-      "source": "apps/server/src/peer/RemoteDelegation.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/persistence/AuthConnectDevices.ts": {
       "source": "apps/server/src/persistence/AuthConnectDevices.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -3239,16 +2895,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/persistence/DatabaseMaintenance.test.ts": {
-      "source": "apps/server/src/persistence/DatabaseMaintenance.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/persistence/DatabaseMaintenance.ts": {
-      "source": "apps/server/src/persistence/DatabaseMaintenance.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "apps/server/src/persistence/databaseMigrationHead.ts": {
       "source": "apps/server/src/persistence/databaseMigrationHead.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -3256,16 +2902,6 @@
     },
     "apps/server/src/persistence/DatabaseMigrationProgress.ts": {
       "source": "apps/server/src/persistence/DatabaseMigrationProgress.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/persistence/DatabaseStorage.test.ts": {
-      "source": "apps/server/src/persistence/DatabaseStorage.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/persistence/DatabaseStorage.ts": {
-      "source": "apps/server/src/persistence/DatabaseStorage.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -3288,11 +2924,6 @@
       "source": "apps/server/src/persistence/initializeV2Database.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
-    },
-    "apps/server/src/persistence/IssueTrackerBindings.ts": {
-      "source": "apps/server/src/persistence/IssueTrackerBindings.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
     },
     "apps/server/src/persistence/Migrations.test.ts": {
       "source": "apps/server/src/persistence/Migrations.test.ts",
@@ -4104,16 +3735,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/persistence/PullRequestFilesViewed.ts": {
-      "source": "apps/server/src/persistence/PullRequestFilesViewed.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/persistence/PullRequestReviewGuides.ts": {
-      "source": "apps/server/src/persistence/PullRequestReviewGuides.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/persistence/reconcileV2PreviewMigration.test.ts": {
       "source": "apps/server/src/persistence/reconcileV2PreviewMigration.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -4159,11 +3780,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/preview/DesktopBrowserChannel.ts": {
-      "source": "apps/server/src/preview/DesktopBrowserChannel.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/preview/Manager.ts": {
       "source": "apps/server/src/preview/Manager.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -4178,26 +3794,6 @@
       "source": "apps/server/src/preview/PreviewAgentActivity.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
-    },
-    "apps/server/src/preview/PreviewBrowser.ts": {
-      "source": "apps/server/src/preview/PreviewBrowser.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/preview/PreviewTunnel.ts": {
-      "source": "apps/server/src/preview/PreviewTunnel.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/preview/ServerBrowser.ts": {
-      "source": "apps/server/src/preview/ServerBrowser.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/preview/ServerBrowserStream.ts": {
-      "source": "apps/server/src/preview/ServerBrowserStream.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
     },
     "apps/server/src/process-launcher.ts": {
       "source": "apps/server/src/process-launcher.ts",
@@ -4289,11 +3885,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/project/http.ts": {
-      "source": "apps/server/src/project/http.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "apps/server/src/project/ManagedProjectFolders.test.ts": {
       "source": "apps/server/src/project/ManagedProjectFolders.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -4334,16 +3925,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/project/ProjectMutation.test.ts": {
-      "source": "apps/server/src/project/ProjectMutation.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/project/ProjectMutation.ts": {
-      "source": "apps/server/src/project/ProjectMutation.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "apps/server/src/project/ProjectService.test.ts": {
       "source": "apps/server/src/project/ProjectService.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -4376,11 +3957,6 @@
     },
     "apps/server/src/project/T3ProjectFileLoader.ts": {
       "source": "apps/server/src/project/T3ProjectFileLoader.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/project/threadWorkspaceRoot.ts": {
-      "source": "apps/server/src/project/threadWorkspaceRoot.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -4463,11 +4039,6 @@
       "source": "apps/server/src/provider/acp/AntigravityTurnOutcome.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
-    },
-    "apps/server/src/provider/AcpRegistrySessions.ts": {
-      "source": "apps/server/src/provider/AcpRegistrySessions.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
     },
     "apps/server/src/provider/AntigravityAuth.test.ts": {
       "source": "apps/server/src/provider/AntigravityAuth.test.ts",
@@ -4579,11 +4150,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/provider/CodexChatGptHandoff.ts": {
-      "source": "apps/server/src/provider/CodexChatGptHandoff.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/provider/CodexDeveloperInstructions.test.ts": {
       "source": "apps/server/src/provider/CodexDeveloperInstructions.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -4621,11 +4187,6 @@
     },
     "apps/server/src/provider/CodexManagedRuntime.ts": {
       "source": "apps/server/src/provider/CodexManagedRuntime.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/provider/CodexManagedTokenBroker.ts": {
-      "source": "apps/server/src/provider/CodexManagedTokenBroker.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
     },
@@ -4691,11 +4252,6 @@
     },
     "apps/server/src/provider/DocumentText.ts": {
       "source": "apps/server/src/provider/DocumentText.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/documentTextWorker.test.ts": {
-      "source": "apps/server/src/provider/documentTextWorker.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -4879,16 +4435,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/provider/ProviderHostPathWatcher.ts": {
-      "source": "apps/server/src/provider/ProviderHostPathWatcher.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/providerInstallation.ts": {
-      "source": "apps/server/src/provider/providerInstallation.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/provider/ProviderInstallationGate.test.ts": {
       "source": "apps/server/src/provider/ProviderInstallationGate.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -4954,11 +4500,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/provider/ProviderUsageLimitsIngestion.ts": {
-      "source": "apps/server/src/provider/ProviderUsageLimitsIngestion.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/provider/resetCreditCoordinator.test.ts": {
       "source": "apps/server/src/provider/resetCreditCoordinator.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -4984,48 +4525,8 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/pullRequest/http.ts": {
-      "source": "apps/server/src/pullRequest/http.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/pullRequest/linkedThreads.ts": {
-      "source": "apps/server/src/pullRequest/linkedThreads.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/pullRequest/PullRequestProviderRegistry.ts": {
-      "source": "apps/server/src/pullRequest/PullRequestProviderRegistry.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/pullRequest/PullRequestReadCache.ts": {
-      "source": "apps/server/src/pullRequest/PullRequestReadCache.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/pullRequest/PullRequestReviewGuideService.ts": {
-      "source": "apps/server/src/pullRequest/PullRequestReviewGuideService.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/pullRequest/PullRequestService.ts": {
       "source": "apps/server/src/pullRequest/PullRequestService.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/pullRequest/pullRequestSyncKey.ts": {
-      "source": "apps/server/src/pullRequest/pullRequestSyncKey.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/relay/AgentAwarenessRelay.ts": {
-      "source": "apps/server/src/relay/AgentAwarenessRelay.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/relay/HeldHooksWaker.ts": {
-      "source": "apps/server/src/relay/HeldHooksWaker.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
     },
@@ -5039,18 +4540,8 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
     },
-    "apps/server/src/resourceTelemetry/HostResources.ts": {
-      "source": "apps/server/src/resourceTelemetry/HostResources.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/resourceTelemetry/NativeTelemetryClient.ts": {
       "source": "apps/server/src/resourceTelemetry/NativeTelemetryClient.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/resourceTelemetry/ProcessGroupMetrics.ts": {
-      "source": "apps/server/src/resourceTelemetry/ProcessGroupMetrics.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
     },
@@ -5059,38 +4550,8 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
     },
-    "apps/server/src/resourceTelemetry/ResourceMonitorBinary.ts": {
-      "source": "apps/server/src/resourceTelemetry/ResourceMonitorBinary.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/resourceTelemetry/ResourceTelemetry.ts": {
-      "source": "apps/server/src/resourceTelemetry/ResourceTelemetry.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/review/ReviewService.ts": {
-      "source": "apps/server/src/review/ReviewService.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/rpcInitialItems.ts": {
-      "source": "apps/server/src/rpcInitialItems.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/scheduledTasks/RelayDeliveryProof.ts": {
-      "source": "apps/server/src/scheduledTasks/RelayDeliveryProof.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/scheduledTasks/ScheduledTaskService.ts": {
       "source": "apps/server/src/scheduledTasks/ScheduledTaskService.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/scheduledTasks/webhookRoute.ts": {
-      "source": "apps/server/src/scheduledTasks/webhookRoute.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
     },
@@ -5109,18 +4570,8 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/secrets/SecretCheck.ts": {
-      "source": "apps/server/src/secrets/SecretCheck.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/secrets/secretProviderDefinitions.ts": {
       "source": "apps/server/src/secrets/secretProviderDefinitions.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/secrets/SecretRequests.ts": {
-      "source": "apps/server/src/secrets/SecretRequests.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
     },
@@ -5157,7 +4608,7 @@
     "apps/server/src/serverRuntimeStartup.ts": {
       "source": "apps/server/src/serverRuntimeStartup.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/serverRuntimeState.ts": {
       "source": "apps/server/src/serverRuntimeState.ts",
@@ -5174,28 +4625,8 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
-    "apps/server/src/socketHeartbeat.test.ts": {
-      "source": "apps/server/src/socketHeartbeat.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/socketHeartbeat.ts": {
-      "source": "apps/server/src/socketHeartbeat.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/sourceControl/builtInDrivers.ts": {
-      "source": "apps/server/src/sourceControl/builtInDrivers.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/sourceControl/sourceControlDefinitions.ts": {
       "source": "apps/server/src/sourceControl/sourceControlDefinitions.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/sourceControl/SourceControlDiscovery.ts": {
-      "source": "apps/server/src/sourceControl/SourceControlDiscovery.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
     },
@@ -5214,43 +4645,13 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
     },
-    "apps/server/src/sourceControl/SourceControlSignIn.ts": {
-      "source": "apps/server/src/sourceControl/SourceControlSignIn.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/sourceControl/threadPullRequests.ts": {
       "source": "apps/server/src/sourceControl/threadPullRequests.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/speech/CloudSpeech.ts": {
-      "source": "apps/server/src/speech/CloudSpeech.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/speech/http.ts": {
-      "source": "apps/server/src/speech/http.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/speech/platform.ts": {
       "source": "apps/server/src/speech/platform.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/speech/SpeechModelStore.ts": {
-      "source": "apps/server/src/speech/SpeechModelStore.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/speech/SpeechService.ts": {
-      "source": "apps/server/src/speech/SpeechService.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/speech/stream.ts": {
-      "source": "apps/server/src/speech/stream.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
     },
@@ -5264,23 +4665,8 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/storageCleanup.ts": {
-      "source": "apps/server/src/storageCleanup.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/telemetry/AnalyticsService.ts": {
       "source": "apps/server/src/telemetry/AnalyticsService.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/telemetry/DelegatedTaskAnalytics.ts": {
-      "source": "apps/server/src/telemetry/DelegatedTaskAnalytics.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/telemetry/FeatureUsage.ts": {
-      "source": "apps/server/src/telemetry/FeatureUsage.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
     },
@@ -5298,21 +4684,6 @@
       "source": "apps/server/src/terminal/Manager.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
-    },
-    "apps/server/src/terminal/NodePtyAdapter.ts": {
-      "source": "apps/server/src/terminal/NodePtyAdapter.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/terminal/OutputProtocol.test.ts": {
-      "source": "apps/server/src/terminal/OutputProtocol.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/terminal/OutputProtocol.ts": {
-      "source": "apps/server/src/terminal/OutputProtocol.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
     },
     "apps/server/src/textGeneration/AntigravityTextGeneration.ts": {
       "source": "apps/server/src/textGeneration/AntigravityTextGeneration.ts",
@@ -5364,11 +4735,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/triage/TriageService.ts": {
-      "source": "apps/server/src/triage/TriageService.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/usage/CodexUsageHistory.ts": {
       "source": "apps/server/src/usage/CodexUsageHistory.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -5376,11 +4742,6 @@
     },
     "apps/server/src/usage/UsageLimitSources.ts": {
       "source": "apps/server/src/usage/UsageLimitSources.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/usage/UsageService.ts": {
-      "source": "apps/server/src/usage/UsageService.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
     },
@@ -5478,21 +4839,6 @@
       "source": "apps/server/src/watchDirectoryReplacements.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
-    },
-    "apps/server/src/workflows/WorkflowForge.ts": {
-      "source": "apps/server/src/workflows/WorkflowForge.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/workflows/WorkflowRuntime.ts": {
-      "source": "apps/server/src/workflows/WorkflowRuntime.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/workflows/Workflows.ts": {
-      "source": "apps/server/src/workflows/Workflows.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
     },
     "apps/server/src/workspace/fileHeaderMimeType.ts": {
       "source": "apps/server/src/workspace/fileHeaderMimeType.ts",
@@ -6354,16 +5700,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "packages/provider-acp-registry/src/server/AcpRegistryRuntimeCoordinator.ts": {
-      "source": "packages/provider-acp-registry/src/server/AcpRegistryRuntimeCoordinator.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "packages/provider-acp-registry/src/server/AcpRegistrySupport.ts": {
-      "source": "packages/provider-acp-registry/src/server/AcpRegistrySupport.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "packages/provider-acp/src/server/AcpSessionRuntime.ts": {
       "source": "packages/provider-acp/src/server/AcpSessionRuntime.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -6793,21 +6129,6 @@
       "source": "packages/provider-core/src/server/usageLimits.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
-    },
-    "packages/provider-cursor/src/server/CursorAccountReader.ts": {
-      "source": "packages/provider-cursor/src/server/CursorAccountReader.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "packages/provider-cursor/src/server/CursorUsageAccounts.ts": {
-      "source": "packages/provider-cursor/src/server/CursorUsageAccounts.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "packages/provider-muse/src/server.ts": {
-      "source": "packages/provider-muse/src/server.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
     },
     "packages/provider-opencode/src/server.ts": {
       "source": "packages/provider-opencode/src/server.ts",
@@ -7514,11 +6835,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "packages/shared/src/orchestrationV2BoundedSnapshot.test.ts": {
-      "source": "packages/shared/src/orchestrationV2BoundedSnapshot.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "packages/shared/src/orchestrationV2BoundedSnapshot.ts": {
       "source": "packages/shared/src/orchestrationV2BoundedSnapshot.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -7634,16 +6950,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "packages/shared/src/relayClient.test.ts": {
-      "source": "packages/shared/src/relayClient.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "packages/shared/src/relayClient.ts": {
-      "source": "packages/shared/src/relayClient.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "packages/shared/src/relaySigning.test.ts": {
       "source": "packages/shared/src/relaySigning.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -7724,11 +7030,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "packages/shared/src/socketFrameParts.ts": {
-      "source": "packages/shared/src/socketFrameParts.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "packages/shared/src/sourceControl.test.ts": {
       "source": "packages/shared/src/sourceControl.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -7766,16 +7067,6 @@
     },
     "packages/shared/src/t3ProjectFile.ts": {
       "source": "packages/shared/src/t3ProjectFile.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "packages/shared/src/telemetryId.test.ts": {
-      "source": "packages/shared/src/telemetryId.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "packages/shared/src/telemetryId.ts": {
-      "source": "packages/shared/src/telemetryId.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
