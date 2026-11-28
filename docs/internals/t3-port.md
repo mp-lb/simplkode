@@ -46,6 +46,9 @@ Scope is decided top-down; porting goes bottom-up.
    4b. **OpenCode and Antigravity drivers** (done): registered in `provider/builtInDrivers.ts`, with OpenCode's runtime and Antigravity's installation restored in `server.ts`. T3 ships both turned off; Simplcode turns them on by default (`DEFAULT_DISABLED_PROVIDER_DRIVERS` and their `enabled` settings defaults), since it has no settings screen. Each reports itself unavailable until its CLI is installed and signed in.
 5. **Desktop app** (done): the desktop app starts the server as T3's does (`apps/desktop/src/backend`) and gives the window its address and a bearer token (`window.simplcode.server`).
 6. **Sessions interface** (done): `packages/sessions` defines it, `apps/server/src/sessions` serves it over the engine, and the renderer's screens (`apps/renderer/src/sessions`) use only it. This replaced the first version of the UI, which ran on T3's client runtime (`packages/client-runtime` and T3's web wiring in `apps/renderer/src/t3`); both were deleted.
+7. **Shrinking the box** (in progress): removing engine code Simplcode never reaches.
+   - Done: files nothing reaches from an entry point, worker or live test; T3's RPC layer (`ws.ts`); startup's keybindings watcher and automatic git pull of every project; services only T3's clients used (editor launchers, remote targets, themes, database maintenance, provider CLI maintenance, thread issue linking); the orchestration and projects HTTP groups; importing sessions from other agents' history, scratch-thread promotion, MCP apps, worktree branch sync and usage-limit recovery. T3's v1 thread importer is a stub.
+   - Left, because the engine calls it on the session path: git and version control (worktrees, branches, checkpoints, status), which would need hand-written "never a repository" stubs. Codex is a whole provider (its app-server schema alone is about 59k lines) and stays until the pilot settles which providers to keep.
 
 ## Rules
 
