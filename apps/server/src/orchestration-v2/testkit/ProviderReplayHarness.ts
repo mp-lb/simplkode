@@ -18,7 +18,6 @@ import type { MigrationError } from "effect/sql/Migrator";
 import type { SqlError } from "effect/sql/SqlError";
 
 import { checkpointWorkspace } from "@mp-lb/simplcode-provider-testing/replayWorkspace";
-import * as CheckpointStore from "../../checkpointing/CheckpointStore.ts";
 import * as ServerConfig from "../../config.ts";
 import * as SqlitePersistence from "../../persistence/Sqlite.ts";
 import * as ServerSettings from "../../serverSettings.ts";
@@ -56,15 +55,13 @@ import * as CommandOutputRecorder from "./CommandOutputRecorder.ts";
 import * as ProviderSwitchService from "../ProviderSwitchService.ts";
 import * as ProviderTurnControlService from "../ProviderTurnControlService.ts";
 import * as ProviderTurnStartService from "../ProviderTurnStartService.ts";
-import * as ProviderTurnStartServiceTestkit from "../ProviderTurnStartService.testkit.ts";
 import * as McpAppModelContext from "../../mcpApps/McpAppModelContext.ts";
 import * as PreviewAgentActivity from "../../preview/PreviewAgentActivity.ts";
 import * as RunExecutionService from "../RunExecutionService.ts";
 import * as RunFinalizationService from "../RunFinalizationService.ts";
 import * as ThreadTitleRegenerationService from "../ThreadTitleRegenerationService.ts";
 import * as RuntimePolicy from "../RuntimePolicy.ts";
-import * as WorkspaceFolders from "../../workspace/WorkspaceFolders.ts";
-import * as TaskFolderStore from "../../workspace/TaskFolderStore.ts";
+import * as ProjectService from "../../project/ProjectService.ts";
 import * as TurnItemPositionStore from "../TurnItemPositionStore.ts";
 import * as RuntimeRequestService from "../RuntimeRequestService.ts";
 import * as ThreadCommandExecutor from "../ThreadCommandExecutor.ts";
@@ -144,7 +141,6 @@ export function makeReplayServerConfig(
       tailscaleServeEnabled: false,
       tailscaleServePort: 443,
       desktopBootstrapToken: undefined,
-      autoBootstrapProjectFromCwd: false,
       logWebSocketEvents: false,
       stateDir,
       dbPath: path.join(stateDir, "state.sqlite"),
@@ -404,19 +400,8 @@ export function layerWithRegistry<Error>(
       ),
     ),
   );
-  // Simplcode: no git integration, so the checkpoint store sees no repositories.
-  const layerCheckpointStore = CheckpointStore.layer;
   const layerCheckpointServiceProvided = CheckpointService.layer.pipe(
-    Layer.provide(
-      Layer.mergeAll(
-        layerCheckpointStore,
-        IdAllocator.layer,
-        WorkspaceFolders.layer.pipe(
-          Layer.provide(layerStores),
-          Layer.provide(TaskFolderStore.layer.pipe(Layer.provide(layerDatabase))),
-        ),
-      ),
-    ),
+    Layer.provide(IdAllocator.layer),
   );
   const layerContextHandoffServiceProvided = ContextHandoffService.layer.pipe(
     Layer.provide(IdAllocator.layer),
@@ -549,7 +534,6 @@ export function layerWithRegistry<Error>(
         layerProviderSwitchServiceProvided,
         layerRunExecutionServiceProvided,
         layerServerSettings,
-        TaskFolderStore.layer.pipe(Layer.provide(layerDatabase)),
         ThreadForkService.layer,
       ),
     ),
@@ -610,7 +594,11 @@ export function layerWithRegistry<Error>(
     layerCommandOutputHubProvided,
     ThreadCommandExecutor.layer,
   ).pipe(
-    Layer.provide(ProviderTurnStartServiceTestkit.layer),
+    Layer.provide(
+      Layer.mock(ProjectService.ProjectService)({
+        getById: () => Effect.succeedNone,
+      }),
+    ),
     Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
   );
 

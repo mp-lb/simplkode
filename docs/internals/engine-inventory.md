@@ -132,7 +132,7 @@ Each step is checked by the replay tests and the end-to-end run, and lands as it
 
 1. Codex (done): its driver, adapter, app-server schema package and replay fixtures.
 2. Plan mode (done): disallow Claude's plan tools, then remove the engine's handling.
-3. Dead and dormant code: `ThreadLiveEventCoalescer`, `ShellStream`, and the remaining git logic (checkpoint capture, task folders, project cloning, worktree provisioning in launch).
+3. Dead and dormant code (done): `ThreadLiveEventCoalescer`, `ShellStream`, and the remaining git logic (checkpoint capture, task folders, project cloning, worktree provisioning in launch).
 4. Delegated tasks and agent-created threads, with their notification sources.
 5. Pull requests, issues and guest sharing.
 6. Forks and merge-back.

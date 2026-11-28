@@ -24,7 +24,6 @@ import { describe, expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import * as Schema from "effect/Schema";
 
-import { coalesceLiveUpdatedEvents } from "./ThreadLiveEventCoalescer.ts";
 import {
   makeLiveBodyDeduper,
   projectTurnItemForWire,
@@ -472,21 +471,6 @@ describe("live body deduper", () => {
   const payloadOf = (item: OrchestrationV2ThreadStreamItem) =>
     item.kind === "event" ? item.event.payload : undefined;
 
-  it("blanks a reply that repeats the message delivered before it, after coalescing", () => {
-    const delivered = coalesceLiveUpdatedEvents([
-      message(1, "a"),
-      reply(2, "a"),
-      message(3, "ab"),
-      reply(4, "ab"),
-    ]).map(makeLiveBodyDeduper());
-
-    expect(
-      delivered.map((item) => [item.kind === "event" && item.sequence, payloadOf(item)]),
-    ).toEqual([
-      [3, message(3, "ab").event.payload],
-      [4, { ...reply(4, "ab").event.payload, text: "", textOmitted: true }],
-    ]);
-  });
 
   it("caps a large checkpoint's files for the wire and still dedupes its item", () => {
     const files = Array.from({ length: 250 }, (_, index) => ({

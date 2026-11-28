@@ -642,9 +642,8 @@ it.effect.each([
         ...(status === "preparing"
           ? {
               workspacePreparation: {
-                type: "worktree",
-                baseRef: "parent-local-commit",
-                startFromOrigin: false,
+                type: "existing_worktree",
+                worktreePath: "/tmp/queued-restart-session",
               },
             }
           : {}),

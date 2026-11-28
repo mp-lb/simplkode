@@ -7,6 +7,7 @@ import {
   ProviderInstanceId,
   ThreadId,
   TurnItemId,
+  type ApplicationStoredEvent,
   type OrchestrationV2DomainEvent,
 } from "@mp-lb/simplcode-contracts";
 import { assert, it } from "@effect/vitest";
@@ -25,7 +26,6 @@ import {
   LiveStreamBufferError,
 } from "../orchestration-v2/LiveStreamBudget.ts";
 import { PersistenceDecodeError } from "./Errors.ts";
-import { toShellApplicationEvent } from "../orchestration-v2/ShellStream.ts";
 import * as OrchestrationEventStore from "./OrchestrationEventStore.ts";
 import * as SqlitePersistence from "./Sqlite.ts";
 const isPersistenceDecodeError = Schema.is(PersistenceDecodeError);
@@ -35,6 +35,12 @@ const layerTest = OrchestrationEventStore.layer.pipe(
   Layer.provideMerge(SqlitePersistence.layerMemory),
 );
 const layer = it.layer(layerTest);
+
+// Keeps an event's place and thread but drops its body, as a thread list would.
+const toThreadListEvent = (stored: ApplicationStoredEvent) =>
+  "aggregateKind" in stored
+    ? { sequence: stored.sequence, aggregateId: stored.aggregateId }
+    : { sequence: stored.sequence, event: { threadId: stored.event.threadId } };
 
 layer("OrchestrationEventStore", (it) => {
   it.effect("retains only shell metadata from oversized replay and live application events", () =>
@@ -72,7 +78,7 @@ layer("OrchestrationEventStore", (it) => {
       const pull = yield* Stream.toPull(
         store.streamProjectedApplicationEvents({
           afterSequence,
-          project: toShellApplicationEvent,
+          project: toThreadListEvent,
         }),
       );
       assert.deepEqual(yield* pull, [{ sequence: replayed!.sequence, event: { threadId } }]);

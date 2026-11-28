@@ -50,7 +50,6 @@ import * as McpProviderSessions from "@mp-lb/simplcode-provider-core/server/McpP
 import * as OpenCodeRuntime from "@mp-lb/simplcode-provider-opencode/server/OpenCodeRuntime";
 import * as OpenCodeServerLedger from "@mp-lb/simplcode-provider-opencode/server/OpenCodeServerLedger";
 import * as DocumentText from "./provider/DocumentText.ts";
-import * as CheckpointStore from "./checkpointing/CheckpointStore.ts";
 import * as SecretResolver from "./secrets/SecretResolver.ts";
 import * as ProviderInstanceRegistryHydration from "./provider/ProviderInstanceRegistryHydration.ts";
 import * as ProjectSettingsOverrideSweep from "./provider/ProjectSettingsOverrideSweep.ts";
@@ -74,19 +73,12 @@ import * as ProjectFaviconResolver from "./project/ProjectFaviconResolver.ts";
 import * as T3ProjectFileLoader from "./project/T3ProjectFileLoader.ts";
 import * as RepositoryIdentityResolver from "./project/RepositoryIdentityResolver.ts";
 import * as WorkspaceFolders from "./workspace/WorkspaceFolders.ts";
-import * as LayoutCommandApprovals from "./workspace/LayoutCommandApprovals.ts";
-import * as LayoutCommandApprovalWrites from "./workspace/LayoutCommandApprovalWrites.ts";
-import * as TaskFolders from "./workspace/TaskFolders.ts";
 import * as TaskFolderStore from "./workspace/TaskFolderStore.ts";
 import * as KnownWorkspaces from "./workspace/KnownWorkspaces.ts";
 import * as WorkspacePaths from "./workspace/WorkspacePaths.ts";
 import * as GitVcsDriver from "./vcs/GitVcsDriver.ts";
-import * as VcsProcess from "./vcs/VcsProcess.ts";
-import * as ProjectCloneTracker from "./project/ProjectCloneTracker.ts";
 import * as GitWorkflowService from "./git/GitWorkflowService.ts";
 import * as SourceControlProviderRegistry from "./sourceControl/SourceControlProviderRegistry.ts";
-import * as SourceControlRepositoryService from "./sourceControl/SourceControlRepositoryService.ts";
-import * as WorktreeSetupTracker from "./project/WorktreeSetupTracker.ts";
 import * as ServerEnvironment from "./environment/ServerEnvironment.ts";
 import * as AuthHttp from "./auth/http.ts";
 import * as ServerSecretStore from "./auth/ServerSecretStore.ts";
@@ -97,7 +89,6 @@ import * as DesktopTelemetryReceiver from "./resourceTelemetry/DesktopTelemetryR
 import * as RuntimeLayer from "./orchestration-v2/runtimeLayer.ts";
 import * as ThreadViewers from "./orchestration-v2/ThreadViewers.ts";
 import * as ProjectStore from "./orchestration-v2/ProjectStore.ts";
-import * as ProjectionStoreV2 from "./orchestration-v2/ProjectionStore.ts";
 import { makePersistedServerRuntimeState } from "./serverRuntimeState.ts";
 import { closeNonPrivateNetworkConnections, loopbackUrlHostForAddress } from "./startupAccess.ts";
 import * as NetService from "@mp-lb/simplcode-shared/Net";
@@ -221,13 +212,8 @@ const layerPlatformServices = DocumentText.layer.pipe(
 const layerPersistence = Layer.empty.pipe(Layer.provideMerge(SqlitePersistence.layerConfig));
 
 // Simplcode: agents run in plain folders, with no git integration. These stubs
-// see no repositories, so the engine skips worktrees, branches and checkpoints.
-const layerGitStubs = Layer.mergeAll(
-  GitVcsDriver.layer,
-  GitWorkflowService.layer,
-  CheckpointStore.layer,
-  VcsProcess.layer,
-);
+// see no repositories, so the engine skips worktrees and branches.
+const layerGitStubs = Layer.mergeAll(GitVcsDriver.layer, GitWorkflowService.layer);
 
 // Simplcode: source control hosts aren't ported; the registry is a stub.
 const layerSourceControlProviderRegistry = SourceControlProviderRegistry.layer;
@@ -235,10 +221,6 @@ const layerSourceControlProviderRegistry = SourceControlProviderRegistry.layer;
 const layerKnownWorkspaces = KnownWorkspaces.layer.pipe(
   Layer.provide(ProjectStore.layer),
   Layer.provide(GitVcsDriver.layer),
-);
-
-const layerProjectCloneTracker = ProjectCloneTracker.layer.pipe(
-  Layer.provide(SourceControlRepositoryService.layer),
 );
 
 const layerPortScanner = PortScanner.layer.pipe(
@@ -278,23 +260,8 @@ const layerAuth = EnvironmentAuth.layer.pipe(
   Layer.provide(ServerSecretStore.layer),
 );
 
-const layerTaskFolders = TaskFolders.layer.pipe(
-  Layer.provide(
-    Layer.mergeAll(
-      TaskFolderStore.layer,
-      LayoutCommandApprovals.layer,
-      ManagedPolicy.layer,
-      ProjectStore.layer,
-      ProjectionStoreV2.layer,
-      VcsProcess.layer,
-    ),
-  ),
-  Layer.provide(GitWorkflowService.layer),
-);
-
 const layerOrchestrationV2Runtime = RuntimeLayer.layerProduction.pipe(
   Layer.provide(UsageLimitSources.layerResetFallback),
-  Layer.provide(layerTaskFolders),
   Layer.provide(layerGitStubs),
 );
 
@@ -304,17 +271,13 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
   Layer.effectDiscard(ProjectSettingsOverrideSweep.sweep),
 ).pipe(
   Layer.provideMerge(layerOrchestrationApplication),
-  Layer.provideMerge(Layer.merge(layerTaskFolders, LayoutCommandApprovalWrites.layer)),
   Layer.provideMerge(RuntimeLayer.layerEventInfrastructure),
   Layer.provideMerge(ProjectStore.layer),
   Layer.provideMerge(SecretResolver.layer),
   Layer.provideMerge(layerServerSettings),
   Layer.provideMerge(layerSourceControlProviderRegistry),
   Layer.provideMerge(layerGitStubs),
-  Layer.provideMerge(layerProjectCloneTracker),
-  Layer.provideMerge(WorktreeSetupTracker.layer),
   Layer.provideMerge(TextGeneration.layer.pipe(Layer.provide(layerSourceControlProviderRegistry))),
-  Layer.provideMerge(RuntimeLayer.layerProjectSetupScriptRunner),
   Layer.provideMerge(Layer.mergeAll(layerTerminal, layerPreview, layerDevice)),
   Layer.provideMerge(layerPersistence),
   Layer.provideMerge(ProviderRegistry.layer),
@@ -659,7 +622,6 @@ const layerMakeServer = Layer.unwrap(
       Layer.provide(DatabaseMigrationProgress.layer),
       Layer.provide(layerApplicationObservability),
       Layer.provideMerge(FetchHttpClient.layer),
-      Layer.provide(VcsProcess.layer),
       Layer.provideMerge(AgentScopeLive.layer),
       Layer.provideMerge(layerPlatformServices),
       Layer.provideMerge(FeatureFlags.layer),

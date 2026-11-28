@@ -1,25 +1,12 @@
-import {
-  CommandId,
-  DEFAULT_MODEL,
-  DEFAULT_PROVIDER_INTERACTION_MODE,
-  isListedThreadLineage,
-  type ModelSelection,
-  ProjectId,
-  ProviderInstanceId,
-  ThreadId,
-} from "@mp-lb/simplcode-contracts";
-import { resolveProjectSettings } from "@mp-lb/simplcode-shared/projectSettings";
 import * as Cause from "effect/Cause";
 import * as Console from "effect/Console";
 import * as Context from "effect/Context";
-import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
-import * as Path from "effect/Path";
 import * as Queue from "effect/Queue";
 import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
@@ -33,7 +20,6 @@ import * as LegacyV1ThreadImporter from "./orchestration-v2/legacy/LegacyV1Threa
 import * as Orchestrator from "./orchestration-v2/Orchestrator.ts";
 import * as ProviderRuntimeRecovery from "./orchestration-v2/ProviderRuntimeRecoveryService.ts";
 import * as ProviderSessionManager from "./orchestration-v2/ProviderSessionManager.ts";
-import * as ThreadLaunch from "./orchestration-v2/ThreadLaunchService.ts";
 import * as ThreadManagement from "./orchestration-v2/ThreadManagementService.ts";
 import * as ProjectService from "./project/ProjectService.ts";
 import * as ServerLifecycleEvents from "./serverLifecycleEvents.ts";
@@ -168,16 +154,6 @@ const recordStartupHeartbeat = Effect.gen(function* () {
   yield* analytics.recordOwners(yield* getServerOwners, "server");
 });
 
-const getAutoBootstrapThreadModelSelection = (): ModelSelection => ({
-  instanceId: ProviderInstanceId.make("claudeAgent"),
-  model: DEFAULT_MODEL,
-});
-
-interface AutoBootstrapWelcomeTargets {
-  readonly bootstrapProjectId?: ProjectId;
-  readonly bootstrapThreadId?: ThreadId;
-}
-
 const resolveWelcomeBase = Effect.gen(function* () {
   const serverConfig = yield* ServerConfig.ServerConfig;
   const segments = serverConfig.cwd.split(/[/\\]/).filter(Boolean);
@@ -187,88 +163,6 @@ const resolveWelcomeBase = Effect.gen(function* () {
     cwd: serverConfig.cwd,
     projectName,
   } as const;
-});
-
-const resolveAutoBootstrapWelcomeTargets = Effect.gen(function* () {
-  const random = yield* SecureRandom.SecureRandom;
-  const randomUUID = random.uuidV4();
-  const serverConfig = yield* ServerConfig.ServerConfig;
-  const projects = yield* ProjectService.ProjectService;
-  const threads = yield* ThreadManagement.ThreadManagementService;
-  const threadLaunch = yield* ThreadLaunch.ThreadLaunchService;
-  const path = yield* Path.Path;
-
-  let bootstrapProjectId: ProjectId | undefined;
-  let bootstrapThreadId: ThreadId | undefined;
-
-  if (serverConfig.autoBootstrapProjectFromCwd) {
-    const threadModelSelection = getAutoBootstrapThreadModelSelection();
-    const bootstrapped = yield* projects
-      .bootstrap({
-        commandId: CommandId.make(yield* randomUUID),
-        projectId: ProjectId.make(yield* randomUUID),
-        title: path.basename(serverConfig.cwd) || "project",
-        workspaceRoot: serverConfig.cwd,
-      })
-      .pipe(
-        // A folder the project rules refuse must not stop the server from starting there.
-        Effect.catchTags({
-          ProjectInvalidError: (error) =>
-            Effect.logWarning("Skipped bootstrap project", { detail: error.detail }).pipe(
-              Effect.as(undefined),
-            ),
-        }),
-      );
-    if (bootstrapped === undefined) return {} satisfies AutoBootstrapWelcomeTargets;
-    const { project } = bootstrapped;
-    const existingThread = (yield* threads.listActiveShellIndex()).find(
-      (thread) => thread.projectId === project.id && isListedThreadLineage(thread.lineage),
-    );
-    if (existingThread === undefined) {
-      const serverSettings = yield* ServerSettings.ServerSettingsService;
-      const settings = yield* serverSettings.getSettings;
-      const launched = yield* threadLaunch
-        .launch({
-          commandId: CommandId.make(yield* randomUUID),
-          projectId: project.id,
-          title: "New thread",
-          modelSelection:
-            resolveProjectSettings(settings, project.id, project).settings.defaultModelSelection ??
-            threadModelSelection,
-          interactionMode: DEFAULT_PROVIDER_INTERACTION_MODE,
-          runtimeMode: resolveProjectSettings(settings, project.id, project).settings
-            .defaultRuntimeMode,
-          workspaceStrategy: { type: "root" },
-          createdBy: "system",
-          creationSource: "server",
-        })
-        .pipe(
-          // The bootstrap thread is optional; its launch must not prevent opening the app.
-          Effect.catchTags({
-            ThreadManagementProviderInstanceDisabledError: (error) =>
-              Effect.logInfo("Skipped bootstrap thread because its provider instance is disabled", {
-                projectId: project.id,
-                instanceId: error.instanceId,
-              }).pipe(Effect.as(undefined)),
-            ThreadLaunchError: (error) =>
-              Effect.logWarning("Failed to launch bootstrap thread", {
-                projectId: project.id,
-                operation: error.operation,
-              }).pipe(Effect.as(undefined)),
-          }),
-        );
-      bootstrapProjectId = project.id;
-      bootstrapThreadId = launched?.threadId;
-    } else {
-      bootstrapProjectId = project.id;
-      bootstrapThreadId = existingThread.id;
-    }
-  }
-
-  return {
-    ...(bootstrapProjectId ? { bootstrapProjectId } : {}),
-    ...(bootstrapThreadId ? { bootstrapThreadId } : {}),
-  } satisfies AutoBootstrapWelcomeTargets;
 });
 
 const resolveStartupBrowserTarget = Effect.gen(function* () {
@@ -350,30 +244,25 @@ const runOrderedV2StartupPhases = Effect.fn("serverRuntimeStartup.runOrderedV2St
   function* <
     Import,
     Recovery,
-    Bootstrap,
     ImportError,
     RecoveryError,
     DelegationError,
     WorkerError,
-    BootstrapError,
     ImportContext,
     RecoveryContext,
     DelegationContext,
     WorkerContext,
-    BootstrapContext,
   >(input: {
     readonly importLegacyShells: Effect.Effect<Import, ImportError, ImportContext>;
     readonly recover: Effect.Effect<Recovery, RecoveryError, RecoveryContext>;
     readonly recoverDelegatedTasks: Effect.Effect<void, DelegationError, DelegationContext>;
     readonly startEffectWorker: Effect.Effect<void, WorkerError, WorkerContext>;
-    readonly autoBootstrap: Effect.Effect<Bootstrap, BootstrapError, BootstrapContext>;
   }) {
     yield* input.importLegacyShells;
     const recovery = yield* input.recover;
     yield* input.recoverDelegatedTasks;
     yield* input.startEffectWorker;
-    const bootstrap = yield* input.autoBootstrap;
-    return { recovery, bootstrap } as const;
+    return { recovery } as const;
   },
 );
 
@@ -386,7 +275,6 @@ const make = Effect.fn("serverRuntimeStartup.make")(function* (options?: Startup
   const lifecycleEvents = yield* ServerLifecycleEvents.ServerLifecycleEvents;
   const serverSettings = yield* ServerSettings.ServerSettingsService;
   const serverEnvironment = yield* ServerEnvironment.ServerEnvironment;
-  const random = yield* SecureRandom.SecureRandom;
   const launcher = yield* ServiceLauncherClient.ServiceLauncherClient;
 
   const commandGate = yield* makeCommandGate;
@@ -452,7 +340,7 @@ const make = Effect.fn("serverRuntimeStartup.make")(function* (options?: Startup
         },
       });
     }
-    const { recovery, bootstrap: bootstrapTargets } = yield* runOrderedV2StartupPhases({
+    const { recovery } = yield* runOrderedV2StartupPhases({
       importLegacyShells: runStartupPhase(
         "orchestration-v2.legacy-v1.import-shells",
         legacyV1ThreadImporter.reconcileShells.pipe(
@@ -476,15 +364,6 @@ const make = Effect.fn("serverRuntimeStartup.make")(function* (options?: Startup
           workerFiberRef: effectWorkerFiber,
         }),
       ),
-      autoBootstrap: (serverConfig.autoBootstrapProjectFromCwd
-        ? runStartupPhase(
-            "welcome.autobootstrap",
-            resolveAutoBootstrapWelcomeTargets.pipe(
-              Effect.provideService(SecureRandom.SecureRandom, random),
-            ),
-          )
-        : Effect.succeed({})
-      ).pipe(Effect.map((targets): AutoBootstrapWelcomeTargets => targets)),
     });
     yield* Effect.logInfo("V2 orchestration recovery completed", recovery);
     // Simplcode: T3's automatic git pull of every project is left out.
@@ -546,8 +425,6 @@ const make = Effect.fn("serverRuntimeStartup.make")(function* (options?: Startup
       environmentId: environment.environmentId,
       cwd: welcomeBase.cwd,
       projectName: welcomeBase.projectName,
-      bootstrapProjectId: bootstrapTargets.bootstrapProjectId,
-      bootstrapThreadId: bootstrapTargets.bootstrapThreadId,
     });
     yield* runStartupPhase(
       "welcome.publish",
@@ -557,7 +434,6 @@ const make = Effect.fn("serverRuntimeStartup.make")(function* (options?: Startup
         payload: {
           environment,
           ...welcomeBase,
-          ...bootstrapTargets,
         },
       }),
     );

@@ -2,8 +2,6 @@ import {
   serializeAssistantCitation,
   expandAssistantCitationsForProvider,
 } from "@mp-lb/simplcode-shared/assistantCitations";
-import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
-import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it, vi } from "vite-plus/test";
 import { it as effectIt } from "@effect/vitest";
 import {
@@ -55,13 +53,7 @@ import {
   withCheckpointRestoreReservation,
   withWorkspaceLease,
 } from "../workspace/workspaceLease.ts";
-import * as GitWorkflow from "../git/GitWorkflowService.ts";
-import {
-  ThreadWorktreeRestore,
-} from "../workspace/restoreMissingWorktree.ts";
-import { layerNoTaskFolders } from "./ProviderTurnStartService.testkit.ts";
 import * as ProjectService from "../project/ProjectService.ts";
-import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.ts";
 import * as ProviderAuthService from "../provider/ProviderAuthService.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as ContextHandoffService from "./ContextHandoffService.ts";
@@ -109,12 +101,8 @@ function makeLocalCommandHarness(input: {
   readonly exposesNativeTurnId?: boolean;
   readonly goalDriver?: "opencode" | "antigravity";
   readonly worktreePath?: string;
-  readonly worktreesDir?: string;
   readonly workspaceRoot?: string;
-  readonly gitWorkflow?: GitWorkflow.GitWorkflowService["Service"];
   readonly fileSystem?: FileSystem.FileSystem;
-  readonly runSetup?: ProjectSetupScriptRunner.ProjectSetupScriptRunner["Service"]["runForThread"];
-  readonly recreatedBeforeDispatch?: boolean;
   readonly previousNativeSession?: boolean;
   readonly previousMessages?: ReadonlyArray<string>;
   readonly createdBy?: "agent" | "system";
@@ -922,9 +910,6 @@ function makeLocalCommandHarness(input: {
         runtimeMode: thread.runtimeMode,
       } as never),
   );
-  const createWorktree = vi.fn<GitWorkflow.GitWorkflowService["Service"]["createWorktree"]>(() =>
-    Effect.succeed({} as never),
-  );
   const getThreadRecords = vi.fn<ProjectionStore.ProjectionStoreV2Shape["getThreadRecords"]>((id) =>
     Effect.succeed(id === parentThreadId ? parentRecords : projection),
   );
@@ -978,7 +963,6 @@ function makeLocalCommandHarness(input: {
       projection.runs.find((candidate) => candidate.id === id),
     ),
   );
-  const recreatedBeforeDispatch = { pending: input.recreatedBeforeDispatch === true };
   const layer = ProviderTurnStart.layer.pipe(
     Layer.provide(
       Layer.mergeAll(
@@ -998,34 +982,10 @@ function makeLocalCommandHarness(input: {
         }),
         IdAllocator.layer,
         Layer.mock(TurnItemPositionStore.TurnItemPositionStoreV2)({}),
-        Layer.mock(ProjectSetupScriptRunner.ProjectSetupScriptRunner)({
-          runForThread: input.runSetup ?? (() => Effect.succeed({ status: "no-script" })),
-        }),
-        Layer.mock(ThreadWorktreeRestore)({
-          takeRecreated: () =>
-            Effect.sync(() => {
-              if (!recreatedBeforeDispatch.pending || input.worktreePath === undefined) return;
-              recreatedBeforeDispatch.pending = false;
-              return {
-                project: {
-                  workspaceRoot: input.workspaceRoot ?? "/tmp/native-account-project",
-                } as never,
-                worktreePath: input.worktreePath,
-              };
-            }),
-        }),
-        layerWorktreeLocation(input.worktreesDir),
-        layerNoTaskFolders,
+        layerWorktreeLocation(),
         input.fileSystem === undefined
           ? FileSystem.layerNoop({ exists: () => Effect.succeed(true) })
           : Layer.succeed(FileSystem.FileSystem, input.fileSystem),
-        input.gitWorkflow === undefined
-          ? Layer.mock(GitWorkflow.GitWorkflowService)({
-              pruneWorktrees: () => Effect.void,
-              listLocalBranchNames: () => Effect.succeed(["feature/restore"]),
-              createWorktree,
-            })
-          : Layer.succeed(GitWorkflow.GitWorkflowService, input.gitWorkflow),
         Layer.mock(ProjectService.ProjectService)({
           getById: () =>
             Effect.succeedSome({
@@ -1090,7 +1050,6 @@ function makeLocalCommandHarness(input: {
       projection = next;
     },
     resolveRuntimePolicy,
-    createWorktree,
     open,
     fallbackEnsureThread,
     writeIfRunCurrent,
@@ -1575,53 +1534,6 @@ effectIt.effect("preserves a replacement committed before exhausted start settle
       expect(harness.projection()).toEqual(protectedProjection);
     }).pipe(Effect.provide(layerStartEffectWorker(harness)));
   }),
-);
-
-
-effectIt.effect("leaves a managed worktree folder without .git that holds user files", () =>
-  Effect.gen(function* () {
-    const fileSystem = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    const worktreesDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-leftover-" });
-    const worktreePath = path.join(worktreesDir, "project", "restore");
-    yield* fileSystem.makeDirectory(path.join(worktreePath, "node_modules"), { recursive: true });
-    yield* fileSystem.writeFileString(path.join(worktreePath, "notes.md"), "keep me");
-    const harness = makeLocalCommandHarness({
-      text: "Continue",
-      worktreePath,
-      worktreesDir,
-      fileSystem,
-      failReadsAfterRunning: true,
-    });
-    yield* harness.start;
-    expect(harness.createWorktree).not.toHaveBeenCalled();
-    expect(yield* fileSystem.readFileString(path.join(worktreePath, "notes.md"))).toBe("keep me");
-  }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
-);
-
-
-effectIt.effect("runs setup for a worktree a send recreated before dispatch", () =>
-  Effect.gen(function* () {
-    const fileSystem = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    const worktreesDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-sent-setup-" });
-    const worktreePath = path.join(worktreesDir, "project", "restore");
-    yield* fileSystem.makeDirectory(path.join(worktreePath, ".git"), { recursive: true });
-    const runSetup = vi.fn(() => Effect.succeed({ status: "no-script" as const }));
-    const harness = makeLocalCommandHarness({
-      text: "Continue",
-      worktreesDir,
-      worktreePath,
-      fileSystem,
-      failReadsAfterRunning: true,
-      recreatedBeforeDispatch: true,
-      runSetup,
-    });
-    yield* harness.start;
-    expect(harness.createWorktree).not.toHaveBeenCalled();
-    expect(runSetup).toHaveBeenCalledWith(expect.objectContaining({ worktreePath }));
-    expect(harness.open).toHaveBeenCalledTimes(1);
-  }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
 );
 
 
@@ -2435,8 +2347,7 @@ effectIt.effect.each([
       harness.open.mockImplementation(() =>
         Effect.sync(() => order.push("provider session opened")).pipe(Effect.andThen(open())),
       );
-      // The reservation CheckpointRollbackServiceV2.execute holds around its
-      // isolation check, provider rollback, and git restore of `restorePath`.
+      // A checkpoint restore reservation held over `restorePath`.
       const restore = yield* withCheckpointRestoreReservation(
         fileSystem,
         yield* Path.Path,
