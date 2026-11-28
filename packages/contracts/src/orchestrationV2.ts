@@ -2204,7 +2204,6 @@ export const OrchestrationV2DomainEvent = Schema.Union([
       "thread.pull-request-synced",
       "thread.issue-synced",
       "thread.runtime-mode-updated",
-      "thread.interaction-mode-updated",
       "thread.model-selection-updated",
       "thread.provider-switched",
       "thread.guest-share-updated",
@@ -3157,7 +3156,6 @@ export const OrchestrationV2DomainEventJson = Schema.Union([
       "thread.issue-synced",
       "thread.metadata-updated",
       "thread.runtime-mode-updated",
-      "thread.interaction-mode-updated",
       "thread.model-selection-updated",
       "thread.provider-switched",
       "thread.guest-share-updated",
@@ -3565,12 +3563,6 @@ export const OrchestrationV2Command = Schema.Union([
     commandId: CommandId,
     threadId: ThreadId,
     runtimeMode: RuntimeMode,
-  }),
-  Schema.Struct({
-    type: Schema.Literal("thread.interaction-mode.set"),
-    commandId: CommandId,
-    threadId: ThreadId,
-    interactionMode: ProviderInteractionMode,
   }),
   Schema.Struct({
     type: Schema.Literal("thread.model-selection.set"),
