@@ -286,7 +286,10 @@ it.effect.each([
           }),
       }),
     ),
-    Layer.provide(ServerSettings.layerTest()),
+    Layer.provide(ServerSettings.layerTest({
+      // Simplcode doesn't ship Codex, so the stand-in "codex" instance must be turned on.
+      providerInstances: { [ProviderInstanceId.make("codex")]: { driver: "codex", enabled: true } },
+    })),
     Layer.provideMerge(layerReceiptsTest),
   );
 

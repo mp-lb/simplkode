@@ -8,7 +8,7 @@ Simplcode reuses T3 Code's chat engine wholesale and seals it behind its own ses
 
 - **Contracts:** Effect Schema types for threads, runs, attempts, execution nodes, messages, provider sessions, runtime requests (approvals and questions), checkpoints; plus the RPC group.
 - **Engine:** T3's orchestration-v2, which is event-sourced. Commands go to the Orchestrator, which decides events and side effects under per-thread locks. Events and projections commit in one SQLite transaction, and an outbox worker runs the side effects (start, steer or interrupt a provider turn; respond to a request; checkpoint; rollback).
-- **Providers:** `ProviderAdapterV2` and four drivers: Claude, Codex, OpenCode (open models such as GLM and Kimi) and Antigravity (Google's Gemini, over the Agent Client Protocol).
+- **Providers:** `ProviderAdapterV2` and three drivers: Claude, OpenCode (open models such as GLM and Kimi) and Antigravity (Google's Gemini, over the Agent Client Protocol). Codex was ported, then removed.
 - **Server:** T3's `server.ts`, trimmed to what the engine needs.
 
 **Simplcode's own**
@@ -22,17 +22,16 @@ Simplcode reuses T3 Code's chat engine wholesale and seals it behind its own ses
 
 The tool mirrors paths within each mapping in `t3-port.json`:
 
-| T3 Code                                       | Simplcode                    | Status                                      |
-| --------------------------------------------- | ---------------------------- | ------------------------------------------- |
-| `packages/contracts/src`                      | `packages/contracts/src`     | All ported                                  |
-| `packages/shared/src`                         | `packages/shared/src`        | What the adapters need                      |
-| `packages/provider-core/src`                  | `packages/provider-core/src` | What the adapters need                      |
-| `packages/effect-codex-app-server/{src,test}` | same                         | What the Codex adapter needs                |
-| `packages/tailscale/src`                      | `packages/tailscale/src`     | All ported                                  |
-| `packages/provider-acp/src`                   | `packages/provider-acp/src`  | One stub: the Linux process-tree controller |
-| `apps/server/src`                             | `apps/server/src`            | Engine, drivers, persistence and transport  |
-| `packages/provider-opencode/src`              | same                         | The OpenCode driver                         |
-| `packages/{provider-acp,effect-acp}/src`      | same                         | The Agent Client Protocol, for Antigravity  |
+| T3 Code                                  | Simplcode                    | Status                                      |
+| ---------------------------------------- | ---------------------------- | ------------------------------------------- |
+| `packages/contracts/src`                 | `packages/contracts/src`     | All ported                                  |
+| `packages/shared/src`                    | `packages/shared/src`        | What the adapters need                      |
+| `packages/provider-core/src`             | `packages/provider-core/src` | What the adapters need                      |
+| `packages/tailscale/src`                 | `packages/tailscale/src`     | All ported                                  |
+| `packages/provider-acp/src`              | `packages/provider-acp/src`  | One stub: the Linux process-tree controller |
+| `apps/server/src`                        | `apps/server/src`            | Engine, drivers, persistence and transport  |
+| `packages/provider-opencode/src`         | same                         | The OpenCode driver                         |
+| `packages/{provider-acp,effect-acp}/src` | same                         | The Agent Client Protocol, for Antigravity  |
 
 ## Order
 
@@ -49,7 +48,7 @@ Scope is decided top-down; porting goes bottom-up.
 7. **Shrinking the box** (in progress): removing engine code Simplcode never reaches. [engine-inventory.md](engine-inventory.md) lists every engine feature as keep, drop or simplify, and the order of work.
    - Done: files nothing reaches from an entry point, worker or live test; T3's RPC layer (`ws.ts`); startup's keybindings watcher and automatic git pull of every project; services only T3's clients used (editor launchers, remote targets, themes, database maintenance, provider CLI maintenance, thread issue linking); the orchestration and projects HTTP groups; importing sessions from other agents' history, scratch-thread promotion, MCP apps, worktree branch sync and usage-limit recovery. T3's v1 thread importer is a stub.
    - Git: Simplcode runs agents in plain folders and doesn't integrate with git. The engine's git, version-control and checkpoint services (`git/GitWorkflowService.ts`, `vcs/GitVcsDriver.ts`, `vcs/VcsProcess.ts`, `checkpointing/CheckpointStore.ts`) are stubs that see no repositories, so the engine skips worktrees, branches, status and checkpoints; calls that would change a repository throw `SimplcodeUnsupportedError`. `partlyUnsupported` (in `@mp-lb/simplcode-shared/simplcodeUnsupported`) builds such a stub: named members answer, the rest refuse. The engine logic that only ran for repositories (task folders, the checkpoint services, project cloning) is still ported but never runs.
-   - Left: Codex is a whole provider (its app-server schema alone is about 59k lines) and stays until the pilot settles which providers to keep.
+   - Codex: removed, with its driver, adapter, app-server schema package (`packages/effect-codex-app-server`), installation, usage readers, title generator and replay fixtures. Claude is the default provider in contracts and settings. Engine tests that used Codex's capabilities as a generic provider use `testkit/FullProviderCapabilities.ts`; the provider-switch tests still name a fake second provider `codex`. Ported files that branch on many upstream providers (usage limits, failure messages, the provider registry) keep their dormant Codex branches, like those for Cursor and Grok.
 
 ## Rules
 

@@ -14,15 +14,11 @@ import {
 } from "@mp-lb/simplcode-contracts";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
-import * as Layer from "effect/Layer";
-import * as ProviderAdapterRegistry from "../ProviderAdapterRegistry.ts";
 
 import { ClaudeOrchestratorReplayHarness } from "../Adapters/ClaudeAdapterV2.testkit.ts";
-import { CodexOrchestratorReplayHarness } from "../Adapters/CodexAdapterV2.testkit.ts";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
 import { provideDeterministicTestRuntime } from "./DeterministicRuntime.ts";
 import {
-  CODEX_MODEL_SELECTION,
   THREAD_MERGE_BACK_SIBLINGS_FIRST_FORK_PROMPT,
   THREAD_MERGE_BACK_SIBLINGS_FIRST_HANDOFF_PROMPT,
   THREAD_MERGE_BACK_SIBLINGS_RECALL,
@@ -35,59 +31,7 @@ import { runOrchestratorV2ProviderReplayScenario } from "./ProviderReplayHarness
 import { makeCheckpointWorkspace } from "@mp-lb/simplcode-provider-testing/replayWorkspace";
 import {
   decodeProviderReplayNdjson,
-  materializeReplayTranscriptWorkspace,
 } from "@mp-lb/simplcode-provider-testing/replayTranscript";
-
-const CodexHistoryReplayHarness: typeof CodexOrchestratorReplayHarness = {
-  ...CodexOrchestratorReplayHarness,
-  makeProviderAdapterRegistryLayer: (transcript, options) =>
-    Layer.effect(
-      ProviderAdapterRegistry.ProviderAdapterRegistryV2,
-      Effect.gen(function* () {
-        const registry = yield* ProviderAdapterRegistry.ProviderAdapterRegistryV2;
-        return {
-          ...registry,
-          get: (id) =>
-            registry.get(id).pipe(
-              Effect.map((adapter) => ({
-                ...adapter,
-                openSession: (input) =>
-                  adapter.openSession(input).pipe(
-                    Effect.map((session) => ({
-                      ...session,
-                      injectHistory: (history) =>
-                        Effect.sync(() => {
-                          const userTexts = history.messages
-                            .filter((message) => message.role === "user")
-                            .map((message) => message.text);
-                          assert.lengthOf(userTexts, 1);
-                          assert.include(
-                            [
-                              THREAD_MERGE_BACK_SIBLINGS_FIRST_FORK_PROMPT,
-                              THREAD_MERGE_BACK_SIBLINGS_SECOND_FORK_PROMPT,
-                            ],
-                            userTexts[0],
-                          );
-                          assert.isTrue(
-                            history.messages.some(
-                              (message) =>
-                                message.role === "assistant" && message.text.includes("stored"),
-                            ),
-                          );
-                          return true;
-                        }),
-                    })),
-                  ),
-              })),
-            ),
-        };
-      }),
-    ).pipe(
-      Layer.provide(
-        CodexOrchestratorReplayHarness.makeProviderAdapterRegistryLayer(transcript, options),
-      ),
-    ),
-};
 
 const CLAUDE_MODEL_SELECTION = {
   instanceId: ProviderInstanceId.make("claudeAgent"),
@@ -105,19 +49,13 @@ interface ProviderVariant {
 
 const PROVIDERS: ReadonlyArray<ProviderVariant> = [
   {
-    driver: ProviderDriverKind.make("codex"),
-    // Recorded on gpt-6-sol: gpt-6-luna tends to recall an acknowledgement instead of the markers.
-    modelSelection: { ...CODEX_MODEL_SELECTION, model: "gpt-6-sol" },
-  },
-  {
     driver: ProviderDriverKind.make("claudeAgent"),
     modelSelection: CLAUDE_MODEL_SELECTION,
   },
 ];
 
-function transcriptPath(scenario: string, driver: ProviderDriverKind): string {
-  const fileName = driver === "codex" ? "codex_transcript.ndjson" : "claude_transcript.ndjson";
-  return `${import.meta.dirname}/fixtures/${scenario}/${fileName}`;
+function transcriptPath(scenario: string, _driver: ProviderDriverKind): string {
+  return `${import.meta.dirname}/fixtures/${scenario}/claude_transcript.ndjson`;
 }
 
 function readTranscript(scenario: string, driver: ProviderDriverKind) {
@@ -407,15 +345,11 @@ describe("orchestration V2 merge-back provider replay", () => {
         const transcript = parameterizeHandoffs(rawTranscript, [
           [
             THREAD_MERGE_BACK_SIBLINGS_FIRST_HANDOFF_PROMPT,
-            variant.driver === "codex"
-              ? FIRST_SIBLING_MERGE_USER_TEXT
-              : providerMessage(firstSummary, FIRST_SIBLING_MERGE_USER_TEXT),
+            providerMessage(firstSummary, FIRST_SIBLING_MERGE_USER_TEXT),
           ],
           [
             THREAD_MERGE_BACK_SIBLINGS_SECOND_HANDOFF_PROMPT,
-            variant.driver === "codex"
-              ? SECOND_SIBLING_MERGE_USER_TEXT
-              : providerMessage(secondSummary, SECOND_SIBLING_MERGE_USER_TEXT),
+            providerMessage(secondSummary, SECOND_SIBLING_MERGE_USER_TEXT),
           ],
         ]);
         const cwd = yield* Effect.acquireRelease(
@@ -457,18 +391,7 @@ describe("orchestration V2 merge-back provider replay", () => {
           ],
           runtimePolicyOverride: { cwd },
         };
-        const result =
-          variant.driver === "codex"
-            ? yield* runOrchestratorV2ProviderReplayScenario(
-                {
-                  ...scenario,
-                  transcript: yield* CodexOrchestratorReplayHarness.decodeTranscript(
-                    materializeReplayTranscriptWorkspace(transcript, cwd),
-                  ),
-                },
-                CodexHistoryReplayHarness,
-              ).pipe(provideDeterministicTestRuntime)
-            : yield* runOrchestratorV2ProviderReplayScenario(
+        const result = yield* runOrchestratorV2ProviderReplayScenario(
                 {
                   ...scenario,
                   transcript: yield* ClaudeOrchestratorReplayHarness.decodeTranscript(transcript),

@@ -15,7 +15,7 @@ describe("toModelOptions", () => {
   it("offers the models of ready providers only", () => {
     const options = toModelOptions([
       provider("claude", "ready"),
-      provider("codex", "unavailable"),
+      provider("opencode", "unavailable"),
     ])
 
     expect(options.map((option) => option.key)).toEqual(["claude:claude-model"])

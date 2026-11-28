@@ -1,35 +1,7 @@
-import type { ProviderApprovalDecision, ProviderApprovalOption } from "@mp-lb/simplcode-contracts";
+import type { ProviderApprovalDecision } from "@mp-lb/simplcode-contracts";
 import * as Schema from "effect/Schema";
-import type * as EffectCodexSchema from "@mp-lb/simplcode-effect-codex-app-server/schema";
 
 const NullableMcpElicitationString = Schema.NullOr(Schema.String);
-const McpElicitationMetadata = Schema.Struct({
-  app: Schema.optionalKey(NullableMcpElicitationString),
-  app_name: Schema.optionalKey(NullableMcpElicitationString),
-  appName: Schema.optionalKey(NullableMcpElicitationString),
-  connector_name: Schema.optionalKey(NullableMcpElicitationString),
-  connectorName: Schema.optionalKey(NullableMcpElicitationString),
-  allowPersistentApproval: Schema.optionalKey(Schema.NullOr(Schema.Boolean)),
-  persist: Schema.optionalKey(
-    Schema.NullOr(Schema.Union([Schema.String, Schema.Array(Schema.String)])),
-  ),
-  target: Schema.optionalKey(
-    Schema.NullOr(
-      Schema.Struct({
-        app: Schema.optionalKey(NullableMcpElicitationString),
-        name: Schema.optionalKey(NullableMcpElicitationString),
-      }),
-    ),
-  ),
-  tool_params: Schema.optionalKey(
-    Schema.NullOr(
-      Schema.Struct({
-        app: Schema.optionalKey(NullableMcpElicitationString),
-        app_name: Schema.optionalKey(NullableMcpElicitationString),
-      }),
-    ),
-  ),
-});
 const McpElicitationFormField = Schema.Struct({
   type: Schema.optionalKey(NullableMcpElicitationString),
   title: Schema.optionalKey(NullableMcpElicitationString),
@@ -52,7 +24,6 @@ const McpElicitationForm = Schema.Struct({
   properties: Schema.optionalKey(Schema.Record(Schema.String, McpElicitationFormField)),
   required: Schema.optionalKey(Schema.NullOr(Schema.Array(Schema.String))),
 });
-const isMcpElicitationMetadata = Schema.is(McpElicitationMetadata);
 const isMcpElicitationForm = Schema.is(McpElicitationForm);
 
 type McpElicitationPersistenceDecision = Extract<
@@ -112,81 +83,23 @@ function isMcpElicitationPersistenceField(
   );
 }
 
-export function describeMcpElicitation(
-  payload: EffectCodexSchema.McpServerElicitationRequestParams,
-): { readonly appName: string; readonly options: ReadonlyArray<ProviderApprovalOption> } {
-  const metadata = isMcpElicitationMetadata(payload._meta) ? payload._meta : undefined;
-  const appName =
-    metadata?.app_name ??
-    metadata?.appName ??
-    metadata?.app ??
-    metadata?.target?.app ??
-    metadata?.target?.name ??
-    metadata?.tool_params?.app_name ??
-    metadata?.tool_params?.app ??
-    payload.message.match(/^Allow ChatGPT to use (.+?)\?$/i)?.[1] ??
-    metadata?.connector_name ??
-    metadata?.connectorName ??
-    payload.serverName;
-  const persistenceOptions = new Map<McpElicitationPersistenceDecision, string>();
-  const persist = metadata?.persist;
-  for (const value of typeof persist === "string" ? [persist] : (persist ?? [])) {
-    const decision = mcpElicitationPersistenceDecision(value);
-    if (decision) persistenceOptions.set(decision, "");
-  }
-  if (metadata?.allowPersistentApproval) {
-    persistenceOptions.set("acceptAlways", "");
-  }
-
-  const form = mcpElicitationFormFields(payload);
-  for (const [key, field] of Object.entries(form?.properties ?? {})) {
-    for (const option of mcpElicitationFieldOptions(field)) {
-      const decision = mcpElicitationPersistenceDecision(option.value);
-      if (decision) persistenceOptions.set(decision, option.label ?? "");
-    }
-    if (field.type === "boolean" && isMcpElicitationPersistenceField(key, field)) {
-      persistenceOptions.set("acceptAlways", field.title ?? "");
-    }
-  }
-
-  return {
-    appName,
-    options: [
-      { decision: "cancel", label: "Cancel" },
-      { decision: "decline", label: "Decline" },
-      ...(persistenceOptions.has("acceptForSession") &&
-      toMcpElicitationResponse(payload, "acceptForSession").action === "accept"
-        ? [
-            {
-              decision: "acceptForSession" as const,
-              label: persistenceOptions.get("acceptForSession") || "Always allow this session",
-            },
-          ]
-        : []),
-      ...(persistenceOptions.has("acceptAlways") &&
-      toMcpElicitationResponse(payload, "acceptAlways").action === "accept"
-        ? [
-            {
-              decision: "acceptAlways" as const,
-              label: persistenceOptions.get("acceptAlways") || "Always allow",
-            },
-          ]
-        : []),
-      { decision: "accept", label: "Approve" },
-    ],
-  };
+/** An MCP elicitation answer, as the MCP spec shapes it. */
+export interface McpElicitationResponse {
+  readonly _meta?: Schema.Json;
+  readonly action: "accept" | "decline" | "cancel";
+  readonly content?: Schema.Json;
 }
 
 export function toMcpElicitationResponse(
   payload: McpElicitationResponseInput,
   decision: ProviderApprovalDecision,
-): EffectCodexSchema.McpServerElicitationRequestResponse {
+): McpElicitationResponse {
   if (decision === "decline" || decision === "cancel") {
     return { action: decision };
   }
 
-  // T3 cannot answer these itself. `decline` reads as the user's refusal, and Codex's browser
-  // plugin saves it as a thread-wide site denial; `cancel` leaves no saved decision.
+  // Simplcode cannot answer these itself. `decline` reads as the user's refusal, and a browser plugin may
+  // save it as a thread-wide site denial; `cancel` leaves no saved decision.
   if (payload.mode === "url") {
     return { action: "cancel" };
   }

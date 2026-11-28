@@ -1,10 +1,9 @@
-// Modified from T3 Code: Simplcode ships only the Claude and Codex drivers
+// Modified from T3 Code: Simplcode ships only the Claude, OpenCode and Antigravity drivers
 // (plus contracts' built-ins), so the packaged provider clients are gone.
 import {
   AntigravitySettings,
   ClaudeSettings,
   CloudSpeechCredentials,
-  CodexSettings,
   EasDeviceHostConfig,
   type ProviderInstanceConfig,
   type ProviderInstanceId,
@@ -28,7 +27,6 @@ import {
 export const SECRET_REDACTED = "\u2022\u2022\u2022\u2022\u2022\u2022";
 
 const providerSecretFields = new Map([
-  ["codex", secretSettingsFields(CodexSettings)],
   ["claudeAgent", secretSettingsFields(ClaudeSettings)],
   ["antigravity", secretSettingsFields(AntigravitySettings)],
 ]);

@@ -67,7 +67,6 @@ import * as ManagedLimits from "./policy/managedLimits.ts";
 import * as ManagedPolicy from "./policy/ManagedPolicy.ts";
 import * as ProjectEnrichmentService from "./project/ProjectEnrichmentService.ts";
 import * as AntigravityInstallation from "./provider/AntigravityInstallation.ts";
-import * as CodexInstallation from "./provider/CodexInstallation.ts";
 import * as ProviderInstallationGate from "./provider/ProviderInstallationGate.ts";
 import * as ProviderRegistry from "./provider/ProviderRegistry.ts";
 import * as UsageLimitSources from "./usage/UsageLimitSources.ts";
@@ -333,12 +332,7 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
   Layer.provideMerge(layerPortScanner),
   // Simplcode: Antigravity's installation is restored with its driver.
   Layer.provideMerge(
-    Layer.mergeAll(
-      AntigravityInstallation.AntigravityInstallation.layer.pipe(
-        Layer.provide(layerServerSettings),
-      ),
-      CodexInstallation.CodexInstallation.layer,
-    ),
+    AntigravityInstallation.AntigravityInstallation.layer.pipe(Layer.provide(layerServerSettings)),
   ),
 );
 

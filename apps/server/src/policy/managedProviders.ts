@@ -1,9 +1,8 @@
-// Modified from T3 Code: Simplcode ships only the Claude and Codex drivers
+// Modified from T3 Code: Simplcode ships only the Claude, OpenCode and Antigravity drivers
 // (plus contracts' built-ins), so the packaged provider clients are gone.
 import {
   AntigravitySettings,
   ClaudeSettings,
-  CodexSettings,
   defaultInstanceIdForDriver,
   disallowedProviderMessage,
   type ManagedProviderInstance,
@@ -39,8 +38,8 @@ const known = (
 const PACKAGED_CLIENTS: ReadonlyArray<ProviderClientDefinition> = [];
 
 /**
- * Fields that make an instance launch without the settings a pin sets: managed Codex runs T3's own
- * runtime against OpenAI, and a server URL points OpenCode at a server it does not start. A policy
+ * Fields that make an instance launch without the settings a pin sets: a server URL points OpenCode
+ * at a server it does not start. A policy
  * that owns a pin owns these too, holding each at the value given here, which clients still send
  * when they add an instance.
  */
@@ -48,13 +47,11 @@ const PIN_BYPASS_FIELDS: ReadonlyMap<
   ProviderDriverKind,
   Readonly<Record<string, unknown>>
 > = new Map<ProviderDriverKind, Readonly<Record<string, unknown>>>([
-  [ProviderDriverKind.make("codex"), { setupMode: "existing" }],
   [ProviderDriverKind.make("opencode"), { serverUrl: "" }],
 ]);
 
 /** Drivers this build knows, by the names users see; a policy naming any other is refused. */
 const KNOWN_DRIVERS: ReadonlyMap<ProviderDriverKind, KnownDriver> = new Map([
-  known("codex", "Codex", CodexSettings),
   known("claudeAgent", "Claude", ClaudeSettings),
   known("antigravity", "Antigravity", AntigravitySettings),
   ...PACKAGED_CLIENTS.map((client) =>
@@ -139,7 +136,7 @@ export const disallowedDriverReason = (
  * server they are ignored under any policy, which can lock launch arguments in more than one way;
  * from an instance's own variables they are ignored when the policy locks launch arguments.
  */
-const LAUNCH_OVERRIDE_VARIABLES = ["T3CODE_CODEX_LAUNCH_ARGS"] as const;
+const LAUNCH_OVERRIDE_VARIABLES: ReadonlyArray<string> = [];
 
 /** The environment provider drivers launch from under the policy clients were told about. */
 export const providerHostEnvironment = (
@@ -179,10 +176,6 @@ const HOME_VARIABLES: ReadonlyMap<
   { readonly variable: string; readonly fields: ReadonlyArray<string> }
 > = new Map([
   [ProviderDriverKind.make("claudeAgent"), { variable: "CLAUDE_CONFIG_DIR", fields: ["homePath"] }],
-  [
-    ProviderDriverKind.make("codex"),
-    { variable: "CODEX_HOME", fields: ["homePath", "shadowHomePath"] },
-  ],
 ]);
 
 const configRecord = (instance: ProviderInstanceConfig | undefined): Record<string, unknown> =>

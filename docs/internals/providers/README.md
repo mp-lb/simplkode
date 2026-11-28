@@ -8,6 +8,6 @@ One doc per provider adapter: how each harness runs, signs in, maps access level
 | OpenCode    | [opencode.md](opencode.md)       | Ported; not yet run for real.               |
 | Antigravity | [antigravity.md](antigravity.md) | Ported; not yet run for real.               |
 
-Codex is being dropped, so it has no doc.
+Codex was dropped, so it has no doc.
 
 Keep each doc current when its adapter changes, and record a new quirk when you work around one.

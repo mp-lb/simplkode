@@ -5,11 +5,6 @@ import {
   formatProviderSkillDisplayName,
   type InlineSkill,
 } from "./inlineSkills.ts";
-import { renderCodexInlineDirectivesAsMarkdown } from "./codexMarkdownDirectives.ts";
-import {
-  artifactTemplateFromHastProperties,
-  codexArtifactTemplatePresentationLabel,
-} from "./codexArtifactTemplates.ts";
 import { buildFileLinkParentSuffixByPath, fileLinkLabel } from "./fileLinks.ts";
 import {
   classifyMarkdownImageSource,
@@ -104,7 +99,7 @@ function markdownThreadFindText(
     : processor;
   const tree = renderer.runSync(renderer.parse(markdown), markdown);
   const paths = [
-    ...extractMarkdownLinkHrefs(renderCodexInlineDirectivesAsMarkdown(markdown)).map(
+    ...extractMarkdownLinkHrefs(markdown).map(
       decodeMarkdownLinkEscapes,
     ),
     ...extractInlineCodeSpans(markdown).flatMap((span) => inlineCodeFilePathCandidate(span) ?? []),
@@ -168,15 +163,6 @@ function markdownThreadFindText(
         text += fileLinkLabel(resolved.position, parentSuffixes);
         return;
       }
-    }
-    const template = artifactTemplateFromHastProperties(node.properties);
-    if (template) {
-      flush();
-      segments.push(
-        template.displayName,
-        codexArtifactTemplatePresentationLabel(template.artifactKind),
-      );
-      return;
     }
     const block = THREAD_FIND_BLOCK_TAGS.has(node.tagName ?? "");
     if (block) flush();

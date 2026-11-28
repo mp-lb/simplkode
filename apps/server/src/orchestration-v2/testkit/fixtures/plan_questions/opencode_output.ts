@@ -2,7 +2,7 @@ import { assert } from "@effect/vitest";
 import type { ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
 
 import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
-import { assertPlanQuestionsOutputBase } from "./codex_output.ts";
+import { assertPlanQuestionsOutputBase } from "./output.ts";
 import { projectionFor } from "../shared.ts";
 
 export function assertOpenCodePlanQuestionsOutput(

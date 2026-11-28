@@ -35,7 +35,7 @@ export function DraftComposer({
         !connection || !providers
           ? "Connecting to the local server…"
           : !model
-            ? "No agent is ready. Check that Claude or Codex is installed."
+            ? "No agent is ready. Check that Claude is installed."
             : "What should we work on?"
       }
       disabled={!connection || !model}

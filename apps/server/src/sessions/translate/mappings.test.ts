@@ -16,7 +16,7 @@ describe("sessions mappings", () => {
 
   it("renames Claude's instance and keeps other ids", () => {
     expect(toProviderId("claudeAgent")).toBe("claude");
-    expect(toProviderId("codex")).toBe("codex");
+    expect(toProviderId("opencode")).toBe("opencode");
     expect(toInstanceId(ProviderId.make("claude"))).toBe("claudeAgent");
     expect(toInstanceId(ProviderId.make("opencode"))).toBe("opencode");
   });

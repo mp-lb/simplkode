@@ -23,7 +23,6 @@
     "@ff-labs/fff-node": "0.11.0",
     "@mp-lb/simplcode-contracts": "workspace:*",
     "@mp-lb/simplcode-effect-acp": "workspace:*",
-    "@mp-lb/simplcode-effect-codex-app-server": "workspace:*",
     "@mp-lb/simplcode-provider-acp": "workspace:*",
     "@mp-lb/simplcode-provider-core": "workspace:*",
     "@mp-lb/simplcode-provider-opencode": "workspace:*",

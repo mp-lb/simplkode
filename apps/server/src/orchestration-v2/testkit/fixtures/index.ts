@@ -76,7 +76,6 @@ import { assertGrokPromptErrorOutput } from "./grok_prompt_error/output.ts";
 import { grokSubagentLineageInput } from "./grok_subagent_lineage/input.ts";
 import { assertGrokSubagentLineageOutput } from "./grok_subagent_lineage/output.ts";
 import { assertClaudeMessageSteeringOutput } from "./message_steering/claude_output.ts";
-import { assertMessageSteeringOutput } from "./message_steering/codex_output.ts";
 import { assertCursorMessageSteeringOutput } from "./message_steering/cursor_output.ts";
 import { assertGrokMessageSteeringOutput } from "./message_steering/grok_output.ts";
 import { messageSteeringInput } from "./message_steering/input.ts";
@@ -97,7 +96,7 @@ import { assertPiCompactionOutput } from "./pi_compaction/output.ts";
 import { providerThreadResumeInput } from "./provider_thread_resume/input.ts";
 import { assertPiProviderThreadResumeOutput } from "./provider_thread_resume/pi_output.ts";
 import { assertMultiTurnClaudeOutput } from "./multi_turn/claude_output.ts";
-import { assertMultiTurnOutput } from "./multi_turn/codex_output.ts";
+import { assertMultiTurnOutput } from "./multi_turn/output.ts";
 import { assertPiMultiTurnOutput } from "./multi_turn/pi_output.ts";
 import { multiTurnInput } from "./multi_turn/input.ts";
 import { openCodeChildApprovalInput } from "./opencode_child_approval/input.ts";
@@ -133,62 +132,39 @@ import { openCode2SkillInput } from "./opencode2_skill/input.ts";
 import { assertOpenCode2SkillOutput } from "./opencode2_skill/output.ts";
 import { assertOpenCode2SimpleOutput } from "./opencode2_simple/output.ts";
 import { assertOpenCode2MissingStepUsageOutput } from "./opencode2_missing_step_usage/output.ts";
-import { assertCodexModelRerouteOutput } from "./codex_model_reroute/output.ts";
 import { openCode2ToolCallInput } from "./opencode2_tool_call/input.ts";
 import { assertOpenCode2ToolCallOutput } from "./opencode2_tool_call/output.ts";
 import { assertOpenCodeSubagentOutput } from "./opencode_subagent/output.ts";
 import { assertOpenCodeBackgroundWakeOutput } from "./opencode_background_wake/output.ts";
 import {
-  assertCodexPlanQuestionsOutput,
   assertPlanQuestionsOutput,
-} from "./plan_questions/codex_output.ts";
+} from "./plan_questions/output.ts";
 import { assertOpenCodePlanQuestionsOutput } from "./plan_questions/opencode_output.ts";
 import { planQuestionsInput } from "./plan_questions/input.ts";
 import { acpTitledMultiSelectInput } from "./acp_titled_multiselect/input.ts";
 import { assertAcpTitledMultiSelectOutput } from "./acp_titled_multiselect/output.ts";
-import { assertProposedPlanOutput } from "./proposed_plan/codex_output.ts";
 import { assertProposedPlanCursorOutput } from "./proposed_plan/cursor_output.ts";
 import { proposedPlanInput } from "./proposed_plan/input.ts";
-import { assertQueuedCancelledWhileActiveOutput } from "./queued_cancelled_while_active/codex_output.ts";
-import { queuedCancelledWhileActiveInput } from "./queued_cancelled_while_active/input.ts";
-import { assertQueuedTurnOutput } from "./queued_turn/codex_output.ts";
+import { assertQueuedTurnOutput } from "./queued_turn/output.ts";
 import { queuedTurnInput } from "./queued_turn/input.ts";
 import { assertSimpleClaudeOutput } from "./simple/claude_output.ts";
 import { assertSkillInvocationCursorOutput } from "./skill_invocation/cursor_output.ts";
 import { skillInvocationInput } from "./skill_invocation/input.ts";
-import { assertSimpleOutput } from "./simple/codex_output.ts";
+import { assertSimpleOutput } from "./simple/output.ts";
 import { assertPiSimpleOutput } from "./simple/pi_output.ts";
 import { simpleInput } from "./simple/input.ts";
 import { malformedSessionUpdateInput } from "./malformed_session_update/input.ts";
 import { assertMalformedSessionUpdateOutput } from "./malformed_session_update/output.ts";
-import { assertSubagentOutput } from "./subagent/codex_output.ts";
 import { assertClaudeSubagentOutput } from "./subagent/claude_output.ts";
 import { subagentInput } from "./subagent/input.ts";
 import { assertCursorSubagentOutput } from "./subagent/cursor_output.ts";
 import { assertKiroSubagentOutput } from "./subagent/kiro_output.ts";
-import { assertSubagentContinueOutput } from "./subagent_continue/codex_output.ts";
-import { subagentContinueInput } from "./subagent_continue/input.ts";
-import { assertSubagentV2Output } from "./subagent_v2/codex_output.ts";
-import { subagentV2Input, subagentV2NestedInput } from "./subagent_v2/input.ts";
-import { assertSubagentV2ApprovalOutput } from "./subagent_v2_approval/codex_output.ts";
-import {
-  SUBAGENT_V2_APPROVAL_POLICY,
-  subagentV2ApprovalInput,
-} from "./subagent_v2_approval/input.ts";
-import { assertSubagentV2NestedOutput } from "./subagent_v2_nested/codex_output.ts";
-import { assertSubagentV2NestedApprovalOutput } from "./subagent_v2_nested_approval/codex_output.ts";
-import { subagentV2NestedApprovalInput } from "./subagent_v2_nested_approval/input.ts";
+import { subagentV2Input } from "./subagent_v2/input.ts";
 import { assertClaudeThreadRollbackOutput } from "./thread_rollback/claude_output.ts";
-import { assertThreadRollbackOutput } from "./thread_rollback/codex_output.ts";
 import { threadRollbackInput } from "./thread_rollback/input.ts";
 import { assertPiThreadRollbackOutput } from "./thread_rollback/pi_output.ts";
-import { assertThreadRollbackAfterRestartOutput } from "./thread_rollback_after_restart/codex_output.ts";
-import { threadRollbackAfterRestartInput } from "./thread_rollback_after_restart/input.ts";
 import { threadRollbackAfterStopInput } from "./thread_rollback_after_stop/input.ts";
 import { assertPiThreadRollbackAfterStopOutput } from "./thread_rollback_after_stop/pi_output.ts";
-import { assertThreadRollbackToStoppedTurnOutput } from "./thread_rollback_to_stopped_turn/codex_output.ts";
-import { threadRollbackToStoppedTurnInput } from "./thread_rollback_to_stopped_turn/input.ts";
-import { assertTodoListOutput } from "./todo_list/codex_output.ts";
 import { assertTodoListCursorOutput } from "./todo_list/cursor_output.ts";
 import { assertTodoListGrokOutput } from "./todo_list/grok_output.ts";
 import { todoListInput } from "./todo_list/input.ts";
@@ -218,15 +194,13 @@ import {
 } from "./stop_background_work_after_failed_turn/input.ts";
 import { assertStopBackgroundWorkAfterFailedTurnOutput } from "./stop_background_work_after_failed_turn/output.ts";
 import { assertToolCallRestrictedGranularClaudeOutput } from "./tool_call_restricted_granular/claude_output.ts";
-import { assertToolCallRestrictedGranularOutput } from "./tool_call_restricted_granular/codex_output.ts";
 import { toolCallRestrictedGranularInput } from "./tool_call_restricted_granular/input.ts";
 import { assertToolCallWorkspaceNeverClaudeOutput } from "./tool_call_workspace_never/claude_output.ts";
-import { assertToolCallWorkspaceNeverOutput } from "./tool_call_workspace_never/codex_output.ts";
 import { toolCallWorkspaceNeverInput } from "./tool_call_workspace_never/input.ts";
 import { assertTurnInterruptClaudeOutput } from "./turn_interrupt/claude_output.ts";
 import { assertCommandOutputStreamingOutput } from "./command_output_streaming/output.ts";
 import { commandOutputStreamingInput } from "./command_output_streaming/input.ts";
-import { assertTurnInterruptOutput } from "./turn_interrupt/codex_output.ts";
+import { assertTurnInterruptOutput } from "./turn_interrupt/output.ts";
 import { turnInterruptInput } from "./turn_interrupt/input.ts";
 import { fxEarlyStopInput } from "./fx_early_stop/input.ts";
 import { assertFxEarlyStopOutput } from "./fx_early_stop/fx_output.ts";
@@ -235,7 +209,6 @@ import { assertFxSubagentOutput } from "./fx_subagent/fx_output.ts";
 import { fxSubagentStopInput } from "./fx_subagent_stop/input.ts";
 import { assertFxSubagentStopOutput } from "./fx_subagent_stop/fx_output.ts";
 import { assertTurnInterruptMidToolClaudeOutput } from "./turn_interrupt_mid_tool/claude_output.ts";
-import { assertTurnInterruptMidToolCodexOutput } from "./turn_interrupt_mid_tool/codex_output.ts";
 import { assertTurnInterruptMidToolCursorOutput } from "./turn_interrupt_mid_tool/cursor_output.ts";
 import { assertTurnInterruptMidToolFxOutput } from "./turn_interrupt_mid_tool/fx_output.ts";
 import {
@@ -247,12 +220,10 @@ import { assertTurnInterruptMidToolPiOutput } from "./turn_interrupt_mid_tool/pi
 import { assertTurnInterruptRestartClaudeOutput } from "./turn_interrupt_restart/claude_output.ts";
 import { turnInterruptRestartInput } from "./turn_interrupt_restart/input.ts";
 import { assertClaudeWebSearchOutput } from "./web_search/claude_output.ts";
-import { assertWebSearchOutput } from "./web_search/codex_output.ts";
 import { webSearchInput } from "./web_search/input.ts";
 import {
   ACP_REGISTRY_MODEL_SELECTION,
   CLAUDE_MODEL_SELECTION,
-  CODEX_MODEL_SELECTION,
   CURSOR_MODEL_SELECTION,
   FX_MODEL_SELECTION,
   GROK_MODEL_SELECTION,
@@ -860,12 +831,6 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
     buildInput: simpleInput,
     providers: [
       {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL("./simple/codex_transcript.ndjson", import.meta.url),
-        modelSelection: CODEX_MODEL_SELECTION,
-        assertOutput: assertSimpleOutput,
-      },
-      {
         driver: ProviderDriverKind.make("claudeAgent"),
         transcriptFile: new URL("./simple/claude_transcript.ndjson", import.meta.url),
         modelSelection: CLAUDE_MODEL_SELECTION,
@@ -1000,17 +965,6 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
     buildInput: toolCallReadOnlyOnRequestInput,
     providers: [
       {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL(
-          "./tool_call_read_only_on_request/codex_transcript.ndjson",
-          import.meta.url,
-        ),
-        // gpt-6-luna declines the write under a read-only sandbox, so nothing asks for approval.
-        modelSelection: { ...CODEX_MODEL_SELECTION, model: "gpt-6-sol" },
-        runtimePolicyOverride: READ_ONLY_ON_REQUEST_POLICY,
-        assertOutput: assertToolCallReadOnlyOnRequestOutput,
-      },
-      {
         driver: ProviderDriverKind.make("claudeAgent"),
         transcriptFile: new URL(
           "./tool_call_read_only_on_request/claude_transcript.ndjson",
@@ -1057,16 +1011,6 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
     buildInput: toolCallWorkspaceNeverInput,
     providers: [
       {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL(
-          "./tool_call_workspace_never/codex_transcript.ndjson",
-          import.meta.url,
-        ),
-        modelSelection: CODEX_MODEL_SELECTION,
-        runtimePolicyOverride: WORKSPACE_NEVER_POLICY,
-        assertOutput: assertToolCallWorkspaceNeverOutput,
-      },
-      {
         driver: ProviderDriverKind.make("claudeAgent"),
         transcriptFile: new URL(
           "./tool_call_workspace_never/claude_transcript.ndjson",
@@ -1083,17 +1027,6 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
     buildInput: toolCallRestrictedGranularInput,
     providers: [
       {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL(
-          "./tool_call_restricted_granular/codex_transcript.ndjson",
-          import.meta.url,
-        ),
-        // gpt-6 uses shell writes; gpt-5.6-terra triggers this fixture's apply_patch approval.
-        modelSelection: { ...CODEX_MODEL_SELECTION, model: "gpt-5.6-terra" },
-        runtimePolicyOverride: RESTRICTED_GRANULAR_POLICY,
-        assertOutput: assertToolCallRestrictedGranularOutput,
-      },
-      {
         driver: ProviderDriverKind.make("claudeAgent"),
         transcriptFile: new URL(
           "./tool_call_restricted_granular/claude_transcript.ndjson",
@@ -1109,14 +1042,6 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
     name: "subagent",
     buildInput: subagentInput,
     providers: [
-      {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL("./subagent/codex_transcript.ndjson", import.meta.url),
-        // gpt-5.6-luna still runs multi-agent v1 (collabAgentToolCall); subagent_v2 covers v2.
-        modelSelection: { ...CODEX_MODEL_SELECTION, model: "gpt-5.6-luna" },
-        runtimePolicyOverride: READ_ONLY_ON_REQUEST_POLICY,
-        assertOutput: assertSubagentOutput,
-      },
       {
         driver: ProviderDriverKind.make("claudeAgent"),
         transcriptFile: new URL("./subagent/claude_transcript.ndjson", import.meta.url),
@@ -1139,74 +1064,14 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
     ],
   },
   {
-    name: "subagent_continue",
-    buildInput: subagentContinueInput,
-    providers: [
-      {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL("./subagent_continue/codex_transcript.ndjson", import.meta.url),
-        // gpt-5.6-luna still runs multi-agent v1 (collabAgentToolCall); subagent_v2 covers v2.
-        modelSelection: { ...CODEX_MODEL_SELECTION, model: "gpt-5.6-luna" },
-        assertOutput: assertSubagentContinueOutput,
-      },
-    ],
-  },
-  {
     name: "subagent_v2",
     buildInput: subagentV2Input,
     providers: [
-      {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL("./subagent_v2/codex_transcript.ndjson", import.meta.url),
-        modelSelection: CODEX_MODEL_SELECTION,
-        assertOutput: assertSubagentV2Output,
-      },
       {
         driver: ProviderDriverKind.make("muse"),
         transcriptFile: new URL("./subagent_v2/muse_transcript.ndjson", import.meta.url),
         modelSelection: MUSE_MODEL_SELECTION,
         assertOutput: assertMuseSubagentV2Output,
-      },
-    ],
-  },
-  {
-    name: "subagent_v2_approval",
-    buildInput: subagentV2ApprovalInput,
-    providers: [
-      {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL("./subagent_v2_approval/codex_transcript.ndjson", import.meta.url),
-        modelSelection: CODEX_MODEL_SELECTION,
-        runtimePolicyOverride: SUBAGENT_V2_APPROVAL_POLICY,
-        assertOutput: assertSubagentV2ApprovalOutput,
-      },
-    ],
-  },
-  {
-    name: "subagent_v2_nested",
-    buildInput: subagentV2NestedInput,
-    providers: [
-      {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL("./subagent_v2_nested/codex_transcript.ndjson", import.meta.url),
-        modelSelection: CODEX_MODEL_SELECTION,
-        assertOutput: assertSubagentV2NestedOutput,
-      },
-    ],
-  },
-  {
-    name: "subagent_v2_nested_approval",
-    buildInput: subagentV2NestedApprovalInput,
-    providers: [
-      {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL(
-          "./subagent_v2_nested_approval/codex_transcript.ndjson",
-          import.meta.url,
-        ),
-        modelSelection: CODEX_MODEL_SELECTION,
-        runtimePolicyOverride: SUBAGENT_V2_APPROVAL_POLICY,
-        assertOutput: assertSubagentV2NestedApprovalOutput,
       },
     ],
   },
@@ -1503,27 +1368,9 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
     ],
   },
   {
-    name: "codex_model_reroute",
-    buildInput: multiTurnInput,
-    providers: [
-      {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL("./codex_model_reroute/codex_transcript.ndjson", import.meta.url),
-        modelSelection: CODEX_MODEL_SELECTION,
-        assertOutput: assertCodexModelRerouteOutput,
-      },
-    ],
-  },
-  {
     name: "multi_turn",
     buildInput: multiTurnInput,
     providers: [
-      {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL("./multi_turn/codex_transcript.ndjson", import.meta.url),
-        modelSelection: CODEX_MODEL_SELECTION,
-        assertOutput: assertMultiTurnOutput,
-      },
       {
         driver: ProviderDriverKind.make("claudeAgent"),
         transcriptFile: new URL("./multi_turn/claude_transcript.ndjson", import.meta.url),
@@ -1664,29 +1511,9 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
     ],
   },
   {
-    name: "queued_cancelled_while_active",
-    buildInput: queuedCancelledWhileActiveInput,
-    providers: [
-      {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL("./queued_turn/codex_transcript.ndjson", import.meta.url),
-        recordedScenario: "queued_turn",
-        transcriptEntriesThroughLabel: "turn/completed",
-        modelSelection: CODEX_MODEL_SELECTION,
-        assertOutput: assertQueuedCancelledWhileActiveOutput,
-      },
-    ],
-  },
-  {
     name: "queued_turn",
     buildInput: queuedTurnInput,
     providers: [
-      {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL("./queued_turn/codex_transcript.ndjson", import.meta.url),
-        modelSelection: CODEX_MODEL_SELECTION,
-        assertOutput: assertQueuedTurnOutput,
-      },
       {
         driver: ProviderDriverKind.make("claudeAgent"),
         transcriptFile: new URL("./queued_turn/claude_transcript.ndjson", import.meta.url),
@@ -1730,13 +1557,6 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
     buildInput: todoListInput,
     providers: [
       {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL("./todo_list/codex_transcript.ndjson", import.meta.url),
-        modelSelection: CODEX_MODEL_SELECTION,
-        runtimePolicyOverride: READ_ONLY_NEVER_POLICY,
-        assertOutput: assertTodoListOutput,
-      },
-      {
         driver: ProviderDriverKind.make("cursor"),
         transcriptFile: new URL("./todo_list/cursor_transcript.ndjson", import.meta.url),
         modelSelection: CURSOR_MODEL_SELECTION,
@@ -1762,12 +1582,6 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
     buildInput: webSearchInput,
     providers: [
       {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL("./web_search/codex_transcript.ndjson", import.meta.url),
-        modelSelection: CODEX_MODEL_SELECTION,
-        assertOutput: assertWebSearchOutput,
-      },
-      {
         driver: ProviderDriverKind.make("claudeAgent"),
         transcriptFile: new URL("./web_search/claude_transcript.ndjson", import.meta.url),
         modelSelection: CLAUDE_MODEL_SELECTION,
@@ -1779,13 +1593,6 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
     name: "plan_questions",
     buildInput: planQuestionsInput,
     providers: [
-      {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL("./plan_questions/codex_transcript.ndjson", import.meta.url),
-        modelSelection: CODEX_MODEL_SELECTION,
-        runtimePolicyOverride: READ_ONLY_NEVER_POLICY,
-        assertOutput: assertCodexPlanQuestionsOutput,
-      },
       {
         driver: ProviderDriverKind.make("grok"),
         transcriptFile: new URL("./plan_questions/grok_transcript.ndjson", import.meta.url),
@@ -1807,13 +1614,6 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
     buildInput: proposedPlanInput,
     providers: [
       {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL("./proposed_plan/codex_transcript.ndjson", import.meta.url),
-        modelSelection: CODEX_MODEL_SELECTION,
-        runtimePolicyOverride: READ_ONLY_NEVER_POLICY,
-        assertOutput: assertProposedPlanOutput,
-      },
-      {
         driver: ProviderDriverKind.make("cursor"),
         transcriptFile: new URL("./proposed_plan/cursor_transcript.ndjson", import.meta.url),
         modelSelection: CURSOR_MODEL_SELECTION,
@@ -1826,12 +1626,6 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
     name: "message_steering",
     buildInput: messageSteeringInput,
     providers: [
-      {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL("./message_steering/codex_transcript.ndjson", import.meta.url),
-        modelSelection: CODEX_MODEL_SELECTION,
-        assertOutput: assertMessageSteeringOutput,
-      },
       {
         driver: ProviderDriverKind.make("claudeAgent"),
         transcriptFile: new URL("./message_steering/claude_transcript.ndjson", import.meta.url),
@@ -1868,13 +1662,6 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
     name: "turn_interrupt",
     buildInput: turnInterruptInput,
     providers: [
-      {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL("./turn_interrupt/codex_transcript.ndjson", import.meta.url),
-        modelSelection: CODEX_MODEL_SELECTION,
-        runtimePolicyOverride: WORKSPACE_NEVER_POLICY,
-        assertOutput: assertTurnInterruptOutput,
-      },
       {
         driver: ProviderDriverKind.make("claudeAgent"),
         transcriptFile: new URL("./turn_interrupt/claude_transcript.ndjson", import.meta.url),
@@ -1967,16 +1754,6 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
     buildInput: commandOutputStreamingInput,
     providers: [
       {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL(
-          "./command_output_streaming/codex_transcript.ndjson",
-          import.meta.url,
-        ),
-        modelSelection: CODEX_MODEL_SELECTION,
-        runtimePolicyOverride: WORKSPACE_NEVER_POLICY,
-        assertOutput: assertCommandOutputStreamingOutput,
-      },
-      {
         driver: ProviderDriverKind.make("claudeAgent"),
         transcriptFile: new URL(
           "./command_output_streaming/claude_transcript.ndjson",
@@ -1991,16 +1768,6 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
     name: "turn_interrupt_mid_tool",
     buildInput: turnInterruptMidToolInput,
     providers: [
-      {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL(
-          "./turn_interrupt_mid_tool/codex_transcript.ndjson",
-          import.meta.url,
-        ),
-        modelSelection: CODEX_MODEL_SELECTION,
-        runtimePolicyOverride: WORKSPACE_NEVER_POLICY,
-        assertOutput: assertTurnInterruptMidToolCodexOutput,
-      },
       {
         driver: ProviderDriverKind.make("claudeAgent"),
         transcriptFile: new URL(
@@ -2076,12 +1843,6 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
     buildInput: threadRollbackInput,
     providers: [
       {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL("./thread_rollback/codex_transcript.ndjson", import.meta.url),
-        modelSelection: CODEX_MODEL_SELECTION,
-        assertOutput: assertThreadRollbackOutput,
-      },
-      {
         driver: ProviderDriverKind.make("claudeAgent"),
         transcriptFile: new URL("./thread_rollback/claude_transcript.ndjson", import.meta.url),
         modelSelection: CLAUDE_MODEL_SELECTION,
@@ -2092,21 +1853,6 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
         transcriptFile: new URL("./thread_rollback/pi_transcript.ndjson", import.meta.url),
         modelSelection: PI_MODEL_SELECTION,
         assertOutput: assertPiThreadRollbackOutput,
-      },
-    ],
-  },
-  {
-    name: "thread_rollback_after_restart",
-    buildInput: threadRollbackAfterRestartInput,
-    providers: [
-      {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL(
-          "./thread_rollback_after_restart/codex_transcript.ndjson",
-          import.meta.url,
-        ),
-        modelSelection: CODEX_MODEL_SELECTION,
-        assertOutput: assertThreadRollbackAfterRestartOutput,
       },
     ],
   },
@@ -2122,22 +1868,6 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
         ),
         modelSelection: PI_MODEL_SELECTION,
         assertOutput: assertPiThreadRollbackAfterStopOutput,
-      },
-    ],
-  },
-  {
-    name: "thread_rollback_to_stopped_turn",
-    buildInput: threadRollbackToStoppedTurnInput,
-    providers: [
-      {
-        driver: ProviderDriverKind.make("codex"),
-        transcriptFile: new URL(
-          "./thread_rollback_to_stopped_turn/codex_transcript.ndjson",
-          import.meta.url,
-        ),
-        modelSelection: CODEX_MODEL_SELECTION,
-        runtimePolicyOverride: WORKSPACE_NEVER_POLICY,
-        assertOutput: assertThreadRollbackToStoppedTurnOutput,
       },
     ],
   },

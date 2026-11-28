@@ -36,7 +36,7 @@ import {
   type ClaudeLedgerUsage,
   type ClaudeModelLedger,
 } from "../../provider/ClaudeTurnTokenUsage.ts";
-import { toMcpElicitationResponse } from "../../provider/CodexMcpElicitation.ts";
+import { toMcpElicitationResponse } from "../../provider/McpElicitation.ts";
 import {
   type CanUseTool,
   type ElicitationRequest,

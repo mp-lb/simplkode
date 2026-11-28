@@ -8,7 +8,6 @@ import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
-import * as CodexReplay from "@mp-lb/simplcode-effect-codex-app-server/replay";
 import {
   type OrchestrationV2ThreadProjection,
   ProviderDriverKind,
@@ -19,29 +18,17 @@ import {
   ClaudeOrchestratorReplayHarness,
   makeClaudeRestartReplayHarness,
 } from "../Adapters/ClaudeAdapterV2.testkit.ts";
-import { CodexOrchestratorReplayHarness } from "../Adapters/CodexAdapterV2.testkit.ts";
-import * as CodexAdapterV2Testkit from "../Adapters/CodexAdapterV2.testkit.ts";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
 import * as EffectWorker from "../EffectWorker.ts";
 import * as SqlitePersistence from "../../persistence/Sqlite.ts";
 import { provideDeterministicTestRuntime } from "./DeterministicRuntime.ts";
 import {
   CLAUDE_MODEL_SELECTION,
-  CODEX_MODEL_SELECTION,
-  CURSOR_MODEL_SELECTION,
   materializeFixtureInput,
   type MaterializedOrchestratorFixtureInput,
-  PROVIDER_THREAD_RESUME_FIRST_PROMPT,
-  PROVIDER_THREAD_RESUME_SECOND_PROMPT,
 } from "./fixtures/shared.ts";
 import {
-  assertAssistantTextIncludes,
-  assertBaseProjection,
-  assertConversationMessageRoles,
-  assertRunOrdinals,
   assertSemanticProjectionIntegrity,
-  assertTurnItemTypes,
-  assertUserMessagesInclude,
   projectionFor,
 } from "./fixtures/shared.ts";
 import {
@@ -53,26 +40,12 @@ import {
   runOrchestratorV2ProviderReplayScenario,
 } from "./ProviderReplayHarness.ts";
 import { checkpointWorkspace } from "@mp-lb/simplcode-provider-testing/replayWorkspace";
-import { materializeReplayTranscriptRuntimeInstructions } from "./ReplayRuntimeInstructions.ts";
 import {
-  materializeReplayTranscriptWorkspace,
   readProviderReplayTranscript,
 } from "@mp-lb/simplcode-provider-testing/replayTranscript";
 
-const FIRST_FINAL = "provider thread resume fixture first turn complete";
-const SECOND_FINAL = "provider thread resume fixture second turn complete";
-
-const decodeCodexTranscript = Schema.decodeUnknownEffect(
-  CodexReplay.CodexAppServerReplayTranscript,
-);
 const readRawTranscript = Effect.fn("readRecoveryTranscript")(function* (file: URL) {
   return yield* readProviderReplayTranscript(file);
-});
-const readCodexTranscript = Effect.fn("readCodexRecoveryTranscript")(function* (workspace: string) {
-  const transcript = yield* readRawTranscript(
-    new URL("./fixtures/provider_thread_resume/codex_transcript.ndjson", import.meta.url),
-  );
-  return yield* decodeCodexTranscript(materializeReplayTranscriptWorkspace(transcript, workspace));
 });
 const decodePromptPair = Schema.decodeUnknownEffect(Schema.Tuple([Schema.String, Schema.String]));
 const readClaudeSubagentResumeTranscript = Effect.fn("readClaudeSubagentResumeTranscript")(
@@ -163,102 +136,7 @@ function splitAfterFirstIdle(materialized: MaterializedOrchestratorFixtureInput)
   };
 }
 
-
 describe("orchestrator replay recovery", () => {
-  it.effect(
-    "resumes a provider-native Codex thread after recreating the orchestrator runtime",
-    () =>
-      Effect.gen(function* () {
-        // Use a throwaway checkpoint workspace; cold full-repo capture exceeds CI wait budgets.
-        const workspace = yield* checkpointWorkspace("provider_thread_resume");
-        const transcript = yield* readCodexTranscript(workspace);
-        const fs = yield* FileSystem.FileSystem;
-        const path = yield* Path.Path;
-        const tempDir = yield* Effect.acquireRelease(
-          fs.makeTempDirectory({
-            prefix: "t3-orchestration-v2-recovery-",
-          }),
-          (directory) => fs.remove(directory, { recursive: true, force: true }).pipe(Effect.orDie),
-        );
-        yield* fs.makeDirectory(tempDir, { recursive: true });
-        const dbPath = path.join(tempDir, "state.sqlite");
-        const driver = yield* CodexReplay.makeReplayDriver(transcript);
-        const materialized = yield* materializeFixtureInput({
-          scenario: "provider_thread_resume",
-          fixtureInput: {
-            steps: [
-              { type: "message", text: PROVIDER_THREAD_RESUME_FIRST_PROMPT },
-              { type: "message", text: PROVIDER_THREAD_RESUME_SECOND_PROMPT },
-            ],
-          },
-          driver: ProviderDriverKind.make("codex"),
-          modelSelection: CODEX_MODEL_SELECTION,
-        });
-        const { phase1Commands, phase1Steps, phase2Commands, phase2Steps } =
-          splitAfterFirstIdle(materialized);
-
-        const harness = {
-          ...CodexOrchestratorReplayHarness,
-          makeProviderAdapterRegistryLayer: () =>
-            CodexAdapterV2Testkit.layer({ transcript, driver }),
-        };
-        const options = {
-          databaseLayer: SqlitePersistence.layerFromPath(dbPath).pipe(
-            Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
-          ),
-        };
-
-        yield* runOrchestratorV2ProviderReplayScenario(
-          {
-            name: "provider_thread_resume/codex:first-runtime",
-            transcript,
-            commands: phase1Commands,
-            steps: phase1Steps,
-            projectionThreadIds: materialized.projectionThreadIds,
-            runtimePolicyOverride: { cwd: workspace },
-          },
-          harness,
-          options,
-        );
-
-        const result = yield* runOrchestratorV2ProviderReplayScenario(
-          {
-            name: "provider_thread_resume/codex:second-runtime",
-            transcript,
-            commands: phase2Commands,
-            steps: phase2Steps,
-            projectionThreadIds: materialized.projectionThreadIds,
-            runtimePolicyOverride: { cwd: workspace },
-          },
-          harness,
-          { ...options, recoverOnStartup: true },
-        );
-
-        assertBaseProjection({
-          result,
-          transcript,
-          runCount: 2,
-          runStatuses: ["completed", "completed"],
-        });
-        const projection = projectionFor(result, transcript.scenario);
-        assertSemanticProjectionIntegrity(projection);
-        assertRunOrdinals(projection, [1, 2]);
-        assertConversationMessageRoles(projection, ["user", "assistant", "user", "assistant"]);
-        assertTurnItemTypes(projection, ["user_message", "assistant_message"]);
-        assertUserMessagesInclude(projection, [
-          PROVIDER_THREAD_RESUME_FIRST_PROMPT,
-          PROVIDER_THREAD_RESUME_SECOND_PROMPT,
-        ]);
-        assertAssistantTextIncludes(projection, FIRST_FINAL);
-        assertAssistantTextIncludes(projection, SECOND_FINAL);
-        assert.lengthOf(projection.providerThreads, 1);
-      }).pipe(
-        provideDeterministicTestRuntime,
-        Effect.provide(
-          Layer.merge(IdAllocator.layer, Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
-        ),
-      ),
-  );
 
   it.effect("keeps a Claude subagent resumed after a server restart in its own thread", () =>
     Effect.gen(function* () {
