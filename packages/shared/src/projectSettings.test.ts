@@ -177,6 +177,9 @@ describe("resolveProjectSettings", () => {
           providerInstances: {
             [codex]: { enabled: false },
             [ProviderInstanceId.make("claudeAgent")]: { enabled: false },
+            // Simplcode also turns on OpenCode and Antigravity by default.
+            [ProviderInstanceId.make("opencode")]: { enabled: false },
+            [ProviderInstanceId.make("antigravity")]: { enabled: false },
           },
         },
       },
