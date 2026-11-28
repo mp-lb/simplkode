@@ -147,7 +147,8 @@
     "apps/server/src/scheduling/Scheduler.test.ts": "Tests a feature Simplcode removed.",
     "apps/server/src/project/AgentSessionJson.test.ts": "Tests a feature Simplcode removed.",
     "apps/server/src/orchestration-v2/WorktreeBranchSync.test.ts": "Tests a feature Simplcode removed.",
-    "apps/server/src/mcpApps/McpAppRequests.test.ts": "Tests a feature Simplcode removed."
+    "apps/server/src/mcpApps/McpAppRequests.test.ts": "Tests a feature Simplcode removed.",
+    "apps/server/src/orchestration-v2/legacy/LegacyV1ThreadImporter.test.ts": "Tests importing T3 Code v1 threads; Simplcode never has any."
   },
   "files": {
     "apps/server/scripts/acp-mock-agent.ts": {
@@ -843,7 +844,7 @@
     "apps/server/src/orchestration-v2/legacy/LegacyV1ThreadImporter.ts": {
       "source": "apps/server/src/orchestration-v2/legacy/LegacyV1ThreadImporter.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "stub"
     },
     "apps/server/src/orchestration-v2/LiveStreamBudget.test.ts": {
       "source": "apps/server/src/orchestration-v2/LiveStreamBudget.test.ts",
