@@ -8,6 +8,12 @@ Think of a session like `docker run`: you give it a prompt, a model and optional
 
 These shape everything below. Revisit them deliberately, not by drift.
 
+### It's a library
+
+The agent abstraction is structured as a library, whether or not it's ever published: the interface package, plus the server that implements it. The desktop app is one client of it, and an orchestrator would be another.
+
+Clients keep their own representation of sessions, and everything that's about managing a collection of sessions lives with them: lists and their ordering, search, pins, tags, unread state, triage. That duplicates a little state, which is worth it for a clean boundary.
+
 ### A session is an agent, not a project
 
 A session has no project, repository or branch. It can optionally list working folders, any number of them, and none is primary.
@@ -50,9 +56,13 @@ Sessions start in their own hidden scratch folder rather than the repos folder, 
 
 Signing in to a provider, its usage limits and reset times, and installing or updating its CLI are part of each provider's adapter, alongside how it runs turns. They're critical to using an agent at all, so the interface exposes them per provider (planned), in Simplcode's own terms.
 
+### No plan mode
+
+Agents act; they don't propose plans for approval. Simplcode sessions won't let Claude enter plan mode, and the engine's plan-mode handling goes (planned).
+
 ### Claude comes first
 
-Claude Code is the priority provider. Other providers follow its behaviour where they can, and their limits show up as fewer options rather than as different concepts.
+Claude Code is the priority provider. Other providers follow its behaviour where they can, and their limits show up as fewer options rather than as different concepts. The providers are Claude, OpenCode and Antigravity; Codex is being dropped.
 
 ## The calls
 
