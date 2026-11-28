@@ -75,7 +75,7 @@ Claude's own subagents become child threads. Background commands, the Monitor to
 
 ## Plan mode
 
-Off ([No plan mode](../sessions-interface.md#no-plan-mode)). Every query disallows Claude's `EnterPlanMode` and `ExitPlanMode` tools (`CLAUDE_PLAN_MODE_TOOLS`), so the agent can't enter plan mode itself, and a `--permission-mode plan` launch argument is ignored. The engine has no plan mode to ask for and no proposed plans. The replay testkit leaves the two tools out when comparing query options, since the recordings predate this.
+Off ([No plan mode](../sessions-interface.md#no-plan-mode)). Every query disallows Claude's `EnterPlanMode` and `ExitPlanMode` tools (`CLAUDE_PLAN_MODE_TOOLS`), so the agent can't enter plan mode itself, a `--permission-mode plan` launch argument is ignored, and the sessions interface refuses prompts that start with `/plan`. The engine has no plan mode to ask for and no proposed plans. The replay testkit leaves the two tools out when comparing query options, since the recordings predate this.
 
 ## Steering and interruption
 

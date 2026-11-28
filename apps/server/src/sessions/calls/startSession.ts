@@ -14,6 +14,7 @@ import type { SessionsDeps } from "../SessionsDeps.ts";
 import { accessToRuntimeMode } from "../translate/accessToRuntimeMode.ts";
 import { firstLine } from "../translate/firstLine.ts";
 import { toModelSelection } from "../translate/toModelSelection.ts";
+import { refusePlanCommand } from "./refusePlanCommand.ts";
 import { resolveAttachments } from "./resolveAttachments.ts";
 
 /**
@@ -29,6 +30,7 @@ export const startSession = (
   },
 ) =>
   Effect.gen(function* () {
+    yield* refusePlanCommand(input.prompt);
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const attachments = yield* resolveAttachments(

@@ -15,7 +15,7 @@ Main code: `apps/server/src/orchestration-v2/Adapters/AntigravityAdapterV2.ts`, 
 | Scope         | Simplcode serves the agent's file reads, which are limited to the scratch folder and attachments |
 | Attachments   | Images, audio, PDF and text inline when the agent supports them; paths otherwise                 |
 | Subagents     | Native, including swarms; background commands wake the agent                                     |
-| Plan mode     | Off, except a typed `/plan` command                                                              |
+| Plan mode     | Off                                                                                              |
 | Usage limits  | Token totals from `agy`'s databases; quota errors detected from its log                          |
 | Tests         | Unit tests for support, protocol, driver, provider, auth and installation                        |
 
@@ -72,7 +72,7 @@ Native subagents and swarms are supported. Their timelines are read from `agy`'s
 
 ## Plan mode
 
-Off. `agy` offers a `plan` session mode, but the engine has no plan mode, so the ACP adapter never switches to it, and plans `agy` sends as a document (rather than as steps) aren't shown. A user who types `/plan` still reaches `agy`'s own command; filtering it out would close that gap. Unclear whether `agy` can enter plan mode on its own.
+Off. `agy` offers a `plan` session mode, but the engine has no plan mode, so the ACP adapter never switches to it, and plans `agy` sends as a document (rather than as steps) aren't shown. The sessions interface refuses prompts that start with `/plan`, so users can't reach `agy`'s own command. Unclear whether `agy` can enter plan mode on its own.
 
 ## Steering and interruption
 

@@ -58,7 +58,7 @@ Signing in to a provider, its usage limits and reset times, and installing or up
 
 ### No plan mode
 
-Agents act; they don't propose plans for approval. Claude never gets its plan-mode tools, the engine has no plan mode (its interaction mode has the one value `default`) and no proposed plans. Agents still keep to-do lists to track their own progress.
+Agents act; they don't propose plans for approval. Claude never gets its plan-mode tools, the engine has no plan mode (its interaction mode has the one value `default`) and no proposed plans. `start` and `send` refuse prompts that start with `/plan`, since some harnesses enter a plan mode from that command. Agents still keep to-do lists to track their own progress.
 
 ### Claude comes first
 

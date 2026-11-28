@@ -4,6 +4,7 @@ import * as Effect from "effect/Effect";
 import { newIds } from "../newIds.ts";
 import type { SessionsDeps } from "../SessionsDeps.ts";
 import { dispatch } from "./dispatch.ts";
+import { refusePlanCommand } from "./refusePlanCommand.ts";
 import { resolveAttachments } from "./resolveAttachments.ts";
 
 /** Sends a follow-up; while the agent works, the engine steers it. */
@@ -12,6 +13,7 @@ export const sendPrompt = (
   input: { readonly id: SessionId; readonly prompt: Prompt },
 ) =>
   Effect.gen(function* () {
+    yield* refusePlanCommand(input.prompt);
     const attachments = yield* resolveAttachments(
       deps,
       input.prompt.attachments,
