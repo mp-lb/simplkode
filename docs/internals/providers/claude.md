@@ -73,6 +73,10 @@ The session's working folder is its scratch folder. `additionalDirectories` hold
 
 Claude's own subagents become child threads. Background commands, the Monitor tool and scheduled wake-ups are tracked from Claude's task events. When one finishes, the agent wakes and the engine records the wake as a notification. Monitor events are inferred, since Claude sends no notification for them.
 
+## Undo
+
+Not wired up yet. Claude Code can restore files itself: with the SDK's `enableFileCheckpointing` option it backs up each file before changing it, and `Query.rewindFiles(userMessageId)` puts the files back as they were at that message (`dryRun` previews it). As far as known, it only tracks edits made by Claude's own file tools, not files changed by shell commands. This is how Simplcode will restore files when rewinding ([Undo comes from the harness](../sessions-interface.md#undo-comes-from-the-harness-not-from-git)); the engine rewinds the conversation itself.
+
 ## Plan mode
 
 Off ([No plan mode](../sessions-interface.md#no-plan-mode)). Every query disallows Claude's `EnterPlanMode` and `ExitPlanMode` tools (`CLAUDE_PLAN_MODE_TOOLS`), so the agent can't enter plan mode itself, a `--permission-mode plan` launch argument is ignored, and the sessions interface refuses prompts that start with `/plan`. The engine has no plan mode to ask for and no proposed plans. The replay testkit leaves the two tools out when comparing query options, since the recordings predate this.

@@ -26,11 +26,11 @@ The orchestrator stays simple. It doesn't do git, worktrees, branches, pull requ
 
 Why: agents are capable enough to manage this, and keeping it out of the core keeps the abstraction small and reusable. T3 Code made the opposite choice because it's built around one workflow (thread, branch, pull request). Simplcode is built around agents.
 
-### No undo, diffs or checkpoints
+### Undo comes from the harness, not from git
 
-Simplcode doesn't snapshot work between turns and can't roll back a turn's changes. You give an agent a well-scoped task and let it finish. If it goes wrong, you throw the work away and start again.
+Editing an earlier message rewinds the conversation to it, and can optionally put the files back as they were then. Simplcode doesn't snapshot files itself, and doesn't use git for this. Restoring files is the harness's job: Claude Code backs up each file before changing it (the SDK's `enableFileCheckpointing` and `rewindFiles`). Providers without such a feature can rewind the conversation but not the files. Simplcode shows no diffs. (planned: rewinding with or without files.)
 
-Why: per-turn undo is overkill for how agents are used now, and leaving it out removes a lot of complexity. This is a large part of what "simple" means. (The ported engine's git and checkpoint services are stubs; see [t3-port.md](t3-port.md).)
+Why: T3 Code snapshotted the folder after every turn into hidden git refs, which only works in git repositories and was a lot of machinery. The harness already tracks its own edits, so leaning on it gives undo without the machinery. (The ported engine's git and checkpoint services are stubs; see [t3-port.md](t3-port.md).)
 
 ### Permissions follow Claude Code
 
@@ -64,6 +64,8 @@ Agents act; they don't propose plans for approval. Claude never gets its plan-mo
 
 Claude Code is the priority provider. Other providers follow its behaviour where they can, and their limits show up as fewer options rather than as different concepts. The providers are Claude, OpenCode and Antigravity. Codex was dropped.
 
+Simplicity wins over parity: Simplcode leans on what each harness does natively, and accepts that some providers offer fewer features rather than building a feature itself to cover the gap. Undo is an example: Claude can restore files, and a provider without file checkpoints simply can't.
+
 ## The calls
 
 | Call            | What it does                                                                        |
@@ -78,7 +80,7 @@ Claude Code is the priority provider. Other providers follow its behaviour where
 | `providers`     | A live list of the providers on this machine and their models.                      |
 | `prepareUpload` | Prepares an attachment; the client then POSTs its bytes to the returned URL.        |
 
-Planned: `start` and `update` take optional `scope` and `folders`, sessions report them, and providers list the scopes they support. Providers also get calls to sign in and out, report usage limits, and install or update their CLI.
+Planned: `start` and `update` take optional `scope` and `folders`, sessions report them, and providers list the scopes they support. Providers also get calls to sign in and out, report usage limits, and install or update their CLI. A call rewinds a session to an earlier message, optionally restoring files where the provider can, and providers say whether they can restore files.
 
 The protocol is an Effect RPC group, `SessionsRpcs`, so the server and every client share one typed definition. `makeSessionsClient(sessionsSocketUrl({ httpBaseUrl, bearerToken }))` gives a typed client (`client.start(...)`, `client.watch(...)`) that reconnects on its own.
 
