@@ -30,7 +30,7 @@ Sizes are lines of non-test code, as of 2026-11-28. About 370k lines are reachab
 | Guest sharing                                   | Drop      |                                                                                                                                                     |
 | Inbox triage                                    | Your call | Settle, auto-settle, snooze.                                                                                                                        |
 | Sidebar organisation                            | Your call | Pins, tags, ordering, visits and unread.                                                                                                            |
-| Thread search                                   | Your call | `ThreadFind`, `messageSearchIndex`.                                                                                                                 |
+| Thread search                                   | Drop      | Searching sessions belongs to the layer above, which treats sessions as the objects it searches. `ThreadFind`, `messageSearchIndex`.                |
 | Projects                                        | Simplify  | Keep one hidden scratch project; drop named projects, project setup scripts and project settings.                                                   |
 | Workspace preparation                           | Simplify  | Sessions launch into an "existing worktree", so they still pass through T3's preparation step (prepared runs). A plain-folder launch could skip it. |
 | Git, checkpoints, task folders, project cloning | Drop      | Already stubbed; about 4.5k lines never run (`Checkpoint*.ts`, `workspace/TaskFolders.ts`, `project/ProjectCloneTracker.ts`).                       |
@@ -89,7 +89,7 @@ Events follow their commands: `thread.pull-request-link-updated` and `thread.vis
 | `threadHistoryPaging.ts`, `WireProjection.ts`                                                                               | 1,215  | Keep      | Transcript windows.                                                           |
 | `ContextHandoffService.ts`, `ContextHandoffDelivery.ts`, `ProviderSwitchService.ts`, `contextBoundary.ts`, `modelSwitch.ts` | 1,121  | Keep      | Provider switching.                                                           |
 | `pullRequestWatch.ts`                                                                                                       | 564    | Drop      |                                                                               |
-| `ThreadFind.ts`, `messageSearchIndex.ts`                                                                                    | 739    | Your call | Thread search.                                                                |
+| `ThreadFind.ts`, `messageSearchIndex.ts`                                                                                    | 739    | Drop      | Thread search; belongs to the layer above.                                    |
 | `ProviderTurnControlService.ts`, `QueuedRunOrder.ts`, `runInterruptResult.ts`                                               | 626    | Keep      | Interrupting and steering.                                                    |
 | `CommandPolicy.ts`, `DispatchModeLimit.ts`                                                                                  | 583    | Simplify  | Command limits; partly about delegated tasks and agents.                      |
 | `LiveStreamBudget.ts`                                                                                                       | 387    | Simplify  | Per-subscriber stream budgets for T3's clients; the event store also uses it. |
@@ -127,9 +127,8 @@ Events follow their commands: `thread.pull-request-link-updated` and `thread.vis
 1. **Inbox triage and sidebar state.** Settle, snooze, pins, tags, ordering and unread are T3 product features, not agent behaviour. Drop them, or keep the few a pool of agents needs (probably "done" and unread)? My recommendation: drop them now, and add what the UI needs later in Simplcode's own terms.
 2. **Plan mode.** Claude has it natively and the engine supports it, but the interface doesn't expose it. My recommendation: keep it; it's agent behaviour.
 3. **Structured output.** A message can ask for a result in a given schema. It's useful for orchestrating a pool of agents through the interface. My recommendation: keep it.
-4. **Thread search.** My recommendation: keep it for now; it's cheap and a list of agents needs search eventually.
-5. **Provider extras.** Usage limits, sign-in flows and installing CLIs. My recommendation: decide per provider when each one is set up.
-6. **Codex.** Keep it as a fourth provider, or drop about 75k lines.
+4. **Provider extras.** Usage limits, sign-in flows and installing CLIs. My recommendation: decide per provider when each one is set up.
+5. **Codex.** Keep it as a fourth provider, or drop about 75k lines.
 
 ## Order of work
 
@@ -139,7 +138,7 @@ Each step is checked by the replay tests and the end-to-end run, and lands as it
 2. Delegated tasks and agent-created threads, with their notification sources.
 3. Pull requests, issues and guest sharing.
 4. Forks and merge-back.
-5. Inbox triage and sidebar state, once decided.
+5. Thread search, inbox triage and sidebar state (the last once decided).
 6. Auth extras, managed policy, Tailscale and T3's agent tools.
 7. Projects down to the one hidden project, and a plain-folder launch without preparation.
 8. Then reshape the engine into Simplcode's own structure.
