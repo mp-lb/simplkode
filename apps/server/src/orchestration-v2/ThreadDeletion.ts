@@ -18,7 +18,7 @@ export const planThreadDeletion = Effect.fn("ThreadDeletion.planThreadDeletion")
   readonly command: Extract<OrchestrationV2Command, { readonly type: "thread.delete" }>;
   readonly projection: Pick<
     OrchestrationV2ThreadProjection,
-    "thread" | "runs" | "attempts" | "nodes" | "runtimeRequests" | "subagents" | "providerSessions"
+    "thread" | "runs" | "attempts" | "nodes" | "runtimeRequests" | "providerSessions"
   >;
   readonly attachmentIds: ReadonlyArray<string>;
   readonly now: DateTime.Utc;
@@ -27,7 +27,6 @@ export const planThreadDeletion = Effect.fn("ThreadDeletion.planThreadDeletion")
   const { command, projection, now, idAllocator } = input;
   const events: Array<OrchestrationV2DomainEvent> = [];
   const effects: Array<PendingOrchestrationEffectV2> = [];
-  let current = projection;
   const emitEvent = Effect.fn("ThreadDeletion.emitEvent")(function* <
     Event extends OrchestrationV2DomainEvent,
   >(event: Omit<Event, "id">) {
@@ -35,22 +34,7 @@ export const planThreadDeletion = Effect.fn("ThreadDeletion.planThreadDeletion")
       threadId: event.threadId,
       commandId: command.commandId,
     });
-    const withId = { ...event, id } as Event;
-    events.push(withId);
-    if (withId.type === "run.updated") {
-      current = {
-        ...current,
-        runs: current.runs.map((run) => (run.id === withId.payload.id ? withId.payload : run)),
-      };
-    }
-    if (withId.type === "subagent.updated") {
-      current = {
-        ...current,
-        subagents: current.subagents.map((task) =>
-          task.id === withId.payload.id ? withId.payload : task,
-        ),
-      };
-    }
+    events.push({ ...event, id } as Event);
   });
 
   yield* emitEvent({
@@ -125,61 +109,6 @@ export const planThreadDeletion = Effect.fn("ThreadDeletion.planThreadDeletion")
         resolvedAt: now,
       },
     });
-  }
-
-  const cohortRunIds = new Set([
-    ...current.runs.filter((run) => run.delegatedCompletion !== undefined).map((run) => run.id),
-    ...current.subagents
-      .filter((task) => task.origin === "app_owned" && task.runId !== null)
-      .map((task) => task.runId!),
-  ]);
-  for (const parentRunId of cohortRunIds) {
-    // Use the projected cancellation so disposing a cohort cannot revive its run.
-    const parentRun = current.runs.find((run) => run.id === parentRunId);
-    if (parentRun === undefined) continue;
-    const cohort = parentRun.delegatedCompletion;
-    const tasks = current.subagents.filter(
-      (task) => task.origin === "app_owned" && task.runId === parentRunId,
-    );
-    yield* emitEvent({
-      type: "run.updated",
-      threadId: parentRun.threadId,
-      runId: parentRun.id,
-      ...(parentRun.rootNodeId === null ? {} : { nodeId: parentRun.rootNodeId }),
-      providerInstanceId: parentRun.providerInstanceId,
-      occurredAt: now,
-      payload: {
-        ...parentRun,
-        delegatedCompletion: {
-          disposition: "disposed",
-          nextGeneration: cohort?.nextGeneration ?? 1,
-          delivery: null,
-        },
-      },
-    });
-    for (const task of tasks) {
-      if (
-        task.completionDelivery?.state === "acknowledged" ||
-        task.completionDelivery?.state === "delivered" ||
-        task.completionDelivery?.state === "disposed"
-      ) {
-        continue;
-      }
-      yield* emitEvent({
-        type: "subagent.updated",
-        threadId: parentRun.threadId,
-        ...(task.runId === null ? {} : { runId: task.runId }),
-        nodeId: task.id,
-        driver: task.driver,
-        providerInstanceId: task.providerInstanceId,
-        occurredAt: now,
-        payload: {
-          ...task,
-          completionDelivery: { state: "disposed", observedByRunId: null },
-          updatedAt: now,
-        },
-      });
-    }
   }
 
   for (const session of projection.providerSessions) {

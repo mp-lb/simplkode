@@ -4,21 +4,11 @@ import { describe, expect, it } from "vite-plus/test";
 import { queuedRunsInDeliveryOrder } from "./QueuedRunOrder.ts";
 
 const at = (time: string) => DateTime.makeUnsafe(`2026-01-01T${time}Z`);
-const delegatedCompletion = {
-  generation: 1,
-  parentRunId: "run:parent",
-  taskIds: ["task:child"],
-};
 
 describe("queued run delivery order", () => {
-  it("delivers completions and queued messages in request order, keeping manual queue order", () => {
+  it("delivers queued messages in manual queue order", () => {
     const projection = {
-      messages: [
-        { id: "message:old" },
-        { id: "message:moved" },
-        { id: "message:earlier-completion", delegatedCompletion },
-        { id: "message:later-completion", delegatedCompletion },
-      ],
+      messages: [{ id: "message:old" }, { id: "message:moved" }, { id: "message:running" }],
       runs: [
         {
           id: "run:old",
@@ -37,29 +27,19 @@ describe("queued run delivery order", () => {
           userMessageId: "message:moved",
         },
         {
-          id: "run:earlier-completion",
+          id: "run:running",
           ordinal: 2,
-          queuePosition: 3,
+          queuePosition: null,
           requestedAt: at("09:59:00"),
-          status: "queued",
-          userMessageId: "message:earlier-completion",
-        },
-        {
-          id: "run:later-completion",
-          ordinal: 5,
-          queuePosition: 4,
-          requestedAt: at("10:03:00"),
-          status: "queued",
-          userMessageId: "message:later-completion",
+          status: "running",
+          userMessageId: "message:running",
         },
       ],
     } as never;
 
     expect(queuedRunsInDeliveryOrder(projection).map((run) => run.id)).toEqual([
-      "run:earlier-completion",
       "run:moved",
       "run:old",
-      "run:later-completion",
     ]);
   });
 });

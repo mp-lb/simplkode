@@ -139,17 +139,6 @@ export const linkOriginIsFenced = (origin: OrchestrationV2LinkOrigin) =>
   origin.access !== "full-access";
 
 /**
- * The thread in a linked environment that delegated this one, when it did:
- * this thread is that parent's subagent, run here instead of there.
- */
-export const OrchestrationV2DelegatedFrom = Schema.Struct({
-  environmentId: EnvironmentId,
-  threadId: ThreadId,
-  title: Schema.String,
-});
-export type OrchestrationV2DelegatedFrom = typeof OrchestrationV2DelegatedFrom.Type;
-
-/**
  * The thread in a linked environment whose agent sent this message here, and its title
  * then, for a client that cannot reach that environment. `senderThreadId` names only a
  * thread in this environment.
@@ -515,7 +504,6 @@ export const OrchestrationV2AppThread = Schema.Struct({
   activeProviderThreadId: Schema.NullOr(ProviderThreadId),
   historyOrigin: Schema.optional(OrchestrationV2ThreadHistoryOrigin),
   linkOrigin: Schema.optional(OrchestrationV2LinkOrigin),
-  delegatedFrom: Schema.optional(OrchestrationV2DelegatedFrom),
   workflowRun: Schema.optional(OrchestrationV2WorkflowOrigin),
   lineage: OrchestrationV2AppThreadLineage,
   forkedFrom: Schema.NullOr(
@@ -605,14 +593,11 @@ export function applyOrchestrationV2ThreadVisit<Thread extends OrchestrationV2Ap
   };
 }
 
-/** A thread another agent drives: a local subagent or a task delegated from a linked environment. */
-export const isDelegatedAppThread = (
-  thread: Pick<OrchestrationV2AppThread, "lineage" | "delegatedFrom">,
-): boolean =>
-  // MCP-launched threads store `delegatedFrom: null` at runtime, so check both absent shapes.
-  thread.lineage.relationshipToParent === "subagent" || thread.delegatedFrom != null;
+/** A thread another agent drives: a harness's subagent. */
+export const isSubagentAppThread = (thread: Pick<OrchestrationV2AppThread, "lineage">): boolean =>
+  thread.lineage.relationshipToParent === "subagent";
 
-/** Provider-native children cannot receive messages; T3 delegate_task children can. */
+/** Provider-native children cannot receive messages. */
 export function isProviderNativeSubagentThread(
   thread: Pick<OrchestrationV2AppThread, "lineage" | "creationSource">,
 ): boolean {
@@ -728,41 +713,6 @@ export const OrchestrationV2RunStatus = Schema.Literals([
 ]);
 export type OrchestrationV2RunStatus = typeof OrchestrationV2RunStatus.Type;
 
-export const OrchestrationV2DelegatedCompletionTaskDeliveryState = Schema.Literals([
-  "pending",
-  "claimed",
-  "acknowledged",
-  "delivered",
-  "disposed",
-]);
-export type OrchestrationV2DelegatedCompletionTaskDeliveryState =
-  typeof OrchestrationV2DelegatedCompletionTaskDeliveryState.Type;
-
-export const OrchestrationV2DelegatedCompletionTaskDelivery = Schema.Struct({
-  state: OrchestrationV2DelegatedCompletionTaskDeliveryState,
-  observedByRunId: Schema.NullOr(RunId),
-});
-export type OrchestrationV2DelegatedCompletionTaskDelivery =
-  typeof OrchestrationV2DelegatedCompletionTaskDelivery.Type;
-
-export const OrchestrationV2DelegatedCompletionDelivery = Schema.Struct({
-  generation: PositiveInt,
-  messageId: MessageId,
-  taskIds: Schema.Array(NodeId),
-});
-export type OrchestrationV2DelegatedCompletionDelivery =
-  typeof OrchestrationV2DelegatedCompletionDelivery.Type;
-
-export const OrchestrationV2DelegatedCompletionCohort = Schema.Struct({
-  disposition: Schema.Literals(["open", "stopped", "disposed"]),
-  /** Reopened for a follow-up after a Stop; the tasks that Stop interrupted still need the Stop note. */
-  reopenedAfterStop: Schema.optionalKey(Schema.Literal(true)),
-  nextGeneration: PositiveInt,
-  delivery: Schema.NullOr(OrchestrationV2DelegatedCompletionDelivery),
-});
-export type OrchestrationV2DelegatedCompletionCohort =
-  typeof OrchestrationV2DelegatedCompletionCohort.Type;
-
 export const OrchestrationV2RestartCancelledBackgroundWork = Schema.Struct({
   kind: Schema.Literals(["subagent", "shell", "monitor", "task"]),
   label: TrimmedNonEmptyString,
@@ -821,12 +771,10 @@ export const OrchestrationV2Run = Schema.Struct({
   restartContinuationOfRunId: Schema.optional(RunId),
   manualContinuationOfRunId: Schema.optional(RunId),
   usageLimitContinuationOfRunId: Schema.optional(RunId),
-  delegatedTaskId: Schema.optional(NodeId),
   workStartedAt: Schema.optional(Schema.DateTimeUtc),
   restartCancelledBackgroundWork: Schema.optional(
     Schema.Array(OrchestrationV2RestartCancelledBackgroundWork),
   ),
-  delegatedCompletion: Schema.optional(OrchestrationV2DelegatedCompletionCohort),
   workspacePreparation: Schema.optional(OrchestrationV2ThreadLaunchWorkspaceStrategy),
   /** Starts a new provider conversation; earlier runs stay visible but never reach the provider. */
   freshContext: Schema.optional(Schema.Boolean),
@@ -979,54 +927,23 @@ export type OrchestrationV2SubagentWorkflow = typeof OrchestrationV2SubagentWork
  */
 const DedupedBodyMarker = Schema.optionalKey(Schema.Literal(true));
 
-/**
- * Where an app-owned task runs when it runs in a linked environment instead
- * of in a child thread here: that environment and the ordinary thread it runs
- * as there. Such a task has no `childThreadId`.
- */
-export const OrchestrationV2RemoteTaskChild = Schema.Struct({
-  environmentId: EnvironmentId,
-  threadId: ThreadId,
-  label: Schema.String,
-  /** The title it launched with there; absent on tasks recorded before it was kept. */
-  title: Schema.optional(Schema.String),
-  /** The run there that carries the task; absent on tasks recorded before it was kept. */
-  runId: Schema.optional(RunId),
-  /**
-   * Nothing is left to stop there: a stop reached it, was refused for good, or the thread
-   * or link is gone. A run ending there by itself sets it too, unless the task here was
-   * cancelled or stopped and still owes a stop, which its follower keeps sending across
-   * restarts. `false`: a Stop here owes one to a task that already had its result.
-   */
-  stoppedThere: Schema.optional(Schema.Boolean),
-  /**
-   * Stops asked for here once the task had its result. The count names the
-   * one owed, so each reaches the thread there once however often it is sent.
-   */
-  stopCount: Schema.optional(NonNegativeInt),
-});
-export type OrchestrationV2RemoteTaskChild = typeof OrchestrationV2RemoteTaskChild.Type;
-
 export const OrchestrationV2Subagent = Schema.Struct({
   id: NodeId,
   threadId: ThreadId,
   runId: Schema.NullOr(RunId),
   parentNodeId: NodeId,
-  origin: Schema.Literals(["provider_native", "app_owned"]),
+  origin: Schema.Literal("provider_native"),
   createdBy: OrchestrationV2Actor,
   driver: ProviderDriverKind,
   providerInstanceId: ProviderInstanceId,
   providerThreadId: Schema.NullOr(ProviderThreadId),
   childThreadId: Schema.NullOr(ThreadId),
-  remoteChild: Schema.optional(OrchestrationV2RemoteTaskChild),
   nativeTaskRef: Schema.NullOr(OrchestrationV2ProviderRef),
   prompt: Schema.String,
   title: Schema.NullOr(Schema.String),
   model: Schema.NullOr(Schema.String),
   modelSelection: Schema.optional(ModelSelection),
   executedModel: Schema.optional(Schema.String),
-  completionWake: Schema.optional(Schema.Literals(["always", "settled_only"])),
-  completionDelivery: Schema.optional(OrchestrationV2DelegatedCompletionTaskDelivery),
   // The run whose unfinished task was cancelled, committed with its Stop.
   cancelledRunId: Schema.optional(RunId),
   status: Schema.Literals([
@@ -1450,11 +1367,6 @@ const MonitorPullRequestStamp = Schema.Struct({
 export const OrchestrationV2NotificationSource = kindUnionWithFallback(
   [
     Schema.Struct({
-      kind: Schema.Literal("delegated_task"),
-      taskIds: Schema.Array(NodeId),
-      childThreadId: Schema.optional(ThreadId),
-    }),
-    Schema.Struct({
       kind: Schema.Literal("background_task"),
       work: Schema.Literal("subagent"),
       childThreadId: Schema.optional(ThreadId),
@@ -1526,13 +1438,6 @@ export const OrchestrationV2ConversationMessage = Schema.Struct({
   streaming: Schema.Boolean,
   createdAt: Schema.DateTimeUtc,
   updatedAt: Schema.DateTimeUtc,
-  delegatedCompletion: Schema.optional(
-    Schema.Struct({
-      parentRunId: RunId,
-      generation: PositiveInt,
-      taskIds: Schema.Array(NodeId),
-    }),
-  ),
 });
 export type OrchestrationV2ConversationMessage = typeof OrchestrationV2ConversationMessage.Type;
 
@@ -2065,14 +1970,6 @@ export const OrchestrationV2TurnItem = Schema.Union([
   }),
   Schema.Struct({
     ...OrchestrationV2TurnItemBaseFields,
-    type: Schema.Literal("thread_created"),
-    targetThreadId: ThreadId,
-    targetRunId: Schema.NullOr(RunId),
-    targetProviderInstanceId: ProviderInstanceId,
-    targetModel: TrimmedNonEmptyString,
-  }),
-  Schema.Struct({
-    ...OrchestrationV2TurnItemBaseFields,
     ...OrchestrationV2SecretRequestFields,
   }),
   Schema.Struct({
@@ -2087,11 +1984,10 @@ export const OrchestrationV2TurnItem = Schema.Union([
     ...OrchestrationV2TurnItemBaseFields,
     type: Schema.Literal("subagent"),
     subagentId: NodeId,
-    origin: Schema.Literals(["provider_native", "app_owned"]),
+    origin: Schema.Literal("provider_native"),
     driver: ProviderDriverKind,
     providerInstanceId: ProviderInstanceId,
     childThreadId: Schema.NullOr(ThreadId),
-    remoteChild: Schema.optional(OrchestrationV2RemoteTaskChild),
     prompt: Schema.String,
     progress: Schema.optional(Schema.String),
     result: Schema.NullOr(Schema.String),
@@ -2396,7 +2292,6 @@ export const OrchestrationV2ThreadShell = Schema.Struct({
   activeProviderThreadId: Schema.NullOr(ProviderThreadId),
   historyOrigin: Schema.optional(OrchestrationV2ThreadHistoryOrigin),
   linkOrigin: Schema.optional(OrchestrationV2LinkOrigin),
-  delegatedFrom: Schema.optional(OrchestrationV2DelegatedFrom),
   workflowRun: Schema.optional(OrchestrationV2WorkflowOrigin),
   latestRunId: Schema.NullOr(RunId),
   latestRunRequestedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
@@ -2954,14 +2849,6 @@ export const OrchestrationV2TurnItemJson = Schema.Union([
   }),
   Schema.Struct({
     ...OrchestrationV2TurnItemJsonBaseFields,
-    type: Schema.Literal("thread_created"),
-    targetThreadId: ThreadId,
-    targetRunId: Schema.NullOr(RunId),
-    targetProviderInstanceId: ProviderInstanceId,
-    targetModel: TrimmedNonEmptyString,
-  }),
-  Schema.Struct({
-    ...OrchestrationV2TurnItemJsonBaseFields,
     ...OrchestrationV2SecretRequestFields,
   }),
   Schema.Struct({
@@ -2976,11 +2863,10 @@ export const OrchestrationV2TurnItemJson = Schema.Union([
     ...OrchestrationV2TurnItemJsonBaseFields,
     type: Schema.Literal("subagent"),
     subagentId: NodeId,
-    origin: Schema.Literals(["provider_native", "app_owned"]),
+    origin: Schema.Literal("provider_native"),
     driver: ProviderDriverKind,
     providerInstanceId: ProviderInstanceId,
     childThreadId: Schema.NullOr(ThreadId),
-    remoteChild: Schema.optional(OrchestrationV2RemoteTaskChild),
     prompt: Schema.String,
     progress: Schema.optional(Schema.String),
     result: Schema.NullOr(Schema.String),
@@ -3270,11 +3156,6 @@ export const OrchestrationV2Command = Schema.Union([
     commandId: CommandId,
     threadId: ThreadId,
     reason: Schema.optional(Schema.String),
-    /**
-     * False when the caller stops the thread's delegated tasks itself, as the server's tree walks
-     * do under their caller's dispatch limit. Otherwise Stop also stops every task under the thread.
-     */
-    stopDelegatedTasks: Schema.optional(Schema.Boolean),
   }),
   Schema.Struct({
     type: Schema.Literal("thread.create"),
@@ -3291,8 +3172,6 @@ export const OrchestrationV2Command = Schema.Union([
     worktreePath: Schema.NullOr(TrimmedNonEmptyString),
     /** Only the server sets this; a client's thread.create never carries one. */
     linkOrigin: Schema.optional(OrchestrationV2LinkOrigin),
-    /** Only the server sets this, with `linkOrigin`, for a linked environment's delegated task. */
-    delegatedFrom: Schema.optional(OrchestrationV2DelegatedFrom),
     /** Only the server sets this, for a thread that is a workflow run's agent step. */
     workflowRun: Schema.optional(OrchestrationV2WorkflowOrigin),
     importedNativeThread: Schema.optional(
@@ -3586,13 +3465,6 @@ export const OrchestrationV2Command = Schema.Union([
     usageLimitRecoveryRequestId: Schema.optional(CommandId),
     deliveryIntent: Schema.optional(Schema.Literals(["auto", "steer", "restart"])),
     explicitQueue: Schema.optional(Schema.Literal(true)),
-    delegatedCompletion: Schema.optional(
-      Schema.Struct({
-        parentRunId: RunId,
-        generation: PositiveInt,
-        taskIds: Schema.Array(NodeId),
-      }),
-    ),
     dispatchMode: Schema.Union([
       Schema.Struct({
         type: Schema.Literal("defer_start"),
@@ -3609,12 +3481,6 @@ export const OrchestrationV2Command = Schema.Union([
     commandId: CommandId,
     threadId: ThreadId,
     runId: RunId,
-  }),
-  Schema.Struct({
-    type: Schema.Literal("notification.delivery.accept"),
-    commandId: CommandId,
-    threadId: ThreadId,
-    messageId: MessageId,
   }),
   Schema.Struct({
     type: Schema.Literal("prepared-run.progress"),
@@ -3738,53 +3604,6 @@ export const OrchestrationV2Command = Schema.Union([
     createdAt: Schema.optional(Schema.DateTimeUtc),
   }),
   Schema.Struct({
-    type: Schema.Literal("delegated_task.request"),
-    ...OrchestrationV2CreationFields,
-    commandId: CommandId,
-    parentThreadId: ThreadId,
-    parentRunId: RunId,
-    parentNodeId: NodeId,
-    task: TrimmedNonEmptyString,
-    title: Schema.optional(TrimmedNonEmptyString),
-    modelSelection: ModelSelection,
-    runtimeMode: RuntimeMode,
-    interactionMode: ProviderInteractionMode,
-    workspaceStrategy: Schema.optional(OrchestrationV2ThreadLaunchWorkspaceStrategy),
-    // Defaults to settled_only; fire-and-forget wakes require always.
-    completionWake: Schema.optional(Schema.Literals(["always", "settled_only"])),
-    createdAt: Schema.optional(Schema.DateTimeUtc),
-  }),
-  Schema.Struct({
-    type: Schema.Literal("delegated_task.wake-policy"),
-    commandId: CommandId,
-    parentThreadId: ThreadId,
-    taskId: NodeId,
-    completionWake: Schema.Literals(["always", "settled_only"]),
-  }),
-  Schema.Struct({
-    type: Schema.Literal("delegated_task.completion-delivery.acknowledge"),
-    commandId: CommandId,
-    parentThreadId: ThreadId,
-    taskId: NodeId,
-    observedByRunId: Schema.NullOr(RunId),
-  }),
-  Schema.Struct({
-    type: Schema.Literal("delegated_task.completion-delivery.dispose"),
-    commandId: CommandId,
-    parentThreadId: ThreadId,
-    taskId: NodeId,
-  }),
-  Schema.Struct({
-    type: Schema.Literal("thread.created.record"),
-    commandId: CommandId,
-    parentThreadId: ThreadId,
-    parentRunId: RunId,
-    parentNodeId: NodeId,
-    targetThreadId: ThreadId,
-    targetRunId: Schema.NullOr(RunId),
-  }),
-
-  Schema.Struct({
     type: Schema.Literal("provider.switch"),
     commandId: CommandId,
     threadId: ThreadId,
@@ -3882,60 +3701,6 @@ const OrchestrationV2InternalCommand = Schema.Union([
         sections: Schema.optional(Schema.Array(PullRequestWakeSection)),
       }),
     ),
-  }),
-  /**
-   * Records a delegated task that runs in a linked environment: the task, its
-   * node and its turn item on the parent, as `delegated_task.request` does,
-   * without a child thread here. `remoteChild` is the thread already launched
-   * there. The ids derive from `commandId`, so a retry records nothing new.
-   */
-  Schema.Struct({
-    type: Schema.Literal("delegated_task.remote.request"),
-    commandId: CommandId,
-    parentThreadId: ThreadId,
-    parentRunId: RunId,
-    parentNodeId: NodeId,
-    task: TrimmedNonEmptyString,
-    title: Schema.optional(TrimmedNonEmptyString),
-    driver: ProviderDriverKind,
-    modelSelection: ModelSelection,
-    remoteChild: OrchestrationV2RemoteTaskChild,
-    completionWake: Schema.optional(Schema.Literals(["always", "settled_only"])),
-  }),
-  /**
-   * Completes a delegated task that ran in a linked environment, with what its
-   * thread there ended as. The parent wakes exactly as for a child here. A
-   * task that already has a result keeps it; `stoppedThere` is still recorded,
-   * and without it (a Stop or cancel here) the task owes a stop there instead.
-   */
-  Schema.Struct({
-    type: Schema.Literal("delegated_task.remote.complete"),
-    commandId: CommandId,
-    parentThreadId: ThreadId,
-    taskId: NodeId,
-    status: Schema.Literals(["completed", "failed", "cancelled", "interrupted"]),
-    result: Schema.String,
-    executedModel: Schema.optional(Schema.String),
-    /**
-     * `ran-out`: the run there ended by itself; `stopped`: a stop from here reached it. Either
-     * sets `remoteChild.stoppedThere` on a task this report completes. On a task already
-     * cancelled or stopped here only `stopped` does, since a run that ended by itself leaves
-     * the stop owed for whatever follows it.
-     */
-    stoppedThere: Schema.optional(Schema.Literals(["ran-out", "stopped"])),
-    /** The stop generation this report acknowledges; absent for the original unnumbered stop. */
-    stopCount: Schema.optional(NonNegativeInt),
-  }),
-  /**
-   * Owes a stop to the thread there of a remote task that already has its result, as Stop on
-   * a parent stops a finished child here. The task keeps its status, result and completion
-   * delivery; its follower sends the stop and reports it with `delegated_task.remote.complete`.
-   */
-  Schema.Struct({
-    type: Schema.Literal("delegated_task.remote.stop"),
-    commandId: CommandId,
-    parentThreadId: ThreadId,
-    taskId: NodeId,
   }),
   Schema.Struct({
     type: Schema.Literal("checkpoint.rollback.fail"),

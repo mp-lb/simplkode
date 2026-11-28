@@ -8,7 +8,6 @@ import type {
   ThreadPullRequestLink,
 } from "@mp-lb/simplcode-contracts";
 import { isOrchestrationV2WorkActive } from "@mp-lb/simplcode-contracts";
-import * as Predicate from "effect/Predicate";
 
 import { resolveT3McpToolId } from "./t3McpToolPresentation.ts";
 
@@ -64,39 +63,17 @@ export function deriveBlockedOnThreadWait(input: {
     if (
       item.runId !== input.activeRun.id ||
       !EXECUTION_TURN_ITEM_TYPES.has(item.type) ||
-      (item.status !== "running" && item.status !== "waiting") ||
-      // App-owned rows track the child, including the child a blocking delegate is waiting for.
-      (item.type === "subagent" && item.origin === "app_owned")
+      (item.status !== "running" && item.status !== "waiting")
     ) {
       continue;
     }
     if (item.type !== "dynamic_tool") return false;
-    const tool = resolveT3McpToolId(item.toolName);
-    if (
-      tool !== "t3_thread_wait" &&
-      !(
-        tool === "delegate_task" &&
-        Predicate.isObject(item.input) &&
-        Reflect.get(item.input, "mode") === "wait"
-      )
-    ) {
+    if (resolveT3McpToolId(item.toolName) !== "t3_thread_wait") {
       return false;
     }
     hasWait = true;
   }
   return hasWait;
-}
-
-/** A provider instance's background subagent outlives its run and still calls tools. */
-export function hasPendingBackgroundSubagent(
-  tasks: ReadonlyArray<PendingBackgroundWorkTask> | undefined,
-  providerInstanceId: OrchestrationV2ProviderThread["providerInstanceId"] | undefined,
-): boolean {
-  return (
-    tasks?.some(
-      (task) => task.kind === "subagent" && task.providerInstanceId === providerInstanceId,
-    ) ?? false
-  );
 }
 
 export function backgroundWorkHoldsCompletion(

@@ -1549,39 +1549,14 @@ it.effect(
   },
 );
 
-it.effect("leaves delegated tasks to their own child threads after process loss", () => {
+it.effect("cancels a native subagent's work after process loss", () => {
   const threadId = ThreadId.make("thread_recovery_delegation");
   const settledRunId = RunId.make("run_recovery_delegation_settled");
   const runningRunId = RunId.make("run_recovery_delegation_running");
   const providerThreadId = ProviderThreadId.make("provider_thread_recovery_delegation");
   const claudeInstanceId = ProviderInstanceId.make("claude");
   const driver = ProviderDriverKind.make("claude");
-  const settledTaskId = NodeId.make("node_recovery_delegation_settled");
-  const runningTaskId = NodeId.make("node_recovery_delegation_running");
   const nativeSubagentId = NodeId.make("node_recovery_native_subagent");
-  const delegatedTask = (id: NodeId, runId: RunId) => ({
-    id,
-    runId,
-    origin: "app_owned",
-    childThreadId: ThreadId.make(`thread:delegated-task:${id}`),
-    driver,
-    providerInstanceId: claudeInstanceId,
-    status: "running",
-  });
-  const subagentItem = (subagentId: NodeId, runId: RunId, origin: string) => ({
-    id: TurnItemId.make(`turn_item:${subagentId}`),
-    runId,
-    nodeId: subagentId,
-    providerThreadId,
-    type: "subagent",
-    status: "running",
-    subagentId,
-    origin,
-    childThreadId:
-      origin === "app_owned" ? ThreadId.make(`thread:delegated-task:${subagentId}`) : null,
-    providerInstanceId: claudeInstanceId,
-    title: `subagent ${subagentId}`,
-  });
   let committedInput: Parameters<EventSink.EventSinkV2["Service"]["commitCommand"]>[0] | null =
     null;
   const projection = {
@@ -1619,25 +1594,33 @@ it.effect("leaves delegated tasks to their own child threads after process loss"
       },
     ],
     attempts: [],
-    nodes: [
-      { id: settledTaskId, runId: settledRunId, status: "running", kind: "subagent" },
-      { id: runningTaskId, runId: runningRunId, status: "running", kind: "subagent" },
-      { id: nativeSubagentId, runId: settledRunId, status: "running", kind: "subagent" },
-    ],
+    nodes: [{ id: nativeSubagentId, runId: settledRunId, status: "running", kind: "subagent" }],
     subagents: [
-      delegatedTask(settledTaskId, settledRunId),
-      delegatedTask(runningTaskId, runningRunId),
       {
-        ...delegatedTask(nativeSubagentId, settledRunId),
+        id: nativeSubagentId,
+        runId: settledRunId,
         origin: "provider_native",
         childThreadId: null,
+        driver,
+        providerInstanceId: claudeInstanceId,
+        status: "running",
       },
     ],
     messages: [],
     turnItems: [
-      subagentItem(settledTaskId, settledRunId, "app_owned"),
-      subagentItem(runningTaskId, runningRunId, "app_owned"),
-      subagentItem(nativeSubagentId, settledRunId, "provider_native"),
+      {
+        id: TurnItemId.make(`turn_item:${nativeSubagentId}`),
+        runId: settledRunId,
+        nodeId: nativeSubagentId,
+        providerThreadId,
+        type: "subagent",
+        status: "running",
+        subagentId: nativeSubagentId,
+        origin: "provider_native",
+        childThreadId: null,
+        providerInstanceId: claudeInstanceId,
+        title: `subagent ${nativeSubagentId}`,
+      },
     ],
   } as unknown as OrchestrationV2ThreadProjection;
   const layer = ProviderRuntimeRecovery.layer.pipe(
@@ -1687,8 +1670,6 @@ it.effect("leaves delegated tasks to their own child threads after process loss"
           event.payload.status === "cancelled",
       ),
     );
-    assert.notInclude(touched, settledTaskId);
-    assert.notInclude(touched, runningTaskId);
     assert.include(touched, nativeSubagentId);
 
     const noted = events.flatMap((event) =>

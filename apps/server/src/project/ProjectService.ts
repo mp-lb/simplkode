@@ -719,7 +719,6 @@ export const make = Effect.gen(function* () {
       "attempts",
       "nodes",
       "runtimeRequests",
-      "subagents",
       "providerSessions",
     ]);
     if (projection.thread.deletedAt !== null || projection.thread.projectId !== input.projectId) {

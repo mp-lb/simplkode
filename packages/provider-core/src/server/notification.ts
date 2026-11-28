@@ -2,7 +2,6 @@ import type {
   OrchestrationV2ConversationMessage,
   OrchestrationV2Notification,
   OrchestrationV2NotificationSource,
-  OrchestrationV2Subagent,
   OrchestrationV2TurnItem,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
@@ -169,73 +168,12 @@ export function backgroundWorkNotification(
   };
 }
 
-function delegatedTaskReport(
-  task: OrchestrationV2Subagent | undefined,
-): Extract<BackgroundWorkReport, { readonly kind: "subagent" }> {
-  const outcome: NotificationOutcome =
-    task?.status === "failed"
-      ? "failed"
-      : task?.status === "cancelled" || task?.status === "interrupted"
-        ? "cancelled"
-        : task?.status === "completed"
-          ? "completed"
-          : "unknown";
-  return {
-    kind: "subagent",
-    label: task?.title?.trim() || task?.prompt,
-    outcome,
-    ...(task?.childThreadId == null ? {} : { childThreadId: task.childThreadId }),
-  };
-}
-
-function delegatedCompletionNotification(
-  completion: NonNullable<OrchestrationV2ConversationMessage["delegatedCompletion"]>,
-  tasks: ReadonlyArray<OrchestrationV2Subagent>,
-): OrchestrationV2Notification {
-  const taskIds = completion.taskIds;
-  const reports = taskIds.map((taskId) =>
-    delegatedTaskReport(tasks.find((task) => task.id === taskId)),
-  );
-  const delegatedByRun = tasks.filter(
-    (task) => task.origin === "app_owned" && task.runId === completion.parentRunId,
-  ).length;
-  const outcome = combinedOutcome(reports.map((report) => report.outcome));
-  const verb = outcome === "failed" ? "failed" : outcome === "cancelled" ? "stopped" : "finished";
-  const [only] = reports;
-  if (reports.length === 1 && only !== undefined) {
-    const label = reportLabel(only.label);
-    return {
-      source: {
-        kind: "delegated_task",
-        taskIds,
-        ...(only.childThreadId === undefined ? {} : { childThreadId: only.childThreadId }),
-      },
-      outcome,
-      summary: `Delegated task${label === undefined ? "" : ` "${label}"`} ${verb}`,
-    };
-  }
-  const labels = reports.flatMap((report) => reportLabel(report.label) ?? []);
-  const count =
-    delegatedByRun > taskIds.length
-      ? `${taskIds.length} of ${delegatedByRun}`
-      : `${taskIds.length}`;
-  return {
-    source: { kind: "delegated_task", taskIds },
-    outcome,
-    summary: `${count} delegated tasks ${verb}${labels.length === 0 ? "" : `: ${labels.join(", ")}`}`,
-  };
-}
-
 export function notificationTurnItem(
   item: OrchestrationV2TurnItem,
-  message: Pick<OrchestrationV2ConversationMessage, "notification" | "delegatedCompletion">,
-  tasks: ReadonlyArray<OrchestrationV2Subagent>,
+  message: Pick<OrchestrationV2ConversationMessage, "notification">,
 ): OrchestrationV2TurnItem {
   if (item.type !== "user_message") return item;
-  const notification =
-    message.delegatedCompletion === undefined
-      ? message.notification
-      : delegatedCompletionNotification(message.delegatedCompletion, tasks);
+  const notification = message.notification;
   if (notification === undefined) return item;
   const {
     type: _type,

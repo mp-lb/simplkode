@@ -101,7 +101,7 @@ const local: OrchestrationV2TurnItem[] = [
   item("task", {
     type: "subagent",
     subagentId: subagent.id,
-    origin: "app_owned",
+    origin: "provider_native",
     driver: "codex",
     providerInstanceId: "codex",
     childThreadId: null,

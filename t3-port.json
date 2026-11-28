@@ -203,7 +203,8 @@
     "apps/server/src/checkpointing/Diffs.test.ts": "Tests code that only ran for git repositories; Simplcode doesn't integrate with git.",
     "apps/server/src/orchestration-v2/ShellStream.test.ts": "Tests T3's sidebar stream, which Simplcode removed.",
     "apps/server/src/project/ProjectCloneTracker.test.ts": "Tests code that only ran for git repositories; Simplcode doesn't integrate with git.",
-    "apps/server/src/project/WorktreeSetupTracker.test.ts": "Tests code that only ran for git repositories; Simplcode doesn't integrate with git."
+    "apps/server/src/project/WorktreeSetupTracker.test.ts": "Tests code that only ran for git repositories; Simplcode doesn't integrate with git.",
+    "packages/contracts/src/orchestratorMcp.test.ts": "Tests delegated tasks; Simplcode leaves delegation to the layer above."
   },
   "files": {
     "apps/server/scripts/acp-mock-agent.ts": {
@@ -339,7 +340,7 @@
     "apps/server/src/auth/RpcAuthorization.ts": {
       "source": "apps/server/src/auth/RpcAuthorization.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/auth/serverInternalPaths.ts": {
       "source": "apps/server/src/auth/serverInternalPaths.ts",
@@ -734,7 +735,7 @@
     "apps/server/src/orchestration-v2/delegatedTaskMessage.ts": {
       "source": "apps/server/src/orchestration-v2/delegatedTaskMessage.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/DispatchModeLimit.test.ts": {
       "source": "apps/server/src/orchestration-v2/DispatchModeLimit.test.ts",
@@ -749,7 +750,7 @@
     "apps/server/src/orchestration-v2/EffectOutbox.ts": {
       "source": "apps/server/src/orchestration-v2/EffectOutbox.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/EffectWorker.test.ts": {
       "source": "apps/server/src/orchestration-v2/EffectWorker.test.ts",
@@ -759,7 +760,7 @@
     "apps/server/src/orchestration-v2/EffectWorker.ts": {
       "source": "apps/server/src/orchestration-v2/EffectWorker.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/EventSink.test.ts": {
       "source": "apps/server/src/orchestration-v2/EventSink.test.ts",
@@ -769,7 +770,7 @@
     "apps/server/src/orchestration-v2/EventSink.ts": {
       "source": "apps/server/src/orchestration-v2/EventSink.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/EventStore.ts": {
       "source": "apps/server/src/orchestration-v2/EventStore.ts",
@@ -814,7 +815,7 @@
     "apps/server/src/orchestration-v2/NotificationMailbox.ts": {
       "source": "apps/server/src/orchestration-v2/NotificationMailbox.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/Orchestrator.ts": {
       "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
@@ -884,12 +885,12 @@
     "apps/server/src/orchestration-v2/ProviderContinuationService.test.ts": {
       "source": "apps/server/src/orchestration-v2/ProviderContinuationService.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/ProviderContinuationService.ts": {
       "source": "apps/server/src/orchestration-v2/ProviderContinuationService.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/ProviderEventIngestor.test.ts": {
       "source": "apps/server/src/orchestration-v2/ProviderEventIngestor.test.ts",
@@ -909,7 +910,7 @@
     "apps/server/src/orchestration-v2/ProviderRuntimeRecoveryService.ts": {
       "source": "apps/server/src/orchestration-v2/ProviderRuntimeRecoveryService.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/ProviderSessionManager.test.ts": {
       "source": "apps/server/src/orchestration-v2/ProviderSessionManager.test.ts",
@@ -919,7 +920,7 @@
     "apps/server/src/orchestration-v2/ProviderSessionManager.ts": {
       "source": "apps/server/src/orchestration-v2/ProviderSessionManager.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/ProviderSessionTransitionPolicy.test.ts": {
       "source": "apps/server/src/orchestration-v2/ProviderSessionTransitionPolicy.test.ts",
@@ -949,7 +950,7 @@
     "apps/server/src/orchestration-v2/ProviderTurnControlService.ts": {
       "source": "apps/server/src/orchestration-v2/ProviderTurnControlService.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/ProviderTurnStartService.test.ts": {
       "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.test.ts",
@@ -974,12 +975,12 @@
     "apps/server/src/orchestration-v2/QueuedRunOrder.test.ts": {
       "source": "apps/server/src/orchestration-v2/QueuedRunOrder.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/QueuedRunOrder.ts": {
       "source": "apps/server/src/orchestration-v2/QueuedRunOrder.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/ResourceCleanupService.ts": {
       "source": "apps/server/src/orchestration-v2/ResourceCleanupService.ts",
@@ -989,22 +990,22 @@
     "apps/server/src/orchestration-v2/RestartBackgroundNote.test.ts": {
       "source": "apps/server/src/orchestration-v2/RestartBackgroundNote.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/RestartBackgroundNote.ts": {
       "source": "apps/server/src/orchestration-v2/RestartBackgroundNote.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/RestartContinuation.test.ts": {
       "source": "apps/server/src/orchestration-v2/RestartContinuation.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/RestartContinuation.ts": {
       "source": "apps/server/src/orchestration-v2/RestartContinuation.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/RunExecutionService.test.ts": {
       "source": "apps/server/src/orchestration-v2/RunExecutionService.test.ts",
@@ -1029,12 +1030,12 @@
     "apps/server/src/orchestration-v2/RunMetrics.test.ts": {
       "source": "apps/server/src/orchestration-v2/RunMetrics.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/RunMetrics.ts": {
       "source": "apps/server/src/orchestration-v2/RunMetrics.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/runOutput.test.ts": {
       "source": "apps/server/src/orchestration-v2/runOutput.test.ts",
@@ -2309,7 +2310,7 @@
     "apps/server/src/orchestration-v2/ThreadDeletion.ts": {
       "source": "apps/server/src/orchestration-v2/ThreadDeletion.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/ThreadFind.test.ts": {
       "source": "apps/server/src/orchestration-v2/ThreadFind.test.ts",
@@ -2329,7 +2330,7 @@
     "apps/server/src/orchestration-v2/ThreadForkService.ts": {
       "source": "apps/server/src/orchestration-v2/ThreadForkService.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/threadHistoryPaging.test.ts": {
       "source": "apps/server/src/orchestration-v2/threadHistoryPaging.test.ts",
@@ -2349,12 +2350,12 @@
     "apps/server/src/orchestration-v2/ThreadManagementService.test.ts": {
       "source": "apps/server/src/orchestration-v2/ThreadManagementService.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/ThreadManagementService.ts": {
       "source": "apps/server/src/orchestration-v2/ThreadManagementService.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/ThreadMessageIntake.test.ts": {
       "source": "apps/server/src/orchestration-v2/ThreadMessageIntake.test.ts",
@@ -3469,7 +3470,7 @@
     "apps/server/src/project/ProjectService.ts": {
       "source": "apps/server/src/project/ProjectService.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/project/RepositoryIdentityResolver.ts": {
       "source": "apps/server/src/project/RepositoryIdentityResolver.ts",
@@ -4421,15 +4422,10 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "packages/contracts/src/orchestratorMcp.test.ts": {
-      "source": "packages/contracts/src/orchestratorMcp.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "packages/contracts/src/orchestratorMcp.ts": {
       "source": "packages/contracts/src/orchestratorMcp.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/contracts/src/peerLink.ts": {
       "source": "packages/contracts/src/peerLink.ts",
@@ -4979,7 +4975,7 @@
     "packages/provider-core/src/server/IdAllocator.ts": {
       "source": "packages/provider-core/src/server/IdAllocator.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-core/src/server/instanceEnvironment.test.ts": {
       "source": "packages/provider-core/src/server/instanceEnvironment.test.ts",
@@ -5034,7 +5030,7 @@
     "packages/provider-core/src/server/mcpSession.ts": {
       "source": "packages/provider-core/src/server/mcpSession.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-core/src/server/mcpToolPresentation.test.ts": {
       "source": "packages/provider-core/src/server/mcpToolPresentation.test.ts",
@@ -5064,12 +5060,12 @@
     "packages/provider-core/src/server/notification.test.ts": {
       "source": "packages/provider-core/src/server/notification.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-core/src/server/notification.ts": {
       "source": "packages/provider-core/src/server/notification.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-core/src/server/orchestrationInstructions.test.ts": {
       "source": "packages/provider-core/src/server/orchestrationInstructions.test.ts",
@@ -5114,7 +5110,7 @@
     "packages/provider-core/src/server/ProviderContinuationRequests.ts": {
       "source": "packages/provider-core/src/server/ProviderContinuationRequests.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-core/src/server/ProviderEventLoggers.ts": {
       "source": "packages/provider-core/src/server/ProviderEventLoggers.ts",
@@ -5184,7 +5180,7 @@
     "packages/provider-core/src/server/subagentProjection.ts": {
       "source": "packages/provider-core/src/server/subagentProjection.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-core/src/server/textGeneration.ts": {
       "source": "packages/provider-core/src/server/textGeneration.ts",
@@ -5914,7 +5910,7 @@
     "packages/shared/src/orchestrationV2DedupedBodies.test.ts": {
       "source": "packages/shared/src/orchestrationV2DedupedBodies.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/shared/src/orchestrationV2DedupedBodies.ts": {
       "source": "packages/shared/src/orchestrationV2DedupedBodies.ts",
@@ -5939,7 +5935,7 @@
     "packages/shared/src/orchestrationV2PendingBackgroundWork.ts": {
       "source": "packages/shared/src/orchestrationV2PendingBackgroundWork.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/shared/src/orchestrationV2ThreadError.ts": {
       "source": "packages/shared/src/orchestrationV2ThreadError.ts",

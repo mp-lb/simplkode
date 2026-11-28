@@ -1,7 +1,7 @@
 import { makeAssistantStreamingFilter } from "./assistantStreaming.ts";
 import { resolveProjectSettings } from "@mp-lb/simplcode-shared/projectSettings";
 import {
-  isDelegatedAppThread,
+  isSubagentAppThread,
   isOrchestrationV2WorkActive,
   CommandId,
   type EventId,
@@ -848,11 +848,8 @@ export const layer: Layer.Layer<
             : [];
         // The run settles now; turn-end checkpoint capture follows on this thread's effect lane.
         const persistedStatus = input.terminal.status;
-        // Omit delegatedCompletion; the startup snapshot must not overwrite newer acknowledgements, successors, or Stop barriers.
-        const { delegatedCompletion: _delegatedCompletion, ...runWithoutDelegatedCompletion } =
-          input.run;
         const finalizedRun: OrchestrationV2Run = {
-          ...runWithoutDelegatedCompletion,
+          ...input.run,
           status: persistedStatus,
           completedAt,
         };
@@ -2042,7 +2039,7 @@ export const layer: Layer.Layer<
               return yield* shouldStopProviderEventIngestion;
             }),
             Ref.get(rootTerminalSeen).pipe(Effect.map((seen) => !seen)),
-            { threadId: input.run.threadId, delegated: isDelegatedAppThread(input.appThread) },
+            { threadId: input.run.threadId, delegated: isSubagentAppThread(input.appThread) },
           )
           .pipe(
             Effect.ensuring(closeIdleFlush),

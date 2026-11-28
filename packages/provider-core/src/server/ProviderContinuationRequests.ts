@@ -3,7 +3,6 @@ import {
   MessageId,
   ProviderDriverKind,
   ProviderThreadId,
-  RunId,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
 import * as Context from "effect/Context";
@@ -18,12 +17,7 @@ export interface ProviderContinuationRequest {
   readonly driver: ProviderDriverKind;
   readonly detail: string | null;
   readonly notification?: OrchestrationV2Notification;
-  readonly delegatedCompletion?: {
-    readonly parentRunId: RunId;
-    readonly generation: number;
-    readonly messageId: MessageId;
-  };
-  /** adapter_buffered (default) ingests existing CLI output; message_text delivers app-owned wake text. */
+  /** adapter_buffered (default) ingests existing CLI output; message_text delivers the wake text as a prompt. */
   readonly delivery?: "adapter_buffered" | "message_text";
   readonly messageId?: MessageId;
   readonly dispatchIfCurrent?: <A, E, R>(
