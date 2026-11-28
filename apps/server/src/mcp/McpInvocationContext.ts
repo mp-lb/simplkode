@@ -23,8 +23,6 @@ const ALL_MCP_CAPABILITIES = [
   "orchestration",
   "worktree",
   "device",
-  "pull-requests",
-  "issues",
   "background-wait",
 ] as const;
 export type McpCapability = (typeof ALL_MCP_CAPABILITIES)[number];

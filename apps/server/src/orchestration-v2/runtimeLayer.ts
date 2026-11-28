@@ -1,5 +1,5 @@
 // Modified from T3 Code: Simplcode doesn't port workflows, peer links, secret
-// requests, feedback cards or guest sharing, so their services aren't wired in.
+// requests or feedback cards, so their services aren't wired in.
 import * as Layer from "effect/Layer";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as OrchestrationCommandReceipts from "../persistence/OrchestrationCommandReceipts.ts";

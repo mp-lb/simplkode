@@ -62,7 +62,6 @@ import {
 } from "./settingsSecrets.ts";
 
 export {
-  resolveReviewGuideModelSelection,
   resolveSourceControlWriterModelSelection,
 } from "@mp-lb/simplcode-shared/serverSettings";
 
@@ -469,10 +468,8 @@ const ATOMIC_SETTINGS_KEYS: ReadonlySet<string> = new Set([
   "automaticGitFetchInterval",
   "providerHealthRefreshInterval",
   "sourceControlWriterModelSelection",
-  "reviewGuideModelSelection",
   "textGenerationModelSelection",
   "fallbackModelSelection",
-  "pullRequestMergeMethod",
   // Empty by default, these hold one whole value, which a managed policy can default.
   ...Object.entries(DEFAULT_SERVER_SETTINGS).flatMap(([key, value]) =>
     value === null ? [key] : [],

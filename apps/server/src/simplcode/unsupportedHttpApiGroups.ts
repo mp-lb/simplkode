@@ -15,7 +15,6 @@ type UnsupportedGroup =
   | "orchestration"
   | "projects"
   | "mcpOAuth"
-  | "pullRequests"
   | "voice"
   | "connect"
   | "peerLink"
@@ -48,7 +47,6 @@ export const layer = Layer.mergeAll(
   unsupportedGroup("orchestration"),
   unsupportedGroup("projects"),
   unsupportedGroup("mcpOAuth"),
-  unsupportedGroup("pullRequests"),
   unsupportedGroup("voice").pipe(Layer.provideMerge(voiceBodyLimit)),
   unsupportedGroup("connect"),
   unsupportedGroup("peerLink"),

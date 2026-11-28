@@ -1,8 +1,6 @@
 import * as Schema from "effect/Schema";
 
 import {
-  GuestMessageId,
-  GuestShareId,
   IsoDateTime,
   ProjectId,
   RunId,
@@ -10,11 +8,10 @@ import {
   ThreadId,
   TrimmedNonEmptyString,
 } from "./baseSchemas.ts";
-import { ThreadPullRequestKey } from "./threadPullRequest.ts";
 
 /**
  * Milestones are the coarse state changes worth telling someone about: a turn ended, an agent
- * waits on a person, a guest asked something, a watched pull request woke its thread.
+ * waits on a person.
  * They are derived from the authoritative stores and kept only in memory, so a consumer that
  * needs the full state reads it from those stores.
  */
@@ -23,7 +20,7 @@ export type MilestoneId = typeof MilestoneId.Type;
 
 /** Who caused a milestone, as far as the server knows. */
 export const MilestoneActor = Schema.Struct({
-  type: Schema.Literals(["user", "agent", "system", "guest"]),
+  type: Schema.Literals(["user", "agent", "system"]),
   id: Schema.optional(TrimmedNonEmptyString),
   label: Schema.optional(TrimmedNonEmptyString),
 });
@@ -78,29 +75,6 @@ export const MilestoneEvent = Schema.Union([
   }),
   Schema.Struct({
     ...MilestoneEnvelope.fields,
-    type: Schema.Literal("thread.guest_request"),
-    shareId: GuestShareId,
-    guestMessageId: GuestMessageId,
-  }),
-  Schema.Struct({
-    ...MilestoneEnvelope.fields,
-    type: Schema.Literal("thread.guest_request_resolved"),
-    shareId: GuestShareId,
-    guestMessageId: GuestMessageId,
-    /** `closed` when the link was closed or replaced with the request still waiting. */
-    resolution: Schema.Literals(["sent", "dismissed", "closed"]),
-  }),
-  Schema.Struct({
-    ...MilestoneEnvelope.fields,
-    type: Schema.Literal("pr.watch_wake"),
-    pullRequests: Schema.Array(ThreadPullRequestKey),
-    outcome: Schema.Literals(["completed", "failed", "cancelled", "updated", "unknown"]),
-    summary: Schema.String,
-    /** The watch ended with this wake, as a merge, a close or a read failure ends it. */
-    watchEnded: Schema.Boolean,
-  }),
-  Schema.Struct({
-    ...MilestoneEnvelope.fields,
     ...WorkflowRunFields,
     type: Schema.Literal("workflow.run_started"),
   }),
@@ -148,9 +122,6 @@ export const MilestoneEventType = Schema.Literals([
   "thread.run_settled",
   "thread.needs_input",
   "thread.input_resolved",
-  "thread.guest_request",
-  "thread.guest_request_resolved",
-  "pr.watch_wake",
   "workflow.run_started",
   "workflow.needs_input",
   "workflow.input_resolved",

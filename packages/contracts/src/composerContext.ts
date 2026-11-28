@@ -6,15 +6,11 @@ import { AssistantCitation } from "./assistantCitations.ts";
 import {
   EnvironmentId,
   ForwardCompatibleArray,
-  GuestMessageId,
-  GuestShareId,
   NonNegativeInt,
-  PositiveInt,
   ThreadId,
   TrimmedNonEmptyString,
   TurnItemId,
 } from "./baseSchemas.ts";
-import { GUEST_MESSAGE_MAX_LENGTH, GUEST_NAME_MAX_LENGTH } from "./guestShare.ts";
 
 /** Image and file records reference `ChatAttachment` ids, never bytes. */
 
@@ -72,17 +68,6 @@ const ContextLabel = Schema.String.check(Schema.isMaxLength(COMPOSER_CONTEXT_LAB
 const BoundedString = (max: number) => Schema.String.check(Schema.isMaxLength(max));
 const ShortString = BoundedString(2_048);
 const NullableShortString = Schema.NullOr(ShortString);
-
-export const PullRequestContextMetadata = Schema.Struct({
-  number: PositiveInt,
-  title: ShortString,
-  url: ShortString,
-  headBranch: ShortString,
-  baseBranch: ShortString,
-  state: Schema.Literals(["open", "closed", "merged"]),
-  isDraft: Schema.Boolean,
-});
-export type PullRequestContextMetadata = typeof PullRequestContextMetadata.Type;
 
 const recordBase = {
   version: Schema.Literal(1),
@@ -191,7 +176,6 @@ export const ReviewCommentContextRecord = Schema.Struct({
   text: BoundedString(COMPOSER_CONTEXT_REVIEW_TEXT_MAX_CHARS),
   diff: BoundedString(COMPOSER_CONTEXT_REVIEW_DIFF_MAX_CHARS),
   fenceLanguage: Schema.optionalKey(BoundedString(64)),
-  pullRequest: Schema.optionalKey(PullRequestContextMetadata),
 }).check(Schema.makeFilter((record) => record.endIndex >= record.startIndex));
 export type ReviewCommentContextRecord = typeof ReviewCommentContextRecord.Type;
 
@@ -298,23 +282,9 @@ export type ComposerContextRecord = typeof ComposerContextRecord.Type;
 export const COMPOSER_CONTEXT_MAX_RECORDS = 200;
 const COMPOSER_CONTEXT_MAX_SERIALIZED_CHARS = 16_000_000;
 
-/**
- * Marks a user message as a guest's, sent by the owner. The message `text` keeps the attributed
- * form the agent reads; clients show `text` here with `name` beside it. Only the server sets it.
- */
-export const GuestMessageAttribution = Schema.Struct({
-  guestMessageId: GuestMessageId,
-  name: TrimmedNonEmptyString.check(Schema.isMaxLength(GUEST_NAME_MAX_LENGTH)),
-  text: Schema.String.check(Schema.isMaxLength(GUEST_MESSAGE_MAX_LENGTH)),
-  /** The link the guest used. Only that link's guest may load the message's files. */
-  shareId: Schema.optional(GuestShareId),
-});
-export type GuestMessageAttribution = typeof GuestMessageAttribution.Type;
-
 /** Structured context riding on a user message. Undecodable records are dropped, not fatal. */
 export const OrchestrationMessageContext = Schema.Struct({
   version: Schema.Literal(1),
-  guest: Schema.optional(GuestMessageAttribution),
   records: Schema.Array(Schema.Unknown)
     .check(
       Schema.isMaxLength(COMPOSER_CONTEXT_MAX_RECORDS),

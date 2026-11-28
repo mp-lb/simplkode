@@ -30,8 +30,6 @@
     "@mp-lb/simplcode-secret-provider-core": "workspace:*",
     "@mp-lb/simplcode-sessions": "workspace:*",
     "@mp-lb/simplcode-shared": "workspace:*",
-    "@mp-lb/simplcode-source-control-core": "workspace:*",
-    "@mp-lb/simplcode-source-control-definitions": "workspace:*",
     "@mp-lb/simplcode-tailscale": "workspace:*",
     "@opencode-ai/sdk": "1.15.13",
     "character-entities": "2.0.2",

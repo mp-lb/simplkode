@@ -10,7 +10,6 @@ import {
   ProviderDriverKind,
   ProviderInstanceId,
   ProjectId,
-  IssueTrackerKind,
   SecretProviderId,
   ThreadId,
   TurnItemId,
@@ -55,7 +54,7 @@ describe("RPC authorization scopes", () => {
   });
 
   it("lets only a session that operates threads approve sending a feedback report", () => {
-    // Guest links have no RPC session, and read-only sessions lack this scope.
+    // Read-only sessions lack this scope.
     expect(requiredScopeForRpcMethod(WS_METHODS.agentFeedbackAnswerRequest)).toBe(
       AuthOrchestrationOperateScope,
     );
@@ -166,56 +165,6 @@ describe("RPC scope middleware", () => {
   );
 });
 
-it.effect("allows issue reads but requires a source-control grant before commenting", () =>
-  Effect.gen(function* () {
-    const tested = [WS_METHODS.issuesList, WS_METHODS.issuesComment] as const;
-    const group = WsRpcGroup.omit(
-      ...[...WsRpcGroup.requests.keys()].filter(
-        (tag): tag is Exclude<keyof typeof RPC_REQUIRED_SCOPES, (typeof tested)[number]> =>
-          !(tested as ReadonlyArray<string>).includes(tag),
-      ),
-    );
-    const comments: string[] = [];
-    const handlers = Layer.mergeAll(
-      group.toLayerHandler(WS_METHODS.issuesList, () =>
-        Effect.succeed({ entries: [], trackers: [], errors: [], viewers: {}, nextCursors: {} }),
-      ),
-      group.toLayerHandler(WS_METHODS.issuesComment, ({ body }) =>
-        Effect.sync(() => {
-          comments.push(body);
-        }),
-      ),
-    );
-    const reader = yield* RpcTest.makeClient(group).pipe(
-      Effect.provide(Layer.merge(handlers, RpcAuthorization.layer([AuthOrchestrationReadScope]))),
-    );
-    const comment = {
-      projectId: ProjectId.make("web"),
-      tracker: IssueTrackerKind.make("github"),
-      scope: "acme/web",
-      key: "42",
-      body: "Repro attached.",
-    };
-
-    expect((yield* reader[WS_METHODS.issuesList]({ state: "open" })).entries).toEqual([]);
-    expect(yield* reader[WS_METHODS.issuesComment](comment).pipe(Effect.flip)).toMatchObject({
-      _tag: "EnvironmentAuthorizationError",
-      requiredPermission: AuthSourceControlWriteScope,
-    });
-    expect(comments).toEqual([]);
-
-    const writer = yield* RpcTest.makeClient(group).pipe(
-      Effect.provide(
-        Layer.merge(
-          handlers,
-          RpcAuthorization.layer([AuthOrchestrationReadScope, AuthSourceControlWriteScope]),
-        ),
-      ),
-    );
-    yield* writer[WS_METHODS.issuesComment](comment);
-    expect(comments).toEqual(["Repro attached."]);
-  }).pipe(Effect.scoped),
-);
 
 it.effect("reads a linked environment's thread only for a client that may read threads here", () =>
   Effect.gen(function* () {
@@ -355,21 +304,18 @@ it.effect("pairs a client with a linked environment only for one that may hand o
   }).pipe(Effect.scoped),
 );
 
-it.effect("hands out a link code or a guest link only within what the session itself holds", () =>
+it.effect("hands out a link code only within what the session itself holds", () =>
   Effect.gen(function* () {
     const group = WsRpcGroup.omit(
       ...[...WsRpcGroup.requests.keys()].filter(
         (
           tag,
-        ): tag is Exclude<
-          keyof typeof RPC_REQUIRED_SCOPES,
-          typeof WS_METHODS.peerLinksPairLink | typeof WS_METHODS.guestShareCreate
-        > => tag !== WS_METHODS.peerLinksPairLink && tag !== WS_METHODS.guestShareCreate,
+        ): tag is Exclude<keyof typeof RPC_REQUIRED_SCOPES, typeof WS_METHODS.peerLinksPairLink> =>
+          tag !== WS_METHODS.peerLinksPairLink,
       ),
     );
     let handled = 0;
     const environmentId = EnvironmentId.make("environment-box");
-    const threadId = ThreadId.make("thread-1");
     const handlers = Layer.mergeAll(
       group.toLayerHandler(WS_METHODS.peerLinksPairLink, () =>
         Effect.sync(() => {
@@ -383,9 +329,6 @@ it.effect("hands out a link code or a guest link only within what the session it
           };
         }),
       ),
-      group.toLayerHandler(WS_METHODS.guestShareCreate, () =>
-        Effect.sync(() => handled++).pipe(Effect.andThen(Effect.die("no share in this test"))),
-      ),
     );
     const clientWith = (scopes: Parameters<typeof RpcAuthorization.layer>[0]) =>
       RpcTest.makeClient(group).pipe(
@@ -398,9 +341,6 @@ it.effect("hands out a link code or a guest link only within what the session it
       yield* manager[WS_METHODS.peerLinksPairLink]({ environmentId, access: "read-only" }).pipe(
         Effect.flip,
       ),
-    ).toMatchObject({ requiredPermission: AuthOrchestrationReadScope });
-    expect(
-      yield* manager[WS_METHODS.guestShareCreate]({ threadId }).pipe(Effect.flip),
     ).toMatchObject({ requiredPermission: AuthOrchestrationReadScope });
 
     const supervisor = yield* clientWith([
@@ -420,8 +360,6 @@ it.effect("hands out a link code or a guest link only within what the session it
       (yield* supervisor[WS_METHODS.peerLinksPairLink]({ environmentId, access: "auto" })).type,
     ).toBe("unsupported");
     expect(handled).toBe(1);
-    yield* supervisor[WS_METHODS.guestShareCreate]({ threadId }).pipe(Effect.exit);
-    expect(handled).toBe(2);
   }).pipe(Effect.scoped),
 );
 
@@ -778,42 +716,6 @@ it.effect("answering a secret request with a reference needs provider management
   }),
 );
 
-it.effect("requires task permission before attaching a prepared worktree to a thread", () =>
-  Effect.gen(function* () {
-    const group = WsRpcGroup.omit(
-      ...[...WsRpcGroup.requests.keys()].filter(
-        (
-          tag,
-        ): tag is Exclude<
-          keyof typeof RPC_REQUIRED_SCOPES,
-          typeof WS_METHODS.gitPreparePullRequestThread
-        > => tag !== WS_METHODS.gitPreparePullRequestThread,
-      ),
-    );
-    let handled = false;
-    const client = yield* RpcTest.makeClient(group).pipe(
-      Effect.provide(
-        Layer.mergeAll(
-          group.toLayerHandler(WS_METHODS.gitPreparePullRequestThread, () =>
-            Effect.sync(() => {
-              handled = true;
-            }).pipe(Effect.andThen(Effect.never)),
-          ),
-          RpcAuthorization.layer([AuthSourceControlWriteScope]),
-        ),
-      ),
-    );
-    expect(
-      yield* client[WS_METHODS.gitPreparePullRequestThread]({
-        cwd: "/repo",
-        reference: "42",
-        mode: "worktree",
-        threadId: ThreadId.make("thread"),
-      }).pipe(Effect.flip),
-    ).toMatchObject({ requiredPermission: AuthOrchestrationOperateScope });
-    expect(handled).toBe(false);
-  }),
-);
 
 describe("thread context authorization", () => {
   const group = WsRpcGroup.omit(
