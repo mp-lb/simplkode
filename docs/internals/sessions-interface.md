@@ -1,22 +1,70 @@
-# Sessions interface
+# Sessions interface: the agent abstraction
 
-`packages/sessions` (`@mp-lb/simplcode-sessions`) is the one way clients start, drive and watch agent chat sessions. The desktop UI uses only it; a CLI or an orchestrator that spins off sessions would use the same calls.
+`packages/sessions` (`@mp-lb/simplcode-sessions`) is Simplcode's agent abstraction: the one way clients start, drive and watch agents. The desktop UI uses only it. A CLI, or an orchestrator that runs a pool of agents, would use the same calls.
 
-Think of a session like `docker run`: you give it a prompt, a model and optionally an access level, and it runs in its own contained environment. Clients never see how the server runs it.
+Think of a session like `docker run`: you give it a prompt, a model and optionally an access level, and an agent starts working. Clients never see how the server runs it.
+
+## Decisions
+
+These shape everything below. Revisit them deliberately, not by drift.
+
+### A session is an agent, not a project
+
+A session has no project, repository or branch. It can optionally list working folders, any number of them, and none is primary.
+
+Why: changes often cut across projects, and a change can belong to two projects equally. Agents also do work that isn't code. A lean session that knows nothing about projects works for all of it, and makes a good building block for orchestration.
+
+### Smart agents, simple orchestrator
+
+The orchestrator stays simple. It doesn't do git, worktrees, branches, pull requests or diffs. Agents do those things themselves when they're told to, through their instructions or the prompt.
+
+Why: agents are capable enough to manage this, and keeping it out of the core keeps the abstraction small and reusable. T3 Code made the opposite choice because it's built around one workflow (thread, branch, pull request). Simplcode is built around agents.
+
+### No undo, diffs or checkpoints
+
+Simplcode doesn't snapshot work between turns and can't roll back a turn's changes. You give an agent a well-scoped task and let it finish. If it goes wrong, you throw the work away and start again.
+
+Why: per-turn undo is overkill for how agents are used now, and leaving it out removes a lot of complexity. This is a large part of what "simple" means. (The ported engine's git and checkpoint services are stubs; see [t3-port.md](t3-port.md).)
+
+### Permissions follow Claude Code
+
+Claude Code is the reference. Its full-access mode can write anywhere on the machine, and so can Simplcode's by default. Permissions are two separate settings:
+
+- **Access:** how much the agent asks before acting (`ask`, `edits`, `auto` or `full`).
+- **Scope** (planned): where the agent may change things:
+  - the whole system (the default);
+  - the repos folder;
+  - chosen folders.
+
+Scope fences writes, not reads, because agents need to read docs, configs and other projects. It's a hard fence: a write outside scope is refused even under `ask`. Access only decides prompting inside the fence.
+
+Each provider declares which access levels and scopes it can enforce, and clients only offer those. Claude can enforce all three scopes: it blocks writes outside the working folders in its file tools, and runs shell commands in its sandbox. Other providers may offer only the whole system.
+
+### The repos folder (planned)
+
+Most people keep their projects in one folder. Simplcode asks for it once, as a setting for the whole machine, and tells every agent where it is, so you can mention a project by name without giving its path.
+
+Sessions start in their own hidden scratch folder rather than the repos folder, so agents don't leave stray files there. A provider that needs folders up front gets the session's chosen folders, or the repos folder when none were chosen.
+
+### Claude comes first
+
+Claude Code is the priority provider. Other providers follow its behaviour where they can, and their limits show up as fewer options rather than as different concepts.
 
 ## The calls
 
-| Call             | What it does                                                                        |
-| ---------------- | ----------------------------------------------------------------------------------- |
-| `sessions.start` | Starts a session from `{ prompt, model, access? }` and returns its id.              |
-| `send`           | Sends a follow-up prompt; while the agent works, it steers it.                      |
-| `stop`           | Stops the agent's current work. The session stays open.                             |
-| `respond`        | Answers an approval or the agent's questions.                                       |
-| `update`         | Changes the model or access level from the next turn.                               |
-| `list`           | A live list of every session.                                                       |
-| `watch`          | A live transcript: a snapshot, then each change. `applyTranscriptEvent` folds them. |
-| `providers`      | A live list of the providers on this machine and their models.                      |
-| `prepareUpload`  | Prepares an attachment; the client then POSTs its bytes to the returned URL.        |
+| Call            | What it does                                                                        |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `start`         | Starts a session from `{ prompt, model, access? }` and returns its id.              |
+| `send`          | Sends a follow-up prompt; while the agent works, it steers it.                      |
+| `stop`          | Stops the agent's current work. The session stays open.                             |
+| `respond`       | Answers an approval or the agent's questions.                                       |
+| `update`        | Changes the model or access level from the next turn.                               |
+| `list`          | A live list of every session.                                                       |
+| `watch`         | A live transcript: a snapshot, then each change. `applyTranscriptEvent` folds them. |
+| `providers`     | A live list of the providers on this machine and their models.                      |
+| `prepareUpload` | Prepares an attachment; the client then POSTs its bytes to the returned URL.        |
+
+Planned: `start` and `update` take optional `scope` and `folders`, sessions report them, and providers list the scopes they support.
 
 The protocol is an Effect RPC group, `SessionsRpcs`, so the server and every client share one typed definition. `makeSessionsClient(sessionsSocketUrl({ httpBaseUrl, bearerToken }))` gives a typed client (`client.start(...)`, `client.watch(...)`) that reconnects on its own.
 
@@ -25,11 +73,13 @@ The protocol is an Effect RPC group, `SessionsRpcs`, so the server and every cli
 - **Prompt:** text plus uploaded attachment ids.
 - **Model:** `{ provider, model }`, such as `{ provider: "claude", model: "claude-opus-5-5" }`.
 - **Access:** `ask`, `edits`, `auto` or `full`.
+- **Scope** (planned): the whole system, the repos folder, or chosen folders.
+- **Folders** (planned): optional absolute paths the agent works in. They're required only when the scope is chosen folders.
 - **Transcript:** the session summary, its entries (`user`, `assistant`, `thinking`, `tool`, `notice`) and the requests the agent is waiting on (`approval` or `questions`).
 
-## No folders
+## Folders
 
-The interface takes no directory. Every agent CLI needs a working folder, so the server gives each session its own hidden scratch folder. Users mention projects in the prompt and the agent finds them.
+Every agent CLI needs a working folder, so the server gives each session its own hidden scratch folder. Until scope and folders are built, users mention projects in the prompt and the agent finds them.
 
 ## What sits behind it
 
@@ -49,3 +99,4 @@ Providers plug in beneath the engine through its driver system. A provider's id 
 
 - A transcript shows a thread's most recent history window, as T3's own snapshots do.
 - Uploads not sent within the server's lifetime are forgotten.
+- Under `full` access an agent can write anywhere your user account can, until scope is built.
