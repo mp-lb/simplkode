@@ -1,0 +1,120 @@
+# Claude
+
+Claude Code, through the Claude Agent SDK. It's the priority provider (see [sessions-interface.md](../sessions-interface.md#claude-comes-first)). Facts here are as of 2026-11-28, from the ported adapter.
+
+Main code: `apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts` (the adapter, about 16k lines), `apps/server/src/provider/Drivers/Claude*.ts` and `apps/server/src/provider/ClaudeProvider.ts` (the driver and status), `apps/server/src/provider/claudeUsageLimits.ts` and `claudeResetCredits.ts`.
+
+## At a glance
+
+|               |                                                                                                         |
+| ------------- | ------------------------------------------------------------------------------------------------------- |
+| Runs as       | The Agent SDK's `query()`, in the server process, driving the installed `claude` CLI as a child process |
+| Sign-in       | Not in the app: the user runs `claude auth login`                                                       |
+| Access levels | All four: ask, edits, auto, full                                                                        |
+| Scope         | Not enforced yet. Claude can enforce all three scopes (write-blocking settings plus its sandbox)        |
+| Attachments   | Images (gif, jpeg, png, webp) and PDFs inline; other files by path                                      |
+| Subagents     | Native, shown as child threads; background tasks wake the agent                                         |
+| Plan mode     | Reachable today; to be disabled                                                                         |
+| Usage limits  | Five-hour and seven-day windows, live updates, reset credits                                            |
+| Tests         | 20 Claude replay fixtures plus shared ones, run by `ClaudeReplayFixtures.integration.test.ts`           |
+
+## How it runs
+
+The server calls the SDK's `query()` (SDK 0.3.321). The SDK runs the CLI as a child process; the adapter spawns it through its own `spawnClaudeCodeProcess`, which on Unix wraps it in a process group so the whole tree dies with the server. There's one long-lived CLI process per thread, fed from a prompt queue.
+
+The SDK's bundled CLI is never used: the `binaryPath` setting (default `claude`) is always passed as `pathToClaudeCodeExecutable`. On Windows, `.cmd` and `.ps1` shims are resolved to the real executable.
+
+Versions are checked with `claude --version`, and each model in the model manifest can carry a minimum and maximum CLI version, which drives upgrade messages. When the CLI is updated, the running process is replaced.
+
+## Data and resume
+
+Claude's data lives in `~/.claude`, or the instance's `homePath` setting, or an inherited `CLAUDE_CONFIG_DIR`. A custom home is passed as `CLAUDE_CONFIG_DIR` rather than `HOME`, so macOS Keychain sign-in keeps working.
+
+The engine generates each session's id. The first turn sends it as `sessionId`; later turns `resume` it. On resume the engine reads the session's history and sets `resumeSessionAt` to cut off trailing "Request interrupted" rows. A missing transcript fails with `ClaudeConversationNotFoundError`.
+
+## Sign-in
+
+There's no sign-in flow in the app. The driver has no auth controller, so the auth service reports that Claude doesn't support sign-in. Status comes from a probe `query()` that reads the account fields of the init message. Only "no token source, no API key, no email, no subscription" counts as signed out; Bedrock and custom `ANTHROPIC_BASE_URL` setups count as signed in. A signed-out user is told to run `claude auth login`.
+
+## Models
+
+The model list comes from the bundled `apps/server/src/provider/model-manifest.json`, merged with the models the CLI reports. The default is `claude-opus-5-5`. Options include effort (low to max, plus `ultracode` and `ultrathink`), fast mode and context window. Thinking summaries are on unless the user's settings turn them off.
+
+The manifest is refreshed hourly from T3 Code's GitHub repository (`apps/server/src/provider/ModelManifest.ts`), so Simplcode's model list currently depends on T3's.
+
+## Access
+
+| Simplcode | Claude permission mode                                      |
+| --------- | ----------------------------------------------------------- |
+| ask       | `default`                                                   |
+| edits     | `acceptEdits`                                               |
+| auto      | `auto`                                                      |
+| full      | `bypassPermissions`, with `allowDangerouslySkipPermissions` |
+
+If the user's Claude settings disable bypass mode, full falls back to auto, and auto falls back to default when that's disabled too. Launch arguments (`--permission-mode`, `--dangerously-skip-permissions`) override the mapping. Claude refuses bypass mode as root; that surfaces as `ClaudeCodeRootRefusalError`.
+
+Under full access, Claude can write anywhere the user's account can. See [Permissions follow Claude Code](../sessions-interface.md#permissions-follow-claude-code).
+
+## Approvals and questions
+
+`canUseTool` turns each permission request into an approval, and `AskUserQuestion` into questions. Decisions: allow once, allow for the session (Claude's suggested rules retargeted to the session), deny (optionally with feedback), and cancel (deny and interrupt). There's no persistent "always allow".
+
+## Folders
+
+The session's working folder is its scratch folder. `additionalDirectories` holds the working folder, any extra workspace folders, the attachments folder and `--add-dir` launch arguments. Claude's own sandbox isn't configured. For scope, see [Permissions follow Claude Code](../sessions-interface.md#permissions-follow-claude-code).
+
+## Attachments
+
+- Images: gif, jpeg, png and webp, sent inline; other image types are rejected.
+- PDFs: sent inline as documents, up to 20 MB each and 28 MB or 100 pages per thread.
+- Everything else: passed as a path in the prompt.
+
+## Subagents and background work
+
+Claude's own subagents become child threads. Background commands, the Monitor tool and scheduled wake-ups are tracked from Claude's task events. When one finishes, the agent wakes and the engine records the wake as a notification. Monitor events are inferred, since Claude sends no notification for them.
+
+## Plan mode
+
+Claude enters plan mode when the engine asks (Simplcode never does), from a `--permission-mode plan` launch argument, or when the agent calls its own `EnterPlanMode` tool. The engine always denies `ExitPlanMode`: it records the plan as a proposed plan and tells Claude to stop.
+
+To forbid it ([No plan mode](../sessions-interface.md#no-plan-mode)): pass `disallowedTools: ["EnterPlanMode", "ExitPlanMode"]` (the option exists but nothing sets it), drop plan from launch arguments, then remove the engine's plan handling.
+
+## Steering and interruption
+
+A message sent mid-turn goes into the live CLI process with priority `next`, because `now` would cancel tools in flight. Foreground subagents are moved to the background first, waiting up to 5 seconds. The steer counts as delivered when the CLI echoes it back.
+
+Stop calls `interrupt()` with a 10-second timeout, then closes the session. If the CLI still hasn't exited, the user is offered a force stop.
+
+## Usage limits
+
+A probe reads the five-hour and seven-day windows, and live `rate_limit_event` frames update them. Reset credits call Anthropic's OAuth usage and reset endpoints with the token from `.credentials.json`, so they don't work on macOS, where the token is in the Keychain.
+
+## Instructions
+
+The system prompt is Claude Code's preset plus an appended part: Simplcode's runtime note (`packages/provider-core/src/server/runtimeInstructions.ts`) and any `--append-system-prompt` launch arguments. T3's orchestration instructions are added only when T3's tool server is attached, which Simplcode doesn't do.
+
+## Quirks
+
+1. A CLI that fails at startup explains itself only on stderr. Only the root refusal and "conversation not found" are surfaced; other errors only reach the logs.
+2. A state machine around prompt echoes decides which results belong to which turn.
+3. Output held back during a turn is released when a permission prompt appears, except for `ExitPlanMode`.
+4. The engine passes the thread title so Claude skips its own naming request.
+5. `/compact` is special: its output isn't a reply, and a compaction that hits a usage limit fails the turn.
+6. CLI start-up gets 5 minutes and MCP registration 90 seconds. A new session that times out registering MCP servers retries under a new id.
+7. Environment variables from a parent Claude session are stripped, along with `ELECTRON_RUN_AS_NODE`.
+8. Bash removal-safety prompts under bypass mode are denied automatically, with guidance.
+9. A model or setting change that needs a new CLI process is refused while background work runs.
+10. A model name that matches an alias is pinned through `ANTHROPIC_DEFAULT_*_MODEL`.
+
+## T3 leftovers to remove
+
+- `CLAUDE_CODE_ENTRYPOINT=t3-code` (`apps/server/src/provider/Drivers/ClaudeHome.ts`), so Claude identifies Simplcode as T3 Code.
+- The model manifest's refresh from T3's repository.
+- The code for T3's tool server for agents (`t3-code`): its tool allowlist, orchestration, device and background-wait instructions, and the Stop hook for T3's wake-ups. Sessions no longer attach it (`configureMcp: false` in `runtimeLayer.ts`), so none of it reaches the agent.
+- Error text that names T3 Code.
+
+## Tests
+
+- `apps/server/src/orchestration-v2/testkit/ClaudeReplayFixtures.integration.test.ts` runs every Claude replay fixture through the real engine: 20 `claude_*` fixtures plus Claude variants of the shared ones (turns, steering, rollback, usage limits, web search, interruption, tool calls). One fixture is skipped; see `SKIPPED_FIXTURES` in `ProviderReplayFixtures.ts`.
+- Unit tests cover the executable lookup, home folder, maintenance, skills, usage limits, reset credits, the model catalog and model options. The adapter itself has no unit test file.
+- `pnpm --filter @mp-lb/simplcode-server e2e` runs real sessions against the installed CLI.

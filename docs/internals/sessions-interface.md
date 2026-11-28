@@ -107,7 +107,7 @@ The server implements the interface over the chat engine ported from T3 Code (se
 
 Nothing from the engine (projects, threads, runs, environments, provider instances, runtime modes) crosses the interface. The engine's concepts stay inside the server, where it can be shrunk or replaced without touching clients.
 
-Providers plug in beneath the engine through its driver system. A provider's id is its driver's (`claude`, `codex`, `opencode`, …); only each driver's default instance is offered.
+Providers plug in beneath the engine through its driver system, and each adapter's behaviour and quirks are documented in [providers/](providers/README.md). A provider's id is its driver's (`claude`, `codex`, `opencode`, …); only each driver's default instance is offered.
 
 ## Known limits
 
