@@ -447,15 +447,6 @@ const contentRowCount = (threadId: ThreadId) =>
     ),
   ).pipe(Effect.map((counts) => counts.reduce((sum, count) => sum + count, 0)));
 
-const searchMatches = (text: string) =>
-  Effect.flatMap(
-    SqlClient.SqlClient,
-    (sql) => sql<{ readonly count: number }>`
-      SELECT COUNT(*) AS count FROM orchestration_v2_message_search
-      WHERE orchestration_v2_message_search MATCH ${`"${text}"`}
-    `,
-  ).pipe(Effect.map((rows) => rows[0]?.count ?? 0));
-
 it.effect("a deleted thread keeps only its tombstone", () =>
   Effect.gen(function* () {
     const maintenance = yield* ProjectionMaintenance.ProjectionMaintenanceV2;
@@ -466,13 +457,11 @@ it.effect("a deleted thread keeps only its tombstone", () =>
     yield* writeThread(deleted, now);
     yield* writeThread(live, now);
     const liveProjection = yield* projections.getThreadProjection(live.id);
-    assert.equal(yield* searchMatches("secret in thread:purge-deleted"), 1);
 
     yield* deleteThread(deleted, now);
     assert.isAbove(yield* maintenance.purgeDeletedThread(deleted.id), 0);
 
     assert.equal(yield* contentRowCount(deleted.id), 0);
-    assert.equal(yield* searchMatches("secret in thread:purge-deleted"), 0);
     assert.deepEqual(yield* remainingEventIds(deleted.id), [
       "event:purge:thread:purge-deleted",
       "event:purge:thread:purge-deleted:deleted",

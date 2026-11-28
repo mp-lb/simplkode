@@ -980,13 +980,6 @@ export const ServerLifecycleWelcomePayload = Schema.Struct({
 });
 export type ServerLifecycleWelcomePayload = typeof ServerLifecycleWelcomePayload.Type;
 
-export const ServerLifecycleLegacyThreadMigrationPayload = Schema.Struct({
-  status: Schema.Union([Schema.Literal("running"), Schema.Literal("complete")]),
-  totalThreadCount: NonNegativeInt,
-});
-export type ServerLifecycleLegacyThreadMigrationPayload =
-  typeof ServerLifecycleLegacyThreadMigrationPayload.Type;
-
 export const ServerLifecycleStreamWelcomeEvent = Schema.Struct({
   version: Schema.Literal(1),
   sequence: NonNegativeInt,
@@ -1003,19 +996,9 @@ export const ServerLifecycleStreamReadyEvent = Schema.Struct({
 });
 export type ServerLifecycleStreamReadyEvent = typeof ServerLifecycleStreamReadyEvent.Type;
 
-export const ServerLifecycleStreamLegacyThreadMigrationEvent = Schema.Struct({
-  version: Schema.Literal(1),
-  sequence: NonNegativeInt,
-  type: Schema.Literal("legacyThreadMigration"),
-  payload: ServerLifecycleLegacyThreadMigrationPayload,
-});
-export type ServerLifecycleStreamLegacyThreadMigrationEvent =
-  typeof ServerLifecycleStreamLegacyThreadMigrationEvent.Type;
-
 export const ServerLifecycleStreamEvent = Schema.Union([
   ServerLifecycleStreamWelcomeEvent,
   ServerLifecycleStreamReadyEvent,
-  ServerLifecycleStreamLegacyThreadMigrationEvent,
 ]);
 export type ServerLifecycleStreamEvent = typeof ServerLifecycleStreamEvent.Type;
 
@@ -1044,15 +1027,8 @@ export class ServerProviderUpdateError extends Schema.TaggedError<ServerProvider
   }
 }
 
-export const DatabaseMigrationProgress = Schema.Struct({
-  current: Schema.Int.check(Schema.isGreaterThan(0)),
-  total: Schema.Int.check(Schema.isGreaterThan(0)),
-});
-export type DatabaseMigrationProgress = typeof DatabaseMigrationProgress.Type;
-
 export const ServerStartupStatus = Schema.Struct({
   status: Schema.Literal("starting"),
-  migration: Schema.NullOr(DatabaseMigrationProgress),
 });
 export type ServerStartupStatus = typeof ServerStartupStatus.Type;
 
@@ -1066,7 +1042,6 @@ export type ServerNpmReleaseInput = typeof ServerNpmReleaseInput.Type;
 
 export const ServerNpmRelease = Schema.Struct({
   version: Schema.String,
-  databaseMigration: Schema.optionalKey(Schema.Int),
 });
 export type ServerNpmRelease = typeof ServerNpmRelease.Type;
 
@@ -1084,8 +1059,6 @@ export const ServerSelfUpdateInput = Schema.Struct({
   targetVersion: TrimmedNonEmptyString,
   /** Desktop-managed hosts move their app to this update track first. Sent only for a track switch. */
   channel: Schema.optionalKey(DesktopUpdateChannelSchema),
-  /** The target release's highest migration; the host refuses to leave Nightly without it. */
-  targetDatabaseMigration: Schema.optionalKey(Schema.Int),
   stageOnly: Schema.optionalKey(Schema.Boolean),
 });
 export type ServerSelfUpdateInput = typeof ServerSelfUpdateInput.Type;

@@ -38,7 +38,6 @@ import * as ProviderSessionManager from "./ProviderSessionManager.ts";
 import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
 import * as ThreadManagementService from "./ThreadManagementService.ts";
 import * as ThreadCommandExecutor from "./ThreadCommandExecutor.ts";
-import * as LegacyV1ThreadImporter from "./legacy/LegacyV1ThreadImporter.ts";
 import {
   ThreadWorktreeRestore,
   WorktreeRecreateError,
@@ -220,7 +219,7 @@ it.effect.each([
   const projectId = ProjectId.make("project:thread-management:worktree-gone");
   const threadId = ThreadId.make("thread:thread-management:worktree-gone");
   const dispatched: Array<string> = [];
-  const layerTest = ThreadManagementService.layerWithLegacyImporter.pipe(
+  const layerTest = ThreadManagementService.layerWithWorktreeRestore.pipe(
     Layer.provide(
       Layer.succeed(ThreadWorktreeRestore, {
         takeRecreated: () => Effect.undefined,
@@ -232,11 +231,6 @@ it.effect.each([
               cause: new Error("branch_checked_out_in_worktree"),
             }),
           ),
-      }),
-    ),
-    Layer.provide(
-      Layer.mock(LegacyV1ThreadImporter.LegacyV1ThreadImporter)({
-        ensureTranscript: () => Effect.succeed({ importedThreadCount: 0, importedMessageCount: 0 }),
       }),
     ),
     Layer.provide(Layer.mock(ProviderSessionManager.ProviderSessionManagerV2)({})),

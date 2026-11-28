@@ -222,10 +222,8 @@ describe("keepIdleConnections", () => {
 describe("rejectRequestsUntilServing", () => {
   it("rejects early HTTP and upgrades, then hands each off to its serving handler", async () => {
     const writeErrors: unknown[] = [];
-    let progress: { current: number; total: number } | null = { current: 2, total: 7 };
     const server = HttpResponseErrorGuard.rejectRequestsUntilServing(
       guardHttpResponseWriteErrors(NodeHttp.createServer(), (error) => writeErrors.push(error)),
-      () => progress,
     );
     const port = await listen(server);
 
@@ -240,18 +238,12 @@ describe("rejectRequestsUntilServing", () => {
       "text/html",
     );
     const startupHtml = startup.body;
-    expect(startupHtml).toContain("Upgrading database (2 of 7)");
+    expect(startupHtml).toContain("Starting T3 Code");
     expect(startupHtml).not.toContain("<script>");
     expect(startup.headers["cache-control"]).toBe("no-store");
     expect(startup.headers["content-security-policy"]).toContain("default-src 'none'");
-    progress = { current: 3, total: 7 };
-    const step = await fetchResponse(port, "/.well-known/t3/environment");
-    expect(JSON.parse(step.body)).toEqual({ status: "starting", migration: progress });
-    progress = null;
-    const finished = await fetchResponse(port, "/.well-known/t3/environment");
-    expect(JSON.parse(finished.body)).toEqual({ status: "starting", migration: null });
-    const finishingPage = await fetchResponse(port, "/", false, "text/html");
-    expect(finishingPage.body).not.toContain("Upgrading database");
+    const status = await fetchResponse(port, "/.well-known/t3/environment");
+    expect(JSON.parse(status.body)).toEqual({ status: "starting" });
 
     const earlyUpgrade = await fetchResponse(port, "/rpc", true);
     expect(earlyUpgrade.statusCode).toBe(503);
