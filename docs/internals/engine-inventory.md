@@ -1,0 +1,145 @@
+# Engine inventory
+
+What the engine ported from T3 Code does, and what Simplcode keeps. Each feature is checked against the decisions in [sessions-interface.md](sessions-interface.md#decisions), and the result drives how the engine gets stripped back (see [t3-port.md](t3-port.md), step 7).
+
+- **Keep:** the agent chat experience: turns, tools, approvals, questions, attachments, queuing, steering, interruption, rewinding, subagents, titles, recovery after crashes and restarts, and the provider adapters. This is the tedious, hard-won part worth copying.
+- **Drop:** orchestration and product features of T3's own: delegated tasks, forks and merge-back, pull requests, sharing, inbox triage, projects beyond the one hidden scratch project, and anything git.
+- **Simplify:** keep the behaviour, remove the parts that exist only for something dropped.
+- **Your call:** a product decision, listed under [Open decisions](#open-decisions).
+
+Sizes are lines of non-test code, as of 2026-11-28. About 370k lines are reachable in total; the engine (`apps/server/src/orchestration-v2`) is about 90k of them, with `Orchestrator.ts` (17.7k) and `ProjectionStore.ts` (10k) holding most of the logic.
+
+## Summary
+
+| Area                                            | Verdict   | Notes                                                                                                                                               |
+| ----------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Turns, runs, transcript, events                 | Keep      | The core.                                                                                                                                           |
+| Queuing, steering, interruption                 | Keep      | `queued-run.*`, `queued-message.promote-to-steer`, `run.interrupt`.                                                                                 |
+| Approvals and questions                         | Keep      | `runtime-request.respond`, `thread.user-input.dismiss`.                                                                                             |
+| Attachments                                     | Keep      | Upload, claims and asset URLs.                                                                                                                      |
+| Rewinding to an earlier message                 | Keep      | `checkpoint.rollback` rewinds the conversation; without git it never restores files.                                                                |
+| Native subagents and background tasks           | Keep      | Claude runs them itself; the engine shows each in a child thread and wakes the agent when one finishes.                                             |
+| Changing model or provider mid-session          | Keep      | A model change to another provider hands the conversation over (`ProviderSwitchService`, `ContextHandoffService`). `update` relies on it.           |
+| Titles                                          | Keep      | Generated from the first message, regenerated on request.                                                                                           |
+| Crash and restart recovery                      | Keep      | `ProviderRuntimeRecoveryService`, `RestartContinuation`, `RestartBackgroundNote`, the effect outbox and worker.                                     |
+| Plan mode                                       | Your call | `thread.interaction-mode.set`.                                                                                                                      |
+| Structured output                               | Your call | `outputSchema` on a message, `run.output.submit`.                                                                                                   |
+| Delegated tasks                                 | Drop      | T3's agents spawning T3 threads through T3's tools.                                                                                                 |
+| Forks and merge-back                            | Drop      |                                                                                                                                                     |
+| Pull requests and issues                        | Drop      | Linking, syncing and watching (`pullRequestWatch.ts`).                                                                                              |
+| Guest sharing                                   | Drop      |                                                                                                                                                     |
+| Inbox triage                                    | Your call | Settle, auto-settle, snooze.                                                                                                                        |
+| Sidebar organisation                            | Your call | Pins, tags, ordering, visits and unread.                                                                                                            |
+| Thread search                                   | Your call | `ThreadFind`, `messageSearchIndex`.                                                                                                                 |
+| Projects                                        | Simplify  | Keep one hidden scratch project; drop named projects, project setup scripts and project settings.                                                   |
+| Workspace preparation                           | Simplify  | Sessions launch into an "existing worktree", so they still pass through T3's preparation step (prepared runs). A plain-folder launch could skip it. |
+| Git, checkpoints, task folders, project cloning | Drop      | Already stubbed; about 4.5k lines never run (`Checkpoint*.ts`, `workspace/TaskFolders.ts`, `project/ProjectCloneTracker.ts`).                       |
+
+## Commands
+
+The engine accepts 58 commands (`OrchestrationV2Command` in `packages/contracts/src/orchestrationV2.ts`). The sessions interface sends five of them today: `message.dispatch`, `thread.stop`, `runtime-request.respond`, `thread.model-selection.set` and `thread.runtime-mode.set`, plus a launch.
+
+| Command                                                                                                                                                                                        | Verdict   | Why                                                                                                                                               |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `thread.create`                                                                                                                                                                                | Simplify  | Keep; drop the branch, worktree, linked-environment, delegated-task, workflow and imported-thread fields.                                         |
+| `thread.stop`                                                                                                                                                                                  | Keep      | Drop its delegated-task option.                                                                                                                   |
+| `thread.archive`, `thread.unarchive`, `thread.delete`                                                                                                                                          | Keep      | Planned for the interface.                                                                                                                        |
+| `thread.metadata.update`                                                                                                                                                                       | Simplify  | Keep the title; drop the branch, worktree and pull request fields.                                                                                |
+| `thread.title.regeneration.complete`                                                                                                                                                           | Keep      |                                                                                                                                                   |
+| `thread.runtime-mode.set`                                                                                                                                                                      | Keep      | Access.                                                                                                                                           |
+| `thread.model-selection.set`, `provider.switch`                                                                                                                                                | Keep      | Model and provider changes.                                                                                                                       |
+| `thread.interaction-mode.set`                                                                                                                                                                  | Your call | Plan mode.                                                                                                                                        |
+| `message.dispatch`                                                                                                                                                                             | Simplify  | Keep; drop guest, scheduled-task, sender-thread and linked-sender fields. Keep notifications and restart continuations; decide on `outputSchema`. |
+| `notification.delivery.accept`                                                                                                                                                                 | Keep      | Delivers background task and subagent wake-ups.                                                                                                   |
+| `run.interrupt`                                                                                                                                                                                | Keep      |                                                                                                                                                   |
+| `queued-run.start`, `queued-run.reorder`, `queued-run.cancel`, `queued-run.edit`, `queue.resume`, `queued-message.promote-to-steer`                                                            | Keep      | Queuing and steering.                                                                                                                             |
+| `runtime-request.respond`, `thread.user-input.dismiss`                                                                                                                                         | Keep      | Approvals and questions.                                                                                                                          |
+| `subagent.stop`                                                                                                                                                                                | Keep      | Stops a native subagent.                                                                                                                          |
+| `checkpoint.rollback`                                                                                                                                                                          | Keep      | Rewinding; restoring files never happens without git.                                                                                             |
+| `provider-session.detach`                                                                                                                                                                      | Keep      | Releases an idle provider session.                                                                                                                |
+| `prepared-run.release`, `prepared-run.progress`, `prepared-run.fail`, `prepared-run.retry`                                                                                                     | Simplify  | Workspace preparation; see the summary.                                                                                                           |
+| `thread.fork`, `thread.merge_back`                                                                                                                                                             | Drop      |                                                                                                                                                   |
+| `delegated_task.request`, `delegated_task.wake-policy`, `delegated_task.completion-delivery.acknowledge`, `delegated_task.completion-delivery.dispose`, `thread.created.record`                | Drop      | Delegated tasks and agent-created threads.                                                                                                        |
+| `thread.pull-request.link`, `thread.pull-request.unlink`, `thread.pull-request-link.sync`, `thread.pull-request.sync`, `thread.pull-request.watch`, `thread.issue.link`, `thread.issue.unlink` | Drop      | Pull requests and issues.                                                                                                                         |
+| `thread.guest-share.close`, `thread.guest-message.dismiss`                                                                                                                                     | Drop      | Guest sharing.                                                                                                                                    |
+| `thread.settle`, `thread.auto-settle`, `thread.unsettle`, `thread.snooze`, `thread.unsnooze`, `thread.auto-settle.set`                                                                         | Your call | Inbox triage.                                                                                                                                     |
+| `thread.pin`, `thread.unpin`, `thread.pin.reorder`, `thread.active.reorder`, `thread.tag.set`, `thread.visit`, `thread.mark-unread`                                                            | Your call | Sidebar organisation and unread.                                                                                                                  |
+
+Events follow their commands: `thread.pull-request-link-updated` and `thread.visit-recorded` go with their features, and `checkpoint-scope.created`, `checkpoint.captured` and `checkpoint.rollback-requested` stay while rewinding uses them.
+
+## Engine services
+
+`apps/server/src/orchestration-v2`, largest first. Unlisted small helpers follow the feature they serve.
+
+| File                                                                                                                        | Lines  | Verdict   | Notes                                                                         |
+| --------------------------------------------------------------------------------------------------------------------------- | ------ | --------- | ----------------------------------------------------------------------------- |
+| `Orchestrator.ts`                                                                                                           | 17,757 | Simplify  | Command handling for everything above; the dropped features come out of it.   |
+| `ProjectionStore.ts`                                                                                                        | 10,084 | Simplify  | Read models; drops follow the commands.                                       |
+| `ProviderSessionManager.ts`                                                                                                 | 3,775  | Keep      | Provider sessions: open, resume, release.                                     |
+| `ProviderTurnStartService.ts`                                                                                               | 2,678  | Keep      | Starting turns. Its worktree recreation is already stubbed.                   |
+| `RunExecutionService.ts`                                                                                                    | 2,414  | Keep      | Running turns, including native subagents.                                    |
+| `ThreadManagementService.ts`                                                                                                | 2,071  | Keep      |                                                                               |
+| `ThreadLaunchService.ts`                                                                                                    | 1,852  | Simplify  | Drop worktree and branch provisioning.                                        |
+| `EventSink.ts`, `EventStore.ts`, `ProjectionMaintenance.ts`, `ProviderCommitBatch.ts`                                       | 3,605  | Keep      | Event storage and projection.                                                 |
+| `ProviderRuntimeRecoveryService.ts`, `RestartContinuation.ts`, `RestartBackgroundNote.ts`                                   | 2,250  | Keep      | Recovery after crashes and restarts.                                          |
+| `EffectWorker.ts`, `EffectOutbox.ts`                                                                                        | 1,991  | Keep      | Durable side effects.                                                         |
+| `CheckpointService.ts`, `CheckpointRollbackService.ts`, `CheckpointCaptureService.ts`, `CheckpointRestoreSafety.ts`         | 2,478  | Simplify  | Git snapshots are gone. Keep only what rewinding needs.                       |
+| `ProviderEventIngestor.ts`                                                                                                  | 929    | Keep      | Drop its branch detection.                                                    |
+| `ShellStream.ts`                                                                                                            | 821    | Drop      | T3's sidebar stream. Sessions use one event filter from it.                   |
+| `threadHistoryPaging.ts`, `WireProjection.ts`                                                                               | 1,215  | Keep      | Transcript windows.                                                           |
+| `ContextHandoffService.ts`, `ContextHandoffDelivery.ts`, `ProviderSwitchService.ts`, `contextBoundary.ts`, `modelSwitch.ts` | 1,121  | Keep      | Provider switching.                                                           |
+| `pullRequestWatch.ts`                                                                                                       | 564    | Drop      |                                                                               |
+| `ThreadFind.ts`, `messageSearchIndex.ts`                                                                                    | 739    | Your call | Thread search.                                                                |
+| `ProviderTurnControlService.ts`, `QueuedRunOrder.ts`, `runInterruptResult.ts`                                               | 626    | Keep      | Interrupting and steering.                                                    |
+| `CommandPolicy.ts`, `DispatchModeLimit.ts`                                                                                  | 583    | Simplify  | Command limits; partly about delegated tasks and agents.                      |
+| `LiveStreamBudget.ts`                                                                                                       | 387    | Simplify  | Per-subscriber stream budgets for T3's clients; the event store also uses it. |
+| `ThreadMessageIntake.ts`, `AttachmentClaims.ts`                                                                             | 529    | Keep      | Accepting messages and attachments.                                           |
+| `ProviderContinuationService.ts`, `NotificationMailbox.ts`                                                                  | 387    | Keep      | Background task and subagent wake-ups.                                        |
+| `CommandOutputHub.ts`                                                                                                       | 307    | Keep      | Live command output.                                                          |
+| `ThreadTitleRegenerationService.ts`                                                                                         | 270    | Keep      |                                                                               |
+| `ThreadLiveEventCoalescer.ts`                                                                                               | 259    | Drop      | Nothing imports it.                                                           |
+| `GuestShareDecider.ts`                                                                                                      | 258    | Drop      |                                                                               |
+| `ThreadDeletion.ts`                                                                                                         | 246    | Keep      |                                                                               |
+| `ProjectCommands.ts`, `ProjectStore.ts`                                                                                     | 562    | Simplify  | One hidden project.                                                           |
+| `ThreadForkService.ts`                                                                                                      | 183    | Drop      |                                                                               |
+| `workflowFileRead.ts`, `workflowAgentTranscript.ts`, `workflowAgentAnswers.ts`                                              | 259    | Drop      | T3 workflows, still referenced by the Claude adapter.                         |
+| `runOutput.ts`                                                                                                              | 101    | Your call | Structured output.                                                            |
+
+## Outside the engine
+
+| Area                                                                                                                                     | Lines | Verdict   | Notes                                                                                                                            |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ----- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Provider adapters and drivers (`orchestration-v2/Adapters`, `provider/`, `packages/provider-*`, `effect-acp`, `effect-codex-app-server`) | ~150k | Keep      | The harness knowledge. Stay close to upstream so T3's fixes can be pulled. Codex is about 75k of it, pending the Codex decision. |
+| Provider extras (`provider/`)                                                                                                            |       | Your call | Usage limits and reset credits, provider sign-in flows, and installing CLIs for you.                                             |
+| T3's tools for agents (`mcp/`, device and browser instructions in the adapters)                                                          |       | Drop      | Already stubbed or unused.                                                                                                       |
+| Auth (`auth/`)                                                                                                                           | 6k    | Simplify  | Keep the desktop bootstrap token, sessions and WebSocket tickets; drop pairing links, remote devices, Connect and MCP OAuth.     |
+| Persistence (`persistence/`)                                                                                                             | 8k    | Keep      | Its 110+ migrations carry T3's history. Simplcode has no users yet, so they could be squashed into one schema later.             |
+| Projects (`project/`)                                                                                                                    | 4k    | Simplify  | One hidden scratch project.                                                                                                      |
+| Workspace (`workspace/`)                                                                                                                 |       | Simplify  | Drop task folders. `WorkspaceFolders` may carry session folders when they're built.                                              |
+| Text generation (`textGeneration/`)                                                                                                      | 2k    | Keep      | Titles.                                                                                                                          |
+| Attachments and assets (`assets/`)                                                                                                       | 1.7k  | Simplify  | Keep attachments; drop project favicons and workspace file assets.                                                               |
+| Managed policy (`policy/`) and Tailscale (`packages/tailscale`)                                                                          | 2.4k  | Drop      | Enterprise policy files and remote access.                                                                                       |
+| Server settings (`serverSettings.ts`)                                                                                                    | 1.5k  | Simplify  | Mostly provider settings.                                                                                                        |
+| Contracts and shared (`packages/contracts`, `packages/shared`)                                                                           | 59k   | Simplify  | Shrink as features go.                                                                                                           |
+
+## Open decisions
+
+1. **Inbox triage and sidebar state.** Settle, snooze, pins, tags, ordering and unread are T3 product features, not agent behaviour. Drop them, or keep the few a pool of agents needs (probably "done" and unread)? My recommendation: drop them now, and add what the UI needs later in Simplcode's own terms.
+2. **Plan mode.** Claude has it natively and the engine supports it, but the interface doesn't expose it. My recommendation: keep it; it's agent behaviour.
+3. **Structured output.** A message can ask for a result in a given schema. It's useful for orchestrating a pool of agents through the interface. My recommendation: keep it.
+4. **Thread search.** My recommendation: keep it for now; it's cheap and a list of agents needs search eventually.
+5. **Provider extras.** Usage limits, sign-in flows and installing CLIs. My recommendation: decide per provider when each one is set up.
+6. **Codex.** Keep it as a fourth provider, or drop about 75k lines.
+
+## Order of work
+
+Each step is checked by the replay tests and the end-to-end run, and lands as its own commit.
+
+1. Dead and dormant code: `ThreadLiveEventCoalescer`, `ShellStream`, and the remaining git logic (checkpoint capture, task folders, project cloning, worktree provisioning in launch).
+2. Delegated tasks and agent-created threads, with their notification sources.
+3. Pull requests, issues and guest sharing.
+4. Forks and merge-back.
+5. Inbox triage and sidebar state, once decided.
+6. Auth extras, managed policy, Tailscale and T3's agent tools.
+7. Projects down to the one hidden project, and a plain-folder launch without preparation.
+8. Then reshape the engine into Simplcode's own structure.
