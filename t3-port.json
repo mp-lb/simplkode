@@ -857,7 +857,7 @@
     "apps/server/src/orchestration-v2/Adapters/AntigravityAdapterV2.ts": {
       "source": "apps/server/src/orchestration-v2/Adapters/AntigravityAdapterV2.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.testkit.ts": {
       "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.testkit.ts",
@@ -867,7 +867,7 @@
     "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts": {
       "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/Adapters/ClaudeTaskOutputTail.test.ts": {
       "source": "apps/server/src/orchestration-v2/Adapters/ClaudeTaskOutputTail.test.ts",
@@ -6392,7 +6392,7 @@
     "packages/provider-acp/src/server/adapter.ts": {
       "source": "packages/provider-acp/src/server/adapter.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-acp/src/server/clientPolicy.test.ts": {
       "source": "packages/provider-acp/src/server/clientPolicy.test.ts",
@@ -6652,7 +6652,7 @@
     "packages/provider-core/src/server/orchestrationInstructions.ts": {
       "source": "packages/provider-core/src/server/orchestrationInstructions.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-core/src/server/pathExpansion.ts": {
       "source": "packages/provider-core/src/server/pathExpansion.ts",
@@ -6717,12 +6717,12 @@
     "packages/provider-core/src/server/runtimeInstructions.test.ts": {
       "source": "packages/provider-core/src/server/runtimeInstructions.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-core/src/server/runtimeInstructions.ts": {
       "source": "packages/provider-core/src/server/runtimeInstructions.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-core/src/server/selectionTransition.ts": {
       "source": "packages/provider-core/src/server/selectionTransition.ts",
@@ -6847,7 +6847,7 @@
     "packages/provider-opencode/src/server/adapter.ts": {
       "source": "packages/provider-opencode/src/server/adapter.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-opencode/src/server/driver.ts": {
       "source": "packages/provider-opencode/src/server/driver.ts",
@@ -6927,7 +6927,7 @@
     "packages/provider-opencode/src/server/v2/adapter.ts": {
       "source": "packages/provider-opencode/src/server/v2/adapter.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-opencode/src/server/v2/OpenCode2Client.ts": {
       "source": "packages/provider-opencode/src/server/v2/OpenCode2Client.ts",
