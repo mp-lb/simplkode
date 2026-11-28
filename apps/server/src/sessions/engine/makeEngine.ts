@@ -1,0 +1,58 @@
+import type { ThreadId } from "@mp-lb/simplcode-contracts";
+import * as Effect from "effect/Effect";
+import * as Stream from "effect/Stream";
+import { activeThreads } from "./activeThreads.ts";
+import { attachmentUrl } from "./attachmentUrl.ts";
+import { dispatchCommand } from "./dispatchCommand.ts";
+import { ensureScratchProject } from "./ensureScratchProject.ts";
+import { launchThread } from "./launchThread.ts";
+import { providerChanges } from "./providerChanges.ts";
+import { providers } from "./providers.ts";
+import { readThread } from "./readThread.ts";
+import { threadChanges } from "./threadChanges.ts";
+import { threadListChanges } from "./threadListChanges.ts";
+import { uploadUrl } from "./uploadUrl.ts";
+
+type EngineServices =
+  | Effect.Services<ReturnType<typeof launchThread>>
+  | Effect.Services<ReturnType<typeof dispatchCommand>>
+  | Effect.Services<ReturnType<typeof readThread>>
+  | Effect.Services<ReturnType<typeof attachmentUrl>>
+  | Effect.Services<ReturnType<typeof uploadUrl>>
+  | Effect.Services<typeof activeThreads>
+  | Effect.Services<typeof ensureScratchProject>
+  | Effect.Services<typeof providers>
+  | Stream.Services<ReturnType<typeof threadChanges>>
+  | Stream.Services<typeof threadListChanges>
+  | Stream.Services<typeof providerChanges>;
+
+/**
+ * The engine operations sessions use, with the server's services captured
+ * once, so calls need nothing from their caller.
+ */
+export const makeEngine = Effect.gen(function* () {
+  const services = yield* Effect.context<EngineServices>();
+  const run = <A, E>(effect: Effect.Effect<A, E, EngineServices>) =>
+    Effect.provide(effect, services);
+  const follow = <A, E>(stream: Stream.Stream<A, E, EngineServices>) =>
+    Stream.provideContext(stream, services);
+
+  return {
+    ensureScratchProject: run(ensureScratchProject),
+    launchThread: (input: Parameters<typeof launchThread>[0]) =>
+      run(launchThread(input)),
+    dispatch: (command: Parameters<typeof dispatchCommand>[0]) =>
+      run(dispatchCommand(command)),
+    readThread: (threadId: ThreadId) => run(readThread(threadId)),
+    threadChanges: (threadId: ThreadId, afterSequence: number) =>
+      follow(threadChanges(threadId, afterSequence)),
+    activeThreads: run(activeThreads),
+    threadListChanges: follow(threadListChanges),
+    providers: run(providers),
+    providerChanges: follow(providerChanges),
+    uploadUrl: (input: Parameters<typeof uploadUrl>[0]) =>
+      run(uploadUrl(input)),
+    attachmentUrl: (id: Parameters<typeof attachmentUrl>[0]) =>
+      run(attachmentUrl(id)),
+  };
+});

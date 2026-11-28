@@ -35,10 +35,11 @@ The interface takes no directory. Every agent CLI needs a working folder, so the
 
 The server implements the interface over the chat engine ported from T3 Code (see [t3-port.md](t3-port.md)). `apps/server/src/sessions` is the only code that touches both:
 
-- `sessionsRoute.ts` serves `GET /sessions`. Each connection signs in like T3's own socket and drives T3's RPC handlers in-process, as that connection.
+- `sessionsRoute.ts` serves `GET /sessions`. Each connection signs in with a WebSocket ticket from T3's auth routes.
+- `engine/` is the engine as sessions see it: a handful of operations (launch a thread, dispatch a command, read a thread, follow its changes, list threads, providers, attachment URLs), each a few lines over the engine's own services. `makeEngine` captures those services once at startup.
 - `calls/` holds one file per call. They send the engine's commands (launch, dispatch, stop, respond, set model, set runtime mode).
 - `translate/` turns the engine's threads, projections and provider instances into sessions, transcripts and providers, and back. It's pure, and tested.
-- `watch` re-reads the thread whenever the engine reports changes (at most every 50 ms) and sends only the entries that changed, so a transcript is always exactly the translation of the engine's current state.
+- `watch` re-reads the thread whenever its stored events move on (at most every 50 ms) and sends only the entries that changed, so a transcript is always exactly the translation of the engine's current state.
 
 Nothing from the engine (projects, threads, runs, environments, provider instances, runtime modes) crosses the interface. The engine's concepts stay inside the server, where it can be shrunk or replaced without touching clients.
 

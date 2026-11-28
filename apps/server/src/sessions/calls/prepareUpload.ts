@@ -7,7 +7,6 @@ import {
   ChatAttachmentId,
   isProviderSendTurnSupportedImageMimeType,
   PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
-  WS_METHODS,
   type ChatAttachment,
 } from "@mp-lb/simplcode-contracts";
 import * as Effect from "effect/Effect";
@@ -26,9 +25,8 @@ export const prepareUpload = (deps: SessionsDeps, request: UploadRequest) =>
       isProviderSendTurnSupportedImageMimeType(mimeType) &&
       request.sizeBytes <= PROVIDER_SEND_TURN_MAX_IMAGE_BYTES;
     const name = request.name.trim() || (image ? "image" : "file");
-    const result = yield* deps
-      .engine(
-        WS_METHODS.attachmentsCreateUploadUrl,
+    const result = yield* deps.engine
+      .uploadUrl(
         image
           ? {
               type: "image",

@@ -14,16 +14,16 @@ import {
   failEnvironmentAuthInvalid,
   failEnvironmentInternal,
 } from "../auth/http.ts";
-import { makeEngineClientFactory } from "../ws.ts";
+import { makeEngine } from "./engine/makeEngine.ts";
 import { sessionsHandlers } from "./sessionsHandlers.ts";
 
 /**
  * `GET /sessions`: the sessions interface over a WebSocket. Clients sign in
- * as for `/ws`, with an RPC WebSocket ticket in the `wsTicket` query parameter.
+ * with an RPC WebSocket ticket in the `wsTicket` query parameter.
  */
 export const sessionsRoute = Layer.unwrap(
   Effect.gen(function* () {
-    const makeEngineClient = yield* makeEngineClientFactory;
+    const engine = yield* makeEngine;
     const uploads = new Map<string, ChatAttachment>();
 
     return HttpRouter.add(
@@ -47,13 +47,12 @@ export const sessionsRoute = Layer.unwrap(
               failEnvironmentInternal("internal_error", error),
             ),
           );
-        // As for /ws: desktop sessions connect without socket compression.
+        // Desktop sessions connect without socket compression.
         if (session.subject === "desktop-bootstrap") {
           delete NodeHttpServerRequest.toIncomingMessage(request).headers[
             "sec-websocket-extensions"
           ];
         }
-        const engine = yield* makeEngineClient(session);
         const { protocol, httpEffect } =
           yield* RpcServer.makeProtocolWithHttpEffectWebsocket;
         yield* RpcServer.make(SessionsRpcs, { disableTracing: true }).pipe(

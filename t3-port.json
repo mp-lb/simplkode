@@ -5599,11 +5599,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/ws.ts": {
-      "source": "apps/server/src/ws.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
     "packages/contracts/src/acpRegistry.test.ts": {
       "source": "packages/contracts/src/acpRegistry.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",

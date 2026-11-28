@@ -5,9 +5,7 @@ import {
   type TranscriptEvent,
 } from "@mp-lb/simplcode-sessions";
 import {
-  ORCHESTRATION_V2_WS_METHODS,
   ThreadId,
-  WS_METHODS,
   type ChatAttachment,
   type OrchestrationV2ThreadProjection,
 } from "@mp-lb/simplcode-contracts";
@@ -42,6 +40,7 @@ export const watchSession = (
       { readonly url: string; readonly expiresAt: number }
     >();
     let previous: Transcript | null = null;
+    let sequence = 0;
 
     const mintUrls = (projection: OrchestrationV2ThreadProjection) =>
       Effect.forEach(
@@ -53,58 +52,53 @@ export const watchSession = (
           );
         }),
         (attachment) =>
-          deps
-            .engine(WS_METHODS.assetsCreateUrl, {
-              resource: { _tag: "attachment", attachmentId: attachment.id },
-            })
-            .pipe(
-              Effect.tap((result) =>
-                Effect.sync(() =>
-                  urls.set(attachment.id, {
-                    url: result.relativeUrl,
-                    expiresAt: result.expiresAt,
-                  }),
-                ),
-              ),
-              Effect.catchCause((cause) =>
-                Effect.logWarning("Attachment URL unavailable", cause),
+          deps.engine.attachmentUrl(attachment.id).pipe(
+            Effect.tap((result) =>
+              Effect.sync(() =>
+                urls.set(attachment.id, {
+                  url: result.relativeUrl,
+                  expiresAt: result.expiresAt,
+                }),
               ),
             ),
+            Effect.catchCause((cause) =>
+              Effect.logWarning("Attachment URL unavailable", cause),
+            ),
+          ),
         { discard: true },
       );
 
-    const read = deps
-      .engine(ORCHESTRATION_V2_WS_METHODS.getThreadProjection, { threadId })
-      .pipe(
-        Effect.mapError(
-          () =>
-            new SessionError({
-              reason: "not_found",
-              message: `No session ${input.id}.`,
-            }),
-        ),
-        Effect.tap(mintUrls),
-        Effect.map((projection) => {
-          const next = toTranscript(
-            projection,
-            (attachment: ChatAttachment) => urls.get(attachment.id)?.url ?? "",
-          );
-          const events = diffTranscript(previous, next);
-          previous = next;
-          return events;
-        }),
-      );
+    const read = deps.engine.readThread(threadId).pipe(
+      Effect.mapError(
+        () =>
+          new SessionError({
+            reason: "not_found",
+            message: `No session ${input.id}.`,
+          }),
+      ),
+      Effect.tap((thread) => mintUrls(thread.projection)),
+      Effect.map(({ projection, sequence: readThrough }) => {
+        sequence = readThrough;
+        const next = toTranscript(
+          projection,
+          (attachment: ChatAttachment) => urls.get(attachment.id)?.url ?? "",
+        );
+        const events = diffTranscript(previous, next);
+        previous = next;
+        return events;
+      }),
+    );
 
     // The first read fails fast for an unknown session; later reads follow the engine.
     return Stream.fromEffect(read).pipe(
       Stream.concat(
-        deps
-          .engine(ORCHESTRATION_V2_WS_METHODS.subscribeThread, { threadId })
-          .pipe(
-            Stream.orDie,
-            batchWithin,
-            Stream.mapEffect(() => read),
-          ),
+        Stream.suspend(() =>
+          deps.engine.threadChanges(threadId, sequence),
+        ).pipe(
+          Stream.orDie,
+          batchWithin,
+          Stream.mapEffect(() => read),
+        ),
       ),
       Stream.flatMap((events) => Stream.fromIterable(events)),
     );

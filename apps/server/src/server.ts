@@ -270,7 +270,6 @@ const HTTP_ROUTER_CONFIG = {
 
 // Skip Effect's default 20 s grace; WebSocket scope finalizers already close connections gracefully.
 const HTTP_PREEMPTIVE_SHUTDOWN_GRACE_MS = 0;
-const layerResourceAttribution = ResourceAttribution.layer;
 // Simplcode: observability isn't ported.
 const layerApplicationObservability = Layer.empty;
 
@@ -688,7 +687,7 @@ const layerMakeRoutes = Layer.mergeAll(
     ServerHttp.layerAssetRoute,
     ServerHttp.layerAttachmentUploadRoute,
     // Simplcode: clients use only the sessions interface (src/sessions), which
-    // drives T3's RPC handlers in-process; T3's own socket (Ws.layer) isn't served.
+    // calls the engine's services directly; T3's own socket (ws.ts) isn't ported.
     sessionsRoute,
   ),
 ).pipe(

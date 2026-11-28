@@ -4,10 +4,6 @@ import {
   type ModelChoice,
   type Prompt,
 } from "@mp-lb/simplcode-sessions";
-import {
-  ORCHESTRATION_V2_WS_METHODS,
-  WS_METHODS,
-} from "@mp-lb/simplcode-contracts";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
@@ -40,16 +36,17 @@ export const startSession = (
       input.prompt.attachments,
     );
     const config = yield* ServerConfig;
-    const project = yield* deps
-      .engine(WS_METHODS.projectsEnsureScratch, {})
-      .pipe(Effect.mapError(rejected));
+    const project = yield* deps.engine.ensureScratchProject.pipe(
+      Effect.mapError(rejected),
+    );
     const threadId = newIds.thread();
     const folder = path.join(config.baseDir, "sessions", threadId);
     yield* fs.makeDirectory(folder, { recursive: true }).pipe(Effect.orDie);
 
-    yield* deps
-      .engine(ORCHESTRATION_V2_WS_METHODS.launchThread, {
+    yield* deps.engine
+      .launchThread({
         commandId: newIds.command(),
+        createdBy: "user",
         creationSource: "web",
         threadId,
         projectId: project.projectId,
