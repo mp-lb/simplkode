@@ -46,7 +46,7 @@ export interface AntigravityAcpRuntimeInput extends Omit<
 > {
   readonly childProcessSpawner: ChildProcessSpawner.ChildProcessSpawner["Service"];
   readonly onAuthorizationUrl?: (url: string) => Effect.Effect<void, EffectAcpErrors.AcpError>;
-  /** Serve `fs/read_text_file` from T3 instead of the agent's native reader. */
+  /** Serve `fs/read_text_file` from Simplcode instead of the agent's native reader. */
   readonly clientFileReads?: boolean;
   readonly clientCapabilities?: AcpSessionRuntime.AcpSessionRuntimeOptions["clientCapabilities"];
   /** Conversational sessions only; helpers and probes leave the system prompt untouched. */
@@ -81,7 +81,7 @@ export const antigravitySteersWithPrompt = (
   return parsed !== undefined && compareVersions(parsed, PROMPT_STEERING_RELEASE) >= 0;
 };
 
-/** Whether a runtime that reported its version serves T3 Code, not only allowlisted editors. */
+/** Whether a runtime that reported its version serves Simplcode, not only allowlisted editors. */
 export const antigravityServesSimplcode = (version: string) => {
   const parsed = parseAntigravityVersion(version);
   return parsed === undefined || compareVersions(parsed, OPEN_MODEL_ACCESS_RELEASE) >= 0;
@@ -164,7 +164,7 @@ export function antigravityPermissionMode(runtimeMode: RuntimeMode): string {
 
 /**
  * The agy CLI rejects `yolo` and `auto_edit`, and sessions without native Auto reject `auto`.
- * Those stay in `default`, where it asks before acting and T3 answers from the live runtime
+ * Those stay in `default`, where it asks before acting and Simplcode answers from the live runtime
  * policy, so permission changes apply on the next turn without a restart.
  */
 export function antigravitySessionMode(

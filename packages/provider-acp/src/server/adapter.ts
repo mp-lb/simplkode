@@ -531,7 +531,7 @@ export interface AcpAdapterFlavor {
         ) => EffectAcpSchema.RequestPermissionResponse | undefined;
       }
     | undefined;
-  /** Grok Auto asks only about classifier refusals; T3 policy must not auto-approve them. */
+  /** Grok Auto asks only about classifier refusals; Simplcode's policy must not auto-approve them. */
   readonly permissionDisposition?: (
     policy: ProviderAdapter.ProviderAdapterRuntimePolicy,
     request: EffectAcpSchema.RequestPermissionRequest,
@@ -539,7 +539,7 @@ export interface AcpAdapterFlavor {
   readonly approvalOptions?: (
     request: EffectAcpSchema.RequestPermissionRequest,
   ) => ReadonlyArray<ProviderApprovalOption>;
-  /** Options T3 may answer with; the rest (e.g. Devin's bypass-permissions plan exit) are never sent. */
+  /** Options Simplcode may answer with; the rest (e.g. Devin's bypass-permissions plan exit) are never sent. */
   readonly answerablePermissionOptions?: (
     request: EffectAcpSchema.RequestPermissionRequest,
   ) => ReadonlyArray<EffectAcpSchema.PermissionOption>;
@@ -10187,7 +10187,7 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (
           ...(canReportBackgroundWork
             ? { hasPendingBackgroundWork: sessionHasPendingBackgroundWork }
             : {}),
-          // Root-subscription probe: only T3's own trailing transcript reads. Replacement checks
+          // Root-subscription probe: only Simplcode's own trailing transcript reads. Replacement checks
           // (includeSubagents) keep the session-wide answer they used before this probe existed.
           hasPendingBackgroundWorkForThread: (providerThread, options) =>
             options?.includeSubagents === true

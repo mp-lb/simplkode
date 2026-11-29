@@ -135,7 +135,7 @@ export function cancelledRosterTaskWork(task: PendingBackgroundTask): Work {
 
 const MAX_NOTE_ENTRIES = 10;
 
-/** Why background work stopped: a T3 server restart, or the provider process exiting under a live server. */
+/** Why background work stopped: a server restart, or the provider process exiting under a live server. */
 export type BackgroundWorkLossCause = "server_restart" | "provider_exit";
 
 /** Bounds entries and labels to protect the context budget. */

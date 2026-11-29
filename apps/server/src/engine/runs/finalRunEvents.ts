@@ -48,7 +48,7 @@ export const makeFinalRunEvents = (ctx: RunExecutionContext) => {
       readonly loadRunInterruptReason?: () => Effect.Effect<string | undefined, never>;
       readonly openRunOwnedSubagents?: OpenRunOwnedSubagentProjection;
       readonly openRunOwnedSubagentsTerminal?: ProviderTerminalEvent;
-      // Root turn snapshot written with the run when T3 ends the run itself.
+      // Root turn snapshot written with the run when the engine ends the run itself.
       readonly abandonedProviderTurn?: ProviderTurn;
       // Stored root tool calls still open when the provider runtime was lost; nothing else ends them.
       readonly lostToolCalls?: ReadonlyArray<TurnItem>;

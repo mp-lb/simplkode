@@ -491,7 +491,7 @@ export const makeClaudeSessionApprovals = (
       yield* releaseHeldRootFrames(context);
     }
 
-    // The SDK's requestId names this control request; T3 allocates its own
+    // The SDK's requestId names this control request; the engine allocates its own
     // runtime request id from it.
     const nativeRequestId = `mcp-elicitation:${callbackOptions.requestId}`;
     const artifacts = yield* buildApprovalRequestArtifacts({

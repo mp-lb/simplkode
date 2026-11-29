@@ -377,7 +377,7 @@ export type AppThread = typeof AppThread.Type;
 export const isSubagentAppThread = (thread: Pick<AppThread, "lineage">): boolean =>
   thread.lineage.relationshipToParent === "subagent";
 
-/** Provider-native children cannot receive messages; T3 delegate_task children can. */
+/** Provider-native children cannot receive messages; delegate_task children can. */
 export function isProviderNativeSubagentThread(
   thread: Pick<AppThread, "lineage" | "creationSource">,
 ): boolean {
@@ -464,7 +464,7 @@ export function parseGoalCommand(message: {
   }
 }
 
-/** Why T3 Code sent this `/compact` on its own, or undefined for one someone asked for. */
+/** Why the engine sent this `/compact` on its own, or undefined for one someone asked for. */
 export function idleCompactionOf(
   message: CompactionMessageFields,
 ): IdleCompaction | undefined {
@@ -1153,7 +1153,7 @@ export const EngineNotification = Schema.Struct({
 });
 export type EngineNotification = typeof EngineNotification.Type;
 
-/** Why T3 Code compacted a thread on its own, on the `/compact` it sent. */
+/** Why the engine compacted a thread on its own, on the `/compact` it sent. */
 const IdleCompaction = Schema.Literals(["beforeCacheExpires", "onReturn"]);
 type IdleCompaction = typeof IdleCompaction.Type;
 

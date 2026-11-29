@@ -209,7 +209,7 @@ export const makeClaudeSessionRuntime = Effect.fnUntraced(function* (
               detail: `Claude session ${nativeThreadId} has no conversation to resume.`,
             });
           }
-          // A session imported from the terminal has history but no T3
+          // A session imported from the terminal has history but no engine
           // provider turns; opening it with sessionId fails "already in use".
           if (transcript === "conversation") {
             yield* Ref.update(openedNativeThreads, (current) =>

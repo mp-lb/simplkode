@@ -11,6 +11,6 @@ export interface McpProviderSessionConfig {
   readonly endpoint: string;
   readonly authorizationHeader: string;
   readonly capabilities?: ReadonlySet<string>;
-  /** Whether work T3 runs for this thread will wake it, such as a delegated task's result. */
+  /** Whether work Simplcode runs for this thread will wake it, such as a delegated task's result. */
   readonly hasPendingWake?: Effect.Effect<boolean>;
 }

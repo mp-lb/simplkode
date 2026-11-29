@@ -148,8 +148,8 @@ export const makeClaudeSessionState = Effect.fnUntraced(function* (ctx: ClaudeSe
     new Map<string, ProviderThread>(),
   );
   const goalsByNativeThread = new Map<string, ProviderGoal | null>();
-  // The title T3 last applied to each native session, so a turn renames it only when the
-  // thread title changed. A native `/rename` T3 never applied survives later turns.
+  // The title Simplcode last applied to each native session, so a turn renames it only when the
+  // thread title changed. A native `/rename` Simplcode never applied survives later turns.
   const appliedSessionTitles = new Map<string, string>();
   const goalCheckedTurns = new Set<string>();
   // Background subagents can finish after root settlement; retain their registry for wake evidence and hydration.

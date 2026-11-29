@@ -2052,7 +2052,7 @@
     "packages/provider-core/src/server/maintenance.ts": {
       "source": "packages/provider-core/src/server/maintenance.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-core/src/server/maintenanceResolver.ts": {
       "source": "packages/provider-core/src/server/maintenanceResolver.ts",
@@ -2362,7 +2362,7 @@
     "packages/provider-opencode/src/server/v2/OpenCode2Client.ts": {
       "source": "packages/provider-opencode/src/server/v2/OpenCode2Client.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-opencode/src/server/v2/OpenCode2Server.test.ts": {
       "source": "packages/provider-opencode/src/server/v2/OpenCode2Server.test.ts",
@@ -2372,7 +2372,7 @@
     "packages/provider-opencode/src/server/v2/OpenCode2Server.ts": {
       "source": "packages/provider-opencode/src/server/v2/OpenCode2Server.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-opencode/src/server/v2/OpenCode2Service.test.ts": {
       "source": "packages/provider-opencode/src/server/v2/OpenCode2Service.test.ts",
@@ -2382,7 +2382,7 @@
     "packages/provider-opencode/src/server/v2/OpenCode2Service.ts": {
       "source": "packages/provider-opencode/src/server/v2/OpenCode2Service.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-opencode/src/server/v2/adapter.ts": {
       "source": "packages/provider-opencode/src/server/v2/adapter.ts",
@@ -2397,7 +2397,7 @@
     "packages/provider-opencode/src/server/v2/usageLimits.ts": {
       "source": "packages/provider-opencode/src/server/v2/usageLimits.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-opencode/src/server/versionProbe.ts": {
       "source": "packages/provider-opencode/src/server/versionProbe.ts",
