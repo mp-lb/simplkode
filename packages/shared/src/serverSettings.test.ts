@@ -90,57 +90,17 @@ describe("serverSettings helpers", () => {
 
   it("changes a cleanup rule without replacing the machine's other rules", () => {
     const enabled = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
-      storageCleanup: { worktreeAfterDays: 8, worktreeOnMerge: true, logsAfterDays: 30 },
+      storageCleanup: { browserArtifactsAfterDays: 8, logsAfterDays: 30 },
     });
     expect(
       applyServerSettingsPatch(enabled, {
-        storageCleanup: { worktreeAfterDays: null },
+        storageCleanup: { browserArtifactsAfterDays: null },
       }).storageCleanup,
     ).toEqual({
-      worktreeAfterDays: null,
-      worktreeSettledAfterDays: null,
-      worktreeOnMerge: true,
-      worktreeOnDelete: false,
-      worktreeUnchanged: false,
-      worktreeKeepWhen: "uncommitted-changes",
       browserArtifactsAfterDays: null,
       logsAfterDays: 30,
     });
   });
-  it("replaces a source control host's patched field so a cleared account pin does not survive", () => {
-    const pinned = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
-      sourceControlHosts: {
-        github: { hosts: { "github.com": { account: "work", enabled: true } }, tokens: {} },
-      },
-    });
-    const unpinned = applyServerSettingsPatch(pinned, {
-      sourceControlHosts: { github: { hosts: { "github.com": { enabled: false } } } },
-    });
-    expect(unpinned.sourceControlHosts.github).toEqual({
-      hosts: { "github.com": { enabled: false } },
-      tokens: {},
-    });
-  });
-
-  it("keeps a source control host's saved tokens when a patch sets another host's token", () => {
-    const reference = { provider: "vault", reference: "github/token" };
-    const saved = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
-      sourceControlHosts: { github: { tokens: { "github.com": reference } } },
-    });
-    const patched = applyServerSettingsPatch(saved, {
-      sourceControlHosts: { github: { tokens: { "ghe.example": "x" } } },
-    });
-    expect(patched.sourceControlHosts.github?.tokens).toEqual({
-      "github.com": reference,
-      "ghe.example": "x",
-    });
-    const recased = applyServerSettingsPatch(saved, {
-      sourceControlHosts: { github: { tokens: { " GitHub.com ": "ghp_new" } } },
-    });
-    expect(recased.sourceControlHosts.github?.tokens).toEqual({ "github.com": "ghp_new" });
-  });
-
-
 
 
   it("parses lenient persisted settings JSON and trims observability URLs", () => {
@@ -417,7 +377,7 @@ describe("serverSettings helpers", () => {
     };
 
     const next = applyServerSettingsPatch(current, {
-      sourceControlWriterModelSelection: createModelSelection(
+      fallbackModelSelection: createModelSelection(
         ProviderInstanceId.make("codex"),
         "gpt-5.4-mini",
       ),
@@ -547,19 +507,6 @@ describe("serverSettings helpers", () => {
         providerHealthRefreshInterval: Duration.minutes(4),
       },
     });
-  });
-});
-
-describe("worktreesDirectory", () => {
-  it("remembers previous custom locations so their worktrees stay managed", () => {
-    const first = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, { worktreesDirectory: "/a" });
-    expect(first.previousWorktreesDirectories).toEqual([]);
-    const second = applyServerSettingsPatch(first, { worktreesDirectory: "/b" });
-    expect(second.previousWorktreesDirectories).toEqual(["/a"]);
-    const reset = applyServerSettingsPatch(second, { worktreesDirectory: "" });
-    expect(reset.previousWorktreesDirectories).toEqual(["/a", "/b"]);
-    const back = applyServerSettingsPatch(reset, { worktreesDirectory: "/a" });
-    expect(back.previousWorktreesDirectories).toEqual(["/b"]);
   });
 });
 

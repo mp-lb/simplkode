@@ -1,7 +1,6 @@
 // Modified from T3 Code: Simplcode doesn't port workflows, peer links, secret
 // requests or feedback cards, so their services aren't wired in.
 import * as Layer from "effect/Layer";
-import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as OrchestrationCommandReceipts from "../persistence/OrchestrationCommandReceipts.ts";
 import * as OrchestrationEventStore from "../persistence/OrchestrationEventStore.ts";
 import * as PreviewAgentActivity from "../preview/PreviewAgentActivity.ts";
@@ -69,7 +68,7 @@ const layerStores = Layer.mergeAll(
 );
 
 // The server provides this same layer to thread subscriptions; memoized, they share one registry.
-export const layerEventSink = EventSink.layerFromStores.pipe(
+const layerEventSink = EventSink.layerFromStores.pipe(
   Layer.provide(Layer.merge(layerStores, ThreadViewers.layer)),
 );
 const layerProjectionMaintenanceProvided = ProjectionMaintenance.layer.pipe(
@@ -83,7 +82,6 @@ const layerProviderEventIngestorProvided = ProviderEventIngestor.layer.pipe(
       IdAllocator.layer,
       ProjectionStore.layer,
       ThreadCommandExecutor.layer,
-      GitVcsDriver.layer,
     ),
   ),
 );

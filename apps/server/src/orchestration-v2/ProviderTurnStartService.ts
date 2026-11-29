@@ -26,10 +26,8 @@ import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
-import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
-import * as Path from "effect/Path";
 import * as Predicate from "effect/Predicate";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
@@ -39,7 +37,6 @@ import {
   CLAUDE_PROVIDER,
   CLAUDE_QUERY_ENDED_BEFORE_TURN_DETAIL,
 } from "./Adapters/ClaudeAdapterV2.ts";
-import { withTurnStartReservation, withWorkspaceLease } from "../workspace/workspaceLease.ts";
 import * as ProviderAuthService from "../provider/ProviderAuthService.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as EventSink from "./EventSink.ts";
@@ -345,8 +342,6 @@ export const layer: Layer.Layer<
   | EventSink.EventSinkV2
   | ContextHandoffService.ContextHandoffServiceV2
   | IdAllocator.IdAllocatorV2
-  | FileSystem.FileSystem
-  | Path.Path
   | ServerConfig.ServerConfig
   | ServerSettings.ServerSettingsService
   | ProviderAuthService.ProviderAuthService
@@ -362,8 +357,6 @@ export const layer: Layer.Layer<
     const turnAnalytics = yield* ProviderUsageAnalytics.ProviderTurnAnalytics;
     const contextHandoffService = yield* ContextHandoffService.ContextHandoffServiceV2;
     const idAllocator = yield* IdAllocator.IdAllocatorV2;
-    const fileSystem = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
     const providerAuth = yield* ProviderAuthService.ProviderAuthService;
     const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
     const providerSessions = yield* ProviderSessionManager.ProviderSessionManagerV2;
@@ -378,7 +371,7 @@ export const layer: Layer.Layer<
       readonly attemptId: OrchestrationV2RunAttempt["id"];
       readonly providerThreadId: OrchestrationV2ProviderThread["id"];
       readonly runOrdinal: number;
-      readonly worktreePath: string | null;
+      readonly cwd: string | null;
       readonly inheritedBackgroundTurnItems: ReturnType<
         typeof RunExecutionService.selectInheritedBackgroundTurnItems
       >;
@@ -426,7 +419,7 @@ export const layer: Layer.Layer<
             .pipe(Effect.catchCause(() => Effect.succeed(false))),
         hasWorkspaceMoved: () =>
           projectionStore.getRuntimeRecoveryProjection(input.threadId).pipe(
-            Effect.map((current) => current.thread.worktreePath !== input.worktreePath),
+            Effect.map((current) => current.thread.cwd !== input.cwd),
             Effect.catchCause(() => Effect.succeed(false)),
           ),
         loadUnsettledWork: (threadId: ThreadId, nodeIds: ReadonlyArray<NodeId>) =>
@@ -868,7 +861,7 @@ export const layer: Layer.Layer<
         attemptId: attempt.id,
         providerThreadId: providerThread.id,
         runOrdinal: run.ordinal,
-        worktreePath: projection.thread.worktreePath,
+        cwd: projection.thread.cwd,
         inheritedBackgroundTurnItems,
       });
       const { isCurrentAttemptInStatus } = runControls;
@@ -2039,7 +2032,7 @@ export const layer: Layer.Layer<
       });
     });
 
-    const startWithWorkspaceLease: ProviderTurnStartServiceV2Shape["start"] = Effect.fn(
+    const startTurn: ProviderTurnStartServiceV2Shape["start"] = Effect.fn(
       "ProviderTurnStartService.start",
     )(
       function* (input) {
@@ -2048,28 +2041,14 @@ export const layer: Layer.Layer<
           startingRun = run;
         };
         return yield* Effect.gen(function* () {
-          // Storage cleanup removes worktrees under the same lease. Only startup
-          // holds it; the provider turn runs after it is released.
-          const { thread } = yield* projectionStore.getThreadRecords(input.threadId, []);
-          const cwd = thread.worktreePath;
           // Settling a turn a restart cut off changes what a start reads, so it starts once more.
-          const startSettled = start(input, captureStartingRun).pipe(
+          const providerTurn = yield* start(input, captureStartingRun).pipe(
             Effect.filterOrElse(
               (started) => started !== CUT_TURN_SETTLED,
               () => start(input, captureStartingRun),
             ),
             Effect.map((started) => (started === CUT_TURN_SETTLED ? undefined : started)),
           );
-          const providerTurn = yield* cwd === null
-            ? startSettled
-            : withTurnStartReservation(
-                fileSystem,
-                path,
-                path.resolve(cwd),
-                thread.worktreePath === null
-                  ? startSettled
-                  : withWorkspaceLease(path.resolve(thread.worktreePath), startSettled),
-              );
           if (providerTurn !== undefined) {
             // Run execution owns finalization after the running write. A later
             // failure must not settle a replacement attempt committed by steering.
@@ -2114,7 +2093,7 @@ export const layer: Layer.Layer<
         ),
     );
     return ProviderTurnStartServiceV2.of({
-      start: startWithWorkspaceLease,
+      start: startTurn,
       failStartingRun: Effect.fn("ProviderTurnStartService.failStartingRun")(
         function* ({ threadId, runId, attemptId, rootNodeId, message }) {
           const projection = yield* projectionStore.getTurnStartContext(threadId, runId);

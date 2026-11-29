@@ -210,16 +210,6 @@ function selectOpenCodeRuntimeTextGeneration(
   v2: ProviderTextGeneration,
 ): ProviderTextGeneration {
   return {
-    generateCommitMessage: (input) =>
-      byOpenCodeRuntime(resolve, {
-        v1: v1.generateCommitMessage(input),
-        v2: v2.generateCommitMessage(input),
-      }),
-    generateBranchName: (input) =>
-      byOpenCodeRuntime(resolve, {
-        v1: v1.generateBranchName(input),
-        v2: v2.generateBranchName(input),
-      }),
     generateThreadTitle: (input) =>
       byOpenCodeRuntime(resolve, {
         v1: v1.generateThreadTitle(input),

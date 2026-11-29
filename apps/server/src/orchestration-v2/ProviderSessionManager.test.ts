@@ -45,7 +45,6 @@ import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import * as ProviderEventIngestor from "./ProviderEventIngestor.ts";
 import * as ProviderInstallationGate from "../provider/ProviderInstallationGate.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
-import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as ThreadCommandExecutor from "./ThreadCommandExecutor.ts";
 import * as ProviderSessionManager from "./ProviderSessionManager.ts";
 import * as CommandOutputHub from "./CommandOutputHub.ts";
@@ -278,8 +277,7 @@ function makeThreadCreatedEvent(input: {
       modelSelection,
       runtimeMode: "full-access",
       interactionMode: "default",
-      branch: null,
-      worktreePath: null,
+      cwd: null,
       activeProviderThreadId: providerThreadId,
       lineage:
         input.delegatedBy === undefined
@@ -703,9 +701,6 @@ function layerTest(input: {
         IdAllocator.layer,
         layerTestStores,
         ThreadCommandExecutor.layer,
-        Layer.mock(GitVcsDriver.GitVcsDriver)({
-          resolveBranchName: () => Effect.succeed(null),
-        }),
       ),
     ),
   );

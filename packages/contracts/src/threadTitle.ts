@@ -23,3 +23,16 @@ export const LastThreadTitleRegeneration = Schema.Struct({
   completedAt: IsoDateTime,
 });
 export type LastThreadTitleRegeneration = typeof LastThreadTitleRegeneration.Type;
+
+export class TextGenerationError extends Schema.TaggedError<TextGenerationError>()(
+  "TextGenerationError",
+  {
+    operation: Schema.String,
+    detail: Schema.String,
+    cause: Schema.optional(Schema.Defect()),
+  },
+) {
+  override get message(): string {
+    return `Text generation failed in ${this.operation}: ${this.detail}`;
+  }
+}

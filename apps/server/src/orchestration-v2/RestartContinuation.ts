@@ -43,7 +43,7 @@ const CONTINUATION_LOOP_WINDOW_MS = 5 * 60 * 1_000;
 export function restartContinuationBlocked(
   projection: Pick<
     ProjectionRuntimeRecoveryState,
-    "thread" | "runtimeRequests" | "providerTurns" | "turnItems"
+    "thread" | "runtimeRequests" | "providerTurns"
   >,
   source: OrchestrationV2Run,
   settled: boolean,
@@ -68,17 +68,7 @@ export function restartContinuationBlocked(
           turn !== undefined &&
           turn.id === request.providerTurnId)),
   );
-  if (waitingRequest) return true;
-  return projection.turnItems.some(
-    (item) =>
-      item.type === "secret_request" &&
-      item.runId === source.id &&
-      (item.secretStatus === "pending" ||
-        (item.secretStatus === "cancelled" &&
-          item.completedAt !== null &&
-          source.completedAt !== null &&
-          DateTime.Equivalence(item.completedAt, source.completedAt))),
-  );
+  return waitingRequest;
 }
 
 /** A Stop from the user that a restart cut short. */
@@ -210,8 +200,8 @@ export const continueRestartedRun = Effect.fn("RestartContinuation.continueResta
     const messageId = MessageId.make(`message:restart-continuation:${input.sourceRunId}`);
     const projection = yield* threads.getThreadRecords(
       input.threadId,
-      ["messages", "runs", "providerTurns", "attempts", "runtimeRequests", "turnItems"],
-      { messageIds: [messageId], turnItemTypes: ["secret_request"] },
+      ["messages", "runs", "providerTurns", "attempts", "runtimeRequests"],
+      { messageIds: [messageId] },
     );
     if (!enabled.continueThreadsAfterServerUpdate) return;
     if (projection.messages.some((message) => message.id === messageId)) return;

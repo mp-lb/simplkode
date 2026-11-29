@@ -108,8 +108,7 @@ const make = Effect.gen(function* () {
           modelSelection: input.modelSelection,
           runtimeMode: input.runtimeMode,
           interactionMode: input.interactionMode,
-          branch: null,
-          worktreePath: input.folder,
+          cwd: input.folder,
           createdBy: input.createdBy,
           creationSource: input.creationSource,
           ...(initialMessage === undefined

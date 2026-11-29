@@ -146,12 +146,12 @@ const make = Effect.gen(function* () {
       }
       const settings = yield* serverSettings.getSettings;
       // CLIs cannot spawn in a missing cwd, so a thread whose folder is gone titles from a temp one.
-      const worktreePath = projection.thread.worktreePath;
+      const cwd = projection.thread.cwd;
       const worktreeExists =
-        worktreePath !== null &&
-        (yield* fileSystem.exists(worktreePath).pipe(Effect.orElseSucceed(() => false)));
+        cwd !== null &&
+        (yield* fileSystem.exists(cwd).pipe(Effect.orElseSucceed(() => false)));
       const result = yield* textGeneration.generateThreadTitle({
-        cwd: worktreeExists ? worktreePath : OS.tmpdir(),
+        cwd: worktreeExists ? cwd : OS.tmpdir(),
         message: context.message,
         attachments: context.attachments,
         ...(input.kind.type === "regenerate" ? { previousTitle: projection.thread.title } : {}),

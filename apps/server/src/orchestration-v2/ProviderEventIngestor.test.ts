@@ -3,7 +3,6 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import {
   CheckpointId,
-  CheckpointRef,
   CheckpointScopeId,
   MessageId,
   type ModelSelection,
@@ -39,8 +38,6 @@ import * as Tracer from "effect/Tracer";
 
 import { toolOutputImages } from "@mp-lb/simplcode-shared/toolOutput";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
-import * as ServerConfig from "../config.ts";
-import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as EventSink from "./EventSink.ts";
 import * as EventStore from "./EventStore.ts";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
@@ -70,10 +67,7 @@ const layerTestEventSink = EventSink.layer.pipe(
   Layer.provide(Layer.mergeAll(layerTestStores, layerTestDatabase)),
 );
 
-const layerGit = GitVcsDriver.layer.pipe(
-  Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "ingestor-git-" })),
-  Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
-);
+const layerPlatform = Layer.mergeAll(NodeServices.layer, NodeCrypto.layer);
 
 const layerEmptyInstances = Layer.mock(ProviderInstanceRegistry.ProviderInstanceRegistry)({
   getInstance: () => Effect.undefined,
@@ -89,7 +83,7 @@ const makeLayerTest = <E>(
     layerTestEventSink,
     IdAllocator.layer,
     ThreadCommandExecutor.layer,
-    layerGit,
+    layerPlatform,
     ProviderEventIngestor.layer.pipe(
       Layer.provide(
         Layer.mergeAll(
@@ -98,7 +92,7 @@ const makeLayerTest = <E>(
           ingestorEventSink,
           IdAllocator.layer,
           ThreadCommandExecutor.layer,
-          layerGit,
+          layerPlatform,
         ),
       ),
     ),
@@ -173,8 +167,7 @@ function threadCreatedEvent(
       modelSelection: modelSelection,
       runtimeMode: "full-access",
       interactionMode: "default",
-      branch: null,
-      worktreePath: null,
+      cwd: null,
       activeProviderThreadId: providerThreadId,
       lineage: {
         parentThreadId: null,
@@ -221,8 +214,6 @@ it.effect("takes a hub's reset for an unreset usage_limit, then refreshes the sn
       displayName: undefined,
       orchestrationAdapter: adapter,
       textGeneration: {
-        generateBranchName: () => Effect.die("unused"),
-        generateCommitMessage: () => Effect.die("unused"),
         generateThreadTitle: () => Effect.die("unused"),
         generateTranscriptionPostProcessing: () => Effect.die("unused"),
       },
@@ -765,9 +756,7 @@ layer("ProviderEventIngestorV2", (it) => {
                     parentCheckpointId: null,
                     ordinalWithinScope: input.ordinal,
                     appRunOrdinal: input.ordinal,
-                    ref: CheckpointRef.make(`refs/t3/checkpoints/rewound/${input.ordinal}`),
                     status: "ready" as const,
-                    files: [],
                     capturedAt: now,
                   },
                 },
@@ -1981,7 +1970,6 @@ layer("ProviderEventIngestorV2", (it) => {
         archivedAt: now,
         deletedAt: now,
         activeProviderThreadId: rootEvent.payload.activeProviderThreadId,
-        branch: "user/checkout",
       };
       yield* eventSink.write({
         events: [

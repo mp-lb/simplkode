@@ -1,40 +1,9 @@
 import type {
-  BranchNamingOptions,
   ChatAttachment,
   ModelSelection,
   TextGenerationError,
 } from "@mp-lb/simplcode-contracts";
 import type * as Effect from "effect/Effect";
-
-import type { TextGenerationPolicy } from "./textGenerationPolicy.ts";
-
-export interface CommitMessageGenerationInput {
-  cwd: string;
-  branch: string | null;
-  stagedSummary: string;
-  stagedPatch: string;
-  includeBranch?: boolean;
-  policy?: TextGenerationPolicy | undefined;
-  modelSelection: ModelSelection;
-}
-
-export interface CommitMessageGenerationResult {
-  subject: string;
-  body: string;
-  branch?: string | undefined;
-}
-
-export interface BranchNameGenerationInput {
-  naming?: BranchNamingOptions | undefined;
-  cwd: string;
-  message: string;
-  attachments?: ReadonlyArray<ChatAttachment> | undefined;
-  modelSelection: ModelSelection;
-}
-
-export interface BranchNameGenerationResult {
-  branch: string;
-}
 
 export interface ThreadTitleGenerationInput {
   cwd: string;
@@ -64,14 +33,6 @@ export interface ProviderTextGeneration {
   readonly generateTranscriptionPostProcessing: (
     input: TranscriptionPostProcessingInput,
   ) => Effect.Effect<TranscriptionPostProcessingResult, TextGenerationError>;
-
-  readonly generateCommitMessage: (
-    input: CommitMessageGenerationInput,
-  ) => Effect.Effect<CommitMessageGenerationResult, TextGenerationError>;
-
-  readonly generateBranchName: (
-    input: BranchNameGenerationInput,
-  ) => Effect.Effect<BranchNameGenerationResult, TextGenerationError>;
 
   readonly generateThreadTitle: (
     input: ThreadTitleGenerationInput,

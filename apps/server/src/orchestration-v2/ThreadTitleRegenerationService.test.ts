@@ -95,7 +95,7 @@ function makeHarness(
 function createThread(input: {
   readonly command: string;
   readonly thread: string;
-  readonly worktreePath?: string;
+  readonly cwd?: string;
 }) {
   return Effect.gen(function* () {
     const threads = yield* ThreadManagement.ThreadManagementService;
@@ -108,8 +108,7 @@ function createThread(input: {
       modelSelection,
       runtimeMode: "full-access",
       interactionMode: "default",
-      branch: null,
-      worktreePath: input.worktreePath ?? null,
+      cwd: input.cwd ?? null,
       createdBy: "user",
       creationSource: "web",
     });
@@ -200,8 +199,7 @@ describe("ThreadTitleRegenerationService", () => {
             modelSelection,
             runtimeMode: "full-access",
             interactionMode: "default",
-            branch: null,
-            worktreePath: null,
+            cwd: null,
             createdBy: "agent",
             creationSource: "mcp",
           });
@@ -371,14 +369,14 @@ describe("ThreadTitleRegenerationService", () => {
         const threads = yield* ThreadManagement.ThreadManagementService;
         const titleRegeneration = yield* ThreadTitleRegeneration.ThreadTitleRegenerationService;
         const cases = [
-          { name: "removed", worktreePath: "/repo-worktrees/removed-by-cleanup", cwd: OS.tmpdir() },
-          { name: "existing", worktreePath: existingWorktree, cwd: existingWorktree },
+          { name: "removed", folder: "/repo-worktrees/removed-by-cleanup", cwd: OS.tmpdir() },
+          { name: "existing", folder: existingWorktree, cwd: existingWorktree },
         ];
         for (const [index, testCase] of cases.entries()) {
           const threadId = yield* createThread({
             command: `command:title:landing:${testCase.name}:create`,
             thread: `thread:title:landing:${testCase.name}`,
-            worktreePath: testCase.worktreePath,
+            cwd: testCase.folder,
           });
           yield* dispatchUserMessage({
             command: `command:title:landing:${testCase.name}:message`,

@@ -765,8 +765,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
                 modelSelection: xhighSelection,
                 runtimeMode: "approval-required",
                 interactionMode: "default",
-                branch: null,
-                worktreePath: null,
+                cwd: null,
                 activeProviderThreadId: providerThread.id,
                 lineage: {
                   parentThreadId: null,

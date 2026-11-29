@@ -332,7 +332,6 @@ export interface ThreadManagementServiceShape {
   readonly getThreadProjection: (
     threadId: ThreadId,
   ) => Effect.Effect<OrchestrationV2ThreadProjection, Orchestrator.OrchestratorV2Error>;
-  readonly getCheckpointContext: Orchestrator.OrchestratorV2["Service"]["getCheckpointContext"];
   readonly getThreadSnapshot: Orchestrator.OrchestratorV2["Service"]["getThreadSnapshot"];
   readonly getThreadTranscript: (
     threadId: ThreadId,
@@ -354,13 +353,13 @@ export interface ThreadManagementServiceShape {
   readonly getShellSnapshot: (
     options?: Pick<
       ShellSnapshotOptions,
-      "location" | "worktreePath" | "threadIds"
+      "location" | "threadIds"
     >,
   ) => Effect.Effect<OrchestrationV2ThreadShellSnapshot, Orchestrator.OrchestratorV2Error>;
   readonly listActiveSubagentThreadIds: Orchestrator.OrchestratorV2["Service"]["listActiveSubagentThreadIds"];
   readonly countThreads: Orchestrator.OrchestratorV2["Service"]["countThreads"];
   readonly readShellSnapshot: (
-    options?: Pick<ShellSnapshotOptions, "location" | "familyOf" | "worktreePath" | "threadIds">,
+    options?: Pick<ShellSnapshotOptions, "location" | "familyOf" | "threadIds">,
   ) => Effect.Effect<
     Effect.Effect<OrchestrationV2ThreadShellSnapshot, Orchestrator.OrchestratorV2Error>,
     Orchestrator.OrchestratorV2Error
@@ -524,8 +523,6 @@ const make = Effect.gen(function* () {
   const getThreadProjection: ThreadManagementServiceShape["getThreadProjection"] = (threadId) =>
     orchestrator.getThreadProjection(threadId);
 
-  const getCheckpointContext: ThreadManagementServiceShape["getCheckpointContext"] = (threadId) =>
-    orchestrator.getCheckpointContext(threadId);
 
   const getThreadSnapshot: ThreadManagementServiceShape["getThreadSnapshot"] = (threadId) =>
     orchestrator.getThreadSnapshot(threadId);
@@ -573,17 +570,6 @@ const make = Effect.gen(function* () {
 
   const assertDispatchTargetEnabled = (command: OrchestrationV2ServerCommand) => {
     switch (command.type) {
-      case "thread.metadata.update":
-        return command.continuation === undefined
-          ? Effect.void
-          : orchestrator.getThreadRecords(command.threadId, []).pipe(
-              Effect.flatMap((projection) =>
-                assertProviderInstanceEnabled({
-                  commandId: command.commandId,
-                  instanceId: projection.thread.modelSelection.instanceId,
-                }),
-              ),
-            );
       case "message.dispatch":
         return orchestrator.getThreadRecords(command.threadId, []).pipe(
           Effect.flatMap((projection) =>
@@ -1309,7 +1295,6 @@ const make = Effect.gen(function* () {
       },
     ),
     getThreadProjection,
-    getCheckpointContext,
     getThreadSnapshot,
     getThreadTranscript,
     getThreadSnapshotWindow,

@@ -8,7 +8,6 @@ import {
   MessageId,
   type ModelSelection,
   type OrchestrationV2Command,
-  type OrchestrationV2DomainEvent,
   type OrchestrationV2ProviderCapabilities,
   type OrchestrationV2ProviderSession,
   type OrchestrationV2ProviderThread,
@@ -24,7 +23,6 @@ import {
   TurnItemId,
   ProviderDriverKind,
 } from "@mp-lb/simplcode-contracts";
-import { derivePendingBackgroundWork } from "@mp-lb/simplcode-shared/orchestrationV2PendingBackgroundWork";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -764,8 +762,7 @@ describe("orchestration v2 provider switching", () => {
           modelSelection: CODEX_MODEL_SELECTION,
           runtimeMode: "full-access",
           interactionMode: "default",
-          branch: null,
-          worktreePath: null,
+          cwd: null,
         });
         yield* dispatch(1, "Original request with constraints", CODEX_MODEL_SELECTION);
         yield* wait(1);
@@ -1253,8 +1250,7 @@ describe("orchestration v2 provider switching", () => {
             modelSelection: CODEX_MODEL_SELECTION,
             runtimeMode: "full-access",
             interactionMode: "default",
-            branch: null,
-            worktreePath: null,
+            cwd: null,
           });
           yield* dispatch(1, "Original request with constraints", CODEX_MODEL_SELECTION);
           yield* wait(1, "completed");
@@ -1415,8 +1411,7 @@ describe("orchestration v2 provider switching", () => {
           modelSelection: CLAUDE_MODEL_SELECTION,
           runtimeMode: "full-access",
           interactionMode: "default",
-          branch: null,
-          worktreePath: null,
+          cwd: null,
         });
         yield* dispatch(1, "Write the long report", CLAUDE_MODEL_SELECTION);
         yield* wait(1);
@@ -1488,8 +1483,7 @@ describe("orchestration v2 provider switching", () => {
           modelSelection: CLAUDE_MODEL_SELECTION,
           runtimeMode: "full-access",
           interactionMode: "default",
-          branch: null,
-          worktreePath: null,
+          cwd: null,
         });
         // The rows AgentSessionImporter writes: imported messages without a run,
         // bound to the strong native session they came from.
@@ -1743,8 +1737,7 @@ describe("orchestration v2 provider switching", () => {
             modelSelection: CODEX_MODEL_SELECTION,
             runtimeMode: "full-access",
             interactionMode: "default",
-            branch: null,
-            worktreePath: null,
+            cwd: null,
           });
           assert.equal(
             (yield* dispatch(1, "Reply BASELINE_OK; remember the constraint")).runs.at(-1)?.status,
@@ -1925,8 +1918,7 @@ describe("orchestration v2 provider switching", () => {
             modelSelection: CLAUDE_MODEL_SELECTION,
             runtimeMode: "full-access",
             interactionMode: "default",
-            branch: null,
-            worktreePath: null,
+            cwd: null,
           });
           yield* runToCompletion(1);
           const providerThread = (yield* orchestrator.getThreadProjection(
@@ -2034,8 +2026,7 @@ describe("orchestration v2 provider switching", () => {
             modelSelection: CLAUDE_MODEL_SELECTION,
             runtimeMode: "full-access",
             interactionMode: "default",
-            branch: null,
-            worktreePath: null,
+            cwd: null,
           });
           return yield* body({
             orchestrator,
@@ -2414,8 +2405,7 @@ describe("orchestration v2 provider switching", () => {
             modelSelection: CLAUDE_MODEL_SELECTION,
             runtimeMode: "full-access",
             interactionMode: "default",
-            branch: null,
-            worktreePath: null,
+            cwd: null,
           });
           yield* runAfterDetach(1, `Original brief ${"b".repeat(9_000)}`);
           yield* Ref.set(failStartOnce, missed);
@@ -2569,8 +2559,7 @@ describe("orchestration v2 provider switching", () => {
           modelSelection: CLAUDE_MODEL_SELECTION,
           runtimeMode: "full-access",
           interactionMode: "default",
-          branch: null,
-          worktreePath: null,
+          cwd: null,
         });
         assert.equal(yield* run(1), "completed");
         yield* Ref.set(refuseStarts, 2);
@@ -2720,8 +2709,7 @@ describe("orchestration v2 provider switching", () => {
           modelSelection: CODEX_MODEL_SELECTION,
           runtimeMode: "full-access",
           interactionMode: "default",
-          branch: null,
-          worktreePath: null,
+          cwd: null,
         });
         if (returning) {
           yield* dispatch("initial", "Earlier successful request.", CODEX_MODEL_SELECTION);
@@ -2811,118 +2799,6 @@ describe("orchestration v2 provider switching", () => {
 
   // regression: #15993 t3_worktree_handoff releases the Claude session that runs it. Nothing
   // was left to report how the call ended, so it stayed running and the thread stayed Waiting.
-  it.live("interrupts the handoff tool call that releases its own session", () =>
-    Effect.gen(function* () {
-      const key = "handoff-cuts-off-tool-call";
-      const worktreePath = yield* checkpointWorkspace(key);
-      const capturedTurns = yield* Ref.make<ReadonlyArray<CapturedTurn>>([]);
-      const started = yield* Deferred.make<void>();
-      const toolCallId = TurnItemId.make(`turn-item:${key}`);
-      const scenarioThreadId = ThreadId.make(`thread:${key}`);
-      const layerRegistry = ProviderAdapterRegistry.layerFromAdapters([
-        makeTestAdapter({
-          instanceId: CLAUDE_MODEL_SELECTION.instanceId,
-          driver: CLAUDE_DRIVER,
-          capabilities: ClaudeProviderCapabilitiesV2,
-          modelSelection: CLAUDE_MODEL_SELECTION,
-          responseByRunOrdinal: {},
-          capturedTurns,
-          holdFirstTurn: started,
-          heldRunningToolCall: {
-            id: toolCallId,
-            toolName: "mcp__t3-code__t3_worktree_handoff",
-          },
-          backgroundTasksEndWithProcess: true,
-        }),
-        makeTestAdapter({
-          instanceId: CODEX_MODEL_SELECTION.instanceId,
-          driver: CODEX_DRIVER,
-          capabilities: FullProviderCapabilitiesV2,
-          modelSelection: CODEX_MODEL_SELECTION,
-          responseByRunOrdinal: {},
-          capturedTurns,
-        }),
-      ]);
-      yield* Effect.gen(function* () {
-        const orchestrator = yield* Orchestrator.OrchestratorV2;
-        const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
-        const awaitEvent = (predicate: (event: OrchestrationV2DomainEvent) => boolean) =>
-          orchestrator.streamDomainEvents.pipe(
-            Stream.filter(predicate),
-            Stream.take(1),
-            Stream.runDrain,
-            Effect.forkScoped,
-          );
-        yield* orchestrator.dispatch({
-          type: "thread.create",
-          createdBy: "user",
-          creationSource: "web",
-          commandId: CommandId.make(`command:${key}:create`),
-          threadId: scenarioThreadId,
-          title: "Tool call releases its session",
-          modelSelection: CLAUDE_MODEL_SELECTION,
-          runtimeMode: "full-access",
-          interactionMode: "default",
-          branch: null,
-          worktreePath: null,
-        });
-        const toolCallRunning = yield* awaitEvent(
-          (event) =>
-            event.type === "turn-item.updated" &&
-            event.payload.id === toolCallId &&
-            event.payload.status === "running",
-        );
-        yield* orchestrator.dispatch({
-          type: "message.dispatch",
-          createdBy: "user",
-          creationSource: "web",
-          commandId: CommandId.make(`command:${key}:message`),
-          threadId: scenarioThreadId,
-          messageId: MessageId.make(`message:${key}`),
-          text: "Release this session",
-          attachments: [],
-          modelSelection: CLAUDE_MODEL_SELECTION,
-          dispatchMode: { type: "start_immediately" },
-        });
-        yield* Deferred.await(started);
-        yield* Fiber.join(toolCallRunning);
-
-        // The handoff itself is not a failure: the run completes once the session closes.
-        const runSettled = yield* awaitEvent(
-          (event) => event.type === "run.updated" && event.payload.status === "completed",
-        );
-        yield* orchestrator.dispatch({
-          type: "thread.metadata.update",
-          commandId: CommandId.make(`command:${key}:release`),
-          threadId: scenarioThreadId,
-          branch: `t3/${key}`,
-          worktreePath,
-          expectedWorktreePath: null,
-        });
-        yield* worker.drain();
-        yield* Fiber.join(runSettled);
-        yield* worker.drain();
-
-        const projection = yield* orchestrator.getThreadProjection(scenarioThreadId);
-        assert.equal(projection.runs.at(-1)?.status, "completed");
-        const toolCall = projection.turnItems.find((item) => item.id === toolCallId);
-        assert.equal(toolCall?.status, "interrupted");
-        assert.isNotNull(toolCall?.completedAt);
-        assert.deepEqual(
-          derivePendingBackgroundWork({
-            latestRun: projection.runs.at(-1),
-            providerThreads: projection.providerThreads,
-            turnItems: projection.turnItems,
-            activeProviderThreadId: projection.thread.activeProviderThreadId,
-            runs: projection.runs,
-          }),
-          [],
-        );
-      }).pipe(
-        Effect.provide(ProviderReplayHarness.layerWithRegistry({ name: key }, layerRegistry)),
-      );
-    }),
-  );
 
   it.live.each([
     { name: "a slash command", text: "/implement do X", verbatim: true },
@@ -2992,8 +2868,7 @@ describe("orchestration v2 provider switching", () => {
               modelSelection: CODEX_MODEL_SELECTION,
               runtimeMode: "full-access",
               interactionMode: "default",
-              branch: null,
-              worktreePath: null,
+              cwd: null,
             });
             yield* dispatch("source", originalPrompt, CODEX_MODEL_SELECTION);
             yield* waitForRun(1);
@@ -3096,8 +2971,7 @@ describe("orchestration v2 provider switching", () => {
             modelSelection: CODEX_MODEL_SELECTION,
             runtimeMode: "full-access",
             interactionMode: "default",
-            branch: null,
-            worktreePath: cwd,
+            cwd: cwd,
           });
           yield* orchestrator.dispatch({
             type: "message.dispatch",
@@ -3219,8 +3093,7 @@ describe("orchestration v2 provider switching", () => {
         modelSelection: CLAUDE_MODEL_SELECTION,
         runtimeMode: "full-access",
         interactionMode: "default",
-        branch: null,
-        worktreePath: cwd,
+        cwd: cwd,
       });
       yield* orchestrator.dispatch({
         type: "message.dispatch",
@@ -3504,8 +3377,7 @@ describe("orchestration v2 provider switching", () => {
           modelSelection: CODEX_MODEL_SELECTION,
           runtimeMode: "full-access",
           interactionMode: "default",
-          branch: null,
-          worktreePath: cwd,
+          cwd: cwd,
         });
         yield* dispatch("first", CODEX_MODEL_SELECTION, { type: "start_immediately" });
         yield* Deferred.await(started);
@@ -3741,8 +3613,7 @@ describe("orchestration v2 provider switching", () => {
           modelSelection: CODEX_MODEL_SELECTION,
           runtimeMode: "full-access",
           interactionMode: "default",
-          branch: null,
-          worktreePath: cwd,
+          cwd: cwd,
         });
         yield* orchestrator.dispatch({
           type: "message.dispatch",
@@ -3916,8 +3787,7 @@ describe("orchestration v2 provider switching", () => {
           modelSelection: CODEX_MODEL_SELECTION,
           runtimeMode: "full-access",
           interactionMode: "default",
-          branch: null,
-          worktreePath: cwd,
+          cwd: cwd,
         });
         yield* dispatch(1, CODEX_MODEL_SELECTION);
         yield* Deferred.await(started);
@@ -4195,8 +4065,7 @@ describe("orchestration v2 provider switching", () => {
           modelSelection: CLAUDE_MODEL_SELECTION,
           runtimeMode: "full-access",
           interactionMode: "default",
-          branch: null,
-          worktreePath: cwd,
+          cwd: cwd,
         });
         yield* send(1, CLAUDE_MODEL_SELECTION);
 
@@ -4334,12 +4203,10 @@ describe("orchestration v2 provider switching", () => {
   // regression: #16000 thread setting changes must not end a Claude session's background work
   it.live.each([
     ["runtime mode", "runtime-mode"],
-    ["worktree", "worktree"],
     ["provider instance", "instance"],
   ] as const)("keeps background work alive when the %s changes on an idle thread", ([, change]) =>
     Effect.gen(function* () {
       const cwd = yield* checkpointWorkspace(`settings-background-${change}`);
-      const nextCwd = yield* checkpointWorkspace(`settings-background-${change}-next`);
       const capturedTurns = yield* Ref.make<ReadonlyArray<CapturedTurn>>([]);
       const backgroundWork = yield* Ref.make(false);
       const closedSessions = yield* Ref.make<ReadonlyArray<string>>([]);
@@ -4361,8 +4228,7 @@ describe("orchestration v2 provider switching", () => {
           modelSelection: CLAUDE_MODEL_SELECTION,
           runtimeMode: "full-access",
           interactionMode: "default",
-          branch: null,
-          worktreePath: cwd,
+          cwd: cwd,
         });
         yield* orchestrator.dispatch({
           type: "message.dispatch",
@@ -4393,9 +4259,7 @@ describe("orchestration v2 provider switching", () => {
                   threadId,
                   runtimeMode: "auto-accept-edits",
                 }
-              : change === "worktree"
-                ? { type: "thread.metadata.update", commandId, threadId, worktreePath: nextCwd }
-                : {
+              : {
                     type: "thread.model-selection.set",
                     commandId,
                     threadId,
@@ -4497,8 +4361,7 @@ describe("orchestration v2 provider switching", () => {
             modelSelection: CODEX_MODEL_SELECTION,
             runtimeMode: "full-access",
             interactionMode: "default",
-            branch: null,
-            worktreePath: cwd,
+            cwd: cwd,
           });
           yield* send(1, CODEX_MODEL_SELECTION);
           yield* Deferred.await(firstStarted);
@@ -4674,8 +4537,7 @@ describe("orchestration v2 provider switching", () => {
             modelSelection: CLAUDE_MODEL_SELECTION,
             runtimeMode: "full-access",
             interactionMode: "default",
-            branch: null,
-            worktreePath: cwd,
+            cwd: cwd,
           });
           // Codex keeps a native thread from before the fresh run that must not resume.
           yield* send("zero", CODEX_MODEL_SELECTION);
@@ -4866,8 +4728,7 @@ describe("orchestration v2 provider switching", () => {
             modelSelection: CLAUDE_MODEL_SELECTION,
             runtimeMode: "full-access",
             interactionMode: "default",
-            branch: null,
-            worktreePath: cwd,
+            cwd: cwd,
           });
           yield* fire("first");
           yield* worker.drain();
@@ -4956,8 +4817,7 @@ describe("orchestration v2 provider switching", () => {
           modelSelection: CLAUDE_MODEL_SELECTION,
           runtimeMode: "full-access",
           interactionMode: "default",
-          branch: null,
-          worktreePath: cwd,
+          cwd: cwd,
         });
         const eventSink = yield* EventSink.EventSinkV2;
         for (const [name, scheduled] of [
@@ -5113,8 +4973,7 @@ describe("orchestration v2 provider switching", () => {
             modelSelection: CLAUDE_MODEL_SELECTION,
             runtimeMode: "full-access",
             interactionMode: "default",
-            branch: null,
-            worktreePath: cwd,
+            cwd: cwd,
           });
           yield* dispatch("before-clear");
           yield* Deferred.await(started);
@@ -5243,8 +5102,7 @@ describe("orchestration v2 provider switching", () => {
           modelSelection: CODEX_MODEL_SELECTION,
           runtimeMode: "full-access",
           interactionMode: "default",
-          branch: null,
-          worktreePath: cwd,
+          cwd: cwd,
         });
         yield* send("zero", CODEX_MODEL_SELECTION);
         yield* worker.drain();
@@ -5408,8 +5266,7 @@ describe("orchestration v2 provider switching", () => {
             modelSelection: CODEX_MODEL_SELECTION,
             runtimeMode: "full-access",
             interactionMode: "default",
-            branch: null,
-            worktreePath: cwd,
+            cwd: cwd,
           });
           yield* dispatch("Original work", CODEX_MODEL_SELECTION);
           yield* Deferred.await(started);
@@ -5576,8 +5433,7 @@ describe("orchestration v2 provider switching", () => {
           modelSelection: CODEX_MODEL_SELECTION,
           runtimeMode: "full-access",
           interactionMode: "default",
-          branch: null,
-          worktreePath: cwd,
+          cwd: cwd,
         });
         yield* orchestrator.dispatch({
           type: "message.dispatch",
@@ -5852,8 +5708,7 @@ describe("orchestration v2 provider switching", () => {
           modelSelection: CODEX_MODEL_SELECTION,
           runtimeMode: "full-access",
           interactionMode: "default",
-          branch: null,
-          worktreePath: cwd,
+          cwd: cwd,
         });
         let step = 0;
         const send = (text: string, modelSelection: ModelSelection) =>
@@ -5993,8 +5848,7 @@ describe("orchestration v2 provider switching", () => {
           modelSelection: CODEX_MODEL_SELECTION,
           runtimeMode: "full-access",
           interactionMode: "default",
-          branch: null,
-          worktreePath: cwd,
+          cwd: cwd,
         });
         let step = 0;
         const send = (text: string) =>
@@ -6094,8 +5948,7 @@ describe("orchestration v2 provider switching", () => {
           modelSelection: CODEX_MODEL_SELECTION,
           runtimeMode: "full-access",
           interactionMode: "default",
-          branch: null,
-          worktreePath: cwd,
+          cwd: cwd,
         });
         let step = 0;
         const send = (text: string, modelSelection: ModelSelection) =>

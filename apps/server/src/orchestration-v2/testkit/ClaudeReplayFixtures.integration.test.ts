@@ -7,18 +7,13 @@ import {
   MessageId,
   ProviderDriverKind,
   type ProviderReplayEntry,
-  type ServerProvider,
-  UsageLimitSourceId,
-  type UsageLimitSourceSnapshot,
 } from "@mp-lb/simplcode-contracts";
 import * as Effect from "effect/Effect";
-import * as Layer from "effect/Layer";
 
 import { ClaudeOrchestratorReplayHarness } from "../Adapters/ClaudeAdapterV2.testkit.ts";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
 import * as Orchestrator from "../Orchestrator.ts";
 import { userFacingDispatchErrorMessage } from "../UserFacingErrors.ts";
-import { claudeUsageLimitFailure } from "./fixtures/usage_limit/claude_output.ts";
 import { provideDeterministicTestRuntime } from "./DeterministicRuntime.ts";
 import { subagentInput } from "./fixtures/subagent/input.ts";
 import { runOrchestratorV2Scenario } from "./OrchestratorScenario.ts";
@@ -101,19 +96,6 @@ describe("Claude Agent SDK replay fixtures", () => {
           userFacingDispatchErrorMessage(refused),
           "This subagent is run by its provider and cannot take messages. Message the parent thread instead.",
         );
-        const refusedContinuation = yield* orchestrator
-          .dispatch({
-            type: "thread.metadata.update",
-            commandId: CommandId.make("command:subagent:continue-native-child"),
-            threadId: child.thread.id,
-            title: "Renamed",
-            continuation: {
-              messageId: MessageId.make("message:subagent:continue-native-child"),
-              text: "Also check the tests.",
-            },
-          })
-          .pipe(Effect.flip);
-        assert.equal(refusedContinuation._tag, "OrchestratorSubagentThreadReadOnlyError");
         assert.equal(yield* orchestrator.getThreadEventSequence(child.thread.id), before);
         const after = yield* orchestrator.getThreadProjection(child.thread.id);
         assert.lengthOf(after.runs, 0);

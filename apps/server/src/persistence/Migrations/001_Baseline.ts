@@ -102,16 +102,8 @@ const statements = [
     )
   `,
   `
-    CREATE INDEX orchestration_v2_projection_threads_worktree_path_idx
-      ON orchestration_v2_projection_threads(CASE WHEN json_valid(payload_json) THEN json_extract(payload_json, '$.worktreePath') END)
-  `,
-  `
     CREATE INDEX orchestration_v2_projection_threads_root_thread_idx
       ON orchestration_v2_projection_threads(CASE WHEN json_valid(payload_json) THEN json_extract(payload_json, '$.lineage.rootThreadId') END)
-  `,
-  `
-    CREATE INDEX orchestration_v2_projection_threads_worktree_path_key_idx
-      ON orchestration_v2_projection_threads(CASE WHEN json_valid(payload_json) THEN lower(rtrim(replace(trim(json_extract(payload_json, '$.worktreePath')), '\', '/'), '/')) END)
   `,
   `
     CREATE TABLE orchestration_v2_projection_runs (

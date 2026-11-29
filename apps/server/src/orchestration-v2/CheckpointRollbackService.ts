@@ -11,11 +11,9 @@ import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
 import type * as ServerSettings from "../serverSettings.ts";
-import { withWorkspaceLease } from "../workspace/workspaceLease.ts";
 import { EventSinkV2 } from "./EventSink.ts";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
 import { ProjectionStoreV2 } from "./ProjectionStore.ts";
@@ -83,7 +81,6 @@ export const layer: Layer.Layer<
   | ProjectionStoreV2
   | ProviderSessionManagerV2
   | RuntimePolicyV2
-  | Path.Path
   | ServerSettings.ServerSettingsService
   | ThreadCommandExecutor.ThreadCommandExecutor
 > = Layer.effect(
@@ -94,7 +91,6 @@ export const layer: Layer.Layer<
     const projections = yield* ProjectionStoreV2;
     const sessions = yield* ProviderSessionManagerV2;
     const runtimePolicy = yield* RuntimePolicyV2;
-    const path = yield* Path.Path;
     const threadCommands = yield* ThreadCommandExecutor.ThreadCommandExecutor;
 
     const execute = Effect.fn("orchestrationV2.checkpointRollback.execute")(function* (input: {
@@ -121,8 +117,6 @@ export const layer: Layer.Layer<
         providerThread.providerSessionId === null ||
         checkpoint === undefined ||
         scope === undefined ||
-        // A repository's checkpoints follow the thread's; they are not a place to rewind to.
-        typeof scope.repositoryPath === "string" ||
         checkpoint.scopeId !== scope.id ||
         // Simplcode: no folder has snapshots, so only the conversation rewinds.
         input.restoreFiles !== false ||
@@ -300,14 +294,10 @@ export const layer: Layer.Layer<
     });
 
     return CheckpointRollbackServiceV2.of({
-      // The inner execute owns the rollback span; this wrapper selects the workspace lease.
+      // The inner execute owns the rollback span; this wrapper maps its failures.
       execute: Effect.fnUntraced(
         function* (input) {
-          // Storage cleanup removes worktrees under the same lease.
-          const thread = yield* projections.getThread(input.threadId);
-          if (thread.worktreePath === null) return yield* execute(input);
-          // Conversation-only rewinds touch no files, so they take no restore reservation.
-          yield* withWorkspaceLease(path.resolve(thread.worktreePath), execute(input));
+          yield* execute(input);
         },
         (effect, input) =>
           effect.pipe(

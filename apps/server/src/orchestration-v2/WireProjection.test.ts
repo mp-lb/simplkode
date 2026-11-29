@@ -1,7 +1,4 @@
 import {
-  CheckpointId,
-  CheckpointRef,
-  CheckpointScopeId,
   MessageId,
   ContextHandoffId,
   ProviderSessionId,
@@ -115,8 +112,7 @@ describe("orchestration V2 wire projection", () => {
         modelSelection: null,
         runtimeMode: "full-access",
         interactionMode: "default",
-        branch: null,
-        worktreePath: null,
+        cwd: null,
         lineage: {
           parentThreadId: null,
           relationshipToParent: null,
@@ -463,49 +459,8 @@ describe("live body deduper", () => {
         streaming: true,
       },
     });
-  const payloadOf = (item: OrchestrationV2ThreadStreamItem) =>
-    item.kind === "event" ? item.event.payload : undefined;
 
 
-  it("caps a large checkpoint's files for the wire and still dedupes its item", () => {
-    const files = Array.from({ length: 250 }, (_, index) => ({
-      path: `vendor/file-${index}.ts`,
-      kind: "modified",
-      additions: 2,
-      deletions: 1,
-    }));
-    const checkpointId = CheckpointId.make("checkpoint-large");
-    const scopeId = CheckpointScopeId.make("scope-large");
-    const captured = event(1, {
-      type: "checkpoint.captured",
-      payload: {
-        id: checkpointId,
-        threadId: base.threadId,
-        scopeId,
-        runId: null,
-        nodeId: NodeId.make("node-large"),
-        parentCheckpointId: null,
-        ordinalWithinScope: 1,
-        appRunOrdinal: null,
-        ref: CheckpointRef.make("refs/t3/checkpoints/large"),
-        status: "ready",
-        files,
-        capturedAt: at,
-      },
-    });
-    const item = event(2, {
-      type: "turn-item.updated",
-      payload: { ...base, type: "checkpoint", checkpointId, scopeId, files },
-    });
-    const dedupe = makeLiveBodyDeduper();
-    const [record, card] = [captured, item].map((streamed) =>
-      dedupe({ ...streamed, event: projectDomainEventForWire(streamed.event) }),
-    );
-
-    const filesTotal = { count: 250, additions: 500, deletions: 250 };
-    expect(payloadOf(record!)).toMatchObject({ files: files.slice(0, 200), filesTotal });
-    expect(payloadOf(card!)).toMatchObject({ files: [], filesOmitted: true, filesTotal });
-  });
 
   it("ships a reply whole when its message arrives after it", () => {
     const first = reply(1, "a");

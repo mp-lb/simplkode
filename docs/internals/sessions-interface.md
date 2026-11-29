@@ -36,7 +36,7 @@ One agent handing work to another session, and waiting for it, is delegation. Th
 
 Editing an earlier message rewinds the conversation to it, and can optionally put the files back as they were then. Simplcode doesn't snapshot files itself, and doesn't use git for this. Restoring files is the harness's job: Claude Code backs up each file before changing it (the SDK's `enableFileCheckpointing` and `rewindFiles`). Providers without such a feature can rewind the conversation but not the files. Simplcode shows no diffs. (planned: rewinding with or without files.)
 
-Why: T3 Code snapshotted the folder after every turn into hidden git refs, which only works in git repositories and was a lot of machinery. The harness already tracks its own edits, so leaning on it gives undo without the machinery. (The ported engine's git and checkpoint services are stubs; see [t3-port.md](t3-port.md).)
+Why: T3 Code snapshotted the folder after every turn into hidden git refs, which only works in git repositories and was a lot of machinery. The harness already tracks its own edits, so leaning on it gives undo without the machinery. (The ported engine has no git code; its checkpoint records only mark where a rewind can go. See [t3-port.md](t3-port.md).)
 
 ### Permissions follow Claude Code
 

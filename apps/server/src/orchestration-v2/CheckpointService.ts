@@ -3,7 +3,6 @@
 // the conversation; files are never captured or restored.
 import {
   CheckpointId,
-  CheckpointRef,
   CheckpointScopeId,
   NodeId,
   OrchestrationV2Checkpoint,
@@ -14,17 +13,13 @@ import {
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
 import * as Context from "effect/Context";
-import * as Digest from "effect/crypto/Digest";
 import type * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
-import * as Base64Url from "effect/encoding/Base64Url";
-import * as Hex from "effect/encoding/Hex";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
 
-const CHECKPOINT_REFS_PREFIX = "refs/t3/orchestration-v2/checkpoints";
 const ROOT_CHECKPOINT_SCOPE_NAME = "root";
 
 export class CheckpointRootScopePrepareError extends Schema.TaggedError<CheckpointRootScopePrepareError>()(
@@ -87,7 +82,7 @@ export interface CheckpointServiceV2Shape {
     readonly scope: OrchestrationV2CheckpointScope;
     readonly ordinalWithinScope: number;
     readonly sourceOrdinalWithinScope?: number | undefined;
-    readonly thread?: Pick<OrchestrationV2AppThread, "worktreePath">;
+    readonly thread?: Pick<OrchestrationV2AppThread, "cwd">;
   }) => Effect.Effect<void, CheckpointServiceV2Error>;
   readonly materializeBaselineCheckpoint: (input: {
     readonly scope: OrchestrationV2CheckpointScope;
@@ -110,20 +105,6 @@ export class CheckpointServiceV2 extends Context.Service<
   CheckpointServiceV2,
   CheckpointServiceV2Shape
 >()("t3/orchestration-v2/CheckpointService/CheckpointServiceV2") {}
-
-const scopeRef = Effect.fnUntraced(function* (scopeId: CheckpointScopeId, name: string) {
-  const crypto = yield* Digest.Digest;
-  const digest = yield* crypto
-    .digest(Digest.sha256, new TextEncoder().encode(scopeId))
-    .pipe(Effect.orDie);
-  const scopeKey = Hex.encode(digest).slice(0, 32);
-  return CheckpointRef.make(`${CHECKPOINT_REFS_PREFIX}/${Base64Url.encode(scopeKey)}/${name}`);
-});
-
-export const checkpointRefForScopeOrdinal = Effect.fn("checkpointRefForScopeOrdinal")(
-  (input: { readonly scopeId: CheckpointScopeId; readonly ordinalWithinScope: number }) =>
-    scopeRef(input.scopeId, `ordinal/${input.ordinalWithinScope}`),
-);
 
 function checkpointIdForScopeOrdinal(
   idAllocator: IdAllocator.IdAllocatorV2["Service"],
@@ -174,9 +155,7 @@ function makeCheckpoint(input: {
   readonly parentCheckpointId: CheckpointId | null;
   readonly ordinalWithinScope: number;
   readonly appRunOrdinal: number | null;
-  readonly ref: CheckpointRef;
   readonly status: OrchestrationV2Checkpoint["status"];
-  readonly files: OrchestrationV2Checkpoint["files"];
   readonly capturedAt: DateTime.Utc;
 }): OrchestrationV2Checkpoint {
   return {
@@ -188,9 +167,7 @@ function makeCheckpoint(input: {
     parentCheckpointId: input.parentCheckpointId,
     ordinalWithinScope: input.ordinalWithinScope,
     appRunOrdinal: input.appRunOrdinal,
-    ref: input.ref,
     status: input.status,
-    files: input.files,
     capturedAt: input.capturedAt,
   };
 }
@@ -198,22 +175,15 @@ function makeCheckpoint(input: {
 export const layer: Layer.Layer<
   CheckpointServiceV2,
   never,
-  Digest.Digest | IdAllocator.IdAllocatorV2
+  IdAllocator.IdAllocatorV2
 > = Layer.effect(
   CheckpointServiceV2,
   Effect.gen(function* () {
-    const crypto = yield* Digest.Digest;
-    const checkpointRefFor = (input: Parameters<typeof checkpointRefForScopeOrdinal>[0]) =>
-      checkpointRefForScopeOrdinal(input).pipe(Effect.provideService(Digest.Digest, crypto));
     const idAllocator = yield* IdAllocator.IdAllocatorV2;
 
     const materializeBaselineCheckpoint: CheckpointServiceV2Shape["materializeBaselineCheckpoint"] =
       (input) =>
         Effect.gen(function* () {
-          const checkpointRef = yield* checkpointRefFor({
-            scopeId: input.scope.id,
-            ordinalWithinScope: input.ordinalWithinScope,
-          });
           const checkpointId = yield* checkpointIdForScopeOrdinal(idAllocator, {
             scopeId: input.scope.id,
             ordinalWithinScope: input.ordinalWithinScope,
@@ -226,9 +196,7 @@ export const layer: Layer.Layer<
             parentCheckpointId: null,
             ordinalWithinScope: input.ordinalWithinScope,
             appRunOrdinal: null,
-            ref: checkpointRef,
             status: "missing",
-            files: [],
             capturedAt: input.capturedAt,
           });
         }).pipe(
@@ -254,10 +222,6 @@ export const layer: Layer.Layer<
                 ordinalWithinScope: input.ordinalWithinScope - 1,
               })
             : null;
-        const checkpointRef = yield* checkpointRefFor({
-          scopeId: input.scope.id,
-          ordinalWithinScope: input.ordinalWithinScope,
-        });
         return makeCheckpoint({
           id: checkpointId,
           scope: input.scope,
@@ -266,9 +230,7 @@ export const layer: Layer.Layer<
           parentCheckpointId,
           ordinalWithinScope: input.ordinalWithinScope,
           appRunOrdinal: input.appRunOrdinal,
-          ref: checkpointRef,
           status: "missing",
-          files: [],
           capturedAt: input.capturedAt,
         });
       }).pipe(

@@ -386,8 +386,7 @@ function createThreadCommand(input: {
     modelSelection: input.modelSelection,
     runtimeMode: input.runtimeMode ?? "full-access",
     interactionMode: input.interactionMode ?? "default",
-    branch: null,
-    worktreePath: null,
+    cwd: null,
   };
 }
 

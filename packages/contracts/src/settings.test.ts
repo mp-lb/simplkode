@@ -41,53 +41,13 @@ const decodeClaudeSettings = Schema.decodeUnknownSync(ClaudeSettings);
 it("drops theme defaults from a client's settings patch", () => {
   expect(
     decodeClientServerSettingsPatch({
-      newWorktreesStartFromOrigin: false,
+      enableProviderUpdateChecks: false,
       defaultTheme: "grove",
       defaultThemeSetAt: "2026-11-13T00:00:00.000Z",
       defaultAppearance: "dark",
       defaultAppearanceSetAt: "2026-11-13T00:00:00.000Z",
     }),
-  ).toEqual({ newWorktreesStartFromOrigin: false });
-});
-
-describe("storage cleanup settings", () => {
-  it("keeps cleanup disabled for existing installations", () => {
-    expect(decodeServerSettings({}).worktreeCleanup).toBeNull();
-    expect(decodeServerSettings({}).storageCleanup).toEqual({
-      worktreeAfterDays: null,
-      worktreeSettledAfterDays: null,
-      worktreeOnMerge: false,
-      worktreeOnDelete: false,
-      worktreeUnchanged: false,
-      worktreeKeepWhen: "uncommitted-changes",
-      browserArtifactsAfterDays: null,
-      logsAfterDays: null,
-    });
-  });
-
-
-  it("decodes older custom rules with the default local-file policy", () => {
-    const settings = decodeServerSettings({
-      worktreeCleanup: {
-        mode: "custom",
-        rules: {
-          worktreeAfterDays: 8,
-          worktreeOnMerge: false,
-          worktreeOnDelete: false,
-          worktreeUnchanged: false,
-        },
-      },
-    });
-    expect(settings.worktreeCleanup).toMatchObject({
-      rules: { worktreeKeepWhen: "uncommitted-changes" },
-    });
-    expect(
-      decodeServerSettingsPatch({ storageCleanup: { worktreeKeepWhen: "tracked-changes" } }),
-    ).toEqual({ storageCleanup: { worktreeKeepWhen: "tracked-changes" } });
-    expect(() =>
-      decodeServerSettingsPatch({ storageCleanup: { worktreeKeepWhen: "unknown" } }),
-    ).toThrow();
-  });
+  ).toEqual({ enableProviderUpdateChecks: false });
 });
 
 describe("ClientSettings terminal close confirmation", () => {
@@ -132,10 +92,8 @@ describe("ServerSettings secret providers", () => {
   it("keeps an unknown kind or a longer label from invalidating the rest of the settings", () => {
     const openbao = { kind: "openbao", label: "V".repeat(65), config: { address: "https://x" } };
     const decoded = decodeServerSettings({
-      worktreesDirectory: "/work",
       secretProviders: { vault: openbao, personal: onePassword("my.1password.com") },
     });
-    expect(decoded.worktreesDirectory).toBe("/work");
     expect(encodeServerSettings(decoded).secretProviders).toEqual({
       vault: openbao,
       personal: onePassword("my.1password.com"),
@@ -317,51 +275,6 @@ describe("provider enabled defaults", () => {
     expect(
       resolveProviderInstanceEnabled({ driver: codex, enabled: false, config: { enabled: true } }),
     ).toBe(false);
-  });
-});
-
-describe("ServerSettings worktree defaults", () => {
-  it("defaults the thread env mode to inherit and keeps stored values", () => {
-    expect(decodeServerSettings({}).defaultThreadEnvMode).toBeNull();
-    expect(decodeServerSettings({ defaultThreadEnvMode: "worktree" }).defaultThreadEnvMode).toBe(
-      "worktree",
-    );
-    expect(
-      decodeServerSettings({ defaultThreadEnvMode: "remote" }).defaultThreadEnvMode,
-    ).toBeNull();
-    expect(
-      decodeServerSettingsPatch({ defaultThreadEnvMode: null }).defaultThreadEnvMode,
-    ).toBeNull();
-  });
-
-  it("keeps an inherited thread env mode off the wire for older clients", () => {
-    const encode = Schema.encodeSync(ServerSettings);
-    expect("defaultThreadEnvMode" in encode(decodeServerSettings({}))).toBe(false);
-    expect(
-      encode(decodeServerSettings({ defaultThreadEnvMode: "worktree" })).defaultThreadEnvMode,
-    ).toBe("worktree");
-  });
-});
-
-describe("ServerSettings.sourceControlWritingStyle", () => {
-  it.each([
-    { legacy: "", mode: "repo_conventions", customInstructions: "" },
-    { legacy: " \t\n ", mode: "repo_conventions", customInstructions: "" },
-    {
-      legacy: "  Prefer concise wording.\nKeep issue references.  ",
-      mode: "custom",
-      customInstructions: "Prefer concise wording.\nKeep issue references.",
-    },
-  ])("normalizes legacy writing style $legacy in snapshots only", ({ legacy, ...expected }) => {
-    const style = { ...expected, followChangeRequestTemplates: true };
-    for (const [input, normalized] of [
-      [{ sourceControlWritingStyle: legacy }, { sourceControlWritingStyle: style }],
-    ] as const) {
-      const settings = decodeServerSettings(input);
-      expect(settings).toMatchObject(normalized);
-      expect(encodeServerSettings(settings)).toMatchObject(normalized);
-      expect(() => decodeServerSettingsPatch(input)).toThrow();
-    }
   });
 });
 

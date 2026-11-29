@@ -1,5 +1,4 @@
 import type { ApplicationStoredEvent } from "@mp-lb/simplcode-contracts";
-import { turnItemCanChangeUserWait } from "@mp-lb/simplcode-shared/agentAwareness";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import * as OrchestrationEventStore from "../../persistence/OrchestrationEventStore.ts";
@@ -13,7 +12,6 @@ const changesThreadList = (
   stored: ApplicationStoredEvent,
   subagentThreadIds: Set<string>,
 ): boolean => {
-  if ("aggregateKind" in stored) return true;
   const { event } = stored;
   if (event.type === "thread.created") {
     if (event.payload.lineage.relationshipToParent === "subagent") {
@@ -22,12 +20,6 @@ const changesThreadList = (
     return true;
   }
   if (event.type === "thread.deleted") return true;
-  if (
-    event.type === "turn-item.updated" &&
-    turnItemCanChangeUserWait(event.payload)
-  ) {
-    return true;
-  }
   return !(
     subagentThreadIds.has(event.threadId) &&
     (event.type === "node.updated" ||

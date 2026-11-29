@@ -54,7 +54,6 @@ const message = (id: string, role: "user" | "assistant", text: string) => ({
   createdAt: at,
   updatedAt: at,
 });
-const files = [{ path: "src/a.ts", kind: "modified", additions: 3, deletions: 1 }];
 const subagent = {
   id: NodeId.make("node:task"),
   prompt: "do the task",
@@ -78,12 +77,11 @@ const assistantMessage = (id: string, messageId: string, text: string) =>
     text,
     streaming: false,
   });
-const checkpoint = (id: string, checkpointId: string, itemFiles: typeof files) =>
+const checkpoint = (id: string, checkpointId: string) =>
   item(id, {
     type: "checkpoint",
     checkpointId: CheckpointId.make(checkpointId),
     scopeId: CheckpointScopeId.make("scope"),
-    files: itemFiles,
   });
 
 const local: OrchestrationV2TurnItem[] = [
@@ -91,9 +89,7 @@ const local: OrchestrationV2TurnItem[] = [
   assistantMessage("assistant", "m-assistant", "hi there"),
   assistantMessage("stale", "m-stale", "older text"),
   userMessage("empty", "m-empty", ""),
-  checkpoint("checkpoint", "c-1", files),
-  checkpoint("orphan-checkpoint", "c-missing", files),
-  checkpoint("no-files", "c-empty", []),
+  checkpoint("checkpoint", "c-1"),
   item("task", {
     type: "subagent",
     subagentId: subagent.id,
@@ -114,10 +110,7 @@ const projection = {
     message("m-stale", "assistant", "newer text"),
     message("m-empty", "user", ""),
   ],
-  checkpoints: [
-    { id: CheckpointId.make("c-1"), files },
-    { id: CheckpointId.make("c-empty"), files: [] },
-  ],
+  checkpoints: [{ id: CheckpointId.make("c-1") }],
   subagents: [subagent],
   turnItems: local,
   visibleTurnItems: local.map((value, index) => ({
@@ -132,7 +125,7 @@ const projection = {
 function markers(value: OrchestrationV2ThreadProjection) {
   return Object.fromEntries(
     value.visibleTurnItems.flatMap(({ item }) => {
-      const marked = ["textOmitted", "filesOmitted", "promptOmitted", "resultOmitted"].filter(
+      const marked = ["textOmitted", "promptOmitted", "resultOmitted"].filter(
         (key) => key in item,
       );
       return marked.length === 0 ? [] : [[String(item.id), marked]];
@@ -147,7 +140,6 @@ describe("deduped snapshot bodies", () => {
     expect(markers(deduped)).toEqual({
       user: ["textOmitted"],
       assistant: ["textOmitted"],
-      checkpoint: ["filesOmitted"],
       task: ["promptOmitted"],
     });
     expect(restoreSnapshotBodies(deduped)).toEqual(projection);

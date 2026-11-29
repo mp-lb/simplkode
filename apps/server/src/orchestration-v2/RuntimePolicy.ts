@@ -73,7 +73,7 @@ export const layer: Layer.Layer<
         return ProviderAdapter.ProviderAdapterV2RuntimePolicy.make({
           runtimeMode: providerRuntimeMode(input.thread.runtimeMode, supportedRuntimeModes),
           interactionMode: input.thread.interactionMode,
-          cwd: input.thread.worktreePath,
+          cwd: input.thread.cwd,
         });
       }),
     });

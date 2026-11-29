@@ -52,8 +52,7 @@ it("stamps authoritative provenance on commands that create threads or messages"
     },
     runtimeMode: "full-access",
     interactionMode: "default",
-    branch: null,
-    worktreePath: null,
+    cwd: null,
     // A client's message goes through intake; only the server folds one into the creation.
     initialMessage: {
       messageId: MessageId.make("message:thread-management:forged"),

@@ -61,8 +61,6 @@ import * as AntigravityInstallation from "./provider/AntigravityInstallation.ts"
 import * as ProviderInstallationGate from "./provider/ProviderInstallationGate.ts";
 import * as ProviderRegistry from "./provider/ProviderRegistry.ts";
 import * as UsageLimitSources from "./usage/UsageLimitSources.ts";
-import * as GitVcsDriver from "./vcs/GitVcsDriver.ts";
-import * as GitWorkflowService from "./git/GitWorkflowService.ts";
 import * as ServerEnvironment from "./environment/ServerEnvironment.ts";
 import * as AuthHttp from "./auth/http.ts";
 import * as ServerSecretStore from "./auth/ServerSecretStore.ts";
@@ -174,10 +172,6 @@ const layerPlatformServices = DocumentText.layer.pipe(
 
 const layerPersistence = Layer.empty.pipe(Layer.provideMerge(SqlitePersistence.layerConfig));
 
-// Simplcode: agents run in plain folders, with no git integration. These stubs
-// see no repositories, so the engine skips worktrees and branches.
-const layerGitStubs = Layer.mergeAll(GitVcsDriver.layer, GitWorkflowService.layer);
-
 const layerPortScanner = PortScanner.layer.pipe(
   Layer.provide(ProcessRunner.layer),
   Layer.provide(layerBackground),
@@ -204,7 +198,6 @@ const layerAuth = EnvironmentAuth.layer.pipe(
 
 const layerOrchestrationV2Runtime = RuntimeLayer.layerProduction.pipe(
   Layer.provide(UsageLimitSources.layerResetFallback),
-  Layer.provide(layerGitStubs),
 );
 
 const layerOrchestrationApplication = layerOrchestrationV2Runtime;
@@ -213,7 +206,6 @@ const layerRuntimeCoreDependenciesBase = layerOrchestrationApplication.pipe(
   Layer.provideMerge(RuntimeLayer.layerEventInfrastructure),
   Layer.provideMerge(SecretResolver.layer),
   Layer.provideMerge(layerServerSettings),
-  Layer.provideMerge(layerGitStubs),
   Layer.provideMerge(TextGeneration.layer),
   Layer.provideMerge(Layer.mergeAll(layerTerminal, layerPreview, layerDevice)),
   Layer.provideMerge(layerPersistence),

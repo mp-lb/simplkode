@@ -2,17 +2,13 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
 import { type ChatAttachment, type ModelSelection, TextGenerationError } from "@mp-lb/simplcode-contracts";
-import { formatGeneratedBranchName, sanitizeFeatureBranchName } from "@mp-lb/simplcode-shared/git";
 import { extractJsonObject } from "@mp-lb/simplcode-shared/schemaJson";
 
 import type { ProviderTextGeneration } from "./textGeneration.ts";
 import {
-  buildBranchNamePrompt,
-  buildCommitMessagePrompt,
   buildThreadTitlePrompt,
 } from "./textGenerationPrompts.ts";
 import {
-  sanitizeCommitSubject,
   sanitizeThreadTitle,
 } from "./textGenerationUtils.ts";
 
@@ -65,47 +61,6 @@ export const generatedThreadTitle = (raw: string) => {
 };
 
 export function fromRunner(name: string, run: Runner): ProviderTextGeneration {
-  const generateCommitMessage: ProviderTextGeneration["generateCommitMessage"] = Effect.fn(
-    `${name}.generateCommitMessage`,
-  )(function* (input) {
-    const generated = yield* run({
-      operation: "generateCommitMessage",
-      cwd: input.cwd,
-      modelSelection: input.modelSelection,
-      ...buildCommitMessagePrompt({
-        branch: input.branch,
-        stagedSummary: input.stagedSummary,
-        stagedPatch: input.stagedPatch,
-        includeBranch: input.includeBranch === true,
-        policy: input.policy,
-      }),
-    });
-    return {
-      subject: sanitizeCommitSubject(generated.subject),
-      body: generated.body.trim(),
-      ...("branch" in generated && typeof generated.branch === "string"
-        ? { branch: sanitizeFeatureBranchName(generated.branch) }
-        : {}),
-    };
-  });
-
-  const generateBranchName: ProviderTextGeneration["generateBranchName"] = Effect.fn(
-    `${name}.generateBranchName`,
-  )(function* (input) {
-    const generated = yield* run({
-      operation: "generateBranchName",
-      cwd: input.cwd,
-      modelSelection: input.modelSelection,
-      attachments: input.attachments,
-      ...buildBranchNamePrompt({
-        message: input.message,
-        attachments: input.attachments,
-        naming: input.naming,
-      }),
-    });
-    return { branch: formatGeneratedBranchName(generated.branch, input.naming) };
-  });
-
   const generateThreadTitle: ProviderTextGeneration["generateThreadTitle"] = Effect.fn(
     `${name}.generateThreadTitle`,
   )(function* (input) {
@@ -139,8 +94,6 @@ export function fromRunner(name: string, run: Runner): ProviderTextGeneration {
     });
 
   return {
-    generateCommitMessage,
-    generateBranchName,
     generateThreadTitle,
     generateTranscriptionPostProcessing,
   } satisfies ProviderTextGeneration;

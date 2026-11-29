@@ -35,7 +35,6 @@ import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
-import * as PlatformError from "effect/PlatformError";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
@@ -44,10 +43,6 @@ import * as ServerConfig from "../config.ts";
 import * as PreviewAgentActivity from "../preview/PreviewAgentActivity.ts";
 import * as CheckpointService from "./CheckpointService.ts";
 import * as ProviderEventIngestor from "./ProviderEventIngestor.ts";
-import {
-  withCheckpointRestoreReservation,
-  withWorkspaceLease,
-} from "../workspace/workspaceLease.ts";
 import * as ProviderAuthService from "../provider/ProviderAuthService.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as ContextHandoffService from "./ContextHandoffService.ts";
@@ -76,11 +71,10 @@ import * as TurnItemPositionStore from "./TurnItemPositionStore.ts";
 
 const isDomainEvent = Schema.is(OrchestrationV2DomainEvent);
 
-const managedWorktreesDir = "/tmp/provider-turn-start-worktrees";
-const layerWorktreeLocation = (worktreesDir = managedWorktreesDir) =>
+const layerWorktreeLocation = () =>
   Layer.mergeAll(
     Path.layer,
-    Layer.mock(ServerConfig.ServerConfig)({ worktreesDir } as ServerConfig.ServerConfig["Service"]),
+    Layer.mock(ServerConfig.ServerConfig)({} as ServerConfig.ServerConfig["Service"]),
     ServerSettings.layerTest(),
   );
 
@@ -91,7 +85,7 @@ function makeLocalCommandHarness(input: {
   readonly steeringRestart?: boolean;
   readonly nativeGoals?: boolean;
   readonly goalDriver?: "opencode" | "antigravity";
-  readonly worktreePath?: string;
+  readonly cwd?: string;
   readonly fileSystem?: FileSystem.FileSystem;
   readonly previousNativeSession?: boolean;
   readonly previousMessages?: ReadonlyArray<string>;
@@ -201,8 +195,7 @@ function makeLocalCommandHarness(input: {
       activeProviderThreadId: providerThreadId,
       runtimeMode: "full-access",
       interactionMode: "default",
-      branch: input.worktreePath === undefined ? null : "feature/restore",
-      worktreePath: input.worktreePath ?? null,
+      cwd: input.cwd ?? null,
       lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: threadId },
     } as OrchestrationV2ThreadProjection["thread"],
     runs: [
@@ -716,7 +709,7 @@ function makeLocalCommandHarness(input: {
   const resolveRuntimePolicy = vi.fn(
     ({ thread }: Parameters<RuntimePolicy.RuntimePolicyV2Shape["resolve"]>[0]) =>
       Effect.succeed({
-        cwd: thread.worktreePath ?? "/tmp/native-account-command",
+        cwd: thread.cwd ?? "/tmp/native-account-command",
         runtimeMode: thread.runtimeMode,
       } as never),
   );
@@ -1720,115 +1713,9 @@ effectIt.effect("does not resume a continuation stopped while recovery was in fl
 );
 
 
-// regression: #12341 a turn start overlapping a checkpoint restore wrote into the checkout
 // The filesystem is synchronous so the turn start either reaches the provider or parks on the
 // lease before the restore is released; realPath models the symlink alias and missing worktrees.
-effectIt.effect.each([
-  {
-    overlap: "a symlink alias of the restoring checkout",
-    restorePath: "/tmp/restore-overlap/link",
-    worktreePath: "/tmp/restore-overlap/checkout",
-    realPaths: { "/tmp/restore-overlap/link": "/tmp/restore-overlap/checkout" },
-    missing: [],
-  },
-  {
-    overlap: "a directory inside the restoring checkout",
-    restorePath: "/tmp/restore-overlap/checkout",
-    worktreePath: "/tmp/restore-overlap/checkout/packages/app",
-    realPaths: {},
-    missing: [],
-  },
-  {
-    overlap: "a not-yet-recreated worktree under a symlink alias of the restoring one",
-    restorePath: "/tmp/restore-overlap/link/missing-child",
-    worktreePath: "/tmp/restore-overlap/checkout/missing-child",
-    realPaths: { "/tmp/restore-overlap/link": "/tmp/restore-overlap/checkout" },
-    missing: [
-      "/tmp/restore-overlap/link/missing-child",
-      "/tmp/restore-overlap/checkout/missing-child",
-    ],
-  },
-] as const)(
-  "does not start provider work in $overlap until the restore finishes",
-  ({ restorePath, worktreePath, realPaths, missing }) =>
-    Effect.gen(function* () {
-      const order: Array<string> = [];
-      const releaseRestore = yield* Deferred.make<void>();
-      const restoreEntered = yield* Deferred.make<void>();
-      const fileSystem = FileSystem.makeNoop({
-        exists: () => Effect.succeed(true),
-        realPath: (candidate) =>
-          (missing as ReadonlyArray<string>).includes(candidate)
-            ? Effect.fail(
-                PlatformError.systemError({
-                  _tag: "NotFound",
-                  module: "FileSystem",
-                  method: "realPath",
-                  pathOrDescriptor: candidate,
-                }),
-              )
-            : Effect.succeed((realPaths as Record<string, string>)[candidate] ?? candidate),
-      });
-      const harness = makeLocalCommandHarness({
-        text: "Continue",
-        ...(worktreePath === undefined ? {} : { worktreePath }),
-        fileSystem,
-        failReadsAfterRunning: true,
-      });
-      const open = harness.open.getMockImplementation()!;
-      harness.open.mockImplementation(() =>
-        Effect.sync(() => order.push("provider session opened")).pipe(Effect.andThen(open())),
-      );
-      // A checkpoint restore reservation held over `restorePath`.
-      const restore = yield* withCheckpointRestoreReservation(
-        fileSystem,
-        yield* Path.Path,
-        restorePath,
-        Deferred.succeed(restoreEntered, undefined).pipe(
-          Effect.andThen(Deferred.await(releaseRestore)),
-          Effect.andThen(Effect.sync(() => order.push("checkpoint files restored"))),
-        ),
-      ).pipe(Effect.forkChild({ startImmediately: true }));
-      yield* Deferred.await(restoreEntered);
-      const startup = yield* harness.start.pipe(Effect.forkChild({ startImmediately: true }));
-      yield* Deferred.succeed(releaseRestore, undefined);
-      yield* Fiber.join(restore);
-      yield* Fiber.join(startup);
-      expect(order).toEqual(["checkpoint files restored", "provider session opened"]);
-    }).pipe(Effect.provide(Path.layer)),
-);
 
-effectIt.effect("reads current startup state after waiting for the workspace lease", () =>
-  Effect.gen(function* () {
-    const worktreePath = "/tmp/provider-start-fresh-state";
-    const release = yield* Deferred.make<void>();
-    const readEntered = yield* Deferred.make<void>();
-    const harness = makeLocalCommandHarness({
-      text: "Continue",
-      worktreePath,
-      failReadsAfterRunning: true,
-    });
-    harness.getThreadRecords.mockImplementationOnce(() =>
-      Deferred.succeed(readEntered, undefined).pipe(Effect.as(harness.projection())),
-    );
-    const holder = yield* withWorkspaceLease(worktreePath, Deferred.await(release)).pipe(
-      Effect.forkChild({ startImmediately: true }),
-    );
-    const startup = yield* harness.start.pipe(Effect.forkChild({ startImmediately: true }));
-    yield* Deferred.await(readEntered);
-    expect(harness.getTurnStartContext).not.toHaveBeenCalled();
-    const projection = harness.projection();
-    harness.setProjection({
-      ...projection,
-      runs: projection.runs.map((run) => ({ ...run, status: "running" })),
-    });
-    yield* Deferred.succeed(release, undefined);
-    yield* Fiber.join(holder);
-    yield* Fiber.join(startup);
-    expect(harness.open).not.toHaveBeenCalled();
-    expect(harness.startRootRun).not.toHaveBeenCalled();
-  }),
-);
 
 // regression: #15784 superseded provider startups kept running
 effectIt.effect.each([
@@ -1891,17 +1778,17 @@ effectIt.effect.each([
 
 effectIt.effect("starts another provider in the same checkout while a turn is pending", () =>
   Effect.gen(function* () {
-    const worktreePath = "/tmp/provider-start-shared-checkout";
+    const cwd = "/tmp/provider-start-shared-checkout";
     const turnEntered = yield* Deferred.make<void>();
     const releaseTurn = yield* Deferred.make<void>();
     const first = makeLocalCommandHarness({
       text: "Continue",
-      worktreePath,
+      cwd,
       failReadsAfterRunning: true,
     });
     const second = makeLocalCommandHarness({
       text: "Continue",
-      worktreePath,
+      cwd,
       failReadsAfterRunning: true,
     });
     first.startRootRun.mockImplementation(() =>

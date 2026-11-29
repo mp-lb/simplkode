@@ -21,10 +21,6 @@ import * as TextGenerators from "./TextGenerators.ts";
 import * as TextGenerationOperations from "@mp-lb/simplcode-provider-core/server/textGenerationOperations";
 
 export type {
-  BranchNameGenerationInput,
-  BranchNameGenerationResult,
-  CommitMessageGenerationInput,
-  CommitMessageGenerationResult,
   ThreadTitleGenerationInput,
   ThreadTitleGenerationResult,
   TranscriptionPostProcessingInput,
@@ -36,8 +32,6 @@ export class TextGeneration extends Context.Service<TextGeneration, ProviderText
 ) {}
 
 type TextGenerationOp =
-  | "generateCommitMessage"
-  | "generateBranchName"
   | "generateThreadTitle"
   | "generateTranscriptionPostProcessing";
 
@@ -148,20 +142,6 @@ export const make = Effect.gen(function* () {
     );
   });
   return TextGeneration.of({
-    generateCommitMessage: Effect.fn("TextGeneration.generateCommitMessage")(function (input) {
-      return generate(
-        "generateCommitMessage",
-        input.modelSelection,
-        (service, modelSelection) => service.generateCommitMessage({ ...input, modelSelection }),
-      );
-    }),
-    generateBranchName: Effect.fn("TextGeneration.generateBranchName")(function (input) {
-      return generate(
-        "generateBranchName",
-        input.modelSelection,
-        (service, modelSelection) => service.generateBranchName({ ...input, modelSelection }),
-      );
-    }),
     generateTranscriptionPostProcessing: Effect.fn(
       "TextGeneration.generateTranscriptionPostProcessing",
     )(function (input) {
