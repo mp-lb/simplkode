@@ -1,4 +1,4 @@
-
+import { expandAssistantCitationsForProvider } from "@mp-lb/simplcode-shared/assistantCitations";
 import { expect, it, vi } from "vite-plus/test";
 import { it as effectIt } from "@effect/vitest";
 import {
@@ -16,6 +16,7 @@ import {
   RunId,
   ScheduledTaskId,
   ThreadId,
+  PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
   type OrchestrationV2ThreadProjection,
   OrchestrationV2DomainEvent,
 } from "@mp-lb/simplcode-contracts";
@@ -2001,3 +2002,35 @@ for (const previousMessages of [[], ["/compact", " /COMPACT "]]) {
       }),
   );
 }
+
+/** A T3 assistant quote link, as `expandAssistantCitationsForProvider` reads it. */
+const assistantQuoteMarker = (text: string) =>
+  `[Assistant quote](t3-citation://v1/env/thread/assistant?${new URLSearchParams({
+    text,
+    start: "0",
+    end: String(text.length),
+    prefix: "",
+    suffix: "",
+  }).toString()})`;
+
+effectIt.effect("rejects citation expansion before opening a provider session", () =>
+  Effect.gen(function* () {
+    const text = "x".repeat(80_000) + assistantQuoteMarker("\u0001".repeat(8_000));
+    expect(text.length).toBeLessThan(PROVIDER_SEND_TURN_MAX_INPUT_CHARS);
+    expect(expandAssistantCitationsForProvider(text).length).toBeGreaterThan(
+      PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
+    );
+    const harness = makeLocalCommandHarness({ text });
+    yield* harness.start;
+    expect(harness.open).not.toHaveBeenCalled();
+    expect(harness.startTurn).not.toHaveBeenCalled();
+    expect(harness.projection().runs.at(-1)?.status).toBe("failed");
+    expect(harness.projection().turnItems).toMatchObject([
+      {
+        type: "error",
+        failure: { class: "validation_error", message: expect.stringContaining("120,000") },
+      },
+    ]);
+    expect(harness.projection().messages[0]?.text).toBe(text);
+  }),
+);
