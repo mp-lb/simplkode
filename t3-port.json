@@ -5623,6 +5623,121 @@
       "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
+    },
+    "apps/server/src/engine/runs/RunExecutionService/RootRunState.ts": {
+      "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/RunExecutionService/RunExecutionIngestError.ts": {
+      "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/RunExecutionService/RunExecutionStartError.ts": {
+      "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/RunExecutionService/closeIdleFlush.ts": {
+      "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/RunExecutionService/endWorkLostAfterRootRun.ts": {
+      "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/RunExecutionService/failRootRunAfterIngestion.ts": {
+      "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/RunExecutionService/failedTerminalEvent.ts": {
+      "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/RunExecutionService/finalizeRootRun.ts": {
+      "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/RunExecutionService/flushIdleAssistantText.ts": {
+      "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/RunExecutionService/forkProviderEventIngestion.ts": {
+      "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/RunExecutionService/ingestDelivered.ts": {
+      "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/RunExecutionService/ingestEvent.ts": {
+      "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/RunExecutionService/interruptAbandonedRootTurn.ts": {
+      "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/RunExecutionService/isTerminalProviderTurnStatus.ts": {
+      "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/RunExecutionService/loadTrackedWork.ts": {
+      "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/RunExecutionService/openRootRunState.ts": {
+      "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/RunExecutionService/prepareRootRun.ts": {
+      "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/RunExecutionService/providerTurnStart.ts": {
+      "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/RunExecutionService/routeEvent.ts": {
+      "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/RunExecutionService/scheduleIdleFlush.ts": {
+      "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/RunExecutionService/shouldStopProviderEventIngestion.ts": {
+      "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/RunExecutionService/startRootProviderTurn.ts": {
+      "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/RunExecutionService/trackChildLifecycle.ts": {
+      "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
     }
   }
 }
