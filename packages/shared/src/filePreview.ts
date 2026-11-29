@@ -1,8 +1,4 @@
-import {
-  audioMimeTypeFromExtension,
-  isWorkspaceImagePreviewPath,
-  mediaMimeTypeFromExtension,
-} from "./mediaPreview.ts";
+import { audioMimeTypeFromExtension, mediaMimeTypeFromExtension } from "./mediaPreview.ts";
 export {
   isWorkspaceImagePreviewPath,
   mediaKindFromPath,

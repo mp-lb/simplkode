@@ -22,16 +22,3 @@ Ordinary coding tasks need no Simplcode tools.
 export function orchestrationSystemPrompt(hasOrchestrationMcp: boolean): string | undefined {
   return hasOrchestrationMcp ? ORCHESTRATION_INSTRUCTIONS : undefined;
 }
-
-/** For providers whose instructions ride on the prompt, until they have been delivered. */
-export function orchestrationPrompt(input: {
-  readonly prompt: string;
-  readonly hasOrchestrationMcp: boolean;
-  readonly delivered: boolean;
-}): string {
-  // Native slash commands must remain at the start of the prompt.
-  if (!input.hasOrchestrationMcp || input.delivered || input.prompt.trimStart().startsWith("/")) {
-    return input.prompt;
-  }
-  return `<simplcode_instructions>${ORCHESTRATION_INSTRUCTIONS.trim()}</simplcode_instructions>\n\n<user_request>\n${input.prompt}\n</user_request>`;
-}

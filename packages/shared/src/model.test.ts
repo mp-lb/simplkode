@@ -3,31 +3,10 @@ import { ProviderInstanceId, type ModelCapabilities } from "@mp-lb/simplcode-con
 
 import {
   applyClaudePromptEffortPrefix,
-  createModelCapabilities,
   createModelSelection,
   readCustomModelEntries,
   modelSelectionsEqual,
 } from "./model.ts";
-
-const codexCaps: ModelCapabilities = createModelCapabilities({
-  optionDescriptors: [
-    {
-      id: "reasoningEffort",
-      label: "Reasoning",
-      type: "select",
-      options: [
-        { id: "xhigh", label: "Extra High" },
-        { id: "high", label: "High", isDefault: true },
-      ],
-      currentValue: "high",
-    },
-    {
-      id: "fastMode",
-      label: "Fast Mode",
-      type: "boolean",
-    },
-  ],
-});
 
 describe("descriptor helpers", () => {
 

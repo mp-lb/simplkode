@@ -1,8 +1,5 @@
 import { assert, describe, expect, it } from "@effect/vitest";
-import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Cause from "effect/Cause";
-import * as Effect from "effect/Effect";
-import * as FileSystem from "effect/FileSystem";
 import * as Schema from "effect/Schema";
 
 import {
@@ -29,37 +26,6 @@ describe("causeErrorTag", () => {
     );
   });
 });
-
-const TraceRecordLine = Schema.Struct({
-  name: Schema.String,
-  spanId: Schema.String,
-  parentSpanId: Schema.optional(Schema.String),
-  attributes: Schema.Record(Schema.String, Schema.Unknown),
-  events: Schema.Array(
-    Schema.Struct({
-      name: Schema.String,
-      attributes: Schema.Record(Schema.String, Schema.Unknown),
-    }),
-  ),
-  exit: Schema.optional(
-    Schema.Struct({
-      _tag: Schema.String,
-    }),
-  ),
-});
-
-const decodeTraceRecordLine = Schema.decodeUnknownSync(Schema.fromJsonString(TraceRecordLine));
-
-const readTraceRecords = Effect.fn("readTraceRecords")(function* (tracePath: string) {
-  const fileSystem = yield* FileSystem.FileSystem;
-  return (yield* fileSystem.readFileString(tracePath))
-    .trim()
-    .split("\n")
-    .filter((line) => line.length > 0)
-    .map((line) => decodeTraceRecordLine(line));
-});
-
-const nodeServicesIt = it.layer(NodeServices.layer);
 
 describe("truncateTraceAttributes", () => {
   it("clamps oversized strings at any depth without mutating the input", () => {
@@ -157,8 +123,6 @@ describe("observability", () => {
     assert.isBelow(serialized.length, 1_000_000);
   });
 
-  nodeServicesIt("node services", (it) => {
-  });
 });
 
 describe("OtlpHeadersFromString", () => {

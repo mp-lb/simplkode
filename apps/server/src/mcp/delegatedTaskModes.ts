@@ -127,13 +127,6 @@ export function refuseAgentModePick(input: {
       );
 }
 
-/** `options` without the agent's own mode, for work that starts where only full access may pick one. */
-const withoutAgentModePicks = (
-  options: ReadonlyArray<ProviderOptionSelection> | undefined,
-  descriptors: ReadonlyArray<ProviderOptionDescriptor>,
-): ReadonlyArray<ProviderOptionSelection> | undefined =>
-  options?.filter((selection) => !isAgentModePick(selection, descriptors));
-
 /** The task as its child receives it, with the role the caller asked for. */
 export function taskPrompt(input: OrchestratorMcpDelegateTaskInput): string {
   return input.role === undefined || input.role === "general"

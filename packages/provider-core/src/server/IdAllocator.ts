@@ -263,9 +263,6 @@ const randomId =
 
 const DELEGATED_TASK_THREAD_PREFIX = joinId("thread", "delegated-task", "");
 
-export const isDelegatedTaskThread = (threadId: ThreadId): boolean =>
-  threadId.startsWith(DELEGATED_TASK_THREAD_PREFIX);
-
 export const derive: IdAllocatorV2Derive = {
   providerSession: (input) =>
     ProviderSessionId.make(

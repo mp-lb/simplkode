@@ -6,7 +6,6 @@ import type {
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
 import { isOrchestrationV2WorkActive } from "@mp-lb/simplcode-contracts";
-import * as Predicate from "effect/Predicate";
 
 
 const BACKGROUND_TURN_ITEM_TYPES = new Set<OrchestrationV2TurnItem["type"]>([
