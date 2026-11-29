@@ -2,7 +2,7 @@
 
 Google's Antigravity CLI (`agy`), for Gemini models, spoken to over ACP (the Agent Client Protocol). Facts here are as of 2026-11-28, from the ported adapter; Simplcode hasn't yet run a real Antigravity session.
 
-Main code: `apps/server/src/orchestration-v2/Adapters/AntigravityAdapterV2.ts`, `apps/server/src/provider/Drivers/AntigravityDriver.ts`, `apps/server/src/provider/acp/` (`AntigravityAcpSupport.ts`, `AntigravityProtocol.ts`), `apps/server/src/provider/AntigravityInstallation.ts`, `AntigravityAuth.ts` and `antigravityAuthSupport.ts`, and the generic ACP adapter in `packages/provider-acp/src/server/adapter.ts`.
+Main code: `packages/provider-antigravity/src/server/`: `adapter.ts`, `driver.ts`, `status.ts`, `acp/` (`AntigravityAcpSupport.ts`, `AntigravityProtocol.ts`), `AntigravityInstallation.ts`, `auth.ts` and `antigravityAuthSupport.ts`; and the generic ACP adapter in `packages/provider-acp/src/server/adapter.ts`.
 
 ## At a glance
 
@@ -102,6 +102,6 @@ Simplcode's runtime note travels in the prompt: on the first message and wheneve
 
 ## Tests
 
-- Unit tests: ACP support, protocol, turn outcomes, edit locations, the driver (against `apps/server/scripts/acp-mock-agent.ts`), the provider, auth and installation.
+- Unit tests: ACP support, protocol, turn outcomes, edit locations and auth, in the package. The driver (against `apps/server/scripts/acp-mock-agent.ts`), status and installation tests run in `apps/server/src/provider/`, against the server's real host.
 - The generic ACP adapter has no direct test; only its helpers do.
 - There are no Antigravity replay fixtures.

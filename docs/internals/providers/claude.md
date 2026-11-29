@@ -2,7 +2,7 @@
 
 Claude Code, through the Claude Agent SDK. It's the priority provider (see [sessions-interface.md](../sessions-interface.md#claude-comes-first)). Facts here are as of 2026-11-28, from the ported adapter.
 
-Main code: `apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts` (the adapter, about 16k lines), `apps/server/src/provider/Drivers/Claude*.ts` and `apps/server/src/provider/ClaudeProvider.ts` (the driver and status), `apps/server/src/provider/claudeUsageLimits.ts` and `claudeResetCredits.ts`.
+Main code: `packages/provider-claude/src/server/`: `driver.ts` and `status.ts` (the driver and status), `adapter.ts` with `adapter/` (the adapter, split by concern; see [the layout](README.md#claudes-adapter)), `usageLimits.ts` and `resetCredits.ts`, and `ClaudeHome.ts`, `ClaudeExecutable.ts`, `skills.ts` and `ClaudeModelCatalog.ts`.
 
 ## At a glance
 
@@ -38,7 +38,7 @@ There's no sign-in flow in the app. The driver has no auth controller, so the au
 
 ## Models
 
-The model list comes from the bundled `apps/server/src/provider/model-manifest.json`, merged with the models the CLI reports. The default is `claude-opus-5-5`. Options include effort (low to max, plus `ultracode` and `ultrathink`), fast mode and context window. Thinking summaries are on unless the user's settings turn them off.
+The model list comes from the bundled `packages/provider-core/src/server/model-manifest.json`, merged with the models the CLI reports. The default is `claude-opus-5-5`. Options include effort (low to max, plus `ultracode` and `ultrathink`), fast mode and context window. Thinking summaries are on unless the user's settings turn them off.
 
 The manifest is refreshed hourly from T3 Code's GitHub repository (`apps/server/src/provider/ModelManifest.ts`), so Simplcode's model list currently depends on T3's.
 
@@ -109,12 +109,12 @@ The system prompt is Claude Code's preset plus an appended part: Simplcode's run
 
 ## T3 leftovers to remove
 
-- `CLAUDE_CODE_ENTRYPOINT=t3-code` (`apps/server/src/provider/Drivers/ClaudeHome.ts`), so Claude identifies Simplcode as T3 Code.
+- `CLAUDE_CODE_ENTRYPOINT=t3-code` (`packages/provider-claude/src/server/ClaudeHome.ts`), so Claude identifies Simplcode as T3 Code.
 - The model manifest's refresh from T3's repository.
 - Error text that names T3 Code.
 
 ## Tests
 
 - `apps/server/src/orchestration-v2/testkit/ClaudeReplayFixtures.integration.test.ts` runs every Claude replay fixture through the real engine: 20 `claude_*` fixtures plus Claude variants of the shared ones (turns, steering, rollback, usage limits, web search, interruption, tool calls). One fixture is skipped; see `SKIPPED_FIXTURES` in `ProviderReplayFixtures.ts`.
-- Unit tests cover the executable lookup, home folder, maintenance, skills, usage limits, reset credits, the model catalog and model options. The adapter itself has no unit test file.
+- Unit tests cover the executable lookup, home folder, maintenance, skills, usage limits, reset credits, the model catalog and model options. The adapter itself has no unit test file; the replay fixtures cover it through the engine (`orchestration-v2/testkit/ClaudeAdapterV2.testkit.ts`).
 - `pnpm --filter @mp-lb/simplcode-server e2e` runs real sessions against the installed CLI.

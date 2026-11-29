@@ -13,13 +13,11 @@
       "name": "@mp-lb/simplcode-desktop",
       "dependencies": [
         "@mp-lb/simplcode-core",
-        "@mp-lb/simplcode-provider-claude",
-        "@mp-lb/simplcode-renderer",
-        "@mp-lb/simplcode-session"
+        "@mp-lb/simplcode-renderer"
       ]
     },
     {
-      "name": "@mp-lb/simplcode-interim-provider-core",
+      "name": "@mp-lb/simplcode-effect-acp",
       "dependencies": []
     },
     {
@@ -27,9 +25,30 @@
       "dependencies": []
     },
     {
+      "name": "@mp-lb/simplcode-provider-acp",
+      "dependencies": [
+        "@mp-lb/simplcode-contracts",
+        "@mp-lb/simplcode-effect-acp",
+        "@mp-lb/simplcode-provider-core",
+        "@mp-lb/simplcode-shared"
+      ]
+    },
+    {
+      "name": "@mp-lb/simplcode-provider-antigravity",
+      "dependencies": [
+        "@mp-lb/simplcode-contracts",
+        "@mp-lb/simplcode-effect-acp",
+        "@mp-lb/simplcode-provider-acp",
+        "@mp-lb/simplcode-provider-core",
+        "@mp-lb/simplcode-shared"
+      ]
+    },
+    {
       "name": "@mp-lb/simplcode-provider-claude",
       "dependencies": [
-        "@mp-lb/simplcode-interim-provider-core"
+        "@mp-lb/simplcode-contracts",
+        "@mp-lb/simplcode-provider-core",
+        "@mp-lb/simplcode-shared"
       ]
     },
     {
@@ -40,18 +59,7 @@
       ]
     },
     {
-      "name": "@mp-lb/simplcode-renderer",
-      "dependencies": [
-        "@mp-lb/simplcode-core",
-        "@mp-lb/simplcode-session"
-      ]
-    },
-    {
-      "name": "@mp-lb/simplcode-scripts",
-      "dependencies": []
-    },
-    {
-      "name": "@mp-lb/simplcode-server",
+      "name": "@mp-lb/simplcode-provider-opencode",
       "dependencies": [
         "@mp-lb/simplcode-contracts",
         "@mp-lb/simplcode-provider-core",
@@ -59,10 +67,48 @@
       ]
     },
     {
-      "name": "@mp-lb/simplcode-session",
+      "name": "@mp-lb/simplcode-provider-testing",
       "dependencies": [
-        "@mp-lb/simplcode-interim-provider-core"
+        "@mp-lb/simplcode-contracts",
+        "@mp-lb/simplcode-shared"
       ]
+    },
+    {
+      "name": "@mp-lb/simplcode-renderer",
+      "dependencies": [
+        "@mp-lb/simplcode-core",
+        "@mp-lb/simplcode-sessions"
+      ]
+    },
+    {
+      "name": "@mp-lb/simplcode-scripts",
+      "dependencies": []
+    },
+    {
+      "name": "@mp-lb/simplcode-secret-provider-core",
+      "dependencies": [
+        "@mp-lb/simplcode-contracts"
+      ]
+    },
+    {
+      "name": "@mp-lb/simplcode-server",
+      "dependencies": [
+        "@mp-lb/simplcode-contracts",
+        "@mp-lb/simplcode-effect-acp",
+        "@mp-lb/simplcode-provider-acp",
+        "@mp-lb/simplcode-provider-antigravity",
+        "@mp-lb/simplcode-provider-claude",
+        "@mp-lb/simplcode-provider-core",
+        "@mp-lb/simplcode-provider-opencode",
+        "@mp-lb/simplcode-provider-testing",
+        "@mp-lb/simplcode-secret-provider-core",
+        "@mp-lb/simplcode-sessions",
+        "@mp-lb/simplcode-shared"
+      ]
+    },
+    {
+      "name": "@mp-lb/simplcode-sessions",
+      "dependencies": []
     },
     {
       "name": "@mp-lb/simplcode-shared",

@@ -2,7 +2,7 @@
 
 OpenCode, the open-source agent CLI, used here for models such as GLM and Kimi. Facts here are as of 2026-11-28, from the ported adapter; Simplcode hasn't yet run a real OpenCode session.
 
-Main code: `packages/provider-opencode/src/server/` (`driver.ts`, `status.ts`, `OpenCodeRuntime.ts`, `adapter.ts` for OpenCode 1.x, `v2/adapter.ts` for 2.x), and its wiring in `apps/server/src/server.ts`.
+Main code: `packages/provider-opencode/src/server/` (`driver.ts`, `status.ts`, `OpenCodeRuntime.ts`, `adapter.ts` for OpenCode 1.x, `v2/adapter.ts` for 2.x). `src/server.ts` exports what the server wires: the driver, and the runtime with its server ledger.
 
 ## At a glance
 
