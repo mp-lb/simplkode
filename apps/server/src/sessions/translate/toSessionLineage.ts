@@ -1,7 +1,7 @@
 import { SessionId } from "@mp-lb/simplcode-sessions";
 import {
   isProviderNativeSubagentThread,
-  type OrchestrationV2AppThread,
+  type AppThread,
 } from "@mp-lb/simplcode-contracts";
 
 /**
@@ -10,7 +10,7 @@ import {
  * an agent delegated, which the user can message like any session.
  */
 export const toSessionLineage = (
-  thread: Pick<OrchestrationV2AppThread, "lineage" | "creationSource">,
+  thread: Pick<AppThread, "lineage" | "creationSource">,
 ) => ({
   parentId:
     thread.lineage.relationshipToParent === "subagent" &&

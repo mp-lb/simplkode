@@ -1,7 +1,7 @@
 import { assert } from "@effect/vitest";
 import type { ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
 
-import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
+import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import {
   assertBaseProjection,
   assertSemanticProjectionIntegrity,
@@ -12,7 +12,7 @@ import { MUSE_PERMISSION_APPROVED_FILE, MUSE_PERMISSION_DECLINED_FILE } from "./
 
 /** Decline uses Muse Reject (abort); the command never runs and the turn can settle. */
 export function assertMusePermissionOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   const projection = projectionFor(result, transcript.scenario);

@@ -1,35 +1,35 @@
 import type {
-  OrchestrationV2Command,
-  OrchestrationV2DomainEvent,
-  OrchestrationV2ThreadProjection,
+  EngineCommand,
+  DomainEvent,
+  ThreadProjection,
 } from "@mp-lb/simplcode-contracts";
 import type * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 
-import type { PendingOrchestrationEffectV2 } from "../effects/EffectOutbox.ts";
+import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 import type * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
 
 interface ThreadDeletionPlan {
-  readonly events: ReadonlyArray<OrchestrationV2DomainEvent>;
-  readonly effects: ReadonlyArray<PendingOrchestrationEffectV2>;
+  readonly events: ReadonlyArray<DomainEvent>;
+  readonly effects: ReadonlyArray<PendingOrchestrationEffect>;
 }
 
 export const planThreadDeletion = Effect.fn("ThreadDeletion.planThreadDeletion")(function* (input: {
-  readonly command: Extract<OrchestrationV2Command, { readonly type: "thread.delete" }>;
+  readonly command: Extract<EngineCommand, { readonly type: "thread.delete" }>;
   readonly projection: Pick<
-    OrchestrationV2ThreadProjection,
+    ThreadProjection,
     "thread" | "runs" | "attempts" | "nodes" | "runtimeRequests" | "subagents" | "providerSessions"
   >;
   readonly attachmentIds: ReadonlyArray<string>;
   readonly now: DateTime.Utc;
-  readonly idAllocator: IdAllocator.IdAllocatorV2["Service"];
-}): Effect.fn.Return<ThreadDeletionPlan, IdAllocator.IdAllocatorV2Error> {
+  readonly idAllocator: IdAllocator.IdAllocator["Service"];
+}): Effect.fn.Return<ThreadDeletionPlan, IdAllocator.IdAllocatorError> {
   const { command, projection, now, idAllocator } = input;
-  const events: Array<OrchestrationV2DomainEvent> = [];
-  const effects: Array<PendingOrchestrationEffectV2> = [];
+  const events: Array<DomainEvent> = [];
+  const effects: Array<PendingOrchestrationEffect> = [];
   let current = projection;
   const emitEvent = Effect.fn("ThreadDeletion.emitEvent")(function* <
-    Event extends OrchestrationV2DomainEvent,
+    Event extends DomainEvent,
   >(event: Omit<Event, "id">) {
     const id = yield* idAllocator.allocate.event({
       threadId: event.threadId,

@@ -1,11 +1,11 @@
 import { assert } from "@effect/vitest";
 import type {
-  OrchestrationV2DomainEvent,
-  OrchestrationV2ThreadProjection,
+  DomainEvent,
+  ThreadProjection,
   ProviderReplayTranscript,
 } from "@mp-lb/simplcode-contracts";
 
-import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
+import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import {
   assertSemanticProjectionIntegrity,
   assertUserMessagesInclude,
@@ -21,20 +21,20 @@ const SUBAGENT_PROGRESS = [
   "Running Sleep 3 seconds then echo SUB_DONE_2",
 ];
 
-function assistantTexts(projection: OrchestrationV2ThreadProjection): ReadonlyArray<string> {
+function assistantTexts(projection: ThreadProjection): ReadonlyArray<string> {
   return projection.turnItems.flatMap((item) =>
     item.type === "assistant_message" ? [item.text.trim()] : [],
   );
 }
 
-function commandTexts(projection: OrchestrationV2ThreadProjection): ReadonlyArray<string> {
+function commandTexts(projection: ThreadProjection): ReadonlyArray<string> {
   return projection.turnItems.flatMap((item) =>
     item.type === "command_execution" ? [JSON.stringify(item.input)] : [],
   );
 }
 
 export function assertClaudeBackgroundSubagentAfterRootOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   const projection = projectionFor(result, transcript.scenario);
@@ -105,7 +105,7 @@ export function assertClaudeBackgroundSubagentAfterRootOutput(
   assert.isAtLeast(continuationStartIndex, 0);
   const assertStoredWhileIdle = (
     label: string,
-    matches: (event: OrchestrationV2DomainEvent) => boolean,
+    matches: (event: DomainEvent) => boolean,
   ) => {
     const index = result.domainEvents.findIndex(matches);
     assert.isAtLeast(index, 0, `${label} is stored`);

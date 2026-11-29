@@ -2,11 +2,11 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
 import type {
-  OrchestrationV2Command,
-  OrchestrationV2DomainEvent,
-  OrchestrationV2InternalCommand,
+  EngineCommand,
+  DomainEvent,
+  InternalCommand,
 } from "@mp-lb/simplcode-contracts";
-import type { PendingOrchestrationEffectV2 } from "../effects/EffectOutbox.ts";
+import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 import {
   OrchestratorDispatchError,
   OrchestratorProviderAdapterError,
@@ -26,9 +26,9 @@ export const makeCheckpointCommands = (ctx: OrchestratorContext) => {
   } = ctx;
   const dispatchCheckpointRollback = Effect.fn("Orchestrator.dispatchCheckpointRollback")(
     function* (
-      command: Extract<OrchestrationV2Command, { readonly type: "checkpoint.rollback" }>,
-      events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
-      effects: Ref.Ref<Array<PendingOrchestrationEffectV2>>,
+      command: Extract<EngineCommand, { readonly type: "checkpoint.rollback" }>,
+      events: Ref.Ref<Array<DomainEvent>>,
+      effects: Ref.Ref<Array<PendingOrchestrationEffect>>,
     ) {
       const projection = yield* loadProjectionForCommand(
         command,
@@ -190,7 +190,7 @@ export const makeCheckpointCommands = (ctx: OrchestratorContext) => {
             checkpointId: targetCheckpoint.id,
             scopeId: targetScope.id,
           },
-        } satisfies PendingOrchestrationEffectV2,
+        } satisfies PendingOrchestrationEffect,
       ]);
     },
   );
@@ -198,10 +198,10 @@ export const makeCheckpointCommands = (ctx: OrchestratorContext) => {
   const dispatchCheckpointRollbackFail = Effect.fn("Orchestrator.dispatchCheckpointRollbackFail")(
     function* (
       command: Extract<
-        OrchestrationV2InternalCommand,
+        InternalCommand,
         { readonly type: "checkpoint.rollback.fail" }
       >,
-      events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
+      events: Ref.Ref<Array<DomainEvent>>,
     ) {
       const thread = yield* projectionStore
         .getThread(command.threadId)

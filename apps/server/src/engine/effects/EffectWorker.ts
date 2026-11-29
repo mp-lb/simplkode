@@ -66,7 +66,7 @@ function isNonRetryableProviderTurnControlFailure(effectType: string, errorText:
 }
 
 // Keep an owner for starting runs when persistence or restart cleanup fails.
-const ownsStartingRun = (request: EffectOutbox.OrchestrationEffectV2["request"]) =>
+const ownsStartingRun = (request: EffectOutbox.OrchestrationEffect["request"]) =>
   request.type === "provider-turn.start" ||
   request.type === "provider-turn.restart" ||
   (request.type === "provider-session.detach" && request.handoffRunId !== undefined);
@@ -80,50 +80,50 @@ const cannotSettleRun = (cause: Cause.Cause<unknown>) =>
     ),
   );
 
-interface OrchestrationEffectExecutorV2Shape {
+interface OrchestrationEffectExecutorShape {
   readonly execute: (
-    effect: EffectOutbox.OrchestrationEffectV2,
+    effect: EffectOutbox.OrchestrationEffect,
     options?: { readonly willRetry: boolean },
   ) => Effect.Effect<void, OrchestrationEffectExecutionError>;
 }
 
-export class OrchestrationEffectExecutorV2 extends Context.Service<
-  OrchestrationEffectExecutorV2,
-  OrchestrationEffectExecutorV2Shape
->()("t3/orchestration-v2/EffectWorker/OrchestrationEffectExecutorV2") {}
+export class OrchestrationEffectExecutor extends Context.Service<
+  OrchestrationEffectExecutor,
+  OrchestrationEffectExecutorShape
+>()("simplcode/engine/EffectWorker/OrchestrationEffectExecutor") {}
 
 export const layerExecutor: Layer.Layer<
-  OrchestrationEffectExecutorV2,
+  OrchestrationEffectExecutor,
   never,
-  | ProviderSessionManager.ProviderSessionManagerV2
+  | ProviderSessionManager.ProviderSessionManager
   | RunFinalizationService.RunFinalizationService
-  | CheckpointRollbackService.CheckpointRollbackServiceV2
-  | ProviderTurnControlService.ProviderTurnControlServiceV2
-  | ProviderTurnStartService.ProviderTurnStartServiceV2
-  | RuntimeRequestService.RuntimeRequestServiceV2
+  | CheckpointRollbackService.CheckpointRollbackService
+  | ProviderTurnControlService.ProviderTurnControlService
+  | ProviderTurnStartService.ProviderTurnStartService
+  | RuntimeRequestService.RuntimeRequestService
   | ThreadTitleRegenerationService.ThreadTitleRegenerationService
   | ThreadManagementService.ThreadManagementService
-  | ProjectionStore.ProjectionStoreV2
-  | ProjectionMaintenance.ProjectionMaintenanceV2
+  | ProjectionStore.ProjectionStore
+  | ProjectionMaintenance.ProjectionMaintenance
   | ServerSettings.ServerSettingsService
 > = Layer.effect(
-  OrchestrationEffectExecutorV2,
+  OrchestrationEffectExecutor,
   Effect.gen(function* () {
     const runFinalization = yield* RunFinalizationService.RunFinalizationService;
     const resourceCleanup = yield* ResourceCleanupService.ResourceCleanupService;
-    const checkpointRollback = yield* CheckpointRollbackService.CheckpointRollbackServiceV2;
-    const providerSessions = yield* ProviderSessionManager.ProviderSessionManagerV2;
-    const providerTurnControl = yield* ProviderTurnControlService.ProviderTurnControlServiceV2;
-    const providerTurnStart = yield* ProviderTurnStartService.ProviderTurnStartServiceV2;
-    const runtimeRequests = yield* RuntimeRequestService.RuntimeRequestServiceV2;
+    const checkpointRollback = yield* CheckpointRollbackService.CheckpointRollbackService;
+    const providerSessions = yield* ProviderSessionManager.ProviderSessionManager;
+    const providerTurnControl = yield* ProviderTurnControlService.ProviderTurnControlService;
+    const providerTurnStart = yield* ProviderTurnStartService.ProviderTurnStartService;
+    const runtimeRequests = yield* RuntimeRequestService.RuntimeRequestService;
     const threadTitleRegeneration =
       yield* ThreadTitleRegenerationService.ThreadTitleRegenerationService;
     const threads = yield* ThreadManagementService.ThreadManagementService;
-    const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
-    const projectionMaintenance = yield* ProjectionMaintenance.ProjectionMaintenanceV2;
+    const projectionStore = yield* ProjectionStore.ProjectionStore;
+    const projectionMaintenance = yield* ProjectionMaintenance.ProjectionMaintenance;
     const settings = yield* ServerSettings.ServerSettingsService;
     const startRun = (
-      effect: EffectOutbox.OrchestrationEffectV2,
+      effect: EffectOutbox.OrchestrationEffect,
       runId: RunId,
       willRetry: boolean,
     ) =>
@@ -159,8 +159,8 @@ export const layerExecutor: Layer.Layer<
             ),
         ),
       );
-    return OrchestrationEffectExecutorV2.of({
-      execute: Effect.fn("OrchestrationEffectExecutorV2.execute")(function (effect, options) {
+    return OrchestrationEffectExecutor.of({
+      execute: Effect.fn("OrchestrationEffectExecutor.execute")(function (effect, options) {
         const willRetry = options?.willRetry ?? false;
         switch (effect.request.type) {
           case "provider-runtime.continue": {
@@ -305,7 +305,7 @@ export const layerExecutor: Layer.Layer<
                 Effect.tapError((cause) =>
                   request.subagent === undefined
                     ? Effect.void
-                    : Effect.logWarning("orchestration-v2.subagent-stop-failed", {
+                    : Effect.logWarning("engine.subagent-stop-failed", {
                         effectId: effect.id,
                         cause,
                       }),
@@ -464,7 +464,7 @@ export const layerExecutor: Layer.Layer<
                         Effect.catchTags({
                           ThreadManagementProviderInstanceDisabledError: (disabledError) =>
                             Effect.logInfo(
-                              "orchestration-v2.effect-worker.steer-follow-up-disabled",
+                              "engine.effect-worker.steer-follow-up-disabled",
                               {
                                 threadId: effect.threadId,
                                 messageId: message.id,
@@ -720,7 +720,7 @@ export const layerExecutor: Layer.Layer<
 const DELEGATED_TASKS_STOP_TIMEOUT = Duration.seconds(30);
 
 const boundExecution =
-  (effect: EffectOutbox.OrchestrationEffectV2) =>
+  (effect: EffectOutbox.OrchestrationEffect) =>
   (execution: Effect.Effect<void, OrchestrationEffectExecutionError>) =>
     effect.request.type === "delegated-tasks.stop"
       ? execution.pipe(
@@ -759,9 +759,9 @@ const retryWhileLocked = <A>(settlement: Effect.Effect<A, EffectOutbox.EffectOut
     Effect.retry(settlement, { schedule: lockRetrySchedule, while: isLockTimeout }),
   );
 
-type ClaimFilter = Omit<Parameters<EffectOutbox.EffectOutboxV2Shape["claimNext"]>[0], "workerId">;
+type ClaimFilter = Omit<Parameters<EffectOutbox.EffectOutboxShape["claimNext"]>[0], "workerId">;
 
-interface OrchestrationEffectWorkerV2Shape {
+interface OrchestrationEffectWorkerShape {
   readonly awaitWork: Effect.Effect<void>;
   readonly runOnce: (input?: {
     readonly maxRunningTitleGenerations?: number;
@@ -773,10 +773,10 @@ interface OrchestrationEffectWorkerV2Shape {
   readonly drain: (maxEffects?: number) => Effect.Effect<number, OrchestrationEffectWorkerError>;
 }
 
-export class OrchestrationEffectWorkerV2 extends Context.Service<
-  OrchestrationEffectWorkerV2,
-  OrchestrationEffectWorkerV2Shape
->()("t3/orchestration-v2/EffectWorker/OrchestrationEffectWorkerV2") {}
+export class OrchestrationEffectWorker extends Context.Service<
+  OrchestrationEffectWorker,
+  OrchestrationEffectWorkerShape
+>()("simplcode/engine/EffectWorker/OrchestrationEffectWorker") {}
 
 interface OrchestrationEffectWorkerOptions {
   readonly workerId?: string;
@@ -786,16 +786,16 @@ interface OrchestrationEffectWorkerOptions {
 export const layerWithOptions = (
   options: OrchestrationEffectWorkerOptions = {},
 ): Layer.Layer<
-  OrchestrationEffectWorkerV2,
+  OrchestrationEffectWorker,
   never,
-  EffectOutbox.EffectOutboxV2 | OrchestrationEffectExecutorV2
+  EffectOutbox.EffectOutbox | OrchestrationEffectExecutor
 > =>
   Layer.effect(
-    OrchestrationEffectWorkerV2,
+    OrchestrationEffectWorker,
     Effect.gen(function* () {
-      const outbox = yield* EffectOutbox.EffectOutboxV2;
-      const executor = yield* OrchestrationEffectExecutorV2;
-      const workerId = options.workerId ?? `orchestration-v2:${process.pid}`;
+      const outbox = yield* EffectOutbox.EffectOutbox;
+      const executor = yield* OrchestrationEffectExecutor;
+      const workerId = options.workerId ?? `engine:${process.pid}`;
       const maxAttempts = Math.max(1, options.maxAttempts ?? 5);
       const wasCancelled = (effectId: string) =>
         outbox.get(effectId).pipe(
@@ -807,7 +807,7 @@ export const layerWithOptions = (
           ),
         );
       const requeueClaim = (
-        effect: EffectOutbox.OrchestrationEffectV2,
+        effect: EffectOutbox.OrchestrationEffect,
         cause: Cause.Cause<unknown>,
       ) =>
         Cause.hasInterruptsOnly(cause)
@@ -841,7 +841,7 @@ export const layerWithOptions = (
                 ),
               );
       const terminalizeClaim = (
-        effect: EffectOutbox.OrchestrationEffectV2,
+        effect: EffectOutbox.OrchestrationEffect,
         cause: Cause.Cause<unknown>,
       ) => {
         if (Cause.hasInterruptsOnly(cause)) return Effect.void;
@@ -880,7 +880,7 @@ export const layerWithOptions = (
           );
       };
       const recoverPostSuccessSettlement = (
-        effect: EffectOutbox.OrchestrationEffectV2,
+        effect: EffectOutbox.OrchestrationEffect,
         cause: Cause.Cause<unknown>,
       ) =>
         EffectOutbox.REPLAY_SAFE_EFFECT_TYPES_AFTER_PROCESS_LOSS.some(
@@ -1002,7 +1002,7 @@ export const layerWithOptions = (
           ),
       );
 
-      return OrchestrationEffectWorkerV2.of({
+      return OrchestrationEffectWorker.of({
         awaitWork: outbox.awaitAvailable,
         runOnce,
         runRecoveryOnce: runOnce({ excludeRestartContinuations: true }),
@@ -1046,7 +1046,7 @@ const EFFECT_WORKER_SLOT_WAIT = Duration.seconds(30);
 export const runDaemonWithOptions = (options: OrchestrationEffectDaemonOptions = {}) =>
   Effect.scoped(
     Effect.gen(function* () {
-      const worker = yield* OrchestrationEffectWorkerV2;
+      const worker = yield* OrchestrationEffectWorker;
       const scope = yield* Effect.scope;
       const requestedConcurrency = options.concurrency ?? DEFAULT_EFFECT_WORKER_CONCURRENCY;
       const concurrency = Number.isFinite(requestedConcurrency)

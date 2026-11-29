@@ -4,8 +4,8 @@ import {
   EventId,
   MessageId,
   NodeId,
-  type OrchestrationV2Run,
-  type OrchestrationV2ThreadProjection,
+  type Run,
+  type ThreadProjection,
   ProviderDriverKind,
   ProviderInstanceId,
   ProviderSessionId,
@@ -36,7 +36,7 @@ const command = {
   threadId,
 };
 
-function makeProjection(): OrchestrationV2ThreadProjection {
+function makeProjection(): ThreadProjection {
   const base = emptyProjection({
     id: EventId.make("event:delete-plan-created"),
     type: "thread.created",
@@ -60,7 +60,7 @@ function makeProjection(): OrchestrationV2ThreadProjection {
       deletedAt: null,
     },
   });
-  const runs: Array<OrchestrationV2Run> = (
+  const runs: Array<Run> = (
     ["queued", "starting", "running", "waiting", "completed"] as const
   ).map((status, index) => ({
     id: RunId.make(`run:delete-plan:${status}`),
@@ -133,7 +133,7 @@ it.effect("cancels active work without reviving a run while disposing delegated 
     const parentRun = base.runs.find((run) => run.status === "running")!;
     const queuedRun = base.runs.find((run) => run.status === "queued")!;
     const taskId = NodeId.make("task:delete-plan");
-    const projection: OrchestrationV2ThreadProjection = {
+    const projection: ThreadProjection = {
       ...base,
       runs: base.runs.map((run) =>
         run.id === parentRun.id
@@ -179,7 +179,7 @@ it.effect("cancels active work without reviving a run while disposing delegated 
         message.attachments.map((attachment) => attachment.id),
       ),
       now: deletedAt,
-      idAllocator: yield* IdAllocator.IdAllocatorV2,
+      idAllocator: yield* IdAllocator.IdAllocator,
     });
     const deleted = plan.events.reduce(applyToProjection, projection);
     assert.deepEqual(deleted.thread.deletedAt, deletedAt);
@@ -221,7 +221,7 @@ it.effect("cancels active work without reviving a run while disposing delegated 
 it.effect("queues provider and resource cleanup and preserves an earlier deletion timestamp", () =>
   Effect.gen(function* () {
     const base = makeProjection();
-    const projection: OrchestrationV2ThreadProjection = {
+    const projection: ThreadProjection = {
       ...base,
       thread: { ...base.thread, deletedAt: createdAt },
       providerSessions: ["running", "stopped", "error"].map((status) => ({
@@ -266,7 +266,7 @@ it.effect("queues provider and resource cleanup and preserves an earlier deletio
         message.attachments.map((attachment) => attachment.id),
       ),
       now: deletedAt,
-      idAllocator: yield* IdAllocator.IdAllocatorV2,
+      idAllocator: yield* IdAllocator.IdAllocator,
     });
     const deleted = plan.events.reduce(applyToProjection, projection);
     assert.deepEqual(deleted.thread.deletedAt, createdAt);

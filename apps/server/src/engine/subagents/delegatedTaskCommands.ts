@@ -2,21 +2,21 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
 import type {
-  OrchestrationV2AppThread,
-  OrchestrationV2Command,
-  OrchestrationV2ContextTransfer,
-  OrchestrationV2DelegatedCompletionCohort,
-  OrchestrationV2DomainEvent,
-  OrchestrationV2ExecutionNode,
-  OrchestrationV2Run,
-  OrchestrationV2Subagent,
-  OrchestrationV2TurnItem,
+  AppThread,
+  EngineCommand,
+  ContextTransfer,
+  DelegatedCompletionCohort,
+  DomainEvent,
+  ExecutionNode,
+  Run,
+  Subagent,
+  TurnItem,
 } from "@mp-lb/simplcode-contracts";
 import {
   hasPendingBackgroundSubagent,
-} from "@mp-lb/simplcode-shared/orchestrationV2PendingBackgroundWork";
+} from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
 import { followUpOwnerRun, isActiveRun } from "../commands/CommandPolicy.ts";
-import type { PendingOrchestrationEffectV2 } from "../effects/EffectOutbox.ts";
+import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 import {
   makeSubagentChildThread,
   subagentThreadTitle,
@@ -72,14 +72,14 @@ export const makeDelegatedTaskCommands = (
     "Orchestrator.dispatchDelegatedTaskCompletionDeliveryResolution",
   )(function* (
     command: Extract<
-      OrchestrationV2Command,
+      EngineCommand,
       {
         readonly type:
           | "delegated_task.completion-delivery.acknowledge"
           | "delegated_task.completion-delivery.dispose";
       }
     >,
-    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
+    events: Ref.Ref<Array<DomainEvent>>,
   ) {
     const projection = yield* loadProjectionForCommand(command, ["subagents"], {
       subagentIds: [command.taskId],
@@ -167,7 +167,7 @@ export const makeDelegatedTaskCommands = (
       });
       return;
     }
-    const updatedTask: OrchestrationV2Subagent = {
+    const updatedTask: Subagent = {
       ...task,
       completionDelivery: {
         state,
@@ -217,7 +217,7 @@ export const makeDelegatedTaskCommands = (
     const clearDelivery =
       remainingTaskIds.length === 0 &&
       (deliveryRun === undefined || deliveryRun.status === "queued");
-    const updatedCohort: OrchestrationV2DelegatedCompletionCohort = {
+    const updatedCohort: DelegatedCompletionCohort = {
       ...cohort,
       delivery: clearDelivery
         ? null
@@ -291,7 +291,7 @@ export const makeDelegatedTaskCommands = (
   });
 
   // A native background subagent keeps working, and delegating, after the latest run settles.
-  const backgroundSubagentOutlivesRun = (run: OrchestrationV2Run) =>
+  const backgroundSubagentOutlivesRun = (run: Run) =>
     projectionStore.getThreadShell(run.threadId).pipe(
       Effect.map(
         (shell) =>
@@ -306,11 +306,11 @@ export const makeDelegatedTaskCommands = (
       ),
     );
 
-  const dispatchDelegatedTaskRequest = Effect.fn("orchestrationV2.dispatch.delegatedTaskRequest")(
+  const dispatchDelegatedTaskRequest = Effect.fn("engine.dispatch.delegatedTaskRequest")(
     function* (
-      command: Extract<OrchestrationV2Command, { readonly type: "delegated_task.request" }>,
-      events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
-      effects: Ref.Ref<Array<PendingOrchestrationEffectV2>>,
+      command: Extract<EngineCommand, { readonly type: "delegated_task.request" }>,
+      events: Ref.Ref<Array<DomainEvent>>,
+      effects: Ref.Ref<Array<PendingOrchestrationEffect>>,
     ) {
       const parentProjection = yield* projectionStore
         .getRunProviderRecords(command.parentThreadId, command.parentRunId, command.parentNodeId)
@@ -384,7 +384,7 @@ export const makeDelegatedTaskCommands = (
         ...(command.title === undefined ? {} : { title: command.title }),
         ordinal: (yield* subagentCount(command.parentThreadId)) + 1,
       });
-      const childThread: OrchestrationV2AppThread = {
+      const childThread: AppThread = {
         ...makeSubagentChildThread({
           parentThread: parentProjection.thread,
           childThreadId,
@@ -400,7 +400,7 @@ export const makeDelegatedTaskCommands = (
         runtimeMode: command.runtimeMode,
         interactionMode: command.interactionMode,
       };
-      const task: OrchestrationV2Subagent = {
+      const task: Subagent = {
         id: taskNodeId,
         threadId: command.parentThreadId,
         runId: parentRun.id,
@@ -423,7 +423,7 @@ export const makeDelegatedTaskCommands = (
         completedAt: null,
         updatedAt: now,
       };
-      const taskNode: OrchestrationV2ExecutionNode = {
+      const taskNode: ExecutionNode = {
         id: taskNodeId,
         threadId: command.parentThreadId,
         runId: parentRun.id,
@@ -441,7 +441,7 @@ export const makeDelegatedTaskCommands = (
         completedAt: null,
       };
       const parentProviderTurn = providerTurnForRun(parentProjection, parentRun);
-      const taskTurnItem: OrchestrationV2TurnItem = {
+      const taskTurnItem: TurnItem = {
         id: taskTurnItemId,
         threadId: command.parentThreadId,
         runId: parentRun.id,
@@ -518,7 +518,7 @@ export const makeDelegatedTaskCommands = (
         attachments: [],
         modelSelection: command.modelSelection,
         dispatchMode: { type: "start_immediately" },
-      } satisfies Extract<OrchestrationV2Command, { readonly type: "message.dispatch" }>;
+      } satisfies Extract<EngineCommand, { readonly type: "message.dispatch" }>;
       yield* dispatchMessage(childMessageCommand, events, effects);
 
       const childProjection = yield* getProjectionWithPendingEvents(childThreadId, events);
@@ -537,7 +537,7 @@ export const makeDelegatedTaskCommands = (
           type: "subagent_spawn",
         }),
       );
-      const spawnTransfer: OrchestrationV2ContextTransfer = {
+      const spawnTransfer: ContextTransfer = {
         id: spawnTransferId,
         type: "subagent_spawn",
         sourceThreadId: command.parentThreadId,
@@ -570,8 +570,8 @@ export const makeDelegatedTaskCommands = (
   );
 
   const recordSubagentFollowup = Effect.fnUntraced(function* (
-    command: Extract<OrchestrationV2Command, { readonly type: "message.dispatch" }>,
-    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
+    command: Extract<EngineCommand, { readonly type: "message.dispatch" }>,
+    events: Ref.Ref<Array<DomainEvent>>,
   ) {
     if (!mayStartSubagentFollowup(command)) return;
     const pending = yield* Ref.get(events);
@@ -672,7 +672,7 @@ export const makeDelegatedTaskCommands = (
     const now = message.createdAt;
     const adapter = yield* providerAdapters.get(run.providerInstanceId);
     const taskId = idAllocator.derive.delegatedTaskNode({ commandId: command.commandId });
-    const task: OrchestrationV2Subagent = {
+    const task: Subagent = {
       ...original,
       createdBy: command.createdBy,
       driver: adapter.driver,
@@ -695,7 +695,7 @@ export const makeDelegatedTaskCommands = (
       completedAt: null,
       updatedAt: now,
     };
-    const node: OrchestrationV2ExecutionNode = {
+    const node: ExecutionNode = {
       id: taskId,
       threadId: parentThreadId,
       runId: owner.id,
@@ -712,7 +712,7 @@ export const makeDelegatedTaskCommands = (
       startedAt: now,
       completedAt: null,
     };
-    const turnItem: OrchestrationV2TurnItem = {
+    const turnItem: TurnItem = {
       id: idAllocator.derive.delegatedTaskTurnItem({ commandId: command.commandId }),
       threadId: parentThreadId,
       runId: owner.id,
@@ -802,10 +802,10 @@ export const makeDelegatedTaskCommands = (
    * thread here. The parent's own checks are the local request's.
    */
   const dispatchDelegatedTaskWakePolicy = Effect.fn(
-    "orchestrationV2.dispatch.delegatedTaskWakePolicy",
+    "engine.dispatch.delegatedTaskWakePolicy",
   )(function* (
-    command: Extract<OrchestrationV2Command, { readonly type: "delegated_task.wake-policy" }>,
-    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
+    command: Extract<EngineCommand, { readonly type: "delegated_task.wake-policy" }>,
+    events: Ref.Ref<Array<DomainEvent>>,
   ) {
     // Delivery planning reads only this task and the undelivered tasks of the queued delivery.
     const parentProjection = yield* projectionStore
@@ -844,7 +844,7 @@ export const makeDelegatedTaskCommands = (
     }
     const now = yield* DateTime.now;
     const emitEvent = emit(events, command);
-    const updatedTask: OrchestrationV2Subagent = {
+    const updatedTask: Subagent = {
       ...task,
       completionWake: command.completionWake,
       updatedAt: now,

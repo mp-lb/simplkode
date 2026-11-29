@@ -10,7 +10,7 @@ import * as Ref from "effect/Ref";
 import * as Scope from "effect/Scope";
 import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
 import type {
-  OrchestrationV2ProviderThread,
+  ProviderThread,
   ProviderSessionId,
   ProviderThreadId,
   ThreadId,
@@ -169,19 +169,19 @@ export const makeSessionRelease = (
       Effect.timeoutOption(RELEASE_SCOPE_CLOSE_TIMEOUT_MS),
     );
     if (Option.isNone(closeExit)) {
-      yield* Effect.logWarning("orchestration-v2.provider-session-scope-close-timeout", {
+      yield* Effect.logWarning("engine.provider-session-scope-close-timeout", {
         ...annotations,
         timeoutMs: RELEASE_SCOPE_CLOSE_TIMEOUT_MS,
       });
       yield* Fiber.join(closeFiber).pipe(
         Effect.flatMap((exit) =>
           Exit.isFailure(exit)
-            ? Effect.logWarning("orchestration-v2.provider-session-scope-close-failed", {
+            ? Effect.logWarning("engine.provider-session-scope-close-failed", {
                 ...annotations,
                 cause: exit.cause,
               })
             : Effect.logInfo(
-                "orchestration-v2.provider-session-scope-close-completed-late",
+                "engine.provider-session-scope-close-completed-late",
                 annotations,
               ),
         ),
@@ -369,7 +369,7 @@ export const makeSessionRelease = (
           if (!shouldContinuePin) {
             return;
           }
-          yield* Effect.logInfo("orchestration-v2.driver-session.idle-release-deferred", {
+          yield* Effect.logInfo("engine.driver-session.idle-release-deferred", {
             providerSessionId: input.providerSessionId,
             pinnedForMs: now - pinnedSinceMs,
           });
@@ -377,7 +377,7 @@ export const makeSessionRelease = (
           yield* Effect.sleep(Duration.millis(idleTimeoutFor(probedRuntime)));
           return yield* releaseIfStillIdle(input);
         }
-        yield* Effect.logWarning("orchestration-v2.driver-session.idle-release-pin-expired", {
+        yield* Effect.logWarning("engine.driver-session.idle-release-pin-expired", {
           providerSessionId: input.providerSessionId,
           pinnedForMs: now - pinnedSinceMs,
         });
@@ -403,7 +403,7 @@ export const makeSessionRelease = (
         onlyIfIdleGeneration: input.generation,
       }).pipe(
         Effect.catchCause((cause) =>
-          Effect.logWarning("orchestration-v2.driver-session.idle-release-failed", {
+          Effect.logWarning("engine.driver-session.idle-release-failed", {
             providerSessionId: input.providerSessionId,
             cause,
           }),
@@ -556,7 +556,7 @@ export const makeSessionRelease = (
     function* (input: {
       readonly providerSessionId: ProviderSessionId;
       readonly threadId: ThreadId;
-      readonly providerThread: OrchestrationV2ProviderThread;
+      readonly providerThread: ProviderThread;
     }) {
       const entry = (yield* Ref.get(sessions)).get(sessionKey(input.providerSessionId));
       if (
@@ -727,7 +727,7 @@ export const makeSessionRelease = (
             // A failed or timed-out archive may have left the thread loaded.
             Effect.catch((cause) =>
               archive
-                ? Effect.logWarning("orchestration-v2.driver-session.idle-archive-failed", {
+                ? Effect.logWarning("engine.driver-session.idle-archive-failed", {
                     providerSessionId: input.providerSessionId,
                     threadId: input.threadId,
                     providerThreadId: pending.providerThread.id,
@@ -736,7 +736,7 @@ export const makeSessionRelease = (
                 : Effect.fail(cause),
             ),
             Effect.catchCause((cause) =>
-              Effect.logWarning("orchestration-v2.driver-session.idle-unload-failed", {
+              Effect.logWarning("engine.driver-session.idle-unload-failed", {
                 providerSessionId: input.providerSessionId,
                 threadId: input.threadId,
                 providerThreadId: pending.providerThread.id,

@@ -7,10 +7,10 @@ import { addClaudeLedgerUsage, normalizeClaudeTurnTokenUsage } from "../../Claud
 import type { SDKMessage, SDKResultMessage } from "@anthropic-ai/claude-agent-sdk";
 import type {
   MessageId,
-  OrchestrationV2PendingBackgroundTask,
-  OrchestrationV2ProviderFailure,
-  OrchestrationV2ProviderThread,
-  OrchestrationV2ProviderTurn,
+  PendingBackgroundTask,
+  ProviderFailure,
+  ProviderThread,
+  ProviderTurn,
 } from "@mp-lb/simplcode-contracts";
 import {
   makeProviderFailure,
@@ -173,11 +173,11 @@ export const makeClaudeSessionTurns = (
   const finalizeActiveTurn = Effect.fnUntraced(function* (requested: {
     readonly context: ActiveClaudeTurnContext;
     readonly status: Extract<
-      OrchestrationV2ProviderTurn["status"],
+      ProviderTurn["status"],
       "completed" | "interrupted" | "failed" | "cancelled"
     >;
     readonly completedAt: DateTime.Utc;
-    readonly failure?: OrchestrationV2ProviderFailure;
+    readonly failure?: ProviderFailure;
     readonly threadDisposition?: "reusable" | "broken";
     readonly result?: SDKResultMessage;
   }) {
@@ -497,7 +497,7 @@ export const makeClaudeSessionTurns = (
           }
           const roster =
             nativeThreadId === null
-              ? new Map<string, OrchestrationV2PendingBackgroundTask>()
+              ? new Map<string, PendingBackgroundTask>()
               : rosterForNativeThread(
                   yield* Ref.get(pendingBackgroundTasksByNativeThread),
                   nativeThreadId,
@@ -539,7 +539,7 @@ export const makeClaudeSessionTurns = (
               ...(goal.checks === undefined ? {} : { checks: goal.checks }),
             });
           }
-          const providerThread: OrchestrationV2ProviderThread = {
+          const providerThread: ProviderThread = {
             ...input.context.input.providerThread,
             providerSessionId: session.id,
             ...(clearConversationHead ? { nativeConversationHeadRef: null } : {}),
@@ -631,7 +631,7 @@ export const makeClaudeSessionTurns = (
       return next;
     });
     if (cause !== undefined) {
-      yield* Effect.logWarning("orchestration-v2.claude-query-stream-failed", {
+      yield* Effect.logWarning("provider.claude-query-stream-failed", {
         providerSessionId: input.providerSessionId,
         providerThreadId: context.input.providerThread.id,
         providerTurnId: context.providerTurnId,

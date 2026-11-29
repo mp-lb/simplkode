@@ -9,11 +9,11 @@ import * as TurnItemPositionStore from "../storage/TurnItemPositionStore.ts";
 /** The services running a turn uses. */
 export const makeRunExecutionContext = Effect.fnUntraced(function* () {
   const scope = yield* Effect.scope;
-  const eventSink = yield* EventSink.EventSinkV2;
-  const idAllocator = yield* IdAllocator.IdAllocatorV2;
-  const providerEventIngestor = yield* ProviderEventIngestor.ProviderEventIngestorV2;
+  const eventSink = yield* EventSink.EventSink;
+  const idAllocator = yield* IdAllocator.IdAllocator;
+  const providerEventIngestor = yield* ProviderEventIngestor.ProviderEventIngestor;
   const serverSettings = yield* ServerSettings.ServerSettingsService;
-  const turnItemPositions = yield* TurnItemPositionStore.TurnItemPositionStoreV2;
+  const turnItemPositions = yield* TurnItemPositionStore.TurnItemPositionStore;
   const threadCommands = yield* ThreadCommandExecutor.ThreadCommandExecutor;
   return {
     scope,

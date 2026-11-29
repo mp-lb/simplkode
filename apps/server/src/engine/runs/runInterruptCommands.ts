@@ -5,21 +5,21 @@ import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
 import * as RunExecutionService from "./RunExecutionService.ts";
 import type {
-  OrchestrationV2Command,
-  OrchestrationV2DomainEvent,
-  OrchestrationV2InternalCommand,
-  OrchestrationV2ProviderThread,
-  OrchestrationV2ThreadProjection,
-  OrchestrationV2TurnItem,
+  EngineCommand,
+  DomainEvent,
+  InternalCommand,
+  ProviderThread,
+  ThreadProjection,
+  TurnItem,
   RunId,
 } from "@mp-lb/simplcode-contracts";
 import {
   derivePendingBackgroundWork,
   pendingBackgroundTurnItems,
-} from "@mp-lb/simplcode-shared/orchestrationV2PendingBackgroundWork";
+} from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
 import type {
-  OrchestrationEffectRequestV2,
-  PendingOrchestrationEffectV2,
+  OrchestrationEffectRequest,
+  PendingOrchestrationEffect,
 } from "../effects/EffectOutbox.ts";
 import { isAutomaticCompletionRun, queuedRunsInDeliveryOrder } from "./QueuedRunOrder.ts";
 import {
@@ -63,10 +63,10 @@ export const makeRunInterruptCommands = (
   const dispatchInterruptUnresponsive = Effect.fn("Orchestrator.dispatchInterruptUnresponsive")(
     function* (
       command: Extract<
-        OrchestrationV2InternalCommand,
+        InternalCommand,
         { readonly type: "thread.interrupt.unresponsive" }
       >,
-      events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
+      events: Ref.Ref<Array<DomainEvent>>,
     ) {
       const { providerTurn } = yield* projectionStore
         .getProviderControlContext(command.threadId, {
@@ -112,11 +112,11 @@ export const makeRunInterruptCommands = (
   const dispatchBackgroundWorkSettle = Effect.fn("Orchestrator.dispatchBackgroundWorkSettle")(
     function* (
       command: Extract<
-        OrchestrationV2InternalCommand,
+        InternalCommand,
         { readonly type: "thread.background-work.settle" }
       >,
-      events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
-      effects: Ref.Ref<Array<PendingOrchestrationEffectV2>>,
+      events: Ref.Ref<Array<DomainEvent>>,
+      effects: Ref.Ref<Array<PendingOrchestrationEffect>>,
     ) {
       const [projection, stopped] = yield* Effect.all([
         projectionStore.getThreadRecords(
@@ -253,9 +253,9 @@ export const makeRunInterruptCommands = (
   );
 
   const dispatchRunInterrupt = Effect.fn("Orchestrator.dispatchRunInterrupt")(function* (
-    command: Extract<OrchestrationV2Command, { readonly type: "run.interrupt" }>,
-    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
-    effects: Ref.Ref<Array<PendingOrchestrationEffectV2>>,
+    command: Extract<EngineCommand, { readonly type: "run.interrupt" }>,
+    events: Ref.Ref<Array<DomainEvent>>,
+    effects: Ref.Ref<Array<PendingOrchestrationEffect>>,
   ) {
     const projection = yield* loadProjectionForCommand(
       command,
@@ -354,7 +354,7 @@ export const makeRunInterruptCommands = (
           });
 
     const emitEvent = emit(events, command);
-    const interruptRequestItem: OrchestrationV2TurnItem = {
+    const interruptRequestItem: TurnItem = {
       id: idAllocator.derive.runSignalTurnItem({
         runId: run.id,
         signal: "interrupt-request",
@@ -376,7 +376,7 @@ export const makeRunInterruptCommands = (
       message: command.reason ?? RunExecutionService.USER_STOP_REASON,
     };
 
-    const otherProviderInterrupts: Array<PendingOrchestrationEffectV2> = [];
+    const otherProviderInterrupts: Array<PendingOrchestrationEffect> = [];
     if (hasBackgroundWork || command.holdQueue === true) {
       const runOrdinals = new Map(
         projection.runs.map((candidate) => [candidate.id, candidate.ordinal]),
@@ -387,7 +387,7 @@ export const makeRunInterruptCommands = (
       // Use the item's provider turn: native subagent items name the child thread but the parent turn,
       // and interrupting the parent turn reaches the subagent.
       const latestTurnByProviderThread = new Map<
-        OrchestrationV2ProviderThread["id"],
+        ProviderThread["id"],
         { readonly turn: (typeof projection.providerTurns)[number]; readonly runOrdinal: number }
       >();
       for (const item of pendingBackgroundTurnItems({
@@ -439,7 +439,7 @@ export const makeRunInterruptCommands = (
           cause: `Run ${command.runId} has no active attempt to interrupt.`,
         });
       }
-      const interruptResultItem: OrchestrationV2TurnItem = {
+      const interruptResultItem: TurnItem = {
         id: idAllocator.derive.runSignalTurnItem({
           runId: run.id,
           signal: "interrupt-result",
@@ -550,7 +550,7 @@ export const makeRunInterruptCommands = (
         effectTypes: ["provider-turn.start", "provider-turn.restart"],
         reason: `Run ${run.id} was interrupted before its provider turn started.`,
       } satisfies {
-        readonly effectTypes: ReadonlyArray<OrchestrationEffectRequestV2["type"]>;
+        readonly effectTypes: ReadonlyArray<OrchestrationEffectRequest["type"]>;
         readonly reason: string;
       };
     }
@@ -637,7 +637,7 @@ export const makeRunInterruptCommands = (
           providerThreadId: providerThread.id,
           providerTurnId: providerTurn.id,
         },
-      } satisfies PendingOrchestrationEffectV2,
+      } satisfies PendingOrchestrationEffect,
       ...otherProviderInterrupts,
     ]);
     return undefined;
@@ -647,12 +647,12 @@ export const makeRunInterruptCommands = (
   const stopRunForQueuedCommand = Effect.fn("Orchestrator.stopRunForQueuedCommand")(
     function* (input: {
       readonly command: Extract<
-        OrchestrationV2Command,
+        EngineCommand,
         { readonly type: "message.dispatch" | "queued-message.promote-to-steer" }
       >;
-      readonly events: Ref.Ref<Array<OrchestrationV2DomainEvent>>;
-      readonly effects: Ref.Ref<Array<PendingOrchestrationEffectV2>>;
-      readonly projection: Pick<OrchestrationV2ThreadProjection, "runs" | "messages">;
+      readonly events: Ref.Ref<Array<DomainEvent>>;
+      readonly effects: Ref.Ref<Array<PendingOrchestrationEffect>>;
+      readonly projection: Pick<ThreadProjection, "runs" | "messages">;
       readonly queuedRunId: RunId;
       readonly targetRunId: RunId | undefined;
       readonly reason: string;
@@ -679,8 +679,8 @@ export const makeRunInterruptCommands = (
         });
       }
       if (targetRunId === undefined) return undefined;
-      const interruptEvents = yield* Ref.make<Array<OrchestrationV2DomainEvent>>([]);
-      const interruptEffects = yield* Ref.make<Array<PendingOrchestrationEffectV2>>([]);
+      const interruptEvents = yield* Ref.make<Array<DomainEvent>>([]);
+      const interruptEffects = yield* Ref.make<Array<PendingOrchestrationEffect>>([]);
       const interrupted = yield* Effect.exit(
         dispatchRunInterrupt(
           {
@@ -716,9 +716,9 @@ export const makeRunInterruptCommands = (
   // Stop with a held queue also cancels delegated follow-ups left without a run, and stops
   // the tasks the thread delegated.
   const cancelOrphansForHeldStop = Effect.fnUntraced(function* (
-    command: Extract<OrchestrationV2Command, { readonly type: "run.interrupt" }>,
-    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
-    effects: Ref.Ref<Array<PendingOrchestrationEffectV2>>,
+    command: Extract<EngineCommand, { readonly type: "run.interrupt" }>,
+    events: Ref.Ref<Array<DomainEvent>>,
+    effects: Ref.Ref<Array<PendingOrchestrationEffect>>,
   ) {
     // Stop must still commit when a child can't be read, so a failed repair's
     // partial events are dropped.

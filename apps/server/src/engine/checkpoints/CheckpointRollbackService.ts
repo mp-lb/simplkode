@@ -3,7 +3,7 @@ import {
   CheckpointScopeId,
   type CommandId,
   latestProviderTurnForAttempt,
-  type OrchestrationV2DomainEvent,
+  type DomainEvent,
   ProviderThreadId,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
@@ -14,12 +14,12 @@ import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 
 import type * as ServerSettings from "../../serverSettings.ts";
-import { EventSinkV2 } from "../storage/EventSink.ts";
+import { EventSink } from "../storage/EventSink.ts";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import { ProjectionStoreV2 } from "../storage/projections/ProjectionStore.ts";
+import { ProjectionStore } from "../storage/projections/ProjectionStore.ts";
 import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import { ProviderSessionManagerV2 } from "../providerSessions/ProviderSessionManager.ts";
-import { RuntimePolicyV2 } from "../providerSessions/RuntimePolicy.ts";
+import { ProviderSessionManager } from "../providerSessions/ProviderSessionManager.ts";
+import { RuntimePolicy } from "../providerSessions/RuntimePolicy.ts";
 import * as ThreadCommandExecutor from "../commands/ThreadCommandExecutor.ts";
 
 export const ROLLBACK_FAILED_MESSAGE =
@@ -56,7 +56,7 @@ export class CheckpointRollbackExecutionError extends Schema.TaggedError<Checkpo
 
 const isCheckpointRollbackExecutionError = Schema.is(CheckpointRollbackExecutionError);
 
-export interface CheckpointRollbackServiceV2Shape {
+export interface CheckpointRollbackServiceShape {
   readonly execute: (input: {
     readonly threadId: ThreadId;
     readonly providerThreadId: ProviderThreadId;
@@ -68,32 +68,32 @@ export interface CheckpointRollbackServiceV2Shape {
   }) => Effect.Effect<void, CheckpointRollbackExecutionError>;
 }
 
-export class CheckpointRollbackServiceV2 extends Context.Service<
-  CheckpointRollbackServiceV2,
-  CheckpointRollbackServiceV2Shape
->()("t3/orchestration-v2/CheckpointRollbackService/CheckpointRollbackServiceV2") {}
+export class CheckpointRollbackService extends Context.Service<
+  CheckpointRollbackService,
+  CheckpointRollbackServiceShape
+>()("simplcode/engine/CheckpointRollbackService") {}
 
 export const layer: Layer.Layer<
-  CheckpointRollbackServiceV2,
+  CheckpointRollbackService,
   never,
-  | EventSinkV2
-  | IdAllocator.IdAllocatorV2
-  | ProjectionStoreV2
-  | ProviderSessionManagerV2
-  | RuntimePolicyV2
+  | EventSink
+  | IdAllocator.IdAllocator
+  | ProjectionStore
+  | ProviderSessionManager
+  | RuntimePolicy
   | ServerSettings.ServerSettingsService
   | ThreadCommandExecutor.ThreadCommandExecutor
 > = Layer.effect(
-  CheckpointRollbackServiceV2,
+  CheckpointRollbackService,
   Effect.gen(function* () {
-    const eventSink = yield* EventSinkV2;
-    const ids = yield* IdAllocator.IdAllocatorV2;
-    const projections = yield* ProjectionStoreV2;
-    const sessions = yield* ProviderSessionManagerV2;
-    const runtimePolicy = yield* RuntimePolicyV2;
+    const eventSink = yield* EventSink;
+    const ids = yield* IdAllocator.IdAllocator;
+    const projections = yield* ProjectionStore;
+    const sessions = yield* ProviderSessionManager;
+    const runtimePolicy = yield* RuntimePolicy;
     const threadCommands = yield* ThreadCommandExecutor.ThreadCommandExecutor;
 
-    const execute = Effect.fn("orchestrationV2.checkpointRollback.execute")(function* (input: {
+    const execute = Effect.fn("engine.checkpointRollback.execute")(function* (input: {
       readonly threadId: ThreadId;
       readonly providerThreadId: ProviderThreadId;
       readonly checkpointId: CheckpointId;
@@ -224,7 +224,7 @@ export const layer: Layer.Layer<
         input.threadId,
         Effect.gen(function* () {
           const now = yield* DateTime.now;
-          const makeEvent = <Event extends OrchestrationV2DomainEvent>(event: Omit<Event, "id">) =>
+          const makeEvent = <Event extends DomainEvent>(event: Omit<Event, "id">) =>
             Effect.map(
               ids.allocate.event({ threadId: event.threadId }),
               (id) =>
@@ -233,7 +233,7 @@ export const layer: Layer.Layer<
                   id,
                 }) as Event,
             );
-          const events: Array<OrchestrationV2DomainEvent> = [];
+          const events: Array<DomainEvent> = [];
           events.push(
             yield* makeEvent({
               type: "provider-thread.updated",
@@ -293,7 +293,7 @@ export const layer: Layer.Layer<
       );
     });
 
-    return CheckpointRollbackServiceV2.of({
+    return CheckpointRollbackService.of({
       // The inner execute owns the rollback span; this wrapper maps its failures.
       execute: Effect.fnUntraced(
         function* (input) {

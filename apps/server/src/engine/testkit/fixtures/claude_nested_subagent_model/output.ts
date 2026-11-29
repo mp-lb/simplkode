@@ -1,7 +1,7 @@
 import { assert } from "@effect/vitest";
 import type { ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
 
-import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
+import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import {
   assertAssistantTextIncludes,
   assertBaseProjection,
@@ -15,7 +15,7 @@ const NESTED_TASK_ID = "aac1d7a2af5371c7d";
 const SUBAGENT_MODEL = "claude-haiku-4-5";
 
 export function assertClaudeNestedSubagentModelOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   assertBaseProjection({ result, transcript, runCount: 1, runStatuses: ["completed"] });

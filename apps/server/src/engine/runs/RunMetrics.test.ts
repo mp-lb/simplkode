@@ -5,10 +5,10 @@ import {
   ProviderInstanceId,
   RunId,
   ThreadId,
-  type OrchestrationV2AppThread,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2Run,
-  type OrchestrationV2StoredEvent,
+  type AppThread,
+  type DomainEvent,
+  type Run,
+  type StoredEvent,
 } from "@mp-lb/simplcode-contracts";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -32,9 +32,9 @@ const threadId = ThreadId.make("thread:metrics");
 const runUpdated = (
   sequence: number,
   provider: string,
-  run: Pick<OrchestrationV2Run, "id" | "status" | "startedAt" | "completedAt"> &
-    Partial<OrchestrationV2Run>,
-): OrchestrationV2StoredEvent => ({
+  run: Pick<Run, "id" | "status" | "startedAt" | "completedAt"> &
+    Partial<Run>,
+): StoredEvent => ({
   sequence,
   commandId: null,
   event: {
@@ -49,14 +49,14 @@ const runUpdated = (
       modelSelection: { instanceId: ProviderInstanceId.make(provider), model: "claude-opus-5-5" },
       requestedAt: at("2026-10-19T12:00:00.000Z"),
       ...run,
-    } as OrchestrationV2Run,
+    } as Run,
   },
 });
 
 // Prepare inside the transaction, record after its commit, as the EventSink does.
 const commitWith =
   (recorder: ReturnType<typeof makeRunOutcomeRecorder<unknown>>) =>
-  (events: ReadonlyArray<OrchestrationV2StoredEvent>) =>
+  (events: ReadonlyArray<StoredEvent>) =>
     recorder.prepare(events).pipe(Effect.flatMap(recorder.record));
 
 const runSnapshots = (provider: string) =>
@@ -131,7 +131,7 @@ describe("EventSink run outcomes", () => {
   const childId = ThreadId.make("thread:metrics:sink:child");
   const provider = ProviderInstanceId.make("p-sink");
   const now = at("2026-10-19T12:00:00.000Z");
-  const thread = (id: ThreadId, lineage: OrchestrationV2AppThread["lineage"]) =>
+  const thread = (id: ThreadId, lineage: AppThread["lineage"]) =>
     ({
       type: "thread.created",
       id: EventId.make(`event:${id}:created`),
@@ -154,9 +154,9 @@ describe("EventSink run outcomes", () => {
         archivedAt: null,
         deletedAt: null,
       },
-    }) satisfies OrchestrationV2DomainEvent;
+    }) satisfies DomainEvent;
   const runId = RunId.make("run:metrics:sink:child");
-  const run = (status: OrchestrationV2Run["status"]): OrchestrationV2Run => ({
+  const run = (status: Run["status"]): Run => ({
     id: runId,
     threadId: childId,
     ordinal: 1,
@@ -174,7 +174,7 @@ describe("EventSink run outcomes", () => {
     checkpointId: null,
     contextHandoffId: null,
   });
-  const runEvent = (type: "run.created" | "run.updated", status: OrchestrationV2Run["status"]) =>
+  const runEvent = (type: "run.created" | "run.updated", status: Run["status"]) =>
     ({
       type,
       id: EventId.make(`event:${runId}:${status}`),
@@ -182,7 +182,7 @@ describe("EventSink run outcomes", () => {
       runId,
       occurredAt: now,
       payload: run(status),
-    }) satisfies OrchestrationV2DomainEvent;
+    }) satisfies DomainEvent;
 
   it.effect("reads lineage inside the transaction, so a concurrent writer cannot deadlock it", () =>
     Effect.gen(function* () {
@@ -190,9 +190,9 @@ describe("EventSink run outcomes", () => {
       const releaseLookup = yield* Deferred.make<void>();
       const writerStarted = yield* Deferred.make<void>();
       const pausedLookup = Layer.effect(
-        ProjectionStore.ProjectionStoreV2,
+        ProjectionStore.ProjectionStore,
         Effect.gen(function* () {
-          const store = yield* ProjectionStore.ProjectionStoreV2;
+          const store = yield* ProjectionStore.ProjectionStore;
           const sql = yield* SqlClient.SqlClient;
           let paused = false;
           return {
@@ -223,7 +223,7 @@ describe("EventSink run outcomes", () => {
       );
 
       yield* Effect.gen(function* () {
-        const sink = yield* EventSink.EventSinkV2;
+        const sink = yield* EventSink.EventSink;
         yield* sink.write({
           events: [
             thread(parentId, {

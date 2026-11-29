@@ -14,13 +14,13 @@ import { expandAssistantCitationsForProvider } from "@mp-lb/simplcode-shared/ass
 import {
   CommandId,
   isDeliveredProviderTurn,
-  type OrchestrationV2ContextHandoff,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2ExecutionNode,
-  type OrchestrationV2ProviderThread,
-  type OrchestrationV2Run,
-  type OrchestrationV2RunAttempt,
-  type OrchestrationV2TurnItem,
+  type ContextHandoff,
+  type DomainEvent,
+  type ExecutionNode,
+  type ProviderThread,
+  type Run,
+  type RunAttempt,
+  type TurnItem,
   parseGoalCommand,
   PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
   type RunId,
@@ -46,7 +46,7 @@ import {
 import { isProviderCommand, outputInstructions } from "./runOutput.ts";
 import {
   unsentManualContinuationSource,
-} from "@mp-lb/simplcode-shared/orchestrationV2ManualContinuation";
+} from "@mp-lb/simplcode-shared/engineManualContinuation";
 import {
   ContextHandoffBackgroundWorkError,
   makeProviderFailure,
@@ -72,7 +72,7 @@ import {
 } from "./turnStartFailures.ts";
 import type { TurnStartContext } from "./turnStartContext.ts";
 import type { TurnStartRunControls } from "./turnStartRunControls.ts";
-import type { ProviderTurnStartServiceV2Shape } from "./ProviderTurnStartService.ts";
+import type { ProviderTurnStartServiceShape } from "./ProviderTurnStartService.ts";
 
 const RESUME_PROMPT = "Continue where you left off.";
 
@@ -95,13 +95,13 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
     settleRunBeforeStart,
     turnItemPositions,
   } = ctx;
-  const start = Effect.fn("orchestrationV2.providerTurnStart.start")(function* (
+  const start = Effect.fn("engine.providerTurnStart.start")(function* (
     input: {
       readonly threadId: ThreadId;
       readonly runId: RunId;
       readonly willRetry?: boolean;
     },
-    captureStartingRun: (run: OrchestrationV2Run) => void,
+    captureStartingRun: (run: Run) => void,
   ) {
     const { runId } = input;
     const projection = yield* projectionStore.getTurnStartContext(input.threadId, runId);
@@ -122,7 +122,7 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
     const checkpointScope = projection.checkpointScopes.find(
       (candidate) => candidate.id === rootNode?.checkpointScopeId,
     );
-    const isPendingForRun = (handoff: OrchestrationV2ContextHandoff, anyProviderThread = false) =>
+    const isPendingForRun = (handoff: ContextHandoff, anyProviderThread = false) =>
       handoff.status === "ready" &&
       (handoff.targetRunId === run.id ||
         ((anyProviderThread || handoff.toProviderThreadId === run.providerThreadId) &&
@@ -242,7 +242,7 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
           )
           .map((candidate) => [candidate.id, candidate]),
       );
-      const previousNativeRun = projection.runs.reduce<OrchestrationV2Run | undefined>(
+      const previousNativeRun = projection.runs.reduce<Run | undefined>(
         (previous, candidate) =>
           candidate.ordinal < run.ordinal &&
           candidate.providerThreadId !== null &&
@@ -539,7 +539,7 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
       return CUT_TURN_SETTLED;
     }
     const loadFromProvider = Effect.fn("ProviderTurnStartService.loadFromProvider")(function* (
-      load: Effect.Effect<OrchestrationV2ProviderThread, ProviderAdapter.ProviderAdapterV2Error>,
+      load: Effect.Effect<ProviderThread, ProviderAdapter.ProviderAdapterV2Error>,
     ) {
       const loaded = yield* Effect.result(load);
       if (loaded._tag === "Success") return loaded.success;
@@ -625,7 +625,7 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
     const tokenCap = yield* handoffTokenCapConfig.pipe(
       Effect.orElseSucceed(() => DEFAULT_HANDOFF_TOKEN_CAP),
     );
-    const handoffContextForThread = (loadedProviderThread: OrchestrationV2ProviderThread) => {
+    const handoffContextForThread = (loadedProviderThread: ProviderThread) => {
       const measuredContext = latestNativeContextUsage(projection, providerThread);
       const previousSelection =
         measuredContext?.modelSelection ??
@@ -876,7 +876,7 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
       },
     );
     const recoveryHandoff = yield* Effect.cached(prepareRecoveryHandoff());
-    const withRecoveryHandoff = (handoff: OrchestrationV2ContextHandoff) => {
+    const withRecoveryHandoff = (handoff: ContextHandoff) => {
       // Delivery ranks later handoffs as newer history. Pending handoffs from
       // earlier runs predate this summary; handoffs for this run (provider-switch
       // delta) are newer and must stay last.
@@ -888,7 +888,7 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
     };
     let resumedRetryHandoff: Effect.Success<ReturnType<typeof prepareRetryHandoff>> | undefined;
     let resumedHandoffContext: ReturnType<typeof handoffContextForThread> | undefined;
-    let recoveryTurnItem: OrchestrationV2TurnItem | undefined;
+    let recoveryTurnItem: TurnItem | undefined;
     const loadedProviderThread = yield* Effect.gen(function* () {
       if (providerThread.nativeThreadRef === null) {
         // Pass the stored provider row for adoption; adapter-minted duplicates make activeProviderThreadId flap.
@@ -956,7 +956,7 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
         );
       });
       // A fresh session would orphan background work still running on the native thread.
-      const hasPendingWork = (thread: OrchestrationV2ProviderThread) =>
+      const hasPendingWork = (thread: ProviderThread) =>
         session.hasPendingBackgroundWorkForThread?.(thread, { includeSubagents: true }) ??
         session.hasPendingBackgroundWork ??
         Effect.succeed(false);
@@ -1113,7 +1113,7 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
         runId,
         signal: "resume-fallback-handoff",
       });
-      const handoffTurnItem: OrchestrationV2TurnItem = {
+      const handoffTurnItem: TurnItem = {
         id: handoffTurnItemId,
         threadId: projection.thread.id,
         runId,
@@ -1208,7 +1208,7 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
       });
       return;
     }
-    const runningProviderThread: OrchestrationV2ProviderThread = {
+    const runningProviderThread: ProviderThread = {
       ...loadedProviderThread,
       contextUsage: handoffUsage,
       id: providerThread.id,
@@ -1224,12 +1224,12 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
       createdAt: providerThread.createdAt,
       updatedAt: now,
     };
-    const runningRun: OrchestrationV2Run = {
+    const runningRun: Run = {
       ...run,
       status: "running",
       startedAt: run.startedAt ?? now,
     };
-    const runningAttempt: OrchestrationV2RunAttempt = {
+    const runningAttempt: RunAttempt = {
       ...attempt,
       ...(runningProviderThread.nativeThreadRef?.nativeId == null
         ? {}
@@ -1237,12 +1237,12 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
       status: "running",
       startedAt: now,
     };
-    const runningRootNode: OrchestrationV2ExecutionNode = {
+    const runningRootNode: ExecutionNode = {
       ...rootNode,
       status: "running",
       startedAt: now,
     };
-    const events: Array<OrchestrationV2DomainEvent> = [
+    const events: Array<DomainEvent> = [
       {
         id: yield* idAllocator.allocate.event({
           threadId: projection.thread.id,
@@ -1326,7 +1326,7 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
         RunExecutionService.canRouteRelatedSubagent(subagent.status),
     );
     const persistHandoff = Effect.fn("ProviderTurnStartService.persist")(function* (
-      handoff: OrchestrationV2ContextHandoff,
+      handoff: ContextHandoff,
     ) {
       const updatedAt = yield* DateTime.now;
       yield* eventSink.write({
@@ -1345,7 +1345,7 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
         ],
       });
     });
-    let inlineDeliveredHandoffs: ReadonlyArray<OrchestrationV2ContextHandoff> = [];
+    let inlineDeliveredHandoffs: ReadonlyArray<ContextHandoff> = [];
     let promptDroppedOnTerminal = false;
     const inlineDeliveryLock = yield* Semaphore.make(1);
     const retryHandoffIds = new Set(retryHandoff.handoffs.map((handoff) => handoff.id));
@@ -1522,12 +1522,12 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
     });
   });
 
-  const startTurn: ProviderTurnStartServiceV2Shape["start"] = Effect.fn(
+  const startTurn: ProviderTurnStartServiceShape["start"] = Effect.fn(
     "ProviderTurnStartService.start",
   )(
     function* (input) {
-      let startingRun: OrchestrationV2Run | undefined;
-      const captureStartingRun = (run: OrchestrationV2Run) => {
+      let startingRun: Run | undefined;
+      const captureStartingRun = (run: Run) => {
         startingRun = run;
       };
       return yield* Effect.gen(function* () {

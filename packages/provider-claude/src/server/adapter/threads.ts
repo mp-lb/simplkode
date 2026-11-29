@@ -5,21 +5,21 @@ import * as Schema from "effect/Schema";
 import type * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
 import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
 import type {
-  OrchestrationV2ProviderSession,
-  OrchestrationV2ProviderThread,
-  OrchestrationV2ProviderTurn,
+  ProviderSession,
+  ProviderThread,
+  ProviderTurn,
   ProviderInstanceId,
 } from "@mp-lb/simplcode-contracts";
 import { CLAUDE_PROVIDER } from "./constants.ts";
 import { ClaudeProviderCapabilitiesV2 } from "./capabilities.ts";
 
 export function providerSession(input: {
-  readonly providerSessionId: OrchestrationV2ProviderSession["id"];
+  readonly providerSessionId: ProviderSession["id"];
   readonly providerInstanceId: ProviderInstanceId;
   readonly cwd: string | null;
   readonly model: string;
   readonly now: DateTime.Utc;
-}): OrchestrationV2ProviderSession {
+}): ProviderSession {
   return {
     id: input.providerSessionId,
     driver: CLAUDE_PROVIDER,
@@ -41,15 +41,15 @@ export function normalizeClaudeSessionTitle(title: string | null | undefined): s
 }
 
 export function makeProviderThread(input: {
-  readonly idAllocator: IdAllocator.IdAllocatorV2["Service"];
+  readonly idAllocator: IdAllocator.IdAllocator["Service"];
   readonly providerInstanceId: ProviderInstanceId;
-  readonly appThreadId: OrchestrationV2ProviderThread["appThreadId"];
-  readonly ownerNodeId?: OrchestrationV2ProviderThread["ownerNodeId"];
-  readonly providerSessionId: OrchestrationV2ProviderThread["providerSessionId"];
+  readonly appThreadId: ProviderThread["appThreadId"];
+  readonly ownerNodeId?: ProviderThread["ownerNodeId"];
+  readonly providerSessionId: ProviderThread["providerSessionId"];
   readonly nativeThreadId: string;
-  readonly nativeMetadata?: NonNullable<OrchestrationV2ProviderThread["nativeMetadata"]>;
+  readonly nativeMetadata?: NonNullable<ProviderThread["nativeMetadata"]>;
   readonly now: DateTime.Utc;
-}): OrchestrationV2ProviderThread {
+}): ProviderThread {
   return {
     id: input.idAllocator.derive.providerThread({
       driver: CLAUDE_PROVIDER,
@@ -87,7 +87,7 @@ export const isClaudeConversationLine = (line: string): boolean =>
   });
 
 export const getNativeThreadId = Effect.fnUntraced(function* (
-  providerThread: OrchestrationV2ProviderThread,
+  providerThread: ProviderThread,
 ) {
   const nativeThreadId = providerThread.nativeThreadRef?.nativeId;
   if (nativeThreadId === undefined || nativeThreadId === null) {
@@ -101,7 +101,7 @@ export const getNativeThreadId = Effect.fnUntraced(function* (
 
 const isSyntheticClaudeTurnId = (nativeTurnId: string): boolean => nativeTurnId.startsWith("turn:");
 
-export const claudeTurnCursor = (turn: OrchestrationV2ProviderTurn): string | null => {
+export const claudeTurnCursor = (turn: ProviderTurn): string | null => {
   const ref = turn.nativeTurnRef;
   return ref !== null &&
     ref.driver === CLAUDE_PROVIDER &&
@@ -111,14 +111,14 @@ export const claudeTurnCursor = (turn: OrchestrationV2ProviderTurn): string | nu
     : null;
 };
 
-export const isTerminalProviderTurn = (turn: OrchestrationV2ProviderTurn): boolean =>
+export const isTerminalProviderTurn = (turn: ProviderTurn): boolean =>
   turn.status === "completed" ||
   turn.status === "interrupted" ||
   turn.status === "failed" ||
   turn.status === "cancelled";
 
 export const getNativeConversationHeadId = Effect.fnUntraced(function* (
-  providerThread: OrchestrationV2ProviderThread,
+  providerThread: ProviderThread,
 ) {
   const nativeHeadRef = providerThread.nativeConversationHeadRef;
   if (nativeHeadRef === null) {

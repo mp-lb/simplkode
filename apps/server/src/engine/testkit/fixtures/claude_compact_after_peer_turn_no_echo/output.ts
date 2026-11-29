@@ -1,14 +1,14 @@
 import { assert } from "@effect/vitest";
 import type { ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
 
-import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
+import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import { assertSemanticProjectionIntegrity, projectionFor } from "../shared.ts";
 import { CLAUDE_COMPACT_FIRST_PROMPT } from "../claude_compact_after_peer_turn/input.ts";
 import { claudeCompactRuns } from "../claude_compact_after_peer_turn/output.ts";
 
 // Before CLI 2.1.252, no prompt echo or ACK distinguishes peer results; settle rather than wait for a missing result.
 export function assertClaudeCompactAfterPeerTurnNoEchoOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   const projection = projectionFor(result, transcript.scenario);

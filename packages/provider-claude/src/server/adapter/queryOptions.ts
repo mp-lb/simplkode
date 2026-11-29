@@ -12,7 +12,7 @@ import { parseCliArgs } from "@mp-lb/simplcode-shared/cliArgs";
 import {
   ClaudeSettings,
   type ModelSelection,
-  type OrchestrationV2AppThread,
+  type AppThread,
 } from "@mp-lb/simplcode-contracts";
 import {
   claudeLaunchArgDirectories,
@@ -70,7 +70,7 @@ export function claudeLiveSelectionFlagSettings(
 // connect, and Claude Code tells the agent they disconnected. Explicit instance values still win.
 export function claudeQueryEnvironment(
   environment: NodeJS.ProcessEnv,
-  appThread: Pick<OrchestrationV2AppThread, "lineage">,
+  appThread: Pick<AppThread, "lineage">,
   subagentPromptCacheTtl: "5m" | "1h" | undefined,
   resume = false,
 ): NodeJS.ProcessEnv {

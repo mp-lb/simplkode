@@ -6,7 +6,7 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
-import type { OrchestrationV2ProviderFailure } from "@mp-lb/simplcode-contracts";
+import type { ProviderFailure } from "@mp-lb/simplcode-contracts";
 
 import { watchAntigravityPromptOutcome } from "./AntigravityTurnOutcome.ts";
 
@@ -97,7 +97,7 @@ const STATUS_QUOTA_ERROR = Buffer.concat([
 const QUOTED_NOTICE = Buffer.from(
   "Usage Limit Reached\n\nYou have reached your current quota for this period. Your limit will reset in 1 hour.",
 );
-const reusable = (failure: OrchestrationV2ProviderFailure) =>
+const reusable = (failure: ProviderFailure) =>
   ({ failure, threadDisposition: "reusable" }) as const;
 
 describe("watchAntigravityPromptOutcome", () => {

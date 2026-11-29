@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { ProviderInstanceId, ProviderThreadId } from "@mp-lb/simplcode-contracts";
-import { derivePendingBackgroundWork } from "./orchestrationV2PendingBackgroundWork.ts";
+import { derivePendingBackgroundWork } from "./enginePendingBackgroundWork.ts";
 
 describe("derivePendingBackgroundWork", () => {
   it("takes each subagent item's instance from its joined owner", () => {

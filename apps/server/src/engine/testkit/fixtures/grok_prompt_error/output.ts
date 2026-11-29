@@ -1,7 +1,7 @@
 import { assert } from "@effect/vitest";
 import type { ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
 
-import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
+import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import {
   assertBaseProjection,
   assertSemanticProjectionIntegrity,
@@ -14,7 +14,7 @@ const GROK_PROMPT_ERROR_TEXT =
   "API error (status 400 Bad Request): invalid_request_error: grok prompt error fixture";
 
 export function assertGrokPromptErrorOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   assertBaseProjection({

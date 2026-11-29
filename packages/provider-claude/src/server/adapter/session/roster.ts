@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import type { OrchestrationV2PendingBackgroundTask } from "@mp-lb/simplcode-contracts";
+import type { PendingBackgroundTask } from "@mp-lb/simplcode-contracts";
 import { CLAUDE_PROVIDER } from "../constants.ts";
 import type { ActiveClaudeTurnContext } from "../sessionState.ts";
 import {
@@ -70,7 +70,7 @@ export const makeClaudeSessionRoster = (
   const backgroundTaskLaunch = (
     activeContext: ActiveClaudeTurnContext | null,
     toolUseId: string | undefined,
-  ): Pick<OrchestrationV2PendingBackgroundTask, "command" | "itemId" | "sourceThreadId"> => {
+  ): Pick<PendingBackgroundTask, "command" | "itemId" | "sourceThreadId"> => {
     // A background subagent keeps launching shells after the root turn settles.
     const launch =
       toolUseId === undefined
@@ -104,7 +104,7 @@ export const makeClaudeSessionRoster = (
       if (!Array.isArray(roster)) {
         return false;
       }
-      const nextTasks: OrchestrationV2PendingBackgroundTask[] = [];
+      const nextTasks: PendingBackgroundTask[] = [];
       const listedTaskIds = new Set(
         roster.flatMap((entry) => {
           const taskId =

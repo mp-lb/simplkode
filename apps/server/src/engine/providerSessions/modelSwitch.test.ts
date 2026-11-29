@@ -2,7 +2,7 @@ import {
   ContextHandoffId,
   MessageId,
   ProviderInstanceId,
-  type OrchestrationV2ThreadProjection,
+  type ThreadProjection,
 } from "@mp-lb/simplcode-contracts";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -14,7 +14,7 @@ const run = (
   message: string,
   ordinal: number,
   model: string,
-  status: OrchestrationV2ThreadProjection["runs"][number]["status"] = "completed",
+  status: ThreadProjection["runs"][number]["status"] = "completed",
 ) =>
   ({
     ordinal,
@@ -23,7 +23,7 @@ const run = (
     contextHandoffId: null,
     userMessageId: MessageId.make(message),
     modelSelection: selection(model),
-  }) as OrchestrationV2ThreadProjection["runs"][number];
+  }) as ThreadProjection["runs"][number];
 const shown = (...messages: ReadonlyArray<string>) =>
   messages.map((message) => ({
     type: "user_message",
@@ -32,7 +32,7 @@ const shown = (...messages: ReadonlyArray<string>) =>
     status: "completed",
     text: message,
     attachments: [],
-  })) as unknown as OrchestrationV2ThreadProjection["turnItems"];
+  })) as unknown as ThreadProjection["turnItems"];
 
 describe("modelSwitchSince", () => {
   it("measures from the latest run whose message is in the timeline", () => {
@@ -74,7 +74,7 @@ describe("modelSwitchSince", () => {
             { ...pending!, inputIntent: "queued_turn", status: "pending" },
             compact!,
             answer!,
-          ] as OrchestrationV2ThreadProjection["turnItems"],
+          ] as ThreadProjection["turnItems"],
         },
         selection("c"),
       ),

@@ -1,11 +1,11 @@
 import {
   CheckpointScopeId,
   CommandId,
-  type OrchestrationV2Checkpoint,
-  type OrchestrationV2ExecutionNode,
-  type OrchestrationV2ProviderThread,
-  type OrchestrationV2Run,
-  type OrchestrationV2TurnItem,
+  type Checkpoint,
+  type ExecutionNode,
+  type ProviderThread,
+  type Run,
+  type TurnItem,
   RunId,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
@@ -34,7 +34,7 @@ class CheckpointCaptureExecutionError extends Schema.TaggedError<CheckpointCaptu
 
 const isCheckpointCaptureExecutionError = Schema.is(CheckpointCaptureExecutionError);
 
-interface CheckpointCaptureServiceV2Shape {
+interface CheckpointCaptureServiceShape {
   readonly execute: (input: {
     readonly threadId: ThreadId;
     readonly runId: RunId;
@@ -42,29 +42,29 @@ interface CheckpointCaptureServiceV2Shape {
   }) => Effect.Effect<void, CheckpointCaptureExecutionError>;
 }
 
-export class CheckpointCaptureServiceV2 extends Context.Service<
-  CheckpointCaptureServiceV2,
-  CheckpointCaptureServiceV2Shape
->()("t3/orchestration-v2/CheckpointCaptureService/CheckpointCaptureServiceV2") {}
+export class CheckpointCaptureService extends Context.Service<
+  CheckpointCaptureService,
+  CheckpointCaptureServiceShape
+>()("simplcode/engine/CheckpointCaptureService") {}
 
 export const layer: Layer.Layer<
-  CheckpointCaptureServiceV2,
+  CheckpointCaptureService,
   never,
-  | CheckpointService.CheckpointServiceV2
-  | EventSink.EventSinkV2
-  | IdAllocator.IdAllocatorV2
-  | ProjectionStore.ProjectionStoreV2
+  | CheckpointService.CheckpointService
+  | EventSink.EventSink
+  | IdAllocator.IdAllocator
+  | ProjectionStore.ProjectionStore
   | ThreadCommandExecutor.ThreadCommandExecutor
 > = Layer.effect(
-  CheckpointCaptureServiceV2,
+  CheckpointCaptureService,
   Effect.gen(function* () {
-    const checkpoints = yield* CheckpointService.CheckpointServiceV2;
-    const eventSink = yield* EventSink.EventSinkV2;
-    const ids = yield* IdAllocator.IdAllocatorV2;
-    const projections = yield* ProjectionStore.ProjectionStoreV2;
+    const checkpoints = yield* CheckpointService.CheckpointService;
+    const eventSink = yield* EventSink.EventSink;
+    const ids = yield* IdAllocator.IdAllocator;
+    const projections = yield* ProjectionStore.ProjectionStore;
     const threadCommands = yield* ThreadCommandExecutor.ThreadCommandExecutor;
 
-    const execute = Effect.fn("orchestrationV2.checkpointCapture.execute")(function* (input: {
+    const execute = Effect.fn("engine.checkpointCapture.execute")(function* (input: {
       readonly threadId: ThreadId;
       readonly runId: RunId;
       readonly scopeId: CheckpointScopeId;
@@ -292,8 +292,8 @@ export const layer: Layer.Layer<
       );
     });
 
-    return CheckpointCaptureServiceV2.of({
-      execute: Effect.fn("CheckpointCaptureServiceV2.execute")(function (input) {
+    return CheckpointCaptureService.of({
+      execute: Effect.fn("CheckpointCaptureService.execute")(function (input) {
         return execute(input).pipe(
           Effect.mapError((cause) =>
             isCheckpointCaptureExecutionError(cause)
@@ -307,13 +307,13 @@ export const layer: Layer.Layer<
 );
 
 function makeCheckpointTurnItem(input: {
-  readonly idAllocator: IdAllocator.IdAllocatorV2["Service"];
-  readonly run: OrchestrationV2Run;
-  readonly rootNode: OrchestrationV2ExecutionNode;
-  readonly providerThread: OrchestrationV2ProviderThread;
-  readonly checkpoint: OrchestrationV2Checkpoint;
+  readonly idAllocator: IdAllocator.IdAllocator["Service"];
+  readonly run: Run;
+  readonly rootNode: ExecutionNode;
+  readonly providerThread: ProviderThread;
+  readonly checkpoint: Checkpoint;
   readonly completedAt: DateTime.Utc;
-}): OrchestrationV2TurnItem {
+}): TurnItem {
   return {
     id: input.idAllocator.derive.turnItemFromProviderItem({
       driver: input.providerThread.driver,

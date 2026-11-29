@@ -8,7 +8,7 @@ import type * as Semaphore from "effect/Semaphore";
 import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
 import {
   ModelSelection,
-  type OrchestrationV2ProviderThread,
+  type ProviderThread,
   ProviderSessionId,
   type ProviderThreadId,
   ThreadId,
@@ -52,7 +52,7 @@ export interface LiveSessionEntry {
 
 export interface IdleThreadUnload {
   readonly threadId: ThreadId;
-  readonly providerThread: OrchestrationV2ProviderThread;
+  readonly providerThread: ProviderThread;
   readonly generation: number;
   readonly fiber: Fiber.Fiber<void, never> | null;
 }

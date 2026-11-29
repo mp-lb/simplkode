@@ -23,7 +23,7 @@ class ProjectionMaintenanceError extends Schema.TaggedError<ProjectionMaintenanc
   },
 ) {}
 
-interface ProjectionMaintenanceV2Shape {
+interface ProjectionMaintenanceShape {
   /**
    * Deletes events the projections already cover once they are older than the retained history,
    * then purges any deleted thread that still holds conversation content.
@@ -44,10 +44,10 @@ interface ProjectionMaintenanceV2Shape {
   ) => Effect.Effect<number, ProjectionMaintenanceError>;
 }
 
-export class ProjectionMaintenanceV2 extends Context.Service<
-  ProjectionMaintenanceV2,
-  ProjectionMaintenanceV2Shape
->()("t3/orchestration-v2/ProjectionMaintenance/ProjectionMaintenanceV2") {}
+export class ProjectionMaintenance extends Context.Service<
+  ProjectionMaintenance,
+  ProjectionMaintenanceShape
+>()("simplcode/engine/ProjectionMaintenance") {}
 
 // Reconnect replay and command-id retries read this tail; older cursors resync from a snapshot.
 const RETAINED_EVENT_HISTORY = Duration.days(1);
@@ -81,8 +81,8 @@ type MetadataRow = {
   readonly updated_at: string;
 };
 
-export const layer: Layer.Layer<ProjectionMaintenanceV2, never, SqlClient.SqlClient> = Layer.effect(
-  ProjectionMaintenanceV2,
+export const layer: Layer.Layer<ProjectionMaintenance, never, SqlClient.SqlClient> = Layer.effect(
+  ProjectionMaintenance,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient;
 
@@ -378,7 +378,7 @@ export const layer: Layer.Layer<ProjectionMaintenanceV2, never, SqlClient.SqlCli
       return purged;
     });
 
-    const purgeDeletedThread: ProjectionMaintenanceV2Shape["purgeDeletedThread"] = (threadId) =>
+    const purgeDeletedThread: ProjectionMaintenanceShape["purgeDeletedThread"] = (threadId) =>
       purgeThreads(threadId, Effect.void).pipe(
         Effect.withSpan("ProjectionMaintenance.purgeDeletedThread"),
         Effect.mapError(
@@ -442,6 +442,6 @@ export const layer: Layer.Layer<ProjectionMaintenanceV2, never, SqlClient.SqlCli
       ),
     );
 
-    return ProjectionMaintenanceV2.of({ pruneEventStore, purgeDeletedThread });
+    return ProjectionMaintenance.of({ pruneEventStore, purgeDeletedThread });
   }),
 );

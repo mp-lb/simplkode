@@ -144,7 +144,7 @@ const startEffectWorker = Effect.fn("ServerRuntimeStartup.startEffectWorker")(fu
   yield* Ref.set(input.workerFiberRef, yield* forkParkedFiber(input.runWorker));
 });
 
-const runOrderedV2StartupPhases = Effect.fn("serverRuntimeStartup.runOrderedV2StartupPhases")(
+const runOrderedStartupPhases = Effect.fn("serverRuntimeStartup.runOrderedStartupPhases")(
   function* <
     Recovery,
     RecoveryError,
@@ -168,8 +168,8 @@ const runOrderedV2StartupPhases = Effect.fn("serverRuntimeStartup.runOrderedV2St
 const make = Effect.fn("serverRuntimeStartup.make")(function* (options?: StartupOptions) {
   const serverConfig = yield* ServerConfig.ServerConfig;
   const providerRuntimeRecovery = yield* ProviderRuntimeRecovery.ProviderRuntimeRecoveryService;
-  const orchestrator = yield* Orchestrator.OrchestratorV2;
-  const providerSessions = yield* ProviderSessionManager.ProviderSessionManagerV2;
+  const orchestrator = yield* Orchestrator.Orchestrator;
+  const providerSessions = yield* ProviderSessionManager.ProviderSessionManager;
   const lifecycleEvents = yield* ServerLifecycleEvents.ServerLifecycleEvents;
   const serverSettings = yield* ServerSettings.ServerSettingsService;
   const serverEnvironment = yield* ServerEnvironment.ServerEnvironment;
@@ -195,11 +195,11 @@ const make = Effect.fn("serverRuntimeStartup.make")(function* (options?: Startup
         Effect.ensuring(providerSessions.shutdown),
       );
       const reconciliation = yield* providerRuntimeRecovery.reconcile("shutdown");
-      yield* Effect.logInfo("V2 orchestration shutdown reconciliation completed", reconciliation);
+      yield* Effect.logInfo("engine shutdown reconciliation completed", reconciliation);
     }).pipe(
       Effect.withSpan("server.shutdown"),
       Effect.catchCause((cause) =>
-        Effect.logWarning("V2 orchestration shutdown reconciliation failed", {
+        Effect.logWarning("engine shutdown reconciliation failed", {
           cause: Cause.pretty(cause),
         }),
       ),
@@ -225,21 +225,21 @@ const make = Effect.fn("serverRuntimeStartup.make")(function* (options?: Startup
 
     const welcomeBase = yield* resolveWelcomeBase;
     const environment = yield* serverEnvironment.getDescriptor;
-    const { recovery } = yield* runOrderedV2StartupPhases({
-      recover: runStartupPhase("orchestration-v2.recovery", providerRuntimeRecovery.recover),
+    const { recovery } = yield* runOrderedStartupPhases({
+      recover: runStartupPhase("engine.recovery", providerRuntimeRecovery.recover),
       recoverDelegatedTasks: runStartupPhase(
-        "orchestration-v2.delegated-tasks.recover",
+        "engine.delegated-tasks.recover",
         orchestrator.recoverDelegatedTasks,
       ),
       startEffectWorker: runStartupPhase(
-        "orchestration-v2.effect-worker.start",
+        "engine.effect-worker.start",
         startEffectWorker({
           runWorker: EffectWorker.runDaemon,
           workerFiberRef: effectWorkerFiber,
         }),
       ),
     });
-    yield* Effect.logInfo("V2 orchestration recovery completed", recovery);
+    yield* Effect.logInfo("engine recovery completed", recovery);
     // Simplcode: T3's automatic git pull of every project is left out.
 
     yield* Effect.logDebug("startup phase: waiting for http listener");

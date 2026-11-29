@@ -1,7 +1,7 @@
 import { assert } from "@effect/vitest";
-import type { OrchestrationV2ThreadProjection, ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
+import type { ThreadProjection, ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
 
-import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
+import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import {
   assertBaseProjection,
   assertSemanticProjectionIntegrity,
@@ -18,7 +18,7 @@ const BACKGROUND_TASK_ID = "bdqirlcyw";
 const WAKE_SUMMARY = 'Background command "Background sleep test" completed (exit code 0)';
 
 function runAssistantTexts(
-  projection: OrchestrationV2ThreadProjection,
+  projection: ThreadProjection,
   runId: string | undefined,
 ): ReadonlyArray<string> {
   return projection.turnItems.flatMap((item) =>
@@ -27,7 +27,7 @@ function runAssistantTexts(
 }
 
 export function assertClaudeBackgroundTaskWakeOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   assertBaseProjection({

@@ -1,10 +1,10 @@
-import { runRanAfter } from "@mp-lb/simplcode-shared/orchestrationV2ThreadError";
+import { runRanAfter } from "@mp-lb/simplcode-shared/engineThreadError";
 import {
   CommandId,
-  isOrchestrationV2WorkActive,
+  isWorkActive,
   latestProviderTurnForAttempt,
   MessageId,
-  type OrchestrationV2Run,
+  type Run,
   type RunId,
   type ThreadId,
 } from "@mp-lb/simplcode-contracts";
@@ -46,7 +46,7 @@ export function restartContinuationBlocked(
     ProjectionRuntimeRecoveryState,
     "thread" | "runtimeRequests" | "providerTurns"
   >,
-  source: OrchestrationV2Run,
+  source: Run,
   settled: boolean,
 ): boolean {
   const { thread } = projection;
@@ -81,7 +81,7 @@ export const restartStopRequested = Effect.fn("RestartContinuation.restartStopRe
       filter: ProjectionRecordFilter,
     ) => Effect.Effect<ProjectionRecords<K>, E>,
     thread: Pick<ProjectionRuntimeRecoveryState["thread"], "id" | "lineage" | "forkedFrom">,
-    source: Pick<OrchestrationV2Run, "id" | "delegatedTaskId">,
+    source: Pick<Run, "id" | "delegatedTaskId">,
   ) {
     const { turnItems } = yield* getThreadRecords(thread.id, ["turnItems"], {
       turnItemRunIds: [source.id],
@@ -106,7 +106,7 @@ export const restartStopRequested = Effect.fn("RestartContinuation.restartStopRe
       task === undefined ||
       task.runId === null ||
       task.result !== null ||
-      !isOrchestrationV2WorkActive(task.status)
+      !isWorkActive(task.status)
     )
       return false;
     return (
@@ -156,8 +156,8 @@ export function restartContinuationRun(
     | "runtimeRequests"
     | "turnItems"
   >,
-): OrchestrationV2Run | undefined {
-  const run = projection.runs.reduce<OrchestrationV2Run | undefined>(
+): Run | undefined {
+  const run = projection.runs.reduce<Run | undefined>(
     (latest, candidate) =>
       candidate.status !== "queued" &&
       !neverStarted(candidate) &&
@@ -265,7 +265,7 @@ export const continueRestartedRun = Effect.fn("RestartContinuation.continueResta
       DateTime.toEpochMillis(source.completedAt ?? source.requestedAt) -
       CONTINUATION_LOOP_WINDOW_MS;
     for (
-      let run: OrchestrationV2Run | undefined = source;
+      let run: Run | undefined = source;
       run?.restartContinuationOfRunId !== undefined && chainLength < MAX_CONTINUATION_CHAIN;
       run = projection.runs.find((candidate) => candidate.id === run?.restartContinuationOfRunId)
     ) {
@@ -334,7 +334,7 @@ export const continueRestartedRun = Effect.fn("RestartContinuation.continueResta
         // cleanup so delegated children recover without futile retries.
         Effect.catchTags({
           ThreadManagementProviderInstanceDisabledError: (error) =>
-            Effect.logInfo("orchestration-v2.restart-continuation.instance-disabled", {
+            Effect.logInfo("engine.restart-continuation.instance-disabled", {
               threadId: input.threadId,
               sourceRunId: input.sourceRunId,
               instanceId: error.instanceId,

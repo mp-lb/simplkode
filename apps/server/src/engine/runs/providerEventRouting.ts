@@ -1,9 +1,9 @@
 import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
 import {
-  isOrchestrationV2WorkActive,
-  type OrchestrationV2Run,
-  type OrchestrationV2Subagent,
-  type OrchestrationV2TurnItem,
+  isWorkActive,
+  type Run,
+  type Subagent,
+  type TurnItem,
   type ProviderThreadId,
   type ProviderTurnId,
   type RunAttemptId,
@@ -18,33 +18,33 @@ export interface ProviderEventRoutingState {
   readonly workflowMemberParents: ReadonlyMap<ThreadId, ThreadId>;
   readonly ownedProviderThreadIds: ReadonlySet<ProviderThreadId>;
   readonly ownedProviderTurns: ReadonlyMap<ProviderTurnId, ProviderThreadId>;
-  readonly inheritedBackgroundTurnItems: ReadonlyMap<TurnItemId, OrchestrationV2Run["id"]>;
+  readonly inheritedBackgroundTurnItems: ReadonlyMap<TurnItemId, Run["id"]>;
   readonly rootProviderTurnId: ProviderTurnId | null;
 }
 
 export interface ProviderEventRouteIdentity {
   readonly threadId: ThreadId;
-  readonly runId: OrchestrationV2Run["id"];
+  readonly runId: Run["id"];
   readonly attemptId: RunAttemptId;
   readonly providerThreadId: ProviderThreadId;
 }
 
 export interface InheritedBackgroundTurnItemRoute {
   readonly id: TurnItemId;
-  readonly runId: OrchestrationV2Run["id"];
+  readonly runId: Run["id"];
 }
 
-export const backgroundCapableTurnItemTypes: ReadonlySet<OrchestrationV2TurnItem["type"]> = new Set([
+export const backgroundCapableTurnItemTypes: ReadonlySet<TurnItem["type"]> = new Set([
   "command_execution",
   "dynamic_tool",
   "subagent",
 ]);
 
-export function isSettledTurnItemStatus(status: OrchestrationV2TurnItem["status"]): boolean {
-  return !isOrchestrationV2WorkActive(status);
+export function isSettledTurnItemStatus(status: TurnItem["status"]): boolean {
+  return !isWorkActive(status);
 }
 
-function isSettledRunEligibleForInheritedBackground(status: OrchestrationV2Run["status"]): boolean {
+function isSettledRunEligibleForInheritedBackground(status: Run["status"]): boolean {
   return status === "interrupted" || status === "failed" || status === "cancelled";
 }
 
@@ -53,8 +53,8 @@ export function selectInheritedBackgroundTurnItems(input: {
   readonly threadId: ThreadId;
   readonly currentProviderThreadId: ProviderThreadId;
   readonly currentRunOrdinal: number;
-  readonly runs: ReadonlyArray<OrchestrationV2Run>;
-  readonly turnItems: ReadonlyArray<OrchestrationV2TurnItem>;
+  readonly runs: ReadonlyArray<Run>;
+  readonly turnItems: ReadonlyArray<TurnItem>;
 }): ReadonlyArray<InheritedBackgroundTurnItemRoute> {
   const settledPriorRunIds = new Set(
     input.runs
@@ -85,7 +85,7 @@ export function streamedThreadId(event: ProviderAdapter.ProviderAdapterV2Event):
 }
 
 /** Launching runs still ingest running subagents; taking them over would duplicate events. */
-export function canRouteRelatedSubagent(status: OrchestrationV2Subagent["status"]): boolean {
+export function canRouteRelatedSubagent(status: Subagent["status"]): boolean {
   return status === "completed";
 }
 
@@ -227,7 +227,7 @@ export function routeProviderEvent(
       const adopted =
         ownsRun(coordinator.runId) &&
         !state.rootTurnEnded &&
-        isOrchestrationV2WorkActive(coordinator.status) &&
+        isWorkActive(coordinator.status) &&
         coordinator.origin === "provider_native" &&
         coordinator.childThreadId !== null &&
         !ownsThread(coordinator.childThreadId)

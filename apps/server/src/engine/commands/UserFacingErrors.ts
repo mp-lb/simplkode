@@ -3,7 +3,7 @@ import * as Predicate from "effect/Predicate";
 import * as SqlError from "effect/sql/SqlError";
 
 const GENERIC_ERROR_PREFIXES = [
-  "Failed to dispatch orchestration V2 command",
+  "Failed to dispatch engine command",
   "Failed to dispatch orchestration command ",
   "Provider adapter failed while dispatching orchestration command ",
 ];

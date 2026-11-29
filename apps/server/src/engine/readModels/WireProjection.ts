@@ -1,9 +1,9 @@
 import type {
-  OrchestrationV2DomainEvent,
-  OrchestrationV2ContextHandoff,
-  OrchestrationV2StoredEvent,
-  OrchestrationV2ThreadProjection,
-  OrchestrationV2TurnItem,
+  DomainEvent,
+  ContextHandoff,
+  StoredEvent,
+  ThreadProjection,
+  TurnItem,
 } from "@mp-lb/simplcode-contracts";
 import { MCP_APP_OUTPUT_KEY, readMcpAppReference } from "@mp-lb/simplcode-shared/mcpApp";
 import {
@@ -40,7 +40,7 @@ function truncateDetail(
 }
 
 /** Bound stored diffs to the client wire limit to avoid retaining invisible data in SQLite and heap. */
-export function boundFileChangeForStorage(item: OrchestrationV2TurnItem): OrchestrationV2TurnItem {
+export function boundFileChangeForStorage(item: TurnItem): TurnItem {
   if (item.type !== "file_change") return item;
   const { diffStr, oldStr, newStr } = item;
   const bounded = {
@@ -94,7 +94,7 @@ function summarizeDynamicValue(value: unknown): unknown {
   };
 }
 
-export function projectTurnItemForWire(item: OrchestrationV2TurnItem): OrchestrationV2TurnItem {
+export function projectTurnItemForWire(item: TurnItem): TurnItem {
   switch (item.type) {
     case "handoff": {
       const { summary: _summary, ...projected } = item;
@@ -189,7 +189,7 @@ function boundToolOutput(output: unknown): unknown {
   };
 }
 
-export function projectTurnItemForDetail(item: OrchestrationV2TurnItem): OrchestrationV2TurnItem {
+export function projectTurnItemForDetail(item: TurnItem): TurnItem {
   switch (item.type) {
     case "command_execution":
       return {
@@ -232,17 +232,17 @@ export function projectTurnItemForDetail(item: OrchestrationV2TurnItem): Orchest
 }
 
 function projectContextHandoffForWire(
-  handoff: OrchestrationV2ContextHandoff,
-): OrchestrationV2ContextHandoff {
+  handoff: ContextHandoff,
+): ContextHandoff {
   const { history: _history, delivery: _delivery, ...projected } = handoff;
   return { ...projected, summaryText: "" };
 }
 
 export function projectThreadProjectionForWire(
-  projection: OrchestrationV2ThreadProjection,
-): OrchestrationV2ThreadProjection {
-  const projectedById = new Map<string, OrchestrationV2TurnItem>();
-  const project = (item: OrchestrationV2TurnItem) => {
+  projection: ThreadProjection,
+): ThreadProjection {
+  const projectedById = new Map<string, TurnItem>();
+  const project = (item: TurnItem) => {
     const key = `${item.threadId}:${item.id}`;
     const existing = projectedById.get(key);
     if (existing !== undefined) return existing;
@@ -262,8 +262,8 @@ export function projectThreadProjectionForWire(
 }
 
 export function projectDomainEventForWire(
-  event: OrchestrationV2DomainEvent,
-): OrchestrationV2DomainEvent {
+  event: DomainEvent,
+): DomainEvent {
   return event.type === "turn-item.updated"
     ? { ...event, payload: projectTurnItemForWire(event.payload) }
     : event.type === "context-handoff.updated"
@@ -273,11 +273,11 @@ export function projectDomainEventForWire(
 
 // Keyed on the stored event PubSub hands every subscriber, so all of them share one projection
 // and LiveStreamBudget sizes it once. Consumers must not mutate the shared result.
-const projectedStoredEvents = new WeakMap<OrchestrationV2StoredEvent, OrchestrationV2StoredEvent>();
+const projectedStoredEvents = new WeakMap<StoredEvent, StoredEvent>();
 
 export function projectStoredEventForWire(
-  stored: OrchestrationV2StoredEvent,
-): OrchestrationV2StoredEvent {
+  stored: StoredEvent,
+): StoredEvent {
   const cached = projectedStoredEvents.get(stored);
   if (cached !== undefined) return cached;
   const event = projectDomainEventForWire(stored.event);

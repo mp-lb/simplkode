@@ -2,15 +2,15 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
 import type {
-  OrchestrationV2Command,
-  OrchestrationV2DomainEvent,
-  OrchestrationV2InternalCommand,
-  OrchestrationV2ServerCommand,
+  EngineCommand,
+  DomainEvent,
+  InternalCommand,
+  ServerCommand,
 } from "@mp-lb/simplcode-contracts";
 import { outputRequestProblem } from "./runOutput.ts";
 import { isSlashCommand } from "@mp-lb/simplcode-shared/composerTrigger";
 import { isActiveRun } from "../commands/CommandPolicy.ts";
-import type { PendingOrchestrationEffectV2 } from "../effects/EffectOutbox.ts";
+import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 import { isAutomaticCompletionRun, queuedRunsInDeliveryOrder } from "./QueuedRunOrder.ts";
 import { OrchestratorDispatchError } from "../commands/OrchestratorErrors.ts";
 import { queuedRunModelSelection, usageLimitHoldsQueue } from "./queueHelpers.ts";
@@ -30,8 +30,8 @@ export const makeQueueCommands = (ctx: OrchestratorContext & DelegatedCompletion
     stopReachedRun,
   } = ctx;
   const dispatchQueuedRunReorder = Effect.fn("Orchestrator.dispatchQueuedRunReorder")(function* (
-    command: Extract<OrchestrationV2Command, { readonly type: "queued-run.reorder" }>,
-    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
+    command: Extract<EngineCommand, { readonly type: "queued-run.reorder" }>,
+    events: Ref.Ref<Array<DomainEvent>>,
   ) {
     const projection = yield* loadProjectionForCommand(command, ["runs", "messages"], {
       messageRoles: ["user"],
@@ -116,8 +116,8 @@ export const makeQueueCommands = (ctx: OrchestratorContext & DelegatedCompletion
   });
 
   const dispatchQueuedRunCancel = Effect.fn("Orchestrator.dispatchQueuedRunCancel")(function* (
-    command: Extract<OrchestrationV2Command, { readonly type: "queued-run.cancel" }>,
-    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
+    command: Extract<EngineCommand, { readonly type: "queued-run.cancel" }>,
+    events: Ref.Ref<Array<DomainEvent>>,
     // Settling disposes a cancelled wake's whole cohort, so a sibling's late result cannot unsettle it.
     disposes: "wake" | "cohort" = "wake",
   ) {
@@ -162,8 +162,8 @@ export const makeQueueCommands = (ctx: OrchestratorContext & DelegatedCompletion
   });
 
   const dispatchRunOutputSubmit = Effect.fn("Orchestrator.dispatchRunOutputSubmit")(function* (
-    command: Extract<OrchestrationV2InternalCommand, { readonly type: "run.output.submit" }>,
-    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
+    command: Extract<InternalCommand, { readonly type: "run.output.submit" }>,
+    events: Ref.Ref<Array<DomainEvent>>,
   ) {
     const projection = yield* projectionStore
       .getThreadRecords(command.threadId, ["runs"])
@@ -213,9 +213,9 @@ export const makeQueueCommands = (ctx: OrchestratorContext & DelegatedCompletion
   });
 
   const dispatchQueuedRunEdit = Effect.fn("Orchestrator.dispatchQueuedRunEdit")(function* (
-    command: Extract<OrchestrationV2Command, { readonly type: "queued-run.edit" }>,
-    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
-    effects: Ref.Ref<Array<PendingOrchestrationEffectV2>>,
+    command: Extract<EngineCommand, { readonly type: "queued-run.edit" }>,
+    events: Ref.Ref<Array<DomainEvent>>,
+    effects: Ref.Ref<Array<PendingOrchestrationEffect>>,
   ) {
     if (command.text.trim().length === 0) {
       return yield* new OrchestratorDispatchError({
@@ -361,17 +361,17 @@ export const makeQueueCommands = (ctx: OrchestratorContext & DelegatedCompletion
             attachmentIds: droppedAttachmentIds,
             skipReferenced: true,
           },
-        } satisfies PendingOrchestrationEffectV2,
+        } satisfies PendingOrchestrationEffect,
       ]);
     }
   });
 
   const dispatchQueueResume = Effect.fnUntraced(function* (
     command: Extract<
-      OrchestrationV2ServerCommand,
+      ServerCommand,
       { readonly type: "queued-run.start" | "queue.resume" }
     >,
-    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
+    events: Ref.Ref<Array<DomainEvent>>,
   ) {
     const projection = yield* loadProjectionForCommand(
       command,

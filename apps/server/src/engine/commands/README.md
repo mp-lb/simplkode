@@ -1,6 +1,6 @@
 # Commands
 
-The engine's front door: the `OrchestratorV2` service takes a command, runs its handler under the thread's lock, and commits the handler's events and effects with a receipt.
+The engine's front door: the `Orchestrator` service takes a command, runs its handler under the thread's lock, and commits the handler's events and effects with a receipt.
 
 - `Orchestrator.ts`: the service's interface and its wiring. It builds the context, then each concern's handler module, and returns the service.
 - `orchestratorContext.ts`: what every handler shares: the engine's services, event and projection helpers, and forwarders to the receipt dispatch.

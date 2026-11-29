@@ -1,7 +1,7 @@
 import { assert } from "@effect/vitest";
 import type { ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
 
-import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
+import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import {
   assertAllRuntimeRequestsResolved,
   assertBaseProjection,
@@ -20,7 +20,7 @@ import { CLAUDE_AUTO_MODE_PROMPT } from "../claude_auto_mode/input.ts";
  * machine running the test can add a broader one.
  */
 export function assertClaudeAutoModeUnavailableOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   assertBaseProjection({ result, transcript, runCount: 1, runStatuses: ["completed"] });

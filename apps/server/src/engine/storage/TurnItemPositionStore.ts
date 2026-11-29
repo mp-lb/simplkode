@@ -1,4 +1,4 @@
-import { OrchestrationV2TurnItem, RunId, ThreadId, TurnItemId } from "@mp-lb/simplcode-contracts";
+import { TurnItem, RunId, ThreadId, TurnItemId } from "@mp-lb/simplcode-contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -16,7 +16,7 @@ class TurnItemPositionStoreError extends Schema.TaggedError<TurnItemPositionStor
 
 const isTurnItemPositionStoreError = Schema.is(TurnItemPositionStoreError);
 
-interface TurnItemPositionStoreV2Shape {
+interface TurnItemPositionStoreShape {
   readonly allocate: (input: {
     readonly threadId: ThreadId;
     readonly turnItemId: TurnItemId;
@@ -28,22 +28,22 @@ interface TurnItemPositionStoreV2Shape {
     readonly keepExisting?: boolean;
   }) => Effect.Effect<number, TurnItemPositionStoreError>;
   readonly normalize: (
-    item: OrchestrationV2TurnItem,
+    item: TurnItem,
     runOrdinal?: number,
-  ) => Effect.Effect<OrchestrationV2TurnItem, TurnItemPositionStoreError>;
+  ) => Effect.Effect<TurnItem, TurnItemPositionStoreError>;
 }
 
-export class TurnItemPositionStoreV2 extends Context.Service<
-  TurnItemPositionStoreV2,
-  TurnItemPositionStoreV2Shape
->()("t3/orchestration-v2/TurnItemPositionStore/TurnItemPositionStoreV2") {}
+export class TurnItemPositionStore extends Context.Service<
+  TurnItemPositionStore,
+  TurnItemPositionStoreShape
+>()("simplcode/engine/TurnItemPositionStore") {}
 
-export const layer: Layer.Layer<TurnItemPositionStoreV2, never, SqlClient.SqlClient> = Layer.effect(
-  TurnItemPositionStoreV2,
+export const layer: Layer.Layer<TurnItemPositionStore, never, SqlClient.SqlClient> = Layer.effect(
+  TurnItemPositionStore,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient;
 
-    const allocate: TurnItemPositionStoreV2Shape["allocate"] =
+    const allocate: TurnItemPositionStoreShape["allocate"] =
       /* This helper runs for individual orchestration events; the enclosing operation owns the span. */
       Effect.fnUntraced(
         function* ({
@@ -137,7 +137,7 @@ export const layer: Layer.Layer<TurnItemPositionStoreV2, never, SqlClient.SqlCli
           ),
       );
 
-    return TurnItemPositionStoreV2.of({
+    return TurnItemPositionStore.of({
       allocate,
       // Per-event normalization shares the enclosing orchestration span.
       normalize: Effect.fnUntraced(function* (item, runOrdinal) {

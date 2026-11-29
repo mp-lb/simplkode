@@ -9,7 +9,7 @@ import type {
   SDKMessage,
   SDKUserMessage,
 } from "@anthropic-ai/claude-agent-sdk";
-import type { OrchestrationV2ProviderSession, ThreadId } from "@mp-lb/simplcode-contracts";
+import type { ProviderSession, ThreadId } from "@mp-lb/simplcode-contracts";
 import type { ClaudeAgentSdkQueryRunnerError } from "./errors.ts";
 import type { ClaudeFlagSettings } from "./queryOptions.ts";
 
@@ -67,7 +67,7 @@ export interface ClaudeAgentSdkQueryOpenInput {
   readonly resume?: true;
   readonly options: ClaudeAgentSdkQueryOptions;
   readonly threadId: ThreadId;
-  readonly providerSessionId: OrchestrationV2ProviderSession["id"];
+  readonly providerSessionId: ProviderSession["id"];
 }
 
 export interface ClaudeAgentSdkQuerySession {
@@ -128,12 +128,12 @@ export interface ClaudeAgentSdkQueryRunnerShape {
 export class ClaudeAgentSdkQueryRunner extends Context.Service<
   ClaudeAgentSdkQueryRunner,
   ClaudeAgentSdkQueryRunnerShape
->()("t3/orchestration-v2/Adapters/ClaudeAdapterV2/ClaudeAgentSdkQueryRunner") {}
+>()("simplcode/provider-claude/ClaudeAgentSdkQueryRunner") {}
 
 export interface ClaudeAgentSdkSubagentLookupInput {
   readonly sessionId: string;
   readonly agentId: string;
   readonly dir: string | null;
   readonly threadId: ThreadId;
-  readonly providerSessionId: OrchestrationV2ProviderSession["id"];
+  readonly providerSessionId: ProviderSession["id"];
 }

@@ -59,10 +59,10 @@ import * as TurnItemPositionStore from "../storage/TurnItemPositionStore.ts";
 import * as RuntimeRequestService from "../runtimeRequests/RuntimeRequestService.ts";
 import * as ThreadCommandExecutor from "../commands/ThreadCommandExecutor.ts";
 import {
-  runOrchestratorV2Scenario,
-  type OrchestratorV2ScenarioStepError,
-  type OrchestratorV2Scenario,
-  type OrchestratorV2ScenarioResult,
+  runOrchestratorScenario,
+  type OrchestratorScenarioStepError,
+  type OrchestratorScenario,
+  type OrchestratorScenarioResult,
 } from "./OrchestratorScenario.ts";
 import {
   makeProviderReplayGate,
@@ -81,7 +81,7 @@ export function makeReplayServerConfig(
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const baseDir = yield* fs.makeTempDirectoryScoped({
-      prefix: `t3-orchestration-v2-replay-${safeScenario}-`,
+      prefix: `simplcode-engine-replay-${safeScenario}-`,
     });
     const stateDir = path.join(baseDir, "userdata");
     const logsDir = path.join(stateDir, "logs");
@@ -151,14 +151,14 @@ export function makeReplayServerConfig(
   });
 }
 
-interface OrchestratorV2ProviderReplayScenario<
+interface OrchestratorProviderReplayScenario<
   Transcript extends ProviderReplayTranscript = ProviderReplayTranscript,
-> extends OrchestratorV2Scenario {
+> extends OrchestratorScenario {
   readonly transcript: Transcript;
-  readonly runtimePolicyOverride?: RuntimePolicy.RuntimePolicyV2Override;
+  readonly runtimePolicyOverride?: RuntimePolicy.RuntimePolicyOverride;
 }
 
-export interface OrchestratorV2ProviderReplayHarness<
+export interface OrchestratorProviderReplayHarness<
   Transcript extends ProviderReplayTranscript = ProviderReplayTranscript,
   Error = never,
 > {
@@ -176,12 +176,12 @@ export interface OrchestratorV2ProviderReplayHarness<
   >;
 }
 
-export function runOrchestratorV2ProviderReplayScenario<
+export function runOrchestratorProviderReplayScenario<
   Transcript extends ProviderReplayTranscript,
   Error,
 >(
-  scenario: OrchestratorV2ProviderReplayScenario<Transcript>,
-  harness: OrchestratorV2ProviderReplayHarness<Transcript, Error>,
+  scenario: OrchestratorProviderReplayScenario<Transcript>,
+  harness: OrchestratorProviderReplayHarness<Transcript, Error>,
   options: {
     readonly databaseLayer?: Layer.Layer<
       SqlClient.SqlClient,
@@ -196,9 +196,9 @@ export function runOrchestratorV2ProviderReplayScenario<
     >;
   } = {},
 ): Effect.Effect<
-  OrchestratorV2ScenarioResult,
-  | Orchestrator.OrchestratorV2Error
-  | OrchestratorV2ScenarioStepError
+  OrchestratorScenarioResult,
+  | Orchestrator.OrchestratorError
+  | OrchestratorScenarioStepError
   | Error
   | MigrationError
   | PlatformError.PlatformError
@@ -218,15 +218,15 @@ export function runOrchestratorV2ProviderReplayScenario<
   });
 
   return Effect.gen(function* () {
-    const result = yield* runOrchestratorV2Scenario(scenario, { replayGate });
+    const result = yield* runOrchestratorScenario(scenario, { replayGate });
     const recorder = yield* CommandOutputRecorder.CommandOutputRecorder;
     return { ...result, commandOutput: yield* recorder.snapshot };
   }).pipe(Effect.provide(layer));
 }
 
 export function layerProviderReplay<Transcript extends ProviderReplayTranscript, Error>(
-  scenario: OrchestratorV2ProviderReplayScenario<Transcript>,
-  harness: OrchestratorV2ProviderReplayHarness<Transcript, Error>,
+  scenario: OrchestratorProviderReplayScenario<Transcript>,
+  harness: OrchestratorProviderReplayHarness<Transcript, Error>,
   options: {
     readonly databaseLayer?: Layer.Layer<
       SqlClient.SqlClient,
@@ -242,11 +242,11 @@ export function layerProviderReplay<Transcript extends ProviderReplayTranscript,
     >;
   } = {},
 ): Layer.Layer<
-  | Orchestrator.OrchestratorV2
-  | EffectWorker.OrchestrationEffectWorkerV2
-  | EventSink.EventSinkV2
+  | Orchestrator.Orchestrator
+  | EffectWorker.OrchestrationEffectWorker
+  | EventSink.EventSink
   | CommandOutputRecorder.CommandOutputRecorder
-  | ProviderSessionManager.ProviderSessionManagerV2,
+  | ProviderSessionManager.ProviderSessionManager,
   Error | MigrationError | PlatformError.PlatformError | SqlError
 > {
   const layerRegistry = harness.makeProviderAdapterRegistryLayer(
@@ -257,7 +257,7 @@ export function layerProviderReplay<Transcript extends ProviderReplayTranscript,
 }
 
 export function layerWithRegistry<Error>(
-  scenario: Pick<OrchestratorV2ProviderReplayScenario, "name" | "runtimePolicyOverride">,
+  scenario: Pick<OrchestratorProviderReplayScenario, "name" | "runtimePolicyOverride">,
   registryLayer: Layer.Layer<
     ProviderAdapterRegistry.ProviderAdapterRegistryV2,
     Error,
@@ -274,19 +274,19 @@ export function layerWithRegistry<Error>(
     readonly continueThreadsAfterServerUpdate?: boolean;
     /** Lets a test hold a projection read open to order concurrent dispatches. */
     readonly wrapProjectionStore?: (
-      store: ProjectionStore.ProjectionStoreV2Shape,
-    ) => ProjectionStore.ProjectionStoreV2Shape;
+      store: ProjectionStore.ProjectionStoreShape,
+    ) => ProjectionStore.ProjectionStoreShape;
     /** The instances the ingestor reads snapshots from, such as an endpoint behind a hub. */
     readonly providerInstances?: Partial<
       ProviderInstanceRegistry.ProviderInstanceRegistry["Service"]
     >;
   } = {},
 ): Layer.Layer<
-  | Orchestrator.OrchestratorV2
-  | EffectOutbox.EffectOutboxV2
-  | EffectWorker.OrchestrationEffectWorkerV2
-  | EventSink.EventSinkV2
-  | ProviderSessionManager.ProviderSessionManagerV2
+  | Orchestrator.Orchestrator
+  | EffectOutbox.EffectOutbox
+  | EffectWorker.OrchestrationEffectWorker
+  | EventSink.EventSink
+  | ProviderSessionManager.ProviderSessionManager
   | CommandOutputRecorder.CommandOutputRecorder
   | ThreadCommandExecutor.ThreadCommandExecutor,
   Error | MigrationError | PlatformError.PlatformError | SqlError
@@ -298,7 +298,7 @@ export function layerWithRegistry<Error>(
   // A thread without a worktree would otherwise fall back to process.cwd(), so checkpoints
   // would run git against the checkout running the tests and race its other users.
   const layerScenarioWorkspacePolicy = Layer.effect(
-    RuntimePolicy.RuntimePolicyV2,
+    RuntimePolicy.RuntimePolicy,
     Effect.gen(function* () {
       const workspace = yield* checkpointWorkspace(
         scenario.name.replace(/[^a-z0-9_-]+/gi, "-"),
@@ -338,9 +338,9 @@ export function layerWithRegistry<Error>(
     wrapProjectionStore === undefined
       ? ProjectionStore.layer
       : Layer.effect(
-          ProjectionStore.ProjectionStoreV2,
+          ProjectionStore.ProjectionStore,
           Effect.gen(function* () {
-            return wrapProjectionStore(yield* ProjectionStore.ProjectionStoreV2);
+            return wrapProjectionStore(yield* ProjectionStore.ProjectionStore);
           }),
         ).pipe(Layer.provide(ProjectionStore.layer));
   const layerStores = Layer.mergeAll(
@@ -504,7 +504,7 @@ export function layerWithRegistry<Error>(
   );
   const layerThreadManagementProvided = Layer.unwrap(
     Effect.gen(function* () {
-      const orchestrator = yield* Orchestrator.OrchestratorV2;
+      const orchestrator = yield* Orchestrator.Orchestrator;
       return Layer.mock(ThreadManagementService.ThreadManagementService)({
         dispatch: orchestrator.dispatch,
         getThreadRecords: orchestrator.getThreadRecords,
@@ -587,9 +587,9 @@ export function layerWithRegistry<Error>(
         )
       : Layer.empty;
   return Layer.effect(
-    Orchestrator.OrchestratorV2,
+    Orchestrator.Orchestrator,
     Effect.gen(function* () {
-      const orchestrator = yield* Orchestrator.OrchestratorV2;
+      const orchestrator = yield* Orchestrator.Orchestrator;
       yield* orchestrator.recoverDelegatedTasks;
       yield* EffectWorker.runDaemon.pipe(Effect.forkScoped);
       return orchestrator;

@@ -1,5 +1,5 @@
 import { RequestId, type PendingRequest } from "@mp-lb/simplcode-sessions";
-import type { OrchestrationV2ThreadProjection } from "@mp-lb/simplcode-contracts";
+import type { ThreadProjection } from "@mp-lb/simplcode-contracts";
 import { approvalTitles } from "./approvalTitles.ts";
 import { toApprovalOptions } from "./toApprovalOptions.ts";
 
@@ -8,10 +8,7 @@ import { toApprovalOptions } from "./toApprovalOptions.ts";
  * is gone can't be answered, so they are left out.
  */
 export const toPendingRequests = (
-  projection: Pick<
-    OrchestrationV2ThreadProjection,
-    "runtimeRequests" | "turnItems"
-  >,
+  projection: Pick<ThreadProjection, "runtimeRequests" | "turnItems">,
 ): PendingRequest[] =>
   projection.runtimeRequests.flatMap((request): PendingRequest[] => {
     if (

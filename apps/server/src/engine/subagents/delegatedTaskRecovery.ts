@@ -1,7 +1,7 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import {
-  isOrchestrationV2WorkActive,
+  isWorkActive,
   type NodeId,
   type RunId,
   type ThreadId,
@@ -21,7 +21,7 @@ import type { OrchestratorContext } from "../commands/orchestratorContext.ts";
 import type { DelegatedCompletionDelivery } from "./delegatedCompletionDelivery.ts";
 import type { QueueRecovery } from "../runs/queueRecovery.ts";
 import type { DelegatedTaskFinalization } from "./delegatedTaskFinalization.ts";
-import type { OrchestratorV2Shape } from "../commands/Orchestrator.ts";
+import type { OrchestratorShape } from "../commands/Orchestrator.ts";
 
 /** Recovering delegated tasks after a restart, and cancelling a delegated task. */
 export const makeDelegatedTaskRecovery = (
@@ -237,7 +237,7 @@ export const makeDelegatedTaskRecovery = (
       effect.pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause }))),
   );
 
-  const cancelDelegatedTask: OrchestratorV2Shape["cancelDelegatedTask"] = Effect.fn(
+  const cancelDelegatedTask: OrchestratorShape["cancelDelegatedTask"] = Effect.fn(
     "Orchestrator.cancelDelegatedTask",
   )(function* (input) {
     const { command } = input;
@@ -252,7 +252,7 @@ export const makeDelegatedTaskRecovery = (
             candidate.id === input.taskId &&
             candidate.origin === "app_owned" &&
             candidate.childThreadId === command.threadId &&
-            isOrchestrationV2WorkActive(candidate.status),
+            isWorkActive(candidate.status),
         );
         const child = yield* projectionStore
           .getThreadRecords(

@@ -7,7 +7,7 @@ import {
 import {
   ThreadId,
   type ChatAttachment,
-  type OrchestrationV2ThreadProjection,
+  type ThreadProjection,
 } from "@mp-lb/simplcode-contracts";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
@@ -22,7 +22,7 @@ import { sessionChanges } from "./sessionChanges.ts";
 // Asset URLs expire after an hour; mint a new one when less than this is left.
 const URL_REFRESH_MARGIN_MS = 5 * 60_000;
 
-const attachmentsIn = (projection: OrchestrationV2ThreadProjection) =>
+const attachmentsIn = (projection: ThreadProjection) =>
   projection.visibleTurnItems.flatMap((row) =>
     row.item.type === "user_message" ? row.item.attachments : [],
   );
@@ -47,7 +47,7 @@ export const watchSession = (
     let sequence = 0;
     let parentThreadId: ThreadId | null = null;
 
-    const mintUrls = (projection: OrchestrationV2ThreadProjection) =>
+    const mintUrls = (projection: ThreadProjection) =>
       Effect.forEach(
         attachmentsIn(projection).filter((attachment) => {
           const cached = urls.get(attachment.id);

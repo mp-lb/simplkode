@@ -3,7 +3,7 @@ import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
 import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
 import type { McpServerStatus as ClaudeMcpServerStatus } from "@anthropic-ai/claude-agent-sdk";
-import type { OrchestrationV2ProviderThread } from "@mp-lb/simplcode-contracts";
+import type { ProviderThread } from "@mp-lb/simplcode-contracts";
 import { CLAUDE_PROVIDER } from "../constants.ts";
 import type { ActiveClaudeTurnContext, ClaudeLiveQueryContext } from "../sessionState.ts";
 import type { ClaudeSessionInput } from "../adapterContext.ts";
@@ -24,7 +24,7 @@ export const makeClaudeSessionMcp = (
     resolveItemOrdinal,
   } = ctx;
   const liveQueryForThread = Effect.fn("ClaudeAdapterV2.liveQueryForThread")(function* (
-    providerThread: OrchestrationV2ProviderThread,
+    providerThread: ProviderThread,
   ) {
     const liveQuery = yield* Ref.get(queryContext);
     const nativeId = providerThread.nativeThreadRef?.nativeId;

@@ -1,9 +1,9 @@
-import type { OrchestrationV2Run, OrchestrationV2ThreadProjection } from "@mp-lb/simplcode-contracts";
+import type { Run, ThreadProjection } from "@mp-lb/simplcode-contracts";
 import * as DateTime from "effect/DateTime";
 
 export function isAutomaticCompletionRun(
-  projection: Pick<OrchestrationV2ThreadProjection, "runs" | "messages">,
-  run: OrchestrationV2Run,
+  projection: Pick<ThreadProjection, "runs" | "messages">,
+  run: Run,
 ): boolean {
   return projection.messages.some(
     (message) => message.id === run.userMessageId && message.delegatedCompletion !== undefined,
@@ -11,8 +11,8 @@ export function isAutomaticCompletionRun(
 }
 
 export function queuedRunsInDeliveryOrder(
-  projection: Pick<OrchestrationV2ThreadProjection, "runs" | "messages">,
-): ReadonlyArray<OrchestrationV2Run> {
+  projection: Pick<ThreadProjection, "runs" | "messages">,
+): ReadonlyArray<Run> {
   const automaticCompletionMessageIds = new Set(
     projection.messages
       .filter((message) => message.delegatedCompletion !== undefined)
@@ -29,7 +29,7 @@ export function queuedRunsInDeliveryOrder(
   const messages = queued.filter((run) => !automaticCompletionMessageIds.has(run.userMessageId));
   // Completions and messages each keep their queue order and interleave by request time,
   // so neither kind can hold the other back while more of it keeps arriving.
-  const ordered: Array<OrchestrationV2Run> = [];
+  const ordered: Array<Run> = [];
   let completionIndex = 0;
   let messageIndex = 0;
   for (;;) {

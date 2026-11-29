@@ -1,8 +1,8 @@
 import { assert } from "@effect/vitest";
 import type { ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
-import { derivePendingBackgroundWork } from "@mp-lb/simplcode-shared/orchestrationV2PendingBackgroundWork";
+import { derivePendingBackgroundWork } from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
 
-import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
+import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import { cancelledTurnItemWork } from "../../../recovery/RestartBackgroundNote.ts";
 import {
   assertBaseProjection,
@@ -17,7 +17,7 @@ import { GROK_MONITOR_PROMPT, GROK_MONITOR_TICKS } from "./input.ts";
 // Monitor ticks report in_progress with exit_code 0; only _x.ai/task_completed ends them.
 // Hold run 1 until then; Grok's later reply is a continuation.
 export function assertGrokMonitorOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   assertBaseProjection({

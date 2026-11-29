@@ -1,7 +1,7 @@
 import {
   CommandId,
   type MessageId,
-  type OrchestrationV2ThreadProjection,
+  type ThreadProjection,
   type ThreadId,
 } from "@mp-lb/simplcode-contracts";
 import * as Effect from "effect/Effect";
@@ -27,7 +27,7 @@ function delegatedCompletionText(taskIds: ReadonlyArray<string>): string {
 }
 
 function currentDelegatedCompletionDelivery(
-  projection: Pick<OrchestrationV2ThreadProjection, "messages" | "runs" | "providerTurns">,
+  projection: Pick<ThreadProjection, "messages" | "runs" | "providerTurns">,
   completion: NonNullable<
     ProviderContinuationRequests.ProviderContinuationRequest["delegatedCompletion"]
   >,
@@ -61,7 +61,7 @@ function delegatedCompletionRetryKey(
 
 export const layer = Layer.effectDiscard(
   Effect.gen(function* () {
-    const ids = yield* IdAllocator.IdAllocatorV2;
+    const ids = yield* IdAllocator.IdAllocator;
     const requests = yield* ProviderContinuationRequests.ProviderContinuationRequests;
     const threads = yield* ThreadManagementService.ThreadManagementService;
     const retryAttempts = yield* Ref.make(new Map<string, number>());
@@ -88,7 +88,7 @@ export const layer = Layer.effectDiscard(
       function* (
         request: ProviderContinuationRequests.ProviderContinuationRequest,
         messageId: MessageId,
-        dispatched: Orchestrator.OrchestratorV2DispatchResult,
+        dispatched: Orchestrator.OrchestratorDispatchResult,
       ) {
         const onRunEndedWithoutStarting = request.onRunEndedWithoutStarting;
         if (onRunEndedWithoutStarting === undefined) return;
@@ -120,7 +120,7 @@ export const layer = Layer.effectDiscard(
                 : Effect.void,
             ),
             Effect.catchCause((cause) =>
-              Effect.logWarning("orchestration-v2.provider-continuation.run-watch-failed", {
+              Effect.logWarning("engine.provider-continuation.run-watch-failed", {
                 threadId: request.threadId,
                 providerThreadId: request.providerThreadId,
                 cause,
@@ -144,7 +144,7 @@ export const layer = Layer.effectDiscard(
           },
         );
         if (projection.thread.archivedAt !== null || projection.thread.deletedAt !== null) {
-          yield* Effect.logInfo("orchestration-v2.provider-continuation.thread-archived", {
+          yield* Effect.logInfo("engine.provider-continuation.thread-archived", {
             threadId: request.threadId,
             providerThreadId: request.providerThreadId,
           });
@@ -195,7 +195,7 @@ export const layer = Layer.effectDiscard(
               Effect.catchTags({
                 ThreadManagementProviderInstanceDisabledError: (error) =>
                   Effect.logInfo(
-                    "orchestration-v2.provider-continuation.delegated-completion-disabled",
+                    "engine.provider-continuation.delegated-completion-disabled",
                     {
                       threadId: request.threadId,
                       instanceId: error.instanceId,
@@ -266,7 +266,7 @@ export const layer = Layer.effectDiscard(
         const logInstanceDisabled = (
           error: ThreadManagementService.ThreadManagementProviderInstanceDisabledError,
         ) =>
-          Effect.logInfo("orchestration-v2.provider-continuation.instance-disabled", {
+          Effect.logInfo("engine.provider-continuation.instance-disabled", {
             threadId: request.threadId,
             providerThreadId: request.providerThreadId,
             instanceId: error.instanceId,
@@ -296,7 +296,7 @@ export const layer = Layer.effectDiscard(
         dispatchContinuation(request).pipe(
           Effect.catchCause((cause) =>
             Effect.gen(function* () {
-              yield* Effect.logWarning("orchestration-v2.provider-continuation.dispatch-failed", {
+              yield* Effect.logWarning("engine.provider-continuation.dispatch-failed", {
                 threadId: request.threadId,
                 providerThreadId: request.providerThreadId,
                 cause,
@@ -324,7 +324,7 @@ export const layer = Layer.effectDiscard(
                   }
                 }).pipe(
                   Effect.catchCause((retryCause) =>
-                    Effect.logWarning("orchestration-v2.provider-continuation.retry-check-failed", {
+                    Effect.logWarning("engine.provider-continuation.retry-check-failed", {
                       threadId: request.threadId,
                       providerThreadId: request.providerThreadId,
                       cause: retryCause,

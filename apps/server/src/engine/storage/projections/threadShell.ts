@@ -4,26 +4,26 @@ import {
   latestUnheldRun,
   threadErrorSummary,
   usageLimitRunPresentedAsLatest,
-} from "@mp-lb/simplcode-shared/orchestrationV2ThreadError";
+} from "@mp-lb/simplcode-shared/engineThreadError";
 import {
   idleCompactionOf,
-  type OrchestrationV2PendingRuntimeRequestSummary,
-  orchestrationV2RunWorkStartedAt,
-  type OrchestrationV2ShellThreadStatus,
-  type OrchestrationV2ThreadProjection,
-  type OrchestrationV2ThreadShell,
+  type PendingRuntimeRequestSummary,
+  runWorkStartedAt,
+  type ShellThreadStatus,
+  type ThreadProjection,
+  type ThreadShell,
   ProviderInstanceId,
   RunId,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
 import {
   derivePendingBackgroundWork,
-} from "@mp-lb/simplcode-shared/orchestrationV2PendingBackgroundWork";
+} from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
 import { activeLocalTurnItems } from "./turnItemVisibility.ts";
 
 export function pendingRuntimeRequestSummary(
-  request: OrchestrationV2ThreadProjection["runtimeRequests"][number] | null,
-): OrchestrationV2PendingRuntimeRequestSummary | null {
+  request: ThreadProjection["runtimeRequests"][number] | null,
+): PendingRuntimeRequestSummary | null {
   if (request === null) return null;
   return {
     id: request.id,
@@ -34,8 +34,8 @@ export function pendingRuntimeRequestSummary(
 }
 
 export function threadShellFromProjection(
-  projection: OrchestrationV2ThreadProjection,
-): OrchestrationV2ThreadShell {
+  projection: ThreadProjection,
+): ThreadShell {
   const providerSession =
     projection.providerSessions
       .filter((session) => session.providerInstanceId === projection.thread.providerInstanceId)
@@ -111,7 +111,7 @@ export function threadShellFromProjection(
     activeRunId: activeRun?.id ?? null,
     activityRunStatus: activityRun?.status ?? null,
     activityRunStartedAt:
-      activityRun === null ? null : orchestrationV2RunWorkStartedAt(activityRun),
+      activityRun === null ? null : runWorkStartedAt(activityRun),
     status: latestRun?.status ?? "idle",
     ...threadErrorSummary(
       latestRootProviderFailure(latestRun, projection.turnItems),
@@ -147,7 +147,7 @@ export function threadShellFromProjection(
 export function providerInstanceHistoryForShell(input: {
   readonly threadId: ThreadId;
   readonly providerThreads: ReadonlyArray<
-    OrchestrationV2ThreadProjection["providerThreads"][number]
+    ThreadProjection["providerThreads"][number]
   >;
 }): ReadonlyArray<ProviderInstanceId> {
   const history: Array<ProviderInstanceId> = [];
@@ -166,15 +166,15 @@ export function providerInstanceHistoryForShell(input: {
 }
 
 export function activeProviderGoalForShell(
-  providerThreads: ReadonlyArray<OrchestrationV2ThreadProjection["providerThreads"][number]>,
-  activeProviderThreadId: OrchestrationV2ThreadProjection["thread"]["activeProviderThreadId"],
-): OrchestrationV2ThreadShell["goal"] {
+  providerThreads: ReadonlyArray<ThreadProjection["providerThreads"][number]>,
+  activeProviderThreadId: ThreadProjection["thread"]["activeProviderThreadId"],
+): ThreadShell["goal"] {
   return providerThreads.find((thread) => thread.id === activeProviderThreadId)?.goal ?? null;
 }
 
 function isSilentRunForShell(
-  run: OrchestrationV2ThreadProjection["runs"][number],
-  projection: Pick<OrchestrationV2ThreadProjection, "messages" | "turnItems">,
+  run: ThreadProjection["runs"][number],
+  projection: Pick<ThreadProjection, "messages" | "turnItems">,
 ): boolean {
   return (
     run.status !== "failed" &&
@@ -190,8 +190,8 @@ function isSilentRunForShell(
 const BACKGROUND_WAKE_SOURCE_KINDS = new Set(["background_task", "command", "monitor"]);
 
 function isBackgroundWakeRunForShell(
-  run: OrchestrationV2ThreadProjection["runs"][number],
-  projection: Pick<OrchestrationV2ThreadProjection, "messages">,
+  run: ThreadProjection["runs"][number],
+  projection: Pick<ThreadProjection, "messages">,
 ): boolean {
   const message = projection.messages.find((candidate) => candidate.id === run.userMessageId);
   return (
@@ -206,24 +206,24 @@ function isBackgroundWakeRunForShell(
   );
 }
 
-function isInterruptibleRunForShell(run: OrchestrationV2ThreadProjection["runs"][number]): boolean {
+function isInterruptibleRunForShell(run: ThreadProjection["runs"][number]): boolean {
   return run.status === "starting" || run.status === "running";
 }
 
 type ShellActivityRunStatus = "running" | "starting" | "waiting";
 
 function isActivityRunForShell(
-  run: OrchestrationV2ThreadProjection["runs"][number],
-): run is OrchestrationV2ThreadProjection["runs"][number] & {
+  run: ThreadProjection["runs"][number],
+): run is ThreadProjection["runs"][number] & {
   readonly status: ShellActivityRunStatus;
 } {
   return isInterruptibleRunForShell(run) || run.status === "waiting";
 }
 
 export type ShellThreadState = {
-  readonly thread: OrchestrationV2ThreadProjection["thread"];
+  readonly thread: ThreadProjection["thread"];
   readonly latestRunId: RunId | null;
-  readonly latestRunStatus: OrchestrationV2ShellThreadStatus;
+  readonly latestRunStatus: ShellThreadStatus;
   readonly latestRunRequestedAt: DateTime.Utc | null;
   readonly latestRunStartedAt: DateTime.Utc | null;
   readonly latestRunCompletedAt: DateTime.Utc | null;
@@ -233,20 +233,20 @@ export type ShellThreadState = {
   readonly activityRunStatus: ShellActivityRunStatus | null;
   readonly activityRunStartedAt: DateTime.Utc | null;
   readonly lastError: string | null;
-  readonly lastErrorClass: OrchestrationV2ThreadShell["lastErrorClass"];
-  readonly lastErrorCode: OrchestrationV2ThreadShell["lastErrorCode"];
-  readonly usageLimitResetAt: OrchestrationV2ThreadShell["usageLimitResetAt"];
-  readonly pendingRuntimeRequest: OrchestrationV2PendingRuntimeRequestSummary | null;
+  readonly lastErrorClass: ThreadShell["lastErrorClass"];
+  readonly lastErrorCode: ThreadShell["lastErrorCode"];
+  readonly usageLimitResetAt: ThreadShell["usageLimitResetAt"];
+  readonly pendingRuntimeRequest: PendingRuntimeRequestSummary | null;
   readonly latestUserMessageAt: DateTime.Utc | null;
   readonly latestUserAuthoredMessageAt: DateTime.Utc | null;
-  readonly pendingBackgroundTasks: OrchestrationV2ThreadShell["pendingBackgroundTasks"];
-  readonly providerInstanceHistory: OrchestrationV2ThreadShell["providerInstanceHistory"];
-  readonly goal: OrchestrationV2ThreadShell["goal"];
+  readonly pendingBackgroundTasks: ThreadShell["pendingBackgroundTasks"];
+  readonly providerInstanceHistory: ThreadShell["providerInstanceHistory"];
+  readonly goal: ThreadShell["goal"];
   readonly itemCount: number;
-  readonly updatedAt: OrchestrationV2ThreadProjection["updatedAt"];
+  readonly updatedAt: ThreadProjection["updatedAt"];
 };
 
-export function shellStatusFromStoredRunStatus(status: string | null): OrchestrationV2ShellThreadStatus {
+export function shellStatusFromStoredRunStatus(status: string | null): ShellThreadStatus {
   switch (status) {
     case null:
       return "idle";
@@ -268,7 +268,7 @@ export function shellStatusFromStoredRunStatus(status: string | null): Orchestra
 export function shellFromState(input: {
   readonly state: ShellThreadState;
   readonly visibleItemCount: number;
-}): OrchestrationV2ThreadShell {
+}): ThreadShell {
   return {
     createdBy: input.state.thread.createdBy,
     creationSource: input.state.thread.creationSource,

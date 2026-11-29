@@ -6,16 +6,16 @@ import { projectTurnItemForWire } from "../../readModels/WireProjection.ts";
 import {
   MessageId,
   NodeId,
-  type OrchestrationV2ProjectedTurnItem,
-  type OrchestrationV2Run,
-  type OrchestrationV2TurnItem,
+  type ProjectedTurnItem,
+  type Run,
+  type TurnItem,
   RunId,
   type ThreadId,
   TurnItemId,
 } from "@mp-lb/simplcode-contracts";
 import {
-  createOrchestrationV2TurnItemVisibility,
-} from "@mp-lb/simplcode-shared/orchestrationV2Timeline";
+  createTurnItemVisibility,
+} from "@mp-lb/simplcode-shared/engineTimeline";
 import {
   decodeThreadHistoryCursor,
   deferWorkHistoryRows,
@@ -38,7 +38,7 @@ import {
   isProjectionStoreThreadNotFoundError,
   ProjectionStoreReadError,
   ProjectionStoreThreadNotFoundError,
-  type ProjectionStoreV2Error,
+  type ProjectionStoreError,
 } from "./projectionErrors.ts";
 import type { ProjectionRecords, ProjectionTimelinePageOptions } from "./projectionTypes.ts";
 import {
@@ -50,7 +50,7 @@ import {
 } from "./projectionCodecs.ts";
 import type { ProjectionSql } from "./projectionSql.ts";
 import type { ThreadRecordReads } from "./threadRecordReads.ts";
-import type { ProjectionStoreV2Shape } from "./ProjectionStore.ts";
+import type { ProjectionStoreShape } from "./ProjectionStore.ts";
 
 const encodeTimelineSources = Schema.encodeEffect(
   Schema.fromJsonString(
@@ -65,11 +65,11 @@ const encodeTimelineSources = Schema.encodeEffect(
 export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
   const { CONVERSATION_INDEX_EXCLUDED_TYPES, controlReadError, getThreadRecords, sql } = ctx;
   type TimelineIndexItem = Pick<
-    OrchestrationV2TurnItem,
+    TurnItem,
     "id" | "threadId" | "runId" | "nodeId" | "parentItemId" | "type" | "status" | "ordinal"
   > & {
     readonly inputIntent?: Extract<
-      OrchestrationV2TurnItem,
+      TurnItem,
       { type: "user_message" }
     >["inputIntent"];
     readonly createdBy?: "user" | "agent" | "system";
@@ -78,12 +78,12 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
     readonly attemptId?: string | null;
     readonly attemptStatus?: string | null;
     readonly persistentOutput?: boolean;
-    readonly deferredWork?: OrchestrationV2TurnItem["deferredWork"];
+    readonly deferredWork?: TurnItem["deferredWork"];
   };
   type TimelineIndexRow = {
     readonly sourceThreadId: ThreadId;
     readonly sourceItemId: TurnItemId;
-    readonly visibility: OrchestrationV2ProjectedTurnItem["visibility"];
+    readonly visibility: ProjectedTurnItem["visibility"];
     readonly item: TimelineIndexItem;
   };
   type TimelineIndex = {
@@ -103,7 +103,7 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
   const readTimelineIndex: (
     threadId: ThreadId,
     includeAttempts?: boolean,
-  ) => Effect.Effect<TimelineIndex, ProjectionStoreV2Error> = Effect.fn(
+  ) => Effect.Effect<TimelineIndex, ProjectionStoreError> = Effect.fn(
     "ProjectionStore.readTimelineIndex",
   )(
     function* (threadId: ThreadId, includeAttempts = false) {
@@ -113,11 +113,11 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
         run_id: string | null;
         node_id: string | null;
         parent_item_id: string | null;
-        type: OrchestrationV2TurnItem["type"];
+        type: TurnItem["type"];
         input_intent: NonNullable<TimelineIndexItem["inputIntent"]> | null;
         created_by: "user" | "agent" | "system" | null;
         message_id: string | null;
-        status: OrchestrationV2TurnItem["status"];
+        status: TurnItem["status"];
         ordinal: number;
         attempt_id: string | null;
         attempt_status: string | null;
@@ -163,7 +163,7 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
         visibility: "local",
         item,
       }));
-      const isVisible = createOrchestrationV2TurnItemVisibility({
+      const isVisible = createTurnItemVisibility({
         runs: records.runs,
         attempts: records.attempts,
         items,
@@ -183,7 +183,7 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
 
   // Every committed projection write appends a thread event, so the newest event across the
   // index's threads identifies its snapshot; apply also drops entries for replayed writes. Call
-  // inside the read transaction. Without the index hint SQLite walks every newer V2 event.
+  // inside the read transaction. Without the index hint SQLite walks every newer event.
   const latestThreadEventSequence = (threadId: ThreadId, threadIds: ReadonlyArray<ThreadId>) =>
     sql<{ sequence: number }>`SELECT COALESCE(MAX(sequence), 0) AS sequence
         FROM orchestration_events INDEXED BY idx_orchestration_events_agent_stream_sequence
@@ -228,16 +228,16 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
       run_id: string | null;
       node_id: string | null;
       parent_item_id: string | null;
-      type: OrchestrationV2TurnItem["type"];
+      type: TurnItem["type"];
       input_intent: NonNullable<TimelineIndexItem["inputIntent"]> | null;
       created_by: "user" | "agent" | "system" | null;
       message_id: string | null;
-      status: OrchestrationV2TurnItem["status"];
+      status: TurnItem["status"];
       ordinal: number;
       persistent_output: number;
       attempt_id: string | null;
       attempt_status: string | null;
-      run_status: OrchestrationV2Run["status"] | null;
+      run_status: Run["status"] | null;
     }>`SELECT item.turn_item_id, item.run_id, item.node_id, item.parent_item_id, item.type, item.status, item.ordinal,
           run.status AS run_status,
           ${includePersistentOutput ? sql`attempt.attempt_id` : sql`NULL`} AS attempt_id,
@@ -310,7 +310,7 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
     const records = yield* getThreadRecords(threadId, []);
     // Only these runs and attempts can hide rows, and their columns are all visibility reads.
     const [hidingRuns, superseded] = yield* Effect.all([
-      sql<{ id: RunId; status: OrchestrationV2Run["status"] }>`
+      sql<{ id: RunId; status: Run["status"] }>`
           SELECT run_id AS id, status FROM orchestration_v2_projection_runs
           WHERE thread_id = ${threadId}
             AND (status IN ('rolled_back', 'queued')
@@ -326,7 +326,7 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
         : yield* sql<{ run_id: string | null }>`
               SELECT DISTINCT run_id FROM orchestration_v2_projection_turn_items
               WHERE thread_id = ${threadId} AND type = 'run_interrupt_request'`;
-    const isVisible = createOrchestrationV2TurnItemVisibility({
+    const isVisible = createTurnItemVisibility({
       runs: hidingRuns,
       attempts: superseded,
       items: stopRequests.map((row) => ({
@@ -339,7 +339,7 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
     // queued run or a cancelled one that never started, and the stop result of a replaced attempt.
     // So the hidden rows are found without reading the thread.
     const stoppedRuns = new Set(stopRequests.map((row) => row.run_id));
-    const runsWithStatus = (...statuses: ReadonlyArray<OrchestrationV2Run["status"]>) =>
+    const runsWithStatus = (...statuses: ReadonlyArray<Run["status"]>) =>
       hidingRuns.flatMap((run) => (statuses.includes(run.status) ? [String(run.id)] : []));
     const rolledBack = runsWithStatus("rolled_back");
     const heldInput = runsWithStatus("queued", "cancelled");
@@ -350,7 +350,7 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
       turn_item_id: string;
       run_id: string;
       node_id: string | null;
-      type: OrchestrationV2TurnItem["type"];
+      type: TurnItem["type"];
       ordinal: number;
       input_intent: NonNullable<TimelineIndexItem["inputIntent"]> | null;
     };
@@ -517,7 +517,7 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
       select: (
         indexed: ReadonlyArray<IndexedTimelineRow>,
         prefix?: ThreadHistoryPrefix,
-      ) => Effect.Effect<Selection, ProjectionStoreV2Error>,
+      ) => Effect.Effect<Selection, ProjectionStoreError>,
     ) {
       const threadId = local.records.thread.id;
       const decoded = Result.try(() => decodeThreadHistoryCursor(input.cursor));
@@ -671,7 +671,7 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
     },
   );
 
-  const getThreadHistoryPage: ProjectionStoreV2Shape["getThreadHistoryPage"] = (
+  const getThreadHistoryPage: ProjectionStoreShape["getThreadHistoryPage"] = (
     threadId,
     cursor,
     throughEntryId,
@@ -1038,7 +1038,7 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
     }
   });
 
-  const getTimelinePage: ProjectionStoreV2Shape["getTimelinePage"] = (threadId, options) =>
+  const getTimelinePage: ProjectionStoreShape["getTimelinePage"] = (threadId, options) =>
     sql
       .withTransaction(
         Effect.gen(function* () {

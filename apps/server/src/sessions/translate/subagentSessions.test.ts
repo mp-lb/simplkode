@@ -1,8 +1,4 @@
-import {
-  NodeId,
-  ThreadId,
-  type OrchestrationV2TurnItem,
-} from "@mp-lb/simplcode-contracts";
+import { NodeId, ThreadId, type TurnItem } from "@mp-lb/simplcode-contracts";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -72,7 +68,7 @@ describe("subagent sessions", () => {
       childThreadId: ThreadId.make("thread:child"),
       prompt: "Work out 19 times 21.",
       result: "399",
-    } as unknown as OrchestrationV2TurnItem;
+    } as unknown as TurnItem;
     expect(toEntry(item, () => "")).toMatchObject({
       type: "tool",
       kind: "agent",
@@ -80,10 +76,7 @@ describe("subagent sessions", () => {
       childSessionId: "thread:child",
     });
     expect(
-      toEntry(
-        { ...item, childThreadId: null } as OrchestrationV2TurnItem,
-        () => "",
-      ),
+      toEntry({ ...item, childThreadId: null } as TurnItem, () => ""),
     ).not.toHaveProperty("childSessionId");
   });
 

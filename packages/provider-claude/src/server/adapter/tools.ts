@@ -1,9 +1,9 @@
 import * as Schema from "effect/Schema";
 import type { WebSearchOutput } from "@anthropic-ai/claude-agent-sdk/sdk-tools";
-import type { OrchestrationV2TurnItem, ProviderRequestKind } from "@mp-lb/simplcode-contracts";
+import type { TurnItem, ProviderRequestKind } from "@mp-lb/simplcode-contracts";
 
 type ClaudeToolItemType = Extract<
-  OrchestrationV2TurnItem["type"],
+  TurnItem["type"],
   "command_execution" | "file_change" | "dynamic_tool" | "web_search"
 >;
 

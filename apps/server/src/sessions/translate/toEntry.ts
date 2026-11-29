@@ -3,10 +3,7 @@ import {
   type Attachment,
   type Entry,
 } from "@mp-lb/simplcode-sessions";
-import type {
-  ChatAttachment,
-  OrchestrationV2TurnItem,
-} from "@mp-lb/simplcode-contracts";
+import type { ChatAttachment, TurnItem } from "@mp-lb/simplcode-contracts";
 import * as DateTime from "effect/DateTime";
 import { describeValue } from "./describeValue.ts";
 import { firstLine } from "./firstLine.ts";
@@ -18,7 +15,7 @@ import { toToolStatus } from "./toToolStatus.ts";
  * a transcript doesn't show (requests, checkpoints, bookkeeping).
  */
 export const toEntry = (
-  item: OrchestrationV2TurnItem,
+  item: TurnItem,
   attachmentUrl: (attachment: ChatAttachment) => string,
 ): Entry | null => {
   const base = {

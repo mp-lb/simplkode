@@ -7,9 +7,9 @@ import {
   type MessageId,
   type ModelSelection,
   type OrchestrationMessageContext,
-  type OrchestrationV2Actor,
-  type OrchestrationV2CreationSource,
-  type OrchestrationV2ThreadProjection,
+  type Actor,
+  type CreationSource,
+  type ThreadProjection,
   type ProviderInteractionMode,
   type RuntimeMode,
   ThreadId,
@@ -43,13 +43,13 @@ export interface ThreadLaunchInput {
   /** The folder the thread's agent works in. It must already exist. */
   readonly folder: string;
   readonly initialMessage?: ThreadLaunchInitialMessage;
-  readonly createdBy: OrchestrationV2Actor;
-  readonly creationSource: OrchestrationV2CreationSource;
+  readonly createdBy: Actor;
+  readonly creationSource: CreationSource;
 }
 
 interface ThreadLaunchResult {
   readonly threadId: ThreadId;
-  readonly projection: OrchestrationV2ThreadProjection;
+  readonly projection: ThreadProjection;
 }
 
 class ThreadLaunchError extends Schema.TaggedError<ThreadLaunchError>()(
@@ -76,7 +76,7 @@ export class ThreadLaunchService extends Context.Service<
       ThreadLaunchError | ThreadManagement.ThreadManagementProviderInstanceDisabledError
     >;
   }
->()("t3/orchestration-v2/ThreadLaunchService") {}
+>()("simplcode/engine/ThreadLaunchService") {}
 
 const make = Effect.gen(function* () {
   const threads = yield* ThreadManagement.ThreadManagementService;

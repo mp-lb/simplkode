@@ -1,16 +1,16 @@
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
 import type {
-  OrchestrationV2Command,
-  OrchestrationV2DomainEvent,
-  OrchestrationV2ServerCommand,
+  EngineCommand,
+  DomainEvent,
+  ServerCommand,
   RunId,
 } from "@mp-lb/simplcode-contracts";
 import type {
-  OrchestrationEffectRequestV2,
-  PendingOrchestrationEffectV2,
+  OrchestrationEffectRequest,
+  PendingOrchestrationEffect,
 } from "../effects/EffectOutbox.ts";
-import { OrchestratorDispatchError, type OrchestratorV2Error } from "./OrchestratorErrors.ts";
+import { OrchestratorDispatchError, type OrchestratorError } from "./OrchestratorErrors.ts";
 import { commandThreadId } from "./commandThreadId.ts";
 import type { OrchestratorContext } from "./orchestratorContext.ts";
 import type { DelegatedCompletionDelivery } from "../subagents/delegatedCompletionDelivery.ts";
@@ -29,8 +29,8 @@ import type { CommandOutcome } from "./Orchestrator.ts";
 // A later command for the first message would leave the new thread committed with no run,
 // and every client would show it idle until that command landed.
 function threadCreateInitialMessage(
-  command: Extract<OrchestrationV2Command, { readonly type: "thread.create" }>,
-): Extract<OrchestrationV2Command, { readonly type: "message.dispatch" }> | undefined {
+  command: Extract<EngineCommand, { readonly type: "thread.create" }>,
+): Extract<EngineCommand, { readonly type: "message.dispatch" }> | undefined {
   if (command.initialMessage === undefined) return undefined;
   return {
     ...command.initialMessage,
@@ -93,7 +93,7 @@ export const makeCommandRouter = (
     recordSubagentFollowup,
     refuseNativeSubagentMessage,
   } = ctx;
-  const dispatchUnsupported = (command: OrchestrationV2ServerCommand) =>
+  const dispatchUnsupported = (command: ServerCommand) =>
     Effect.fail(
       new OrchestratorDispatchError({
         commandId: command.commandId,
@@ -101,20 +101,20 @@ export const makeCommandRouter = (
       }),
     );
 
-  const dispatchOnce = Effect.fn("orchestrationV2.dispatch.once")(function* (
-    command: OrchestrationV2ServerCommand,
-  ): Effect.fn.Return<CommandOutcome, OrchestratorV2Error> {
+  const dispatchOnce = Effect.fn("engine.dispatch.once")(function* (
+    command: ServerCommand,
+  ): Effect.fn.Return<CommandOutcome, OrchestratorError> {
     yield* Effect.annotateCurrentSpan({
       "orchestration_v2.command_id": command.commandId,
       "orchestration_v2.command_type": command.type,
       "orchestration_v2.thread_id": commandThreadId(command),
     });
 
-    const events = yield* Ref.make<Array<OrchestrationV2DomainEvent>>([]);
-    const effects = yield* Ref.make<Array<PendingOrchestrationEffectV2>>([]);
+    const events = yield* Ref.make<Array<DomainEvent>>([]);
+    const effects = yield* Ref.make<Array<PendingOrchestrationEffect>>([]);
     let cancelUnsettledEffects:
       | {
-          readonly effectTypes: ReadonlyArray<OrchestrationEffectRequestV2["type"]>;
+          readonly effectTypes: ReadonlyArray<OrchestrationEffectRequest["type"]>;
           readonly reason: string;
         }
       | undefined;

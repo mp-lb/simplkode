@@ -5,8 +5,8 @@ import {
   RuntimeRequestId,
   ThreadId,
   TurnItemId,
-  type OrchestrationV2ProjectedTurnItem,
-  type OrchestrationV2TurnItem,
+  type ProjectedTurnItem,
+  type TurnItem,
 } from "@mp-lb/simplcode-contracts";
 import { describe, expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
@@ -32,7 +32,7 @@ const NODE = NodeId.make("node-interrupt-1");
 function makeRow(
   index: number,
   options?: { readonly outputBytes?: number },
-): OrchestrationV2ProjectedTurnItem {
+): ProjectedTurnItem {
   const id = TurnItemId.make(`item-${index}`);
   const output =
     options?.outputBytes !== undefined ? "x".repeat(options.outputBytes) : `output-${index}`;
@@ -67,7 +67,7 @@ function makeRow(
 function makeTurnStart(
   index: number,
   createdBy: "user" | "agent",
-): OrchestrationV2ProjectedTurnItem {
+): ProjectedTurnItem {
   const row = makeRow(index);
   return {
     ...row,
@@ -81,14 +81,14 @@ function makeTurnStart(
       text: `Prompt ${index}`,
       attachments: [],
     },
-  } as OrchestrationV2ProjectedTurnItem;
+  } as ProjectedTurnItem;
 }
 
 function interruptItem(
   id: string,
   type: "run_interrupt_request" | "run_interrupt_result",
   ordinal: number,
-): OrchestrationV2TurnItem {
+): TurnItem {
   return {
     id: TurnItemId.make(id),
     type,
@@ -106,13 +106,13 @@ function interruptItem(
     startedAt: NOW,
     completedAt: NOW,
     updatedAt: NOW,
-  } as OrchestrationV2TurnItem;
+  } as TurnItem;
 }
 
 function interruptRow(
   index: number,
   type: "run_interrupt_request" | "run_interrupt_result",
-): OrchestrationV2ProjectedTurnItem {
+): ProjectedTurnItem {
   const item = interruptItem(
     type === "run_interrupt_request" ? "interrupt-req" : "interrupt-res",
     type,
@@ -127,7 +127,7 @@ function interruptRow(
   };
 }
 
-function makeProjection(visibleTurnItems: OrchestrationV2ProjectedTurnItem[]) {
+function makeProjection(visibleTurnItems: ProjectedTurnItem[]) {
   return {
     thread: {
       id: THREAD,
@@ -244,7 +244,7 @@ describe("threadHistoryPaging", () => {
     const items = Array.from({ length: 161 }, (_, turn) => {
       const row = makeRow(turn * 2);
       if (row.item.type !== "command_execution") throw new Error("Expected command fixture");
-      const prompt: OrchestrationV2ProjectedTurnItem = {
+      const prompt: ProjectedTurnItem = {
         ...row,
         item: {
           ...row.item,
@@ -282,7 +282,7 @@ describe("threadHistoryPaging", () => {
       return {
         ...row,
         item: { ...row.item, runId: RunId.make(`run-${run}`), ...item },
-      } as OrchestrationV2ProjectedTurnItem;
+      } as ProjectedTurnItem;
     };
     const notification = (summary: string) => ({
       type: "notification",
@@ -377,7 +377,7 @@ describe("threadHistoryPaging", () => {
         text: "Inspect this project",
         attachments: [],
       },
-    } as OrchestrationV2ProjectedTurnItem;
+    } as ProjectedTurnItem;
     const items = [prompt, ...commandRows];
     const recent = selectRecentTimelineWindow({ items, snapshotSequence: 1 });
 
@@ -409,7 +409,7 @@ describe("threadHistoryPaging", () => {
                 text: "x".repeat(2_000_000),
                 attachments: [],
               },
-            } as OrchestrationV2ProjectedTurnItem)
+            } as ProjectedTurnItem)
           : oversized,
         makeRow(1, { outputBytes: 10 }),
       ];
@@ -475,7 +475,7 @@ describe("threadHistoryPaging", () => {
       measured: 2,
     },
   ])("measures only the rows needed to stop at the $name", (testCase) => {
-    const measured: OrchestrationV2ProjectedTurnItem[] = [];
+    const measured: ProjectedTurnItem[] = [];
     const page = selectRecentTimelineWindow({
       items: testCase.items,
       snapshotSequence: 1,
@@ -725,7 +725,7 @@ describe("threadHistoryPaging", () => {
         makeRow(index + 1, { outputBytes: 1_500 }),
       );
       const requestId = RuntimeRequestId.make("pending-question");
-      const card: OrchestrationV2TurnItem = {
+      const card: TurnItem = {
         id: TurnItemId.make("pending-question-card"),
         type: "user_input_request",
         threadId: THREAD,
@@ -821,7 +821,7 @@ describe("threadHistoryPaging", () => {
             text: `Step ${turn}`,
             attachments: [],
           },
-        } as OrchestrationV2ProjectedTurnItem;
+        } as ProjectedTurnItem;
         return [prompt, ...Array.from({ length: 4 }, (_, index) => makeRow(turn * 5 + index + 1))];
       }).flat();
       const files = Array.from(

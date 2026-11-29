@@ -103,7 +103,7 @@ const readToolOutputImage = Effect.fn("AssetAccess.readToolOutputImage")(functio
   readonly itemId: TurnItemId;
   readonly index: number;
 }) {
-  const orchestrator = yield* Orchestrator.OrchestratorV2;
+  const orchestrator = yield* Orchestrator.Orchestrator;
   const item = yield* orchestrator.getTurnItem(input);
   const image =
     item?.type === "dynamic_tool" ? toolOutputImages(item.output)[input.index] : undefined;

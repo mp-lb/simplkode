@@ -1,6 +1,6 @@
 import type { ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
 
-import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
+import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import {
   assertAllRuntimeRequestsResolved,
   assertAssistantTextIncludes,
@@ -17,7 +17,7 @@ import {
 } from "../shared.ts";
 
 export function assertToolCallRestrictedGranularClaudeOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   assertBaseProjection({ result, transcript, runCount: 1, runStatuses: ["completed"] });

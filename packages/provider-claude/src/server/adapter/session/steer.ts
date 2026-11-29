@@ -105,7 +105,7 @@ export const makeClaudeSessionSteer = (
             : Effect.void,
         ),
         Effect.catch((cause) =>
-          Effect.logWarning("orchestration-v2.claude-steer-background-subagent-failed", {
+          Effect.logWarning("provider.claude-steer-background-subagent-failed", {
             taskId,
             toolUseId,
             cause,

@@ -4,10 +4,10 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import { type OrchestrationV2PlanStep, TrimmedNonEmptyString } from "@mp-lb/simplcode-contracts";
+import { type PlanStep, TrimmedNonEmptyString } from "@mp-lb/simplcode-contracts";
 import { resolveClaudeHomePath } from "../ClaudeHome.ts";
 
-export function claudeTodoSteps(input: unknown): ReadonlyArray<OrchestrationV2PlanStep> {
+export function claudeTodoSteps(input: unknown): ReadonlyArray<PlanStep> {
   const value =
     typeof input === "object" && input !== null && Reflect.get(input, "type") === "record"
       ? Reflect.get(input, "value")
@@ -38,7 +38,7 @@ export function claudeTodoSteps(input: unknown): ReadonlyArray<OrchestrationV2Pl
   });
 }
 
-export type ClaudeTaskList = ReadonlyMap<string, Omit<OrchestrationV2PlanStep, "id">>;
+export type ClaudeTaskList = ReadonlyMap<string, Omit<PlanStep, "id">>;
 
 export function claudeTaskField(value: unknown, key: string): unknown {
   return typeof value === "object" && value !== null ? Reflect.get(value, key) : undefined;
@@ -63,7 +63,7 @@ export function claudeFocusRequestedPanePlugin(message: SDKMessage): string | nu
   return claudeTaskString(pane, "plugin") ?? paneId;
 }
 
-function claudeTaskStatus(value: unknown): OrchestrationV2PlanStep["status"] | undefined {
+function claudeTaskStatus(value: unknown): PlanStep["status"] | undefined {
   switch (value) {
     case "pending":
       return "pending";
@@ -85,7 +85,7 @@ export function applyClaudeTaskTool(
   if (toolName === "TaskList") {
     const listed = claudeTaskField(result, "tasks");
     if (!Array.isArray(listed)) return undefined;
-    const next = new Map<string, Omit<OrchestrationV2PlanStep, "id">>();
+    const next = new Map<string, Omit<PlanStep, "id">>();
     for (const task of listed) {
       const id = claudeTaskString(task, "id");
       const text = claudeTaskString(task, "subject");
@@ -166,7 +166,7 @@ export const readClaudeTaskList = Effect.fnUntraced(
       : yield* resolveClaudeHomePath({ homePath: "" });
     const listId = input.environment.CLAUDE_CODE_TASK_LIST_ID?.trim() || input.nativeThreadId;
     const directory = path.join(configDir, "tasks", listId.replace(/[^a-zA-Z0-9_-]/g, "-"));
-    const tasks = new Map<string, Omit<OrchestrationV2PlanStep, "id">>();
+    const tasks = new Map<string, Omit<PlanStep, "id">>();
     const names = (yield* fileSystem.readDirectory(directory))
       .filter((name) => /^\d+\.json$/.test(name))
       .toSorted((left, right) => Number.parseInt(left, 10) - Number.parseInt(right, 10));
@@ -186,6 +186,6 @@ export const readClaudeTaskList = Effect.fnUntraced(
   Effect.orElseSucceed((): ClaudeTaskList | undefined => undefined),
 );
 
-export function claudeTaskSteps(tasks: ClaudeTaskList): ReadonlyArray<OrchestrationV2PlanStep> {
+export function claudeTaskSteps(tasks: ClaudeTaskList): ReadonlyArray<PlanStep> {
   return [...tasks].map(([id, task]) => ({ id: `task-${id}`, ...task }));
 }

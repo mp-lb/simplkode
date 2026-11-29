@@ -379,7 +379,7 @@ export const make = Effect.fn("ProviderCommitBatch.make")(function* (
         }
         return committed.length;
       }),
-    ).pipe(Effect.withSpan("orchestrationV2.ProviderCommitBatch.flush"));
+    ).pipe(Effect.withSpan("engine.ProviderCommitBatch.flush"));
   if (enabled) {
     yield* Effect.forever(
       Effect.gen(function* () {

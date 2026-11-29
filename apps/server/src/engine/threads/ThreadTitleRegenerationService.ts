@@ -18,7 +18,7 @@ import * as Schema from "effect/Schema";
 
 import * as ServerSettings from "../../serverSettings.ts";
 import * as TextGeneration from "../../textGeneration/TextGeneration.ts";
-import type { OrchestratorV2Error } from "../commands/Orchestrator.ts";
+import type { OrchestratorError } from "../commands/Orchestrator.ts";
 import * as ThreadManagementService from "./ThreadManagementService.ts";
 
 import { formatThreadTitleContext } from "@mp-lb/simplcode-provider-core/server/threadTitleContext";
@@ -35,12 +35,12 @@ export class ThreadTitleRegenerationService extends Context.Service<
         | { readonly type: "regenerate" };
     }) => Effect.Effect<
       void,
-      | OrchestratorV2Error
+      | OrchestratorError
       | ServerSettingsError
       | ThreadManagementService.ThreadManagementProviderInstanceDisabledError
     >;
   }
->()("t3/orchestration-v2/ThreadTitleRegenerationService") {}
+>()("simplcode/engine/ThreadTitleRegenerationService") {}
 
 type Outcome =
   | { readonly status: "renamed"; readonly title: string }

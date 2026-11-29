@@ -1,7 +1,7 @@
 import { assert } from "@effect/vitest";
 import type { ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
 
-import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
+import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import {
   assertBaseProjection,
   assertSemanticProjectionIntegrity,
@@ -54,7 +54,7 @@ function permissionRequestKinds(transcript: ProviderReplayTranscript) {
 }
 
 function assertCompletedWrite(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   assertBaseProjection({ result, transcript, runCount: 1, runStatuses: ["completed"] });
@@ -69,7 +69,7 @@ function assertCompletedWrite(
  * asks for a review of the turn's changes; both reach the user.
  */
 export function assertKiroSupervisedWriteOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   const projection = assertCompletedWrite(result, transcript);
@@ -88,7 +88,7 @@ export function assertKiroSupervisedWriteOutput(
  * without involving the user.
  */
 export function assertKiroFullAccessWriteOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   const projection = assertCompletedWrite(result, transcript);

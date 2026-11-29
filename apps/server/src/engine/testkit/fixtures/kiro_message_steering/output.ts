@@ -1,7 +1,7 @@
 import { assert } from "@effect/vitest";
 import type { ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
 
-import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
+import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import {
   assertAssistantTextIncludes,
   assertBaseProjection,
@@ -15,7 +15,7 @@ import {
 import { KIRO_MESSAGE_STEERING_PROMPT } from "./input.ts";
 
 export function assertKiroMessageSteeringOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   const methods = transcript.entries.flatMap((entry) =>

@@ -10,13 +10,13 @@ import type * as EffectOutbox from "../effects/EffectOutbox.ts";
 import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
 import {
   CommandId,
-  isOrchestrationV2WorkActive,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2ProviderSession,
-  type OrchestrationV2RestartCancelledBackgroundWork as Work,
-  type OrchestrationV2Run,
-  type OrchestrationV2RuntimeRequest,
-  type OrchestrationV2TurnItem,
+  isWorkActive,
+  type DomainEvent,
+  type ProviderSession,
+  type RestartCancelledBackgroundWork as Work,
+  type Run,
+  type RuntimeRequest,
+  type TurnItem,
   type ProviderSessionId,
   type RunId,
   type ThreadId,
@@ -40,23 +40,23 @@ import {
 import type { SessionManagerContext } from "./sessionManagerContext.ts";
 
 // Tool calls that only a live provider process can end.
-const releasedToolCallTypes: ReadonlyArray<OrchestrationV2TurnItem["type"]> = [
+const releasedToolCallTypes: ReadonlyArray<TurnItem["type"]> = [
   "command_execution",
   "dynamic_tool",
 ];
 
-const lostWorkItemTypes: ReadonlyArray<OrchestrationV2TurnItem["type"]> = [
+const lostWorkItemTypes: ReadonlyArray<TurnItem["type"]> = [
   ...releasedToolCallTypes,
   "subagent",
 ];
 
-const lostTurnItemStatuses: ReadonlyArray<OrchestrationV2TurnItem["status"]> = [
+const lostTurnItemStatuses: ReadonlyArray<TurnItem["status"]> = [
   "interrupted",
   "failed",
   "cancelled",
 ];
 
-const activeTurnItemStatuses: ReadonlyArray<OrchestrationV2TurnItem["status"]> = [
+const activeTurnItemStatuses: ReadonlyArray<TurnItem["status"]> = [
   "pending",
   "running",
   "waiting",
@@ -64,13 +64,13 @@ const activeTurnItemStatuses: ReadonlyArray<OrchestrationV2TurnItem["status"]> =
 
 function releaseStatusFor(
   reason: ProviderSessionReleaseReason,
-): OrchestrationV2ProviderSession["status"] {
+): ProviderSession["status"] {
   return reason === "runtime_error" ? "error" : "stopped";
 }
 
 function releasedRuntimeRequestStatusFor(
   reason: ProviderSessionReleaseReason,
-): OrchestrationV2RuntimeRequest["status"] {
+): RuntimeRequest["status"] {
   return reason === "manual_shutdown" || reason === "server_shutdown" ? "cancelled" : "expired";
 }
 
@@ -93,7 +93,7 @@ export const makeSessionReleaseRecords = (ctx: SessionManagerContext) => {
     readonly runtime: ProviderAdapter.ProviderAdapterV2SessionRuntime;
     readonly threadIds: Iterable<ThreadId>;
     readonly type: "provider-session.attached" | "provider-session.updated";
-    readonly payload: OrchestrationV2ProviderSession;
+    readonly payload: ProviderSession;
   }) {
     const now = yield* DateTime.now;
     const events = yield* Effect.forEach(input.threadIds, (threadId) =>
@@ -109,7 +109,7 @@ export const makeSessionReleaseRecords = (ctx: SessionManagerContext) => {
           providerInstanceId: input.runtime.instanceId,
           occurredAt: now,
           payload: input.payload,
-        } satisfies OrchestrationV2DomainEvent;
+        } satisfies DomainEvent;
       }),
     );
     if (events.length > 0) {
@@ -125,7 +125,7 @@ export const makeSessionReleaseRecords = (ctx: SessionManagerContext) => {
     readonly detail?: string;
   }) {
     const now = yield* DateTime.now;
-    const payload: OrchestrationV2ProviderSession = {
+    const payload: ProviderSession = {
       ...input.entry.runtime.providerSession,
       status: releaseStatusFor(input.reason),
       ...(input.entry.runtime.providerSession.extensionStatuses === undefined
@@ -169,7 +169,7 @@ export const makeSessionReleaseRecords = (ctx: SessionManagerContext) => {
         ? "Provider session failed before this runtime request was resolved."
         : "Provider session was closed before this runtime request was resolved.";
 
-    const events: Array<OrchestrationV2DomainEvent> = [];
+    const events: Array<DomainEvent> = [];
     for (const threadId of releasedThreadIds(input)) {
       const projection = yield* projectionStore.getThreadRecords(
         threadId,
@@ -333,7 +333,7 @@ export const makeSessionReleaseRecords = (ctx: SessionManagerContext) => {
     (effect, input) =>
       effect.pipe(
         Effect.catchCause((cause) =>
-          Effect.logWarning("orchestration-v2.provider-session-release-roster-read-failed", {
+          Effect.logWarning("engine.provider-session-release-roster-read-failed", {
             providerSessionId: input.entry.runtime.providerSessionId,
             cause,
           }).pipe(Effect.as([])),
@@ -383,7 +383,7 @@ export const makeSessionReleaseRecords = (ctx: SessionManagerContext) => {
       });
       if (committed) return;
     }
-    yield* Effect.logWarning("orchestration-v2.provider-session-release-roster-conflict", {
+    yield* Effect.logWarning("engine.provider-session-release-roster-conflict", {
       providerSessionId,
       providerThreadId,
     });
@@ -421,8 +421,8 @@ export const makeSessionReleaseRecords = (ctx: SessionManagerContext) => {
       for (const item of pending) {
         const now = yield* DateTime.now;
         const node = nodes.find((candidate) => candidate.id === item.nodeId);
-        const events: Array<OrchestrationV2DomainEvent> = [];
-        if (node !== undefined && isOrchestrationV2WorkActive(node.status)) {
+        const events: Array<DomainEvent> = [];
+        if (node !== undefined && isWorkActive(node.status)) {
           events.push({
             id: yield* idAllocator.allocate.event({ threadId, providerSessionId }),
             type: "node.updated",
@@ -449,7 +449,7 @@ export const makeSessionReleaseRecords = (ctx: SessionManagerContext) => {
       pending = yield* readCutOff;
     }
     if (pending.length === 0) return;
-    yield* Effect.logWarning("orchestration-v2.provider-session-release-tool-call-conflict", {
+    yield* Effect.logWarning("engine.provider-session-release-tool-call-conflict", {
       providerSessionId,
       providerThreadId,
       openToolCalls: pending.length,
@@ -477,7 +477,7 @@ export const makeSessionReleaseRecords = (ctx: SessionManagerContext) => {
         if (
           subagent.origin !== "provider_native" ||
           subagent.driver !== driver ||
-          !isOrchestrationV2WorkActive(subagent.status) ||
+          !isWorkActive(subagent.status) ||
           DateTime.isGreaterThan(subagent.startedAt ?? subagent.updatedAt, releasedAt)
         ) {
           return false;
@@ -539,7 +539,7 @@ export const makeSessionReleaseRecords = (ctx: SessionManagerContext) => {
       pending = yield* readCutOff;
     }
     if (pending.subagents.length === 0) return;
-    yield* Effect.logWarning("orchestration-v2.provider-session-release-subagent-conflict", {
+    yield* Effect.logWarning("engine.provider-session-release-subagent-conflict", {
       providerSessionId,
       providerThreadId,
       openSubagents: pending.subagents.length,
@@ -577,7 +577,7 @@ export const makeSessionReleaseRecords = (ctx: SessionManagerContext) => {
             : [{ providerThreadId, work }];
         }),
       ];
-      const workByRun = new Map<RunId, { run: OrchestrationV2Run; work: Array<Work> }>();
+      const workByRun = new Map<RunId, { run: Run; work: Array<Work> }>();
       for (const { providerThreadId, work } of lost) {
         const run = latestStartedRun(runs, providerThreadId);
         if (run === undefined) continue;
@@ -587,8 +587,8 @@ export const makeSessionReleaseRecords = (ctx: SessionManagerContext) => {
       }
       if (workByRun.size === 0) return;
       const now = yield* DateTime.now;
-      const events: Array<OrchestrationV2DomainEvent> = [];
-      const effects: Array<EffectOutbox.PendingOrchestrationEffectV2> = [];
+      const events: Array<DomainEvent> = [];
+      const effects: Array<EffectOutbox.PendingOrchestrationEffect> = [];
       for (const { run, work } of workByRun.values()) {
         events.push({
           id: yield* idAllocator.allocate.event({ threadId, providerSessionId }),
@@ -677,7 +677,7 @@ export const makeSessionReleaseRecords = (ctx: SessionManagerContext) => {
         ),
       );
       if (Exit.isSuccess(exit) || Cause.hasInterruptsOnly(exit.cause)) return yield* exit;
-      yield* Effect.logWarning("orchestration-v2.provider-session-release-records-failed", {
+      yield* Effect.logWarning("engine.provider-session-release-records-failed", {
         providerSessionId,
         cause: exit.cause,
       });
@@ -702,7 +702,7 @@ export const makeSessionReleaseRecords = (ctx: SessionManagerContext) => {
     <E, R>(release: Effect.Effect<void, E, R>) =>
       release.pipe(
         Effect.catchCause((cause) =>
-          Effect.logWarning("orchestration-v2.provider-session-release-failed", {
+          Effect.logWarning("engine.provider-session-release-failed", {
             providerSessionId,
             cause,
           }),

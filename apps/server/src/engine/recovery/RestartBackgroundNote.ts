@@ -1,23 +1,23 @@
 import {
   isDeliveredProviderTurn,
   type NodeId,
-  type OrchestrationV2ConversationMessage,
-  type OrchestrationV2PendingBackgroundTask,
-  type OrchestrationV2ProviderThread,
-  type OrchestrationV2ProviderTurn,
-  type OrchestrationV2RestartCancelledBackgroundWork,
-  type OrchestrationV2Run,
-  type OrchestrationV2RunAttempt,
-  type OrchestrationV2Subagent,
-  type OrchestrationV2TurnItem,
+  type ConversationMessage,
+  type PendingBackgroundTask,
+  type ProviderThread,
+  type ProviderTurn,
+  type RestartCancelledBackgroundWork,
+  type Run,
+  type RunAttempt,
+  type Subagent,
+  type TurnItem,
 } from "@mp-lb/simplcode-contracts";
 import { subagentHoldsCompletion } from "@mp-lb/simplcode-provider-core/server/subagentProjection";
-import { backgroundWorkHoldsCompletion } from "@mp-lb/simplcode-shared/orchestrationV2PendingBackgroundWork";
+import { backgroundWorkHoldsCompletion } from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
 import * as DateTime from "effect/DateTime";
-import { latestRootProviderFailure, runRanAfter } from "@mp-lb/simplcode-shared/orchestrationV2ThreadError";
+import { latestRootProviderFailure, runRanAfter } from "@mp-lb/simplcode-shared/engineThreadError";
 
-type Work = OrchestrationV2RestartCancelledBackgroundWork;
-type Attempt = Pick<OrchestrationV2RunAttempt, "id" | "runId">;
+type Work = RestartCancelledBackgroundWork;
+type Attempt = Pick<RunAttempt, "id" | "runId">;
 
 const MAX_LABEL_LENGTH = 160;
 
@@ -41,7 +41,7 @@ function labelWithId(name: unknown, fallback: string, suffix: string): string {
 
 /** resumeId overrides the item id for native resume, such as Codex's child provider-thread id. */
 export function cancelledTurnItemWork(
-  item: OrchestrationV2TurnItem,
+  item: TurnItem,
   resumeId?: string,
 ): Work | undefined {
   switch (item.type) {
@@ -87,16 +87,16 @@ export function cancelledTurnItemWork(
 
 /** Returns the awaiting provider thread; native subagents can run on children while their launching turn awaits them. */
 export function awaitingProviderThreadId(
-  item: OrchestrationV2TurnItem,
-  runs: ReadonlyArray<Pick<OrchestrationV2Run, "id" | "providerThreadId">>,
-): OrchestrationV2Run["providerThreadId"] | undefined {
+  item: TurnItem,
+  runs: ReadonlyArray<Pick<Run, "id" | "providerThreadId">>,
+): Run["providerThreadId"] | undefined {
   const runProviderThreadId = runs.find((run) => run.id === item.runId)?.providerThreadId;
   return item.type === "subagent" && item.origin === "provider_native"
     ? (runProviderThreadId ?? item.providerThreadId)
     : (item.providerThreadId ?? runProviderThreadId);
 }
 
-function restartWorkKind(task: OrchestrationV2PendingBackgroundTask): Work["kind"] {
+function restartWorkKind(task: PendingBackgroundTask): Work["kind"] {
   switch (task.kind) {
     case "command":
       return "shell";
@@ -112,7 +112,7 @@ function restartWorkKind(task: OrchestrationV2PendingBackgroundTask): Work["kind
   }
 }
 
-export function cancelledRosterTaskWork(task: OrchestrationV2PendingBackgroundTask): Work {
+export function cancelledRosterTaskWork(task: PendingBackgroundTask): Work {
   if (task.parentTaskId !== undefined) {
     return {
       kind: "subagent",
@@ -152,7 +152,7 @@ export function restartCancelledBackgroundWorkNote(
 }
 
 /** The run's delegated tasks may include ones a Stop interrupted. */
-export function cohortWasStopped(run: Pick<OrchestrationV2Run, "delegatedCompletion">): boolean {
+export function cohortWasStopped(run: Pick<Run, "delegatedCompletion">): boolean {
   return (
     run.delegatedCompletion?.disposition === "stopped" ||
     run.delegatedCompletion?.reopenedAfterStop === true
@@ -165,13 +165,13 @@ export function cohortWasStopped(run: Pick<OrchestrationV2Run, "delegatedComplet
  * later. A fresh context starts a new provider thread, so it never inherits the note.
  */
 export function pendingStoppedDelegatedTasks(input: {
-  readonly providerThreadId: OrchestrationV2Run["providerThreadId"];
-  readonly runs: ReadonlyArray<OrchestrationV2Run>;
+  readonly providerThreadId: Run["providerThreadId"];
+  readonly runs: ReadonlyArray<Run>;
   readonly providerTurns: ReadonlyArray<Pick<ProviderTurnState, "runAttemptId" | "status">>;
   readonly attempts: ReadonlyArray<Attempt>;
-  readonly subagents: ReadonlyArray<OrchestrationV2Subagent>;
+  readonly subagents: ReadonlyArray<Subagent>;
   readonly compactionMessageIds: ReadonlySet<string>;
-}): ReadonlyArray<OrchestrationV2Subagent> {
+}): ReadonlyArray<Subagent> {
   const stoppedRunIds = new Set(
     input.runs
       .filter((run) => run.providerThreadId === input.providerThreadId && cohortWasStopped(run))
@@ -208,7 +208,7 @@ export function pendingStoppedDelegatedTasks(input: {
   );
 }
 
-export function stoppedDelegatedTasksNote(tasks: ReadonlyArray<OrchestrationV2Subagent>): string {
+export function stoppedDelegatedTasksNote(tasks: ReadonlyArray<Subagent>): string {
   const omitted = tasks.length - MAX_NOTE_ENTRIES;
   return [
     "Note: Stop on this thread also stopped these delegated tasks before they finished. They will not report back on their own, so check them with task_status and start again what you still need:",
@@ -227,12 +227,12 @@ export function stoppedDelegatedTasksNote(tasks: ReadonlyArray<OrchestrationV2Su
 }
 
 type ProviderTurnState = Pick<
-  OrchestrationV2ProviderTurn,
+  ProviderTurn,
   "runAttemptId" | "providerThreadId" | "status" | "promptDropped"
 >;
 
 export function isRestartNoteSource(
-  source: Pick<OrchestrationV2Run, "status" | "activeAttemptId" | "restartCancelledBackgroundWork">,
+  source: Pick<Run, "status" | "activeAttemptId" | "restartCancelledBackgroundWork">,
   providerTurns: ReadonlyArray<Pick<ProviderTurnState, "runAttemptId" | "status">>,
 ): boolean {
   return isNoteSource(source, (attemptId) =>
@@ -241,8 +241,8 @@ export function isRestartNoteSource(
 }
 
 function isNoteSource(
-  source: Pick<OrchestrationV2Run, "status" | "activeAttemptId" | "restartCancelledBackgroundWork">,
-  attemptCancelled: (attemptId: OrchestrationV2Run["activeAttemptId"]) => boolean,
+  source: Pick<Run, "status" | "activeAttemptId" | "restartCancelledBackgroundWork">,
+  attemptCancelled: (attemptId: Run["activeAttemptId"]) => boolean,
 ): boolean {
   return (
     // Failed and interrupted turns never continue; recovery-cancelled waiting runs still qualify.
@@ -264,8 +264,8 @@ export function isAwaitedWork(work: Pick<Work, "kind" | "awaited">): boolean {
 }
 
 export function runOutcome(
-  run: Pick<OrchestrationV2Run, "status" | "restartCancelledBackgroundWork">,
-): OrchestrationV2Run["status"] {
+  run: Pick<Run, "status" | "restartCancelledBackgroundWork">,
+): Run["status"] {
   return (run.status === "completed" || run.status === "cancelled") &&
     (run.restartCancelledBackgroundWork ?? []).some(isAwaitedWork)
     ? "interrupted"
@@ -274,10 +274,10 @@ export function runOutcome(
 
 /** The run whose continuation carries a provider thread's lost background work. */
 export function latestStartedRun(
-  runs: ReadonlyArray<OrchestrationV2Run>,
-  providerThreadId: OrchestrationV2Run["providerThreadId"],
-): OrchestrationV2Run | undefined {
-  return runs.reduce<OrchestrationV2Run | undefined>(
+  runs: ReadonlyArray<Run>,
+  providerThreadId: Run["providerThreadId"],
+): Run | undefined {
+  return runs.reduce<Run | undefined>(
     (latest, run) =>
       run.providerThreadId === providerThreadId &&
       run.status !== "queued" &&
@@ -292,14 +292,14 @@ export function latestStartedRun(
 
 /** Unstarted runs have no lost work to continue, except prepared continuations carrying a source run. */
 export function neverStarted(
-  run: Pick<OrchestrationV2Run, "startedAt" | "restartContinuationOfRunId">,
+  run: Pick<Run, "startedAt" | "restartContinuationOfRunId">,
 ): boolean {
   return run.startedAt === null && run.restartContinuationOfRunId === undefined;
 }
 
 /** Restart-cancelled unstarted runs supersede nothing; user-stopped unstarted runs do. */
 export function cancelledBeforeStart(
-  run: Pick<OrchestrationV2Run, "status" | "startedAt" | "restartContinuationOfRunId">,
+  run: Pick<Run, "status" | "startedAt" | "restartContinuationOfRunId">,
 ): boolean {
   return run.status === "cancelled" && neverStarted(run);
 }
@@ -307,13 +307,13 @@ export function cancelledBeforeStart(
 /** A follow-up task's runs: those tagged with it, and the untagged wakes for subagents they started. */
 export function delegatedTaskRuns(
   projection: {
-    readonly runs: ReadonlyArray<OrchestrationV2Run>;
+    readonly runs: ReadonlyArray<Run>;
     readonly messages: ReadonlyArray<
-      Pick<OrchestrationV2ConversationMessage, "runId" | "delegatedCompletion">
+      Pick<ConversationMessage, "runId" | "delegatedCompletion">
     >;
   },
   taskId: NodeId,
-): ReadonlyArray<OrchestrationV2Run> {
+): ReadonlyArray<Run> {
   const owned = new Set(
     projection.runs.filter((run) => run.delegatedTaskId === taskId).map((run) => run.id),
   );
@@ -343,13 +343,13 @@ export function delegatedTaskRuns(
  * background work they started, as the original task waits on both.
  */
 export function delegatedTaskAwaitsWork(
-  runs: ReadonlyArray<OrchestrationV2Run>,
+  runs: ReadonlyArray<Run>,
   child: {
     readonly subagents: ReadonlyArray<
-      Pick<OrchestrationV2Subagent, "runId" | "status" | "completionDelivery">
+      Pick<Subagent, "runId" | "status" | "completionDelivery">
     >;
     readonly providerThreads: ReadonlyArray<
-      Pick<OrchestrationV2ProviderThread, "pendingBackgroundTasks">
+      Pick<ProviderThread, "pendingBackgroundTasks">
     >;
   },
 ): boolean {
@@ -368,8 +368,8 @@ export function delegatedTaskAwaitsWork(
 
 /** A follow-up task's latest run, passing over queued work it no longer waits on, as the original task does. */
 export function delegatedTaskResultRun(
-  runs: ReadonlyArray<OrchestrationV2Run>,
-): OrchestrationV2Run | undefined {
+  runs: ReadonlyArray<Run>,
+): Run | undefined {
   const taskRuns = runs.toSorted((a, b) => b.ordinal - a.ordinal);
   const awaited = taskRuns.filter(
     (run) => !cancelledBeforeStart(run) && !(run.status === "queued" && run.queueHeld === true),
@@ -383,7 +383,7 @@ export function delegatedTaskResultRun(
 
 /** The provider never accepted this continuation's prompt, so starting it again repeats nothing. */
 export function continuationFailedBeforePrompt(
-  run: Pick<OrchestrationV2Run, "status" | "activeAttemptId" | "restartContinuationOfRunId">,
+  run: Pick<Run, "status" | "activeAttemptId" | "restartContinuationOfRunId">,
   providerTurns: ReadonlyArray<Pick<ProviderTurnState, "runAttemptId" | "promptDropped">>,
 ): boolean {
   return (
@@ -399,9 +399,9 @@ const CONTINUATION_START_RETRY_DELAYS_MS = [60_000, 180_000];
 
 /** Backoff before restarting a continuation that failed to start, or undefined to let it fail. */
 export function continuationStartRetryDelayMs(
-  run: OrchestrationV2Run,
+  run: Run,
   projection: {
-    readonly runs: ReadonlyArray<OrchestrationV2Run>;
+    readonly runs: ReadonlyArray<Run>;
     readonly providerTurns: ReadonlyArray<
       Pick<ProviderTurnState, "runAttemptId" | "promptDropped">
     >;
@@ -419,7 +419,7 @@ export function continuationStartRetryDelayMs(
     return;
   let failedStarts = 0;
   for (
-    let current: OrchestrationV2Run | undefined = run;
+    let current: Run | undefined = run;
     current !== undefined && continuationFailedBeforePrompt(current, projection.providerTurns);
     current = projection.runs.find(
       (candidate) => candidate.id === current?.restartContinuationOfRunId,
@@ -430,7 +430,7 @@ export function continuationStartRetryDelayMs(
 }
 
 export function isRestartContinuationSource(
-  source: Pick<OrchestrationV2Run, "status" | "activeAttemptId" | "restartCancelledBackgroundWork">,
+  source: Pick<Run, "status" | "activeAttemptId" | "restartCancelledBackgroundWork">,
   providerTurns: ReadonlyArray<Pick<ProviderTurnState, "runAttemptId" | "status">>,
 ): boolean {
   return isRestartNoteSource(source, providerTurns)
@@ -440,11 +440,11 @@ export function isRestartContinuationSource(
 
 /** Built once per call so long threads are read a bounded number of times, not once per run. */
 function continuationLookup(
-  runs: ReadonlyArray<OrchestrationV2Run>,
+  runs: ReadonlyArray<Run>,
   providerTurns: ReadonlyArray<Pick<ProviderTurnState, "runAttemptId" | "status">>,
   attempts: ReadonlyArray<Attempt>,
 ) {
-  const runsById = new Map<string, OrchestrationV2Run>();
+  const runsById = new Map<string, Run>();
   for (const run of runs) if (!runsById.has(run.id)) runsById.set(run.id, run);
   const completedAttempts = new Set<string | null>();
   const cancelledAttempts = new Set<string | null>();
@@ -462,8 +462,8 @@ type ContinuationLookup = ReturnType<typeof continuationLookup>;
 
 /** Running does not prove prompt acceptance; carry continuation notes until a completed turn proves delivery. */
 export function restartContinuationNote(
-  source: OrchestrationV2Run,
-  runs: ReadonlyArray<OrchestrationV2Run>,
+  source: Run,
+  runs: ReadonlyArray<Run>,
   providerTurns: ReadonlyArray<Pick<ProviderTurnState, "runAttemptId" | "status">>,
   attempts: ReadonlyArray<Attempt>,
 ): { readonly work: ReadonlyArray<Work>; readonly settled: boolean } {
@@ -471,7 +471,7 @@ export function restartContinuationNote(
 }
 
 function continuationNote(
-  source: OrchestrationV2Run,
+  source: Run,
   { runsById, completedAttempts, cancelledAttempts, completedRuns }: ContinuationLookup,
 ): { readonly work: ReadonlyArray<Work>; readonly settled: boolean } {
   let current = source;
@@ -495,8 +495,8 @@ function continuationNote(
 }
 
 export function isRestartNoteContinuation(
-  run: Pick<OrchestrationV2Run, "restartContinuationOfRunId">,
-  runs: ReadonlyArray<OrchestrationV2Run>,
+  run: Pick<Run, "restartContinuationOfRunId">,
+  runs: ReadonlyArray<Run>,
   providerTurns: ReadonlyArray<Pick<ProviderTurnState, "runAttemptId" | "status">>,
   attempts: ReadonlyArray<Attempt>,
 ): boolean {
@@ -507,7 +507,7 @@ export function isRestartNoteContinuation(
 }
 
 function isNoteContinuation(
-  run: Pick<OrchestrationV2Run, "restartContinuationOfRunId">,
+  run: Pick<Run, "restartContinuationOfRunId">,
   lookup: ContinuationLookup,
 ): boolean {
   const source =
@@ -519,12 +519,12 @@ function isNoteContinuation(
 
 /** Derive delivery from later completed turns on the same provider thread, excluding compactions, resumes, and rolled-back runs. */
 export function pendingRestartCancelledBackgroundWork(input: {
-  readonly runs: ReadonlyArray<OrchestrationV2Run>;
+  readonly runs: ReadonlyArray<Run>;
   readonly providerTurns: ReadonlyArray<ProviderTurnState>;
   /** Called only when an earlier run on the provider thread carries restart-note work. */
   readonly compactionMessageIds: () => ReadonlySet<string>;
   readonly run: Pick<
-    OrchestrationV2Run,
+    Run,
     | "id"
     | "ordinal"
     | "completedAt"
@@ -567,7 +567,7 @@ export function pendingRestartCancelledBackgroundWork(input: {
     if (deliveredAttemptIds.has(attempt.id)) deliveredRunIds.add(attempt.runId);
   let lookup: ContinuationLookup | undefined;
   // runRanAfter is a total order, so a source precedes some prompted run iff it precedes the latest one.
-  let latestPrompted: OrchestrationV2Run | undefined;
+  let latestPrompted: Run | undefined;
   for (const candidate of sameThread) {
     if (
       candidate.id !== input.run.id &&

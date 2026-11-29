@@ -1,5 +1,5 @@
 import type {
-  OrchestrationV2UserInputQuestion,
+  EngineUserInputQuestion,
   ProviderUserInputAnswers,
 } from "@mp-lb/simplcode-contracts";
 import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
@@ -18,18 +18,18 @@ type Field =
       readonly maxItems: number;
     };
 
-type Option = OrchestrationV2UserInputQuestion["options"][number];
+type Option = EngineUserInputQuestion["options"][number];
 
 /** A form as the user answers it, and the elicitation response their answers make. */
 export interface ElicitationQuestionForm {
-  readonly questions: ReadonlyArray<OrchestrationV2UserInputQuestion>;
+  readonly questions: ReadonlyArray<EngineUserInputQuestion>;
   readonly respond: (
     answers: ProviderUserInputAnswers,
   ) => EffectAcpSchema.CreateElicitationResponse;
 }
 
 interface ElicitationForm {
-  readonly questions: ReadonlyArray<OrchestrationV2UserInputQuestion>;
+  readonly questions: ReadonlyArray<EngineUserInputQuestion>;
   /**
    * Types answers as the schema declares them. Unknown keys and options are
    * dropped, as is an answer that does not fit its field. Returns undefined
@@ -259,7 +259,7 @@ export function parseElicitationForm(
     }
   }
   const folded = new Set(companions.values());
-  const questions: OrchestrationV2UserInputQuestion[] = [];
+  const questions: EngineUserInputQuestion[] = [];
   for (const { id, property, options } of parsedFields) {
     if (folded.has(id)) continue;
     const field = fields.get(id);

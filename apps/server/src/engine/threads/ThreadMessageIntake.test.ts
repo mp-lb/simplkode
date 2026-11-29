@@ -12,9 +12,9 @@ import {
   RuntimeRequestId,
   ThreadId,
   TurnItemId,
-  type OrchestrationV2Command,
-  type OrchestrationV2ServerCommand,
-  type OrchestrationV2StoredEvent,
+  type EngineCommand,
+  type ServerCommand,
+  type StoredEvent,
   type UserInputAttachments,
 } from "@mp-lb/simplcode-contracts";
 import * as DateTime from "effect/DateTime";
@@ -34,7 +34,7 @@ import {
 import * as ThreadManagementService from "./ThreadManagementService.ts";
 import * as ThreadMessageIntake from "./ThreadMessageIntake.ts";
 
-const dispatchCommand = (command: OrchestrationV2Command) =>
+const dispatchCommand = (command: EngineCommand) =>
   ThreadMessageIntake.dispatchCommand(command);
 
 const layerIntakeTest = ServerConfig.layerTest(process.cwd(), {
@@ -45,7 +45,7 @@ const layerIntakeTest = ServerConfig.layerTest(process.cwd(), {
 );
 
 const layerFailingDispatchHandler =
-  (captured: OrchestrationV2ServerCommand[]) => (command: OrchestrationV2ServerCommand) => {
+  (captured: ServerCommand[]) => (command: ServerCommand) => {
     captured.push(command);
     return Effect.fail(
       new OrchestratorDispatchError({
@@ -62,7 +62,7 @@ const noPendingRuntimeRequests: ThreadManagementService.ThreadManagementServiceS
       ReturnType<ThreadManagementService.ThreadManagementServiceShape["getThreadRecords"]>
     >);
 
-const layerFailingDispatch = (captured: OrchestrationV2ServerCommand[]) =>
+const layerFailingDispatch = (captured: ServerCommand[]) =>
   Layer.mock(ThreadManagementService.ThreadManagementService)({
     dispatch: layerFailingDispatchHandler(captured),
     getThreadRecords: noPendingRuntimeRequests,
@@ -74,7 +74,7 @@ const answeredRespondEvents = (input: {
   readonly threadId: ThreadId;
   readonly requestId: string;
   readonly attachmentsByQuestionId: UserInputAttachments;
-}): OrchestrationV2StoredEvent[] => [
+}): StoredEvent[] => [
   {
     sequence: 1,
     commandId: null,
@@ -111,7 +111,7 @@ const answeredRespondEvents = (input: {
   },
 ];
 
-it.effect("claims question uploads and passes readable paths through the V2 request command", () =>
+it.effect("claims question uploads and passes readable paths through the request command", () =>
   Effect.gen(function* () {
     const config = yield* ServerConfig.ServerConfig;
     const id = ChatAttachmentId.make(createPendingAttachmentId()!);
@@ -119,7 +119,7 @@ it.effect("claims question uploads and passes readable paths through the V2 requ
       NodePath.join(config.attachmentsDir, `${id}.png`),
       new Uint8Array([1, 2, 3]),
     );
-    const captured: OrchestrationV2ServerCommand[] = [];
+    const captured: ServerCommand[] = [];
     yield* dispatchCommand({
       type: "runtime-request.respond",
       commandId: CommandId.make("answer-1"),
@@ -159,7 +159,7 @@ it.effect("leaves an async answer's text alone so its files travel as message at
     );
     const threadId = ThreadId.make("thread-async-answer");
     const requestId = RuntimeRequestId.make("request-async");
-    const captured: OrchestrationV2ServerCommand[] = [];
+    const captured: ServerCommand[] = [];
     yield* dispatchCommand({
       type: "runtime-request.respond",
       commandId: CommandId.make("answer-async"),
@@ -211,7 +211,7 @@ it.effect("retains claimed copies when dispatch failure may have been accepted",
       NodePath.join(config.attachmentsDir, `${pendingId}.png`),
       new Uint8Array([1, 2, 3]),
     );
-    const captured: OrchestrationV2ServerCommand[] = [];
+    const captured: ServerCommand[] = [];
     const result = yield* dispatchCommand({
       type: "runtime-request.respond",
       commandId: CommandId.make("answer-ambiguous"),
@@ -365,7 +365,7 @@ it.effect("a retried response re-claims the preserved pending uploads", () =>
       NodePath.join(config.attachmentsDir, `${pendingId}.png`),
       new Uint8Array([1, 2, 3]),
     );
-    const command: OrchestrationV2Command = {
+    const command: EngineCommand = {
       type: "runtime-request.respond",
       commandId: CommandId.make("answer-retry"),
       threadId,
@@ -392,7 +392,7 @@ it.effect("a retried response re-claims the preserved pending uploads", () =>
         ],
       },
     };
-    const captured: OrchestrationV2ServerCommand[] = [];
+    const captured: ServerCommand[] = [];
     const first = yield* dispatchCommand(command).pipe(
       Effect.provide(layerFailingDispatch(captured)),
       Effect.result,
@@ -456,7 +456,7 @@ it.effect("refuses a queued edit that keeps a file another edit already deleted"
       NodePath.join(config.attachmentsDir, `${kept.id}.png`),
       new Uint8Array([1, 2, 3]),
     );
-    const captured: OrchestrationV2ServerCommand[] = [];
+    const captured: ServerCommand[] = [];
     const edit = (attachments: ReadonlyArray<typeof kept>) =>
       dispatchCommand({
         type: "queued-run.edit",

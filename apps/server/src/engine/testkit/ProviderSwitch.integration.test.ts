@@ -7,12 +7,12 @@ import {
   EventId,
   MessageId,
   type ModelSelection,
-  type OrchestrationV2Command,
-  type OrchestrationV2ProviderCapabilities,
-  type OrchestrationV2ProviderSession,
-  type OrchestrationV2ProviderThread,
-  type OrchestrationV2ProviderTurnTokenUsage,
-  type OrchestrationV2ThreadProjection,
+  type EngineCommand,
+  type ProviderCapabilities,
+  type ProviderSession,
+  type ProviderThread,
+  type ProviderTurnTokenUsage,
+  type ThreadProjection,
   ProviderInstanceId,
   ProviderSessionId,
   ProviderThreadId,
@@ -97,7 +97,7 @@ function unimplemented(driver: ProviderDriverKind, detail: string) {
 function makeTestAdapter(input: {
   readonly instanceId: ProviderInstanceId;
   readonly driver: ProviderDriverKind;
-  readonly capabilities: OrchestrationV2ProviderCapabilities;
+  readonly capabilities: ProviderCapabilities;
   readonly modelSelection: ModelSelection;
   readonly responseByRunOrdinal: Readonly<Record<number, string>>;
   readonly responseByThreadId?: Readonly<Record<string, Readonly<Record<number, string>>>>;
@@ -110,11 +110,11 @@ function makeTestAdapter(input: {
   readonly nativeThreadGeneration?: Ref.Ref<number>;
   readonly failResume?: boolean;
   readonly failResumeOnce?: Ref.Ref<boolean>;
-  readonly initialContextUsage?: OrchestrationV2ProviderThread["contextUsage"];
+  readonly initialContextUsage?: ProviderThread["contextUsage"];
   readonly getModelContextWindow?: (selection: ModelSelection) => number | undefined;
   readonly canReuseContextUsage?: ProviderAdapter.ProviderAdapterV2SessionRuntime["canReuseContextUsage"];
   readonly tokenUsageByRunOrdinal?: Readonly<
-    Record<number, Omit<OrchestrationV2ProviderTurnTokenUsage, "updatedAt">>
+    Record<number, Omit<ProviderTurnTokenUsage, "updatedAt">>
   >;
   readonly failure?: ReturnType<typeof makeProviderFailure>;
   readonly rejectedNativeThreads?: Ref.Ref<ReadonlySet<string>>;
@@ -167,7 +167,7 @@ function makeTestAdapter(input: {
           );
         }
         const now = yield* DateTime.now;
-        const providerSession: OrchestrationV2ProviderSession = {
+        const providerSession: ProviderSession = {
           id: sessionInput.providerSessionId,
           driver: input.driver,
           providerInstanceId: input.instanceId,
@@ -251,7 +251,7 @@ function makeTestAdapter(input: {
                 contextUsage: input.initialContextUsage ?? null,
                 createdAt,
                 updatedAt: createdAt,
-              } satisfies OrchestrationV2ProviderThread;
+              } satisfies ProviderThread;
             }),
           resumeThread: ({ providerThread }) =>
             Effect.gen(function* () {
@@ -539,9 +539,9 @@ function makeTestAdapter(input: {
 const waitForIdle = Effect.fn("ProviderSwitchTest.waitForIdle")(function* (
   targetThreadId: ThreadId,
 ) {
-  const orchestrator = yield* Orchestrator.OrchestratorV2;
-  const eventSink = yield* EventSink.EventSinkV2;
-  const isIdle = (projection: OrchestrationV2ThreadProjection) =>
+  const orchestrator = yield* Orchestrator.Orchestrator;
+  const eventSink = yield* EventSink.EventSink;
+  const isIdle = (projection: ThreadProjection) =>
     projection.runs.every(
       (run) => !["queued", "starting", "running", "waiting"].includes(run.status),
     );
@@ -571,7 +571,7 @@ class ClaudeMcpRegistrationTimeoutError extends Schema.TaggedError<ClaudeMcpRegi
   {},
 ) {}
 
-describe("orchestration v2 provider switching", () => {
+describe("engine provider switching", () => {
   it.live.each([
     "compact-native",
     "compact-legacy",
@@ -690,9 +690,9 @@ describe("orchestration v2 provider switching", () => {
         }),
       ]);
       yield* Effect.gen(function* () {
-        const orchestrator = yield* Orchestrator.OrchestratorV2;
-        const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
-        const eventSink = yield* EventSink.EventSinkV2;
+        const orchestrator = yield* Orchestrator.Orchestrator;
+        const worker = yield* EffectWorker.OrchestrationEffectWorker;
+        const eventSink = yield* EventSink.EventSink;
         const screenshot: ChatAttachment = {
           type: "image",
           id: "screenshot",
@@ -1204,8 +1204,8 @@ describe("orchestration v2 provider switching", () => {
           }),
         ]);
         yield* Effect.gen(function* () {
-          const orchestrator = yield* Orchestrator.OrchestratorV2;
-          const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+          const orchestrator = yield* Orchestrator.Orchestrator;
+          const worker = yield* EffectWorker.OrchestrationEffectWorker;
           const dispatch = (ordinal: number, text: string, selection: ModelSelection) =>
             orchestrator.dispatch({
               type: "message.dispatch",
@@ -1269,7 +1269,7 @@ describe("orchestration v2 provider switching", () => {
             const target = failed.providerThreads.find(
               (thread) => thread.providerInstanceId === CLAUDE_MODEL_SELECTION.instanceId,
             )!;
-            yield* (yield* EventSink.EventSinkV2).write({
+            yield* (yield* EventSink.EventSink).write({
               events: [
                 {
                   id: EventId.make("exhausted-retry-usage"),
@@ -1373,8 +1373,8 @@ describe("orchestration v2 provider switching", () => {
         }),
       ]);
       yield* Effect.gen(function* () {
-        const orchestrator = yield* Orchestrator.OrchestratorV2;
-        const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+        const orchestrator = yield* Orchestrator.Orchestrator;
+        const worker = yield* EffectWorker.OrchestrationEffectWorker;
         const dispatch = (ordinal: number, text: string, selection: ModelSelection) =>
           orchestrator.dispatch({
             type: "message.dispatch",
@@ -1480,8 +1480,8 @@ describe("orchestration v2 provider switching", () => {
           }),
         ]);
         yield* Effect.gen(function* () {
-          const orchestrator = yield* Orchestrator.OrchestratorV2;
-          const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+          const orchestrator = yield* Orchestrator.Orchestrator;
+          const worker = yield* EffectWorker.OrchestrationEffectWorker;
           const dispatch = Effect.fn("rejectedHistory.dispatch")(function* (
             ordinal: number,
             text: string,
@@ -1541,7 +1541,7 @@ describe("orchestration v2 provider switching", () => {
             yield* worker.drain();
           }
           if (scenario === "legacy") {
-            yield* (yield* EventSink.EventSinkV2).write({
+            yield* (yield* EventSink.EventSink).write({
               events: failed.attempts.map(
                 ({ nativeThreadId: _nativeThreadId, ...attempt }, index) => ({
                   id: EventId.make(`rejected:legacy:${index}`),
@@ -1555,7 +1555,7 @@ describe("orchestration v2 provider switching", () => {
           }
           if (scenario === "repaired-native") {
             const providerThread = failed.providerThreads[0]!;
-            yield* (yield* EventSink.EventSinkV2).write({
+            yield* (yield* EventSink.EventSink).write({
               events: [
                 {
                   id: EventId.make("rejected:repaired-native"),
@@ -1661,8 +1661,8 @@ describe("orchestration v2 provider switching", () => {
           }),
         ]);
         yield* Effect.gen(function* () {
-          const orchestrator = yield* Orchestrator.OrchestratorV2;
-          const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+          const orchestrator = yield* Orchestrator.Orchestrator;
+          const worker = yield* EffectWorker.OrchestrationEffectWorker;
           const runToCompletion = Effect.fn("runToCompletion")(function* (ordinal: number) {
             yield* orchestrator.dispatch({
               type: "message.dispatch",
@@ -1719,7 +1719,7 @@ describe("orchestration v2 provider switching", () => {
           yield* worker.drain();
           if (attempts === "legacy") {
             const existing = yield* orchestrator.getThreadProjection(threadId);
-            yield* (yield* EventSink.EventSinkV2).write({
+            yield* (yield* EventSink.EventSink).write({
               events: existing.attempts.map(
                 ({ nativeThreadId: _nativeThreadId, ...legacy }, index) => ({
                   id: EventId.make(`resume-fallback-legacy-attempt:${index}`),
@@ -1779,17 +1779,17 @@ describe("orchestration v2 provider switching", () => {
     name: string,
     adapters: ReadonlyArray<ProviderAdapter.ProviderAdapterV2["Service"]>,
     body: (helpers: {
-      readonly orchestrator: Orchestrator.OrchestratorV2["Service"];
-      readonly worker: EffectWorker.OrchestrationEffectWorkerV2["Service"];
+      readonly orchestrator: Orchestrator.Orchestrator["Service"];
+      readonly worker: EffectWorker.OrchestrationEffectWorker["Service"];
       readonly dispatchRequest: (
         ordinal: number,
         selection: ModelSelection,
-      ) => ReturnType<Orchestrator.OrchestratorV2["Service"]["dispatch"]>;
+      ) => ReturnType<Orchestrator.Orchestrator["Service"]["dispatch"]>;
       readonly awaitSettled: (
         ordinal: number,
       ) => Effect.Effect<
         number,
-        Orchestrator.OrchestratorV2Error | EffectWorker.OrchestrationEffectWorkerError
+        Orchestrator.OrchestratorError | EffectWorker.OrchestrationEffectWorkerError
       >;
     }) => Effect.Effect<A, E, R>,
   ) =>
@@ -1797,8 +1797,8 @@ describe("orchestration v2 provider switching", () => {
       Effect.gen(function* () {
         const cwd = yield* checkpointWorkspace(name);
         return yield* Effect.gen(function* () {
-          const orchestrator = yield* Orchestrator.OrchestratorV2;
-          const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+          const orchestrator = yield* Orchestrator.Orchestrator;
+          const worker = yield* EffectWorker.OrchestrationEffectWorker;
           yield* orchestrator.dispatch({
             type: "thread.create",
             commandId: CommandId.make("unverified-replacement:create"),
@@ -1859,7 +1859,7 @@ describe("orchestration v2 provider switching", () => {
       }),
     );
   // Replacement bookkeeping is a full-thread summary handoff.
-  const replacementRecordsFor = (projection: OrchestrationV2ThreadProjection, runId: string) =>
+  const replacementRecordsFor = (projection: ThreadProjection, runId: string) =>
     projection.contextHandoffs.filter(
       (handoff) => handoff.targetRunId === runId && handoff.strategy === "full_thread_summary",
     );
@@ -1895,7 +1895,7 @@ describe("orchestration v2 provider switching", () => {
             yield* awaitSettled(1);
             const target = (yield* orchestrator.getThreadProjection(threadId)).providerThreads[0]!;
             // The native session has no room left for the returning handoff.
-            yield* (yield* EventSink.EventSinkV2).write({
+            yield* (yield* EventSink.EventSink).write({
               events: [
                 {
                   id: EventId.make("unverified-replacement-usage"),
@@ -2073,7 +2073,7 @@ describe("orchestration v2 provider switching", () => {
             // run.interrupt would also cancel the start effect, so move the run on directly to
             // reach the window where the replacement session exists but is not yet recorded.
             const settledAt = yield* DateTime.now;
-            yield* (yield* EventSink.EventSinkV2).write({
+            yield* (yield* EventSink.EventSink).write({
               events: [
                 {
                   id: EventId.make("unverified-replacement-interrupted"),
@@ -2138,8 +2138,8 @@ describe("orchestration v2 provider switching", () => {
           }),
         ]);
         yield* Effect.gen(function* () {
-          const orchestrator = yield* Orchestrator.OrchestratorV2;
-          const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+          const orchestrator = yield* Orchestrator.Orchestrator;
+          const worker = yield* EffectWorker.OrchestrationEffectWorker;
           const runAfterDetach = Effect.fn("runAfterDetach")(function* (
             ordinal: number,
             text: string,
@@ -2299,8 +2299,8 @@ describe("orchestration v2 provider switching", () => {
         }),
       ]);
       yield* Effect.gen(function* () {
-        const orchestrator = yield* Orchestrator.OrchestratorV2;
-        const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+        const orchestrator = yield* Orchestrator.Orchestrator;
+        const worker = yield* EffectWorker.OrchestrationEffectWorker;
         const missedImage: ChatAttachment = {
           type: "image",
           id: "refused-start-image",
@@ -2448,8 +2448,8 @@ describe("orchestration v2 provider switching", () => {
         ),
       );
       yield* Effect.gen(function* () {
-        const orchestrator = yield* Orchestrator.OrchestratorV2;
-        const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+        const orchestrator = yield* Orchestrator.Orchestrator;
+        const worker = yield* EffectWorker.OrchestrationEffectWorker;
         const waitForRun = (
           ordinal: number,
           expectedStatus: "completed" | "failed" | "interrupted" | "cancelled",
@@ -2615,8 +2615,8 @@ describe("orchestration v2 provider switching", () => {
             }),
           ]);
           yield* Effect.gen(function* () {
-            const orchestrator = yield* Orchestrator.OrchestratorV2;
-            const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+            const orchestrator = yield* Orchestrator.Orchestrator;
+            const worker = yield* EffectWorker.OrchestrationEffectWorker;
             const waitForRun = (ordinal: number) =>
               orchestrator.streamStoredEvents.pipe(
                 Stream.filter(
@@ -2743,8 +2743,8 @@ describe("orchestration v2 provider switching", () => {
           }),
         ]);
         yield* Effect.gen(function* () {
-          const orchestrator = yield* Orchestrator.OrchestratorV2;
-          const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+          const orchestrator = yield* Orchestrator.Orchestrator;
+          const worker = yield* EffectWorker.OrchestrationEffectWorker;
           yield* orchestrator.dispatch({
             type: "thread.create",
             createdBy: "user",
@@ -2866,7 +2866,7 @@ describe("orchestration v2 provider switching", () => {
       layerRegistry,
     );
     const startClaudeTurn = Effect.gen(function* () {
-      const orchestrator = yield* Orchestrator.OrchestratorV2;
+      const orchestrator = yield* Orchestrator.Orchestrator;
       yield* orchestrator.dispatch({
         type: "thread.create",
         createdBy: "user",
@@ -2893,8 +2893,8 @@ describe("orchestration v2 provider switching", () => {
       });
     });
     const markClaudeTurnRunning = Effect.gen(function* () {
-      const orchestrator = yield* Orchestrator.OrchestratorV2;
-      const eventSink = yield* EventSink.EventSinkV2;
+      const orchestrator = yield* Orchestrator.Orchestrator;
+      const eventSink = yield* EventSink.EventSink;
       const [claudeRun] = (yield* orchestrator.getThreadProjection(threadId)).runs;
       const now = yield* DateTime.now;
       yield* eventSink.write({
@@ -2925,7 +2925,7 @@ describe("orchestration v2 provider switching", () => {
       });
     });
     const steerToCodex = Effect.gen(function* () {
-      const orchestrator = yield* Orchestrator.OrchestratorV2;
+      const orchestrator = yield* Orchestrator.Orchestrator;
       return yield* orchestrator.dispatch({
         type: "message.dispatch",
         createdBy: "user",
@@ -2963,8 +2963,8 @@ describe("orchestration v2 provider switching", () => {
           sessionGate,
         );
         yield* Effect.gen(function* () {
-          const orchestrator = yield* Orchestrator.OrchestratorV2;
-          const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+          const orchestrator = yield* Orchestrator.Orchestrator;
+          const worker = yield* EffectWorker.OrchestrationEffectWorker;
           const waitForRun = (ordinal: number) =>
             orchestrator.streamStoredEvents.pipe(
               Stream.filter(
@@ -3024,8 +3024,8 @@ describe("orchestration v2 provider switching", () => {
     Effect.gen(function* () {
       const harness = yield* steerProviderSwitchHarness("goal");
       yield* Effect.gen(function* () {
-        const orchestrator = yield* Orchestrator.OrchestratorV2;
-        const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+        const orchestrator = yield* Orchestrator.Orchestrator;
+        const worker = yield* EffectWorker.OrchestrationEffectWorker;
         yield* harness.startClaudeTurn;
         yield* Deferred.await(harness.started);
         yield* worker.drain();
@@ -3067,8 +3067,8 @@ describe("orchestration v2 provider switching", () => {
     Effect.gen(function* () {
       const harness = yield* steerProviderSwitchHarness("after-stop");
       yield* Effect.gen(function* () {
-        const orchestrator = yield* Orchestrator.OrchestratorV2;
-        const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+        const orchestrator = yield* Orchestrator.Orchestrator;
+        const worker = yield* EffectWorker.OrchestrationEffectWorker;
         yield* harness.startClaudeTurn;
         yield* Deferred.await(harness.started);
         yield* worker.drain();
@@ -3128,14 +3128,14 @@ describe("orchestration v2 provider switching", () => {
       ]);
       const queuedThreadId = ThreadId.make("thread:queued-steer-provider-switch");
       const projection = yield* Effect.gen(function* () {
-        const orchestrator = yield* Orchestrator.OrchestratorV2;
-        const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
-        const eventSink = yield* EventSink.EventSinkV2;
+        const orchestrator = yield* Orchestrator.Orchestrator;
+        const worker = yield* EffectWorker.OrchestrationEffectWorker;
+        const eventSink = yield* EventSink.EventSink;
         const dispatch = (
           key: string,
           modelSelection: ModelSelection,
           dispatchMode: Extract<
-            OrchestrationV2Command,
+            EngineCommand,
             { readonly type: "message.dispatch" }
           >["dispatchMode"],
         ) =>
@@ -3383,10 +3383,10 @@ describe("orchestration v2 provider switching", () => {
       );
       const queuedThreadId = ThreadId.make("thread:queued-account-switch");
       const projection = yield* Effect.gen(function* () {
-        const orchestrator = yield* Orchestrator.OrchestratorV2;
-        const eventSink = yield* EventSink.EventSinkV2;
-        const outbox = yield* EffectOutbox.EffectOutboxV2;
-        const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+        const orchestrator = yield* Orchestrator.Orchestrator;
+        const eventSink = yield* EventSink.EventSink;
+        const outbox = yield* EffectOutbox.EffectOutbox;
+        const worker = yield* EffectWorker.OrchestrationEffectWorker;
         yield* orchestrator.dispatch({
           type: "thread.create",
           createdBy: "user",
@@ -3542,10 +3542,10 @@ describe("orchestration v2 provider switching", () => {
       const layerDatabase = SqlitePersistence.layerMemory;
       const layerOutboxProvided = EffectOutbox.layer.pipe(Layer.provide(layerDatabase));
       const projection = yield* Effect.gen(function* () {
-        const orchestrator = yield* Orchestrator.OrchestratorV2;
-        const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
-        const eventSink = yield* EventSink.EventSinkV2;
-        const effectOutbox = yield* EffectOutbox.EffectOutboxV2;
+        const orchestrator = yield* Orchestrator.Orchestrator;
+        const worker = yield* EffectWorker.OrchestrationEffectWorker;
+        const eventSink = yield* EventSink.EventSink;
+        const effectOutbox = yield* EffectOutbox.EffectOutbox;
         const dispatch = (ordinal: number, modelSelection: ModelSelection) =>
           orchestrator.dispatch({
             type: "message.dispatch",
@@ -3824,8 +3824,8 @@ describe("orchestration v2 provider switching", () => {
         : ProviderAdapterRegistry.layerFromAdapters(adapters);
       const handoffThreadId = ThreadId.make("thread:handoff-releases-session");
       yield* Effect.gen(function* () {
-        const orchestrator = yield* Orchestrator.OrchestratorV2;
-        const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+        const orchestrator = yield* Orchestrator.Orchestrator;
+        const worker = yield* EffectWorker.OrchestrationEffectWorker;
         const send = (ordinal: number, modelSelection: ModelSelection, attempt = "") =>
           orchestrator.dispatch({
             type: "message.dispatch",
@@ -4000,8 +4000,8 @@ describe("orchestration v2 provider switching", () => {
       };
       const threadId = ThreadId.make(`thread:settings-background-${change}`);
       yield* Effect.gen(function* () {
-        const orchestrator = yield* Orchestrator.OrchestratorV2;
-        const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+        const orchestrator = yield* Orchestrator.Orchestrator;
+        const worker = yield* EffectWorker.OrchestrationEffectWorker;
         yield* orchestrator.dispatch({
           type: "thread.create",
           createdBy: "user",
@@ -4113,8 +4113,8 @@ describe("orchestration v2 provider switching", () => {
         const releaseFirst = yield* Deferred.make<void>();
         const threadId = ThreadId.make("thread:retained-session-background");
         yield* Effect.gen(function* () {
-          const orchestrator = yield* Orchestrator.OrchestratorV2;
-          const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+          const orchestrator = yield* Orchestrator.Orchestrator;
+          const worker = yield* EffectWorker.OrchestrationEffectWorker;
           const send = (ordinal: number, modelSelection: ModelSelection) =>
             orchestrator.dispatch({
               type: "message.dispatch",
@@ -4289,8 +4289,8 @@ describe("orchestration v2 provider switching", () => {
         ]);
         const freshThreadId = ThreadId.make(`thread:fresh-context:${key}`);
         yield* Effect.gen(function* () {
-          const orchestrator = yield* Orchestrator.OrchestratorV2;
-          const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+          const orchestrator = yield* Orchestrator.Orchestrator;
+          const worker = yield* EffectWorker.OrchestrationEffectWorker;
           const send = (
             name: string,
             modelSelection: ModelSelection,
@@ -4376,7 +4376,7 @@ describe("orchestration v2 provider switching", () => {
                 (thread) => thread.id === brokenProjection.thread.activeProviderThreadId,
               )!;
               assert.equal(brokenThread.status, "error");
-              const sessions = yield* ProviderSessionManager.ProviderSessionManagerV2;
+              const sessions = yield* ProviderSessionManager.ProviderSessionManager;
               yield* sessions.close(brokenThread.providerSessionId!);
             }
             startsBeforeRecovery = (yield* Ref.get(runtimeStarts)).length;
@@ -4484,8 +4484,8 @@ describe("orchestration v2 provider switching", () => {
         ]);
         const threadId = ThreadId.make("thread:scheduled-fresh-background");
         yield* Effect.gen(function* () {
-          const orchestrator = yield* Orchestrator.OrchestratorV2;
-          const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+          const orchestrator = yield* Orchestrator.Orchestrator;
+          const worker = yield* EffectWorker.OrchestrationEffectWorker;
           // The command ScheduledTaskService sends for a fresh-session schedule.
           const fire = (name: string) =>
             orchestrator.dispatch({
@@ -4570,8 +4570,8 @@ describe("orchestration v2 provider switching", () => {
       ]);
       const threadId = ThreadId.make("thread:scheduled-fresh-user-chat");
       yield* Effect.gen(function* () {
-        const orchestrator = yield* Orchestrator.OrchestratorV2;
-        const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+        const orchestrator = yield* Orchestrator.Orchestrator;
+        const worker = yield* EffectWorker.OrchestrationEffectWorker;
         const send = (name: string, scheduled: boolean) =>
           orchestrator.dispatch({
             type: "message.dispatch",
@@ -4603,7 +4603,7 @@ describe("orchestration v2 provider switching", () => {
           interactionMode: "default",
           cwd: cwd,
         });
-        const eventSink = yield* EventSink.EventSinkV2;
+        const eventSink = yield* EventSink.EventSink;
         for (const [name, scheduled] of [
           ["user-first", false],
           ["scheduled", true],
@@ -4724,9 +4724,9 @@ describe("orchestration v2 provider switching", () => {
         ]);
         const threadId = ThreadId.make("thread:fresh-context-old-session-wake");
         yield* Effect.gen(function* () {
-          const orchestrator = yield* Orchestrator.OrchestratorV2;
-          const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
-          const eventSink = yield* EventSink.EventSinkV2;
+          const orchestrator = yield* Orchestrator.Orchestrator;
+          const worker = yield* EffectWorker.OrchestrationEffectWorker;
+          const eventSink = yield* EventSink.EventSink;
           const dispatch = (name: string, freshContext = false) =>
             orchestrator.dispatch({
               type: "message.dispatch",
@@ -4856,8 +4856,8 @@ describe("orchestration v2 provider switching", () => {
       ]);
       const reservedThreadId = ThreadId.make("thread:fresh-context-reserved");
       yield* Effect.gen(function* () {
-        const orchestrator = yield* Orchestrator.OrchestratorV2;
-        const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+        const orchestrator = yield* Orchestrator.Orchestrator;
+        const worker = yield* EffectWorker.OrchestrationEffectWorker;
         const send = (
           name: string,
           modelSelection: ModelSelection,
@@ -5025,8 +5025,8 @@ describe("orchestration v2 provider switching", () => {
             )
           : ProviderAdapterRegistry.layerFromAdapters(adapters);
         yield* Effect.gen(function* () {
-          const orchestrator = yield* Orchestrator.OrchestratorV2;
-          const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+          const orchestrator = yield* Orchestrator.Orchestrator;
+          const worker = yield* EffectWorker.OrchestrationEffectWorker;
           const dispatch = (text: string, modelSelection: ModelSelection) =>
             orchestrator.dispatch({
               type: "message.dispatch",
@@ -5204,9 +5204,9 @@ describe("orchestration v2 provider switching", () => {
         }),
       ]);
       const projection = yield* Effect.gen(function* () {
-        const orchestrator = yield* Orchestrator.OrchestratorV2;
-        const eventSink = yield* EventSink.EventSinkV2;
-        const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+        const orchestrator = yield* Orchestrator.Orchestrator;
+        const eventSink = yield* EventSink.EventSink;
+        const worker = yield* EffectWorker.OrchestrationEffectWorker;
         yield* orchestrator.dispatch({
           type: "thread.create",
           createdBy: "user",
@@ -5479,8 +5479,8 @@ describe("orchestration v2 provider switching", () => {
       ]);
 
       yield* Effect.gen(function* () {
-        const orchestrator = yield* Orchestrator.OrchestratorV2;
-        const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+        const orchestrator = yield* Orchestrator.Orchestrator;
+        const worker = yield* EffectWorker.OrchestrationEffectWorker;
         const testThreadId = ThreadId.make(`thread:dropped-handoff:${variant}`);
         yield* orchestrator.dispatch({
           type: "thread.create",
@@ -5619,8 +5619,8 @@ describe("orchestration v2 provider switching", () => {
       ]);
 
       yield* Effect.gen(function* () {
-        const orchestrator = yield* Orchestrator.OrchestratorV2;
-        const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+        const orchestrator = yield* Orchestrator.Orchestrator;
+        const worker = yield* EffectWorker.OrchestrationEffectWorker;
         const testThreadId = ThreadId.make("thread:stopped-request-dropped");
         yield* orchestrator.dispatch({
           type: "thread.create",
@@ -5719,8 +5719,8 @@ describe("orchestration v2 provider switching", () => {
       ]);
 
       yield* Effect.gen(function* () {
-        const orchestrator = yield* Orchestrator.OrchestratorV2;
-        const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+        const orchestrator = yield* Orchestrator.Orchestrator;
+        const worker = yield* EffectWorker.OrchestrationEffectWorker;
         const testThreadId = ThreadId.make("thread:carried-handoff-cut-by-restart");
         yield* orchestrator.dispatch({
           type: "thread.create",

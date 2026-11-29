@@ -6,7 +6,7 @@ import {
   ModelSelection,
   NodeId,
   NonNegativeInt,
-  OrchestrationV2ProviderThread,
+  ProviderThread,
   ProviderSessionId,
   RunAttemptId,
   ProviderApprovalDecision,
@@ -33,7 +33,7 @@ import * as SqlClient from "effect/sql/SqlClient";
 
 import { forkParked } from "../../serverActivation.ts";
 
-export const OrchestrationEffectRequestV2 = Schema.Union([
+export const OrchestrationEffectRequest = Schema.Union([
   Schema.Struct({
     type: Schema.Literal("provider-runtime.continue"),
     sourceRunId: RunId,
@@ -46,7 +46,7 @@ export const OrchestrationEffectRequestV2 = Schema.Union([
     providerSessionId: ProviderSessionId,
     detail: Schema.optional(Schema.String),
     revokeMcpCredential: Schema.optional(Schema.Boolean),
-    handoffProviderThread: Schema.optional(Schema.toCodecJson(OrchestrationV2ProviderThread)),
+    handoffProviderThread: Schema.optional(Schema.toCodecJson(ProviderThread)),
     handoffRunId: Schema.optional(RunId),
   }),
   Schema.Struct({
@@ -136,7 +136,7 @@ export const OrchestrationEffectRequestV2 = Schema.Union([
     reason: Schema.optional(Schema.String),
   }),
 ]);
-export type OrchestrationEffectRequestV2 = typeof OrchestrationEffectRequestV2.Type;
+export type OrchestrationEffectRequest = typeof OrchestrationEffectRequest.Type;
 
 export const REPLAY_SAFE_EFFECT_TYPES_AFTER_PROCESS_LOSS = [
   "provider-runtime.continue",
@@ -147,7 +147,7 @@ export const REPLAY_SAFE_EFFECT_TYPES_AFTER_PROCESS_LOSS = [
   "thread-content.purge",
   "thread-title.generate",
   "delegated-tasks.stop",
-] as const satisfies ReadonlyArray<OrchestrationEffectRequestV2["type"]>;
+] as const satisfies ReadonlyArray<OrchestrationEffectRequest["type"]>;
 
 export const PROCESS_BOUND_EFFECT_TYPES = [
   "provider-session.apply-model-selection",
@@ -157,27 +157,27 @@ export const PROCESS_BOUND_EFFECT_TYPES = [
   "provider-turn.steer",
   "provider-turn.restart",
   "runtime-request.respond",
-] as const satisfies ReadonlyArray<OrchestrationEffectRequestV2["type"]>;
+] as const satisfies ReadonlyArray<OrchestrationEffectRequest["type"]>;
 
-export const OrchestrationEffectStatusV2 = Schema.Literals([
+export const OrchestrationEffectStatus = Schema.Literals([
   "pending",
   "running",
   "succeeded",
   "failed",
   "cancelled",
 ]);
-export type OrchestrationEffectStatusV2 = typeof OrchestrationEffectStatusV2.Type;
+export type OrchestrationEffectStatus = typeof OrchestrationEffectStatus.Type;
 
 /** Receipts deduplicate retries, and restart re-enqueues need far less than a week. Retain failed rows to keep deleted-thread worktrees. */
 const SETTLED_EFFECT_RETENTION = Duration.days(7);
 const PRUNE_BATCH_SIZE = 500;
 
-export interface OrchestrationEffectV2 {
+export interface OrchestrationEffect {
   readonly id: string;
   readonly commandId: CommandId;
   readonly threadId: ThreadId;
-  readonly request: OrchestrationEffectRequestV2;
-  readonly status: OrchestrationEffectStatusV2;
+  readonly request: OrchestrationEffectRequest;
+  readonly status: OrchestrationEffectStatus;
   readonly attemptCount: number;
   readonly availableAt: string;
   readonly leaseOwner: string | null;
@@ -187,11 +187,11 @@ export interface OrchestrationEffectV2 {
   readonly lastError: string | null;
 }
 
-export interface PendingOrchestrationEffectV2 {
+export interface PendingOrchestrationEffect {
   readonly id: string;
   readonly commandId: CommandId;
   readonly threadId: ThreadId;
-  readonly request: OrchestrationEffectRequestV2;
+  readonly request: OrchestrationEffectRequest;
   readonly availableAt?: DateTime.Utc;
 }
 
@@ -210,27 +210,27 @@ export class EffectOutboxError extends Schema.TaggedError<EffectOutboxError>()(
 
 const isEffectOutboxError = Schema.is(EffectOutboxError);
 
-export interface EffectOutboxV2Shape {
+export interface EffectOutboxShape {
   readonly awaitAvailable: Effect.Effect<void>;
   readonly notifyAvailable: (count?: number) => Effect.Effect<void>;
   /** Persist rows only. Notify workers after the surrounding transaction commits. */
   readonly enqueue: (
-    effects: ReadonlyArray<PendingOrchestrationEffectV2>,
+    effects: ReadonlyArray<PendingOrchestrationEffect>,
   ) => Effect.Effect<void, EffectOutboxError>;
   readonly get: (
     effectId: string,
-  ) => Effect.Effect<Option.Option<OrchestrationEffectV2>, EffectOutboxError>;
+  ) => Effect.Effect<Option.Option<OrchestrationEffect>, EffectOutboxError>;
   readonly listByCommandId: (
     commandId: CommandId,
-  ) => Effect.Effect<ReadonlyArray<OrchestrationEffectV2>, EffectOutboxError>;
+  ) => Effect.Effect<ReadonlyArray<OrchestrationEffect>, EffectOutboxError>;
   /** A message's first steer effect: it records which runs were queued before the message. */
   readonly firstSteer: (
     threadId: ThreadId,
     messageId: MessageId,
-  ) => Effect.Effect<Option.Option<OrchestrationEffectV2>, EffectOutboxError>;
+  ) => Effect.Effect<Option.Option<OrchestrationEffect>, EffectOutboxError>;
   readonly cancelUnsettled: (input: {
     readonly threadId: ThreadId;
-    readonly effectTypes: ReadonlyArray<OrchestrationEffectRequestV2["type"]>;
+    readonly effectTypes: ReadonlyArray<OrchestrationEffectRequest["type"]>;
     readonly reason: string;
   }) => Effect.Effect<ReadonlyArray<string>, EffectOutboxError>;
   readonly signalCancellations: (effectIds: ReadonlyArray<string>) => Effect.Effect<void>;
@@ -246,7 +246,7 @@ export interface EffectOutboxV2Shape {
     readonly workerId: string;
     readonly excludeRestartContinuations?: boolean;
     readonly maxRunningTitleGenerations?: number;
-  }) => Effect.Effect<Option.Option<OrchestrationEffectV2>, EffectOutboxError>;
+  }) => Effect.Effect<Option.Option<OrchestrationEffect>, EffectOutboxError>;
   readonly nextClaimableAt: (input?: {
     readonly maxRunningTitleGenerations?: number;
   }) => Effect.Effect<Option.Option<DateTime.Utc>, EffectOutboxError>;
@@ -268,8 +268,8 @@ export interface EffectOutboxV2Shape {
   readonly pruneSettled: Effect.Effect<number, EffectOutboxError>;
 }
 
-export class EffectOutboxV2 extends Context.Service<EffectOutboxV2, EffectOutboxV2Shape>()(
-  "t3/orchestration-v2/EffectOutbox/EffectOutboxV2",
+export class EffectOutbox extends Context.Service<EffectOutbox, EffectOutboxShape>()(
+  "simplcode/engine/EffectOutbox",
 ) {}
 
 type EffectRow = {
@@ -288,19 +288,19 @@ type EffectRow = {
   readonly last_error: string | null;
 };
 
-const encodeRequest = Schema.encodeSync(Schema.fromJsonString(OrchestrationEffectRequestV2));
+const encodeRequest = Schema.encodeSync(Schema.fromJsonString(OrchestrationEffectRequest));
 const decodeRequest = Schema.decodeUnknownEffect(
-  Schema.fromJsonString(OrchestrationEffectRequestV2),
+  Schema.fromJsonString(OrchestrationEffectRequest),
 );
 
 const rowToEffect = (row: EffectRow) =>
   decodeRequest(row.payload_json).pipe(
-    Effect.map((request): OrchestrationEffectV2 => ({
+    Effect.map((request): OrchestrationEffect => ({
       id: row.effect_id,
       commandId: CommandId.make(row.command_id),
       threadId: ThreadId.make(row.thread_id),
       request,
-      status: row.status as OrchestrationEffectStatusV2,
+      status: row.status as OrchestrationEffectStatus,
       attemptCount: row.attempt_count,
       availableAt: row.available_at,
       leaseOwner: row.lease_owner,
@@ -311,8 +311,8 @@ const rowToEffect = (row: EffectRow) =>
     })),
   );
 
-export const layer: Layer.Layer<EffectOutboxV2, never, SqlClient.SqlClient> = Layer.effect(
-  EffectOutboxV2,
+export const layer: Layer.Layer<EffectOutbox, never, SqlClient.SqlClient> = Layer.effect(
+  EffectOutbox,
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient;
     const available = yield* Queue.dropping<void>(64);
@@ -403,7 +403,7 @@ export const layer: Layer.Layer<EffectOutboxV2, never, SqlClient.SqlClient> = La
         Effect.mapError((cause) => new EffectOutboxError({ operation, cause })),
       );
 
-    const service: EffectOutboxV2Shape = {
+    const service: EffectOutboxShape = {
       enqueue: Effect.fn("EffectOutbox.enqueue")(
         function* (effects) {
           const now = yield* DateTime.now;
@@ -792,7 +792,7 @@ export const layer: Layer.Layer<EffectOutboxV2, never, SqlClient.SqlClient> = La
 
 export const layerPruneWorker = Layer.effectDiscard(
   Effect.gen(function* () {
-    const outbox = yield* EffectOutboxV2;
+    const outbox = yield* EffectOutbox;
     yield* forkParked(
       outbox.pruneSettled.pipe(
         Effect.catch((cause) => Effect.logWarning("Failed to prune settled effects", { cause })),

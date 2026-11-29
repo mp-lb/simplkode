@@ -2,7 +2,15 @@
 
 The engine is the chat engine ported from T3 Code, in `apps/server/src/engine`. It takes commands, runs agents' turns through the providers, and keeps every thread's state as events and projections in SQLite. Clients never see it: the sessions interface (`apps/server/src/sessions`, see [sessions-interface.md](sessions-interface.md)) is the only code that talks to it. What it keeps from T3 and what it dropped is in [engine-inventory.md](engine-inventory.md).
 
-The engine still uses some of T3's names (`OrchestratorV2`, `ProjectionStoreV2`). They're renamed in a later cleanup.
+## Names
+
+The engine's names are its own. T3 called the engine orchestration v2 and gave most of its names a `V2`; cleanup phase 4 dropped the version:
+
+- **Contracts** (`packages/contracts/src/engine.ts`) have bare names: `ThreadShell`, `Run`, `TurnItem`, `ExecutionNode`, `DomainEvent`. A name that would clash with another type or a global takes the `Engine` prefix: `EngineCommand`, `EngineNotification` (with `EngineNotificationOutcome` and `EngineNotificationSource`), `EngineSessionCapabilities`, `EngineUserInputQuestion` and `EngineDelegatedCompletionDelivery`.
+- **Services** are named for what they do, with no suffix: `Orchestrator`, `ProjectionStore`, `EventSink`, `ProviderSessionManager`, `RunExecutionService`. Their service tags are `simplcode/engine/<Service>`, and their log messages start with `engine.`.
+- **Modules** named after T3's `orchestrationV2` prefix use `engine` instead: `contracts/engine.ts`, `contracts/engineIdTable.ts`, `shared/engineThreadError.ts`, `shared/engineTimeline.ts`.
+
+The engine keeps its own vocabulary (threads, runs, turns, turn items, nodes), and the sessions interface translates it into sessions and entries. Don't merge the two.
 
 ## Layout
 
@@ -10,7 +18,7 @@ Each folder but `testkit/` has a README saying what its files own.
 
 | Folder              | What it owns                                                                                                                                                                                                                        |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `commands/`         | The front door: the `OrchestratorV2` service, the dispatcher that routes each command to its handler, receipts and commits, the reactions to the engine's own events, the command policy, and the per-thread command lock.          |
+| `commands/`         | The front door: the `Orchestrator` service, the dispatcher that routes each command to its handler, receipts and commits, the reactions to the engine's own events, the command policy, and the per-thread command lock.            |
 | `threads/`          | Launching threads, the thread operations the sessions interface uses (send, wait, interrupt, read), message intake and attachments, thread commands (create, metadata, delete, stop), titles and viewers.                           |
 | `runs/`             | Runs and turns: `message.dispatch`, queuing and steering, interrupts, starting provider turns, running them (routing provider events into the run), finishing them.                                                                 |
 | `providerSessions/` | The engine's side of a provider: the adapter registry, the session manager that opens, resumes and releases provider sessions, runtime policy, which provider thread a run continues, switching provider or model, context handoff. |
@@ -35,11 +43,11 @@ The large services are each one Effect layer whose state lives in a closure. To 
 
 The Orchestrator's handlers can dispatch follow-up commands, but the receipt dispatch is built from every handler, so it comes last. The context holds forwarders (`dispatchWithReceiptEffect`, `dispatchWithReceipt`) that `commands/receiptDispatch.ts` binds once it's built.
 
-The projection store's interface (`ProjectionStoreV2Shape`) is itself composed of one interface per read model (`ProjectionWriterShape`, `ThreadShellReadsShape`, `ThreadRecordReadsShape`, `RecordReadsShape`, `ControlContextReadsShape`, `RecoveryReadsShape`, `TimelineReadsShape`), each implemented by the module of the same name.
+The projection store's interface (`ProjectionStoreShape`) is itself composed of one interface per read model (`ProjectionWriterShape`, `ThreadShellReadsShape`, `ThreadRecordReadsShape`, `RecordReadsShape`, `ControlContextReadsShape`, `RecoveryReadsShape`, `TimelineReadsShape`), each implemented by the module of the same name.
 
 ## The life of a command
 
-A command is a request to change a thread: send a message, stop, answer an approval, rename. The sessions interface sends them through `ThreadMessageIntake.dispatchCommand` (which claims uploaded attachments first) to `OrchestratorV2.dispatch`.
+A command is a request to change a thread: send a message, stop, answer an approval, rename. The sessions interface sends them through `ThreadMessageIntake.dispatchCommand` (which claims uploaded attachments first) to `Orchestrator.dispatch`.
 
 1. **Locks** (`commands/receiptDispatch.ts`, `dispatchWithReceipt`). The command takes its thread's lock (`ThreadCommandExecutor`), so one thread handles one command at a time. Messages also take a message-intake lock first, so they keep their order, and commands that can start a subagent's follow-up take the parent's lock too.
 2. **Receipt** (`dispatchWithReceiptEffect`). A command id that already has a receipt is replayed: the caller gets the original result, or the original rejection.

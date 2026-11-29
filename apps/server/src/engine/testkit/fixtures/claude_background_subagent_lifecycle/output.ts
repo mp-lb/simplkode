@@ -1,11 +1,11 @@
 import { assert } from "@effect/vitest";
 import type {
-  OrchestrationV2ThreadProjection,
+  ThreadProjection,
   ProviderReplayTranscript,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
 
-import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
+import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import {
   assertBaseProjection,
   assertSemanticProjectionIntegrity,
@@ -25,7 +25,7 @@ const AGENT_B_TASK_ID = "af44d5c14aa3ce867";
 const AGENT_A_OBSERVED_MODEL = "claude-haiku-4-5";
 
 function assistantTexts(
-  projection: OrchestrationV2ThreadProjection,
+  projection: ThreadProjection,
   runId?: string,
 ): ReadonlyArray<string> {
   return projection.turnItems.flatMap((item) =>
@@ -35,7 +35,7 @@ function assistantTexts(
   );
 }
 
-function conversation(projection: OrchestrationV2ThreadProjection): ReadonlyArray<string> {
+function conversation(projection: ThreadProjection): ReadonlyArray<string> {
   return projection.turnItems
     .toSorted((left, right) => left.ordinal - right.ordinal)
     .flatMap((item) =>
@@ -81,7 +81,7 @@ function assertRecordedResumeShape(transcript: ProviderReplayTranscript) {
 }
 
 export function assertClaudeBackgroundSubagentLifecycleOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   assertRecordedResumeShape(transcript);
@@ -177,7 +177,7 @@ export function assertClaudeBackgroundSubagentLifecycleOutput(
     "assistant:A_SECOND",
   ]);
 
-  const thinkingOf = (child: OrchestrationV2ThreadProjection | undefined) =>
+  const thinkingOf = (child: ThreadProjection | undefined) =>
     (child?.turnItems ?? []).flatMap((item) =>
       item.type === "reasoning" && item.title === "Thinking" ? [item] : [],
     );

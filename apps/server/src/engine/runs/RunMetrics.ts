@@ -1,6 +1,6 @@
 import type {
-  OrchestrationV2Run,
-  OrchestrationV2StoredEvent,
+  Run,
+  StoredEvent,
   RunId,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
@@ -21,7 +21,7 @@ const REMEMBERED_RUNS = 4096;
 // A rollback rewrites runs that already finished, stamping the rollback time as their completion,
 // so it is not counted as an outcome. Declared here because ThreadManagementService imports
 // EventSink.
-const OUTCOMES: ReadonlySet<OrchestrationV2Run["status"]> = new Set([
+const OUTCOMES: ReadonlySet<Run["status"]> = new Set([
   "completed",
   "failed",
   "cancelled",
@@ -47,7 +47,7 @@ export const makeRunOutcomeRecorder = <E>(
   const counted = new Set<string>();
   // Untraced: both run for every committed batch inside the EventSink operation's span.
   // Never reads or writes `counted`, so a transaction that rolls back reserves nothing.
-  const prepare = Effect.fnUntraced(function* (events: ReadonlyArray<OrchestrationV2StoredEvent>) {
+  const prepare = Effect.fnUntraced(function* (events: ReadonlyArray<StoredEvent>) {
     const outcomes: Array<RunOutcome> = [];
     // Every finished run is prepared, in order, even one already counted: an earlier outcome in
     // this batch may evict it before `record` reaches it, so only `record` decides what counts.

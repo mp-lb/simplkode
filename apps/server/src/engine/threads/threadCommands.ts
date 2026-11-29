@@ -3,19 +3,19 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
 import {
-  isOrchestrationV2WorkActive,
-  type OrchestrationV2AppThread,
-  type OrchestrationV2Command,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2ServerCommand,
-  type OrchestrationV2Subagent,
+  isWorkActive,
+  type AppThread,
+  type EngineCommand,
+  type DomainEvent,
+  type ServerCommand,
+  type Subagent,
 } from "@mp-lb/simplcode-contracts";
 import {
   latestRootProviderFailure,
   usageLimitBlockedRun,
-} from "@mp-lb/simplcode-shared/orchestrationV2ThreadError";
+} from "@mp-lb/simplcode-shared/engineThreadError";
 import { isActiveRun } from "../commands/CommandPolicy.ts";
-import type { PendingOrchestrationEffectV2 } from "../effects/EffectOutbox.ts";
+import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 import { planThreadDeletion } from "./ThreadDeletion.ts";
 import {
   OrchestratorDispatchError,
@@ -23,19 +23,19 @@ import {
   OrchestratorProviderAdapterError,
   OrchestratorProviderSelectionBusyError,
   OrchestratorThreadAlreadyExistsError,
-  type OrchestratorV2Error,
+  type OrchestratorError,
 } from "../commands/OrchestratorErrors.ts";
 import { pendingThreadTitleGenerationEffect } from "./threadCommandHelpers.ts";
 import type { OrchestratorContext } from "../commands/orchestratorContext.ts";
 import type { DelegatedCompletionDelivery } from "../subagents/delegatedCompletionDelivery.ts";
 import type { CommandOutcome } from "../commands/Orchestrator.ts";
 
-const hasRunningDelegatedTasks = (subagents: ReadonlyArray<OrchestrationV2Subagent>) =>
+const hasRunningDelegatedTasks = (subagents: ReadonlyArray<Subagent>) =>
   subagents.some(
     (task) =>
       task.origin === "app_owned" &&
       task.childThreadId !== null &&
-      isOrchestrationV2WorkActive(task.status),
+      isWorkActive(task.status),
   );
 
 /**
@@ -57,9 +57,9 @@ export const makeThreadCommands = (ctx: OrchestratorContext & DelegatedCompletio
     providerSwitchService,
     sessionHasBackgroundWork,
   } = ctx;
-  const dispatchThreadCreate = Effect.fn("orchestrationV2.dispatch.threadCreate")(function* (
-    command: Extract<OrchestrationV2Command, { readonly type: "thread.create" }>,
-    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
+  const dispatchThreadCreate = Effect.fn("engine.dispatch.threadCreate")(function* (
+    command: Extract<EngineCommand, { readonly type: "thread.create" }>,
+    events: Ref.Ref<Array<DomainEvent>>,
   ) {
     yield* Effect.annotateCurrentSpan({
       "orchestration_v2.command_id": command.commandId,
@@ -79,7 +79,7 @@ export const makeThreadCommands = (ctx: OrchestratorContext & DelegatedCompletio
 
     const now = yield* DateTime.now;
     const emitEvent = emit(events, command);
-    const thread: OrchestrationV2AppThread = {
+    const thread: AppThread = {
       createdBy: command.createdBy,
       creationSource: command.creationSource,
       id: command.threadId,
@@ -111,9 +111,9 @@ export const makeThreadCommands = (ctx: OrchestratorContext & DelegatedCompletio
     });
   });
 
-  const dispatchThreadMutation = Effect.fn("orchestrationV2.dispatch.threadMutation")(function* (
+  const dispatchThreadMutation = Effect.fn("engine.dispatch.threadMutation")(function* (
     command: Extract<
-      OrchestrationV2ServerCommand,
+      ServerCommand,
       {
         readonly type:
           | "thread.archive"
@@ -125,8 +125,8 @@ export const makeThreadCommands = (ctx: OrchestratorContext & DelegatedCompletio
           | "provider.switch";
       }
     >,
-    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
-    effects: Ref.Ref<Array<PendingOrchestrationEffectV2>>,
+    events: Ref.Ref<Array<DomainEvent>>,
+    effects: Ref.Ref<Array<PendingOrchestrationEffect>>,
   ) {
     const thread = yield* projectionStore.getThread(command.threadId).pipe(
       Effect.mapError(
@@ -300,7 +300,7 @@ export const makeThreadCommands = (ctx: OrchestratorContext & DelegatedCompletio
         });
       }
     }
-    const updatedThread: OrchestrationV2AppThread = (() => {
+    const updatedThread: AppThread = (() => {
       switch (command.type) {
         case "thread.archive":
           return {
@@ -429,7 +429,7 @@ export const makeThreadCommands = (ctx: OrchestratorContext & DelegatedCompletio
                 providerThreadId: providerThread.id,
                 modelSelection: command.modelSelection,
               },
-            } satisfies PendingOrchestrationEffectV2,
+            } satisfies PendingOrchestrationEffect,
           ]);
         }
       }
@@ -448,7 +448,7 @@ export const makeThreadCommands = (ctx: OrchestratorContext & DelegatedCompletio
           commandId: command.commandId,
           threadId: command.threadId,
           request: { type: "provider-session.apply-thread-title", title: updatedThread.title },
-        } satisfies PendingOrchestrationEffectV2,
+        } satisfies PendingOrchestrationEffect,
       ]);
     }
 
@@ -569,7 +569,7 @@ export const makeThreadCommands = (ctx: OrchestratorContext & DelegatedCompletio
                 // Terminal detaches revoke MCP credentials; reattachments need other detach reasons to preserve them.
                 ...(command.type === "thread.archive" ? { revokeMcpCredential: true } : {}),
               },
-            } satisfies PendingOrchestrationEffectV2;
+            } satisfies PendingOrchestrationEffect;
             yield* Ref.update(effects, (existing) => [...existing, pendingEffect]);
           }),
         { concurrency: 1, discard: true },
@@ -577,11 +577,11 @@ export const makeThreadCommands = (ctx: OrchestratorContext & DelegatedCompletio
     }
   });
 
-  const dispatchProviderSessionDetach = Effect.fn("orchestrationV2.dispatch.providerSessionDetach")(
+  const dispatchProviderSessionDetach = Effect.fn("engine.dispatch.providerSessionDetach")(
     function* (
-      command: Extract<OrchestrationV2Command, { readonly type: "provider-session.detach" }>,
-      events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
-      effects: Ref.Ref<Array<PendingOrchestrationEffectV2>>,
+      command: Extract<EngineCommand, { readonly type: "provider-session.detach" }>,
+      events: Ref.Ref<Array<DomainEvent>>,
+      effects: Ref.Ref<Array<PendingOrchestrationEffect>>,
     ) {
       const projection = yield* projectionStore
         .getThreadRecords(command.threadId, ["providerSessions"])
@@ -625,14 +625,14 @@ export const makeThreadCommands = (ctx: OrchestratorContext & DelegatedCompletio
           providerSessionId: command.providerSessionId,
           ...(command.reason === undefined ? {} : { detail: command.reason }),
         },
-      } satisfies PendingOrchestrationEffectV2;
+      } satisfies PendingOrchestrationEffect;
       yield* Ref.update(effects, (existing) => [...existing, pendingEffect]);
     },
   );
 
   const dispatchThreadDelete = Effect.fnUntraced(function* (
-    command: Extract<OrchestrationV2ServerCommand, { readonly type: "thread.delete" }>,
-  ): Effect.fn.Return<CommandOutcome, OrchestratorV2Error> {
+    command: Extract<ServerCommand, { readonly type: "thread.delete" }>,
+  ): Effect.fn.Return<CommandOutcome, OrchestratorError> {
     const now = yield* DateTime.now;
     const planDeletion = Effect.fn("Orchestrator.planDeletion")(function* (
       deletion: typeof command,

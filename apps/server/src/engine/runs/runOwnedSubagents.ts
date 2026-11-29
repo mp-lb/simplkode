@@ -4,14 +4,14 @@ import type * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAlloc
 import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
 import {
   type EventId,
-  isOrchestrationV2WorkActive,
+  isWorkActive,
   type NodeId,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2ExecutionNode,
-  type OrchestrationV2ProviderThread,
-  type OrchestrationV2Run,
-  type OrchestrationV2Subagent,
-  type OrchestrationV2TurnItem,
+  type DomainEvent,
+  type ExecutionNode,
+  type ProviderThread,
+  type Run,
+  type Subagent,
+  type TurnItem,
   type ThreadId,
   type TurnItemId,
 } from "@mp-lb/simplcode-contracts";
@@ -22,32 +22,32 @@ export type ProviderTerminalEvent = Extract<
   { readonly type: "turn.terminal" }
 >;
 
-export function isSettledSubagentStatus(status: OrchestrationV2Subagent["status"]): boolean {
-  return !isOrchestrationV2WorkActive(status);
+export function isSettledSubagentStatus(status: Subagent["status"]): boolean {
+  return !isWorkActive(status);
 }
 
-type SubagentTurnItem = Extract<OrchestrationV2TurnItem, { readonly type: "subagent" }>;
+type SubagentTurnItem = Extract<TurnItem, { readonly type: "subagent" }>;
 
 // Tool calls that only a live provider process can end.
-export const processBoundToolCallTypes: ReadonlySet<OrchestrationV2TurnItem["type"]> = new Set([
+export const processBoundToolCallTypes: ReadonlySet<TurnItem["type"]> = new Set([
   "command_execution",
   "dynamic_tool",
 ]);
 
 export type OpenRunOwnedSubagentProjection = {
-  readonly subagents: ReadonlyMap<NodeId, OrchestrationV2Subagent>;
+  readonly subagents: ReadonlyMap<NodeId, Subagent>;
   readonly turnItems: ReadonlyMap<NodeId, SubagentTurnItem>;
-  readonly childTurnItems: ReadonlyMap<TurnItemId, OrchestrationV2TurnItem>;
-  readonly nodes: ReadonlyMap<NodeId, OrchestrationV2ExecutionNode>;
+  readonly childTurnItems: ReadonlyMap<TurnItemId, TurnItem>;
+  readonly nodes: ReadonlyMap<NodeId, ExecutionNode>;
   readonly linkedChildThreadIds: ReadonlySet<ThreadId>;
 };
 
 type RunOwnedSubagentTerminalStatus = Extract<
-  OrchestrationV2Subagent["status"],
+  Subagent["status"],
   "interrupted" | "failed" | "cancelled"
 >;
 
-export function isOpenExecutionNodeStatus(status: OrchestrationV2ExecutionNode["status"]): boolean {
+export function isOpenExecutionNodeStatus(status: ExecutionNode["status"]): boolean {
   return status === "pending" || status === "running" || status === "waiting";
 }
 
@@ -86,16 +86,16 @@ export function withLinkedChildThreadId(
 export const cascadeTerminalizeRunOwnedSubagents = Effect.fn(
   "RunExecutionService.cascadeTerminalizeRunOwnedSubagents",
 )(function* (input: {
-  readonly run: OrchestrationV2Run;
+  readonly run: Run;
   readonly open: OpenRunOwnedSubagentProjection;
   readonly status: RunOwnedSubagentTerminalStatus;
   readonly completedAt: DateTime.Utc;
-  readonly allocateEventId: () => Effect.Effect<EventId, IdAllocator.IdAllocatorV2AllocationError>;
+  readonly allocateEventId: () => Effect.Effect<EventId, IdAllocator.IdAllocatorAllocationError>;
 }): Effect.fn.Return<
-  ReadonlyArray<OrchestrationV2DomainEvent>,
-  IdAllocator.IdAllocatorV2AllocationError
+  ReadonlyArray<DomainEvent>,
+  IdAllocator.IdAllocatorAllocationError
 > {
-  const events: Array<OrchestrationV2DomainEvent> = [];
+  const events: Array<DomainEvent> = [];
   // Prefer lifetime linkage over currently-open rows: subagent/turn-item
   // snapshots may terminalize before the linked child-thread node settles.
   const childThreadIds = new Set(input.open.linkedChildThreadIds);
@@ -200,15 +200,15 @@ export const cascadeTerminalizeRunOwnedSubagents = Effect.fn(
 
 export const interruptLostToolCalls = Effect.fn("RunExecutionService.interruptLostToolCalls")(
   function* (input: {
-    readonly run: OrchestrationV2Run;
-    readonly toolCalls: Iterable<OrchestrationV2TurnItem>;
+    readonly run: Run;
+    readonly toolCalls: Iterable<TurnItem>;
     readonly completedAt: DateTime.Utc;
     readonly allocateEventId: () => Effect.Effect<
       EventId,
-      IdAllocator.IdAllocatorV2AllocationError
+      IdAllocator.IdAllocatorAllocationError
     >;
   }) {
-    const events: Array<OrchestrationV2DomainEvent> = [];
+    const events: Array<DomainEvent> = [];
     for (const toolCall of input.toolCalls) {
       events.push({
         id: yield* input.allocateEventId(),
@@ -232,6 +232,6 @@ export const interruptLostToolCalls = Effect.fn("RunExecutionService.interruptLo
 
 export function finalProviderThreadStatus(
   disposition: ProviderTerminalEvent["threadDisposition"],
-): OrchestrationV2ProviderThread["status"] {
+): ProviderThread["status"] {
   return disposition === "broken" ? "error" : "idle";
 }

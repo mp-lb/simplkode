@@ -11,34 +11,34 @@ import {
 } from "./index.ts";
 import {
   latestProviderTurnForAttempt,
-  OrchestrationV2ProviderCapabilities,
-  OrchestrationV2ProviderThread,
-  OrchestrationV2ProviderThreadJson,
-  OrchestrationV2Subagent,
-  OrchestrationV2SubagentJson,
-  OrchestrationV2TurnItem,
-  OrchestrationV2TurnItemJson,
+  ProviderCapabilities,
+  ProviderThread,
+  ProviderThreadJson,
+  Subagent,
+  SubagentJson,
+  TurnItem,
+  TurnItemJson,
   withMessageSenderNote,
-} from "./orchestrationV2.ts";
+} from "./engine.ts";
 
 const now = DateTime.makeUnsafe("2026-04-20T00:00:00.000Z");
 
-const decodeOrchestrationV2TurnItemJson = Schema.decodeUnknownSync(OrchestrationV2TurnItemJson);
-const encodeOrchestrationV2TurnItemJson = Schema.encodeSync(OrchestrationV2TurnItemJson);
-const decodeOrchestrationV2Subagent = Schema.decodeUnknownSync(OrchestrationV2Subagent);
-const encodeOrchestrationV2SubagentJson = Schema.encodeSync(OrchestrationV2SubagentJson);
-const decodeOrchestrationV2ProviderThreadJson = Schema.decodeUnknownSync(
-  OrchestrationV2ProviderThreadJson,
+const decodeTurnItemJson = Schema.decodeUnknownSync(TurnItemJson);
+const encodeTurnItemJson = Schema.encodeSync(TurnItemJson);
+const decodeSubagent = Schema.decodeUnknownSync(Subagent);
+const encodeSubagentJson = Schema.encodeSync(SubagentJson);
+const decodeProviderThreadJson = Schema.decodeUnknownSync(
+  ProviderThreadJson,
 );
-const encodeOrchestrationV2ProviderThreadJson = Schema.encodeSync(
-  OrchestrationV2ProviderThreadJson,
+const encodeProviderThreadJson = Schema.encodeSync(
+  ProviderThreadJson,
 );
-const decodeOrchestrationV2ProviderThread = Schema.decodeUnknownSync(OrchestrationV2ProviderThread);
-const decodeOrchestrationV2ProviderCapabilities = Schema.decodeUnknownSync(
-  OrchestrationV2ProviderCapabilities,
+const decodeProviderThread = Schema.decodeUnknownSync(ProviderThread);
+const decodeProviderCapabilities = Schema.decodeUnknownSync(
+  ProviderCapabilities,
 );
 
-describe("orchestration V2 contracts", () => {
+describe("engine contracts", () => {
 
   it("decodes persisted capability snapshots that predate runtimePolicy", () => {
     const legacyCapabilities = {
@@ -127,10 +127,10 @@ describe("orchestration V2 contracts", () => {
       },
     };
 
-    const decoded = decodeOrchestrationV2ProviderCapabilities(legacyCapabilities);
+    const decoded = decodeProviderCapabilities(legacyCapabilities);
     expect(decoded.runtimePolicy).toEqual({ enforcement: "client-boundary" });
 
-    const explicit = decodeOrchestrationV2ProviderCapabilities({
+    const explicit = decodeProviderCapabilities({
       ...legacyCapabilities,
       runtimePolicy: { enforcement: "native" },
     });
@@ -141,7 +141,7 @@ describe("orchestration V2 contracts", () => {
     "preserves workflow prompt and result %j in stored and wire JSON",
     (preview) => {
       const subagent = {
-        ...decodeOrchestrationV2Subagent({
+        ...decodeSubagent({
           id: "workflow-coordinator",
           threadId: "thread-1",
           runId: "run-1",
@@ -179,10 +179,10 @@ describe("orchestration V2 contracts", () => {
         },
       };
       const { workflow, ...coordinator } = subagent;
-      const incoming = { ...encodeOrchestrationV2SubagentJson(coordinator), workflow };
+      const incoming = { ...encodeSubagentJson(coordinator), workflow };
       for (const codec of [
-        OrchestrationV2SubagentJson,
-        Schema.toCodecJson(OrchestrationV2Subagent),
+        SubagentJson,
+        Schema.toCodecJson(Subagent),
       ]) {
         const encode = Schema.encodeSync(codec);
         const decode = Schema.decodeUnknownSync(codec);
@@ -210,7 +210,7 @@ describe("orchestration V2 contracts", () => {
 
 
   it("decodes historical provider-thread JSON without pendingBackgroundTasks as empty roster", () => {
-    const providerThread = decodeOrchestrationV2ProviderThreadJson({
+    const providerThread = decodeProviderThreadJson({
       id: "provider-thread-1",
       driver: "claude",
       providerInstanceId: "claudeAgent",
@@ -235,7 +235,7 @@ describe("orchestration V2 contracts", () => {
     expect(providerThread.contextUsage).toBeNull();
     expect(providerThread.nativeMetadata).toBeNull();
 
-    const runtimeThread = decodeOrchestrationV2ProviderThread({
+    const runtimeThread = decodeProviderThread({
       id: "provider-thread-2",
       driver: "claude",
       providerInstanceId: "claudeAgent",
@@ -281,7 +281,7 @@ describe("background work kinds from older or newer servers", () => {
 
   it("decodes notification sources stored before specific kinds existed", () => {
     const sourceOf = (source: unknown) => {
-      const item = decodeOrchestrationV2TurnItemJson(storedNotification(source));
+      const item = decodeTurnItemJson(storedNotification(source));
       return item.type === "notification" ? item.source : undefined;
     };
     expect(
@@ -306,7 +306,7 @@ describe("background work kinds from older or newer servers", () => {
       detail: Schema.optional(Schema.String),
     });
     const decodePreSpecificKinds = Schema.decodeUnknownSync(PreSpecificKindsNotification);
-    const sendOverWire = Schema.encodeSync(Schema.toCodecJson(OrchestrationV2TurnItem));
+    const sendOverWire = Schema.encodeSync(Schema.toCodecJson(TurnItem));
     const cases = [
       [{ kind: "subagent", childThreadId: "child" }, { kind: "background_task" }],
       [{ kind: "subagent" }, { kind: "background_task" }],
@@ -319,24 +319,24 @@ describe("background work kinds from older or newer servers", () => {
       ],
     ] as const;
     for (const [source, preSpecificKindsSource] of cases) {
-      const item = decodeOrchestrationV2TurnItemJson(storedNotification(source));
-      for (const encoded of [encodeOrchestrationV2TurnItemJson(item), sendOverWire(item)]) {
+      const item = decodeTurnItemJson(storedNotification(source));
+      for (const encoded of [encodeTurnItemJson(item), sendOverWire(item)]) {
         expect(decodePreSpecificKinds(encoded).source).toEqual(preSpecificKindsSource);
-        expect(decodeOrchestrationV2TurnItemJson(encoded)).toEqual(item);
+        expect(decodeTurnItemJson(encoded)).toEqual(item);
       }
       expect(item).toMatchObject({ source });
     }
   });
 
   it("decodes a notification source kind from a newer server as generic background work", () => {
-    const item = decodeOrchestrationV2TurnItemJson(
+    const item = decodeTurnItemJson(
       storedNotification({ kind: "workflow", workflowId: "wf-1" }),
     );
     expect(item).toMatchObject({ type: "notification", source: { kind: "background_task" } });
   });
 
   it("decodes rosters stored before kinds existed, and kinds from a newer server, as generic tasks", () => {
-    const providerThread = decodeOrchestrationV2ProviderThreadJson({
+    const providerThread = decodeProviderThreadJson({
       id: "provider-thread-1",
       driver: "claude",
       providerInstanceId: "claudeAgent",
@@ -368,7 +368,7 @@ describe("background work kinds from older or newer servers", () => {
       { taskId: "bg-5", kind: "subagent", childThreadId: "thread-child" },
       { taskId: "bg-6", kind: "subagent", providerInstanceId: "claudeAgent" },
     ]);
-    const encoded = encodeOrchestrationV2ProviderThreadJson(providerThread).pendingBackgroundTasks;
+    const encoded = encodeProviderThreadJson(providerThread).pendingBackgroundTasks;
     expect(encoded).toEqual(providerThread.pendingBackgroundTasks);
     const decodePreKindsRoster = Schema.decodeUnknownSync(
       Schema.Array(
@@ -388,8 +388,8 @@ describe("background work kinds from older or newer servers", () => {
       "bg-6",
     ]);
     expect(() =>
-      decodeOrchestrationV2ProviderThreadJson({
-        ...encodeOrchestrationV2ProviderThreadJson(providerThread),
+      decodeProviderThreadJson({
+        ...encodeProviderThreadJson(providerThread),
         pendingBackgroundTasks: [{ taskId: "", kind: "command" }],
       }),
     ).toThrow();

@@ -1,9 +1,9 @@
-import type { EnvironmentId, OrchestrationV2ThreadTranscript } from "@mp-lb/simplcode-contracts";
+import type { EnvironmentId, ThreadTranscript } from "@mp-lb/simplcode-contracts";
 import * as DateTime from "effect/DateTime";
 
 export function threadTranscriptHeader(
   environmentId: EnvironmentId,
-  transcript: Pick<OrchestrationV2ThreadTranscript, "title" | "threadId" | "updatedAt">,
+  transcript: Pick<ThreadTranscript, "title" | "threadId" | "updatedAt">,
 ): string {
   return `${JSON.stringify({
     title: transcript.title,

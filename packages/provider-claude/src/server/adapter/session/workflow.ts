@@ -16,8 +16,8 @@ import {
 } from "../claudeWorkflowProgress.ts";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import type {
-  OrchestrationV2Subagent,
-  OrchestrationV2SubagentWorkflow,
+  Subagent,
+  SubagentWorkflow,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
 import { makeSubagentChildThread } from "@mp-lb/simplcode-provider-core/server/subagentProjection";
@@ -52,9 +52,9 @@ export const makeClaudeSessionWorkflow = (
     workflowStopRequestedAt,
   } = ctx;
   const withWorkflowMemberThreadIds = (
-    workflow: OrchestrationV2SubagentWorkflow,
+    workflow: SubagentWorkflow,
     coordinatorChildThreadId: ThreadId,
-  ): OrchestrationV2SubagentWorkflow => ({
+  ): SubagentWorkflow => ({
     ...workflow,
     agents: workflow.agents.map((member) => ({
       ...member,
@@ -66,7 +66,7 @@ export const makeClaudeSessionWorkflow = (
   });
   const projectClaudeWorkflowMembers = Effect.fnUntraced(function* (input: {
     readonly coordinator: ActiveClaudeSubagent;
-    readonly workflow: OrchestrationV2SubagentWorkflow;
+    readonly workflow: SubagentWorkflow;
   }) {
     const parentThread = input.coordinator.childThread;
     const taskId = input.coordinator.task.nativeTaskRef?.nativeId;
@@ -201,7 +201,7 @@ export const makeClaudeSessionWorkflow = (
         startedAt,
         completedAt,
         updatedAt: now,
-      } satisfies OrchestrationV2Subagent;
+      } satisfies Subagent;
 
       const nodeBase = {
         runId: null,
@@ -450,7 +450,7 @@ export const makeClaudeSessionWorkflow = (
       ...(progress === undefined ? {} : { progress }),
       workflow: workflowWithThreads,
       updatedAt: now,
-    } satisfies OrchestrationV2Subagent;
+    } satisfies Subagent;
     const coordinator = { ...registered, task };
     const accepted = yield* Ref.modify(sessionSubagentsByTaskId, (current) => {
       const latest = current.get(taskId);

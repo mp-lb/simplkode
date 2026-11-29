@@ -193,7 +193,7 @@ export const makeClaudeSessionRouting = (
       }
       // Previously recorded prompt uuids complete without starting a turn.
       if (lifecycle.state === "completed" && !context.promptStarted) {
-        yield* Effect.logWarning("orchestration-v2.claude-prompt-completed-without-turn", {
+        yield* Effect.logWarning("provider.claude-prompt-completed-without-turn", {
           providerTurnId: context.providerTurnId,
           promptUuid: context.promptUuid,
         });
@@ -234,7 +234,7 @@ export const makeClaudeSessionRouting = (
       context.gatedFramesBeforeEcho = 0;
       if (message.num_turns === 0) {
         context.heldRootFrames.push(...held);
-        yield* Effect.logDebug("orchestration-v2.claude-result-for-other-turn-dropped", {
+        yield* Effect.logDebug("provider.claude-result-for-other-turn-dropped", {
           providerTurnId: context.providerTurnId,
           origin: message.origin?.kind,
           uuid: message.uuid,
@@ -242,7 +242,7 @@ export const makeClaudeSessionRouting = (
         return;
       }
       if (liveQuery.promptEchoMode === "early") {
-        yield* Effect.logInfo("orchestration-v2.claude-wake-turn-before-prompt", {
+        yield* Effect.logInfo("provider.claude-wake-turn-before-prompt", {
           providerTurnId: context.providerTurnId,
           origin: message.origin?.kind,
           heldFrames: held.length,
@@ -259,7 +259,7 @@ export const makeClaudeSessionRouting = (
       if (isClaudeTaskNotificationOriginResult(message)) {
         yield* clearWakeReports(liveQuery.nativeThreadId);
       }
-      yield* Effect.logInfo("orchestration-v2.claude-result-for-other-turn", {
+      yield* Effect.logInfo("provider.claude-result-for-other-turn", {
         providerTurnId: context.providerTurnId,
         origin: message.origin?.kind,
         num_turns: message.num_turns,

@@ -3,9 +3,9 @@ import {
   MessageId,
   type ModelSelection,
   NodeId,
-  type OrchestrationV2ProviderThread,
-  type OrchestrationV2Run,
-  type OrchestrationV2ThreadProjection,
+  type ProviderThread,
+  type Run,
+  type ThreadProjection,
   ProviderDriverKind,
   ProviderInstanceId,
   ProviderSessionId,
@@ -40,10 +40,10 @@ const modelSelection = {
 function makeProjection(input: {
   readonly now: DateTime.Utc;
   readonly threadId: ThreadId;
-  readonly providerThread: OrchestrationV2ProviderThread;
+  readonly providerThread: ProviderThread;
   readonly providerTurnId: ProviderTurnId;
   readonly attemptId: RunAttemptId;
-}): OrchestrationV2ThreadProjection {
+}): ThreadProjection {
   const runId = RunId.make("run:restart-session");
   const nodeId = NodeId.make("node:restart-session");
   return {
@@ -119,11 +119,11 @@ function makeProjection(input: {
 }
 
 function layerProjectionStore(
-  getProviderControlContext: ProjectionStore.ProjectionStoreV2["Service"]["getProviderControlContext"],
+  getProviderControlContext: ProjectionStore.ProjectionStore["Service"]["getProviderControlContext"],
 ) {
   return Layer.succeed(
-    ProjectionStore.ProjectionStoreV2,
-    ProjectionStore.ProjectionStoreV2.of({
+    ProjectionStore.ProjectionStore,
+    ProjectionStore.ProjectionStore.of({
       apply: () => Effect.void,
       getLimitRecoveryCandidates: () => Effect.die("unused getLimitRecoveryCandidates"),
       getLimitRecoveryWakeAt: () => Effect.die("unused getLimitRecoveryWakeAt"),
@@ -185,8 +185,8 @@ function layerSessions(
   runtime: ProviderAdapter.ProviderAdapterV2SessionRuntime,
 ) {
   return Layer.succeed(
-    ProviderSessionManager.ProviderSessionManagerV2,
-    ProviderSessionManager.ProviderSessionManagerV2.of({
+    ProviderSessionManager.ProviderSessionManager,
+    ProviderSessionManager.ProviderSessionManager.of({
       shutdown: Effect.void,
       open: () => Effect.die("unused open"),
       get: (providerSessionId) =>
@@ -220,7 +220,7 @@ it.effect(
       const providerThreadId = ProviderThreadId.make("provider-thread:restart-session");
       const providerTurnId = ProviderTurnId.make("provider-turn:restart-session");
       const attemptId = RunAttemptId.make("run-attempt:restart-session");
-      const providerThread: OrchestrationV2ProviderThread = {
+      const providerThread: ProviderThread = {
         id: providerThreadId,
         driver,
         providerInstanceId,
@@ -243,7 +243,7 @@ it.effect(
       const projection = yield* Ref.make(
         makeProjection({ now, threadId, providerThread, providerTurnId, attemptId }),
       );
-      const interruptedThread = yield* Ref.make<OrchestrationV2ProviderThread | null>(null);
+      const interruptedThread = yield* Ref.make<ProviderThread | null>(null);
       const providerSession = {
         id: oldSessionId,
         driver,
@@ -303,13 +303,13 @@ it.effect(
           Layer.mergeAll(
             layerProjection,
             layerSessionManager,
-            Layer.mock(EventSink.EventSinkV2)({}),
+            Layer.mock(EventSink.EventSink)({}),
           ),
         ),
       );
 
       const [ordinaryInterrupt, unrelatedRestart] = yield* Effect.gen(function* () {
-        const control = yield* ProviderTurnControlService.ProviderTurnControlServiceV2;
+        const control = yield* ProviderTurnControlService.ProviderTurnControlService;
         const ordinary = yield* Effect.exit(
           control.interrupt({
             threadId,
@@ -336,7 +336,7 @@ it.effect(
       assert.isNull(yield* Ref.get(interruptedThread));
 
       yield* Effect.gen(function* () {
-        const control = yield* ProviderTurnControlService.ProviderTurnControlServiceV2;
+        const control = yield* ProviderTurnControlService.ProviderTurnControlService;
         yield* control.interruptAndAwaitTerminal({
           threadId,
           providerSessionId: oldSessionId,
@@ -367,7 +367,7 @@ it.effect("steers a running turn with its sender", () =>
       driver,
       providerInstanceId,
       providerSessionId: sessionId,
-    } as OrchestrationV2ProviderThread;
+    } as ProviderThread;
     const projection = makeProjection({ now, threadId, providerThread, providerTurnId, attemptId });
     const steered: Array<ProviderAdapter.ProviderAdapterV2SteerInput> = [];
     const runtime = {
@@ -399,17 +399,17 @@ it.effect("steers a running turn with its sender", () =>
                 id: RunId.make("run:steer-app-context"),
                 status: "running",
                 activeAttemptId: attemptId,
-              } as OrchestrationV2Run,
+              } as Run,
             }),
           ),
           layerSessions(sessionId, runtime),
-          Layer.mock(EventSink.EventSinkV2)({}),
+          Layer.mock(EventSink.EventSink)({}),
         ),
       ),
     );
 
     yield* Effect.gen(function* () {
-      const control = yield* ProviderTurnControlService.ProviderTurnControlServiceV2;
+      const control = yield* ProviderTurnControlService.ProviderTurnControlService;
       yield* control.steer({
         threadId,
         providerSessionId: sessionId,

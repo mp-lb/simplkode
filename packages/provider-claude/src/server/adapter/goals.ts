@@ -1,6 +1,6 @@
 import * as Schema from "effect/Schema";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import { OrchestrationV2ProviderGoal } from "@mp-lb/simplcode-contracts";
+import { ProviderGoal } from "@mp-lb/simplcode-contracts";
 import { textFromClaudeContent } from "./messages.ts";
 
 // In SDK mode, /goal appears only in transcripts: command output names it and Stop hooks report unmet checks.
@@ -9,9 +9,9 @@ const CLAUDE_GOAL_SET_PREFIX = "Goal set: ";
 const CLAUDE_GOAL_ACTIVE = /^Goal active: ([\s\S]+?) \((?:not yet evaluated|(\d+) turns?)\)/u;
 
 export function nextClaudeGoal(
-  current: OrchestrationV2ProviderGoal | null,
+  current: ProviderGoal | null,
   message: SDKMessage,
-): OrchestrationV2ProviderGoal | null | undefined {
+): ProviderGoal | null | undefined {
   // The CLI drops a goal on a context-limit, auth, or billing failure and reports it only here.
   if (
     message.type === "system" &&
@@ -75,4 +75,4 @@ export function isClaudeGoalAcknowledgement(message: SDKMessage): boolean {
   return text.startsWith(CLAUDE_GOAL_SET_PREFIX) || text.startsWith("Goal cleared: ");
 }
 
-export const providerGoalsEqual = Schema.toEquivalence(Schema.NullOr(OrchestrationV2ProviderGoal));
+export const providerGoalsEqual = Schema.toEquivalence(Schema.NullOr(ProviderGoal));

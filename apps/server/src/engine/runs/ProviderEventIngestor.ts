@@ -1,12 +1,12 @@
 import {
   NodeId,
   CommandId,
-  OrchestrationV2DomainEvent,
-  OrchestrationV2StoredEvent,
-  type OrchestrationV2PlanArtifact,
-  type OrchestrationV2Run,
-  type OrchestrationV2Subagent,
-  type OrchestrationV2ThreadProjection,
+  DomainEvent,
+  StoredEvent,
+  type PlanArtifact,
+  type Run,
+  type Subagent,
+  type ThreadProjection,
   type ModelSelection,
   ProviderInstanceId,
   ProviderSessionId,
@@ -68,18 +68,18 @@ export class ProviderEventPublishError extends Schema.TaggedError<ProviderEventP
 // A write that outlasts busy_timeout at BEGIN IMMEDIATE fails before anything
 // commits, and the sink publishes only after a commit, so repeating the whole
 // write is safe. Failing it would fail the run over a brief lock.
-const isLockTimeout = (error: EventSink.EventSinkV2Error) =>
+const isLockTimeout = (error: EventSink.EventSinkError) =>
   SqlError.isSqlError(error.cause) && error.cause.reason._tag === "LockTimeoutError";
-const retryLockTimeout = <A, R>(write: Effect.Effect<A, EventSink.EventSinkV2Error, R>) =>
+const retryLockTimeout = <A, R>(write: Effect.Effect<A, EventSink.EventSinkError, R>) =>
   Effect.retry(write, { while: isLockTimeout, times: 2 });
 
-export const ProviderEventIngestorV2Error = Schema.Union([
+export const ProviderEventIngestorError = Schema.Union([
   ProviderEventNormalizeError,
   ProviderEventPublishError,
 ]);
-export type ProviderEventIngestorV2Error = typeof ProviderEventIngestorV2Error.Type;
+export type ProviderEventIngestorError = typeof ProviderEventIngestorError.Type;
 
-type TodoListPlan = Extract<OrchestrationV2PlanArtifact, { readonly kind: "todo_list" }>;
+type TodoListPlan = Extract<PlanArtifact, { readonly kind: "todo_list" }>;
 
 function withPlanStepDurations(
   plan: TodoListPlan,
@@ -143,20 +143,20 @@ function withPlanStepDurations(
   };
 }
 
-const CONVERSATION_RUN_STATUSES = new Set<OrchestrationV2Run["status"]>([
+const CONVERSATION_RUN_STATUSES = new Set<Run["status"]>([
   "completed",
   "interrupted",
   "failed",
 ]);
 
 function runsOffNativeBranch(input: {
-  readonly projection: Pick<OrchestrationV2ThreadProjection, "runs" | "attempts" | "providerTurns">;
+  readonly projection: Pick<ThreadProjection, "runs" | "attempts" | "providerTurns">;
   readonly providerThreadId: ProviderThreadId;
   readonly retainedNativeTurnIds: ReadonlySet<string>;
   readonly reportingRunId: RunId | undefined;
-}): ReadonlyArray<OrchestrationV2Run> {
+}): ReadonlyArray<Run> {
   const { attempts, providerTurns, runs } = input.projection;
-  const nativeTurnId = (run: OrchestrationV2Run) => {
+  const nativeTurnId = (run: Run) => {
     const attempt = attempts.find((candidate) => candidate.id === run.activeAttemptId);
     if (attempt === undefined) return null;
     const ref = providerTurns.find(
@@ -198,16 +198,16 @@ export interface ProviderEventIngestInput {
   readonly event: ProviderAdapter.ProviderAdapterV2Event;
 }
 
-export interface ProviderEventIngestorV2Shape {
+export interface ProviderEventIngestorShape {
   readonly normalize: (
     input: ProviderEventIngestInput,
-  ) => Effect.Effect<ReadonlyArray<OrchestrationV2DomainEvent>, ProviderEventIngestorV2Error>;
+  ) => Effect.Effect<ReadonlyArray<DomainEvent>, ProviderEventIngestorError>;
   readonly ingestNormalized: (
     input: ProviderEventIngestInput & {
       readonly writeIfRunCurrent?: {
         readonly runId: RunId;
         readonly activeAttemptId: RunAttemptId;
-        readonly expectedStatus: OrchestrationV2Run["status"];
+        readonly expectedStatus: Run["status"];
       };
       readonly writeIfProviderThreadOwner?: {
         readonly providerThreadId: ProviderThreadId;
@@ -216,34 +216,34 @@ export interface ProviderEventIngestorV2Shape {
         readonly expectedLastRunOrdinal: number;
       };
     },
-  ) => Effect.Effect<ReadonlyArray<OrchestrationV2StoredEvent>, ProviderEventIngestorV2Error>;
+  ) => Effect.Effect<ReadonlyArray<StoredEvent>, ProviderEventIngestorError>;
 }
 
-export class ProviderEventIngestorV2 extends Context.Service<
-  ProviderEventIngestorV2,
-  ProviderEventIngestorV2Shape
->()("t3/orchestration-v2/ProviderEventIngestor/ProviderEventIngestorV2") {}
+export class ProviderEventIngestor extends Context.Service<
+  ProviderEventIngestor,
+  ProviderEventIngestorShape
+>()("simplcode/engine/ProviderEventIngestor") {}
 
 function compactUndefined<T extends Record<string, unknown>>(record: T): T {
   return Object.fromEntries(Object.entries(record).filter(([, value]) => value !== undefined)) as T;
 }
 
-const decodeDomainEvent = Schema.decodeUnknownEffect(OrchestrationV2DomainEvent);
+const decodeDomainEvent = Schema.decodeUnknownEffect(DomainEvent);
 
 export const layer: Layer.Layer<
-  ProviderEventIngestorV2,
+  ProviderEventIngestor,
   never,
-  | EventSink.EventSinkV2
-  | IdAllocator.IdAllocatorV2
-  | ProjectionStore.ProjectionStoreV2
+  | EventSink.EventSink
+  | IdAllocator.IdAllocator
+  | ProjectionStore.ProjectionStore
   | ThreadCommandExecutor.ThreadCommandExecutor
   | ProviderInstanceRegistry.ProviderInstanceRegistry
 > = Layer.effect(
-  ProviderEventIngestorV2,
+  ProviderEventIngestor,
   Effect.gen(function* () {
-    const eventSink = yield* EventSink.EventSinkV2;
-    const projections = yield* ProjectionStore.ProjectionStoreV2;
-    const idAllocator = yield* IdAllocator.IdAllocatorV2;
+    const eventSink = yield* EventSink.EventSink;
+    const projections = yield* ProjectionStore.ProjectionStore;
+    const idAllocator = yield* IdAllocator.IdAllocator;
     const threadCommands = yield* ThreadCommandExecutor.ThreadCommandExecutor;
     const agentScope = yield* AgentScope;
     const instances = yield* ProviderInstanceRegistry.ProviderInstanceRegistry;
@@ -254,8 +254,8 @@ export const layer: Layer.Layer<
       Effect.fnUntraced(function* (
         input: ProviderEventIngestInput,
         payloadInput: {
-          readonly type: OrchestrationV2DomainEvent["type"];
-          readonly payload: OrchestrationV2DomainEvent["payload"];
+          readonly type: DomainEvent["type"];
+          readonly payload: DomainEvent["payload"];
           readonly threadId?: ThreadId;
           readonly runId?: RunId | null;
           readonly nodeId?: NodeId | null;
@@ -293,7 +293,7 @@ export const layer: Layer.Layer<
       ) {
         const pending = yield* projections.getPendingNativeUserInputs(threadId, providerTurnId);
         const now = yield* DateTime.now;
-        const events: Array<OrchestrationV2DomainEvent> = [];
+        const events: Array<DomainEvent> = [];
         const kept = new Set(retained);
         for (const request of pending.runtimeRequests) {
           if (kept.has(request.id)) continue;
@@ -336,7 +336,7 @@ export const layer: Layer.Layer<
 
     /** Providers may reveal native subagent models late; lock full-row updates against concurrent thread commands. */
     const syncSubagentThreadModel = Effect.fn("ProviderEventIngestor.syncSubagentThreadModel")(
-      function* (input: ProviderEventIngestInput, subagent: OrchestrationV2Subagent) {
+      function* (input: ProviderEventIngestInput, subagent: Subagent) {
         const { childThreadId, model } = subagent;
         if (
           subagent.origin !== "provider_native" ||
@@ -409,7 +409,7 @@ export const layer: Layer.Layer<
           providerSessionId: input.providerSessionId,
         });
       const runIds = new Set(runs.map((run) => run.id));
-      const events: Array<OrchestrationV2DomainEvent> = [];
+      const events: Array<DomainEvent> = [];
       for (const checkpoint of projection.checkpoints) {
         if (checkpoint.status !== "ready" || checkpoint.runId === null) continue;
         if (!runIds.has(checkpoint.runId)) continue;
@@ -452,7 +452,7 @@ export const layer: Layer.Layer<
       return events;
     });
 
-    const normalize: ProviderEventIngestorV2Shape["normalize"] =
+    const normalize: ProviderEventIngestorShape["normalize"] =
       /* This helper runs for individual orchestration events; the enclosing operation owns the span. */
       Effect.fnUntraced(
         function* (input) {
@@ -731,7 +731,7 @@ export const layer: Layer.Layer<
           ),
       );
 
-    return ProviderEventIngestorV2.of({
+    return ProviderEventIngestor.of({
       normalize,
       ingestNormalized:
         /* This helper runs for individual orchestration events; the enclosing operation owns the span. */

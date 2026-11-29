@@ -5,7 +5,7 @@ import * as Queue from "effect/Queue";
 import * as Ref from "effect/Ref";
 import * as Stream from "effect/Stream";
 import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import type { OrchestrationV2ProviderThread } from "@mp-lb/simplcode-contracts";
+import type { ProviderThread } from "@mp-lb/simplcode-contracts";
 import { compileClaudeModelSelection } from "../../claudeModelOptions.ts";
 import {
   isProviderAdapterRollbackThreadError,
@@ -178,7 +178,7 @@ export const makeClaudeSessionRuntime = Effect.fnUntraced(function* (
     ),
     resumeThread: Effect.fn("ClaudeAdapterV2.resumeThread")(
       function* (threadInput: {
-        readonly providerThread: OrchestrationV2ProviderThread;
+        readonly providerThread: ProviderThread;
       }) {
         const nativeThreadId = threadInput.providerThread.nativeThreadRef?.nativeId;
         if (nativeThreadId !== undefined && nativeThreadId !== null) {
@@ -222,7 +222,7 @@ export const makeClaudeSessionRuntime = Effect.fnUntraced(function* (
           nativeThreadId !== undefined && nativeThreadId !== null
             ? appliedSessionTitles.get(nativeThreadId)
             : undefined;
-        const providerThread: OrchestrationV2ProviderThread = {
+        const providerThread: ProviderThread = {
           ...threadInput.providerThread,
           providerSessionId: input.providerSessionId,
           status: "idle" as const,
@@ -287,7 +287,7 @@ export const makeClaudeSessionRuntime = Effect.fnUntraced(function* (
       // A failed update clears the live identity, so the next turn applies the selection again.
       yield* applySelectionLive(live, selection).pipe(
         Effect.catch((cause) =>
-          Effect.logWarning("orchestration-v2.claude-live-selection-failed", { cause }),
+          Effect.logWarning("provider.claude-live-selection-failed", { cause }),
         ),
       );
     }),

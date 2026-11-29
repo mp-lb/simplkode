@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import type * as ProviderEventLoggers from "@mp-lb/simplcode-provider-core/server/ProviderEventLoggers";
 import type { PermissionMode, SDKMessage, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
-import type { OrchestrationV2ProviderSession, ThreadId } from "@mp-lb/simplcode-contracts";
+import type { ProviderSession, ThreadId } from "@mp-lb/simplcode-contracts";
 import {
   boundProviderEventForLogging,
   shouldPersistProviderEvent,
@@ -172,7 +172,7 @@ export function loggedClaudeQueryOptions(
 export function makeClaudeAgentSdkProtocolLogger(input: {
   readonly nativeEventLogger: ProviderEventLoggers.EventNdjsonLogger | undefined;
   readonly threadId: ThreadId;
-  readonly providerSessionId: OrchestrationV2ProviderSession["id"];
+  readonly providerSessionId: ProviderSession["id"];
 }): ClaudeAgentSdkProtocolLogger | undefined {
   const { nativeEventLogger } = input;
   if (nativeEventLogger === undefined) {

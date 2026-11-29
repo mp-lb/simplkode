@@ -1,4 +1,4 @@
-import type { OrchestrationV2TurnItem } from "@mp-lb/simplcode-contracts";
+import type { TurnItem } from "@mp-lb/simplcode-contracts";
 import {
   MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH,
   readToolOutputImage,
@@ -104,8 +104,8 @@ function strip(
 /** Image bytes are stored twice; retain only size-limited toolOutputImageBlocks that are served.
  * Read-file previews use viewedImagePath, and context handoffs skip tools. */
 export function stripUnservedToolOutputImageBytes(
-  item: OrchestrationV2TurnItem,
-): OrchestrationV2TurnItem {
+  item: TurnItem,
+): TurnItem {
   if (item.type !== "dynamic_tool" || typeof item.output !== "object" || item.output === null) {
     return item;
   }

@@ -499,7 +499,7 @@ export const makeClaudeSessionStartTurn = (
                     )
                       return;
                     yield* Effect.logWarning(
-                      "orchestration-v2.claude-wake-turn-never-opened",
+                      "provider.claude-wake-turn-never-opened",
                       {
                         providerTurnId: context.providerTurnId,
                         nativeThreadId,

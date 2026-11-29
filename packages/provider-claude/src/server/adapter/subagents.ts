@@ -7,7 +7,7 @@ import type {
 } from "@anthropic-ai/claude-agent-sdk";
 import type {
   ModelSelection,
-  OrchestrationV2ExecutionNode,
+  ExecutionNode,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
 import {
@@ -69,7 +69,7 @@ export function claudeSettledSubagentToolUseIds(messages: ReadonlyArray<SDKMessa
 
 export interface ClaudeSubagentProjectionTarget {
   readonly childThreadId: ThreadId;
-  readonly childRootNodeId: OrchestrationV2ExecutionNode["id"];
+  readonly childRootNodeId: ExecutionNode["id"];
   readonly nextOrdinal: () => number;
   readonly toolCalls: Map<string, ActiveClaudeToolCall>;
   readonly stopRequestedAt?: number | undefined;

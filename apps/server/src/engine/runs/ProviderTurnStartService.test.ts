@@ -17,8 +17,8 @@ import {
   ScheduledTaskId,
   ThreadId,
   PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
-  type OrchestrationV2ThreadProjection,
-  OrchestrationV2DomainEvent,
+  type ThreadProjection,
+  DomainEvent,
 } from "@mp-lb/simplcode-contracts";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
@@ -61,7 +61,7 @@ import * as RunExecutionService from "./RunExecutionService.ts";
 import * as RuntimePolicy from "../providerSessions/RuntimePolicy.ts";
 import * as TurnItemPositionStore from "../storage/TurnItemPositionStore.ts";
 
-const isDomainEvent = Schema.is(OrchestrationV2DomainEvent);
+const isDomainEvent = Schema.is(DomainEvent);
 
 const layerWorktreeLocation = () =>
   Layer.mergeAll(
@@ -129,7 +129,7 @@ function makeLocalCommandHarness(input: {
   const newInstanceId = ProviderInstanceId.make("codex-personal");
   const checkpointScopeId = CheckpointScopeId.make("scope-native-account-command");
   const messageId = MessageId.make("message-native-account-command");
-  const run: OrchestrationV2ThreadProjection["runs"][number] = {
+  const run: ThreadProjection["runs"][number] = {
     ...(input.manualContinuation ? { manualContinuationOfRunId: RunId.make("stopped-run") } : {}),
     id: runId,
     threadId,
@@ -147,7 +147,7 @@ function makeLocalCommandHarness(input: {
     checkpointId: null,
     contextHandoffId: null,
   };
-  const providerThread: OrchestrationV2ThreadProjection["providerThreads"][number] = {
+  const providerThread: ThreadProjection["providerThreads"][number] = {
     id: providerThreadId,
     driver: ProviderDriverKind.make(
       input.nativeGoals === undefined ? "codex" : (input.goalDriver ?? "opencode"),
@@ -165,7 +165,7 @@ function makeLocalCommandHarness(input: {
     createdAt: now,
     updatedAt: now,
   };
-  const message: OrchestrationV2ThreadProjection["messages"][number] = {
+  const message: ThreadProjection["messages"][number] = {
     id: messageId,
     threadId,
     runId,
@@ -180,7 +180,7 @@ function makeLocalCommandHarness(input: {
     createdAt: now,
     updatedAt: now,
   };
-  let projection: OrchestrationV2ThreadProjection = {
+  let projection: ThreadProjection = {
     thread: {
       id: threadId,
       activeProviderThreadId: providerThreadId,
@@ -188,7 +188,7 @@ function makeLocalCommandHarness(input: {
       interactionMode: "default",
       cwd: input.cwd ?? null,
       lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: threadId },
-    } as OrchestrationV2ThreadProjection["thread"],
+    } as ThreadProjection["thread"],
     runs: [
       ...(input.previousNativeSession
         ? [
@@ -524,7 +524,7 @@ function makeLocalCommandHarness(input: {
       if (input.previousTurn?.interruptCurrentRun) interruptRun();
     }),
   );
-  const events: Array<OrchestrationV2DomainEvent> = [];
+  const events: Array<DomainEvent> = [];
   const interruptRun = () => {
     projection = {
       ...projection,
@@ -637,8 +637,8 @@ function makeLocalCommandHarness(input: {
   );
   const startRootRun = vi.fn<
     (
-      input: RunExecutionService.RunExecutionServiceV2StartRootRunInput,
-    ) => Effect.Effect<void, RunExecutionService.RunExecutionServiceV2Error>
+      input: RunExecutionService.RunExecutionServiceStartRootRunInput,
+    ) => Effect.Effect<void, RunExecutionService.RunExecutionServiceError>
   >((runInput) =>
     input.continuation !== undefined
       ? (runInput.resume
@@ -673,7 +673,7 @@ function makeLocalCommandHarness(input: {
           }),
         ),
   );
-  const writeIfRunCurrent = vi.fn<EventSink.EventSinkV2["Service"]["writeIfRunCurrent"]>(
+  const writeIfRunCurrent = vi.fn<EventSink.EventSink["Service"]["writeIfRunCurrent"]>(
     ({ events: incoming, activeAttemptId, expectedStatus }) =>
       "writeFailure" in input
         ? Effect.fail(
@@ -699,17 +699,17 @@ function makeLocalCommandHarness(input: {
           }),
   );
   const resolveRuntimePolicy = vi.fn(
-    ({ thread }: Parameters<RuntimePolicy.RuntimePolicyV2Shape["resolve"]>[0]) =>
+    ({ thread }: Parameters<RuntimePolicy.RuntimePolicyShape["resolve"]>[0]) =>
       Effect.succeed({
         cwd: thread.cwd ?? "/tmp/native-account-command",
         runtimeMode: thread.runtimeMode,
       } as never),
   );
-  const getThreadRecords = vi.fn<ProjectionStore.ProjectionStoreV2Shape["getThreadRecords"]>(() =>
+  const getThreadRecords = vi.fn<ProjectionStore.ProjectionStoreShape["getThreadRecords"]>(() =>
     Effect.succeed(projection),
   );
   const prepareProviderHandoff = vi.fn<
-    ContextHandoffService.ContextHandoffServiceV2["Service"]["prepareProviderHandoff"]
+    ContextHandoffService.ContextHandoffService["Service"]["prepareProviderHandoff"]
   >(() => Effect.die("history read must fail first"));
   const getTurnStartContext = vi.fn(() =>
     Effect.succeed({
@@ -722,7 +722,7 @@ function makeLocalCommandHarness(input: {
     }),
   );
   const getRuntimeRecoveryProjection = vi.fn<
-    ProjectionStore.ProjectionStoreV2Shape["getRuntimeRecoveryProjection"]
+    ProjectionStore.ProjectionStoreShape["getRuntimeRecoveryProjection"]
   >(() =>
     input.recoveryReadFailure !== undefined
       ? Effect.fail(
@@ -740,7 +740,7 @@ function makeLocalCommandHarness(input: {
           ),
         }),
   );
-  const getRun = vi.fn<ProjectionStore.ProjectionStoreV2Shape["getRun"]>((_threadId, id) =>
+  const getRun = vi.fn<ProjectionStore.ProjectionStoreShape["getRun"]>((_threadId, id) =>
     Effect.as(
       failReadIfRunning,
       projection.runs.find((candidate) => candidate.id === id),
@@ -749,10 +749,10 @@ function makeLocalCommandHarness(input: {
   const layer = ProviderTurnStart.layer.pipe(
     Layer.provide(
       Layer.mergeAll(
-        Layer.mock(ContextHandoffService.ContextHandoffServiceV2)({
+        Layer.mock(ContextHandoffService.ContextHandoffService)({
           prepareProviderHandoff,
         }),
-        Layer.mock(EventSink.EventSinkV2)({
+        Layer.mock(EventSink.EventSink)({
           writeIfRunCurrent,
           write: ({ events: incoming }) =>
             Effect.sync(() => {
@@ -764,12 +764,12 @@ function makeLocalCommandHarness(input: {
             }),
         }),
         IdAllocator.layer,
-        Layer.mock(TurnItemPositionStore.TurnItemPositionStoreV2)({}),
+        Layer.mock(TurnItemPositionStore.TurnItemPositionStore)({}),
         layerWorktreeLocation(),
         input.fileSystem === undefined
           ? FileSystem.layerNoop({ exists: () => Effect.succeed(true) })
           : Layer.succeed(FileSystem.FileSystem, input.fileSystem),
-        Layer.mock(ProjectionStore.ProjectionStoreV2)({
+        Layer.mock(ProjectionStore.ProjectionStore)({
           getThreadRecords,
           getTurnStartContext,
           getTurnItem: () => Effect.succeed(null),
@@ -785,7 +785,7 @@ function makeLocalCommandHarness(input: {
                   }),
                 ),
         }),
-        Layer.mock(ProviderSessionManager.ProviderSessionManagerV2)({
+        Layer.mock(ProviderSessionManager.ProviderSessionManager)({
           open,
           get: () =>
             Effect.succeed(
@@ -799,10 +799,10 @@ function makeLocalCommandHarness(input: {
             ),
         }),
         Layer.mock(ProviderAuthService.ProviderAuthService)({ tryHandlePromptCommand }),
-        Layer.mock(RunExecutionService.RunExecutionServiceV2)({
+        Layer.mock(RunExecutionService.RunExecutionService)({
           startRootRun,
         }),
-        Layer.mock(RuntimePolicy.RuntimePolicyV2)({
+        Layer.mock(RuntimePolicy.RuntimePolicy)({
           resolve: resolveRuntimePolicy,
         }),
       ),
@@ -815,7 +815,7 @@ function makeLocalCommandHarness(input: {
     getTurnStartContext,
     getRuntimeRecoveryProjection,
     getRun,
-    setProjection: (next: OrchestrationV2ThreadProjection) => {
+    setProjection: (next: ThreadProjection) => {
       projection = next;
     },
     resolveRuntimePolicy,
@@ -833,10 +833,10 @@ function makeLocalCommandHarness(input: {
     attemptId,
     projection: () => projection,
     start: Effect.gen(function* () {
-      yield* (yield* ProviderTurnStart.ProviderTurnStartServiceV2).start({ threadId, runId });
+      yield* (yield* ProviderTurnStart.ProviderTurnStartService).start({ threadId, runId });
     }).pipe(Effect.provide(layer)),
     startWithRetry: Effect.gen(function* () {
-      yield* (yield* ProviderTurnStart.ProviderTurnStartServiceV2).start({
+      yield* (yield* ProviderTurnStart.ProviderTurnStartService).start({
         threadId,
         runId,
         willRetry: true,
@@ -847,21 +847,21 @@ function makeLocalCommandHarness(input: {
 
 function layerStartEffectWorker(
   harness: ReturnType<typeof makeLocalCommandHarness>,
-  control: Partial<ProviderTurnControlService.ProviderTurnControlServiceV2["Service"]> = {},
+  control: Partial<ProviderTurnControlService.ProviderTurnControlService["Service"]> = {},
 ) {
   const executor = EffectWorker.layerExecutor.pipe(
     Layer.provide(
       Layer.mergeAll(
         harness.layer,
-        Layer.mock(ProviderSessionManager.ProviderSessionManagerV2)({}),
-        Layer.mock(ProviderTurnControlService.ProviderTurnControlServiceV2)(control),
+        Layer.mock(ProviderSessionManager.ProviderSessionManager)({}),
+        Layer.mock(ProviderTurnControlService.ProviderTurnControlService)(control),
         Layer.mock(RunFinalizationService.RunFinalizationService)({}),
-        Layer.mock(CheckpointRollbackService.CheckpointRollbackServiceV2)({}),
-        Layer.mock(RuntimeRequestService.RuntimeRequestServiceV2)({}),
+        Layer.mock(CheckpointRollbackService.CheckpointRollbackService)({}),
+        Layer.mock(RuntimeRequestService.RuntimeRequestService)({}),
         Layer.mock(ThreadTitleRegenerationService.ThreadTitleRegenerationService)({}),
         Layer.mock(ThreadManagementService.ThreadManagementService)({}),
-        Layer.mock(ProjectionStore.ProjectionStoreV2)({}),
-        Layer.mock(ProjectionMaintenance.ProjectionMaintenanceV2)({}),
+        Layer.mock(ProjectionStore.ProjectionStore)({}),
+        Layer.mock(ProjectionMaintenance.ProjectionMaintenance)({}),
         ServerSettings.layerTest(),
       ),
     ),
@@ -874,11 +874,11 @@ function layerStartEffectWorker(
 }
 
 const enqueueStart = (
-  projection: OrchestrationV2ThreadProjection,
-  request?: EffectOutbox.OrchestrationEffectRequestV2,
+  projection: ThreadProjection,
+  request?: EffectOutbox.OrchestrationEffectRequest,
 ) =>
   Effect.gen(function* () {
-    const outbox = yield* EffectOutbox.EffectOutboxV2;
+    const outbox = yield* EffectOutbox.EffectOutbox;
     const run = projection.runs.at(-1)!;
     yield* outbox.enqueue([
       {
@@ -923,7 +923,7 @@ effectIt.effect(
     });
 
     return Effect.gen(function* () {
-      const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+      const worker = yield* EffectWorker.OrchestrationEffectWorker;
       const { storedEffect } = yield* enqueueStart(harness.projection());
       expect(yield* worker.drain()).toBe(1);
       expect(yield* storedEffect).toMatchObject({ status: "pending", attemptCount: 1 });
@@ -970,7 +970,7 @@ effectIt.effect("retries a failed settlement past the start budget until it is p
   );
 
   return Effect.gen(function* () {
-    const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+    const worker = yield* EffectWorker.OrchestrationEffectWorker;
     const { storedEffect } = yield* enqueueStart(harness.projection());
     yield* worker.drain();
     yield* TestClock.adjust("100 millis");
@@ -995,7 +995,7 @@ effectIt.effect.each(["interrupt", "start"] as const)(
     const run = projection.runs.at(-1)!;
     const providerTurnId = ProviderTurnId.make("restart-interrupted-turn");
     return Effect.gen(function* () {
-      const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+      const worker = yield* EffectWorker.OrchestrationEffectWorker;
       const { storedEffect } = yield* enqueueStart(projection, {
         type: "provider-turn.restart",
         runId: run.id,
@@ -1067,7 +1067,7 @@ effectIt.effect.each(["Stop", "a replacement attempt"] as const)(
     );
 
     return Effect.gen(function* () {
-      const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+      const worker = yield* EffectWorker.OrchestrationEffectWorker;
       const { storedEffect } = yield* enqueueStart(harness.projection());
       yield* worker.drain();
       yield* TestClock.adjust("100 millis");
@@ -1084,7 +1084,7 @@ effectIt.effect("preserves a replacement committed after the final pre-running s
   const harness = makeLocalCommandHarness({ text: "Continue", missingProviderSession: true });
   const read = harness.getTurnStartContext.getMockImplementation()!;
   let reads = 0;
-  let replacement: OrchestrationV2ThreadProjection;
+  let replacement: ThreadProjection;
   harness.getTurnStartContext.mockImplementation(() =>
     Effect.suspend(() => {
       const snapshot = read();
@@ -1108,7 +1108,7 @@ effectIt.effect("preserves a replacement committed after the final pre-running s
     }),
   );
   return Effect.gen(function* () {
-    const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+    const worker = yield* EffectWorker.OrchestrationEffectWorker;
     const { storedEffect } = yield* enqueueStart(harness.projection());
     yield* worker.drain();
     yield* TestClock.adjust("100 millis");
@@ -1164,9 +1164,9 @@ effectIt.effect("preserves a replacement committed before exhausted start settle
     const executionLayer = RunExecutionService.layer.pipe(
       Layer.provide(
         Layer.mergeAll(
-          Layer.mock(CheckpointService.CheckpointServiceV2)({}),
-          Layer.mock(TurnItemPositionStore.TurnItemPositionStoreV2)({}),
-          Layer.mock(EventSink.EventSinkV2)({
+          Layer.mock(CheckpointService.CheckpointService)({}),
+          Layer.mock(TurnItemPositionStore.TurnItemPositionStore)({}),
+          Layer.mock(EventSink.EventSink)({
             consumeProviderEvents: (source, process, after) =>
               source.pipe(
                 Stream.mapEffect((event) => process(event).pipe(Effect.andThen(after))),
@@ -1177,7 +1177,7 @@ effectIt.effect("preserves a replacement committed before exhausted start settle
           }),
           IdAllocator.layer,
           ThreadCommandExecutor.layer,
-          Layer.mock(ProviderEventIngestor.ProviderEventIngestorV2)({
+          Layer.mock(ProviderEventIngestor.ProviderEventIngestor)({
             ingestNormalized: () =>
               Effect.sync(() => {
                 harness.setProjection({ ...harness.projection(), providerTurns: [providerTurn] });
@@ -1188,13 +1188,13 @@ effectIt.effect("preserves a replacement committed before exhausted start settle
       ),
     );
     let protectedProjection = projection;
-    let escapedStartError: RunExecutionService.RunExecutionServiceV2Error | undefined;
+    let escapedStartError: RunExecutionService.RunExecutionServiceError | undefined;
     return yield* Effect.gen(function* () {
-      const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
-      const outbox = yield* EffectOutbox.EffectOutboxV2;
+      const worker = yield* EffectWorker.OrchestrationEffectWorker;
+      const outbox = yield* EffectOutbox.EffectOutbox;
       harness.startRootRun.mockImplementation((input) =>
         Effect.gen(function* () {
-          const execution = yield* RunExecutionService.RunExecutionServiceV2;
+          const execution = yield* RunExecutionService.RunExecutionService;
           yield* execution.startRootRun({
             ...input,
             session: {

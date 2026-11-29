@@ -5,14 +5,14 @@ import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 import {
   MessageId,
-  type OrchestrationV2Command,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2InternalCommand,
+  type EngineCommand,
+  type DomainEvent,
+  type InternalCommand,
   resolveSettingsProviderInstanceEnabled,
   TrimmedNonEmptyString,
   TurnItemId,
 } from "@mp-lb/simplcode-contracts";
-import type { PendingOrchestrationEffectV2 } from "../effects/EffectOutbox.ts";
+import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 import {
   OrchestratorDispatchError,
   OrchestratorProjectionError,
@@ -59,9 +59,9 @@ export const makeRuntimeRequestCommands = (
   } = ctx;
   const dispatchRuntimeRequestRespond = Effect.fn("Orchestrator.dispatchRuntimeRequestRespond")(
     function* (
-      command: Extract<OrchestrationV2Command, { readonly type: "runtime-request.respond" }>,
-      events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
-      effects: Ref.Ref<Array<PendingOrchestrationEffectV2>>,
+      command: Extract<EngineCommand, { readonly type: "runtime-request.respond" }>,
+      events: Ref.Ref<Array<DomainEvent>>,
+      effects: Ref.Ref<Array<PendingOrchestrationEffect>>,
     ) {
       const context = yield* projectionStore
         .getRuntimeResponseContext(command.threadId, command.requestId)
@@ -356,7 +356,7 @@ export const makeRuntimeRequestCommands = (
       if (runtimeRequest.responseCapability.type === "message") {
         if (resolvedNodeStatus === "cancelled") return;
         let dispatchMode: Extract<
-          OrchestrationV2Command,
+          EngineCommand,
           { type: "message.dispatch" }
         >["dispatchMode"] = {
           type: "queue_after_active",
@@ -417,7 +417,7 @@ export const makeRuntimeRequestCommands = (
             ...(command.feedback === undefined ? {} : { feedback: command.feedback }),
             ...(answers === undefined ? {} : { answers }),
           },
-        } satisfies PendingOrchestrationEffectV2,
+        } satisfies PendingOrchestrationEffect,
       ]);
     },
   );
@@ -431,10 +431,10 @@ export const makeRuntimeRequestCommands = (
     "Orchestrator.dispatchRuntimeRequestDeliveryFail",
   )(function* (
     command: Extract<
-      OrchestrationV2InternalCommand,
+      InternalCommand,
       { readonly type: "runtime-request.delivery.fail" }
     >,
-    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
+    events: Ref.Ref<Array<DomainEvent>>,
   ) {
     const thread = yield* projectionStore
       .getThread(command.threadId)
@@ -483,9 +483,9 @@ export const makeRuntimeRequestCommands = (
 
   const dispatchThreadUserInputDismiss = Effect.fn("Orchestrator.dispatchThreadUserInputDismiss")(
     function* (
-      command: Extract<OrchestrationV2Command, { readonly type: "thread.user-input.dismiss" }>,
-      events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
-      effects: Ref.Ref<Array<PendingOrchestrationEffectV2>>,
+      command: Extract<EngineCommand, { readonly type: "thread.user-input.dismiss" }>,
+      events: Ref.Ref<Array<DomainEvent>>,
+      effects: Ref.Ref<Array<PendingOrchestrationEffect>>,
     ) {
       const request = yield* projectionStore
         .getRuntimeRequest(command.threadId, command.requestId)

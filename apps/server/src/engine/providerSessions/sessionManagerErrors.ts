@@ -65,7 +65,7 @@ export class ProviderSessionActivityError extends Schema.TaggedError<ProviderSes
   }
 }
 
-export const ProviderSessionManagerV2Error = Schema.Union([
+export const ProviderSessionManagerError = Schema.Union([
   ProviderSessionOpenError,
   ProviderWorkspaceMissingError,
   ProviderSessionLookupError,
@@ -73,4 +73,4 @@ export const ProviderSessionManagerV2Error = Schema.Union([
   ProviderSessionReleaseError,
   ProviderSessionActivityError,
 ]);
-export type ProviderSessionManagerV2Error = typeof ProviderSessionManagerV2Error.Type;
+export type ProviderSessionManagerError = typeof ProviderSessionManagerError.Type;

@@ -28,10 +28,10 @@ export class RunFinalizationService extends Context.Service<
       readonly scopeId: CheckpointScopeId;
     }) => Effect.Effect<void, RunFinalizationError>;
   }
->()("t3/orchestration-v2/RunFinalizationService") {}
+>()("simplcode/engine/RunFinalizationService") {}
 
 const make = Effect.gen(function* () {
-  const checkpointCapture = yield* CheckpointCapture.CheckpointCaptureServiceV2;
+  const checkpointCapture = yield* CheckpointCapture.CheckpointCaptureService;
 
   const finalize: RunFinalizationService["Service"]["finalize"] = Effect.fn(
     "RunFinalizationService.finalize",

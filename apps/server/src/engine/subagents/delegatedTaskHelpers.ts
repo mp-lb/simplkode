@@ -2,20 +2,20 @@ import type * as DateTime from "effect/DateTime";
 import {
   CommandId,
   isCompactionCommandMessage,
-  OrchestrationV2Command,
-  type OrchestrationV2Run,
-  type OrchestrationV2Subagent,
-  type OrchestrationV2ThreadProjection,
-  type OrchestrationV2TurnItem,
+  EngineCommand,
+  type Run,
+  type Subagent,
+  type ThreadProjection,
+  type TurnItem,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
-import type { PendingOrchestrationEffectV2 } from "../effects/EffectOutbox.ts";
+import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 
 export function delegatedTasksStopEffect(command: {
   readonly commandId: CommandId;
   readonly threadId: ThreadId;
   readonly reason?: string | undefined;
-}): PendingOrchestrationEffectV2 {
+}): PendingOrchestrationEffect {
   return {
     id: `effect:${command.commandId}:delegated-tasks.stop`,
     commandId: command.commandId,
@@ -29,9 +29,9 @@ export function delegatedTasksStopEffect(command: {
 
 /** Stop ended this task, so its result is not delivered to the parent agent. */
 export function cancelledAppOwnedTask(
-  task: OrchestrationV2Subagent,
+  task: Subagent,
   now: DateTime.Utc,
-): OrchestrationV2Subagent {
+): Subagent {
   return {
     ...task,
     status: "cancelled",
@@ -44,7 +44,7 @@ export function cancelledAppOwnedTask(
 // Provider wakes can start follow-up work; monitor updates only report progress.
 // Dispatch takes the parent's lock for follow-ups because intake writes the parent.
 export function mayStartSubagentFollowup(
-  command: Extract<OrchestrationV2Command, { readonly type: "message.dispatch" }>,
+  command: Extract<EngineCommand, { readonly type: "message.dispatch" }>,
 ): boolean {
   if (command.scheduledTaskId !== undefined || command.restartContinuationOfRunId !== undefined)
     return false;
@@ -64,7 +64,7 @@ const DELEGATED_RESULT_INLINE_BYTES = 16_000;
 
 export function delegatedCompletionWakeDetail(
   taskIds: ReadonlyArray<string>,
-  tasks: ReadonlyArray<OrchestrationV2Subagent>,
+  tasks: ReadonlyArray<Subagent>,
 ): string {
   let remainingBytes = DELEGATED_RESULT_INLINE_BYTES;
   return taskIds
@@ -86,7 +86,7 @@ export function delegatedCompletionWakeDetail(
     .join("\n\n");
 }
 
-export function isTerminalDelegatedTaskStatus(status: OrchestrationV2Subagent["status"]): boolean {
+export function isTerminalDelegatedTaskStatus(status: Subagent["status"]): boolean {
   return (
     status === "completed" ||
     status === "failed" ||
@@ -96,8 +96,8 @@ export function isTerminalDelegatedTaskStatus(status: OrchestrationV2Subagent["s
 }
 
 export function delegatedTaskTerminalStatus(
-  status: OrchestrationV2Run["status"],
-): OrchestrationV2Subagent["status"] | null {
+  status: Run["status"],
+): Subagent["status"] | null {
   switch (status) {
     case "completed":
     case "failed":
@@ -115,14 +115,14 @@ export function delegatedTaskTerminalStatus(
 }
 
 export type DyingNativeSubagent = {
-  readonly projection: Pick<OrchestrationV2ThreadProjection, "nodes" | "subagents" | "turnItems">;
+  readonly projection: Pick<ThreadProjection, "nodes" | "subagents" | "turnItems">;
   readonly subagent: Pick<
-    Extract<OrchestrationV2TurnItem, { readonly type: "subagent" }>,
+    Extract<TurnItem, { readonly type: "subagent" }>,
     "subagentId" | "origin" | "childThreadId" | "providerInstanceId"
   >;
 };
 
-export const nativeSubagentRef = (subagent: OrchestrationV2Subagent): DyingNativeSubagent["subagent"] => ({
+export const nativeSubagentRef = (subagent: Subagent): DyingNativeSubagent["subagent"] => ({
   subagentId: subagent.id,
   origin: subagent.origin,
   childThreadId: subagent.childThreadId,

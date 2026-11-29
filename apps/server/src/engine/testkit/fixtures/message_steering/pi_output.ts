@@ -1,7 +1,7 @@
 import { assert } from "@effect/vitest";
 import type { ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
 
-import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
+import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import {
   assertAssistantTextIncludes,
   assertBaseProjection,
@@ -22,7 +22,7 @@ function frameField(frame: unknown, key: string): unknown {
 
 /** Pi queues prompt streamingBehavior "steer" into the running turn without interruption or a second turn. */
 export function assertPiMessageSteeringOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   const outbound = transcript.entries.flatMap((entry) =>

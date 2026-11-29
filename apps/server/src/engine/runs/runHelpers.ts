@@ -1,14 +1,14 @@
 import * as DateTime from "effect/DateTime";
 import {
-  type OrchestrationV2ConversationMessage,
-  type OrchestrationV2Run,
-  orchestrationV2RunWorkStartedAt,
-  type OrchestrationV2ThreadProjection,
+  type ConversationMessage,
+  type Run,
+  runWorkStartedAt,
+  type ThreadProjection,
   RunId,
 } from "@mp-lb/simplcode-contracts";
 
 /** Run ordinals can skip values: a queued run moves past newer runs when it starts. */
-export function nextRunOrdinal(projection: Pick<OrchestrationV2ThreadProjection, "runs">): number {
+export function nextRunOrdinal(projection: Pick<ThreadProjection, "runs">): number {
   return projection.runs.reduce((max, run) => Math.max(max, run.ordinal), 0) + 1;
 }
 
@@ -17,9 +17,9 @@ export function nextRunOrdinal(projection: Pick<OrchestrationV2ThreadProjection,
  * Auto-drained agent messages continue active work; explicit queue starts reset it.
  */
 export function wakeWorkStartedAt(
-  projection: Pick<OrchestrationV2ThreadProjection, "runs" | "subagents">,
+  projection: Pick<ThreadProjection, "runs" | "subagents">,
   trigger: Pick<
-    OrchestrationV2ConversationMessage,
+    ConversationMessage,
     "createdBy" | "creationSource" | "senderThreadId"
   > & {
     readonly notification?: unknown;
@@ -27,7 +27,7 @@ export function wakeWorkStartedAt(
     readonly restartContinuationOfRunId?: RunId | undefined;
   },
   delivery: "immediate" | "automatic-queue" | "explicit-queue" = "immediate",
-): Pick<OrchestrationV2Run, "workStartedAt"> {
+): Pick<Run, "workStartedAt"> {
   if (
     trigger.notification === undefined &&
     trigger.delegatedCompletion === undefined &&
@@ -52,14 +52,14 @@ export function wakeWorkStartedAt(
       (left, right) =>
         DateTime.Order(right.startedAt, left.startedAt) || right.run.ordinal - left.run.ordinal,
     )[0]?.run;
-  return previous === undefined ? {} : { workStartedAt: orchestrationV2RunWorkStartedAt(previous) };
+  return previous === undefined ? {} : { workStartedAt: runWorkStartedAt(previous) };
 }
 
 /** Waiting runs only drain post-terminal output; their agent turn is over and still needs a wake. */
-export function isLiveRun(run: OrchestrationV2Run): boolean {
+export function isLiveRun(run: Run): boolean {
   return run.status === "starting" || run.status === "running";
 }
 
-export function hasLiveRun(projection: Pick<OrchestrationV2ThreadProjection, "runs">): boolean {
+export function hasLiveRun(projection: Pick<ThreadProjection, "runs">): boolean {
   return projection.runs.some(isLiveRun);
 }

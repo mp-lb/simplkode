@@ -1,7 +1,7 @@
 import { assert } from "@effect/vitest";
 import type { ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
 
-import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
+import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import { assertSemanticProjectionIntegrity, projectionFor } from "../shared.ts";
 
 /** Tool call ids Kiro reported `failed` after T3's `session/cancel`. */
@@ -23,7 +23,7 @@ export function kiroFailedAfterCancel(transcript: ProviderReplayTranscript): Arr
 
 /** Kiro fails the sub-agent and its running command on cancel; T3 shows both interrupted. */
 export function assertKiroSubagentInterruptOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   const failed = kiroFailedAfterCancel(transcript);

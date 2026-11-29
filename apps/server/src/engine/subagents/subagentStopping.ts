@@ -3,18 +3,18 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
 import {
-  isOrchestrationV2WorkActive,
-  type OrchestrationV2Command,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2ExecutionNode,
-  type OrchestrationV2ServerCommand,
-  type OrchestrationV2Subagent,
-  type OrchestrationV2ThreadProjection,
-  type OrchestrationV2TurnItem,
+  isWorkActive,
+  type EngineCommand,
+  type DomainEvent,
+  type ExecutionNode,
+  type ServerCommand,
+  type Subagent,
+  type ThreadProjection,
+  type TurnItem,
   type ThreadId,
 } from "@mp-lb/simplcode-contracts";
 import { isActiveRun } from "../commands/CommandPolicy.ts";
-import type { PendingOrchestrationEffectV2 } from "../effects/EffectOutbox.ts";
+import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 import type { ProjectionRecords } from "../storage/projections/ProjectionStore.ts";
 import {
   endOrphanedNativeSubagent,
@@ -50,10 +50,10 @@ export const makeSubagentStopping = (ctx: OrchestratorContext) => {
   const endNativeSubagentTrees = Effect.fn("Orchestrator.endNativeSubagentTrees")(
     function* (input: {
       readonly command: Extract<
-        OrchestrationV2ServerCommand,
+        ServerCommand,
         { readonly type: "run.interrupt" | "thread.background-work.settle" | "thread.stop" }
       >;
-      readonly events: Ref.Ref<Array<OrchestrationV2DomainEvent>>;
+      readonly events: Ref.Ref<Array<DomainEvent>>;
       readonly dying: ReadonlyArray<DyingNativeSubagent>;
       readonly childThreadIds: Set<ThreadId>;
       readonly now: DateTime.Utc;
@@ -118,9 +118,9 @@ export const makeSubagentStopping = (ctx: OrchestratorContext) => {
   );
 
   const dispatchSubagentStop = Effect.fn("Orchestrator.dispatchSubagentStop")(function* (
-    command: Extract<OrchestrationV2Command, { readonly type: "subagent.stop" }>,
-    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
-    effects: Ref.Ref<Array<PendingOrchestrationEffectV2>>,
+    command: Extract<EngineCommand, { readonly type: "subagent.stop" }>,
+    events: Ref.Ref<Array<DomainEvent>>,
+    effects: Ref.Ref<Array<PendingOrchestrationEffect>>,
   ) {
     const projection = yield* loadProjectionForCommand(command, [
       "runs",
@@ -146,7 +146,7 @@ export const makeSubagentStopping = (ctx: OrchestratorContext) => {
           (cause) => new OrchestratorProjectionError({ threadId: childThreadId, cause }),
         ),
       );
-      const active = isOrchestrationV2WorkActive(subagent.status);
+      const active = isWorkActive(subagent.status);
       if (
         active &&
         child !== null &&
@@ -231,7 +231,7 @@ export const makeSubagentStopping = (ctx: OrchestratorContext) => {
           providerTurnId: providerTurn.id,
           subagent: { id: subagent.id, nativeTaskId },
         },
-      } satisfies PendingOrchestrationEffectV2,
+      } satisfies PendingOrchestrationEffect,
     ]);
     return;
   });
@@ -239,13 +239,13 @@ export const makeSubagentStopping = (ctx: OrchestratorContext) => {
   /** Writes a parent's app-owned task, and sets its node and turn items to the task's status. */
   const writeAppOwnedTask = Effect.fn("Orchestrator.writeAppOwnedTask")(function* (input: {
     readonly command: Extract<
-      OrchestrationV2ServerCommand,
+      ServerCommand,
       { readonly type: "run.interrupt" | "thread.stop" | "subagent.stop" }
     >;
-    readonly events: Ref.Ref<Array<OrchestrationV2DomainEvent>>;
-    readonly task: OrchestrationV2Subagent;
-    readonly nodes: ReadonlyArray<OrchestrationV2ExecutionNode>;
-    readonly turnItems: ReadonlyArray<OrchestrationV2TurnItem>;
+    readonly events: Ref.Ref<Array<DomainEvent>>;
+    readonly task: Subagent;
+    readonly nodes: ReadonlyArray<ExecutionNode>;
+    readonly turnItems: ReadonlyArray<TurnItem>;
     readonly now: DateTime.Utc;
   }) {
     const { command, task, now } = input;
@@ -281,11 +281,11 @@ export const makeSubagentStopping = (ctx: OrchestratorContext) => {
   const cancelIdleOrphans = Effect.fn("Orchestrator.cancelIdleOrphans")(
     function* (input: {
       readonly command: Extract<
-        OrchestrationV2ServerCommand,
+        ServerCommand,
         { readonly type: "run.interrupt" | "thread.stop" }
       >;
-      readonly events: Ref.Ref<Array<OrchestrationV2DomainEvent>>;
-      readonly projection: Pick<OrchestrationV2ThreadProjection, "subagents" | "turnItems">;
+      readonly events: Ref.Ref<Array<DomainEvent>>;
+      readonly projection: Pick<ThreadProjection, "subagents" | "turnItems">;
     }) {
       const { command, events, projection } = input;
       const pending = yield* Ref.get(events);
@@ -294,7 +294,7 @@ export const makeSubagentStopping = (ctx: OrchestratorContext) => {
         ProjectionRecords<"runs" | "providerThreads" | "runtimeRequests" | "turnItems"> | null
       >();
       const idleChildren = new Map<ThreadId, boolean>();
-      let nodes: ReadonlyArray<OrchestrationV2ExecutionNode> | undefined;
+      let nodes: ReadonlyArray<ExecutionNode> | undefined;
       for (const recorded of projection.subagents) {
         const updated = pending.findLast(
           (event) => event.type === "subagent.updated" && event.payload.id === recorded.id,
@@ -303,7 +303,7 @@ export const makeSubagentStopping = (ctx: OrchestratorContext) => {
         if (
           task.origin !== "app_owned" ||
           task.childThreadId === null ||
-          !isOrchestrationV2WorkActive(task.status)
+          !isWorkActive(task.status)
         )
           continue;
         const childThreadId = task.childThreadId;

@@ -24,25 +24,25 @@ import type {
 import {
   type ChatAttachment,
   CommandId,
-  isOrchestrationV2WorkActive,
+  isWorkActive,
   MessageId,
   type ModelSelection,
-  type OrchestrationV2Actor,
-  type OrchestrationV2Command,
-  type OrchestrationV2ConversationMessage,
-  type OrchestrationV2CreationSource,
-  OrchestrationV2ForceStopThreadError,
-  type OrchestrationV2ForceStopThreadInput,
-  type OrchestrationV2ForceStopThreadResult,
-  type OrchestrationV2GetTurnItemResult,
-  type OrchestrationV2Run,
-  type OrchestrationV2ServerCommand,
-  OrchestrationV2StopWorkflowError,
-  type OrchestrationV2StopWorkflowInput,
-  type OrchestrationV2ThreadProjection,
-  type OrchestrationV2ThreadShellSnapshot,
-  type OrchestrationV2ThreadTranscript,
-  type OrchestrationV2TurnItem,
+  type Actor,
+  type EngineCommand,
+  type ConversationMessage,
+  type CreationSource,
+  ForceStopThreadError,
+  type ForceStopThreadInput,
+  type ForceStopThreadResult,
+  type GetTurnItemResult,
+  type Run,
+  type ServerCommand,
+  StopWorkflowError,
+  type StopWorkflowInput,
+  type ThreadProjection,
+  type ThreadShellSnapshot,
+  type ThreadTranscript,
+  type TurnItem,
   PROVIDER_SEND_TURN_MAX_FILE_BYTES,
   ProviderInstanceId,
   type ProviderSessionId,
@@ -55,7 +55,7 @@ import {
 import { delegatedTaskProgress } from "@mp-lb/simplcode-provider-core/server/subagentProjection";
 import {
   derivePendingBackgroundWork,
-} from "@mp-lb/simplcode-shared/orchestrationV2PendingBackgroundWork";
+} from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
 import { threadTranscriptHeader } from "@mp-lb/simplcode-shared/threadTranscript";
 import { AgentScope } from "@mp-lb/simplcode-shared/AgentScope";
 import { projectedRowEncodedBytes } from "../readModels/threadHistoryPaging.ts";
@@ -99,14 +99,14 @@ export { ACTIVE_RUN_STATUSES, isTerminalRunStatus, latestActiveRun } from "./thr
 type ThreadManagementSendMode = "auto" | "queue" | "steer" | "restart";
 
 interface ThreadManagementProvenance {
-  readonly createdBy: OrchestrationV2Actor;
-  readonly creationSource: OrchestrationV2CreationSource;
+  readonly createdBy: Actor;
+  readonly creationSource: CreationSource;
 }
 
 export function withCreationProvenance(
-  command: OrchestrationV2Command,
+  command: EngineCommand,
   provenance: ThreadManagementProvenance,
-): OrchestrationV2Command {
+): EngineCommand {
   switch (command.type) {
     case "thread.create": {
       // Only the server folds in a first message, so a client cannot.
@@ -135,19 +135,19 @@ export interface ThreadManagementSendInput {
   readonly freshContext?: boolean;
   /** Ask the run for a result as data matching this JSON Schema; it is queued, never steered. */
   readonly outputSchema?: Readonly<Record<string, Schema.Json>>;
-  readonly createdBy: OrchestrationV2Actor;
-  readonly creationSource: OrchestrationV2CreationSource;
+  readonly createdBy: Actor;
+  readonly creationSource: CreationSource;
 }
 
 export interface ThreadManagementSendResult {
-  readonly dispatch: Orchestrator.OrchestratorV2DispatchResult;
+  readonly dispatch: Orchestrator.OrchestratorDispatchResult;
   readonly projection: Pick<
-    OrchestrationV2ThreadProjection,
+    ThreadProjection,
     "thread" | "runs" | "messages" | "turnItems"
   >;
-  readonly message: OrchestrationV2ConversationMessage;
-  readonly run: OrchestrationV2Run;
-  readonly turnItem: Extract<OrchestrationV2TurnItem, { readonly type: "user_message" }> | null;
+  readonly message: ConversationMessage;
+  readonly run: Run;
+  readonly turnItem: Extract<TurnItem, { readonly type: "user_message" }> | null;
   readonly delivery: "started" | "queued" | "steered" | "restarted";
 }
 
@@ -170,10 +170,10 @@ export interface ThreadManagementWaitInput {
 
 export interface ThreadManagementWaitResult {
   readonly threadId: ThreadId;
-  readonly run: OrchestrationV2Run | null;
+  readonly run: Run | null;
   readonly timedOut: boolean;
   /** With `untilDelegatedWorkSettled`, once settled: the run with the thread's final answer. */
-  readonly resultRun?: OrchestrationV2Run;
+  readonly resultRun?: Run;
 }
 
 export interface ThreadManagementInterruptInput {
@@ -186,46 +186,46 @@ export interface ThreadManagementInterruptInput {
 export type ThreadManagementInterruptResult =
   | {
       readonly type: "interrupt_requested";
-      readonly run: OrchestrationV2Run;
-      readonly dispatch: Orchestrator.OrchestratorV2DispatchResult;
+      readonly run: Run;
+      readonly dispatch: Orchestrator.OrchestratorDispatchResult;
     }
   | { readonly type: "no_active_run" }
   | {
       readonly type: "already_terminal";
-      readonly run: OrchestrationV2Run & { readonly status: ThreadManagementTerminalRunStatus };
+      readonly run: Run & { readonly status: ThreadManagementTerminalRunStatus };
     };
 
-type ThreadManagementFailure = ThreadManagementError | Orchestrator.OrchestratorV2Error;
+type ThreadManagementFailure = ThreadManagementError | Orchestrator.OrchestratorError;
 
 export interface ThreadManagementServiceShape {
   readonly dispatch: (
-    command: OrchestrationV2ServerCommand,
+    command: ServerCommand,
   ) => Effect.Effect<
-    Orchestrator.OrchestratorV2DispatchResult,
-    Orchestrator.OrchestratorV2Error | ThreadManagementProviderInstanceDisabledError
+    Orchestrator.OrchestratorDispatchResult,
+    Orchestrator.OrchestratorError | ThreadManagementProviderInstanceDisabledError
   >;
-  readonly getThreadHistoryPage: Orchestrator.OrchestratorV2["Service"]["getThreadHistoryPage"];
-  readonly getTimelinePage: Orchestrator.OrchestratorV2["Service"]["getTimelinePage"];
-  readonly getMessageCount: Orchestrator.OrchestratorV2["Service"]["getMessageCount"];
-  readonly getRunCount: Orchestrator.OrchestratorV2["Service"]["getRunCount"];
-  readonly getMessagesById: Orchestrator.OrchestratorV2["Service"]["getMessagesById"];
+  readonly getThreadHistoryPage: Orchestrator.Orchestrator["Service"]["getThreadHistoryPage"];
+  readonly getTimelinePage: Orchestrator.Orchestrator["Service"]["getTimelinePage"];
+  readonly getMessageCount: Orchestrator.Orchestrator["Service"]["getMessageCount"];
+  readonly getRunCount: Orchestrator.Orchestrator["Service"]["getRunCount"];
+  readonly getMessagesById: Orchestrator.Orchestrator["Service"]["getMessagesById"];
   readonly getTurnItem: (input: {
     readonly threadId: ThreadId;
     readonly itemId: TurnItemId;
-  }) => Effect.Effect<OrchestrationV2GetTurnItemResult, Orchestrator.OrchestratorV2Error>;
-  readonly getThreadRecords: Orchestrator.OrchestratorV2["Service"]["getThreadRecords"];
+  }) => Effect.Effect<GetTurnItemResult, Orchestrator.OrchestratorError>;
+  readonly getThreadRecords: Orchestrator.Orchestrator["Service"]["getThreadRecords"];
   readonly getThreadProjection: (
     threadId: ThreadId,
-  ) => Effect.Effect<OrchestrationV2ThreadProjection, Orchestrator.OrchestratorV2Error>;
-  readonly getThreadSnapshot: Orchestrator.OrchestratorV2["Service"]["getThreadSnapshot"];
+  ) => Effect.Effect<ThreadProjection, Orchestrator.OrchestratorError>;
+  readonly getThreadSnapshot: Orchestrator.Orchestrator["Service"]["getThreadSnapshot"];
   readonly getThreadTranscript: (
     threadId: ThreadId,
   ) => Effect.Effect<
-    OrchestrationV2ThreadTranscript,
-    Orchestrator.OrchestratorV2Error | ThreadTranscriptTooLargeError,
+    ThreadTranscript,
+    Orchestrator.OrchestratorError | ThreadTranscriptTooLargeError,
     ServerEnvironment.ServerEnvironmentIdentity
   >;
-  readonly getThreadSnapshotWindow: Orchestrator.OrchestratorV2["Service"]["getThreadSnapshotWindow"];
+  readonly getThreadSnapshotWindow: Orchestrator.Orchestrator["Service"]["getThreadSnapshotWindow"];
   readonly getActiveThreadRecords: <K extends ProjectionRecordField>(
     input: { readonly threadId: ThreadId },
     fields: ReadonlyArray<K>,
@@ -239,19 +239,19 @@ export interface ThreadManagementServiceShape {
       ShellSnapshotOptions,
       "location" | "threadIds"
     >,
-  ) => Effect.Effect<OrchestrationV2ThreadShellSnapshot, Orchestrator.OrchestratorV2Error>;
-  readonly listActiveSubagentThreadIds: Orchestrator.OrchestratorV2["Service"]["listActiveSubagentThreadIds"];
-  readonly countThreads: Orchestrator.OrchestratorV2["Service"]["countThreads"];
+  ) => Effect.Effect<ThreadShellSnapshot, Orchestrator.OrchestratorError>;
+  readonly listActiveSubagentThreadIds: Orchestrator.Orchestrator["Service"]["listActiveSubagentThreadIds"];
+  readonly countThreads: Orchestrator.Orchestrator["Service"]["countThreads"];
   readonly readShellSnapshot: (
     options?: Pick<ShellSnapshotOptions, "location" | "familyOf" | "threadIds">,
   ) => Effect.Effect<
-    Effect.Effect<OrchestrationV2ThreadShellSnapshot, Orchestrator.OrchestratorV2Error>,
-    Orchestrator.OrchestratorV2Error
+    Effect.Effect<ThreadShellSnapshot, Orchestrator.OrchestratorError>,
+    Orchestrator.OrchestratorError
   >;
-  readonly getThreadShell: Orchestrator.OrchestratorV2["Service"]["getThreadShell"];
-  readonly listAppOwnedChildThreadIds: Orchestrator.OrchestratorV2["Service"]["listAppOwnedChildThreadIds"];
-  readonly getThreadLinkMetadata: Orchestrator.OrchestratorV2["Service"]["getThreadLinkMetadata"];
-  readonly getThreadTitles: Orchestrator.OrchestratorV2["Service"]["getThreadTitles"];
+  readonly getThreadShell: Orchestrator.Orchestrator["Service"]["getThreadShell"];
+  readonly listAppOwnedChildThreadIds: Orchestrator.Orchestrator["Service"]["listAppOwnedChildThreadIds"];
+  readonly getThreadLinkMetadata: Orchestrator.Orchestrator["Service"]["getThreadLinkMetadata"];
+  readonly getThreadTitles: Orchestrator.Orchestrator["Service"]["getThreadTitles"];
   readonly sendToThread: (
     input: ThreadManagementSendInput,
   ) => Effect.Effect<ThreadManagementSendResult, ThreadManagementFailure>;
@@ -274,15 +274,15 @@ export interface ThreadManagementServiceShape {
     input: ThreadManagementInterruptInput,
   ) => Effect.Effect<ThreadManagementInterruptResult, ThreadManagementFailure>;
   readonly stopWorkflow: (
-    input: OrchestrationV2StopWorkflowInput,
-  ) => Effect.Effect<void, OrchestrationV2StopWorkflowError>;
+    input: StopWorkflowInput,
+  ) => Effect.Effect<void, StopWorkflowError>;
   /**
    * Kills the thread's agent for a provider that no longer responds, then ends
    * its turn as interrupted. Never kills a process other working threads share.
    */
   readonly forceStopThread: (
-    input: OrchestrationV2ForceStopThreadInput,
-  ) => Effect.Effect<OrchestrationV2ForceStopThreadResult, OrchestrationV2ForceStopThreadError>;
+    input: ForceStopThreadInput,
+  ) => Effect.Effect<ForceStopThreadResult, ForceStopThreadError>;
   readonly awaitBackgroundTasks: (input: {
     readonly threadId: ThreadId;
     readonly taskIds: ReadonlyArray<string>;
@@ -297,36 +297,36 @@ export interface ThreadManagementServiceShape {
     readonly reason?: string | undefined;
   }) => Effect.Effect<
     void,
-    Orchestrator.OrchestratorV2Error | ThreadManagementProviderInstanceDisabledError
+    Orchestrator.OrchestratorError | ThreadManagementProviderInstanceDisabledError
   >;
-  readonly getThreadEventSequence: Orchestrator.OrchestratorV2["Service"]["getThreadEventSequence"];
-  readonly recoverDelegatedTask: Orchestrator.OrchestratorV2["Service"]["recoverDelegatedTask"];
-  readonly cancelDelegatedTask: Orchestrator.OrchestratorV2["Service"]["cancelDelegatedTask"];
-  readonly delegatedTaskResultPending: Orchestrator.OrchestratorV2["Service"]["delegatedTaskResultPending"];
-  readonly streamStoredEvents: Orchestrator.OrchestratorV2["Service"]["streamStoredEvents"];
-  readonly streamStoredEventsFrom: Orchestrator.OrchestratorV2["Service"]["streamStoredEventsFrom"];
-  readonly streamDomainEvents: Orchestrator.OrchestratorV2["Service"]["streamDomainEvents"];
+  readonly getThreadEventSequence: Orchestrator.Orchestrator["Service"]["getThreadEventSequence"];
+  readonly recoverDelegatedTask: Orchestrator.Orchestrator["Service"]["recoverDelegatedTask"];
+  readonly cancelDelegatedTask: Orchestrator.Orchestrator["Service"]["cancelDelegatedTask"];
+  readonly delegatedTaskResultPending: Orchestrator.Orchestrator["Service"]["delegatedTaskResultPending"];
+  readonly streamStoredEvents: Orchestrator.Orchestrator["Service"]["streamStoredEvents"];
+  readonly streamStoredEventsFrom: Orchestrator.Orchestrator["Service"]["streamStoredEventsFrom"];
+  readonly streamDomainEvents: Orchestrator.Orchestrator["Service"]["streamDomainEvents"];
 }
 
 export class ThreadManagementService extends Context.Service<
   ThreadManagementService,
   ThreadManagementServiceShape
->()("t3/orchestration-v2/ThreadManagementService") {}
+>()("simplcode/engine/ThreadManagementService") {}
 
 const FORCE_STOP_REASON = "Force stopped by user";
 
 const FORCE_STOP_RELEASE_WAIT = "10 seconds";
 
-const isForceStopThreadError = Schema.is(OrchestrationV2ForceStopThreadError);
+const isForceStopThreadError = Schema.is(ForceStopThreadError);
 
 const make = Effect.gen(function* () {
   const threadDispatch = yield* ThreadCommandExecutor.ThreadCommandExecutor;
-  const orchestrator = yield* Orchestrator.OrchestratorV2;
-  const sessions = yield* ProviderSessionManager.ProviderSessionManagerV2;
+  const orchestrator = yield* Orchestrator.Orchestrator;
+  const sessions = yield* ProviderSessionManager.ProviderSessionManager;
   const layerScope = yield* Effect.scope;
   const agentScope = yield* AgentScope;
   const serverSettings = yield* ServerSettings.ServerSettingsService;
-  const receipts = yield* CommandReceiptStore.CommandReceiptStoreV2;
+  const receipts = yield* CommandReceiptStore.CommandReceiptStore;
 
   const assertProviderInstanceEnabled: ThreadManagementServiceShape["assertProviderInstanceEnabled"] =
     (input) =>
@@ -362,7 +362,7 @@ const make = Effect.gen(function* () {
     orchestrator.getThreadSnapshot(threadId);
   // Full-thread exports can otherwise hold every SQLite reader and stall ordinary thread opens.
   const transcriptExportPermits = yield* Semaphore.make(2);
-  const getThreadTranscript = Effect.fn("orchestrationV2.threadManagement.getThreadTranscript")(
+  const getThreadTranscript = Effect.fn("engine.threadManagement.getThreadTranscript")(
     function* (threadId: ThreadId) {
       const byteFloor = yield* orchestrator.getTranscriptByteFloor(
         threadId,
@@ -402,7 +402,7 @@ const make = Effect.gen(function* () {
   ) =>
     orchestrator.getThreadSnapshotWindow(threadId, options);
 
-  const assertDispatchTargetEnabled = (command: OrchestrationV2ServerCommand) => {
+  const assertDispatchTargetEnabled = (command: ServerCommand) => {
     switch (command.type) {
       case "message.dispatch":
         return orchestrator.getThreadRecords(command.threadId, []).pipe(
@@ -483,7 +483,7 @@ const make = Effect.gen(function* () {
     }
 
     let dispatchMode: Extract<
-      OrchestrationV2Command,
+      EngineCommand,
       { readonly type: "message.dispatch" }
     >["dispatchMode"];
     if ((explicitSteer || mode === "auto") && steerableRun !== undefined) {
@@ -528,7 +528,7 @@ const make = Effect.gen(function* () {
       projection.turnItems.find(
         (
           candidate,
-        ): candidate is Extract<OrchestrationV2TurnItem, { readonly type: "user_message" }> =>
+        ): candidate is Extract<TurnItem, { readonly type: "user_message" }> =>
           candidate.type === "user_message" && candidate.messageId === input.messageId,
       ) ?? null;
     if (
@@ -660,7 +660,7 @@ const make = Effect.gen(function* () {
     // A restart cuts a run and continues it as a new run. Follow that chain,
     // so a cut run is not the answer while its continuation is pending.
     // Runs per matching event and is already covered by the waitForThread span.
-    const outcome = Effect.fnUntraced(function* (runs: ReadonlyArray<OrchestrationV2Run>) {
+    const outcome = Effect.fnUntraced(function* (runs: ReadonlyArray<Run>) {
       const current = runs.find((candidate) => candidate.id === selectedRun.id);
       if (current === undefined) {
         return yield* new ThreadManagementRunNotFoundError({
@@ -699,8 +699,8 @@ const make = Effect.gen(function* () {
         .pipe(Effect.mapError(loadError));
       return pending ? undefined : progress.resultRun;
     });
-    const evaluate = Effect.fn("orchestrationV2.threadManagement.evaluate")(function* (
-      runs: ReadonlyArray<OrchestrationV2Run>,
+    const evaluate = Effect.fn("engine.threadManagement.evaluate")(function* (
+      runs: ReadonlyArray<Run>,
     ) {
       const current = yield* outcome(runs);
       if (!current.settled || !untilDelegatedWorkSettled) {
@@ -789,7 +789,7 @@ const make = Effect.gen(function* () {
     if (explicitRun !== undefined && isTerminalRunStatus(explicitRun.status)) {
       return {
         type: "already_terminal",
-        run: explicitRun as OrchestrationV2Run & {
+        run: explicitRun as Run & {
           readonly status: ThreadManagementTerminalRunStatus;
         },
       } as const;
@@ -849,13 +849,13 @@ const make = Effect.gen(function* () {
             latestActiveRun(records) ??
             records.runs
               .filter((run) => run.status !== "queued")
-              .reduce<OrchestrationV2Run | undefined>(
+              .reduce<Run | undefined>(
                 (current, run) =>
                   current === undefined || run.ordinal > current.ordinal ? run : current,
                 undefined,
               );
           if (input.runId !== undefined && input.runId !== target?.id) {
-            return yield* new OrchestrationV2ForceStopThreadError({
+            return yield* new ForceStopThreadError({
               threadId: input.threadId,
               reason: "superseded",
             });
@@ -932,7 +932,7 @@ const make = Effect.gen(function* () {
           .detach({ providerSessionId, threadId: input.threadId, detail: FORCE_STOP_REASON })
           .pipe(
             Effect.catchCause((cause) =>
-              Effect.logWarning("orchestration-v2.force-stop-detach-failed", {
+              Effect.logWarning("engine.force-stop-detach-failed", {
                 threadId: input.threadId,
                 cause,
               }),
@@ -943,7 +943,7 @@ const make = Effect.gen(function* () {
       const sharedWith = new Set<ThreadId>();
       const releases: Array<{
         readonly providerSessionId: ProviderSessionId;
-        readonly fiber: Fiber.Fiber<boolean, ProviderSessionManager.ProviderSessionManagerV2Error>;
+        readonly fiber: Fiber.Fiber<boolean, ProviderSessionManager.ProviderSessionManagerError>;
       }> = [];
       for (const providerSessionId of sessionIds) {
         if (!(yield* sessions.isLive(providerSessionId))) continue;
@@ -996,7 +996,7 @@ const make = Effect.gen(function* () {
         Effect.mapError((cause) =>
           isForceStopThreadError(cause)
             ? cause
-            : new OrchestrationV2ForceStopThreadError({ threadId: input.threadId, cause }),
+            : new ForceStopThreadError({ threadId: input.threadId, cause }),
         ),
       ),
   );
@@ -1010,11 +1010,11 @@ const make = Effect.gen(function* () {
         .pipe(
           Effect.mapError(
             (cause) =>
-              new OrchestrationV2StopWorkflowError({ ...input, reason: "unavailable", cause }),
+              new StopWorkflowError({ ...input, reason: "unavailable", cause }),
           ),
         );
       if (records.thread.deletedAt !== null) {
-        return yield* new OrchestrationV2StopWorkflowError({ ...input, reason: "unavailable" });
+        return yield* new StopWorkflowError({ ...input, reason: "unavailable" });
       }
       const task = records.subagents.find((candidate) => candidate.id === input.subagentId);
       if (
@@ -1023,10 +1023,10 @@ const make = Effect.gen(function* () {
         task.workflow === undefined ||
         task.status !== "running"
       ) {
-        return yield* new OrchestrationV2StopWorkflowError({ ...input, reason: "not-running" });
+        return yield* new StopWorkflowError({ ...input, reason: "not-running" });
       }
       if (task.origin !== "provider_native" || task.driver !== "claudeAgent") {
-        return yield* new OrchestrationV2StopWorkflowError({ ...input, reason: "unsupported" });
+        return yield* new StopWorkflowError({ ...input, reason: "unsupported" });
       }
       const providerThreadId =
         task.providerThreadId ??
@@ -1040,28 +1040,28 @@ const make = Effect.gen(function* () {
       );
       const taskId = task.nativeTaskRef?.nativeId;
       if (providerThread?.providerSessionId == null || taskId == null || taskId.length === 0) {
-        return yield* new OrchestrationV2StopWorkflowError({ ...input, reason: "unavailable" });
+        return yield* new StopWorkflowError({ ...input, reason: "unavailable" });
       }
       const runtime = yield* sessions
         .get(providerThread.providerSessionId)
         .pipe(
           Effect.mapError(
             (cause) =>
-              new OrchestrationV2StopWorkflowError({ ...input, reason: "unavailable", cause }),
+              new StopWorkflowError({ ...input, reason: "unavailable", cause }),
           ),
         );
       if (Option.isNone(runtime)) {
-        return yield* new OrchestrationV2StopWorkflowError({ ...input, reason: "unavailable" });
+        return yield* new StopWorkflowError({ ...input, reason: "unavailable" });
       }
       if (runtime.value.stopTask === undefined) {
-        return yield* new OrchestrationV2StopWorkflowError({ ...input, reason: "unsupported" });
+        return yield* new StopWorkflowError({ ...input, reason: "unsupported" });
       }
       // Bounded so a provider that never answers cannot hold the thread lock.
       yield* runtime.value.stopTask({ providerThread, taskId }).pipe(
         Effect.timeout("15 seconds"),
         Effect.mapError(
           (cause) =>
-            new OrchestrationV2StopWorkflowError({
+            new StopWorkflowError({
               ...input,
               reason: "stop-failed",
               cause,
@@ -1151,9 +1151,9 @@ const make = Effect.gen(function* () {
       (task) =>
         (task.origin === "provider_native" &&
           task.runId !== null &&
-          isOrchestrationV2WorkActive(task.status)) ||
+          isWorkActive(task.status)) ||
         (task.origin === "app_owned" &&
-          (isOrchestrationV2WorkActive(task.status) ||
+          (isWorkActive(task.status) ||
             (task.runId !== null &&
               task.completionDelivery?.state !== "acknowledged" &&
               task.completionDelivery?.state !== "delivered" &&
@@ -1179,13 +1179,13 @@ const make = Effect.gen(function* () {
   )(function* (input) {
     const { subagents } = yield* orchestrator.getThreadRecords(input.threadId, ["subagents"]);
     const failures: Array<
-      Orchestrator.OrchestratorV2Error | ThreadManagementProviderInstanceDisabledError
+      Orchestrator.OrchestratorError | ThreadManagementProviderInstanceDisabledError
     > = [];
     const activeChildThreadIds = new Set(
       subagents.flatMap((task) =>
         task.origin === "app_owned" &&
         task.childThreadId !== null &&
-        isOrchestrationV2WorkActive(task.status)
+        isWorkActive(task.status)
           ? [task.childThreadId]
           : [],
       ),
@@ -1315,10 +1315,10 @@ const make = Effect.gen(function* () {
 export const layer: Layer.Layer<
   ThreadManagementService,
   never,
-  | Orchestrator.OrchestratorV2
-  | ProviderSessionManager.ProviderSessionManagerV2
+  | Orchestrator.Orchestrator
+  | ProviderSessionManager.ProviderSessionManager
   | ServerSettings.ServerSettingsService
-  | CommandReceiptStore.CommandReceiptStoreV2
+  | CommandReceiptStore.CommandReceiptStore
 > = Layer.effect(ThreadManagementService, make).pipe(
   Layer.provide(ThreadCommandExecutor.layer),
 );

@@ -1,4 +1,4 @@
-import { NodeId, ThreadId, TurnItemId, type OrchestrationV2TurnItem } from "@mp-lb/simplcode-contracts";
+import { NodeId, ThreadId, TurnItemId, type TurnItem } from "@mp-lb/simplcode-contracts";
 import {
   MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH,
   MAX_TOOL_OUTPUT_IMAGES,
@@ -32,7 +32,7 @@ const itemBase = {
   updatedAt: now,
 } as const;
 
-function toolItem(output: unknown, toolName = "Read"): OrchestrationV2TurnItem {
+function toolItem(output: unknown, toolName = "Read"): TurnItem {
   return {
     ...itemBase,
     type: "dynamic_tool",
@@ -42,7 +42,7 @@ function toolItem(output: unknown, toolName = "Read"): OrchestrationV2TurnItem {
   };
 }
 
-function outputOf(item: OrchestrationV2TurnItem): unknown {
+function outputOf(item: TurnItem): unknown {
   return item.type === "dynamic_tool" ? item.output : undefined;
 }
 

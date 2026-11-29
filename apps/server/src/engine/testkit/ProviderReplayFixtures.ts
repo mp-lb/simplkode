@@ -1,6 +1,6 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import type { OrchestrationV2DomainEvent, ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
+import type { DomainEvent, ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
@@ -18,8 +18,8 @@ import {
   type ProviderOrchestratorReplayVariant,
 } from "./fixtures/shared.ts";
 import {
-  runOrchestratorV2ProviderReplayScenario,
-  type OrchestratorV2ProviderReplayHarness,
+  runOrchestratorProviderReplayScenario,
+  type OrchestratorProviderReplayHarness,
 } from "./ProviderReplayHarness.ts";
 import { materializeReplayTranscriptRuntimeInstructions } from "./ReplayRuntimeInstructions.ts";
 
@@ -77,7 +77,7 @@ function transcriptEntriesThroughLabel(
   };
 }
 
-function isStreamingAssistantEvent(event: OrchestrationV2DomainEvent): boolean {
+function isStreamingAssistantEvent(event: DomainEvent): boolean {
   switch (event.type) {
     case "node.updated":
       return event.payload.kind === "assistant_message" && event.payload.status === "running";
@@ -104,7 +104,7 @@ interface ReplayFixtureRun<
   Error,
   WorkspaceError = never,
 > extends ReplayFixtureCase {
-  readonly harness: OrchestratorV2ProviderReplayHarness<Transcript, Error>;
+  readonly harness: OrchestratorProviderReplayHarness<Transcript, Error>;
   /** Rewrites recorded workspace paths to the replay workspace, for drivers that record them. */
   readonly materializeWorkspace?: (
     transcript: ProviderReplayTranscript,
@@ -148,7 +148,7 @@ const runFixtureProvider = Effect.fn("runOrchestratorReplayFixture")(function* <
     },
   };
 
-  const result = yield* runOrchestratorV2ProviderReplayScenario(scenario, input.harness, {
+  const result = yield* runOrchestratorProviderReplayScenario(scenario, input.harness, {
     ...(input.driver.runContinuationWorker === true ? { runContinuationWorker: true } : {}),
     ...(input.providerInstances === undefined
       ? {}
@@ -189,7 +189,7 @@ const runFixtureProvider = Effect.fn("runOrchestratorReplayFixture")(function* <
   return result;
 });
 
-/** Replays one fixture variant through OrchestratorV2 and runs the shared output checks. */
+/** Replays one fixture variant through Orchestrator and runs the shared output checks. */
 export function runReplayFixture<
   Transcript extends ProviderReplayTranscript,
   Error,
@@ -222,7 +222,7 @@ export function itRunsReplayFixtures<E>(
         .filter((provider) => provider.driver === driver)
         .map((provider) => [fixture.name, provider.driver, fixture, provider] as const),
     ),
-  )("runs %s/%s through OrchestratorV2 using deterministic replay", ([, , fixture, provider]) =>
+  )("runs %s/%s through Orchestrator using deterministic replay", ([, , fixture, provider]) =>
     run({ fixtureName: fixture.name, buildInput: fixture.buildInput, driver: provider }),
   );
 }

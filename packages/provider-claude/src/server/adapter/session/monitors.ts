@@ -4,7 +4,7 @@ import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Ref from "effect/Ref";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import type { OrchestrationV2PendingBackgroundTask } from "@mp-lb/simplcode-contracts";
+import type { PendingBackgroundTask } from "@mp-lb/simplcode-contracts";
 import {
   isClaudeEmptyTaskNotificationSuccess,
   isClaudeTaskNotificationOriginResult,
@@ -120,9 +120,9 @@ export const makeClaudeSessionMonitors = (ctx: ClaudeSessionState) => {
   });
   const publishedPendingBackgroundTasks = (
     nativeThreadId: string | null,
-    roster: ReadonlyMap<string, OrchestrationV2PendingBackgroundTask>,
+    roster: ReadonlyMap<string, PendingBackgroundTask>,
     awaitedTaskIds: ReadonlySet<string>,
-  ): ReadonlyArray<OrchestrationV2PendingBackgroundTask> => {
+  ): ReadonlyArray<PendingBackgroundTask> => {
     const tasks = claudePendingBackgroundTasksFromRoster(roster, awaitedTaskIds);
     return nativeThreadId !== null && scheduledWakeupsByNativeThread.has(nativeThreadId)
       ? [...tasks, CLAUDE_SCHEDULED_WAKEUP_TASK]

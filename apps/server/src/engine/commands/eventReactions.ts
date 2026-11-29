@@ -3,13 +3,13 @@ import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import {
   CommandId,
-  isOrchestrationV2WorkActive,
-  type OrchestrationV2StoredEvent,
+  isWorkActive,
+  type StoredEvent,
   type ThreadId,
 } from "@mp-lb/simplcode-contracts";
 import {
   backgroundWorkHoldsCompletion,
-} from "@mp-lb/simplcode-shared/orchestrationV2PendingBackgroundWork";
+} from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
 import type { OrchestratorContext } from "./orchestratorContext.ts";
 import type { RunUpdateReactions } from "../runs/runUpdateReactions.ts";
 
@@ -120,10 +120,10 @@ export const startEventReactions = Effect.fnUntraced(function* (ctx: Orchestrato
   // result yet. When that work settles there is no run update to finalize it, so these events
   // do it. A roster counts when a task seen holding leaves it, since that may be one follow-up's.
   const holdingTaskIdsByProviderThread = new Map<string, ReadonlySet<string>>();
-  const settlesChildWork = (stored: OrchestrationV2StoredEvent) => {
+  const settlesChildWork = (stored: StoredEvent) => {
     const { event } = stored;
     if (event.type === "subagent.updated")
-      return !isOrchestrationV2WorkActive(event.payload.status);
+      return !isWorkActive(event.payload.status);
     if (event.type !== "provider-thread.updated") return false;
     const holding = new Set(
       (event.payload.pendingBackgroundTasks ?? [])

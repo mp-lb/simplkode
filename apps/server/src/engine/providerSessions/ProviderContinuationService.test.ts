@@ -7,8 +7,8 @@ import {
   ProviderThreadId,
   RunId,
   ThreadId,
-  type OrchestrationV2ThreadProjection,
-  type OrchestrationV2Notification,
+  type ThreadProjection,
+  type EngineNotification,
 } from "@mp-lb/simplcode-contracts";
 import * as Clock from "effect/Clock";
 import * as Deferred from "effect/Deferred";
@@ -35,7 +35,7 @@ const delegatedMessageId = MessageId.make("message-provider-continuation-delegat
 const projection = {
   thread: { archivedAt: null, deletedAt: null },
   messages: [],
-} as unknown as OrchestrationV2ThreadProjection;
+} as unknown as ThreadProjection;
 
 const request = (
   dispatchIfCurrent?: ProviderContinuationRequests.ProviderContinuationRequest["dispatchIfCurrent"],
@@ -65,7 +65,7 @@ const delegatedProjection = (disposition: "open" | "stopped" | "disposed" = "ope
         },
       },
     ],
-  }) as unknown as OrchestrationV2ThreadProjection;
+  }) as unknown as ThreadProjection;
 
 const makeGuard = Effect.fnUntraced(function* (completed?: Deferred.Deferred<void>) {
   const generation = yield* Ref.make(0);
@@ -94,7 +94,7 @@ const makeGuard = Effect.fnUntraced(function* (completed?: Deferred.Deferred<voi
 
 function layerTest(input: {
   readonly dispatched: Queue.Queue<unknown>;
-  readonly getThreadRecords: () => Effect.Effect<OrchestrationV2ThreadProjection>;
+  readonly getThreadRecords: () => Effect.Effect<ThreadProjection>;
   readonly beforeDispatch?: (threadId: ThreadId) => Effect.Effect<void>;
 }) {
   const layerThreads = Layer.mock(ThreadManagementService.ThreadManagementService)({
@@ -136,7 +136,7 @@ describe("ProviderContinuationService", () => {
             delegatedCompletion: { parentRunId, generation: 1, taskIds: [] },
           },
         ],
-      } as unknown as OrchestrationV2ThreadProjection;
+      } as unknown as ThreadProjection;
       yield* Effect.gen(function* () {
         const requests = yield* ProviderContinuationRequests.ProviderContinuationRequests;
         yield* requests.offer({
@@ -183,7 +183,7 @@ describe("ProviderContinuationService", () => {
         const command = (yield* Queue.take(dispatched)) as {
           readonly creationSource: string;
           readonly text: string;
-          readonly notification: OrchestrationV2Notification;
+          readonly notification: EngineNotification;
         };
         assert.notEqual(command.creationSource, "provider");
         assert.equal(command.creationSource, "server");
@@ -524,7 +524,7 @@ describe("ProviderContinuationService", () => {
               Effect.succeed({
                 ...delegatedProjection(),
                 messages: [{ id: delegatedMessageId }],
-              } as unknown as OrchestrationV2ThreadProjection),
+              } as unknown as ThreadProjection),
           }),
         ),
         Effect.scoped,

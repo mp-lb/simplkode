@@ -7,7 +7,7 @@ import {
   ThreadId,
   TurnItemId,
   type ApplicationStoredEvent,
-  type OrchestrationV2DomainEvent,
+  type DomainEvent,
 } from "@mp-lb/simplcode-contracts";
 import { assert, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
@@ -49,7 +49,7 @@ layer("OrchestrationEventStore", (it) => {
       const now = yield* DateTime.now;
       const threadId = ThreadId.make("thread:large-shell-body");
       const input = "x".repeat(9 * 1024 * 1024);
-      const event: OrchestrationV2DomainEvent = {
+      const event: DomainEvent = {
         id: EventId.make("event:large-shell-body:replay"),
         type: "turn-item.updated",
         threadId,
@@ -145,7 +145,7 @@ layer("OrchestrationEventStore", (it) => {
             completedAt: null,
             updatedAt: now,
           },
-        }) satisfies OrchestrationV2DomainEvent;
+        }) satisfies DomainEvent;
       const item = (index: number, progress: string, nextPrompt = prompt) =>
         ({
           id: EventId.make(`event:subagent-prompt:item:${index}`),
@@ -177,7 +177,7 @@ layer("OrchestrationEventStore", (it) => {
             completedAt: null,
             updatedAt: now,
           },
-        }) satisfies OrchestrationV2DomainEvent;
+        }) satisfies DomainEvent;
       const events = [
         subagent(0, "Reading files"),
         item(0, "Reading files"),
@@ -254,7 +254,7 @@ layer("OrchestrationEventStore", (it) => {
           completedAt: null,
           updatedAt: now,
         },
-      } satisfies OrchestrationV2DomainEvent;
+      } satisfies DomainEvent;
       const rolledBack = yield* sql
         .withTransaction(
           store

@@ -1,8 +1,5 @@
 import type { SessionId } from "@mp-lb/simplcode-sessions";
-import {
-  isOrchestrationV2WorkActive,
-  ThreadId,
-} from "@mp-lb/simplcode-contracts";
+import { isWorkActive, ThreadId } from "@mp-lb/simplcode-contracts";
 import * as Effect from "effect/Effect";
 import { newIds } from "../newIds.ts";
 import { rejected } from "../rejected.ts";
@@ -30,8 +27,7 @@ export const stopSession = (
       });
     }
     const task = native.task;
-    if (task?.runId == null || !isOrchestrationV2WorkActive(task.status))
-      return;
+    if (task?.runId == null || !isWorkActive(task.status)) return;
     yield* dispatch(deps, {
       type: "subagent.stop",
       commandId: newIds.command(),

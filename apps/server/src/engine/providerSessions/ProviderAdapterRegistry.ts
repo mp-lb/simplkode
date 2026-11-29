@@ -1,7 +1,7 @@
 import {
   ProviderInstanceId,
   ProviderSetupError,
-  type OrchestrationV2ProviderCapabilities,
+  type ProviderCapabilities,
   type ServerProvider,
 } from "@mp-lb/simplcode-contracts";
 import * as Context from "effect/Context";
@@ -50,7 +50,7 @@ interface ProviderAdapterRegistryV2Shape {
       readonly driver: ProviderAdapter.ProviderAdapterV2["Service"]["driver"];
       readonly continuationKey: string;
       readonly enabled: boolean;
-      readonly capabilities: OrchestrationV2ProviderCapabilities;
+      readonly capabilities: ProviderCapabilities;
     },
     ProviderAdapterRegistryV2Error
   >;
@@ -59,7 +59,7 @@ interface ProviderAdapterRegistryV2Shape {
 export class ProviderAdapterRegistryV2 extends Context.Service<
   ProviderAdapterRegistryV2,
   ProviderAdapterRegistryV2Shape
->()("t3/orchestration-v2/ProviderAdapterRegistry/ProviderAdapterRegistryV2") {}
+>()("simplcode/engine/ProviderAdapterRegistry/ProviderAdapterRegistryV2") {}
 
 export const layerFromProviderInstanceRegistry: Layer.Layer<
   ProviderAdapterRegistryV2,

@@ -1,15 +1,15 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import {
-  type OrchestrationV2ConversationMessage,
-  type OrchestrationV2Run,
-  type OrchestrationV2ThreadProjection,
-  type OrchestrationV2TurnItem,
+  type ConversationMessage,
+  type Run,
+  type ThreadProjection,
+  type TurnItem,
   type RunId,
   type ThreadId,
   TurnItemId,
 } from "@mp-lb/simplcode-contracts";
-import { runRanAfter } from "@mp-lb/simplcode-shared/orchestrationV2ThreadError";
+import { runRanAfter } from "@mp-lb/simplcode-shared/engineThreadError";
 import {
   anchorsModelSwitch,
   isModelSwitchCandidate,
@@ -57,7 +57,7 @@ import type { ProjectionWindow } from "./ProjectionStore.ts";
 const matchesNothing = (...filters: ReadonlyArray<ReadonlyArray<unknown> | undefined>) =>
   filters.some((values) => values?.length === 0);
 
-function messageIdForTurnItem(item: OrchestrationV2TurnItem): string | null {
+function messageIdForTurnItem(item: TurnItem): string | null {
   switch (item.type) {
     case "user_message":
     case "assistant_message":
@@ -68,10 +68,10 @@ function messageIdForTurnItem(item: OrchestrationV2TurnItem): string | null {
 }
 
 function sortMessagesByTurnItemOrder(
-  messages: ReadonlyArray<OrchestrationV2ConversationMessage>,
-  turnItems: ReadonlyArray<OrchestrationV2TurnItem>,
+  messages: ReadonlyArray<ConversationMessage>,
+  turnItems: ReadonlyArray<TurnItem>,
   messageOrdinals = new Map<string, number>(),
-): Array<OrchestrationV2ConversationMessage> {
+): Array<ConversationMessage> {
   for (const turnItem of turnItems) {
     const messageId = messageIdForTurnItem(turnItem);
     if (messageId === null) {
@@ -194,7 +194,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
    */
   const commandTurnItems = Effect.fn("ProjectionStore.commandTurnItems")(function* (
     threadId: ThreadId,
-    runs: ReadonlyArray<OrchestrationV2Run>,
+    runs: ReadonlyArray<Run>,
     recentRunIds: ReadonlyArray<RunId>,
   ) {
     const errors = yield* sql<PayloadRow>`
@@ -215,7 +215,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
     for (const run of runs) if (run.freshContext === true) read.add(run.id);
     const prompts = yield* readPrompts([...read]);
     const shownMessageIds = new Set<string>();
-    const showPrompts = (items: ReadonlyArray<OrchestrationV2TurnItem>) => {
+    const showPrompts = (items: ReadonlyArray<TurnItem>) => {
       for (const item of items) {
         if (item.type === "user_message" && isShownUserMessageItem(item)) {
           shownMessageIds.add(item.messageId);
@@ -1040,7 +1040,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
       // Only user items can name a user message, so a user-only read needs no assistant items.
       const userOnly = messages.every((message) => message.role === "user");
       // The loaded items already order the messages when they hold every item the lookup reads.
-      const loadsEveryItemOf = (type: OrchestrationV2TurnItem["type"]) =>
+      const loadsEveryItemOf = (type: TurnItem["type"]) =>
         window === undefined &&
         promptRuns === null &&
         (fields === undefined || fields.includes("turnItems")) &&
@@ -1096,7 +1096,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
         contextTransfers,
         visibleTurnItems: [],
         updatedAt: thread.updatedAt,
-      } satisfies OrchestrationV2ThreadProjection;
+      } satisfies ThreadProjection;
       return projection;
     },
     (effect, threadId, _window?, _fields?, _filter?) =>

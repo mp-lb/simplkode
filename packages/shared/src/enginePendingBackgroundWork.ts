@@ -1,20 +1,20 @@
 import type {
-  OrchestrationV2PendingBackgroundTask,
-  OrchestrationV2ProviderThread,
-  OrchestrationV2Run,
-  OrchestrationV2TurnItem,
+  PendingBackgroundTask,
+  ProviderThread,
+  Run,
+  TurnItem,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
-import { isOrchestrationV2WorkActive } from "@mp-lb/simplcode-contracts";
+import { isWorkActive } from "@mp-lb/simplcode-contracts";
 
 
-const BACKGROUND_TURN_ITEM_TYPES = new Set<OrchestrationV2TurnItem["type"]>([
+const BACKGROUND_TURN_ITEM_TYPES = new Set<TurnItem["type"]>([
   "command_execution",
   "dynamic_tool",
   "subagent",
 ]);
 
-const TERMINAL_RUN_STATUSES = new Set<OrchestrationV2Run["status"]>([
+const TERMINAL_RUN_STATUSES = new Set<Run["status"]>([
   "cancelled",
   "completed",
   "failed",
@@ -23,7 +23,7 @@ const TERMINAL_RUN_STATUSES = new Set<OrchestrationV2Run["status"]>([
 ]);
 
 // waiting is completed work awaiting checkpoints; exclude rolled_back entirely because provider threads are not run-tied.
-const SETTLED_FOR_BACKGROUND_WAIT_RUN_STATUSES = new Set<OrchestrationV2Run["status"]>([
+const SETTLED_FOR_BACKGROUND_WAIT_RUN_STATUSES = new Set<Run["status"]>([
   "cancelled",
   "completed",
   "failed",
@@ -33,12 +33,12 @@ const SETTLED_FOR_BACKGROUND_WAIT_RUN_STATUSES = new Set<OrchestrationV2Run["sta
 
 void TERMINAL_RUN_STATUSES;
 
-type PendingBackgroundWorkTask = OrchestrationV2PendingBackgroundTask;
+type PendingBackgroundWorkTask = PendingBackgroundTask;
 
 /** A provider instance's background subagent outlives its run and still calls tools. */
 export function hasPendingBackgroundSubagent(
   tasks: ReadonlyArray<PendingBackgroundWorkTask> | undefined,
-  providerInstanceId: OrchestrationV2ProviderThread["providerInstanceId"] | undefined,
+  providerInstanceId: ProviderThread["providerInstanceId"] | undefined,
 ): boolean {
   return (
     tasks?.some(
@@ -68,21 +68,21 @@ function backgroundWorkKindHoldsCompletion(kind: PendingBackgroundWorkTask["kind
   }
 }
 
-type PendingBackgroundWorkRun = Pick<OrchestrationV2Run, "id" | "ordinal" | "status">;
+type PendingBackgroundWorkRun = Pick<Run, "id" | "ordinal" | "status">;
 
 type PendingBackgroundWorkProviderThread = Pick<
-  OrchestrationV2ProviderThread,
+  ProviderThread,
   "id" | "pendingBackgroundTasks"
-> & { readonly providerInstanceId?: OrchestrationV2ProviderThread["providerInstanceId"] };
+> & { readonly providerInstanceId?: ProviderThread["providerInstanceId"] };
 
 type PendingBackgroundWorkTurnItem = {
-  readonly id: OrchestrationV2TurnItem["id"] | string;
-  readonly type: OrchestrationV2TurnItem["type"];
-  readonly status: OrchestrationV2TurnItem["status"];
+  readonly id: TurnItem["id"] | string;
+  readonly type: TurnItem["type"];
+  readonly status: TurnItem["status"];
   readonly title: string | null;
   /** Shell readers join the owner, even when its provider thread belongs to a child app thread. */
-  readonly owningProviderInstanceId?: OrchestrationV2ProviderThread["providerInstanceId"];
-  readonly runId?: OrchestrationV2Run["id"] | string | null;
+  readonly owningProviderInstanceId?: ProviderThread["providerInstanceId"];
+  readonly runId?: Run["id"] | string | null;
   readonly nativeItemRef?: {
     readonly nativeId: string | null;
   } | null;
@@ -171,7 +171,7 @@ export function pendingBackgroundTurnItems<Item extends PendingBackgroundWorkTur
   return input.turnItems.filter(
     (item) =>
       BACKGROUND_TURN_ITEM_TYPES.has(item.type) &&
-      isOrchestrationV2WorkActive(item.status) &&
+      isWorkActive(item.status) &&
       !(item.type === "dynamic_tool" && isPersistentDynamicToolInput(item.input)) &&
       (item.runId === undefined ||
         item.runId === null ||

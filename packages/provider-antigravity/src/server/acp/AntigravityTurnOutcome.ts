@@ -3,7 +3,7 @@ import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 import * as NodeSqlite from "node:sqlite";
 
-import type { OrchestrationV2ProviderFailure } from "@mp-lb/simplcode-contracts";
+import type { ProviderFailure } from "@mp-lb/simplcode-contracts";
 import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -202,7 +202,7 @@ function turnFailure(
   now: DateTime.Utc | undefined,
 ):
   | {
-      readonly failure: OrchestrationV2ProviderFailure;
+      readonly failure: ProviderFailure;
       readonly threadDisposition: "reusable" | "broken";
       readonly resumeWith?: string;
     }
@@ -215,7 +215,7 @@ function turnFailure(
   if (errorText === undefined && stopReason !== "refusal") return undefined;
   const text = errorText ?? "";
   const apiError = API_ERROR.exec(text) ?? statusError(text);
-  const reusable = (failure: OrchestrationV2ProviderFailure) =>
+  const reusable = (failure: ProviderFailure) =>
     ({ failure, threadDisposition: "reusable" }) as const;
   if (stopReason === "refusal" || QUOTA_EXHAUSTED.test(text)) {
     return reusable(

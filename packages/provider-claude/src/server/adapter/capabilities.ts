@@ -1,4 +1,4 @@
-import type { OrchestrationV2ProviderCapabilities } from "@mp-lb/simplcode-contracts";
+import type { ProviderCapabilities } from "@mp-lb/simplcode-contracts";
 
 export const ClaudeProviderCapabilitiesV2 = {
   sessions: {
@@ -90,4 +90,4 @@ export const ClaudeProviderCapabilitiesV2 = {
   runtimePolicy: {
     enforcement: "native",
   },
-} satisfies OrchestrationV2ProviderCapabilities;
+} satisfies ProviderCapabilities;

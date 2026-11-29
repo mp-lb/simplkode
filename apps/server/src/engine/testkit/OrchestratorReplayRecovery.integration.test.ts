@@ -9,7 +9,7 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 import {
-  type OrchestrationV2ThreadProjection,
+  type ThreadProjection,
   ProviderDriverKind,
   type ThreadId,
 } from "@mp-lb/simplcode-contracts";
@@ -32,12 +32,12 @@ import {
   projectionFor,
 } from "./fixtures/shared.ts";
 import {
-  runOrchestratorV2Scenario,
-  type OrchestratorV2ScenarioResult,
+  runOrchestratorScenario,
+  type OrchestratorScenarioResult,
 } from "./OrchestratorScenario.ts";
 import {
   layerProviderReplay,
-  runOrchestratorV2ProviderReplayScenario,
+  runOrchestratorProviderReplayScenario,
 } from "./ProviderReplayHarness.ts";
 import { checkpointWorkspace } from "@mp-lb/simplcode-provider-testing/replayWorkspace";
 import {
@@ -146,7 +146,7 @@ describe("orchestrator replay recovery", () => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const tempDir = yield* Effect.acquireRelease(
-        fs.makeTempDirectory({ prefix: "t3-orchestration-v2-claude-recovery-" }),
+        fs.makeTempDirectory({ prefix: "simplcode-engine-claude-recovery-" }),
         (directory) => fs.remove(directory, { recursive: true, force: true }).pipe(Effect.orDie),
       );
       const materialized = yield* materializeFixtureInput({
@@ -170,7 +170,7 @@ describe("orchestrator replay recovery", () => {
       };
 
       yield* Effect.scoped(
-        runOrchestratorV2ProviderReplayScenario(
+        runOrchestratorProviderReplayScenario(
           {
             name: `${transcript.scenario}:first-runtime`,
             transcript,
@@ -184,7 +184,7 @@ describe("orchestrator replay recovery", () => {
         ),
       );
       const result = yield* Effect.scoped(
-        runOrchestratorV2ProviderReplayScenario(
+        runOrchestratorProviderReplayScenario(
           {
             name: `${transcript.scenario}:second-runtime`,
             transcript,
@@ -256,7 +256,7 @@ describe("orchestrator replay recovery", () => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const tempDir = yield* Effect.acquireRelease(
-        fs.makeTempDirectory({ prefix: "t3-orchestration-v2-claude-recovery-" }),
+        fs.makeTempDirectory({ prefix: "simplcode-engine-claude-recovery-" }),
         (directory) => fs.remove(directory, { recursive: true, force: true }).pipe(Effect.orDie),
       );
       const materialized = yield* materializeFixtureInput({
@@ -278,11 +278,11 @@ describe("orchestrator replay recovery", () => {
           Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
         ),
       };
-      const childThreadOf = (result: OrchestratorV2ScenarioResult, parentThreadId: ThreadId) =>
+      const childThreadOf = (result: OrchestratorScenarioResult, parentThreadId: ThreadId) =>
         [...result.projections.values()].find(
           (candidate) => candidate.thread.lineage.parentThreadId === parentThreadId,
         );
-      const childRootStatus = (child: OrchestrationV2ThreadProjection | undefined) =>
+      const childRootStatus = (child: ThreadProjection | undefined) =>
         child?.nodes.find((node) => node.kind === "root_turn" && node.runId === null)?.status;
 
       const snapshotPath = path.join(tempDir, "restart-state.sqlite");
@@ -296,8 +296,8 @@ describe("orchestrator replay recovery", () => {
       };
       const before = yield* Effect.scoped(
         Effect.gen(function* () {
-          const result = yield* runOrchestratorV2Scenario(beforeScenario);
-          const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+          const result = yield* runOrchestratorScenario(beforeScenario);
+          const worker = yield* EffectWorker.OrchestrationEffectWorker;
           yield* worker.drain();
           // Preserve the orphan before scoped teardown settles its provider work.
           const sql = yield* SqlClient.SqlClient;
@@ -317,7 +317,7 @@ describe("orchestrator replay recovery", () => {
       assert.equal(childRootStatus(childThreadOf(before, settled.thread.id)), "running");
 
       const result = yield* Effect.scoped(
-        runOrchestratorV2ProviderReplayScenario(
+        runOrchestratorProviderReplayScenario(
           {
             name: `${transcript.scenario}:cancelled-second-runtime`,
             transcript,

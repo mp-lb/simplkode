@@ -1,5 +1,5 @@
 import {
-  type OrchestrationV2Notification,
+  type EngineNotification,
   MessageId,
   ProviderDriverKind,
   ProviderThreadId,
@@ -17,7 +17,7 @@ export interface ProviderContinuationRequest {
   readonly providerThreadId: ProviderThreadId;
   readonly driver: ProviderDriverKind;
   readonly detail: string | null;
-  readonly notification?: OrchestrationV2Notification;
+  readonly notification?: EngineNotification;
   readonly delegatedCompletion?: {
     readonly parentRunId: RunId;
     readonly generation: number;

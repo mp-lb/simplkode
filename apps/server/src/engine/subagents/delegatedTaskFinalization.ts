@@ -3,14 +3,14 @@ import * as Effect from "effect/Effect";
 import {
   CommandId,
   type NodeId,
-  type OrchestrationV2ContextTransfer,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2Run,
-  type OrchestrationV2Subagent,
+  type ContextTransfer,
+  type DomainEvent,
+  type Run,
+  type Subagent,
   type RunId,
   type ThreadId,
 } from "@mp-lb/simplcode-contracts";
-import { runRanAfter } from "@mp-lb/simplcode-shared/orchestrationV2ThreadError";
+import { runRanAfter } from "@mp-lb/simplcode-shared/engineThreadError";
 import {
   delegatedTaskAwaitsWork,
   delegatedTaskResultRun,
@@ -39,7 +39,7 @@ type DelegatedChildControls = ProjectionRecords<
   "runs" | "messages" | "subagents" | "providerThreads"
 > & {
   /** Set when `runs` holds only what ran since this run, plus older unfinished and task runs. */
-  readonly runsFloor?: OrchestrationV2Run | undefined;
+  readonly runsFloor?: Run | undefined;
 };
 
 /**
@@ -49,7 +49,7 @@ type DelegatedChildControls = ProjectionRecords<
 function cancelCoversRun(
   controls: Pick<DelegatedChildControls, "runs" | "messages">,
   cancelledRunId: RunId | undefined,
-  run: OrchestrationV2Run,
+  run: Run,
 ): boolean {
   if (cancelledRunId === run.id) return true;
   if (cancelledRunId === undefined) return false;
@@ -62,15 +62,15 @@ function cancelCoversRun(
   return neverResult && runRanAfter(cancelled, run);
 }
 
-function ranSince(run: OrchestrationV2Run, floor: OrchestrationV2Run): boolean {
+function ranSince(run: Run, floor: Run): boolean {
   return run.id === floor.id || runRanAfter(run, floor);
 }
 
 /** The walk back to a report is exact when it stops at a run that ran since the floor. */
 function reportRunsRead(
   controls: DelegatedChildControls,
-  run: OrchestrationV2Run,
-  reportRuns: ReadonlyArray<OrchestrationV2Run>,
+  run: Run,
+  reportRuns: ReadonlyArray<Run>,
 ): boolean {
   const floor = controls.runsFloor;
   if (floor === undefined || run.status !== "completed") return true;
@@ -209,8 +209,8 @@ export const makeDelegatedTaskFinalization = (ctx: OrchestratorContext & Delegat
       options: {
         readonly settledContinuationOf?: RunId;
         readonly syncRunId?: RunId;
-        readonly task: OrchestrationV2Subagent;
-        readonly resultRun?: OrchestrationV2Run;
+        readonly task: Subagent;
+        readonly resultRun?: Run;
       },
     ) {
       const childThreadId = childControls.thread.id;
@@ -235,7 +235,7 @@ export const makeDelegatedTaskFinalization = (ctx: OrchestratorContext & Delegat
       if (terminalStatus === null) {
         if (childRun.delegatedTaskId === undefined || childRun.id !== options.syncRunId) return;
         const task = options.task;
-        const status: OrchestrationV2Subagent["status"] =
+        const status: Subagent["status"] =
           childRun.status === "queued"
             ? childRun.queueHeld === true
               ? "idle"
@@ -411,7 +411,7 @@ export const makeDelegatedTaskFinalization = (ctx: OrchestratorContext & Delegat
       const parentTurnItem = parentTask.turnItems.find(
         (candidate) => candidate.type === "subagent" && candidate.subagentId === task.id,
       );
-      const updatedTask: OrchestrationV2Subagent = {
+      const updatedTask: Subagent = {
         ...task,
         providerThreadId: childRun.providerThreadId,
         status: terminalStatus,
@@ -438,7 +438,7 @@ export const makeDelegatedTaskFinalization = (ctx: OrchestratorContext & Delegat
         targetThreadId: parentThreadId,
         type: "subagent_result",
       });
-      const resultTransfer: OrchestrationV2ContextTransfer = {
+      const resultTransfer: ContextTransfer = {
         id: resultTransferId,
         type: "subagent_result",
         sourceThreadId: childThreadId,
@@ -461,7 +461,7 @@ export const makeDelegatedTaskFinalization = (ctx: OrchestratorContext & Delegat
         consumedAt: now,
       };
 
-      const completionEvents: ReadonlyArray<Omit<OrchestrationV2DomainEvent, "id">> = [
+      const completionEvents: ReadonlyArray<Omit<DomainEvent, "id">> = [
         {
           type: "subagent.updated",
           threadId: parentThreadId,
@@ -631,7 +631,7 @@ export const makeDelegatedTaskFinalization = (ctx: OrchestratorContext & Delegat
     if (pendingQuestions.length === 0) return;
     const { nodes } = yield* projectionStore.getThreadRecords(childThreadId, ["nodes"]);
     const resultRunIds = new Set<RunId>();
-    let run: OrchestrationV2Run | undefined = resultRun;
+    let run: Run | undefined = resultRun;
     while (run !== undefined && !resultRunIds.has(run.id)) {
       resultRunIds.add(run.id);
       const previousRunId: RunId | undefined = run.restartContinuationOfRunId;
@@ -708,8 +708,8 @@ export const makeDelegatedTaskFinalization = (ctx: OrchestratorContext & Delegat
 
     const now = yield* DateTime.now;
     const nextTaskStates = new Map<
-      OrchestrationV2Subagent["id"],
-      OrchestrationV2Subagent["completionDelivery"]
+      Subagent["id"],
+      Subagent["completionDelivery"]
     >();
     for (const task of projection.subagents) {
       if (
@@ -763,7 +763,7 @@ export const makeDelegatedTaskFinalization = (ctx: OrchestratorContext & Delegat
         });
       }
     }
-    const updatedParentRun: OrchestrationV2Run = {
+    const updatedParentRun: Run = {
       ...parentRun,
       delegatedCompletion: {
         ...cohort,

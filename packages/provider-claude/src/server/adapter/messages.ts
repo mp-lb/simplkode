@@ -3,10 +3,10 @@ import type * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAlloc
 import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
 import type { SDKAssistantMessage, SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import type {
-  OrchestrationV2ConversationMessage,
-  OrchestrationV2ExecutionNode,
-  OrchestrationV2ProviderTurn,
-  OrchestrationV2TurnItem,
+  ConversationMessage,
+  ExecutionNode,
+  ProviderTurn,
+  TurnItem,
 } from "@mp-lb/simplcode-contracts";
 import { CLAUDE_PROVIDER } from "./constants.ts";
 
@@ -51,9 +51,9 @@ export function resultTextFromSdkMessage(
 }
 
 export function buildAssistantArtifacts(input: {
-  readonly idAllocator: IdAllocator.IdAllocatorV2["Service"];
+  readonly idAllocator: IdAllocator.IdAllocator["Service"];
   readonly turnInput: ProviderAdapter.ProviderAdapterV2TurnInput;
-  readonly providerTurnId: OrchestrationV2ProviderTurn["id"];
+  readonly providerTurnId: ProviderTurn["id"];
   readonly nativeItemId: string;
   readonly text: string;
   readonly ordinal: number;
@@ -64,9 +64,9 @@ export function buildAssistantArtifacts(input: {
   readonly createdAt?: DateTime.Utc;
   readonly finalAnswer?: boolean;
 }): {
-  readonly node: OrchestrationV2ExecutionNode;
-  readonly message: OrchestrationV2ConversationMessage;
-  readonly turnItem: OrchestrationV2TurnItem;
+  readonly node: ExecutionNode;
+  readonly message: ConversationMessage;
+  readonly turnItem: TurnItem;
 } {
   const nodeId = input.idAllocator.derive.nodeFromProviderItem({
     driver: CLAUDE_PROVIDER,

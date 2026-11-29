@@ -1,6 +1,6 @@
 import {
   ModelSelection,
-  OrchestrationV2ThreadProjection,
+  ThreadProjection,
   ProviderSessionId,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
@@ -18,7 +18,7 @@ import {
   type ProviderSessionTransition,
 } from "./ProviderSessionTransitionPolicy.ts";
 
-interface ProviderSwitchPlanV2 {
+interface ProviderSwitchPlan {
   readonly instanceChanged: boolean;
   readonly releaseProviderSessionIds: ReadonlyArray<ProviderSessionId>;
   readonly transition: ProviderSessionTransition;
@@ -33,34 +33,34 @@ export class ProviderSwitchPlanError extends Schema.TaggedError<ProviderSwitchPl
   },
 ) {}
 
-interface ProviderSwitchServiceV2Shape {
+interface ProviderSwitchServiceShape {
   readonly plan: (input: {
     readonly projection: Pick<
-      OrchestrationV2ThreadProjection,
+      ThreadProjection,
       "thread" | "providerSessions" | "providerThreads"
     >;
     readonly targetModelSelection: ModelSelection;
-  }) => Effect.Effect<ProviderSwitchPlanV2, ProviderSwitchPlanError>;
+  }) => Effect.Effect<ProviderSwitchPlan, ProviderSwitchPlanError>;
 }
 
-export class ProviderSwitchServiceV2 extends Context.Service<
-  ProviderSwitchServiceV2,
-  ProviderSwitchServiceV2Shape
->()("t3/orchestration-v2/ProviderSwitchService/ProviderSwitchServiceV2") {}
+export class ProviderSwitchService extends Context.Service<
+  ProviderSwitchService,
+  ProviderSwitchServiceShape
+>()("simplcode/engine/ProviderSwitchService") {}
 
 const isLiveProviderSession = (
-  session: OrchestrationV2ThreadProjection["providerSessions"][number],
+  session: ThreadProjection["providerSessions"][number],
 ) => session.status !== "stopped" && session.status !== "error";
 
 export const layer: Layer.Layer<
-  ProviderSwitchServiceV2,
+  ProviderSwitchService,
   never,
   ProviderAdapterRegistry.ProviderAdapterRegistryV2
 > = Layer.effect(
-  ProviderSwitchServiceV2,
+  ProviderSwitchService,
   Effect.gen(function* () {
     const adapters = yield* ProviderAdapterRegistry.ProviderAdapterRegistryV2;
-    return ProviderSwitchServiceV2.of({
+    return ProviderSwitchService.of({
       plan: Effect.fn("ProviderSwitchService.plan")(
         function* ({ projection, targetModelSelection }) {
           const current = projection.thread.modelSelection;

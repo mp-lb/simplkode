@@ -1,12 +1,12 @@
 import type {
-  OrchestrationV2Command,
-  OrchestrationV2DomainEvent,
-  OrchestrationV2RuntimeRequest,
-  OrchestrationV2Run,
-  OrchestrationV2ThreadShellSnapshot,
-  OrchestrationV2StoredEvent,
-  OrchestrationV2ThreadProjection,
-  OrchestrationV2TurnItem,
+  EngineCommand,
+  DomainEvent,
+  RuntimeRequest,
+  Run,
+  ThreadShellSnapshot,
+  StoredEvent,
+  ThreadProjection,
+  TurnItem,
   ProviderApprovalDecision,
   ProviderUserInputAnswers,
   CommandId,
@@ -28,10 +28,10 @@ import * as Orchestrator from "../commands/Orchestrator.ts";
 import type { RecordedCommandOutput } from "./CommandOutputRecorder.ts";
 import type { ProviderReplayGate } from "@mp-lb/simplcode-provider-testing/replayGate";
 
-export type OrchestratorV2ScenarioStep =
+export type OrchestratorScenarioStep =
   | {
       readonly type: "dispatch";
-      readonly command: OrchestrationV2Command;
+      readonly command: EngineCommand;
       readonly await?: boolean;
       readonly key?: string;
     }
@@ -59,27 +59,27 @@ export type OrchestratorV2ScenarioStep =
   | {
       readonly type: "await_run_steerable";
       readonly threadId: ThreadId;
-      readonly runId: OrchestrationV2Run["id"];
+      readonly runId: Run["id"];
     }
   | {
       readonly type: "await_run_status";
       readonly threadId: ThreadId;
-      readonly runId: OrchestrationV2Run["id"];
-      readonly status: OrchestrationV2Run["status"];
+      readonly runId: Run["id"];
+      readonly status: Run["status"];
     }
   | {
       readonly type: "finish_held_run";
       readonly threadId: ThreadId;
-      readonly runId: OrchestrationV2Run["id"];
-      readonly status: OrchestrationV2Run["status"];
+      readonly runId: Run["id"];
+      readonly status: Run["status"];
     }
   | {
       readonly type: "await_run_turn_item";
       readonly threadId: ThreadId;
-      readonly runId: OrchestrationV2Run["id"];
-      readonly itemType: OrchestrationV2TurnItem["type"];
+      readonly runId: Run["id"];
+      readonly itemType: TurnItem["type"];
       /** Wait until the item also has this status. */
-      readonly itemStatus?: OrchestrationV2TurnItem["status"];
+      readonly itemStatus?: TurnItem["status"];
       /** Look in the threads of the run's provider subagents instead of the run itself. */
       readonly inSubagentThreads?: boolean;
     }
@@ -87,7 +87,7 @@ export type OrchestratorV2ScenarioStep =
       readonly type: "release_replay_gate_after_waiting";
       readonly label: string;
       readonly threadId: ThreadId;
-      readonly runId: OrchestrationV2Run["id"];
+      readonly runId: Run["id"];
     }
   | {
       readonly type: "release_replay_gate";
@@ -106,25 +106,25 @@ export type OrchestratorV2ScenarioStep =
       readonly shellSnapshotKeyWhilePending?: string;
     };
 
-export interface OrchestratorV2Scenario {
+export interface OrchestratorScenario {
   readonly name: string;
-  readonly commands: ReadonlyArray<OrchestrationV2Command>;
-  readonly steps?: ReadonlyArray<OrchestratorV2ScenarioStep>;
+  readonly commands: ReadonlyArray<EngineCommand>;
+  readonly steps?: ReadonlyArray<OrchestratorScenarioStep>;
   readonly projectionThreadIds?: ReadonlyArray<ThreadId>;
 }
 
-export interface OrchestratorV2ScenarioResult {
-  readonly storedEvents: ReadonlyArray<OrchestrationV2StoredEvent>;
-  readonly domainEvents: ReadonlyArray<OrchestrationV2DomainEvent>;
-  readonly projections: ReadonlyMap<ThreadId, OrchestrationV2ThreadProjection>;
-  readonly shellSnapshot: OrchestrationV2ThreadShellSnapshot;
-  readonly capturedShellSnapshots: ReadonlyMap<string, OrchestrationV2ThreadShellSnapshot>;
+export interface OrchestratorScenarioResult {
+  readonly storedEvents: ReadonlyArray<StoredEvent>;
+  readonly domainEvents: ReadonlyArray<DomainEvent>;
+  readonly projections: ReadonlyMap<ThreadId, ThreadProjection>;
+  readonly shellSnapshot: ThreadShellSnapshot;
+  readonly capturedShellSnapshots: ReadonlyMap<string, ThreadShellSnapshot>;
   /** Live output each command streamed (never persisted). Provider replays fill it in. */
   readonly commandOutput?: ReadonlyMap<TurnItemId, RecordedCommandOutput>;
 }
 
-export class OrchestratorV2ScenarioStepError extends Schema.TaggedError<OrchestratorV2ScenarioStepError>()(
-  "OrchestratorV2ScenarioStepError",
+export class OrchestratorScenarioStepError extends Schema.TaggedError<OrchestratorScenarioStepError>()(
+  "OrchestratorScenarioStepError",
   {
     scenario: Schema.String,
     step: Schema.String,
@@ -135,7 +135,7 @@ export class OrchestratorV2ScenarioStepError extends Schema.TaggedError<Orchestr
   }
 }
 
-function commandThreadIds(command: OrchestrationV2Command): ReadonlyArray<ThreadId> {
+function commandThreadIds(command: EngineCommand): ReadonlyArray<ThreadId> {
   switch (command.type) {
     case "thread.create":
     case "thread.stop":
@@ -171,8 +171,8 @@ function commandThreadIds(command: OrchestrationV2Command): ReadonlyArray<Thread
 }
 
 function scenarioSteps(
-  scenario: OrchestratorV2Scenario,
-): ReadonlyArray<OrchestratorV2ScenarioStep> {
+  scenario: OrchestratorScenario,
+): ReadonlyArray<OrchestratorScenarioStep> {
   return (
     scenario.steps ??
     scenario.commands.map((command) => ({
@@ -183,17 +183,17 @@ function scenarioSteps(
   );
 }
 
-function scenarioCommands(scenario: OrchestratorV2Scenario): ReadonlyArray<OrchestrationV2Command> {
+function scenarioCommands(scenario: OrchestratorScenario): ReadonlyArray<EngineCommand> {
   return scenarioSteps(scenario).flatMap((step) =>
     step.type === "dispatch" ? [step.command] : [],
   );
 }
 
-const findPendingRuntimeRequest = (projection: OrchestrationV2ThreadProjection) =>
+const findPendingRuntimeRequest = (projection: ThreadProjection) =>
   projection.runtimeRequests.find((request) => request.status === "pending");
 
 // A run completes before its turn-end checkpoint capture; the scenario settles after both.
-const hasActiveRun = (projection: OrchestrationV2ThreadProjection) =>
+const hasActiveRun = (projection: ThreadProjection) =>
   projection.runs.some(
     (run) =>
       ["queued", "starting", "running", "waiting"].includes(run.status) ||
@@ -218,7 +218,7 @@ const yieldToRuntime = Effect.yieldNow.pipe(
   ),
 );
 
-function collectProjectionThreadIds(scenario: OrchestratorV2Scenario): ReadonlyArray<ThreadId> {
+function collectProjectionThreadIds(scenario: OrchestratorScenario): ReadonlyArray<ThreadId> {
   if (scenario.projectionThreadIds) {
     return scenario.projectionThreadIds;
   }
@@ -232,22 +232,22 @@ function collectProjectionThreadIds(scenario: OrchestratorV2Scenario): ReadonlyA
   return Array.from(ids);
 }
 
-export function runOrchestratorV2Scenario(
-  scenario: OrchestratorV2Scenario,
+export function runOrchestratorScenario(
+  scenario: OrchestratorScenario,
   options: {
     readonly replayGate?: ProviderReplayGate;
     readonly afterSteps?: Effect.Effect<void>;
   } = {},
 ): Effect.Effect<
-  OrchestratorV2ScenarioResult,
-  Orchestrator.OrchestratorV2Error | OrchestratorV2ScenarioStepError,
-  Orchestrator.OrchestratorV2
+  OrchestratorScenarioResult,
+  Orchestrator.OrchestratorError | OrchestratorScenarioStepError,
+  Orchestrator.Orchestrator
 > {
   return Effect.scoped(
     Effect.gen(function* () {
-      const orchestrator = yield* Orchestrator.OrchestratorV2;
-      const storedEventGroups: Array<ReadonlyArray<OrchestrationV2StoredEvent>> = [];
-      const observedStoredEvents = yield* Ref.make<Array<OrchestrationV2StoredEvent>>([]);
+      const orchestrator = yield* Orchestrator.Orchestrator;
+      const storedEventGroups: Array<ReadonlyArray<StoredEvent>> = [];
+      const observedStoredEvents = yield* Ref.make<Array<StoredEvent>>([]);
       let releaseWatch:
         | { readonly threadId: ThreadId; readonly released: Deferred.Deferred<void> }
         | undefined;
@@ -268,15 +268,15 @@ export function runOrchestratorV2Scenario(
       );
       const backgroundDispatches = new Map<
         string,
-        Fiber.Fiber<ReadonlyArray<OrchestrationV2StoredEvent>, Orchestrator.OrchestratorV2Error>
+        Fiber.Fiber<ReadonlyArray<StoredEvent>, Orchestrator.OrchestratorError>
       >();
-      const capturedShellSnapshots = new Map<string, OrchestrationV2ThreadShellSnapshot>();
+      const capturedShellSnapshots = new Map<string, ThreadShellSnapshot>();
       let anonymousBackgroundDispatchIndex = 0;
 
       const awaitDispatch = Effect.fn("awaitDispatch")(function* (key: string) {
         const fiber = backgroundDispatches.get(key);
         if (!fiber) {
-          return yield* new OrchestratorV2ScenarioStepError({
+          return yield* new OrchestratorScenarioStepError({
             scenario: scenario.name,
             step: `await:${key}`,
           });
@@ -291,8 +291,8 @@ export function runOrchestratorV2Scenario(
         attemptsRemaining = SCENARIO_WAIT_ATTEMPTS,
         deadlineAt = scenarioWaitDeadline(),
       ): Effect.Effect<
-        OrchestrationV2RuntimeRequest,
-        Orchestrator.OrchestratorV2Error | OrchestratorV2ScenarioStepError,
+        RuntimeRequest,
+        Orchestrator.OrchestratorError | OrchestratorScenarioStepError,
         never
       > =>
         Effect.gen(function* () {
@@ -303,7 +303,7 @@ export function runOrchestratorV2Scenario(
           }
           if (scenarioWaitExhausted(attemptsRemaining, deadlineAt)) {
             const runState = projection.runs.map((run) => `${run.id}:${run.status}`).join(",");
-            return yield* new OrchestratorV2ScenarioStepError({
+            return yield* new OrchestratorScenarioStepError({
               scenario: scenario.name,
               step: `respond_to_next_runtime_request:${threadId}:runs=${runState}:providerTurns=${projection.providerTurns.length}`,
             });
@@ -318,7 +318,7 @@ export function runOrchestratorV2Scenario(
         deadlineAt = scenarioWaitDeadline(),
       ): Effect.Effect<
         void,
-        Orchestrator.OrchestratorV2Error | OrchestratorV2ScenarioStepError,
+        Orchestrator.OrchestratorError | OrchestratorScenarioStepError,
         never
       > =>
         Effect.gen(function* () {
@@ -337,7 +337,7 @@ export function runOrchestratorV2Scenario(
               .filter((request) => request.status === "pending")
               .map((request) => `${request.id}:${request.kind}`)
               .join(",");
-            return yield* new OrchestratorV2ScenarioStepError({
+            return yield* new OrchestratorScenarioStepError({
               scenario: scenario.name,
               step: `await_thread_idle:${threadId}:runs=${activeRuns}:requests=${pendingRequests}`,
             });
@@ -352,7 +352,7 @@ export function runOrchestratorV2Scenario(
         deadlineAt = scenarioWaitDeadline(),
       ): Effect.Effect<
         void,
-        Orchestrator.OrchestratorV2Error | OrchestratorV2ScenarioStepError,
+        Orchestrator.OrchestratorError | OrchestratorScenarioStepError,
         never
       > =>
         Effect.gen(function* () {
@@ -361,7 +361,7 @@ export function runOrchestratorV2Scenario(
             return;
           }
           if (scenarioWaitExhausted(attemptsRemaining, deadlineAt)) {
-            return yield* new OrchestratorV2ScenarioStepError({
+            return yield* new OrchestratorScenarioStepError({
               scenario: scenario.name,
               step: `await_no_background_work:${threadId}:pending=${pending?.map((task) => task.taskId).join(",")}`,
             });
@@ -372,12 +372,12 @@ export function runOrchestratorV2Scenario(
 
       const waitForRunSteerable = (
         threadId: ThreadId,
-        runId: OrchestrationV2Run["id"],
+        runId: Run["id"],
         attemptsRemaining = SCENARIO_WAIT_ATTEMPTS,
         deadlineAt = scenarioWaitDeadline(),
       ): Effect.Effect<
         void,
-        Orchestrator.OrchestratorV2Error | OrchestratorV2ScenarioStepError,
+        Orchestrator.OrchestratorError | OrchestratorScenarioStepError,
         never
       > =>
         Effect.gen(function* () {
@@ -393,7 +393,7 @@ export function runOrchestratorV2Scenario(
             return;
           }
           if (scenarioWaitExhausted(attemptsRemaining, deadlineAt)) {
-            return yield* new OrchestratorV2ScenarioStepError({
+            return yield* new OrchestratorScenarioStepError({
               scenario: scenario.name,
               step: `await_run_steerable:${runId}`,
             });
@@ -404,13 +404,13 @@ export function runOrchestratorV2Scenario(
 
       const waitForRunStatus = (
         threadId: ThreadId,
-        runId: OrchestrationV2Run["id"],
-        status: OrchestrationV2Run["status"],
+        runId: Run["id"],
+        status: Run["status"],
         attemptsRemaining = SCENARIO_WAIT_ATTEMPTS,
         deadlineAt = scenarioWaitDeadline(),
       ): Effect.Effect<
         void,
-        Orchestrator.OrchestratorV2Error | OrchestratorV2ScenarioStepError,
+        Orchestrator.OrchestratorError | OrchestratorScenarioStepError,
         never
       > =>
         Effect.gen(function* () {
@@ -420,7 +420,7 @@ export function runOrchestratorV2Scenario(
             return;
           }
           if (scenarioWaitExhausted(attemptsRemaining, deadlineAt)) {
-            return yield* new OrchestratorV2ScenarioStepError({
+            return yield* new OrchestratorScenarioStepError({
               scenario: scenario.name,
               step: `await_run_status:${runId}:${status}:actual=${run?.status ?? "missing"}`,
             });
@@ -437,20 +437,20 @@ export function runOrchestratorV2Scenario(
 
       const waitForRunTurnItem = (
         threadId: ThreadId,
-        runId: OrchestrationV2Run["id"],
-        itemType: OrchestrationV2TurnItem["type"],
-        itemStatus: OrchestrationV2TurnItem["status"] | undefined,
+        runId: Run["id"],
+        itemType: TurnItem["type"],
+        itemStatus: TurnItem["status"] | undefined,
         inSubagentThreads: boolean,
         attemptsRemaining = SCENARIO_WAIT_ATTEMPTS,
         deadlineAt = scenarioWaitDeadline(),
       ): Effect.Effect<
         void,
-        Orchestrator.OrchestratorV2Error | OrchestratorV2ScenarioStepError,
+        Orchestrator.OrchestratorError | OrchestratorScenarioStepError,
         never
       > =>
         Effect.gen(function* () {
           const projection = yield* orchestrator.getThreadProjection(threadId);
-          const matches = (item: OrchestrationV2TurnItem) =>
+          const matches = (item: TurnItem) =>
             item.type === itemType && (itemStatus === undefined || item.status === itemStatus);
           if (!inSubagentThreads) {
             if (projection.turnItems.some((item) => item.runId === runId && matches(item))) return;
@@ -462,7 +462,7 @@ export function runOrchestratorV2Scenario(
             }
           }
           if (scenarioWaitExhausted(attemptsRemaining, deadlineAt)) {
-            return yield* new OrchestratorV2ScenarioStepError({
+            return yield* new OrchestratorScenarioStepError({
               scenario: scenario.name,
               step: `await_run_turn_item:${runId}:${itemType}${itemStatus === undefined ? "" : `:${itemStatus}`}`,
             });
@@ -482,11 +482,11 @@ export function runOrchestratorV2Scenario(
       const releaseReplayGateAfterWaiting = (
         label: string,
         threadId: ThreadId,
-        runId: OrchestrationV2Run["id"],
+        runId: Run["id"],
         attemptsRemaining = SCENARIO_WAIT_ATTEMPTS,
       ): Effect.Effect<
         void,
-        Orchestrator.OrchestratorV2Error | OrchestratorV2ScenarioStepError,
+        Orchestrator.OrchestratorError | OrchestratorScenarioStepError,
         never
       > =>
         Effect.gen(function* () {
@@ -509,7 +509,7 @@ export function runOrchestratorV2Scenario(
           }
           if (attemptsRemaining <= 0) {
             options.replayGate?.release(label);
-            return yield* new OrchestratorV2ScenarioStepError({
+            return yield* new OrchestratorScenarioStepError({
               scenario: scenario.name,
               step: `release_replay_gate_after_waiting:${label}:reached=${gateReached}:run=${run?.status ?? "missing"}:providerThread=${run?.providerThreadId ?? "missing"}:pending=${pendingTaskCount}`,
             });
@@ -525,11 +525,11 @@ export function runOrchestratorV2Scenario(
 
       const waitForProviderBackgroundTasksCleared = (
         threadId: ThreadId,
-        providerThreadId: NonNullable<OrchestrationV2Run["providerThreadId"]>,
+        providerThreadId: NonNullable<Run["providerThreadId"]>,
         attemptsRemaining = SCENARIO_WAIT_ATTEMPTS,
       ): Effect.Effect<
         void,
-        Orchestrator.OrchestratorV2Error | OrchestratorV2ScenarioStepError,
+        Orchestrator.OrchestratorError | OrchestratorScenarioStepError,
         never
       > =>
         Effect.gen(function* () {
@@ -548,7 +548,7 @@ export function runOrchestratorV2Scenario(
                   `${candidate.id}:${candidate.status}:pending=${candidate.pendingBackgroundTasks?.length ?? 0}`,
               )
               .join(",");
-            return yield* new OrchestratorV2ScenarioStepError({
+            return yield* new OrchestratorScenarioStepError({
               scenario: scenario.name,
               step: `await_provider_background_tasks_cleared:${threadId}:target=${providerThreadId}:providers=${providerState}`,
             });
@@ -563,11 +563,11 @@ export function runOrchestratorV2Scenario(
 
       let consumedFinishReceipts = 0;
       const finishHeldRun = Effect.fn("scenario.finishHeldRun")(function* (
-        step: Extract<OrchestratorV2ScenarioStep, { readonly type: "finish_held_run" }>,
+        step: Extract<OrchestratorScenarioStep, { readonly type: "finish_held_run" }>,
       ) {
         const gate = options.replayGate;
         if (gate === undefined) {
-          return yield* new OrchestratorV2ScenarioStepError({
+          return yield* new OrchestratorScenarioStepError({
             scenario: scenario.name,
             step: `finish_held_run:${step.runId}:no_replay_gate`,
           });
@@ -583,7 +583,7 @@ export function runOrchestratorV2Scenario(
           if (Option.isNone(armed)) {
             const projection = yield* orchestrator.getThreadProjection(step.threadId);
             const run = projection.runs.find((candidate) => candidate.id === step.runId);
-            return yield* new OrchestratorV2ScenarioStepError({
+            return yield* new OrchestratorScenarioStepError({
               scenario: scenario.name,
               step: `finish_held_run:${step.runId}:${step.status}:actual=${run?.status ?? "missing"}:no_finish_armed`,
             });
@@ -608,7 +608,7 @@ export function runOrchestratorV2Scenario(
         const reached =
           gate === undefined ? false : yield* Effect.promise(() => gate.waitForReached(label));
         if (!reached) {
-          return yield* new OrchestratorV2ScenarioStepError({
+          return yield* new OrchestratorScenarioStepError({
             scenario: scenario.name,
             step: `release_replay_gate:${label}:not_configured`,
           });
@@ -651,7 +651,7 @@ export function runOrchestratorV2Scenario(
             );
             releaseWatch = undefined;
             if (Option.isNone(settled)) {
-              return yield* new OrchestratorV2ScenarioStepError({
+              return yield* new OrchestratorScenarioStepError({
                 scenario: scenario.name,
                 step: `advance_clock:${step.awaitProviderSessionRelease}:no_provider_session_release`,
               });
@@ -733,7 +733,7 @@ export function runOrchestratorV2Scenario(
       for (const thread of shellSnapshot.threads) {
         projectionThreadIds.add(thread.id);
       }
-      const projections = new Map<ThreadId, OrchestrationV2ThreadProjection>();
+      const projections = new Map<ThreadId, ThreadProjection>();
       for (const threadId of projectionThreadIds) {
         projections.set(threadId, yield* orchestrator.getThreadProjection(threadId));
       }

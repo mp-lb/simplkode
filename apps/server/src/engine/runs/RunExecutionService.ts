@@ -25,17 +25,17 @@ import {
   isSubagentAppThread,
   type ModelSelection,
   type NodeId,
-  type OrchestrationV2AppThread,
-  type OrchestrationV2CheckpointScope,
-  type OrchestrationV2ContextHandoff,
-  type OrchestrationV2ExecutionNode,
-  type OrchestrationV2ProviderFailure,
-  type OrchestrationV2ProviderThread,
-  type OrchestrationV2ProviderTurn,
-  type OrchestrationV2Run,
-  type OrchestrationV2RunAttempt,
-  type OrchestrationV2Subagent,
-  type OrchestrationV2TurnItem,
+  type AppThread,
+  type CheckpointScope,
+  type ContextHandoff,
+  type ExecutionNode,
+  type ProviderFailure,
+  type ProviderThread,
+  type ProviderTurn,
+  type Run,
+  type RunAttempt,
+  type Subagent,
+  type TurnItem,
   type ProviderSessionId,
   type ProviderThreadId,
   type ProviderTurnId,
@@ -43,7 +43,7 @@ import {
   type ThreadId,
   type TurnItemId,
 } from "@mp-lb/simplcode-contracts";
-import type { ProjectionStoreV2Error } from "../storage/projections/ProjectionStore.ts";
+import type { ProjectionStoreError } from "../storage/projections/ProjectionStore.ts";
 import {
   knownProviderFailureMessage,
   makeProviderFailure,
@@ -83,7 +83,7 @@ export {
 } from "./providerEventRouting.ts";
 export { cascadeTerminalizeRunOwnedSubagents } from "./runOwnedSubagents.ts";
 
-function isTerminalProviderTurnStatus(status: OrchestrationV2ProviderTurn["status"]): boolean {
+function isTerminalProviderTurnStatus(status: ProviderTurn["status"]): boolean {
   return (
     status === "completed" ||
     status === "interrupted" ||
@@ -93,9 +93,9 @@ function isTerminalProviderTurnStatus(status: OrchestrationV2ProviderTurn["statu
 }
 
 export type UnsettledWork = {
-  readonly subagents: ReadonlyArray<OrchestrationV2Subagent>;
-  readonly nodes: ReadonlyArray<OrchestrationV2ExecutionNode>;
-  readonly turnItems: ReadonlyArray<OrchestrationV2TurnItem>;
+  readonly subagents: ReadonlyArray<Subagent>;
+  readonly nodes: ReadonlyArray<ExecutionNode>;
+  readonly turnItems: ReadonlyArray<TurnItem>;
 };
 
 class RunExecutionStartError extends Schema.TaggedError<RunExecutionStartError>()(
@@ -107,7 +107,7 @@ class RunExecutionStartError extends Schema.TaggedError<RunExecutionStartError>(
   },
 ) {
   override get message(): string {
-    return `Failed to start orchestration V2 run execution ${this.runId}.`;
+    return `Failed to start engine run execution ${this.runId}.`;
   }
 }
 
@@ -121,28 +121,28 @@ class RunExecutionIngestError extends Schema.TaggedError<RunExecutionIngestError
   },
 ) {
   override get message(): string {
-    return `Failed while ingesting orchestration V2 run execution ${this.runId}.`;
+    return `Failed while ingesting engine run execution ${this.runId}.`;
   }
 }
 
 const isRunExecutionIngestError = Schema.is(RunExecutionIngestError);
 
-export const RunExecutionServiceV2Error = Schema.Union([
+export const RunExecutionServiceError = Schema.Union([
   RunExecutionStartError,
   RunExecutionIngestError,
 ]);
-export type RunExecutionServiceV2Error = typeof RunExecutionServiceV2Error.Type;
+export type RunExecutionServiceError = typeof RunExecutionServiceError.Type;
 
-export interface RunExecutionServiceV2StartRootRunInput {
+export interface RunExecutionServiceStartRootRunInput {
   readonly commandId: CommandId;
-  readonly appThread: OrchestrationV2AppThread;
+  readonly appThread: AppThread;
   readonly providerSessionId: ProviderSessionId;
   readonly session: ProviderAdapter.ProviderAdapterV2SessionRuntime;
-  readonly run: OrchestrationV2Run;
-  readonly rootNode: OrchestrationV2ExecutionNode;
-  readonly checkpointScope: OrchestrationV2CheckpointScope;
-  readonly providerThread: OrchestrationV2ProviderThread;
-  readonly attempt: OrchestrationV2RunAttempt;
+  readonly run: Run;
+  readonly rootNode: ExecutionNode;
+  readonly checkpointScope: CheckpointScope;
+  readonly providerThread: ProviderThread;
+  readonly attempt: RunAttempt;
   readonly attemptId: RunAttemptId;
   readonly providerTurnOrdinal: number;
   readonly nativeThreadHasTurns?: boolean;
@@ -153,13 +153,13 @@ export interface RunExecutionServiceV2StartRootRunInput {
   >;
   readonly relatedThreadIds?: ReadonlyArray<ThreadId>;
   readonly relatedProviderThreadIds?: ReadonlyArray<ProviderThreadId>;
-  readonly shouldStartProviderTurn?: () => Effect.Effect<boolean, ProjectionStoreV2Error>;
-  readonly shouldFinalizeRun?: () => Effect.Effect<boolean, ProjectionStoreV2Error>;
+  readonly shouldStartProviderTurn?: () => Effect.Effect<boolean, ProjectionStoreError>;
+  readonly shouldFinalizeRun?: () => Effect.Effect<boolean, ProjectionStoreError>;
   readonly hasUnpairedRunInterruptRequest?: () => Effect.Effect<boolean, never>;
   readonly loadRunInterruptReason?: () => Effect.Effect<string | undefined, never>;
   /** Restores inline context handoffs if the provider drops this turn's prompt before persisting it. */
   readonly loadDroppedInlineHandoffs?: () => Effect.Effect<
-    ReadonlyArray<OrchestrationV2ContextHandoff>,
+    ReadonlyArray<ContextHandoff>,
     never
   >;
   /**
@@ -169,34 +169,34 @@ export interface RunExecutionServiceV2StartRootRunInput {
   readonly loadUnsettledWork?: (
     threadId: ThreadId,
     nodeIds: ReadonlyArray<NodeId>,
-  ) => Effect.Effect<UnsettledWork, ProjectionStoreV2Error>;
+  ) => Effect.Effect<UnsettledWork, ProjectionStoreError>;
   readonly message: ProviderAdapter.ProviderAdapterV2TurnMessage;
   readonly modelSelection: ModelSelection;
   readonly runtimePolicy: ProviderAdapter.ProviderAdapterV2RuntimePolicy;
 }
 
-interface RunExecutionServiceV2Shape {
+interface RunExecutionServiceShape {
   readonly startRootRun: (
-    input: RunExecutionServiceV2StartRootRunInput,
-  ) => Effect.Effect<void, RunExecutionServiceV2Error>;
+    input: RunExecutionServiceStartRootRunInput,
+  ) => Effect.Effect<void, RunExecutionServiceError>;
 }
 
-export class RunExecutionServiceV2 extends Context.Service<
-  RunExecutionServiceV2,
-  RunExecutionServiceV2Shape
->()("t3/orchestration-v2/RunExecutionService/RunExecutionServiceV2") {}
+export class RunExecutionService extends Context.Service<
+  RunExecutionService,
+  RunExecutionServiceShape
+>()("simplcode/engine/RunExecutionService") {}
 
 export const layer: Layer.Layer<
-  RunExecutionServiceV2,
+  RunExecutionService,
   never,
-  | EventSink.EventSinkV2
-  | IdAllocator.IdAllocatorV2
-  | ProviderEventIngestor.ProviderEventIngestorV2
+  | EventSink.EventSink
+  | IdAllocator.IdAllocator
+  | ProviderEventIngestor.ProviderEventIngestor
   | ServerSettings.ServerSettingsService
-  | TurnItemPositionStore.TurnItemPositionStoreV2
+  | TurnItemPositionStore.TurnItemPositionStore
   | ThreadCommandExecutor.ThreadCommandExecutor
 > = Layer.effect(
-  RunExecutionServiceV2,
+  RunExecutionService,
   Effect.gen(function* () {
     const runExecutionContext = yield* makeRunExecutionContext();
     const finalRunEvents = makeFinalRunEvents(runExecutionContext);
@@ -211,7 +211,7 @@ export const layer: Layer.Layer<
     } = runExecutionContext;
     const { writeFinalRunEvents } = finalRunEvents;
 
-    return RunExecutionServiceV2.of({
+    return RunExecutionService.of({
       startRootRun: Effect.fn("RunExecutionService.startRootRun")(function* (input) {
         const failedProviderTurnId =
           input.attempt.providerTurnId ??
@@ -220,7 +220,7 @@ export const layer: Layer.Layer<
             nativeTurnId: `failed:${input.attempt.id}`,
           });
         const makeFailedTerminalEvent = (
-          failure: OrchestrationV2ProviderFailure,
+          failure: ProviderFailure,
           failureItemOrdinal: number,
         ): ProviderTerminalEvent => ({
           type: "turn.terminal",
@@ -252,7 +252,7 @@ export const layer: Layer.Layer<
               if (Cause.hasInterruptsOnly(cause)) {
                 return yield* Effect.failCause(cause);
               }
-              yield* Effect.logError("orchestration V2 run preparation failed", {
+              yield* Effect.logError("engine run preparation failed", {
                 runId: input.run.id,
                 cause,
               });
@@ -294,7 +294,7 @@ export const layer: Layer.Layer<
         const terminalEvent = yield* Ref.make<ProviderTerminalEvent | null>(null);
         const latestTurnItemOrdinal = yield* Ref.make(input.providerTurnOrdinal * 100);
         const latestProviderThread = yield* Ref.make(input.providerThread);
-        const latestRootProviderTurn = yield* Ref.make<OrchestrationV2ProviderTurn | null>(null);
+        const latestRootProviderTurn = yield* Ref.make<ProviderTurn | null>(null);
         const routeIdentity: ProviderEventRouteIdentity = {
           threadId: input.run.threadId,
           runId: input.run.id,
@@ -341,7 +341,7 @@ export const layer: Layer.Layer<
         const activeChildProviderTurns = yield* Ref.make<ReadonlySet<ProviderTurnId>>(new Set());
         const activeChildSubagents = yield* Ref.make<ReadonlyMap<NodeId, ThreadId>>(new Map());
         const activeBackgroundTurnItems = yield* Ref.make<
-          ReadonlySet<OrchestrationV2TurnItem["id"]>
+          ReadonlySet<TurnItem["id"]>
         >(new Set(inheritedBackgroundTurnItemsById.keys()));
         const openRunOwnedSubagents = yield* Ref.make(emptyOpenRunOwnedSubagentProjection());
         // Open tool calls on the root thread, to end from their stored rows if the runtime is lost.
@@ -358,7 +358,7 @@ export const layer: Layer.Layer<
         let idleFlushClosed = false;
         const finalizeRootRun = Effect.fn("RunExecutionService.finalizeRootRun")(function* (
           terminal: ProviderTerminalEvent,
-          abandonedProviderTurn?: OrchestrationV2ProviderTurn,
+          abandonedProviderTurn?: ProviderTurn,
         ) {
           if (yield* Ref.get(rootRunFinalized)) {
             return;
@@ -425,9 +425,9 @@ export const layer: Layer.Layer<
           threadIds: Iterable<ThreadId>,
         ) {
           const open = yield* Ref.get(openRunOwnedSubagents);
-          const subagents = new Map<NodeId, OrchestrationV2Subagent>();
-          const nodes = new Map<NodeId, OrchestrationV2ExecutionNode>();
-          const turnItems = new Map<TurnItemId, OrchestrationV2TurnItem>();
+          const subagents = new Map<NodeId, Subagent>();
+          const nodes = new Map<NodeId, ExecutionNode>();
+          const turnItems = new Map<TurnItemId, TurnItem>();
           if (input.loadUnsettledWork === undefined) return { subagents, nodes, turnItems };
           const trackedItemIds = new Set<TurnItemId>([
             ...openRootToolCalls.keys(),
@@ -533,7 +533,7 @@ export const layer: Layer.Layer<
                 (cause) => !Cause.hasInterruptsOnly(cause),
                 (cause) =>
                   Effect.logWarning(
-                    "orchestration V2 failed to end work lost with the provider runtime",
+                    "engine failed to end work lost with the provider runtime",
                     { runId: input.run.id, cause },
                   ),
               ),
@@ -985,7 +985,7 @@ export const layer: Layer.Layer<
                   (cause) => !Cause.hasInterruptsOnly(cause),
                   (cause) =>
                     Effect.logWarning(
-                      "orchestration V2 failed to interrupt a provider turn that started after Stop",
+                      "engine failed to interrupt a provider turn that started after Stop",
                       { runId: input.run.id, cause },
                     ),
                 ),
@@ -1091,7 +1091,7 @@ export const layer: Layer.Layer<
                   const routing = yield* Ref.get(eventRouting);
                   const rootProviderTurn = yield* Ref.get(latestRootProviderTurn);
                   const squashed = Cause.squash(cause);
-                  yield* Effect.logWarning("orchestration V2 provider event ingestion failed", {
+                  yield* Effect.logWarning("engine provider event ingestion failed", {
                     runId: input.run.id,
                     cause,
                   });
@@ -1121,7 +1121,7 @@ export const layer: Layer.Layer<
                             // its fiber, not this one: Effect never hands a fiber its own interrupt.
                             Effect.catchCause((interruptCause) =>
                               Effect.logWarning(
-                                "orchestration V2 failed to interrupt turn after ingestion failure",
+                                "engine failed to interrupt turn after ingestion failure",
                                 { runId: input.run.id, cause: interruptCause },
                               ).pipe(Effect.as(false)),
                             ),
@@ -1156,7 +1156,7 @@ export const layer: Layer.Layer<
                           (loadCause) => !Cause.hasInterruptsOnly(loadCause),
                           (loadCause) =>
                             Effect.logWarning(
-                              "orchestration V2 failed to read tool calls lost with the provider runtime",
+                              "engine failed to read tool calls lost with the provider runtime",
                               { runId: input.run.id, cause: loadCause },
                             ).pipe(Effect.as([])),
                         ),
@@ -1204,7 +1204,7 @@ export const layer: Layer.Layer<
                         const now = yield* DateTime.now;
                         if (DateTime.isGreaterThanOrEqualTo(now, nextRetryWarningAt)) {
                           yield* Effect.logWarning(
-                            "orchestration V2 run failure finalization retry",
+                            "engine run failure finalization retry",
                             {
                               runId: input.run.id,
                               attemptId: input.attempt.id,
@@ -1311,7 +1311,7 @@ export const layer: Layer.Layer<
               : input.session.startTurn(turnInput);
         yield* Effect.andThen(shouldStart, startTurn).pipe(
           Effect.catchCause((cause) =>
-            Effect.logError("orchestration V2 provider turn start failed", {
+            Effect.logError("engine provider turn start failed", {
               runId: input.run.id,
               cause,
             }).pipe(
@@ -1359,7 +1359,7 @@ export const layer: Layer.Layer<
           ),
         );
       }),
-    } satisfies RunExecutionServiceV2Shape);
+    } satisfies RunExecutionServiceShape);
   }),
 );
 

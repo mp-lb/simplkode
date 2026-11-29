@@ -37,7 +37,7 @@ import {
 import { attributePendingBackgroundTasks, upsertProviderTurn } from "./inMemoryProjection.ts";
 import type { ProjectionSql } from "./projectionSql.ts";
 import type { TimelineReads } from "./timelineReads.ts";
-import type { ProjectionStoreV2Shape } from "./ProjectionStore.ts";
+import type { ProjectionStoreShape } from "./ProjectionStore.ts";
 
 // Dynamic tool output the client renders inline (HTML, MCP apps, viewed images, delegated
 // tasks, messages sent to the user), so its work group never defers. Mirrors the LIKE backfill
@@ -89,7 +89,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
       END
     `;
 
-  const apply: ProjectionStoreV2Shape["apply"] =
+  const apply: ProjectionStoreShape["apply"] =
     /* This helper runs for individual orchestration events; the enclosing operation owns the span. */
     Effect.fnUntraced(
       function* (event) {

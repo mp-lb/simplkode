@@ -273,7 +273,7 @@ export const makeClaudeSessionWakes = (
   const offerWakeContinuation = Effect.fnUntraced(function* (nativeThreadId: string) {
     const route = (yield* Ref.get(lastTurnRouteByNativeThread)).get(nativeThreadId);
     if (route === undefined) {
-      yield* Effect.logWarning("orchestration-v2.claude-wake-turn-unroutable", {
+      yield* Effect.logWarning("provider.claude-wake-turn-unroutable", {
         providerSessionId: input.providerSessionId,
         nativeThreadId,
       });
@@ -309,7 +309,7 @@ export const makeClaudeSessionWakes = (
         ? [{ kind: "monitor", outcome: "updated" }]
         : [...(reports?.values() ?? [])].map((entry) => entry.report),
     );
-    yield* Effect.logInfo("orchestration-v2.claude-wake-turn-detected", {
+    yield* Effect.logInfo("provider.claude-wake-turn-detected", {
       providerSessionId: input.providerSessionId,
       threadId: route.threadId,
       providerThreadId: route.providerThreadId,

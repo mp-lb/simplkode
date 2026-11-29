@@ -5,8 +5,8 @@ import {
   CheckpointId,
   CheckpointScopeId,
   NodeId,
-  OrchestrationV2Checkpoint,
-  OrchestrationV2CheckpointScope,
+  Checkpoint,
+  CheckpointScope,
   ProviderThreadId,
   RunId,
   ThreadId,
@@ -47,13 +47,13 @@ class CheckpointCaptureError extends Schema.TaggedError<CheckpointCaptureError>(
   }
 }
 
-const CheckpointServiceV2Error = Schema.Union([
+const CheckpointServiceError = Schema.Union([
   CheckpointRootScopePrepareError,
   CheckpointCaptureError,
 ]);
-type CheckpointServiceV2Error = typeof CheckpointServiceV2Error.Type;
+type CheckpointServiceError = typeof CheckpointServiceError.Type;
 
-interface CheckpointServiceV2Shape {
+interface CheckpointServiceShape {
   readonly prepareRootRunScope: (input: {
     readonly threadId: ThreadId;
     readonly runId: RunId;
@@ -61,31 +61,31 @@ interface CheckpointServiceV2Shape {
     readonly providerThreadId: ProviderThreadId;
     readonly cwd: string;
     readonly createdAt: DateTime.Utc;
-  }) => Effect.Effect<OrchestrationV2CheckpointScope, CheckpointServiceV2Error>;
+  }) => Effect.Effect<CheckpointScope, CheckpointServiceError>;
   readonly materializeBaselineCheckpoint: (input: {
-    readonly scope: OrchestrationV2CheckpointScope;
+    readonly scope: CheckpointScope;
     readonly ordinalWithinScope: number;
     /** The run materializing the baseline: its root node, and when it was requested. */
     readonly nodeId: NodeId;
     readonly capturedAt: DateTime.Utc;
-  }) => Effect.Effect<OrchestrationV2Checkpoint, CheckpointServiceV2Error>;
+  }) => Effect.Effect<Checkpoint, CheckpointServiceError>;
   readonly capture: (input: {
-    readonly scope: OrchestrationV2CheckpointScope;
+    readonly scope: CheckpointScope;
     readonly runId: RunId | null;
     readonly nodeId: NodeId;
     readonly ordinalWithinScope: number;
     readonly appRunOrdinal: number | null;
     readonly capturedAt: DateTime.Utc;
-  }) => Effect.Effect<OrchestrationV2Checkpoint, CheckpointServiceV2Error>;
+  }) => Effect.Effect<Checkpoint, CheckpointServiceError>;
 }
 
-export class CheckpointServiceV2 extends Context.Service<
-  CheckpointServiceV2,
-  CheckpointServiceV2Shape
->()("t3/orchestration-v2/CheckpointService/CheckpointServiceV2") {}
+export class CheckpointService extends Context.Service<
+  CheckpointService,
+  CheckpointServiceShape
+>()("simplcode/engine/CheckpointService") {}
 
 function checkpointIdForScopeOrdinal(
-  idAllocator: IdAllocator.IdAllocatorV2["Service"],
+  idAllocator: IdAllocator.IdAllocator["Service"],
   input: {
     readonly scopeId: CheckpointScopeId;
     readonly ordinalWithinScope: number;
@@ -98,7 +98,7 @@ function checkpointIdForScopeOrdinal(
 }
 
 const makeRootRunScope = Effect.fn("CheckpointService.makeRootRunScope")(function* (input: {
-  readonly idAllocator: IdAllocator.IdAllocatorV2["Service"];
+  readonly idAllocator: IdAllocator.IdAllocator["Service"];
   readonly threadId: ThreadId;
   readonly runId: RunId;
   readonly rootNodeId: NodeId;
@@ -122,20 +122,20 @@ const makeRootRunScope = Effect.fn("CheckpointService.makeRootRunScope")(functio
     advancesAppRunCount: true,
     cwd: input.cwd,
     createdAt: input.createdAt,
-  } satisfies OrchestrationV2CheckpointScope;
+  } satisfies CheckpointScope;
 });
 
 function makeCheckpoint(input: {
   readonly id: CheckpointId;
-  readonly scope: OrchestrationV2CheckpointScope;
+  readonly scope: CheckpointScope;
   readonly runId: RunId | null;
   readonly nodeId: NodeId;
   readonly parentCheckpointId: CheckpointId | null;
   readonly ordinalWithinScope: number;
   readonly appRunOrdinal: number | null;
-  readonly status: OrchestrationV2Checkpoint["status"];
+  readonly status: Checkpoint["status"];
   readonly capturedAt: DateTime.Utc;
-}): OrchestrationV2Checkpoint {
+}): Checkpoint {
   return {
     id: input.id,
     threadId: input.scope.threadId,
@@ -151,15 +151,15 @@ function makeCheckpoint(input: {
 }
 
 export const layer: Layer.Layer<
-  CheckpointServiceV2,
+  CheckpointService,
   never,
-  IdAllocator.IdAllocatorV2
+  IdAllocator.IdAllocator
 > = Layer.effect(
-  CheckpointServiceV2,
+  CheckpointService,
   Effect.gen(function* () {
-    const idAllocator = yield* IdAllocator.IdAllocatorV2;
+    const idAllocator = yield* IdAllocator.IdAllocator;
 
-    const materializeBaselineCheckpoint: CheckpointServiceV2Shape["materializeBaselineCheckpoint"] =
+    const materializeBaselineCheckpoint: CheckpointServiceShape["materializeBaselineCheckpoint"] =
       (input) =>
         Effect.gen(function* () {
           const checkpointId = yield* checkpointIdForScopeOrdinal(idAllocator, {
@@ -187,7 +187,7 @@ export const layer: Layer.Layer<
           ),
         );
 
-    const capture: CheckpointServiceV2Shape["capture"] = (input) =>
+    const capture: CheckpointServiceShape["capture"] = (input) =>
       Effect.gen(function* () {
         const checkpointId = yield* checkpointIdForScopeOrdinal(idAllocator, {
           scopeId: input.scope.id,
@@ -221,7 +221,7 @@ export const layer: Layer.Layer<
         ),
       );
 
-    return CheckpointServiceV2.of({
+    return CheckpointService.of({
       prepareRootRunScope: (input) =>
         makeRootRunScope({ ...input, idAllocator }).pipe(
           Effect.mapError(
@@ -235,6 +235,6 @@ export const layer: Layer.Layer<
         ),
       materializeBaselineCheckpoint,
       capture,
-    } satisfies CheckpointServiceV2Shape);
+    } satisfies CheckpointServiceShape);
   }),
 );

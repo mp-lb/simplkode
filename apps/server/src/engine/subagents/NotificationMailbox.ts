@@ -1,13 +1,13 @@
 import {
   latestProviderTurnForAttempt,
   type MessageId,
-  type OrchestrationV2ConversationMessage,
-  type OrchestrationV2ThreadProjection,
+  type ConversationMessage,
+  type ThreadProjection,
 } from "@mp-lb/simplcode-contracts";
 
 export function isBufferedProviderNotification(
   message: Pick<
-    OrchestrationV2ConversationMessage,
+    ConversationMessage,
     "createdBy" | "creationSource" | "notification" | "delegatedCompletion"
   >,
 ): boolean {
@@ -21,7 +21,7 @@ export function isBufferedProviderNotification(
 
 /** Acceptance and receipts cannot commit atomically; reuse message ids for at-least-once delivery. */
 export function isUndeliveredMailboxSteer(
-  projection: Pick<OrchestrationV2ThreadProjection, "messages" | "runs" | "providerTurns">,
+  projection: Pick<ThreadProjection, "messages" | "runs" | "providerTurns">,
   messageId: MessageId,
 ): boolean {
   const message = projection.messages.find((candidate) => candidate.id === messageId);

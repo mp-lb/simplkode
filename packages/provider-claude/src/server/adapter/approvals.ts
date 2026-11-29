@@ -12,7 +12,7 @@ import type {
 } from "@anthropic-ai/claude-agent-sdk";
 import type { AskUserQuestionInput } from "@anthropic-ai/claude-agent-sdk/sdk-tools";
 import type {
-  OrchestrationV2UserInputQuestion,
+  EngineUserInputQuestion,
   ProviderApprovalDecision,
   ProviderApprovalFullAccessOverride,
   ProviderApprovalOption,
@@ -227,7 +227,7 @@ export type PendingClaudeRuntimeRequest =
 
 export function claudeUserInputQuestions(
   input: unknown,
-): ReadonlyArray<OrchestrationV2UserInputQuestion> {
+): ReadonlyArray<EngineUserInputQuestion> {
   const value =
     typeof input === "object" && input !== null && Reflect.get(input, "type") === "record"
       ? Reflect.get(input, "value")

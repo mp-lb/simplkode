@@ -1,6 +1,6 @@
 import {
   ModelSelection,
-  OrchestrationV2AppThread,
+  AppThread,
   ProviderInstanceId,
   RuntimeMode,
 } from "@mp-lb/simplcode-contracts";
@@ -24,23 +24,23 @@ export class RuntimePolicyResolveError extends Schema.TaggedError<RuntimePolicyR
   }
 }
 
-export const RuntimePolicyV2Override = Schema.Struct({
+export const RuntimePolicyOverride = Schema.Struct({
   cwd: Schema.optional(Schema.String),
   approvalPolicy: Schema.optional(Schema.Unknown),
   sandboxPolicy: Schema.optional(Schema.Unknown),
   reasoningEffort: Schema.optional(Schema.String),
 });
-export type RuntimePolicyV2Override = typeof RuntimePolicyV2Override.Type;
+export type RuntimePolicyOverride = typeof RuntimePolicyOverride.Type;
 
-export interface RuntimePolicyV2Shape {
+export interface RuntimePolicyShape {
   readonly resolve: (input: {
-    readonly thread: OrchestrationV2AppThread;
+    readonly thread: AppThread;
     readonly modelSelection: ModelSelection;
   }) => Effect.Effect<ProviderAdapter.ProviderAdapterV2RuntimePolicy, RuntimePolicyResolveError>;
 }
 
-export class RuntimePolicyV2 extends Context.Service<RuntimePolicyV2, RuntimePolicyV2Shape>()(
-  "t3/orchestration-v2/RuntimePolicy/RuntimePolicyV2",
+export class RuntimePolicy extends Context.Service<RuntimePolicy, RuntimePolicyShape>()(
+  "simplcode/engine/RuntimePolicy",
 ) {}
 
 function providerRuntimeMode(
@@ -56,15 +56,15 @@ function providerRuntimeMode(
 
 // Simplcode: a thread runs in its own folder; there are no projects or tracked folders.
 export const layer: Layer.Layer<
-  RuntimePolicyV2,
+  RuntimePolicy,
   never,
   ProviderInstanceRegistry.ProviderInstanceRegistry
 > = Layer.effect(
-  RuntimePolicyV2,
+  RuntimePolicy,
   Effect.gen(function* () {
     const providerInstances = yield* ProviderInstanceRegistry.ProviderInstanceRegistry;
-    return RuntimePolicyV2.of({
-      resolve: Effect.fn("RuntimePolicyV2.resolve")(function* (input) {
+    return RuntimePolicy.of({
+      resolve: Effect.fn("RuntimePolicy.resolve")(function* (input) {
         const instance = yield* providerInstances.getInstance(input.modelSelection.instanceId);
         const supportedRuntimeModes =
           instance === undefined
@@ -81,12 +81,12 @@ export const layer: Layer.Layer<
 );
 
 export function layerWithOverride(
-  override: RuntimePolicyV2Override,
-): Layer.Layer<RuntimePolicyV2, never, RuntimePolicyV2> {
+  override: RuntimePolicyOverride,
+): Layer.Layer<RuntimePolicy, never, RuntimePolicy> {
   return Layer.effect(
-    RuntimePolicyV2,
+    RuntimePolicy,
     Effect.gen(function* () {
-      const base = yield* RuntimePolicyV2;
+      const base = yield* RuntimePolicy;
       return {
         resolve: (input) =>
           base.resolve(input).pipe(
@@ -106,7 +106,7 @@ export function layerWithOverride(
               }),
             ),
           ),
-      } satisfies RuntimePolicyV2Shape;
+      } satisfies RuntimePolicyShape;
     }),
   );
 }

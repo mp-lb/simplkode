@@ -14,19 +14,19 @@ import { getModelSelectionStringOptionValue } from "@mp-lb/simplcode-shared/mode
 import { causeErrorTag } from "@mp-lb/simplcode-shared/observability";
 import {
   type ModelSelection,
-  type OrchestrationV2AppThread,
-  type OrchestrationV2ConversationMessage,
-  type OrchestrationV2ExecutionNode,
-  type OrchestrationV2PlanStep,
-  type OrchestrationV2ProviderCapabilities,
-  type OrchestrationV2ProviderFailure,
-  type OrchestrationV2ProviderRef,
-  type OrchestrationV2ProviderSession,
-  type OrchestrationV2ProviderThread,
-  type OrchestrationV2ProviderTurn,
-  type OrchestrationV2RuntimeRequest,
-  type OrchestrationV2Subagent,
-  type OrchestrationV2TurnItem,
+  type AppThread,
+  type ConversationMessage,
+  type ExecutionNode,
+  type PlanStep,
+  type ProviderCapabilities,
+  type ProviderFailure,
+  type ProviderRef,
+  type ProviderSession,
+  type ProviderThread,
+  type ProviderTurn,
+  type RuntimeRequest,
+  type Subagent,
+  type TurnItem,
   type PlanId,
   ProviderDriverKind,
   ProviderSetupError,
@@ -198,10 +198,10 @@ const OpenCodeProviderCapabilitiesV2 = {
   runtimePolicy: {
     enforcement: "native",
   },
-} satisfies OrchestrationV2ProviderCapabilities;
+} satisfies ProviderCapabilities;
 
 type TerminalTurnStatus = Extract<
-  OrchestrationV2ProviderTurn["status"],
+  ProviderTurn["status"],
   "completed" | "interrupted" | "failed" | "cancelled"
 >;
 
@@ -261,7 +261,7 @@ function openCodeContextUsage(
   lastStep: OpenCodeStepUsage | null,
   contextWindow: number | undefined,
   completedAt: DateTime.Utc,
-): Pick<OrchestrationV2ProviderTurn, "tokenUsage"> {
+): Pick<ProviderTurn, "tokenUsage"> {
   if (lastStep === null) return {};
   const { tokens } = lastStep;
   const inputTokens = tokens.input + tokens.cache.read + tokens.cache.write;
@@ -284,11 +284,11 @@ interface ActiveOpenCodeTurn {
   readonly threadId: ThreadId;
   readonly runId: ProviderAdapter.ProviderAdapterV2TurnInput["runId"] | null;
   readonly rootNodeId: ProviderAdapter.ProviderAdapterV2TurnInput["rootNodeId"];
-  readonly appThread: OrchestrationV2AppThread;
+  readonly appThread: AppThread;
   readonly modelSelection: ModelSelection;
   readonly runtimePolicy: ProviderAdapter.ProviderAdapterV2RuntimePolicy;
-  readonly providerTurnId: OrchestrationV2ProviderTurn["id"];
-  readonly providerThreadId: OrchestrationV2ProviderTurn["providerThreadId"];
+  readonly providerTurnId: ProviderTurn["id"];
+  readonly providerThreadId: ProviderTurn["providerThreadId"];
   readonly runOrdinal: number;
   readonly startedAt: DateTime.Utc;
   readonly itemOrdinals: Map<string, number>;
@@ -296,7 +296,7 @@ interface ActiveOpenCodeTurn {
   readonly partIdsByMessage: Map<string, Set<string>>;
   readonly toolNamesByCallId: Map<string, string>;
   mcpServerNames?: ReadonlyArray<string>;
-  readonly providerTurn: OrchestrationV2ProviderTurn;
+  readonly providerTurn: ProviderTurn;
   nextItemOrdinal: number;
   nativeUserMessageId: string | null;
   unsentRootPromptId: string | null;
@@ -305,7 +305,7 @@ interface ActiveOpenCodeTurn {
   priorWakeSettled: Deferred.Deferred<void> | null;
   interrupted: boolean;
   finalized: boolean;
-  contextOverflow: OrchestrationV2ProviderFailure | null;
+  contextOverflow: ProviderFailure | null;
   planId: PlanId | null;
   admissionGeneration: number;
   admissionReconciliationGeneration: number | null;
@@ -384,7 +384,7 @@ const reconcileOpenCodePromptAdmissionStatus = Effect.fn(
 
 interface OpenCodeSubagentContext {
   readonly nativeItemId: string;
-  readonly nodeId: OrchestrationV2Subagent["id"];
+  readonly nodeId: Subagent["id"];
   readonly parentState: OpenCodeThreadState;
   readonly parentTurn: ActiveOpenCodeTurn;
   readonly prompt: string;
@@ -392,7 +392,7 @@ interface OpenCodeSubagentContext {
   readonly startedAt: DateTime.Utc;
   childSessionId: string | null;
   childThreadId: ThreadId | null;
-  childProviderThreadId: OrchestrationV2ProviderThread["id"] | null;
+  childProviderThreadId: ProviderThread["id"] | null;
   model: string | null;
   result: string | null;
   // A background task call returns at launch; held here until its child session stops.
@@ -411,11 +411,11 @@ interface OpenCodeWake {
 
 interface OpenCodeThreadState {
   readonly nativeSessionId: string;
-  providerThread: OrchestrationV2ProviderThread;
-  appThread: OrchestrationV2AppThread | null;
+  providerThread: ProviderThread;
+  appThread: AppThread | null;
   activeTurn: ActiveOpenCodeTurn | null;
-  readonly providerTurns: Map<string, OrchestrationV2ProviderTurn>;
-  readonly runtimeRequests: Map<string, OrchestrationV2RuntimeRequest>;
+  readonly providerTurns: Map<string, ProviderTurn>;
+  readonly runtimeRequests: Map<string, RuntimeRequest>;
   readonly messageRoles: Map<string, "user" | "assistant">;
   readonly userMessageIds: Array<string>;
   parentSubagent: OpenCodeSubagentContext | null;
@@ -451,9 +451,9 @@ interface PendingOpenCodeRequest {
   readonly nativeSessionId: string;
   readonly turn: ActiveOpenCodeTurn;
   readonly state: OpenCodeThreadState;
-  readonly nodeId: OrchestrationV2ExecutionNode["id"];
-  readonly parentNodeId: OrchestrationV2ExecutionNode["id"];
-  readonly turnItemId: OrchestrationV2TurnItem["id"];
+  readonly nodeId: ExecutionNode["id"];
+  readonly parentNodeId: ExecutionNode["id"];
+  readonly turnItemId: TurnItem["id"];
   readonly requestKind: OpenCodePermissionRequestKind | "user_input";
   readonly createdAt: DateTime.Utc;
   readonly permission?: PermissionRequest;
@@ -485,7 +485,7 @@ function formatOpenCodeProtocolLogPayload(event: OpenCodeProtocolLogEvent) {
 
 function makeOpenCodeProtocolLogger(input: {
   readonly nativeEventLogger: ProviderEventLoggers.EventNdjsonLogger | undefined;
-  readonly idAllocator: IdAllocator.IdAllocatorV2["Service"];
+  readonly idAllocator: IdAllocator.IdAllocator["Service"];
   readonly providerInstanceId: ProviderInstanceId;
   readonly providerSessionId: ProviderSessionId;
   readonly threadId: ThreadId;
@@ -541,7 +541,7 @@ function protocolError(
   });
 }
 
-function nativeThreadId(providerThread: OrchestrationV2ProviderThread): string {
+function nativeThreadId(providerThread: ProviderThread): string {
   const nativeId = providerThread.nativeThreadRef?.nativeId;
   if (nativeId === null || nativeId === undefined) {
     throw protocolError(`Provider thread ${providerThread.id} has no OpenCode session id`);
@@ -781,8 +781,8 @@ function openCodeChildPermissionRules(
 
 /** Boundaries are exclusive: use the next user message, or omit at head to retain the selected turn. */
 function openCodeBoundaryAfterProviderTurn(
-  providerTurns: ReadonlyArray<OrchestrationV2ProviderTurn>,
-  selectedProviderTurnId: OrchestrationV2ProviderTurn["id"],
+  providerTurns: ReadonlyArray<ProviderTurn>,
+  selectedProviderTurnId: ProviderTurn["id"],
 ): string | undefined {
   const selected = providerTurns.find((turn) => turn.id === selectedProviderTurnId);
   if (selected === undefined) return undefined;
@@ -794,8 +794,8 @@ function openCodeBoundaryAfterProviderTurn(
 }
 
 function toolStatus(part: ToolPart): {
-  readonly node: OrchestrationV2ExecutionNode["status"];
-  readonly item: OrchestrationV2TurnItem["status"];
+  readonly node: ExecutionNode["status"];
+  readonly item: TurnItem["status"];
 } {
   switch (part.state.status) {
     case "pending":
@@ -869,14 +869,14 @@ function taskSessionId(part: ToolPart): string | null {
 }
 
 function makeProviderThread(input: {
-  readonly idAllocator: IdAllocator.IdAllocatorV2["Service"];
+  readonly idAllocator: IdAllocator.IdAllocator["Service"];
   readonly providerInstanceId: ProviderInstanceId;
-  readonly providerSessionId: OrchestrationV2ProviderThread["providerSessionId"];
-  readonly appThreadId: OrchestrationV2ProviderThread["appThreadId"];
-  readonly ownerNodeId?: OrchestrationV2ProviderThread["ownerNodeId"];
+  readonly providerSessionId: ProviderThread["providerSessionId"];
+  readonly appThreadId: ProviderThread["appThreadId"];
+  readonly ownerNodeId?: ProviderThread["ownerNodeId"];
   readonly nativeSession: OpenCodeSession;
   readonly now: DateTime.Utc;
-}): OrchestrationV2ProviderThread {
+}): ProviderThread {
   const createdAt = dateTimeFromEpoch(input.nativeSession.time.created, input.now);
   return {
     id: input.idAllocator.derive.providerThread({
@@ -908,7 +908,7 @@ function providerRef(nativeId: string, strength: "strong" | "weak" = "strong") {
     driver: OPENCODE_PROVIDER,
     nativeId,
     strength,
-  } satisfies OrchestrationV2ProviderRef;
+  } satisfies ProviderRef;
 }
 
 function openCodeErrorMessage(event: Extract<OpenCodeEvent, { type: "session.error" }>): string {
@@ -1031,7 +1031,7 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
   options: OpenCodeAdapterV2Options,
 ) {
   const runtime = yield* OpenCodeRuntime.OpenCodeRuntime;
-  const idAllocator = yield* IdAllocator.IdAllocatorV2;
+  const idAllocator = yield* IdAllocator.IdAllocator;
   const host = yield* ProviderHost.ProviderHost;
   const mcpSessions = yield* McpProviderSessions.McpProviderSessions;
   const continuationRequests = yield* ProviderContinuationRequests.ProviderContinuationRequests;
@@ -1099,7 +1099,7 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
         }
 
         const now = yield* DateTime.now;
-        let sessionEntity: OrchestrationV2ProviderSession = {
+        let sessionEntity: ProviderSession = {
           id: input.providerSessionId,
           driver: OPENCODE_PROVIDER,
           providerInstanceId: options.instanceId,
@@ -1112,7 +1112,7 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
           lastError: null,
         };
         const events = yield* Queue.unbounded<ProviderAdapter.ProviderAdapterV2Event, Cause.Done>();
-        let nativeStreamFailure: OrchestrationV2ProviderFailure | null = null;
+        let nativeStreamFailure: ProviderFailure | null = null;
         const threads = new Map<string, OpenCodeThreadState>();
         const variantCache: OpenCodeRuntime.OpenCodeVariantCache = new Map();
         const commandReceipts = new Map<string, Deferred.Deferred<void>>();
@@ -1221,7 +1221,7 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
         const updateProviderSession =
           /* Provider events include streaming deltas; avoid a span for each update. */
           Effect.fnUntraced(function* (
-            status: OrchestrationV2ProviderSession["status"],
+            status: ProviderSession["status"],
             lastError: string | null = sessionEntity.lastError,
           ) {
             const updatedAt = yield* DateTime.now;
@@ -1237,7 +1237,7 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
           /* Provider events include streaming deltas; avoid a span for each update. */
           Effect.fnUntraced(function* (
             state: OpenCodeThreadState,
-            patch: Partial<OrchestrationV2ProviderThread>,
+            patch: Partial<ProviderThread>,
           ) {
             const updatedAt = yield* DateTime.now;
             state.providerThread = { ...state.providerThread, ...patch, updatedAt };
@@ -1259,11 +1259,11 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
         const emitProviderTurn = (
           state: OpenCodeThreadState,
           turn: ActiveOpenCodeTurn,
-          status: OrchestrationV2ProviderTurn["status"],
+          status: ProviderTurn["status"],
           completedAt: DateTime.Utc | null,
           promptDropped = false,
         ) => {
-          const providerTurn: OrchestrationV2ProviderTurn = {
+          const providerTurn: ProviderTurn = {
             ...turn.providerTurn,
             nativeTurnRef:
               turn.nativeUserMessageId === null
@@ -1362,7 +1362,7 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
               driver: OPENCODE_PROVIDER,
               nativeItemId: part.id,
             });
-            const message: OrchestrationV2ConversationMessage = {
+            const message: ConversationMessage = {
               createdBy: "agent",
               creationSource: "provider",
               id: messageId,
@@ -1521,7 +1521,7 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
               createdBy: "agent",
               creationSource: "provider",
             });
-            const childProviderThread: OrchestrationV2ProviderThread = {
+            const childProviderThread: ProviderThread = {
               id: context.childProviderThreadId,
               driver: OPENCODE_PROVIDER,
               providerInstanceId: options.instanceId,
@@ -1616,8 +1616,8 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
               : childOutcome === undefined
                 ? toolCompletedAt(part, now)
                 : now;
-          const subagentStatus: OrchestrationV2Subagent["status"] = status.item;
-          const subagent: OrchestrationV2Subagent = {
+          const subagentStatus: Subagent["status"] = status.item;
+          const subagent: Subagent = {
             id: nodeId,
             threadId: turn.threadId,
             runId: turn.runId,
@@ -1777,7 +1777,7 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
             completedAt,
             updatedAt: now,
           } satisfies Pick<
-            OrchestrationV2TurnItem,
+            TurnItem,
             | "id"
             | "threadId"
             | "runId"
@@ -1823,7 +1823,7 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
             part.state.status === "completed"
               ? part.state.attachments?.map((file) => ({ uri: file.url, mime: file.mime }))
               : undefined;
-          const turnItem: OrchestrationV2TurnItem = matchingServers?.length
+          const turnItem: TurnItem = matchingServers?.length
             ? {
                 ...base,
                 type: "dynamic_tool",
@@ -1895,7 +1895,7 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
           });
           // A cancelled todo is not outstanding work, and plan steps have no
           // cancelled status, so drop it rather than show it as pending.
-          const steps: Array<OrchestrationV2PlanStep> = todos.flatMap((todo, index) =>
+          const steps: Array<PlanStep> = todos.flatMap((todo, index) =>
             todo.status === "cancelled"
               ? []
               : [
@@ -1986,10 +1986,10 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
 
         const runtimeRequestTurnItem = (
           pending: PendingOpenCodeRequest,
-          status: OrchestrationV2TurnItem["status"],
+          status: TurnItem["status"],
           completedAt: DateTime.Utc | null,
           updatedAt: DateTime.Utc,
-        ): OrchestrationV2TurnItem => {
+        ): TurnItem => {
           const base = {
             id: pending.turnItemId,
             threadId: pending.turn.threadId,
@@ -2058,7 +2058,7 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
             request.type === "permission"
               ? openCodePermissionRequestKind(request.value.permission, permissionToolName)
               : undefined;
-          const requestKind: OrchestrationV2RuntimeRequest["kind"] =
+          const requestKind: RuntimeRequest["kind"] =
             permissionRequestKind ?? "user_input";
           const pending: PendingOpenCodeRequest = {
             requestId,
@@ -2077,7 +2077,7 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
           };
           pendingRequests.set(String(requestId), pending);
           pendingRequestsByNativeId.set(nativeRequestId, pending);
-          const runtimeRequest: OrchestrationV2RuntimeRequest = {
+          const runtimeRequest: RuntimeRequest = {
             id: requestId,
             nodeId,
             providerTurnId: turn.providerTurnId,
@@ -2137,7 +2137,7 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
           const now = yield* DateTime.now;
           const current = pending.state.runtimeRequests.get(String(pending.requestId));
           if (current !== undefined) {
-            const resolved: OrchestrationV2RuntimeRequest = {
+            const resolved: RuntimeRequest = {
               ...current,
               status,
               resolvedAt: now,
@@ -2251,7 +2251,7 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
           turn: ActiveOpenCodeTurn,
           status: TerminalTurnStatus,
           terminal?: {
-            readonly failure?: OrchestrationV2ProviderFailure;
+            readonly failure?: ProviderFailure;
             readonly threadDisposition?: "reusable" | "broken";
           },
         ) {
@@ -2485,7 +2485,7 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
             driver: OPENCODE_PROVIDER,
             nativeTurnId: message.id,
           });
-          const providerTurn: OrchestrationV2ProviderTurn = {
+          const providerTurn: ProviderTurn = {
             id: providerTurnId,
             providerThreadId: state.providerThread.id,
             nodeId: rootNodeId,
@@ -2576,7 +2576,7 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
             driver: OPENCODE_PROVIDER,
             nativeItemId: part.messageID,
           });
-          const projected: OrchestrationV2ConversationMessage = {
+          const projected: ConversationMessage = {
             createdBy: "agent",
             creationSource: "provider",
             id: messageId,
@@ -3338,8 +3338,8 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
 
         const registerThread = (
           nativeSession: OpenCodeSession,
-          providerThread: OrchestrationV2ProviderThread,
-          appThread: OrchestrationV2AppThread | null,
+          providerThread: ProviderThread,
+          appThread: AppThread | null,
         ): OpenCodeThreadState => {
           const existing = threads.get(nativeSession.id);
           if (existing !== undefined) {
@@ -3422,7 +3422,7 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
         });
 
         const readSnapshot = Effect.fnUntraced(function* (
-          providerThread: OrchestrationV2ProviderThread,
+          providerThread: ProviderThread,
         ) {
           const sessionId = nativeThreadId(providerThread);
           const sessionResponse = yield* sdkCall("session.get", { sessionID: sessionId }, () =>
@@ -3440,7 +3440,7 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
           }
           const state = threads.get(sessionId);
           const snapshotNow = yield* DateTime.now;
-          const messages: Array<OrchestrationV2ConversationMessage> = nativeMessages.flatMap(
+          const messages: Array<ConversationMessage> = nativeMessages.flatMap(
             ({ info, parts }) => {
               const text = parts
                 .filter(
@@ -3781,7 +3781,7 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
                 driver: OPENCODE_PROVIDER,
                 nativeTurnId: syntheticNativeTurnId,
               });
-              const providerTurn: OrchestrationV2ProviderTurn = {
+              const providerTurn: ProviderTurn = {
                 id: providerTurnId,
                 providerThreadId: turnInput.providerThread.id,
                 nodeId: turnInput.rootNodeId,
@@ -4427,7 +4427,7 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
 
 export type OpenCodeAdapterV2DriverEnv =
   | OpenCodeRuntime.OpenCodeRuntime
-  | IdAllocator.IdAllocatorV2
+  | IdAllocator.IdAllocator
   | McpProviderSessions.McpProviderSessions
   | ProviderEventLoggers.ProviderEventLoggers
   | ProviderHost.ProviderHost;

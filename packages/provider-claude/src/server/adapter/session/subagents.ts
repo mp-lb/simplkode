@@ -14,9 +14,9 @@ import {
 } from "../claudeWorkflowProgress.ts";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import type {
-  OrchestrationV2ExecutionNode,
-  OrchestrationV2Subagent,
-  OrchestrationV2WorkflowRunHandles,
+  ExecutionNode,
+  Subagent,
+  WorkflowRunHandles,
   RunId,
 } from "@mp-lb/simplcode-contracts";
 import {
@@ -134,7 +134,7 @@ export const makeClaudeSessionSubagents = (
       })
       .pipe(
         Effect.catch(() =>
-          Effect.logWarning("orchestration-v2.claude-subagent-launch-lookup-failed", {
+          Effect.logWarning("provider.claude-subagent-launch-lookup-failed", {
             taskId: resume.taskId,
           }).pipe(Effect.as(null)),
         ),
@@ -197,7 +197,7 @@ export const makeClaudeSessionSubagents = (
       new Map(current).set(launchToolUseId, resume.taskId),
     );
   });
-  const confirmedSubagentOutcome = (task: OrchestrationV2Subagent | undefined) => {
+  const confirmedSubagentOutcome = (task: Subagent | undefined) => {
     if (
       task === undefined ||
       task.completedAt === null ||
@@ -241,10 +241,10 @@ export const makeClaudeSessionSubagents = (
     readonly progress?: string;
     readonly workflowFrame?: unknown;
     readonly workflowName?: string;
-    readonly workflowRunHandles?: OrchestrationV2WorkflowRunHandles;
+    readonly workflowRunHandles?: WorkflowRunHandles;
     readonly result?: string;
     readonly status: Extract<
-      OrchestrationV2ExecutionNode["status"],
+      ExecutionNode["status"],
       "running" | "completed" | "failed" | "cancelled"
     >;
     readonly reopen?: boolean;
@@ -396,7 +396,7 @@ export const makeClaudeSessionSubagents = (
       ...(isReopen ? { startedAt: now } : {}),
       completedAt: input.status === "running" ? null : (priorTask?.completedAt ?? now),
       updatedAt: now,
-    } satisfies OrchestrationV2Subagent;
+    } satisfies Subagent;
     const subagent = {
       task,
       nativeTaskType: input.nativeTaskType ?? existingSubagent?.nativeTaskType,

@@ -1,4 +1,4 @@
-import type { OrchestrationV2Command } from "@mp-lb/simplcode-contracts";
+import type { EngineCommand } from "@mp-lb/simplcode-contracts";
 import * as Effect from "effect/Effect";
 import * as ThreadManagementService from "../../engine/threads/ThreadManagementService.ts";
 import * as ThreadMessageIntake from "../../engine/threads/ThreadMessageIntake.ts";
@@ -7,7 +7,7 @@ import * as ServerRuntimeStartup from "../../serverRuntimeStartup.ts";
 import type { IntakeServices } from "./IntakeServices.ts";
 
 /** Sends one command to the engine, failing with a message users can read. */
-export const dispatchCommand = (command: OrchestrationV2Command) =>
+export const dispatchCommand = (command: EngineCommand) =>
   Effect.gen(function* () {
     const startup = yield* ServerRuntimeStartup.ServerRuntimeStartup;
     const intake = yield* Effect.context<IntakeServices>();

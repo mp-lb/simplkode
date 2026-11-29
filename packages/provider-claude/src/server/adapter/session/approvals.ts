@@ -18,10 +18,10 @@ import {
   formatClaudeResumeCompactionQuestion,
 } from "@mp-lb/simplcode-shared/claudeCompaction";
 import {
-  type OrchestrationV2ExecutionNode,
-  type OrchestrationV2RuntimeRequest,
-  type OrchestrationV2TurnItem,
-  type OrchestrationV2UserInputQuestion,
+  type ExecutionNode,
+  type RuntimeRequest,
+  type TurnItem,
+  type EngineUserInputQuestion,
   type ProviderApprovalOption,
   type ProviderApprovalPushHooks,
   type ProviderRequestKind,
@@ -83,15 +83,15 @@ export const makeClaudeSessionApprovals = (
     readonly context: ActiveClaudeTurnContext;
     readonly nativeItemId: string;
     readonly nativeRequestId: string;
-    readonly parentNodeId?: OrchestrationV2ExecutionNode["id"];
-    readonly requestKind: OrchestrationV2RuntimeRequest["kind"];
+    readonly parentNodeId?: ExecutionNode["id"];
+    readonly requestKind: RuntimeRequest["kind"];
     readonly prompt?: string;
     readonly appName?: string;
     readonly pushHooks?: ProviderApprovalPushHooks | undefined;
     readonly options?: ReadonlyArray<ProviderApprovalOption>;
     readonly presentation?: ReturnType<typeof claudeApprovalPresentation>;
 
-    readonly questions?: ReadonlyArray<OrchestrationV2UserInputQuestion>;
+    readonly questions?: ReadonlyArray<EngineUserInputQuestion>;
   }) {
     const createdAt = yield* DateTime.now;
     const requestId = yield* idAllocator.allocate.runtimeRequest({
@@ -116,7 +116,7 @@ export const makeClaudeSessionApprovals = (
       nativeId: input.nativeRequestId,
       strength: "strong" as const,
     };
-    const node: OrchestrationV2ExecutionNode = {
+    const node: ExecutionNode = {
       id: nodeId,
       threadId: input.context.input.threadId,
       runId: input.context.input.runId,
@@ -138,7 +138,7 @@ export const makeClaudeSessionApprovals = (
       startedAt: createdAt,
       completedAt: null,
     };
-    const request: OrchestrationV2RuntimeRequest = {
+    const request: RuntimeRequest = {
       id: requestId,
       nodeId,
       providerTurnId: input.context.providerTurnId,
@@ -159,7 +159,7 @@ export const makeClaudeSessionApprovals = (
       createdAt,
       resolvedAt: null,
     };
-    const turnItem: OrchestrationV2TurnItem = {
+    const turnItem: TurnItem = {
       id: idAllocator.derive.approvalTurnItem({ requestId }),
       threadId: input.context.input.threadId,
       runId: input.context.input.runId,

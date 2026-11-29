@@ -7,8 +7,8 @@ import type {
 } from "@anthropic-ai/claude-agent-sdk";
 import { compareSemverVersions } from "@mp-lb/simplcode-shared/semver";
 import type {
-  OrchestrationV2ProviderFailure,
-  OrchestrationV2ProviderTurn,
+  ProviderFailure,
+  ProviderTurn,
 } from "@mp-lb/simplcode-contracts";
 import type { ClaudeScopedLimitNames } from "../usageLimits.ts";
 import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
@@ -69,7 +69,7 @@ export function terminalStatusFromResult(
   message: SDKResultMessage,
   failureHint?: string,
 ): Extract<
-  OrchestrationV2ProviderTurn["status"],
+  ProviderTurn["status"],
   "completed" | "interrupted" | "failed" | "cancelled"
 > {
   // Explicit abort reasons override success envelopes with is_error=false.
@@ -159,7 +159,7 @@ export function providerFailureFromResult(
   receivedAt: DateTime.Utc,
   failureHint?: string,
   usageLimited = false,
-): OrchestrationV2ProviderFailure | null {
+): ProviderFailure | null {
   const gatewayResetAt =
     failureHint === undefined &&
     message.subtype === "success" &&
@@ -241,7 +241,7 @@ export function providerFailureFromResult(
   });
 }
 
-export function providerFailureFromApiRetry(message: SDKAPIRetryMessage): OrchestrationV2ProviderFailure {
+export function providerFailureFromApiRetry(message: SDKAPIRetryMessage): ProviderFailure {
   const errorName = message.error.replaceAll("_", " ");
   return makeProviderFailure({
     message: `Claude API ${errorName}.`,

@@ -9,10 +9,10 @@ import {
   type ModelSelection,
   NodeId,
   ORCHESTRATOR_MCP_RUNNING_TASK_NEXT,
-  type OrchestrationV2Run,
-  type OrchestrationV2Subagent,
-  type OrchestrationV2ThreadProjection,
-  type OrchestrationV2ThreadShell,
+  type Run,
+  type Subagent,
+  type ThreadProjection,
+  type ThreadShell,
   OrchestratorMcpFailure,
   type OrchestratorMcpDelegateTaskInput,
   type OrchestratorMcpDelegateTaskResult,
@@ -27,10 +27,10 @@ import {
   type ServerProvider,
   type ServerProviderModel,
   type ThreadId,
-  isOrchestrationV2WorkActive,
+  isWorkActive,
   latestProviderTurnForAttempt,
 } from "@mp-lb/simplcode-contracts";
-import { runRanAfter } from "@mp-lb/simplcode-shared/orchestrationV2ThreadError";
+import { runRanAfter } from "@mp-lb/simplcode-shared/engineThreadError";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
@@ -74,7 +74,7 @@ import {
   resolveRuntimeMode,
   taskPrompt,
 } from "./delegatedTaskModes.ts";
-import { hasPendingBackgroundSubagent } from "@mp-lb/simplcode-shared/orchestrationV2PendingBackgroundWork";
+import { hasPendingBackgroundSubagent } from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
 
 // Return recoverable handles before common MCP client timeouts expire.
 const DEFAULT_WAIT_TIMEOUT_MS = 30_000;
@@ -97,7 +97,7 @@ type TerminalTaskStatus = Extract<
 /** A thread caller needs a live run, or its background subagent, in an unarchived thread. */
 const isLiveCallerShell = (
   shell: Pick<
-    OrchestrationV2ThreadShell,
+    ThreadShell,
     "archivedAt" | "activeRunId" | "providerInstanceId" | "pendingBackgroundTasks"
   > | null,
   providerInstanceId: ProviderInstanceId | undefined,
@@ -243,10 +243,10 @@ export const requireAdvertisedModel = (provider: ServerProvider, model: string) 
 
 function providerConstraints(
   provider: ServerProvider | undefined,
-  supportsOrchestrationV2: boolean,
+  supportsOrchestration: boolean,
 ): ReadonlyArray<string> {
   const constraints: Array<string> = [];
-  if (!supportsOrchestrationV2) {
+  if (!supportsOrchestration) {
     constraints.push("No V2 provider adapter is registered.");
   }
   if (provider === undefined) return constraints;
@@ -334,7 +334,7 @@ export const validateModelOptions = (
 
 
 function taskStatusForRun(
-  run: Pick<OrchestrationV2Run, "status" | "restartCancelledBackgroundWork"> | undefined,
+  run: Pick<Run, "status" | "restartCancelledBackgroundWork"> | undefined,
 ): OrchestratorMcpDelegateTaskResult["status"] {
   switch (run === undefined ? undefined : runOutcome(run)) {
     case "queued":
@@ -359,9 +359,9 @@ function taskStatusForRun(
 }
 
 function delegatedTaskRun(
-  childProjection: Pick<OrchestrationV2ThreadProjection, "runs" | "contextTransfers">,
-  task: OrchestrationV2Subagent,
-): OrchestrationV2Run | undefined {
+  childProjection: Pick<ThreadProjection, "runs" | "contextTransfers">,
+  task: Subagent,
+): Run | undefined {
   const taskRun = childProjection.runs.find((run) => run.delegatedTaskId === task.id);
   if (taskRun !== undefined) return taskRun;
   const spawnTransfer = childProjection.contextTransfers.find(
@@ -379,8 +379,8 @@ function delegatedTaskRun(
 }
 
 function hasPendingChildRuns(
-  childProjection: Pick<OrchestrationV2ThreadProjection, "runs">,
-  delegatedRun: OrchestrationV2Run | undefined,
+  childProjection: Pick<ThreadProjection, "runs">,
+  delegatedRun: Run | undefined,
 ): boolean {
   return childProjection.runs.some(
     (run) =>
@@ -412,9 +412,9 @@ function endsTaskWait(result: OrchestratorMcpDelegateTaskResult): boolean {
 const isApprovalRequestKind = Schema.is(ProviderRequestKind);
 
 function pendingTaskApproval(
-  child: Pick<OrchestrationV2ThreadProjection, "runs" | "nodes" | "runtimeRequests">,
+  child: Pick<ThreadProjection, "runs" | "nodes" | "runtimeRequests">,
   taskId: NodeId,
-  originalRun: OrchestrationV2Run | undefined,
+  originalRun: Run | undefined,
 ) {
   const taskRunIds = new Set(
     child.runs
@@ -452,8 +452,8 @@ function pendingTaskApproval(
 
 function taskResultTransfer(
   parentThreadId: ThreadId,
-  child: Pick<OrchestrationV2ThreadProjection, "runs" | "contextTransfers">,
-  task: OrchestrationV2Subagent,
+  child: Pick<ThreadProjection, "runs" | "contextTransfers">,
+  task: Subagent,
 ) {
   const originalRun = delegatedTaskRun(child, task);
   const resultRunIds = new Set(
@@ -478,10 +478,10 @@ function taskResultTransfer(
 
 
 function latestTerminalResultRun(
-  projection: Pick<OrchestrationV2ThreadProjection, "messages" | "runs">,
-  delegatedRun: OrchestrationV2Run | undefined,
-  awaitingContinuationRun: OrchestrationV2Run | undefined,
-): OrchestrationV2Run | undefined {
+  projection: Pick<ThreadProjection, "messages" | "runs">,
+  delegatedRun: Run | undefined,
+  awaitingContinuationRun: Run | undefined,
+): Run | undefined {
   const monitorRunIds = monitorUpdateRunIds(projection.messages, projection.runs);
   // A restart-cut run, and each cut run before it in the chain, has no outcome while a
   // continuation is pending, live, or ran to a result.
@@ -511,13 +511,13 @@ function latestTerminalResultRun(
         run.status !== "rolled_back" &&
         (run.id === delegatedRun?.id || run.startedAt !== null),
     )
-    .reduce<OrchestrationV2Run | undefined>(
+    .reduce<Run | undefined>(
       (latest, run) => (latest === undefined || runRanAfter(run, latest) ? run : latest),
       undefined,
     );
 }
 
-function canExposeTaskRunResult(run: OrchestrationV2Run | undefined): run is OrchestrationV2Run {
+function canExposeTaskRunResult(run: Run | undefined): run is Run {
   return (
     run !== undefined && run.status !== "rolled_back" && isTerminalTaskStatus(taskStatusForRun(run))
   );
@@ -547,8 +547,8 @@ function stableCommandId(input: {
 
 
 function runExecutedModel(
-  projection: Pick<OrchestrationV2ThreadProjection, "providerTurns">,
-  run: Pick<OrchestrationV2Run, "activeAttemptId"> | undefined,
+  projection: Pick<ThreadProjection, "providerTurns">,
+  run: Pick<Run, "activeAttemptId"> | undefined,
 ): string | null {
   return run === undefined
     ? null
@@ -655,7 +655,7 @@ const make = Effect.gen(function* () {
   };
 
   const resolveTarget = Effect.fn("OrchestratorMcpService.resolveTarget")(function* (input: {
-    readonly parent: Pick<OrchestrationV2ThreadProjection, "thread">;
+    readonly parent: Pick<ThreadProjection, "thread">;
     readonly target: OrchestratorMcpTarget | undefined;
     readonly providers: ReadonlyArray<ServerProvider>;
     /** A retry replays its accepted command; refusing it here would lose that replay. */
@@ -861,7 +861,7 @@ const make = Effect.gen(function* () {
       messages: [...childControls.messages, ...resultRecords.messages],
       turnItems: resultRecords.turnItems,
     };
-    const resultText = (run: OrchestrationV2Run) =>
+    const resultText = (run: Run) =>
       subagentResultForRun(
         { ...childProjection, runs: run.id === taskResultRun?.id ? reportRuns : [] },
         run,
@@ -899,7 +899,7 @@ const make = Effect.gen(function* () {
         transfer.sourceThreadId === task.childThreadId &&
         transfer.targetThreadId === scope.thread.threadId,
     );
-    const resultTransferForRun = (run: OrchestrationV2Run | undefined) =>
+    const resultTransferForRun = (run: Run | undefined) =>
       !canExposeTaskRunResult(run)
         ? null
         : (resultTransfers.find((transfer) => transfer.sourcePoint.runId === run.id) ??
@@ -1333,7 +1333,7 @@ const make = Effect.gen(function* () {
       // A follow-up that lost its child run stays running on the parent, while its
       // status here comes from the child's last run. Stop on the parent cancels that task.
       const cancelOrphan = Effect.gen(function* () {
-        if (parentTask?.runId == null || !isOrchestrationV2WorkActive(parentTask.status))
+        if (parentTask?.runId == null || !isWorkActive(parentTask.status))
           return false;
         yield* threadManagement.dispatch({
           type: "subagent.stop",

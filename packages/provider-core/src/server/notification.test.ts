@@ -2,8 +2,8 @@ import { assert, describe, it } from "@effect/vitest";
 import {
   MessageId,
   NodeId,
-  type OrchestrationV2Subagent,
-  type OrchestrationV2TurnItem,
+  type Subagent,
+  type TurnItem,
   RunId,
   ThreadId,
   TurnItemId,
@@ -102,7 +102,7 @@ describe("notificationTurnItem", () => {
   const now = DateTime.makeUnsafe("2026-09-27T00:00:00.000Z");
   const threadId = ThreadId.make("thread:parent");
   const parentRunId = RunId.make("run:parent");
-  const userMessage: OrchestrationV2TurnItem = {
+  const userMessage: TurnItem = {
     id: TurnItemId.make("item:delivery"),
     threadId,
     runId: RunId.make("run:delivery"),
@@ -125,7 +125,7 @@ describe("notificationTurnItem", () => {
     createdBy: "agent",
     creationSource: "server",
   };
-  const task = (id: string, title: string, status: OrchestrationV2Subagent["status"]) =>
+  const task = (id: string, title: string, status: Subagent["status"]) =>
     ({
       id: NodeId.make(id),
       runId: parentRunId,
@@ -134,7 +134,7 @@ describe("notificationTurnItem", () => {
       prompt: `${title} prompt`,
       status,
       childThreadId: ThreadId.make(`thread:${id}`),
-    }) as OrchestrationV2Subagent;
+    }) as Subagent;
   const delivery = (taskIds: ReadonlyArray<string>) => ({
     delegatedCompletion: {
       parentRunId,

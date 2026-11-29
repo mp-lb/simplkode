@@ -1,17 +1,17 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import {
-  type OrchestrationV2ThreadProjection,
-  type OrchestrationV2ThreadShell,
-  type OrchestrationV2TurnItem,
+  type ThreadProjection,
+  type ThreadShell,
+  type TurnItem,
   ProviderInstanceId,
   RunId,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
-import { threadErrorSummary } from "@mp-lb/simplcode-shared/orchestrationV2ThreadError";
+import { threadErrorSummary } from "@mp-lb/simplcode-shared/engineThreadError";
 import {
   derivePendingBackgroundWork,
-} from "@mp-lb/simplcode-shared/orchestrationV2PendingBackgroundWork";
+} from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
 import { ProjectionStoreReadError } from "./projectionErrors.ts";
 import type { ActiveThreadListEntry, ShellSnapshotOptions } from "./projectionTypes.ts";
 import {
@@ -35,13 +35,13 @@ import {
   type ShellThreadState,
 } from "./threadShell.ts";
 import type { ProjectionSql } from "./projectionSql.ts";
-import type { ProjectionStoreV2Shape } from "./ProjectionStore.ts";
+import type { ProjectionStoreShape } from "./ProjectionStore.ts";
 
 const shellIndexLineage = (row: {
   readonly relationship_to_parent: string | null;
   readonly parent_thread_id: string | null;
   readonly root_thread_id: string;
-}): OrchestrationV2ThreadShell["lineage"] => ({
+}): ThreadShell["lineage"] => ({
   parentThreadId: row.parent_thread_id === null ? null : ThreadId.make(row.parent_thread_id),
   relationshipToParent: row.relationship_to_parent === "subagent" ? "subagent" : null,
   rootThreadId: ThreadId.make(row.root_thread_id),
@@ -110,7 +110,7 @@ export const makeThreadShellReads = (ctx: ProjectionSql) => {
                 LIMIT 1
               ) AS activity_run_status,
               (
-                -- Mirrors orchestrationV2RunWorkStartedAt.
+                -- Mirrors runWorkStartedAt.
                 SELECT COALESCE(
                   json_extract(r.payload_json, '$.workStartedAt'),
                   json_extract(r.payload_json, '$.startedAt'),
@@ -338,7 +338,7 @@ export const makeThreadShellReads = (ctx: ProjectionSql) => {
   }) {
     const providerThreadsByThreadId = new Map<
       ThreadId,
-      Array<OrchestrationV2ThreadProjection["providerThreads"][number]>
+      Array<ThreadProjection["providerThreads"][number]>
     >();
     for (const row of input.providerThreadRows) {
       const providerThread = yield* decodeProviderThreadPayload(row.payload_json);
@@ -352,7 +352,7 @@ export const makeThreadShellReads = (ctx: ProjectionSql) => {
       providerThreadsByThreadId.set(threadId, existing);
     }
 
-    const pendingTurnItemsByThreadId = new Map<ThreadId, Array<OrchestrationV2TurnItem>>();
+    const pendingTurnItemsByThreadId = new Map<ThreadId, Array<TurnItem>>();
     for (const row of input.pendingTurnItemRows) {
       const turnItem = {
         ...(yield* decodeTurnItemPayload(row.payload_json)),
@@ -378,11 +378,11 @@ export const makeThreadShellReads = (ctx: ProjectionSql) => {
       readonly shellItemCountsByThreadId: ReadonlyMap<ThreadId, number>;
       readonly providerThreadsByThreadId: ReadonlyMap<
         ThreadId,
-        ReadonlyArray<OrchestrationV2ThreadProjection["providerThreads"][number]>
+        ReadonlyArray<ThreadProjection["providerThreads"][number]>
       >;
       readonly pendingTurnItemsByThreadId: ReadonlyMap<
         ThreadId,
-        ReadonlyArray<OrchestrationV2TurnItem>
+        ReadonlyArray<TurnItem>
       >;
     }) {
       const {
@@ -585,13 +585,13 @@ export const makeThreadShellReads = (ctx: ProjectionSql) => {
     };
   }, Effect.mapError(shellSnapshotReadError));
 
-  const readShellSnapshot: ProjectionStoreV2Shape["readShellSnapshot"] = (options) =>
+  const readShellSnapshot: ProjectionStoreShape["readShellSnapshot"] = (options) =>
     readShellSnapshotRows(options).pipe(
       Effect.mapError(shellSnapshotReadError),
       Effect.map(decodeShellSnapshot),
     );
 
-  const getShellSnapshot: ProjectionStoreV2Shape["getShellSnapshot"] = (options) =>
+  const getShellSnapshot: ProjectionStoreShape["getShellSnapshot"] = (options) =>
     sql
       .withTransaction(readShellSnapshotRows(options))
       .pipe(Effect.mapError(shellSnapshotReadError), Effect.flatMap(decodeShellSnapshot));
@@ -674,7 +674,7 @@ export const makeThreadShellReads = (ctx: ProjectionSql) => {
     return Object.fromEntries(rows.map((row) => [row.thread_id, row.title]));
   }, Effect.mapError(shellSnapshotReadError));
 
-  const getThreadShell: ProjectionStoreV2Shape["getThreadShell"] = (threadId) =>
+  const getThreadShell: ProjectionStoreShape["getThreadShell"] = (threadId) =>
     sql
       .withTransaction(
         Effect.gen(function* () {

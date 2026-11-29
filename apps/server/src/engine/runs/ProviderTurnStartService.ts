@@ -34,7 +34,7 @@ export {
 const START_GAVE_UP_MESSAGE =
   "T3 Code could not start this turn. Send the message again; if it keeps failing, check the server logs.";
 
-export interface ProviderTurnStartServiceV2Shape {
+export interface ProviderTurnStartServiceShape {
   readonly start: (input: {
     readonly threadId: ThreadId;
     readonly runId: RunId;
@@ -49,27 +49,27 @@ export interface ProviderTurnStartServiceV2Shape {
   }) => Effect.Effect<void, ProviderTurnStartError | ProviderTurnStartRunStateMissingError>;
 }
 
-export class ProviderTurnStartServiceV2 extends Context.Service<
-  ProviderTurnStartServiceV2,
-  ProviderTurnStartServiceV2Shape
->()("t3/orchestration-v2/ProviderTurnStartService/ProviderTurnStartServiceV2") {}
+export class ProviderTurnStartService extends Context.Service<
+  ProviderTurnStartService,
+  ProviderTurnStartServiceShape
+>()("simplcode/engine/ProviderTurnStartService") {}
 
 export const layer: Layer.Layer<
-  ProviderTurnStartServiceV2,
+  ProviderTurnStartService,
   never,
-  | EventSink.EventSinkV2
-  | ContextHandoffService.ContextHandoffServiceV2
-  | IdAllocator.IdAllocatorV2
+  | EventSink.EventSink
+  | ContextHandoffService.ContextHandoffService
+  | IdAllocator.IdAllocator
   | ServerConfig.ServerConfig
   | ServerSettings.ServerSettingsService
   | ProviderAuthService.ProviderAuthService
-  | ProjectionStore.ProjectionStoreV2
-  | ProviderSessionManager.ProviderSessionManagerV2
-  | RunExecutionService.RunExecutionServiceV2
-  | RuntimePolicy.RuntimePolicyV2
-  | TurnItemPositionStore.TurnItemPositionStoreV2
+  | ProjectionStore.ProjectionStore
+  | ProviderSessionManager.ProviderSessionManager
+  | RunExecutionService.RunExecutionService
+  | RuntimePolicy.RuntimePolicy
+  | TurnItemPositionStore.TurnItemPositionStore
 > = Layer.effect(
-  ProviderTurnStartServiceV2,
+  ProviderTurnStartService,
   Effect.gen(function* () {
     const turnStartContext = yield* makeTurnStartContext();
     const turnStartRunControls = makeTurnStartRunControls(turnStartContext);
@@ -81,7 +81,7 @@ export const layer: Layer.Layer<
     const { settleRunBeforeStart } = turnStartRunControls;
     const { startTurn } = startProviderTurn;
 
-    return ProviderTurnStartServiceV2.of({
+    return ProviderTurnStartService.of({
       start: startTurn,
       failStartingRun: Effect.fn("ProviderTurnStartService.failStartingRun")(
         function* ({ threadId, runId, attemptId, rootNodeId, message }) {

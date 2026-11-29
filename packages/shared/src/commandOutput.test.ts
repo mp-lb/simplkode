@@ -2,7 +2,7 @@ import {
   ProviderDriverKind,
   ThreadId,
   TurnItemId,
-  type OrchestrationV2TurnItem,
+  type TurnItem,
 } from "@mp-lb/simplcode-contracts";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
@@ -35,7 +35,7 @@ const commandItem = (driver: string, startedAt: string) =>
     type: "command_execution",
     input: "node print-json.js",
     output: envelope,
-  }) satisfies OrchestrationV2TurnItem;
+  }) satisfies TurnItem;
 
 describe("commandItemOutput", () => {
   it("unwraps an early Claude row's raw Bash result into stdout and stderr", () => {

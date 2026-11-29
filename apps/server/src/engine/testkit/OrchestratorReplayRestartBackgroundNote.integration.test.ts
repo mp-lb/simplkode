@@ -25,9 +25,9 @@ import {
   materializeFixtureInput,
   projectionFor,
 } from "./fixtures/shared.ts";
-import { runOrchestratorV2ProviderReplayScenario } from "./ProviderReplayHarness.ts";
+import { runOrchestratorProviderReplayScenario } from "./ProviderReplayHarness.ts";
 import * as ProviderReplayHarness from "./ProviderReplayHarness.ts";
-import { runOrchestratorV2Scenario } from "./OrchestratorScenario.ts";
+import { runOrchestratorScenario } from "./OrchestratorScenario.ts";
 import { checkpointWorkspace } from "@mp-lb/simplcode-provider-testing/replayWorkspace";
 import { readProviderReplayTranscript } from "@mp-lb/simplcode-provider-testing/replayTranscript";
 
@@ -139,7 +139,7 @@ const runRestart = Effect.fn("runRestart")(function* (input: {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const tempDir = yield* Effect.acquireRelease(
-    fs.makeTempDirectory({ prefix: "t3-orchestration-v2-restart-note-" }),
+    fs.makeTempDirectory({ prefix: "simplcode-engine-restart-note-" }),
     (directory) => fs.remove(directory, { recursive: true, force: true }).pipe(Effect.orDie),
   );
   const materialized = yield* materializeFixtureInput({
@@ -174,11 +174,11 @@ const runRestart = Effect.fn("runRestart")(function* (input: {
   const beforeScenario = scenario("before-restart", phase1Steps);
   const before = yield* Effect.scoped(
     Effect.gen(function* () {
-      const result = yield* runOrchestratorV2Scenario(beforeScenario);
-      const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+      const result = yield* runOrchestratorScenario(beforeScenario);
+      const worker = yield* EffectWorker.OrchestrationEffectWorker;
       yield* worker.drain();
-      const orchestrator = yield* Orchestrator.OrchestratorV2;
-      const eventSink = yield* EventSink.EventSinkV2;
+      const orchestrator = yield* Orchestrator.Orchestrator;
+      const eventSink = yield* EventSink.EventSink;
       const threadId = materialized.projectionThreadIds[0];
       if (threadId === undefined) {
         return yield* Effect.die("restart scenario has no projection thread");
@@ -227,9 +227,9 @@ const runRestart = Effect.fn("runRestart")(function* (input: {
   const restartScenario = scenario("restarted", []);
   const restarted = yield* Effect.scoped(
     Effect.gen(function* () {
-      const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+      const worker = yield* EffectWorker.OrchestrationEffectWorker;
       yield* worker.drain();
-      return yield* runOrchestratorV2Scenario(restartScenario);
+      return yield* runOrchestratorScenario(restartScenario);
     }).pipe(
       Effect.provide(
         ProviderReplayHarness.layerProviderReplay(restartScenario, harness, {
@@ -249,7 +249,7 @@ const runRestart = Effect.fn("runRestart")(function* (input: {
   assert.equal(recovered.runs[0]?.restartCancelledBackgroundWork?.[0]?.kind, "subagent");
 
   const after = yield* Effect.scoped(
-    runOrchestratorV2ProviderReplayScenario(scenario("after-restart", phase2Steps), harness, {
+    runOrchestratorProviderReplayScenario(scenario("after-restart", phase2Steps), harness, {
       databaseLayer: snapshotDatabase,
       continueThreadsAfterServerUpdate: input.continueThreadsAfterServerUpdate,
     }),

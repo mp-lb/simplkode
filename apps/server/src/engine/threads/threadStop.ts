@@ -3,17 +3,17 @@ import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Ref from "effect/Ref";
 import {
-  isOrchestrationV2WorkActive,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2Run,
-  type OrchestrationV2ServerCommand,
+  isWorkActive,
+  type DomainEvent,
+  type Run,
+  type ServerCommand,
   type RunId,
 } from "@mp-lb/simplcode-contracts";
-import { latestExecutedRun } from "@mp-lb/simplcode-shared/orchestrationV2ThreadError";
+import { latestExecutedRun } from "@mp-lb/simplcode-shared/engineThreadError";
 import {
   derivePendingBackgroundWork,
-} from "@mp-lb/simplcode-shared/orchestrationV2PendingBackgroundWork";
-import type { PendingOrchestrationEffectV2 } from "../effects/EffectOutbox.ts";
+} from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
+import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 import { OrchestratorProjectionError } from "../commands/OrchestratorErrors.ts";
 import { hasLiveRun } from "../runs/runHelpers.ts";
 import { delegatedTasksStopEffect, nativeSubagentRef } from "../subagents/delegatedTaskHelpers.ts";
@@ -39,9 +39,9 @@ export const makeThreadStop = (
     projectionStore,
   } = ctx;
   const dispatchThreadStop = Effect.fn("Orchestrator.dispatchThreadStop")(function* (
-    command: Extract<OrchestrationV2ServerCommand, { readonly type: "thread.stop" }>,
-    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
-    effects: Ref.Ref<Array<PendingOrchestrationEffectV2>>,
+    command: Extract<ServerCommand, { readonly type: "thread.stop" }>,
+    events: Ref.Ref<Array<DomainEvent>>,
+    effects: Ref.Ref<Array<PendingOrchestrationEffect>>,
   ) {
     const projection = yield* projectionStore
       .getThreadRecords(command.threadId, ["runs", "providerThreads", "turnItems", "subagents"], {
@@ -79,8 +79,8 @@ export const makeThreadStop = (
         ? latestRun
         : undefined);
     if (target !== undefined) {
-      const interruptEvents = yield* Ref.make<Array<OrchestrationV2DomainEvent>>([]);
-      const interruptEffects = yield* Ref.make<Array<PendingOrchestrationEffectV2>>([]);
+      const interruptEvents = yield* Ref.make<Array<DomainEvent>>([]);
+      const interruptEffects = yield* Ref.make<Array<PendingOrchestrationEffect>>([]);
       const interrupted = yield* Effect.exit(
         dispatchRunInterrupt(
           {
@@ -115,7 +115,7 @@ export const makeThreadStop = (
     // Record that Stop reached the turn it could not interrupt and the thread's last executed
     // run, so a late tool call from their agent starts nothing.
     const executed = latestExecutedRun(projection.runs);
-    const reached = new Map<RunId, OrchestrationV2Run>();
+    const reached = new Map<RunId, Run>();
     if (target !== undefined) reached.set(target.id, target);
     if (executed !== null && !hasLiveRun({ runs: [executed] })) reached.set(executed.id, executed);
     for (const run of reached.values()) {
@@ -126,7 +126,7 @@ export const makeThreadStop = (
       (subagent) =>
         subagent.origin === "provider_native" &&
         subagent.runId !== null &&
-        isOrchestrationV2WorkActive(subagent.status) &&
+        isWorkActive(subagent.status) &&
         !projection.turnItems.some(
           (item) => item.type === "subagent" && item.subagentId === subagent.id,
         ),

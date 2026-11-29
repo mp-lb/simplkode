@@ -16,8 +16,8 @@ import { addClaudeLedgerUsage } from "../../ClaudeTurnTokenUsage.ts";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import {
   isCompactionCommandMessage,
-  type OrchestrationV2ProviderRetry,
-  type OrchestrationV2TurnItem,
+  type ProviderRetry,
+  type TurnItem,
 } from "@mp-lb/simplcode-contracts";
 import { customClaudeApiEndpointHost, readClaudeSettingsEnv } from "../../skills.ts";
 import { claudeSignedOutMessage } from "../../ClaudeHome.ts";
@@ -480,7 +480,7 @@ export const makeClaudeSessionSdkMessageFrame = (
     }
     const focusedPlugin = claudeFocusRequestedPanePlugin(message);
     if (focusedPlugin !== null && context === (yield* Ref.get(activeTurn))) {
-      yield* Effect.logWarning("orchestration-v2.claude-mod-pane-focus-unsupported", {
+      yield* Effect.logWarning("provider.claude-mod-pane-focus-unsupported", {
         providerTurnId: context.providerTurnId,
         plugin: focusedPlugin,
       });
@@ -814,7 +814,7 @@ export const makeClaudeSessionSdkMessageFrame = (
           startedAt: now,
           completedAt: null,
           updatedAt: now,
-        } satisfies OrchestrationV2TurnItem);
+        } satisfies TurnItem);
       if (message.subtype === "status") {
         const budget = pdfBudgets.get(context.nativeThreadId);
         // Offers made while compaction runs are outside the history it
@@ -923,7 +923,7 @@ export const makeClaudeSessionSdkMessageFrame = (
     if (message.type === "system" && message.subtype === "api_retry") {
       const updatedAt = yield* DateTime.now;
       const previous = (yield* Ref.get(providerRetries)).get(context.providerTurnId);
-      const retry: OrchestrationV2ProviderRetry = {
+      const retry: ProviderRetry = {
         attempt: Math.max(1, Math.trunc(message.attempt)),
         maxAttempts: Math.max(1, Math.trunc(message.max_retries)),
         retryDelayMs: Math.max(0, Math.trunc(message.retry_delay_ms)),
@@ -1051,7 +1051,7 @@ export const makeClaudeSessionSdkMessageFrame = (
         },
       );
       if (droppedToolUseId !== null) {
-        yield* Effect.logWarning("orchestration-v2.claude-subagent-frames-dropped", {
+        yield* Effect.logWarning("provider.claude-subagent-frames-dropped", {
           providerTurnId: context.providerTurnId,
           parentToolUseId: droppedToolUseId,
         });
@@ -1591,7 +1591,7 @@ export const makeClaudeSessionSdkMessageFrame = (
       !isClaudeProviderContinuationTurn(context.input) &&
       message.num_turns === 0
     ) {
-      yield* Effect.logDebug("orchestration-v2.claude-task-notification-result-dropped", {
+      yield* Effect.logDebug("provider.claude-task-notification-result-dropped", {
         providerTurnId: context.providerTurnId,
         num_turns: message.num_turns,
         stop_reason: message.stop_reason,
@@ -1609,7 +1609,7 @@ export const makeClaudeSessionSdkMessageFrame = (
       !isClaudeProviderContinuationTurn(context.input)
     ) {
       yield* clearWakeReports(liveQuery.nativeThreadId);
-      yield* Effect.logInfo("orchestration-v2.claude-task-notification-result-accepted", {
+      yield* Effect.logInfo("provider.claude-task-notification-result-accepted", {
         providerTurnId: context.providerTurnId,
         num_turns: message.num_turns,
         stop_reason: message.stop_reason,

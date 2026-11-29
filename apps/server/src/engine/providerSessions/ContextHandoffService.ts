@@ -1,7 +1,7 @@
 import {
-  OrchestrationV2ContextHandoff,
-  type OrchestrationV2TurnItem,
-  type OrchestrationV2Run,
+  ContextHandoff,
+  type TurnItem,
+  type Run,
   ProviderInstanceId,
   ProviderThreadId,
   RunId,
@@ -39,10 +39,10 @@ class ContextHandoffPrepareError extends Schema.TaggedError<ContextHandoffPrepar
   }
 }
 
-const ContextHandoffServiceV2Error = Schema.Union([ContextHandoffPrepareError]);
-type ContextHandoffServiceV2Error = typeof ContextHandoffServiceV2Error.Type;
+const ContextHandoffServiceError = Schema.Union([ContextHandoffPrepareError]);
+type ContextHandoffServiceError = typeof ContextHandoffServiceError.Type;
 
-interface ContextHandoffServiceV2Shape {
+interface ContextHandoffServiceShape {
   readonly prepareProviderHandoff: (input: {
     readonly threadId: ThreadId;
     readonly targetRunId: RunId;
@@ -50,31 +50,31 @@ interface ContextHandoffServiceV2Shape {
     readonly toProviderThreadId: ProviderThreadId;
     readonly fromProviderInstanceId: ProviderInstanceId;
     readonly toProviderInstanceId: ProviderInstanceId;
-    readonly coveredRunOrdinals: OrchestrationV2ContextHandoff["coveredRunOrdinals"];
-    readonly runs?: ReadonlyArray<OrchestrationV2Run>;
+    readonly coveredRunOrdinals: ContextHandoff["coveredRunOrdinals"];
+    readonly runs?: ReadonlyArray<Run>;
     readonly strategy: Extract<
-      OrchestrationV2ContextHandoff["strategy"],
+      ContextHandoff["strategy"],
       "delta_since_target_last_seen" | "full_thread_summary"
     >;
-    readonly items: ReadonlyArray<OrchestrationV2TurnItem>;
+    readonly items: ReadonlyArray<TurnItem>;
     readonly createdAt: DateTime.Utc;
-  }) => Effect.Effect<OrchestrationV2ContextHandoff, ContextHandoffServiceV2Error>;
+  }) => Effect.Effect<ContextHandoff, ContextHandoffServiceError>;
 }
 
-export class ContextHandoffServiceV2 extends Context.Service<
-  ContextHandoffServiceV2,
-  ContextHandoffServiceV2Shape
->()("t3/orchestration-v2/ContextHandoffService/ContextHandoffServiceV2") {}
+export class ContextHandoffService extends Context.Service<
+  ContextHandoffService,
+  ContextHandoffServiceShape
+>()("simplcode/engine/ContextHandoffService") {}
 
-const makeContextHandoffService = Effect.fn("orchestrationV2.ContextHandoffService.layer")(
+const makeContextHandoffService = Effect.fn("engine.ContextHandoffService.layer")(
   function* () {
-    const idAllocator = yield* IdAllocator.IdAllocatorV2;
+    const idAllocator = yield* IdAllocator.IdAllocator;
     const historyBudget = handoffByteCap(
       yield* handoffTokenCapConfig.pipe(Effect.orElseSucceed(() => DEFAULT_HANDOFF_TOKEN_CAP)),
     );
 
     const prepareProviderHandoff = Effect.fn(
-      "orchestrationV2.contextHandoff.prepareProviderHandoff",
+      "engine.contextHandoff.prepareProviderHandoff",
     )(function* (input: {
       readonly threadId: ThreadId;
       readonly targetRunId: RunId;
@@ -82,13 +82,13 @@ const makeContextHandoffService = Effect.fn("orchestrationV2.ContextHandoffServi
       readonly toProviderThreadId: ProviderThreadId;
       readonly fromProviderInstanceId: ProviderInstanceId;
       readonly toProviderInstanceId: ProviderInstanceId;
-      readonly coveredRunOrdinals: OrchestrationV2ContextHandoff["coveredRunOrdinals"];
-      readonly runs?: ReadonlyArray<OrchestrationV2Run>;
+      readonly coveredRunOrdinals: ContextHandoff["coveredRunOrdinals"];
+      readonly runs?: ReadonlyArray<Run>;
       readonly strategy: Extract<
-        OrchestrationV2ContextHandoff["strategy"],
+        ContextHandoff["strategy"],
         "delta_since_target_last_seen" | "full_thread_summary"
       >;
-      readonly items: ReadonlyArray<OrchestrationV2TurnItem>;
+      readonly items: ReadonlyArray<TurnItem>;
       readonly createdAt: DateTime.Utc;
     }) {
       const handoffId = yield* idAllocator.allocate
@@ -146,14 +146,14 @@ const makeContextHandoffService = Effect.fn("orchestrationV2.ContextHandoffServi
         createdByProviderInstanceId: null,
         createdAt: input.createdAt,
         updatedAt: input.createdAt,
-      } satisfies OrchestrationV2ContextHandoff;
+      } satisfies ContextHandoff;
     });
 
-    return ContextHandoffServiceV2.of({
+    return ContextHandoffService.of({
       prepareProviderHandoff,
     });
   },
 );
 
-export const layer: Layer.Layer<ContextHandoffServiceV2, never, IdAllocator.IdAllocatorV2> =
-  Layer.effect(ContextHandoffServiceV2, makeContextHandoffService());
+export const layer: Layer.Layer<ContextHandoffService, never, IdAllocator.IdAllocator> =
+  Layer.effect(ContextHandoffService, makeContextHandoffService());

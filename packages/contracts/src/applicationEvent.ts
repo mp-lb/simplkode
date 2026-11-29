@@ -1,3 +1,3 @@
-import type { OrchestrationV2StoredEvent } from "./orchestrationV2.ts";
+import type { StoredEvent } from "./engine.ts";
 
-export type ApplicationStoredEvent = OrchestrationV2StoredEvent;
+export type ApplicationStoredEvent = StoredEvent;

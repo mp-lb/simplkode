@@ -1,15 +1,15 @@
 import type {
-  OrchestrationV2ProjectedTurnItem,
-  OrchestrationV2ThreadProjection,
+  ProjectedTurnItem,
+  ThreadProjection,
 } from "@mp-lb/simplcode-contracts";
 import {
-  createOrchestrationV2TurnItemVisibility,
-} from "@mp-lb/simplcode-shared/orchestrationV2Timeline";
+  createTurnItemVisibility,
+} from "@mp-lb/simplcode-shared/engineTimeline";
 
 export function activeLocalTurnItems(
-  projection: OrchestrationV2ThreadProjection,
-): Array<OrchestrationV2ProjectedTurnItem> {
-  const isVisible = createOrchestrationV2TurnItemVisibility({
+  projection: ThreadProjection,
+): Array<ProjectedTurnItem> {
+  const isVisible = createTurnItemVisibility({
     runs: projection.runs,
     attempts: projection.attempts,
     items: projection.turnItems,
@@ -24,14 +24,14 @@ export function activeLocalTurnItems(
 }
 
 function localVisibleTurnItems(
-  projection: OrchestrationV2ThreadProjection,
-): Array<OrchestrationV2ProjectedTurnItem> {
+  projection: ThreadProjection,
+): Array<ProjectedTurnItem> {
   return activeLocalTurnItems(projection);
 }
 
 export function withLocalVisibleTurnItems(
-  projection: OrchestrationV2ThreadProjection,
-): OrchestrationV2ThreadProjection {
+  projection: ThreadProjection,
+): ThreadProjection {
   return {
     ...projection,
     visibleTurnItems: localVisibleTurnItems(projection),

@@ -1,7 +1,7 @@
 import { assert } from "@effect/vitest";
-import type { OrchestrationV2ThreadProjection, ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
+import type { ThreadProjection, ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
 
-import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
+import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import {
   assertBaseProjection,
   assertProviderNativeSubagentRootTurns,
@@ -11,13 +11,13 @@ import {
   projectionFor,
 } from "../shared.ts";
 
-const texts = (projection: OrchestrationV2ThreadProjection | undefined) =>
+const texts = (projection: ThreadProjection | undefined) =>
   (projection?.turnItems ?? []).flatMap((item) =>
     item.type === "assistant_message" ? [item.text.trim()] : [],
   );
 
 export function assertOpenCode2NestedBackgroundOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   assertBaseProjection({ result, transcript, runCount: 1, runStatuses: ["completed"] });

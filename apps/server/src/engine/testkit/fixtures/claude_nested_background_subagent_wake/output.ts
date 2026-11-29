@@ -1,7 +1,7 @@
 import { assert } from "@effect/vitest";
 import type { ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
 
-import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
+import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import {
   assertBaseProjection,
   assertNoExtraAppRunsForProviderChildren,
@@ -15,7 +15,7 @@ const GRANDCHILD_TASK_ID = "a412f30077dfd84dd";
 
 // Grandchild completion notifies its owning child; only that child's completion wakes the root.
 export function assertClaudeNestedBackgroundSubagentWakeOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   assertBaseProjection({

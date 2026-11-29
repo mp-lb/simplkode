@@ -1,7 +1,7 @@
 import { assert } from "@effect/vitest";
 import type { ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
 
-import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
+import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import {
   assertSemanticProjectionIntegrity,
   assertUserMessagesInclude,
@@ -11,7 +11,7 @@ import {
 
 /** Muse cannot address child sessions; their threads contain only the prompt and one result. */
 export function assertMuseSubagentV2Output(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   const projection = projectionFor(result, transcript.scenario);

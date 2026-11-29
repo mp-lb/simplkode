@@ -50,7 +50,7 @@ export class ProviderTurnControlError extends Schema.TaggedError<ProviderTurnCon
 
 const isProviderTurnControlError = Schema.is(ProviderTurnControlError);
 
-export interface ProviderTurnControlServiceV2Shape {
+export interface ProviderTurnControlServiceShape {
   readonly interrupt: (input: {
     readonly subagent?: {
       readonly id: NodeId;
@@ -81,8 +81,8 @@ export interface ProviderTurnControlServiceV2Shape {
     readonly modelSelection: ModelSelection;
   }) => Effect.Effect<
     void,
-    | ProjectionStore.ProjectionStoreV2Error
-    | ProviderSessionManager.ProviderSessionManagerV2Error
+    | ProjectionStore.ProjectionStoreError
+    | ProviderSessionManager.ProviderSessionManagerError
     | ProviderAdapter.ProviderAdapterV2Error
   >;
   /** Best effort: a provider thread that is no longer live picks the title up when its next turn starts. */
@@ -91,8 +91,8 @@ export interface ProviderTurnControlServiceV2Shape {
     readonly title: string;
   }) => Effect.Effect<
     void,
-    | ProjectionStore.ProjectionStoreV2Error
-    | ProviderSessionManager.ProviderSessionManagerV2Error
+    | ProjectionStore.ProjectionStoreError
+    | ProviderSessionManager.ProviderSessionManagerError
     | ProviderAdapter.ProviderAdapterV2Error
   >;
   readonly interruptAndAwaitTerminal: (input: {
@@ -105,23 +105,23 @@ export interface ProviderTurnControlServiceV2Shape {
   }) => Effect.Effect<void, ProviderTurnControlError>;
 }
 
-export class ProviderTurnControlServiceV2 extends Context.Service<
-  ProviderTurnControlServiceV2,
-  ProviderTurnControlServiceV2Shape
->()("t3/orchestration-v2/ProviderTurnControlService/ProviderTurnControlServiceV2") {}
+export class ProviderTurnControlService extends Context.Service<
+  ProviderTurnControlService,
+  ProviderTurnControlServiceShape
+>()("simplcode/engine/ProviderTurnControlService") {}
 
 export const layer: Layer.Layer<
-  ProviderTurnControlServiceV2,
+  ProviderTurnControlService,
   never,
-  | EventSink.EventSinkV2
-  | ProjectionStore.ProjectionStoreV2
-  | ProviderSessionManager.ProviderSessionManagerV2
+  | EventSink.EventSink
+  | ProjectionStore.ProjectionStore
+  | ProviderSessionManager.ProviderSessionManager
 > = Layer.effect(
-  ProviderTurnControlServiceV2,
+  ProviderTurnControlService,
   Effect.gen(function* () {
-    const eventSink = yield* EventSink.EventSinkV2;
-    const projections = yield* ProjectionStore.ProjectionStoreV2;
-    const sessions = yield* ProviderSessionManager.ProviderSessionManagerV2;
+    const eventSink = yield* EventSink.EventSink;
+    const projections = yield* ProjectionStore.ProjectionStore;
+    const sessions = yield* ProviderSessionManager.ProviderSessionManager;
 
     const load = Effect.fn("ProviderTurnControlService.load")(function* (input: {
       readonly threadId: ThreadId;
@@ -239,7 +239,7 @@ export const layer: Layer.Layer<
       );
     });
 
-    return ProviderTurnControlServiceV2.of({
+    return ProviderTurnControlService.of({
       applyModelSelection: Effect.fn("ProviderTurnControlService.applyModelSelection")(
         function* (input) {
           const { providerThread, providerTurn } = yield* projections.getRunningTurnContext(

@@ -5,8 +5,8 @@ import {
 } from "@mp-lb/simplcode-sessions";
 import type {
   ChatAttachment,
-  OrchestrationV2Subagent,
-  OrchestrationV2ThreadProjection,
+  Subagent,
+  ThreadProjection,
 } from "@mp-lb/simplcode-contracts";
 import * as DateTime from "effect/DateTime";
 import { busyStatuses } from "./busyStatuses.ts";
@@ -24,9 +24,9 @@ import { toSubagentSessionStatus } from "./toSubagentSessionStatus.ts";
  * record of its task.
  */
 export const toTranscript = (
-  projection: OrchestrationV2ThreadProjection,
+  projection: ThreadProjection,
   attachmentUrl: (attachment: ChatAttachment) => string,
-  subagentStatus: OrchestrationV2Subagent["status"] | null = null,
+  subagentStatus: Subagent["status"] | null = null,
 ): Transcript => {
   const { thread } = projection;
   const requests = toPendingRequests(projection);

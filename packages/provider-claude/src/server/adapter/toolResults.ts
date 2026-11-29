@@ -2,7 +2,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { mcpToolResultOutput, toolOutputImages } from "@mp-lb/simplcode-shared/toolOutput";
 import type { SDKAssistantMessage, SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import type { OrchestrationV2WebSearchResult } from "@mp-lb/simplcode-contracts";
+import type { WebSearchResult } from "@mp-lb/simplcode-contracts";
 import { FILE_HEADERS_ONLY, formatPatch, structuredPatch } from "diff";
 import {
   mcpToolPresentation,
@@ -249,7 +249,7 @@ export function webSearchPatternsFromClaudeTool(input: {
 
 export function webSearchResultsFromClaudeOutput(
   output: ClaudeNativeToolOutput,
-): ReadonlyArray<OrchestrationV2WebSearchResult> {
+): ReadonlyArray<WebSearchResult> {
   const value = claudeNativeToolOutputValue(output);
   if (!isClaudeWebSearchOutput(value)) {
     return [];

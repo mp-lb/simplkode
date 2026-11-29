@@ -13,14 +13,14 @@ import type {
 } from "@anthropic-ai/claude-agent-sdk";
 import type {
   MessageId,
-  OrchestrationV2AppThread,
-  OrchestrationV2ExecutionNode,
-  OrchestrationV2PlanArtifact,
-  OrchestrationV2ProviderFailure,
-  OrchestrationV2ProviderRetry,
-  OrchestrationV2ProviderTurn,
-  OrchestrationV2Subagent,
-  OrchestrationV2TurnItem,
+  AppThread,
+  ExecutionNode,
+  PlanArtifact,
+  ProviderFailure,
+  ProviderRetry,
+  ProviderTurn,
+  Subagent,
+  TurnItem,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
 import type { CompiledClaudeModelSelection } from "../claudeModelOptions.ts";
@@ -33,7 +33,7 @@ import type { ClaudeNativeToolInput, ClaudeToolClassification } from "./tools.ts
 import type { ClaudeToolPresentation } from "./toolResults.ts";
 
 export interface ActiveClaudeTurnContext {
-  retryBudgetFailure?: OrchestrationV2ProviderFailure;
+  retryBudgetFailure?: ProviderFailure;
   // Set when the prompt starts or a request goes out; cleared by the turn's next frame.
   unansweredRequestSince?: DateTime.Utc | undefined;
   // Interrupted once the silence clears, so the session scope stops holding this context.
@@ -44,11 +44,11 @@ export interface ActiveClaudeTurnContext {
   readonly nativeThreadId: string;
   readonly nativeTurnId: string;
   nativeMessageCursor: string | null;
-  readonly providerTurnId: OrchestrationV2ProviderTurn["id"];
+  readonly providerTurnId: ProviderTurn["id"];
   readonly providerTurnOrdinal: number;
   readonly startedAt: DateTime.Utc;
   readonly itemOrdinals: Map<string, number>;
-  readonly planIds: Map<string, OrchestrationV2PlanArtifact["id"]>;
+  readonly planIds: Map<string, PlanArtifact["id"]>;
   readonly assistant: {
     fallbackText: string;
     // Result-only replies of steered segments that ended before the current one.
@@ -105,7 +105,7 @@ export interface ActiveClaudeTurnContext {
   compactionTokens: number | undefined;
   readonly toolCalls: Map<string, ActiveClaudeToolCall>;
   // A successful status can precede the boundary that supplies its token counts.
-  compaction: Extract<OrchestrationV2TurnItem, { type: "compaction" }> | null;
+  compaction: Extract<TurnItem, { type: "compaction" }> | null;
   readonly ignoredTaskIds: Set<string>;
   readonly announcedUsageLimits: Set<string>;
   authenticationFailureMessage: string | undefined;
@@ -158,24 +158,24 @@ export interface ActiveClaudeTurnContext {
 }
 
 export interface ActiveClaudeProviderRetry {
-  readonly retry: OrchestrationV2ProviderRetry;
-  readonly failure: OrchestrationV2ProviderFailure;
+  readonly retry: ProviderRetry;
+  readonly failure: ProviderFailure;
   readonly startedAt: DateTime.Utc;
   readonly itemOrdinal: number;
 }
 
 export interface ActiveClaudeSubagent {
-  task: OrchestrationV2Subagent;
+  task: Subagent;
   readonly nativeTaskType: string | undefined;
   readonly confirmedOutcome: ProviderAdapter.ProviderAdapterV2SubagentOutcome | undefined;
-  readonly rootNodeId: OrchestrationV2ExecutionNode["id"];
+  readonly rootNodeId: ExecutionNode["id"];
   readonly childThreadId: ThreadId;
-  childThread: OrchestrationV2AppThread | null;
-  readonly childRootNodeId: OrchestrationV2ExecutionNode["id"];
-  readonly turnItemId: OrchestrationV2TurnItem["id"];
+  childThread: AppThread | null;
+  readonly childRootNodeId: ExecutionNode["id"];
+  readonly turnItemId: TurnItem["id"];
   readonly turnItemOrdinal: number;
   // Clients group cards by launching turn; later updates can arrive during another turn.
-  readonly providerTurnId: OrchestrationV2ProviderTurn["id"];
+  readonly providerTurnId: ProviderTurn["id"];
   readonly runToolUseId: string | null;
   readonly effort: string | undefined;
   nextChildItemOrdinal: number;
@@ -234,8 +234,8 @@ export interface ActiveClaudeToolCall {
   readonly input: ClaudeNativeToolInput;
   readonly threadId: ThreadId;
   readonly runId: ProviderAdapter.ProviderAdapterV2TurnInput["runId"] | null;
-  readonly rootNodeId: OrchestrationV2ExecutionNode["id"];
-  readonly parentNodeId: OrchestrationV2ExecutionNode["id"];
+  readonly rootNodeId: ExecutionNode["id"];
+  readonly parentNodeId: ExecutionNode["id"];
   readonly ordinal: number;
   readonly startedAt: DateTime.Utc;
   readonly presentation?: ClaudeToolPresentation;

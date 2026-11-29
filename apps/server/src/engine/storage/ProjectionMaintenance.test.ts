@@ -4,9 +4,9 @@ import {
   MessageId,
   NodeId,
   PlanId,
-  type OrchestrationV2AppThread,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2TurnItem,
+  type AppThread,
+  type DomainEvent,
+  type TurnItem,
   ProviderDriverKind,
   ProviderInstanceId,
   ThreadId,
@@ -44,7 +44,7 @@ const providerInstanceId = ProviderInstanceId.make("codex");
 const providerDriver = ProviderDriverKind.make("codex");
 const modelSelection = { instanceId: providerInstanceId, model: "gpt-5.4" };
 
-function makeThread(threadId: ThreadId, now: DateTime.Utc): OrchestrationV2AppThread {
+function makeThread(threadId: ThreadId, now: DateTime.Utc): AppThread {
   return {
     id: threadId,
     title: "Turn item compaction",
@@ -64,7 +64,7 @@ function makeThread(threadId: ThreadId, now: DateTime.Utc): OrchestrationV2AppTh
   };
 }
 
-function threadCreated(thread: OrchestrationV2AppThread, now: DateTime.Utc) {
+function threadCreated(thread: AppThread, now: DateTime.Utc) {
   return {
     id: EventId.make("event:turn-item-compaction:thread"),
     type: "thread.created",
@@ -72,7 +72,7 @@ function threadCreated(thread: OrchestrationV2AppThread, now: DateTime.Utc) {
     providerInstanceId,
     occurredAt: now,
     payload: thread,
-  } satisfies OrchestrationV2DomainEvent;
+  } satisfies DomainEvent;
 }
 
 const itemSpecs = [
@@ -88,7 +88,7 @@ function itemEvent(
   spec: (typeof itemSpecs)[number],
   revision: number,
   eventId = `event:turn-item-compaction:${spec.key}:${revision}`,
-): OrchestrationV2DomainEvent {
+): DomainEvent {
   const id = TurnItemId.make(`turn-item:compaction:${spec.key}`);
   const growing = `${spec.key}:${revision}:` + "x".repeat((revision + 1) * 192);
   const completed = revision === 69;
@@ -108,7 +108,7 @@ function itemEvent(
     completedAt: completed ? now : null,
     updatedAt: now,
   };
-  let payload: OrchestrationV2TurnItem;
+  let payload: TurnItem;
   switch (spec.type) {
     case "command_execution":
       payload = {
@@ -145,7 +145,7 @@ function subagentEvents(
   now: DateTime.Utc,
   revision: number,
   eventSuffix = String(revision),
-): ReadonlyArray<OrchestrationV2DomainEvent> {
+): ReadonlyArray<DomainEvent> {
   const id = NodeId.make("subagent:turn-item-compaction");
   const prompt = revision === 0 ? "Review prompt A. ".repeat(40) : "Review prompt B. ".repeat(40);
   const progress = `Review progress ${revision}`;
@@ -213,7 +213,7 @@ function subagentEvents(
         result: null,
       },
     },
-  ] satisfies ReadonlyArray<OrchestrationV2DomainEvent>;
+  ] satisfies ReadonlyArray<DomainEvent>;
 }
 
 const insertRunningRunUpdate = (threadId: ThreadId) =>
@@ -241,11 +241,11 @@ const remainingEventIds = (threadId: ThreadId) =>
 
 it.effect("prunes events the projections cover once the retained day has passed", () =>
   Effect.gen(function* () {
-    const sink = yield* EventSink.EventSinkV2;
-    const eventStore = yield* EventStore.EventStoreV2;
+    const sink = yield* EventSink.EventSink;
+    const eventStore = yield* EventStore.EventStore;
     const events = yield* OrchestrationEventStore.OrchestrationEventStore;
-    const projections = yield* ProjectionStore.ProjectionStoreV2;
-    const maintenance = yield* ProjectionMaintenance.ProjectionMaintenanceV2;
+    const projections = yield* ProjectionStore.ProjectionStore;
+    const maintenance = yield* ProjectionMaintenance.ProjectionMaintenance;
     const now = yield* DateTime.now;
     const threadId = ThreadId.make("thread:prune");
     yield* sink.write({ events: [threadCreated(makeThread(threadId, now), now)] });
@@ -298,9 +298,9 @@ it.effect("prunes events the projections cover once the retained day has passed"
 
 it.effect("keeps the anchor a retained stream head borrows from", () =>
   Effect.gen(function* () {
-    const sink = yield* EventSink.EventSinkV2;
-    const eventStore = yield* EventStore.EventStoreV2;
-    const maintenance = yield* ProjectionMaintenance.ProjectionMaintenanceV2;
+    const sink = yield* EventSink.EventSink;
+    const eventStore = yield* EventStore.EventStore;
+    const maintenance = yield* ProjectionMaintenance.ProjectionMaintenance;
     const now = yield* DateTime.now;
     const threadId = ThreadId.make("thread:prune-head");
     yield* sink.write({ events: [threadCreated(makeThread(threadId, now), now)] });
@@ -329,9 +329,9 @@ it.effect("keeps the anchor a retained stream head borrows from", () =>
 it.effect("keeps an anchor that a row appended during the pass borrows from", () =>
   Effect.scoped(
     Effect.gen(function* () {
-      const sink = yield* EventSink.EventSinkV2;
-      const eventStore = yield* EventStore.EventStoreV2;
-      const maintenance = yield* ProjectionMaintenance.ProjectionMaintenanceV2;
+      const sink = yield* EventSink.EventSink;
+      const eventStore = yield* EventStore.EventStore;
+      const maintenance = yield* ProjectionMaintenance.ProjectionMaintenance;
       const now = yield* DateTime.now;
       const threadId = ThreadId.make("thread:prune-race");
       yield* sink.write({ events: [threadCreated(makeThread(threadId, now), now)] });
@@ -398,11 +398,11 @@ function messageUpdated(threadId: ThreadId, now: DateTime.Utc, text: string) {
       createdAt: now,
       updatedAt: now,
     },
-  } satisfies OrchestrationV2DomainEvent;
+  } satisfies DomainEvent;
 }
 
-const writeThread = (thread: OrchestrationV2AppThread, now: DateTime.Utc) =>
-  Effect.flatMap(EventSink.EventSinkV2, (sink) =>
+const writeThread = (thread: AppThread, now: DateTime.Utc) =>
+  Effect.flatMap(EventSink.EventSink, (sink) =>
     Effect.gen(function* () {
       yield* sink.write({
         events: [{ ...threadCreated(thread, now), id: EventId.make(`event:purge:${thread.id}`) }],
@@ -414,8 +414,8 @@ const writeThread = (thread: OrchestrationV2AppThread, now: DateTime.Utc) =>
     }),
   );
 
-const deleteThread = (thread: OrchestrationV2AppThread, now: DateTime.Utc) =>
-  Effect.flatMap(EventSink.EventSinkV2, (sink) =>
+const deleteThread = (thread: AppThread, now: DateTime.Utc) =>
+  Effect.flatMap(EventSink.EventSink, (sink) =>
     sink.write({
       events: [
         {
@@ -441,8 +441,8 @@ const contentRowCount = (threadId: ThreadId) =>
 
 it.effect("a deleted thread keeps only its tombstone", () =>
   Effect.gen(function* () {
-    const maintenance = yield* ProjectionMaintenance.ProjectionMaintenanceV2;
-    const projections = yield* ProjectionStore.ProjectionStoreV2;
+    const maintenance = yield* ProjectionMaintenance.ProjectionMaintenance;
+    const projections = yield* ProjectionStore.ProjectionStore;
     const now = yield* DateTime.now;
     const deleted = makeThread(ThreadId.make("thread:purge-deleted"), now);
     const live = makeThread(ThreadId.make("thread:purge-live"), now);
@@ -487,12 +487,12 @@ it.effect("a deleted thread keeps only its tombstone", () =>
 
 it.effect("the maintenance pass purges threads deleted before purging existed", () =>
   Effect.gen(function* () {
-    const maintenance = yield* ProjectionMaintenance.ProjectionMaintenanceV2;
+    const maintenance = yield* ProjectionMaintenance.ProjectionMaintenance;
     const now = yield* DateTime.now;
     const deleted = makeThread(ThreadId.make("thread:purge-backfill"), now);
     // Renamed to the placeholder before deletion; its first title is still on record.
     const renamed = makeThread(ThreadId.make("thread:purge-renamed"), now);
-    yield* Effect.flatMap(EventSink.EventSinkV2, (sink) =>
+    yield* Effect.flatMap(EventSink.EventSink, (sink) =>
       sink.write({
         events: [{ ...threadCreated(renamed, now), id: EventId.make("event:purge:renamed") }],
       }),
@@ -501,7 +501,7 @@ it.effect("the maintenance pass purges threads deleted before purging existed", 
     yield* writeThread(deleted, now);
     yield* deleteThread(deleted, now);
     // A late transcript import leaves a content event as the stream head.
-    const sink = yield* EventSink.EventSinkV2;
+    const sink = yield* EventSink.EventSink;
     yield* sink.write({
       events: [itemEvent(deleted.id, now, itemSpecs[1], 0, "event:purge:late-item")],
     });
@@ -525,7 +525,7 @@ it.effect("the maintenance pass purges threads deleted before purging existed", 
     assert.isAbove((yield* maintenance.pruneEventStore()).purgedRowCount, 0);
     assert.equal(yield* contentRowCount(deleted.id), 0);
     assert.deepEqual(yield* sql`SELECT effect_id FROM orchestration_v2_effect_outbox`, []);
-    const stream = yield* EventStore.EventStoreV2.pipe(
+    const stream = yield* EventStore.EventStore.pipe(
       Effect.flatMap((store) => store.read({ threadId: deleted.id }).pipe(Stream.runCollect)),
     );
     assert.deepEqual(
@@ -549,14 +549,14 @@ it.effect("the maintenance pass purges threads deleted before purging existed", 
 
 it.effect("a deleted thread's leftover settled request is purged", () =>
   Effect.gen(function* () {
-    const maintenance = yield* ProjectionMaintenance.ProjectionMaintenanceV2;
+    const maintenance = yield* ProjectionMaintenance.ProjectionMaintenance;
     const sql = yield* SqlClient.SqlClient;
     const now = yield* DateTime.now;
     const thread = {
       ...makeThread(ThreadId.make("thread:purge-placeholder"), now),
       title: ProjectionMaintenance.DELETED_THREAD_TITLE,
     };
-    yield* Effect.flatMap(EventSink.EventSinkV2, (sink) =>
+    yield* Effect.flatMap(EventSink.EventSink, (sink) =>
       sink.write({
         events: [{ ...threadCreated(thread, now), id: EventId.make("event:purge:placeholder") }],
       }),
@@ -580,7 +580,7 @@ it.effect("a deleted thread's leftover settled request is purged", () =>
     assert.deepEqual(yield* sql`SELECT effect_id FROM orchestration_v2_effect_outbox`, []);
 
     // A pass interrupted after the content rows went still leaves a content event.
-    yield* Effect.flatMap(EventSink.EventSinkV2, (sink) =>
+    yield* Effect.flatMap(EventSink.EventSink, (sink) =>
       sink.write({ events: [itemEvent(thread.id, now, itemSpecs[0], 0, "event:purge:stray")] }),
     );
     yield* sql`DELETE FROM orchestration_v2_projection_turn_items WHERE thread_id = ${thread.id}`;
@@ -596,9 +596,9 @@ it.effect("a deleted thread's leftover settled request is purged", () =>
 
 it.effect("an interrupted purge leaves a stream that still decodes", () =>
   Effect.gen(function* () {
-    const maintenance = yield* ProjectionMaintenance.ProjectionMaintenanceV2;
-    const eventStore = yield* EventStore.EventStoreV2;
-    const sink = yield* EventSink.EventSinkV2;
+    const maintenance = yield* ProjectionMaintenance.ProjectionMaintenance;
+    const eventStore = yield* EventStore.EventStore;
+    const sink = yield* EventSink.EventSink;
     const now = yield* DateTime.now;
     const thread = makeThread(ThreadId.make("thread:purge-interrupted"), now);
     yield* sink.write({ events: [{ ...threadCreated(thread, now), id: EventId.make("event:i") }] });

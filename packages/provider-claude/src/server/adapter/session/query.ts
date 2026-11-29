@@ -195,7 +195,7 @@ export const makeClaudeSessionQuery = (
       if (yield* liveProcessMissedTranscriptMessages(existing)) {
         if (keepsWork) {
           yield* Effect.logWarning(
-            "orchestration-v2.claude-stale-process-kept-for-background-work",
+            "provider.claude-stale-process-kept-for-background-work",
             { threadId: turnInput.threadId, nativeThreadId },
           );
         } else {

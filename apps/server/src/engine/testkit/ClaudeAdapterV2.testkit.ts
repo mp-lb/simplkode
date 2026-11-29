@@ -32,7 +32,7 @@ import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHos
 import * as ProviderAdapterRegistry from "../providerSessions/ProviderAdapterRegistry.ts";
 import {
   makeReplayServerConfig,
-  type OrchestratorV2ProviderReplayHarness,
+  type OrchestratorProviderReplayHarness,
 } from "./ProviderReplayHarness.ts";
 import type { ProviderReplayGate } from "@mp-lb/simplcode-provider-testing/replayGate";
 
@@ -1067,7 +1067,7 @@ const decodeClaudeAgentSdkReplayTranscript = Schema.decodeUnknownEffect(
   ClaudeAgentSdkReplayTranscript,
 );
 
-export const ClaudeOrchestratorReplayHarness: OrchestratorV2ProviderReplayHarness<
+export const ClaudeOrchestratorReplayHarness: OrchestratorProviderReplayHarness<
   ClaudeAgentSdkReplayTranscript,
   ClaudeOrchestratorReplayHarnessError
 > = {

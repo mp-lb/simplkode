@@ -115,7 +115,7 @@ export class OrchestratorCommandIdConflictError extends Schema.TaggedError<Orche
   }
 }
 
-export const OrchestratorV2Error = Schema.Union([
+export const OrchestratorError = Schema.Union([
   OrchestratorDispatchError,
   OrchestratorThreadAlreadyExistsError,
   OrchestratorCommandRejectedError,
@@ -127,4 +127,4 @@ export const OrchestratorV2Error = Schema.Union([
   OrchestratorSubagentThreadReadOnlyError,
   OrchestratorProviderSelectionBusyError,
 ]);
-export type OrchestratorV2Error = typeof OrchestratorV2Error.Type;
+export type OrchestratorError = typeof OrchestratorError.Type;

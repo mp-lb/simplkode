@@ -3,22 +3,22 @@
 import {
   type ChatAttachment,
   type ModelSelection,
-  type OrchestrationV2ConversationMessage,
-  type OrchestrationV2ExecutionNode,
-  type OrchestrationV2PlanArtifact,
-  type OrchestrationV2PlanStep,
-  type OrchestrationV2ProviderCapabilities,
-  type OrchestrationV2ProviderFailure,
-  type OrchestrationV2ProviderRetry,
-  type OrchestrationV2ProviderSession,
-  type OrchestrationV2ProviderThread,
-  type OrchestrationV2ProviderThreadNativeMetadata,
-  type OrchestrationV2ProviderTurn,
-  type OrchestrationV2RuntimeRequest,
-  type OrchestrationV2Subagent,
-  type OrchestrationV2TurnItem,
-  type OrchestrationV2UserInputQuestion,
-  type OrchestrationV2WebSearchResult,
+  type ConversationMessage,
+  type ExecutionNode,
+  type PlanArtifact,
+  type PlanStep,
+  type ProviderCapabilities,
+  type ProviderFailure,
+  type ProviderRetry,
+  type ProviderSession,
+  type ProviderThread,
+  type ProviderThreadNativeMetadata,
+  type ProviderTurn,
+  type RuntimeRequest,
+  type Subagent,
+  type TurnItem,
+  type EngineUserInputQuestion,
+  type WebSearchResult,
   type ProviderApprovalDecision,
   type ProviderApprovalOption,
   type ProviderInstanceId,
@@ -243,14 +243,14 @@ type AcpAdapterV2NativeLogging = Pick<
 interface AcpAdapterV2UserInputRequest {
   readonly nativeItemId: string;
   readonly nativeRequestId: string;
-  readonly questions: ReadonlyArray<OrchestrationV2UserInputQuestion>;
+  readonly questions: ReadonlyArray<EngineUserInputQuestion>;
 }
 
 export interface AcpAdapterV2ExtensionContext {
   readonly runtime: AcpSessionRuntime.AcpSessionRuntime["Service"];
   readonly reportProviderRetry: (input: {
     readonly sessionId: string;
-    readonly failure: OrchestrationV2ProviderFailure;
+    readonly failure: ProviderFailure;
   }) => Effect.Effect<void>;
   readonly finishSubagent: (notice: {
     readonly sessionId: string;
@@ -348,7 +348,7 @@ function addAcpUsage(
 function acpPerTurnPromptUsage(
   usage: EffectAcpSchema.Usage | null | undefined,
   hasSubagents: boolean,
-  terminalStatus: OrchestrationV2ProviderTurn["status"],
+  terminalStatus: ProviderTurn["status"],
   geminiUsage = false,
 ): TurnTokenUsage {
   if (usage == null) {
@@ -383,7 +383,7 @@ function acpPerTurnPromptUsage(
 }
 
 interface AcpPromptOutcomeFailure {
-  readonly failure: OrchestrationV2ProviderFailure;
+  readonly failure: ProviderFailure;
   readonly threadDisposition: "reusable" | "broken";
   /** The native session can carry on: the turn resends this prompt once before failing. */
   readonly resumeWith?: string;
@@ -396,7 +396,7 @@ export interface AcpAdapterV2Flavor {
     readonly resolveAttachmentPath: (attachment: ChatAttachment) => string | null;
     readonly promptCapabilities: EffectAcpSchema.AgentCapabilities["promptCapabilities"];
   }) => Effect.Effect<ReadonlyArray<EffectAcpSchema.ContentBlock>, EffectAcpErrors.AcpError>;
-  readonly promptFailure?: (cause: unknown) => OrchestrationV2ProviderFailure;
+  readonly promptFailure?: (cause: unknown) => ProviderFailure;
   /** The flavor's runtime refuses a version the policy rates broken when it starts. */
   readonly checksVersionAtHandshake?: boolean;
   /**
@@ -422,7 +422,7 @@ export interface AcpAdapterV2Flavor {
     turnInput: ProviderAdapter.ProviderAdapterV2TurnInput,
   ) => Effect.Effect<string, never, ChildProcessSpawner.ChildProcessSpawner>;
   readonly driver: ProviderDriverKind;
-  readonly capabilities: OrchestrationV2ProviderCapabilities;
+  readonly capabilities: ProviderCapabilities;
   readonly supportsNativeGoals?: Effect.Effect<boolean>;
   readonly clientCapabilitiesMeta?: NonNullable<
     EffectAcpSchema.InitializeRequest["clientCapabilities"]
@@ -525,7 +525,7 @@ export interface AcpAdapterV2Flavor {
   };
   readonly extractPermissionQuestion?: (request: EffectAcpSchema.RequestPermissionRequest) =>
     | {
-        readonly question: OrchestrationV2UserInputQuestion;
+        readonly question: EngineUserInputQuestion;
         readonly respond: (
           answers: ProviderUserInputAnswers,
         ) => EffectAcpSchema.RequestPermissionResponse | undefined;
@@ -953,7 +953,7 @@ export const AcpProviderCapabilitiesV2 = {
   runtimePolicy: {
     enforcement: "client-boundary",
   },
-} satisfies OrchestrationV2ProviderCapabilities;
+} satisfies ProviderCapabilities;
 
 function canSwitchModelInSession(
   configOptions: ReadonlyArray<EffectAcpSchema.SessionConfigOption> | null | undefined,
@@ -974,11 +974,11 @@ function isCompactCommand(message: ProviderAdapter.ProviderAdapterV2TurnMessage)
 }
 
 function negotiatedCapabilities(
-  base: OrchestrationV2ProviderCapabilities,
+  base: ProviderCapabilities,
   started: AcpSessionRuntime.AcpSessionRuntimeStartResult,
   modelOptionArrivesLate: boolean,
   steersWithPrompt: boolean,
-): OrchestrationV2ProviderCapabilities {
+): ProviderCapabilities {
   const agent = started.initializeResult.agentCapabilities ?? {};
   const setup = started.sessionSetupResult;
   const canSwitchModel =
@@ -1018,7 +1018,7 @@ function acpThreadEnvironment(threadId: ThreadId | null): NodeJS.ProcessEnv | un
 
 function nativeThreadId(
   driver: ProviderDriverKind,
-  thread: OrchestrationV2ProviderThread,
+  thread: ProviderThread,
 ): Effect.Effect<string, ProviderAdapter.ProviderAdapterProtocolError> {
   const id = thread.nativeThreadRef?.nativeId;
   if (id === null || id === undefined || id.trim().length === 0) {
@@ -1035,14 +1035,14 @@ function nativeThreadId(
 function makeProviderThread(input: {
   readonly driver: ProviderDriverKind;
   readonly providerInstanceId: ProviderInstanceId;
-  readonly idAllocator: IdAllocator.IdAllocatorV2["Service"];
-  readonly appThreadId: OrchestrationV2ProviderThread["appThreadId"];
-  readonly providerSessionId: OrchestrationV2ProviderThread["providerSessionId"];
+  readonly idAllocator: IdAllocator.IdAllocator["Service"];
+  readonly appThreadId: ProviderThread["appThreadId"];
+  readonly providerSessionId: ProviderThread["providerSessionId"];
   readonly nativeThreadId: string;
-  readonly ownerNodeId?: OrchestrationV2ProviderThread["ownerNodeId"];
+  readonly ownerNodeId?: ProviderThread["ownerNodeId"];
   readonly itemIdentityVersion?: 2;
   readonly now: DateTime.Utc;
-}): OrchestrationV2ProviderThread {
+}): ProviderThread {
   return {
     id: input.idAllocator.derive.providerThread({
       driver: input.driver,
@@ -1377,7 +1377,7 @@ function acpBackendWebSearch(
   rawOutput: unknown,
   title?: string | null,
 ):
-  | { readonly query: string | undefined; readonly results: OrchestrationV2WebSearchResult[] }
+  | { readonly query: string | undefined; readonly results: WebSearchResult[] }
   | undefined {
   const variant = typeof rawInput?.variant === "string" ? rawInput.variant.toLowerCase() : "";
   const rawOutputRecord = unknownRecord(rawOutput);
@@ -1496,7 +1496,7 @@ function stoppedToolStatus(
   return turn.interrupted && tool.status === "failed" ? "interrupted" : undefined;
 }
 
-function nodeStatus(status: ProjectedToolStatus): OrchestrationV2ExecutionNode["status"] {
+function nodeStatus(status: ProjectedToolStatus): ExecutionNode["status"] {
   return status === "pending" ? "running" : status;
 }
 
@@ -1546,7 +1546,7 @@ interface ActiveTextStream {
 
 interface ActiveAcpTurn {
   readonly input: ProviderAdapter.ProviderAdapterV2TurnInput;
-  readonly providerTurnId: OrchestrationV2ProviderTurn["id"];
+  readonly providerTurnId: ProviderTurn["id"];
   readonly nativeThreadId: string;
   readonly nativeTurnId: string;
   readonly startedAt: DateTime.Utc;
@@ -1559,14 +1559,14 @@ interface ActiveAcpTurn {
   readonly reasoning: ActiveTextStream;
   providerRetry?:
     | {
-        readonly failure: OrchestrationV2ProviderFailure;
-        readonly retry: OrchestrationV2ProviderRetry;
+        readonly failure: ProviderFailure;
+        readonly retry: ProviderRetry;
         readonly startedAt: DateTime.Utc;
         readonly itemOrdinal: number;
       }
     | undefined;
   contextUsage: ThreadTokenUsageSnapshot | null;
-  nativeMetadata: OrchestrationV2ProviderThreadNativeMetadata | null;
+  nativeMetadata: ProviderThreadNativeMetadata | null;
   readonly tools: Map<string, AcpToolCallState & { readonly backgroundCommandTaskId?: string }>;
   /** Tools the agent failed after Stop; later updates keep them interrupted. */
   readonly stoppedToolCallIds: Set<string>;
@@ -1590,7 +1590,7 @@ interface ActiveAcpTurn {
   readonly plans: Map<
     string,
     {
-      readonly id: OrchestrationV2PlanArtifact["id"];
+      readonly id: PlanArtifact["id"];
       readonly startedAt: DateTime.Utc;
       /** The turn that first reported the plan; later turns update its rows. */
       readonly origin: {
@@ -1601,7 +1601,7 @@ interface ActiveAcpTurn {
         readonly nativeItemId: string;
         readonly ordinal: number;
       };
-      latest: OrchestrationV2PlanArtifact | null;
+      latest: PlanArtifact | null;
     }
   >;
   interrupted: boolean;
@@ -1791,13 +1791,13 @@ function acpCompletedTurnShouldTerminalizeTool(
 }
 
 interface ActiveAcpSubagent {
-  task: OrchestrationV2Subagent;
+  task: Subagent;
   readonly rootSessionId: string;
   readonly childThreadId: ThreadId;
-  readonly childRootNodeId: OrchestrationV2ExecutionNode["id"];
-  readonly turnItemId: OrchestrationV2TurnItem["id"];
+  readonly childRootNodeId: ExecutionNode["id"];
+  readonly turnItemId: TurnItem["id"];
   turnItemOrdinal: number;
-  providerTurnId: OrchestrationV2ProviderTurn["id"];
+  providerTurnId: ProviderTurn["id"];
   readonly parentProviderThreadId: ProviderThreadId;
   childSessionId: string | null;
   assistantText: string;
@@ -1863,13 +1863,13 @@ const ACP_SUBAGENT_TRAILING_DRAIN_POLL_MS = [
 
 function buildAcpStandardToolTurnItem(input: {
   readonly base: {
-    readonly id: OrchestrationV2TurnItem["id"];
+    readonly id: TurnItem["id"];
     readonly threadId: ThreadId;
-    readonly runId: OrchestrationV2TurnItem["runId"];
-    readonly nodeId: OrchestrationV2TurnItem["nodeId"];
+    readonly runId: TurnItem["runId"];
+    readonly nodeId: TurnItem["nodeId"];
     readonly providerThreadId: ProviderThreadId | null;
-    readonly providerTurnId: OrchestrationV2TurnItem["providerTurnId"];
-    readonly nativeItemRef: OrchestrationV2TurnItem["nativeItemRef"];
+    readonly providerTurnId: TurnItem["providerTurnId"];
+    readonly nativeItemRef: TurnItem["nativeItemRef"];
     readonly parentItemId: null;
     readonly ordinal: number;
     readonly status: ProjectedToolStatus;
@@ -1890,7 +1890,7 @@ function buildAcpStandardToolTurnItem(input: {
   readonly monitorCommand: string | undefined;
   readonly projectAsCommandExecution: boolean;
   readonly inputVariant: string;
-}): OrchestrationV2TurnItem {
+}): TurnItem {
   const {
     base,
     toolCall,
@@ -2056,7 +2056,7 @@ function subagentTranscriptRepliesSettled(subagent: ActiveAcpSubagent): boolean 
   return kinds.length > 0 && kinds.every((kind) => kind === "assistant_message");
 }
 
-function acpSubagentStatusIsTerminal(status: OrchestrationV2Subagent["status"]): boolean {
+function acpSubagentStatusIsTerminal(status: Subagent["status"]): boolean {
   return (
     status === "completed" ||
     status === "failed" ||
@@ -2066,7 +2066,7 @@ function acpSubagentStatusIsTerminal(status: OrchestrationV2Subagent["status"]):
   );
 }
 
-function acpSubagentStatusBlocksTurnSettlement(status: OrchestrationV2Subagent["status"]): boolean {
+function acpSubagentStatusBlocksTurnSettlement(status: Subagent["status"]): boolean {
   return status === "running" || status === "pending";
 }
 
@@ -2088,9 +2088,9 @@ type PendingRuntimeRequest = {
   readonly nativeResponseAcknowledgement: Deferred.Deferred<void, EffectAcpErrors.AcpError>;
   readonly transportRequestId: string;
   readonly requestId: RuntimeRequestId;
-  readonly runtimeRequest: OrchestrationV2RuntimeRequest;
-  readonly node: OrchestrationV2ExecutionNode;
-  readonly turnItem: OrchestrationV2TurnItem;
+  readonly runtimeRequest: RuntimeRequest;
+  readonly node: ExecutionNode;
+  readonly turnItem: TurnItem;
 } & (
   | {
       readonly type: "approval";
@@ -2105,9 +2105,9 @@ type PendingRuntimeRequest = {
 /** Writers update `order` and `messages` in place; readers copy them out. */
 interface SnapshotMessageState {
   readonly order: Array<string>;
-  readonly messages: Map<string, OrchestrationV2ConversationMessage>;
+  readonly messages: Map<string, ConversationMessage>;
   /** Messages loaded from thought chunks; `messages` stores them as assistant text. */
-  readonly reasoningIds: ReadonlySet<OrchestrationV2ConversationMessage["id"]>;
+  readonly reasoningIds: ReadonlySet<ConversationMessage["id"]>;
   loadingRole: "user" | "assistant" | "thought" | null;
   loadingMessageId: string | null;
   loadingIndex: number;
@@ -2154,7 +2154,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
   const fileSystem = yield* FileSystem.FileSystem;
   const childProcessSpawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const agentScope = yield* AgentScope;
-  const idAllocator = yield* IdAllocator.IdAllocatorV2;
+  const idAllocator = yield* IdAllocator.IdAllocator;
   const host = yield* ProviderHost.ProviderHost;
   const { flavor } = options;
   const driver = flavor.driver;
@@ -2213,7 +2213,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             driver,
             nativeTurnId: providerNativeId(nativeTurnId),
           });
-        const useProviderThreadIdentity = (thread: OrchestrationV2ProviderThread): void => {
+        const useProviderThreadIdentity = (thread: ProviderThread): void => {
           itemIdentityVersion = thread.nativeMetadata?.itemIdentityVersion;
         };
         const terminalEnvironmentBySessionId = new Map<string, NodeJS.ProcessEnv>();
@@ -2379,10 +2379,10 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           new Map<string, ThreadTokenUsageSnapshot>(),
         );
         const nativeMetadataBySessionId = yield* Ref.make(
-          new Map<string, OrchestrationV2ProviderThreadNativeMetadata>(),
+          new Map<string, ProviderThreadNativeMetadata>(),
         );
         const providerThreadByNativeSessionId = yield* Ref.make(
-          new Map<string, OrchestrationV2ProviderThread>(),
+          new Map<string, ProviderThread>(),
         );
         const plansBySessionId = new Map<string, ActiveAcpTurn["plans"]>();
         const initialSessionActivationFailure = yield* Ref.make<{
@@ -2883,7 +2883,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           );
           if (knownProviderThread === undefined) return;
           const now = yield* DateTime.now;
-          const providerThread: OrchestrationV2ProviderThread = {
+          const providerThread: ProviderThread = {
             ...knownProviderThread,
             // The settled turn's snapshot is still cached as active; no turn runs now.
             ...(context === null && knownProviderThread.status === "active"
@@ -3218,7 +3218,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
 
         const reportProviderRetry = Effect.fnUntraced(function* (notice: {
           readonly sessionId: string;
-          readonly failure: OrchestrationV2ProviderFailure;
+          readonly failure: ProviderFailure;
         }) {
           const context = yield* Ref.get(activeTurn);
           if (
@@ -3245,7 +3245,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           yield* emitProviderRetry(context, "running");
         });
 
-        const rememberSnapshotMessage = (message: OrchestrationV2ConversationMessage) =>
+        const rememberSnapshotMessage = (message: ConversationMessage) =>
           Ref.update(snapshot, (current) => {
             const key = String(message.id);
             if (!current.messages.has(key)) current.order.push(key);
@@ -3324,7 +3324,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           if (kind !== "reasoning") {
             const messageId = providerMessageId(segment.nativeItemId);
             const messageNodeId = kind === "user" ? context.input.rootNodeId : nodeId;
-            const message: OrchestrationV2ConversationMessage = {
+            const message: ConversationMessage = {
               createdBy: kind === "user" ? "user" : "agent",
               creationSource: "provider",
               id: messageId,
@@ -3937,7 +3937,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                 commandExitCode(rawOutput) !== undefined;
               const projectAsCommandExecution = inputVariant === "monitor" || outputIsBashResult;
               const mcpIdentity = extractMcpToolCallIdentity(toolCall);
-              const turnItem: OrchestrationV2TurnItem =
+              const turnItem: TurnItem =
                 mcpIdentity !== undefined
                   ? {
                       ...base,
@@ -4083,7 +4083,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
         // Starts before the terminal status is emitted, so the run never sees it without this drain pending.
         const startSubagentTrailingTranscriptDrain = Effect.fnUntraced(function* (
           subagent: ActiveAcpSubagent,
-          status: OrchestrationV2Subagent["status"],
+          status: Subagent["status"],
         ) {
           if (
             flavor.readSubagentTranscript === undefined ||
@@ -4232,7 +4232,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           const turnItemOrdinal =
             existing?.turnItemOrdinal ?? (yield* resolveItemOrdinal(context, nativeTaskId));
           const taskStatus = update.status;
-          const task: OrchestrationV2Subagent = {
+          const task: Subagent = {
             ...(existing?.task ?? {
               id: nodeId,
               threadId: context.input.threadId,
@@ -5248,7 +5248,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             commandExitCode(rawOutput) !== undefined;
           const projectAsCommandExecution = inputVariant === "monitor" || outputIsBashResult;
           const mcpIdentity = extractMcpToolCallIdentity(toolCall);
-          let turnItem: OrchestrationV2TurnItem;
+          let turnItem: TurnItem;
           if (toolCall.toolCallId.startsWith("acp-compaction:")) {
             const summary =
               (status === "failed" ? textFromUnknown(toolCall.data.compactionError) : undefined) ||
@@ -5417,14 +5417,14 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             runId: origin.runId,
             nodeId,
           } as const;
-          let plan: OrchestrationV2PlanArtifact;
+          let plan: PlanArtifact;
           if (update.kind === "removed") {
             if (planState.latest === null) return;
             plan = { ...planState.latest, status: "superseded" };
           } else if (update.kind === "items") {
             // A cancelled entry is not outstanding work, and plan steps have no
             // cancelled status, so drop it rather than show it as pending.
-            const steps: ReadonlyArray<OrchestrationV2PlanStep> = update.plan.flatMap(
+            const steps: ReadonlyArray<PlanStep> = update.plan.flatMap(
               (step, index) =>
                 step.status === "cancelled"
                   ? []
@@ -5593,7 +5593,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           if (Option.isNone(pending)) return false;
           const { route, generation, reports } = pending.value;
           const notification = backgroundWorkNotification([...reports.values()]);
-          yield* Effect.logInfo("orchestration-v2.acp-wake-turn-detected", {
+          yield* Effect.logInfo("provider.acp-wake-turn-detected", {
             driver,
             providerSessionId: input.providerSessionId,
             threadId: route.threadId,
@@ -6700,7 +6700,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             context,
             `${context.nativeTurnId}:approval:${nativeRequestId}`,
           );
-          const runtimeRequest: OrchestrationV2RuntimeRequest = {
+          const runtimeRequest: RuntimeRequest = {
             id: requestId,
             nodeId,
             providerTurnId: context.providerTurnId,
@@ -6714,7 +6714,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             createdAt: now,
             resolvedAt: null,
           };
-          const node: OrchestrationV2ExecutionNode = {
+          const node: ExecutionNode = {
             id: nodeId,
             threadId: context.input.threadId,
             runId: context.input.runId,
@@ -6731,7 +6731,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             startedAt: now,
             completedAt: null,
           };
-          const turnItem: OrchestrationV2TurnItem = {
+          const turnItem: TurnItem = {
             id: idAllocator.derive.approvalTurnItem({ requestId }),
             threadId: context.input.threadId,
             runId: context.input.runId,
@@ -6823,7 +6823,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             strength: "weak" as const,
           };
           const ordinal = yield* resolveItemOrdinal(context, request.nativeItemId);
-          const runtimeRequest: OrchestrationV2RuntimeRequest = {
+          const runtimeRequest: RuntimeRequest = {
             id: requestId,
             nodeId,
             providerTurnId: context.providerTurnId,
@@ -6841,7 +6841,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             createdAt: now,
             resolvedAt: null,
           };
-          const node: OrchestrationV2ExecutionNode = {
+          const node: ExecutionNode = {
             id: nodeId,
             threadId: context.input.threadId,
             runId: context.input.runId,
@@ -6858,7 +6858,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             startedAt: now,
             completedAt: null,
           };
-          const turnItem: OrchestrationV2TurnItem = {
+          const turnItem: TurnItem = {
             id: turnItemId,
             threadId: context.input.threadId,
             runId: context.input.runId,
@@ -7034,7 +7034,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
 
         const mutateCarryoverSubagentStatus = Effect.fnUntraced(function* (
           subagent: ActiveAcpSubagent,
-          status: OrchestrationV2Subagent["status"],
+          status: Subagent["status"],
           resultOverride?: string | null,
         ) {
           const now = yield* DateTime.now;
@@ -7054,7 +7054,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
 
         const projectCarryoverSubagentStatus = Effect.fnUntraced(function* (
           subagent: ActiveAcpSubagent,
-          status: OrchestrationV2Subagent["status"],
+          status: Subagent["status"],
           resultOverride?: string | null,
         ) {
           if (acpSubagentStatusIsTerminal(status)) {
@@ -7156,7 +7156,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
 
         const updateCarryoverSubagentStatus = Effect.fnUntraced(function* (
           nativeIdOrChildSessionId: string,
-          status: OrchestrationV2Subagent["status"],
+          status: Subagent["status"],
           result?: string | null,
           options?: { readonly project?: boolean },
         ) {
@@ -8587,7 +8587,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
         yield* Ref.set(activeSelection, input.modelSelection);
         yield* Ref.set(activeInteractionMode, input.runtimePolicy.interactionMode);
         const createdAt = yield* DateTime.now;
-        let providerSession: OrchestrationV2ProviderSession = {
+        let providerSession: ProviderSession = {
           id: input.providerSessionId,
           driver,
           providerInstanceId: options.instanceId,
@@ -8656,9 +8656,9 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
 
         const providerTurnPayload = (
           context: ActiveAcpTurn,
-          status: OrchestrationV2ProviderTurn["status"],
+          status: ProviderTurn["status"],
           completedAt: DateTime.Utc | null,
-        ): OrchestrationV2ProviderTurn => ({
+        ): ProviderTurn => ({
           id: context.providerTurnId,
           providerThreadId: context.input.providerThread.id,
           nodeId: context.input.rootNodeId,
@@ -8806,7 +8806,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
         const finalizeTurn = Effect.fnUntraced(function* (
           context: ActiveAcpTurn,
           status: "completed" | "interrupted" | "failed" | "cancelled",
-          failure?: OrchestrationV2ProviderFailure,
+          failure?: ProviderFailure,
           options?: {
             readonly childTurnsContinue?: boolean;
             readonly threadDisposition?: "reusable" | "broken";
@@ -8906,7 +8906,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             threadId: context.input.threadId,
             providerTurn: turn,
           });
-          const updatedProviderThread: OrchestrationV2ProviderThread = {
+          const updatedProviderThread: ProviderThread = {
             ...context.input.providerThread,
             providerSessionId: input.providerSessionId,
             status: threadDisposition === "broken" ? "error" : "active",
@@ -9145,7 +9145,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           if (Option.isNone(retired) || retired.value !== "retired") {
             return Option.getOrElse(retired, () => "done" as const);
           }
-          yield* Effect.logWarning("orchestration-v2.acp-prompt-inactive", {
+          yield* Effect.logWarning("provider.acp-prompt-inactive", {
             driver,
             providerSessionId: input.providerSessionId,
             providerTurnId: context.providerTurnId,
@@ -9549,7 +9549,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                       }),
                   ).pipe(
                     Effect.andThen(
-                      Effect.logWarning("orchestration-v2.acp-prompt-failed", {
+                      Effect.logWarning("provider.acp-prompt-failed", {
                         driver,
                         providerSessionId: input.providerSessionId,
                         providerThreadId: context.input.providerThread.id,
@@ -9776,7 +9776,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
               threadId: turnInput.threadId,
               providerTurn: runningTurn,
             });
-            const activeProviderThread: OrchestrationV2ProviderThread = {
+            const activeProviderThread: ProviderThread = {
               ...turnInput.providerThread,
               providerSessionId: input.providerSessionId,
               status: "active",
@@ -10282,7 +10282,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           ),
           resumeThread: Effect.fn("AcpAdapterV2.resumeThread")(
             function* (threadInput: {
-              readonly providerThread: OrchestrationV2ProviderThread;
+              readonly providerThread: ProviderThread;
               readonly modelSelection?: ModelSelection;
               readonly runtimePolicy?: ProviderAdapter.ProviderAdapterV2RuntimePolicy;
             }) {

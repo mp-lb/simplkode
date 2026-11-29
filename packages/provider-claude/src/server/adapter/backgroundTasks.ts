@@ -1,10 +1,10 @@
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import type { OrchestrationV2PendingBackgroundTask } from "@mp-lb/simplcode-contracts";
+import type { PendingBackgroundTask } from "@mp-lb/simplcode-contracts";
 
 // background_tasks_changed can include subagents already counted by their lifecycle.
 const CLAUDE_OPAQUE_BACKGROUND_TASK_KINDS: ReadonlyMap<
   string,
-  Exclude<OrchestrationV2PendingBackgroundTask["kind"], "subagent">
+  Exclude<PendingBackgroundTask["kind"], "subagent">
 > = new Map([["local_bash", "command"]]);
 
 // Claude Code 2.1.292 defers its goal Stop hook for these subagent types.
@@ -29,7 +29,7 @@ export function claudePendingBackgroundTask(input: {
   // Undeclared SDK field: the subagent whose own background work this is.
   readonly parentTaskId: unknown;
   readonly toolUseId: string | undefined;
-}): OrchestrationV2PendingBackgroundTask {
+}): PendingBackgroundTask {
   return {
     taskId: input.taskId,
     kind: input.startedByMonitor
@@ -90,7 +90,7 @@ export function isClaudeRootTurnFrame(message: SDKMessage): boolean {
 }
 
 // One stable id per native thread: a new ScheduleWakeup replaces the pending one.
-export const CLAUDE_SCHEDULED_WAKEUP_TASK: OrchestrationV2PendingBackgroundTask = {
+export const CLAUDE_SCHEDULED_WAKEUP_TASK: PendingBackgroundTask = {
   taskId: "claude-scheduled-wakeup",
   kind: "background_task",
   description: "Scheduled wakeup",
@@ -109,9 +109,9 @@ export function isClaudeLocalCommandEcho(message: SDKMessage): boolean {
 }
 
 export function claudePendingBackgroundTasksFromRoster(
-  roster: ReadonlyMap<string, OrchestrationV2PendingBackgroundTask>,
+  roster: ReadonlyMap<string, PendingBackgroundTask>,
   awaitedTaskIds: ReadonlySet<string>,
-): ReadonlyArray<OrchestrationV2PendingBackgroundTask> {
+): ReadonlyArray<PendingBackgroundTask> {
   return Array.from(roster.values(), (task) =>
     awaitedTaskIds.has(task.taskId) ? { ...task, awaited: true as const } : task,
   );
@@ -121,7 +121,7 @@ export function parseClaudeBackgroundTaskEntry(
   entry: unknown,
   monitorTasks: ReadonlyMap<string, unknown>,
   toolUseIds: ReadonlyMap<string, string>,
-): OrchestrationV2PendingBackgroundTask | null {
+): PendingBackgroundTask | null {
   if (entry === null || typeof entry !== "object") {
     return null;
   }

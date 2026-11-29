@@ -173,7 +173,7 @@ describe("ThreadTitleRegenerationService", () => {
       const harness = makeHarness();
       yield* Effect.gen(function* () {
         const threads = yield* ThreadManagement.ThreadManagementService;
-        const outbox = yield* EffectOutbox.EffectOutboxV2;
+        const outbox = yield* EffectOutbox.EffectOutbox;
         // An MCP launch names the thread, or leaves a placeholder, and sends no message.
         for (const [key, title, titleRenamed, compactFirst, expectedTitle, generates] of [
           [
@@ -291,7 +291,7 @@ describe("ThreadTitleRegenerationService", () => {
       const harness = makeHarness();
       yield* Effect.gen(function* () {
         const threads = yield* ThreadManagement.ThreadManagementService;
-        const outbox = yield* EffectOutbox.EffectOutboxV2;
+        const outbox = yield* EffectOutbox.EffectOutbox;
         const threadId = yield* createThread({
           command: "command:title:arm:create",
           thread: "thread:title:arm",

@@ -1,7 +1,7 @@
 import { assert } from "@effect/vitest";
 import type { ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
 
-import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
+import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import { projectionFor } from "../shared.ts";
 import { assertSimpleOutput } from "./output.ts";
 
@@ -29,7 +29,7 @@ function lastPiResponseData(transcript: ProviderReplayTranscript, command: strin
  * input breakdown from the turn's last streamed message usage, since stats tokens are session totals.
  */
 export function assertPiSettledTokenUsage(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   const expected: Array<Record<string, unknown>> = [];
@@ -66,7 +66,7 @@ export function assertPiSettledTokenUsage(
 }
 
 export function assertPiSimpleOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   assertSimpleOutput(result, transcript);

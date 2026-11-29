@@ -92,7 +92,7 @@ export const makeClaudeSessionStop = (
       }
       // The turn stays open: the CLI may still be working, and the user decides
       // whether to Force stop it.
-      yield* Effect.logWarning("orchestration-v2.claude-query-interrupt-timeout", {
+      yield* Effect.logWarning("provider.claude-query-interrupt-timeout", {
         providerSessionId: input.providerSessionId,
         providerThreadId: turnInput.providerThread.id,
         providerTurnId: turnInput.providerTurnId,
@@ -129,7 +129,7 @@ export const makeClaudeSessionStop = (
     yield* Effect.yieldNow;
     yield* queryRunner.assertComplete.pipe(
       Effect.catchCause((cause) =>
-        Effect.logWarning("orchestration-v2.claude-query-runner-incomplete", {
+        Effect.logWarning("provider.claude-query-runner-incomplete", {
           providerSessionId: input.providerSessionId,
           cause,
         }),
@@ -155,7 +155,7 @@ export const makeClaudeSessionStop = (
       return;
     }
 
-    yield* Effect.logWarning("orchestration-v2.claude-query-close-timeout-before-fork", {
+    yield* Effect.logWarning("provider.claude-query-close-timeout-before-fork", {
       providerSessionId: input.providerSessionId,
       nativeThreadId,
     });

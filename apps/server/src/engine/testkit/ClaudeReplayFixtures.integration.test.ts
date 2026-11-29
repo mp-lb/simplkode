@@ -16,7 +16,7 @@ import * as Orchestrator from "../commands/Orchestrator.ts";
 import { userFacingDispatchErrorMessage } from "../commands/UserFacingErrors.ts";
 import { provideDeterministicTestRuntime } from "./DeterministicRuntime.ts";
 import { subagentInput } from "./fixtures/subagent/input.ts";
-import { runOrchestratorV2Scenario } from "./OrchestratorScenario.ts";
+import { runOrchestratorScenario } from "./OrchestratorScenario.ts";
 import * as ProviderReplayHarness from "./ProviderReplayHarness.ts";
 import { materializeReplayTranscriptRuntimeInstructions } from "./ReplayRuntimeInstructions.ts";
 import {
@@ -70,8 +70,8 @@ describe("Claude Agent SDK replay fixtures", () => {
         projectionThreadIds: materialized.projectionThreadIds,
       };
       yield* Effect.gen(function* () {
-        const result = yield* runOrchestratorV2Scenario(scenario);
-        const orchestrator = yield* Orchestrator.OrchestratorV2;
+        const result = yield* runOrchestratorScenario(scenario);
+        const orchestrator = yield* Orchestrator.Orchestrator;
         const child = [...result.projections.values()].find((projection) =>
           isProviderNativeSubagentThread(projection.thread),
         );

@@ -1,8 +1,8 @@
 import * as Effect from "effect/Effect";
 import {
   unsentManualContinuationSource,
-} from "@mp-lb/simplcode-shared/orchestrationV2ManualContinuation";
-import type { OrchestrationV2Run, RunAttemptId } from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplcode-shared/engineManualContinuation";
+import type { Run, RunAttemptId } from "@mp-lb/simplcode-contracts";
 import {
   DEFERRED_COMMAND_MESSAGE_CONDITION,
   JAVASCRIPT_TRIM_WHITESPACE,
@@ -39,7 +39,7 @@ import {
 } from "./projectionCodecs.ts";
 import type { ProjectionSql } from "./projectionSql.ts";
 import type { RecordReads } from "./recordReads.ts";
-import type { ProjectionStoreV2Shape } from "./ProjectionStore.ts";
+import type { ProjectionStoreShape } from "./ProjectionStore.ts";
 
 /**
  * What starting, steering and stopping a turn reads: provider, runtime request and checkpoint
@@ -47,7 +47,7 @@ import type { ProjectionStoreV2Shape } from "./ProjectionStore.ts";
  */
 export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
   const { controlReadError, getThread, nodesOwningProviderThreads, requireThread, sql } = ctx;
-  const getTurnStartContext: ProjectionStoreV2Shape["getTurnStartContext"] = (threadId, runId) =>
+  const getTurnStartContext: ProjectionStoreShape["getTurnStartContext"] = (threadId, runId) =>
     sql
       .withTransaction(
         Effect.gen(function* () {
@@ -152,7 +152,7 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
         ),
       );
 
-  const getTurnStartHistory: ProjectionStoreV2Shape["getTurnStartHistory"] = Effect.fn(
+  const getTurnStartHistory: ProjectionStoreShape["getTurnStartHistory"] = Effect.fn(
     "ProjectionStore.getTurnStartHistory",
   )(
     function* (threadId, runIds) {
@@ -170,7 +170,7 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
       effect.pipe(Effect.mapError((cause) => new ProjectionStoreReadError({ threadId, cause }))),
   );
 
-  const getPendingNativeUserInputs: ProjectionStoreV2Shape["getPendingNativeUserInputs"] = (
+  const getPendingNativeUserInputs: ProjectionStoreShape["getPendingNativeUserInputs"] = (
     threadId,
     providerTurnId,
   ) =>
@@ -211,7 +211,7 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
       )
       .pipe(Effect.mapError(controlReadError(threadId)));
 
-  const getPlan: ProjectionStoreV2Shape["getPlan"] = (threadId, planId) =>
+  const getPlan: ProjectionStoreShape["getPlan"] = (threadId, planId) =>
     sql
       .withTransaction(
         Effect.gen(function* () {
@@ -224,7 +224,7 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
       )
       .pipe(Effect.mapError(controlReadError(threadId)));
 
-  const hasUnpairedRunInterruptRequest: ProjectionStoreV2Shape["hasUnpairedRunInterruptRequest"] =
+  const hasUnpairedRunInterruptRequest: ProjectionStoreShape["hasUnpairedRunInterruptRequest"] =
     Effect.fn("ProjectionStore.hasUnpairedRunInterruptRequest")(
       function* (threadId, requestId, resultId) {
         const rows = yield* sql<{ pending: number }>`
@@ -242,7 +242,7 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
         effect.pipe(Effect.mapError(controlReadError(threadId))),
     );
 
-  const hasRunInterruptRequest: ProjectionStoreV2Shape["hasRunInterruptRequest"] = Effect.fn(
+  const hasRunInterruptRequest: ProjectionStoreShape["hasRunInterruptRequest"] = Effect.fn(
     "ProjectionStore.hasRunInterruptRequest",
   )(
     function* (threadId, runId) {
@@ -258,7 +258,7 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
       sql.withTransaction(effect).pipe(Effect.mapError(controlReadError(threadId))),
   );
 
-  const isNodeStored: ProjectionStoreV2Shape["isNodeStored"] = Effect.fn(
+  const isNodeStored: ProjectionStoreShape["isNodeStored"] = Effect.fn(
     "ProjectionStore.isNodeStored",
     { attributes: routineSpan },
   )(
@@ -275,7 +275,7 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
     (effect, node) => effect.pipe(Effect.mapError(controlReadError(node.threadId))),
   );
 
-  const getRuntimeRequest: ProjectionStoreV2Shape["getRuntimeRequest"] = (threadId, requestId) =>
+  const getRuntimeRequest: ProjectionStoreShape["getRuntimeRequest"] = (threadId, requestId) =>
     sql
       .withTransaction(
         Effect.gen(function* () {
@@ -291,7 +291,7 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
       )
       .pipe(Effect.mapError(controlReadError(threadId)));
 
-  const getProviderControlContext: ProjectionStoreV2Shape["getProviderControlContext"] = (
+  const getProviderControlContext: ProjectionStoreShape["getProviderControlContext"] = (
     threadId,
     target,
   ) =>
@@ -333,7 +333,7 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
             messageRows[0] === undefined
               ? undefined
               : yield* decodeMessagePayload(messageRows[0].payload_json);
-          let run: OrchestrationV2Run | undefined;
+          let run: Run | undefined;
           if (target.messageId !== undefined && providerTurn !== undefined) {
             const rows =
               yield* sql<PayloadRow>`SELECT payload_json FROM orchestration_v2_projection_runs
@@ -346,7 +346,7 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
       )
       .pipe(Effect.mapError(controlReadError(threadId)));
 
-  const getRunningTurnContext: ProjectionStoreV2Shape["getRunningTurnContext"] = (threadId) =>
+  const getRunningTurnContext: ProjectionStoreShape["getRunningTurnContext"] = (threadId) =>
     sql
       .withTransaction(
         Effect.gen(function* () {
@@ -381,7 +381,7 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
       )
       .pipe(Effect.mapError(controlReadError(threadId)));
 
-  const getThreadProviderContext: ProjectionStoreV2Shape["getThreadProviderContext"] = (
+  const getThreadProviderContext: ProjectionStoreShape["getThreadProviderContext"] = (
     threadId,
     targetInstanceId,
   ) =>
@@ -422,7 +422,7 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
       )
       .pipe(Effect.mapError(controlReadError(threadId)));
 
-  const getRuntimeResponseContext: ProjectionStoreV2Shape["getRuntimeResponseContext"] = (
+  const getRuntimeResponseContext: ProjectionStoreShape["getRuntimeResponseContext"] = (
     threadId,
     requestId,
   ) =>
@@ -468,7 +468,7 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
       )
       .pipe(Effect.mapError(controlReadError(threadId)));
 
-  const getCheckpointCaptureContext: ProjectionStoreV2Shape["getCheckpointCaptureContext"] = (
+  const getCheckpointCaptureContext: ProjectionStoreShape["getCheckpointCaptureContext"] = (
     threadId,
     target,
   ) =>
@@ -529,7 +529,7 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
       )
       .pipe(Effect.mapError(controlReadError(threadId)));
 
-  const getCheckpointRollbackContext: ProjectionStoreV2Shape["getCheckpointRollbackContext"] = (
+  const getCheckpointRollbackContext: ProjectionStoreShape["getCheckpointRollbackContext"] = (
     threadId,
     target,
   ) =>

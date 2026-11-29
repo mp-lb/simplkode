@@ -2,7 +2,7 @@ import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as FiberSet from "effect/FiberSet";
 import * as Schedule from "effect/Schedule";
-import type { OrchestrationV2StoredEvent, RunId, ThreadId } from "@mp-lb/simplcode-contracts";
+import type { StoredEvent, RunId, ThreadId } from "@mp-lb/simplcode-contracts";
 import { delegatedTaskTerminalStatus } from "../subagents/delegatedTaskHelpers.ts";
 import type { OrchestratorContext } from "../commands/orchestratorContext.ts";
 import type { DelegatedCompletionDelivery } from "../subagents/delegatedCompletionDelivery.ts";
@@ -93,7 +93,7 @@ export const makeRunUpdateReactions = Effect.fnUntraced(function* (
     );
   });
   const handleRunUpdate = Effect.fn("Orchestrator.handleRunUpdate")(
-    function* (stored: OrchestrationV2StoredEvent) {
+    function* (stored: StoredEvent) {
       if (stored.event.type !== "run.updated") return;
       const threadId = stored.event.threadId;
       const run = stored.event.payload;
@@ -151,7 +151,7 @@ export const makeRunUpdateReactions = Effect.fnUntraced(function* (
           )
           .pipe(
             Effect.catchCause((cause) =>
-              Effect.logWarning("Failed to start the next queued V2 run", { threadId, cause }),
+              Effect.logWarning("Failed to start the next queued run", { threadId, cause }),
             ),
           );
       }
@@ -160,7 +160,7 @@ export const makeRunUpdateReactions = Effect.fnUntraced(function* (
     (effect, stored) =>
       effect.pipe(
         Effect.catchCause((cause) =>
-          Effect.logWarning("Failed to react to V2 run update", {
+          Effect.logWarning("Failed to react to run update", {
             threadId: stored.event.threadId,
             sequence: stored.sequence,
             cause,

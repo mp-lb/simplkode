@@ -1,7 +1,7 @@
 import { assert } from "@effect/vitest";
-import type { OrchestrationV2ThreadProjection, ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
+import type { ThreadProjection, ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
 
-import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
+import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import {
   assertSemanticProjectionIntegrity,
   backgroundNotifications,
@@ -45,7 +45,7 @@ function assertRecordedWakeBeforePrompt(transcript: ProviderReplayTranscript) {
   assert.equal(frameField(promptResult, "user_message_uuid"), resumeUuid);
 }
 
-function repliesByMessage(projection: OrchestrationV2ThreadProjection) {
+function repliesByMessage(projection: ThreadProjection) {
   return projection.runs.map((run) => {
     const message = projection.messages.find((candidate) => candidate.id === run.userMessageId);
     return {
@@ -59,7 +59,7 @@ function repliesByMessage(projection: OrchestrationV2ThreadProjection) {
 }
 
 export function assertClaudeBackgroundWakeBeforeQueuedPromptOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   assertRecordedWakeBeforePrompt(transcript);

@@ -4,7 +4,7 @@ import {
   ProviderSessionId,
   RuntimeRequestId,
   ThreadId,
-  type OrchestrationV2ThreadProjection,
+  type ThreadProjection,
 } from "@mp-lb/simplcode-contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -46,17 +46,17 @@ it.effect.each(["expired", "resolved"] as const)(
           resolvedAt: DateTime.makeUnsafe("2026-07-29T00:00:01.000Z"),
         },
       ],
-    } as unknown as OrchestrationV2ThreadProjection;
+    } as unknown as ThreadProjection;
     const layerTest = RuntimeRequestService.layer.pipe(
       Layer.provide(
         Layer.mergeAll(
-          Layer.mock(ProjectionStore.ProjectionStoreV2)({
+          Layer.mock(ProjectionStore.ProjectionStore)({
             getRuntimeRequest: (_threadId, requestId) =>
               Effect.succeed(
                 projection.runtimeRequests.find((request) => request.id === requestId),
               ),
           }),
-          Layer.mock(ProviderSessionManager.ProviderSessionManagerV2)({
+          Layer.mock(ProviderSessionManager.ProviderSessionManager)({
             get: getSession,
           }),
         ),
@@ -64,7 +64,7 @@ it.effect.each(["expired", "resolved"] as const)(
     );
 
     return Effect.gen(function* () {
-      const service = yield* RuntimeRequestService.RuntimeRequestServiceV2;
+      const service = yield* RuntimeRequestService.RuntimeRequestService;
       const response = service.respond({
         threadId,
         providerSessionId,

@@ -3,20 +3,20 @@ import {
   isDeliveredProviderTurn,
   latestProviderTurnForAttempt,
   type ModelSelection,
-  type OrchestrationV2ContextSourcePoint,
-  type OrchestrationV2ConversationMessage,
-  type OrchestrationV2ProviderSession,
-  type OrchestrationV2ProviderThread,
-  type OrchestrationV2ProviderTurn,
-  type OrchestrationV2Run,
-  type OrchestrationV2ThreadProjection,
+  type ContextSourcePoint,
+  type ConversationMessage,
+  type ProviderSession,
+  type ProviderThread,
+  type ProviderTurn,
+  type Run,
+  type ThreadProjection,
 } from "@mp-lb/simplcode-contracts";
 import { contextBoundaryOrdinal, isScheduledFreshRun } from "./contextBoundary.ts";
 
 function providerThreadForRun(
-  projection: Pick<OrchestrationV2ThreadProjection, "providerThreads">,
-  run: OrchestrationV2Run,
-): OrchestrationV2ProviderThread | undefined {
+  projection: Pick<ThreadProjection, "providerThreads">,
+  run: Run,
+): ProviderThread | undefined {
   return run.providerThreadId === null
     ? undefined
     : projection.providerThreads.find((candidate) => candidate.id === run.providerThreadId);
@@ -24,11 +24,11 @@ function providerThreadForRun(
 
 export function contextSourcePointForRun(
   projection: Pick<
-    OrchestrationV2ThreadProjection,
+    ThreadProjection,
     "thread" | "providerThreads" | "providerTurns" | "attempts"
   >,
-  run: OrchestrationV2Run,
-): OrchestrationV2ContextSourcePoint {
+  run: Run,
+): ContextSourcePoint {
   const providerThread = providerThreadForRun(projection, run);
   const providerTurn = providerTurnForRun(projection, run);
   return {
@@ -45,9 +45,9 @@ export function contextSourcePointForRun(
 }
 
 export function providerTurnForRun(
-  projection: Pick<OrchestrationV2ThreadProjection, "providerTurns" | "attempts">,
-  run: OrchestrationV2Run,
-): OrchestrationV2ProviderTurn | undefined {
+  projection: Pick<ThreadProjection, "providerTurns" | "attempts">,
+  run: Run,
+): ProviderTurn | undefined {
   if (run.activeAttemptId === null) {
     return undefined;
   }
@@ -66,11 +66,11 @@ export function providerTurnForRun(
 /** The provider thread a message continues: the active one, unless a fresh-session schedule run started it or it predates the latest fresh start. */
 function conversationProviderThread(
   projection: Pick<
-    OrchestrationV2ThreadProjection,
+    ThreadProjection,
     "thread" | "providerThreads" | "runs" | "turnItems"
   >,
-): OrchestrationV2ProviderThread | undefined {
-  const startedByScheduledFreshRun = (providerThread: OrchestrationV2ProviderThread) =>
+): ProviderThread | undefined {
+  const startedByScheduledFreshRun = (providerThread: ProviderThread) =>
     projection.runs.some(
       (run) =>
         run.ordinal === providerThread.firstRunOrdinal &&
@@ -103,12 +103,12 @@ function conversationProviderThread(
 /** Wakes and fresh starts act on the active session; a message continues the conversation. */
 export function dispatchProviderThread(
   projection: Pick<
-    OrchestrationV2ThreadProjection,
+    ThreadProjection,
     "thread" | "providerThreads" | "runs" | "turnItems"
   >,
-  message: Pick<OrchestrationV2ConversationMessage, "notification" | "delegatedCompletion">,
+  message: Pick<ConversationMessage, "notification" | "delegatedCompletion">,
   freshContext: boolean,
-): OrchestrationV2ProviderThread | undefined {
+): ProviderThread | undefined {
   return freshContext ||
     message.notification !== undefined ||
     message.delegatedCompletion !== undefined
@@ -120,7 +120,7 @@ export function dispatchProviderThread(
 
 /** Threads with no started run (imported, or reserved by another queued run) never cross it. */
 export function providerThreadPredatesBoundary(
-  providerThread: Pick<OrchestrationV2ProviderThread, "firstRunOrdinal">,
+  providerThread: Pick<ProviderThread, "firstRunOrdinal">,
   boundary: number,
 ): boolean {
   return (
@@ -131,9 +131,9 @@ export function providerThreadPredatesBoundary(
 
 /** A provider that hosts one native thread per session keeps the old conversation alive otherwise. */
 export function sessionsReleasedByFreshContext(
-  projection: Pick<OrchestrationV2ThreadProjection, "providerSessions">,
-  activeProviderThread: OrchestrationV2ProviderThread | undefined,
-): ReadonlyArray<OrchestrationV2ProviderSession> {
+  projection: Pick<ThreadProjection, "providerSessions">,
+  activeProviderThread: ProviderThread | undefined,
+): ReadonlyArray<ProviderSession> {
   const sessionId = activeProviderThread?.providerSessionId ?? null;
   return projection.providerSessions.filter(
     (session) =>
@@ -147,18 +147,18 @@ export function sessionsReleasedByFreshContext(
 export const FRESH_CONTEXT_DETACH_REASON = "Started a fresh session.";
 
 export function uniqueSessions(
-  sessions: ReadonlyArray<OrchestrationV2ProviderSession>,
-): ReadonlyArray<OrchestrationV2ProviderSession> {
+  sessions: ReadonlyArray<ProviderSession>,
+): ReadonlyArray<ProviderSession> {
   return Array.from(new Map(sessions.map((session) => [session.id, session])).values());
 }
 
 export function rootProviderThreadsForProvider(
   projection: Pick<
-    OrchestrationV2ThreadProjection,
+    ThreadProjection,
     "providerThreads" | "thread" | "runs" | "turnItems"
   >,
   providerInstanceId: ModelSelection["instanceId"],
-): ReadonlyArray<OrchestrationV2ProviderThread> {
+): ReadonlyArray<ProviderThread> {
   const boundary = contextBoundaryOrdinal(projection);
   return projection.providerThreads
     .filter(
@@ -175,7 +175,7 @@ export function rootProviderThreadsForProvider(
     );
 }
 
-export function isHandoffSourceRun(run: OrchestrationV2Run): boolean {
+export function isHandoffSourceRun(run: Run): boolean {
   return (
     run.status === "completed" ||
     run.status === "failed" ||
@@ -186,9 +186,9 @@ export function isHandoffSourceRun(run: OrchestrationV2Run): boolean {
 }
 
 export function lastDeliveredRunForProviderThread(
-  projection: Pick<OrchestrationV2ThreadProjection, "runs" | "providerTurns">,
-  providerThreadId: OrchestrationV2ProviderThread["id"],
-): OrchestrationV2Run | undefined {
+  projection: Pick<ThreadProjection, "runs" | "providerTurns">,
+  providerThreadId: ProviderThread["id"],
+): Run | undefined {
   return projection.runs.findLast(
     (run) =>
       isHandoffSourceRun(run) &&

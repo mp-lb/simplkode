@@ -147,7 +147,7 @@ export type ClaudeAdapterV2DriverEnv =
   | ClaudeAgentSdkQueryRunner
   | SecureRandom.SecureRandom
   | FileSystem.FileSystem
-  | IdAllocator.IdAllocatorV2
+  | IdAllocator.IdAllocator
   | McpProviderSessions.McpProviderSessions
   | Path.Path
   | ProviderInstallationGate.ProviderInstallationGate
@@ -164,7 +164,7 @@ export const createClaudeAdapterV2 = Effect.fn("ClaudeAdapterV2Driver.create")(
     const { instanceId, environment, enabled, config } = input;
     const fileSystem = yield* FileSystem.FileSystem;
     const hostEnvironment = yield* HostProcess.Environment;
-    const idAllocator = yield* IdAllocator.IdAllocatorV2;
+    const idAllocator = yield* IdAllocator.IdAllocator;
     const queryRunner = yield* ClaudeAgentSdkQueryRunner;
     const host = yield* ProviderHost.ProviderHost;
     const continuationRequests = yield* ProviderContinuationRequests.ProviderContinuationRequests;

@@ -6,7 +6,7 @@ import {
   RunId,
   ThreadId,
   TurnItemId,
-  type OrchestrationV2TurnItem,
+  type TurnItem,
 } from "@mp-lb/simplcode-contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -31,7 +31,7 @@ function importedItem(
         readonly text: string;
         readonly ordinal: number;
       },
-): OrchestrationV2TurnItem {
+): TurnItem {
   const now = DateTime.makeUnsafe("2026-01-01T00:00:00.000Z");
   const base = {
     id: TurnItemId.make(`turn-item:${input.id}`),
@@ -70,7 +70,7 @@ function importedItem(
 it.layer(layerTest)("ContextHandoffService token cap", (it) => {
   it.effect("retains a long reply within the configured token cap", () =>
     Effect.gen(function* () {
-      const service = yield* ContextHandoffService.ContextHandoffServiceV2;
+      const service = yield* ContextHandoffService.ContextHandoffService;
       const replyText = "Detailed plan.\n".repeat(1_400);
       const handoff = yield* service.prepareProviderHandoff({
         threadId: ThreadId.make("thread:legacy-context"),

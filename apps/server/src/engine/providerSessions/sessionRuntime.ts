@@ -94,7 +94,7 @@ export const makeSessionRuntime = (
               runtime,
             ).pipe(
               Effect.catchCause((cause) =>
-                Effect.logWarning("orchestration-v2.driver-session.activity-failed", {
+                Effect.logWarning("engine.driver-session.activity-failed", {
                   providerSessionId,
                   cause,
                 }).pipe(Effect.as(true)),

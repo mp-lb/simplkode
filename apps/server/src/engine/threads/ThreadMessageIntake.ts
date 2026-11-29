@@ -2,7 +2,7 @@ import { remapComposerContextAttachments } from "@mp-lb/simplcode-shared/compose
 import { appendUserInputAttachmentPaths } from "../../provider/userInputAttachments.ts";
 import {
   type ChatAttachment,
-  type OrchestrationV2Command,
+  type EngineCommand,
 } from "@mp-lb/simplcode-contracts";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -17,7 +17,7 @@ import * as ThreadManagement from "./ThreadManagementService.ts";
 
 // These failures precede commitCommand; generic dispatch errors can follow commits and remain ambiguous.
 function dispatchWasNotAccepted(
-  error: Orchestrator.OrchestratorV2Error | ThreadManagement.ThreadManagementError,
+  error: Orchestrator.OrchestratorError | ThreadManagement.ThreadManagementError,
 ) {
   switch (error._tag) {
     case "OrchestratorCommandRejectedError":
@@ -34,7 +34,7 @@ function dispatchWasNotAccepted(
       return false;
   }
 }
-const isOrchestratorError = Schema.is(Orchestrator.OrchestratorV2Error);
+const isOrchestratorError = Schema.is(Orchestrator.OrchestratorError);
 const isThreadManagementError = Schema.is(ThreadManagement.ThreadManagementError);
 
 const releaseUnusedClaims = Effect.fn("ThreadMessageIntake.releaseUnusedClaims")(function* (
@@ -58,7 +58,7 @@ const releaseUnusedClaims = Effect.fn("ThreadMessageIntake.releaseUnusedClaims")
 });
 
 export const dispatchCommand = Effect.fn("ThreadMessageIntake.dispatchCommand")(function* (
-  command: OrchestrationV2Command,
+  command: EngineCommand,
 ) {
   const threads = yield* ThreadManagement.ThreadManagementService;
   if (command.type === "runtime-request.respond" && command.attachmentsByQuestionId) {

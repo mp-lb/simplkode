@@ -3,14 +3,14 @@ import * as Effect from "effect/Effect";
 import type * as Ref from "effect/Ref";
 import type {
   NodeId,
-  OrchestrationV2Command,
-  OrchestrationV2ConversationMessage,
-  OrchestrationV2DelegatedCompletionDelivery,
-  OrchestrationV2DomainEvent,
-  OrchestrationV2Run,
-  OrchestrationV2ServerCommand,
-  OrchestrationV2Subagent,
-  OrchestrationV2ThreadProjection,
+  EngineCommand,
+  ConversationMessage,
+  EngineDelegatedCompletionDelivery,
+  DomainEvent,
+  Run,
+  ServerCommand,
+  Subagent,
+  ThreadProjection,
   ProviderInstanceId,
   RunId,
   ThreadId,
@@ -38,8 +38,8 @@ export const makeDelegatedCompletionDelivery = (ctx: OrchestratorContext) => {
     projectionStore,
   } = ctx;
   const completionDeliveryRun = (
-    projection: Pick<OrchestrationV2ThreadProjection, "messages" | "runs">,
-    delivery: OrchestrationV2DelegatedCompletionDelivery | null | undefined,
+    projection: Pick<ThreadProjection, "messages" | "runs">,
+    delivery: EngineDelegatedCompletionDelivery | null | undefined,
   ) => {
     if (delivery == null) return undefined;
     const message = projection.messages.find((candidate) => candidate.id === delivery.messageId);
@@ -47,17 +47,17 @@ export const makeDelegatedCompletionDelivery = (ctx: OrchestratorContext) => {
   };
 
   const completionDeliveryMessage = (
-    projection: Pick<OrchestrationV2ThreadProjection, "messages">,
-    delivery: OrchestrationV2DelegatedCompletionDelivery | null | undefined,
+    projection: Pick<ThreadProjection, "messages">,
+    delivery: EngineDelegatedCompletionDelivery | null | undefined,
   ) =>
     delivery === null || delivery === undefined
       ? undefined
       : projection.messages.find((candidate) => candidate.id === delivery.messageId);
 
   const isUnobservedAcknowledgement = (
-    command: OrchestrationV2ServerCommand,
+    command: ServerCommand,
   ): command is Extract<
-    OrchestrationV2ServerCommand,
+    ServerCommand,
     { readonly type: "delegated_task.completion-delivery.acknowledge" }
   > & { readonly observedByRunId: null } =>
     command.type === "delegated_task.completion-delivery.acknowledge" &&
@@ -67,12 +67,12 @@ export const makeDelegatedCompletionDelivery = (ctx: OrchestratorContext) => {
   const delegatedCompletionPlanEvents = (
     threadId: ThreadId,
     plan: {
-      readonly parentRun: OrchestrationV2Run | undefined;
-      readonly message: OrchestrationV2ThreadProjection["messages"][number] | undefined;
+      readonly parentRun: Run | undefined;
+      readonly message: ThreadProjection["messages"][number] | undefined;
     },
     threadProviderInstanceId: ProviderInstanceId,
     occurredAt: DateTime.Utc,
-  ): ReadonlyArray<Omit<OrchestrationV2DomainEvent, "id">> => [
+  ): ReadonlyArray<Omit<DomainEvent, "id">> => [
     ...(plan.parentRun === undefined
       ? []
       : [
@@ -104,7 +104,7 @@ export const makeDelegatedCompletionDelivery = (ctx: OrchestratorContext) => {
   /** The parent records `planDelegatedCompletionDelivery` reads for one task: its run, and the queued wake's message, run and tasks. */
   const readDelegatedCompletionPlanRecords =
     /* The delegated task operation that calls this owns the span. */
-    Effect.fnUntraced(function* (parentThreadId: ThreadId, task: OrchestrationV2Subagent) {
+    Effect.fnUntraced(function* (parentThreadId: ThreadId, task: Subagent) {
       const {
         thread,
         runs: [parentRun],
@@ -224,13 +224,13 @@ export const makeDelegatedCompletionDelivery = (ctx: OrchestratorContext) => {
   const acceptDelegatedCompletionDelivery = Effect.fn(
     "Orchestrator.acceptDelegatedCompletionDelivery",
   )(function* (input: {
-    readonly command: OrchestrationV2ServerCommand;
-    readonly events: Ref.Ref<Array<OrchestrationV2DomainEvent>>;
+    readonly command: ServerCommand;
+    readonly events: Ref.Ref<Array<DomainEvent>>;
     readonly projection: Pick<
-      OrchestrationV2ThreadProjection,
+      ThreadProjection,
       "thread" | "runs" | "messages" | "subagents"
     >;
-    readonly messageId: OrchestrationV2ConversationMessage["id"];
+    readonly messageId: ConversationMessage["id"];
     readonly now: DateTime.Utc;
   }) {
     const { projection, now } = input;
@@ -321,10 +321,10 @@ export const makeDelegatedCompletionDelivery = (ctx: OrchestratorContext) => {
   const disposeDelegatedCompletionCohort = Effect.fn(
     "Orchestrator.disposeDelegatedCompletionCohort",
   )(function* (input: {
-    readonly command: OrchestrationV2ServerCommand;
-    readonly events: Ref.Ref<Array<OrchestrationV2DomainEvent>>;
+    readonly command: ServerCommand;
+    readonly events: Ref.Ref<Array<DomainEvent>>;
     readonly projection: Pick<
-      OrchestrationV2ThreadProjection,
+      ThreadProjection,
       "runs" | "subagents" | "messages" | "nodes" | "attempts"
     >;
     readonly parentRunId: RunId;
@@ -425,10 +425,10 @@ export const makeDelegatedCompletionDelivery = (ctx: OrchestratorContext) => {
   });
 
   const disposeAllDelegatedCompletionCohorts = (input: {
-    readonly command: OrchestrationV2Command;
-    readonly events: Ref.Ref<Array<OrchestrationV2DomainEvent>>;
+    readonly command: EngineCommand;
+    readonly events: Ref.Ref<Array<DomainEvent>>;
     readonly projection: Pick<
-      OrchestrationV2ThreadProjection,
+      ThreadProjection,
       "runs" | "subagents" | "messages" | "nodes" | "attempts"
     >;
     readonly now: DateTime.Utc;
@@ -455,15 +455,15 @@ export const makeDelegatedCompletionDelivery = (ctx: OrchestratorContext) => {
     );
 
   const planDelegatedCompletionDelivery = Effect.fn(
-    "orchestrationV2.planDelegatedCompletionDelivery",
+    "engine.planDelegatedCompletionDelivery",
   )(function* (input: {
     readonly parentProjection: Pick<
-      OrchestrationV2ThreadProjection,
+      ThreadProjection,
       "thread" | "messages" | "runs" | "subagents"
     >;
-    readonly parentRun: OrchestrationV2Run | undefined;
-    readonly task: OrchestrationV2Subagent;
-    readonly updatedTask: OrchestrationV2Subagent;
+    readonly parentRun: Run | undefined;
+    readonly task: Subagent;
+    readonly updatedTask: Subagent;
     readonly now: DateTime.Utc;
   }) {
     const taskDelivery = input.updatedTask.completionDelivery;
@@ -635,9 +635,9 @@ export const makeDelegatedCompletionDelivery = (ctx: OrchestratorContext) => {
     };
   });
 
-  const dispatchNotificationAccepted = Effect.fn("orchestrationV2.notificationAccepted")(function* (
-    command: Extract<OrchestrationV2Command, { type: "notification.delivery.accept" }>,
-    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
+  const dispatchNotificationAccepted = Effect.fn("engine.notificationAccepted")(function* (
+    command: Extract<EngineCommand, { type: "notification.delivery.accept" }>,
+    events: Ref.Ref<Array<DomainEvent>>,
   ) {
     const projection = yield* getProjectionWithPendingEvents(command.threadId, events);
     const now = yield* DateTime.now;

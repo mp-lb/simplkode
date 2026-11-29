@@ -14,7 +14,7 @@ const layerTest = TurnItemPositionStore.layer.pipe(
 it.effect("reuses an item's position without attempting another allocation insert", () =>
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient;
-    const positions = yield* TurnItemPositionStore.TurnItemPositionStoreV2;
+    const positions = yield* TurnItemPositionStore.TurnItemPositionStore;
     const input = {
       threadId: ThreadId.make("thread:position-reuse"),
       turnItemId: TurnItemId.make("item:streaming"),
@@ -59,7 +59,7 @@ it.effect("reuses an item's position without attempting another allocation inser
 
 it.effect("places a run-start item ahead of the run's items, then appends once taken", () =>
   Effect.gen(function* () {
-    const positions = yield* TurnItemPositionStore.TurnItemPositionStoreV2;
+    const positions = yield* TurnItemPositionStore.TurnItemPositionStore;
     const threadId = ThreadId.make("thread:run-start");
     const allocate = (id: string, placement?: "run_start") =>
       positions.allocate({

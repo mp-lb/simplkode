@@ -26,9 +26,9 @@ import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import * as ProjectionStore from "../storage/projections/ProjectionStore.ts";
 import {
   ModelSelection,
-  type OrchestrationV2PromptSuggestion,
-  OrchestrationV2ProviderSession,
-  type OrchestrationV2ProviderThread,
+  type PromptSuggestion,
+  ProviderSession,
+  type ProviderThread,
   ProviderInstanceId,
   ProviderSessionId,
   type ProviderThreadId,
@@ -47,7 +47,7 @@ import {
 import {
   ProviderSessionCloseError,
   ProviderSessionLookupError,
-  type ProviderSessionManagerV2Error,
+  type ProviderSessionManagerError,
   ProviderSessionOpenError,
   ProviderSessionReleaseError,
 } from "./sessionManagerErrors.ts";
@@ -62,7 +62,7 @@ import { makeSessionEventPump } from "./sessionEventPump.ts";
 export { delegatedTaskWillWake } from "./sessionMcpCredentials.ts";
 export { PROVIDER_INTERRUPT_TIMEOUT_MS } from "./sessionRuntime.ts";
 export {
-  ProviderSessionManagerV2Error,
+  ProviderSessionManagerError,
   ProviderSessionOpenError,
   ProviderSessionReleaseError,
 } from "./sessionManagerErrors.ts";
@@ -73,45 +73,45 @@ const WORKING_RUN_STATUSES: ReadonlySet<string> = new Set([
   "waiting",
 ]);
 
-interface ProviderSessionManagerV2Shape {
+interface ProviderSessionManagerShape {
   readonly shutdown: Effect.Effect<void>;
   readonly open: (input: {
     readonly threadId: ThreadId;
     readonly providerSessionId: ProviderSessionId;
     readonly modelSelection: ModelSelection;
     readonly runtimePolicy: ProviderAdapter.ProviderAdapterV2RuntimePolicy;
-    readonly resumeFromSession?: OrchestrationV2ProviderSession;
+    readonly resumeFromSession?: ProviderSession;
     readonly initialNativeThreadId?: string;
     readonly initialProviderItemIdentityVersion?: 2;
   }) => Effect.Effect<
     ProviderAdapter.ProviderAdapterV2SessionRuntime,
-    ProviderSessionManagerV2Error
+    ProviderSessionManagerError
   >;
   readonly get: (
     providerSessionId: ProviderSessionId,
   ) => Effect.Effect<
     Option.Option<ProviderAdapter.ProviderAdapterV2SessionRuntime>,
-    ProviderSessionManagerV2Error
+    ProviderSessionManagerError
   >;
   readonly isLive: (providerSessionId: ProviderSessionId) => Effect.Effect<boolean>;
   readonly close: (
     providerSessionId: ProviderSessionId,
-  ) => Effect.Effect<void, ProviderSessionManagerV2Error>;
+  ) => Effect.Effect<void, ProviderSessionManagerError>;
   readonly closeInstance: (
     instanceId: ProviderInstanceId,
-  ) => Effect.Effect<void, ProviderSessionManagerV2Error>;
+  ) => Effect.Effect<void, ProviderSessionManagerError>;
   readonly release: (input: {
     readonly providerSessionId: ProviderSessionId;
     readonly reason: ProviderSessionReleaseReason;
     readonly detail?: string;
-  }) => Effect.Effect<void, ProviderSessionManagerV2Error>;
+  }) => Effect.Effect<void, ProviderSessionManagerError>;
   readonly detach: (input: {
     readonly providerSessionId: ProviderSessionId;
     readonly threadId: ThreadId;
     readonly detail?: string;
     readonly revokeMcpCredential?: boolean;
-    readonly handoffProviderThread?: OrchestrationV2ProviderThread;
-  }) => Effect.Effect<void, ProviderSessionManagerV2Error>;
+    readonly handoffProviderThread?: ProviderThread;
+  }) => Effect.Effect<void, ProviderSessionManagerError>;
   /**
    * Releases the session unless, at the moment of removal, a turn is busy on it other than one
    * of `ownProviderThreadIds` from a run up to `throughRunOrdinal`. Checked atomically with turn
@@ -125,7 +125,7 @@ interface ProviderSessionManagerV2Shape {
     readonly keepIf?: Effect.Effect<boolean>;
     readonly reason: ProviderSessionReleaseReason;
     readonly detail?: string;
-  }) => Effect.Effect<boolean, ProviderSessionManagerV2Error>;
+  }) => Effect.Effect<boolean, ProviderSessionManagerError>;
   /**
    * Other threads with a run or background work on this session's shared process; empty when
    * it serves one thread.
@@ -141,45 +141,45 @@ interface ProviderSessionManagerV2Shape {
   readonly forgetLoadedProviderThread: (input: {
     readonly providerSessionId: ProviderSessionId;
     readonly threadId: ThreadId;
-    readonly providerThread: OrchestrationV2ProviderThread;
+    readonly providerThread: ProviderThread;
     readonly modelSelection: ModelSelection;
     readonly runtimePolicy: ProviderAdapter.ProviderAdapterV2RuntimePolicy;
   }) => Effect.Effect<void>;
   /** The thread's latest predicted next prompt, then each replacement. */
   readonly subscribePromptSuggestion: (
     threadId: ThreadId,
-  ) => Stream.Stream<OrchestrationV2PromptSuggestion>;
+  ) => Stream.Stream<PromptSuggestion>;
 }
 
-export class ProviderSessionManagerV2 extends Context.Service<
-  ProviderSessionManagerV2,
-  ProviderSessionManagerV2Shape
->()("t3/orchestration-v2/ProviderSessionManager/ProviderSessionManagerV2") {}
+export class ProviderSessionManager extends Context.Service<
+  ProviderSessionManager,
+  ProviderSessionManagerShape
+>()("simplcode/engine/ProviderSessionManager") {}
 
-export interface ProviderSessionManagerV2LayerOptions {
+export interface ProviderSessionManagerLayerOptions {
   readonly idleTimeoutMs?: number;
   readonly maxIdlePinMs?: number;
   readonly configureMcp?: boolean;
 }
 
 export const layerWithOptions = (
-  options: ProviderSessionManagerV2LayerOptions = {},
+  options: ProviderSessionManagerLayerOptions = {},
 ): Layer.Layer<
-  ProviderSessionManagerV2,
+  ProviderSessionManager,
   never,
   | CommandOutputHub.CommandOutputHub
-  | EventSink.EventSinkV2
+  | EventSink.EventSink
   | FileSystem.FileSystem
-  | IdAllocator.IdAllocatorV2
+  | IdAllocator.IdAllocator
   | McpProviderSessions.McpProviderSessions
   | McpSessionRegistry.McpSessionRegistry
-  | ProjectionStore.ProjectionStoreV2
-  | ProviderEventIngestor.ProviderEventIngestorV2
+  | ProjectionStore.ProjectionStore
+  | ProviderEventIngestor.ProviderEventIngestor
   | ProviderAdapterRegistry.ProviderAdapterRegistryV2
   | ProviderInstallationGate.ProviderInstallationGate
 > =>
   Layer.effect(
-    ProviderSessionManagerV2,
+    ProviderSessionManager,
     Effect.gen(function* () {
       const sessionManagerContext = yield* makeSessionManagerContext(options);
       const sessionMcpCredentials = yield* makeSessionMcpCredentials(sessionManagerContext);
@@ -251,7 +251,7 @@ export const layerWithOptions = (
               reason: "server_shutdown",
             }).pipe(
               Effect.catchCause((cause) =>
-                Effect.logWarning("orchestration-v2.driver-session.shutdown-release-failed", {
+                Effect.logWarning("engine.driver-session.shutdown-release-failed", {
                   providerSessionId: entry.runtime.providerSessionId,
                   cause,
                 }),
@@ -266,7 +266,7 @@ export const layerWithOptions = (
         ),
       );
 
-      return ProviderSessionManagerV2.of({
+      return ProviderSessionManager.of({
         shutdown,
         open: (input) =>
           sessionOpen.withLock(
@@ -564,7 +564,7 @@ export const layerWithOptions = (
           function* (input) {
             const key = sessionKey(input.providerSessionId);
             const currentEntry = (yield* Ref.get(sessions)).get(key);
-            let detachedProviderThreads: ReadonlyArray<OrchestrationV2ProviderThread> = [];
+            let detachedProviderThreads: ReadonlyArray<ProviderThread> = [];
             if (currentEntry?.supportsMultipleProviderThreads === true) {
               const projection = yield* Effect.option(
                 projectionStore.getThreadRecords(input.threadId, [
@@ -593,7 +593,7 @@ export const layerWithOptions = (
                       .pipe(
                         Effect.catchCause((cause) =>
                           Effect.logWarning(
-                            "orchestration-v2.driver-session.detach-interrupt-failed",
+                            "engine.driver-session.detach-interrupt-failed",
                             {
                               providerSessionId: input.providerSessionId,
                               threadId: input.threadId,
@@ -732,7 +732,7 @@ export const layerWithOptions = (
                     yield* unloadThread({ providerThread }).pipe(
                       Effect.timeout(UNLOAD_THREAD_TIMEOUT_MS),
                       Effect.catchCause((cause) =>
-                        Effect.logWarning("orchestration-v2.driver-session.detach-unload-failed", {
+                        Effect.logWarning("engine.driver-session.detach-unload-failed", {
                           providerSessionId: input.providerSessionId,
                           threadId: ownerThreadId,
                           providerThreadId: providerThread.id,
@@ -790,7 +790,7 @@ export const layerWithOptions = (
             ),
             Stream.changes,
           ),
-      } satisfies ProviderSessionManagerV2Shape);
+      } satisfies ProviderSessionManagerShape);
     }),
   );
 

@@ -2,16 +2,16 @@ import { assert } from "@effect/vitest";
 import {
   type ChatAttachment,
   CommandId,
-  isOrchestrationV2WorkActive,
+  isWorkActive,
   MessageId,
   ThreadId,
   type ModelSelection,
-  type OrchestrationV2Command,
-  type OrchestrationV2ExecutionNode,
-  type OrchestrationV2RunStatus,
-  type OrchestrationV2ThreadProjection,
-  type OrchestrationV2TurnItem,
-  type OrchestrationV2UserMessageInputIntent,
+  type EngineCommand,
+  type ExecutionNode,
+  type RunStatus,
+  type ThreadProjection,
+  type TurnItem,
+  type UserMessageInputIntent,
   ProviderInstanceId,
   type ProviderInteractionMode,
   type ProviderDriverKind,
@@ -24,11 +24,11 @@ import * as Effect from "effect/Effect";
 import * as Predicate from "effect/Predicate";
 
 import type {
-  OrchestratorV2ScenarioResult,
-  OrchestratorV2ScenarioStep,
+  OrchestratorScenarioResult,
+  OrchestratorScenarioStep,
 } from "../OrchestratorScenario.ts";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import type { RuntimePolicyV2Override } from "../../providerSessions/RuntimePolicy.ts";
+import type { RuntimePolicyOverride } from "../../providerSessions/RuntimePolicy.ts";
 
 export const SIMPLE_PROMPT = "Respond with the following text: fixture simple ok";
 export const MULTI_TURN_FIRST_PROMPT = "Respond with exactly: first fixture turn complete";
@@ -126,11 +126,11 @@ export type OrchestratorFixtureInputStep =
       readonly text: string;
       readonly attachments?: ReadonlyArray<ChatAttachment>;
       readonly createdBy?: Extract<
-        OrchestrationV2Command,
+        EngineCommand,
         { readonly type: "message.dispatch" }
       >["createdBy"];
       readonly creationSource?: Extract<
-        OrchestrationV2Command,
+        EngineCommand,
         { readonly type: "message.dispatch" }
       >["creationSource"];
     }
@@ -141,14 +141,14 @@ export type OrchestratorFixtureInputStep =
   | {
       readonly type: "await_run_status";
       readonly targetRunIndex: number;
-      readonly status: OrchestrationV2RunStatus;
-      readonly waitForTurnItemType?: OrchestrationV2TurnItem["type"];
+      readonly status: RunStatus;
+      readonly waitForTurnItemType?: TurnItem["type"];
     }
   | {
       /** Replay finishes background-held runs through the adapter's debounce receipt. */
       readonly type: "finish_held_run";
       readonly targetRunIndex: number;
-      readonly status: OrchestrationV2RunStatus;
+      readonly status: RunStatus;
     }
   | {
       readonly type: "capture_shell_snapshot";
@@ -173,9 +173,9 @@ export type OrchestratorFixtureInputStep =
   | {
       readonly type: "interrupt";
       readonly targetRunIndex: number;
-      readonly waitForTurnItemType?: OrchestrationV2TurnItem["type"];
+      readonly waitForTurnItemType?: TurnItem["type"];
       /** With waitForTurnItemType: wait until that item has this status. */
-      readonly waitForTurnItemStatus?: OrchestrationV2TurnItem["status"];
+      readonly waitForTurnItemStatus?: TurnItem["status"];
       /** With waitForTurnItemType: wait for it in one of the run's subagent threads. */
       readonly inSubagentThread?: boolean;
     }
@@ -191,7 +191,7 @@ export type OrchestratorFixtureInputStep =
   | {
       readonly type: "approve_next_runtime_request";
       readonly decision?: Extract<
-        OrchestrationV2Command,
+        EngineCommand,
         { readonly type: "runtime-request.respond" }
       >["decision"];
       readonly shellSnapshotKeyWhilePending?: string;
@@ -231,11 +231,11 @@ export interface ProviderOrchestratorReplayVariant {
   readonly recordedScenario?: string;
   readonly transcriptEntriesThroughLabel?: string;
   readonly modelSelection: ModelSelection;
-  readonly runtimePolicyOverride?: RuntimePolicyV2Override;
+  readonly runtimePolicyOverride?: RuntimePolicyOverride;
   readonly runContinuationWorker?: boolean;
   readonly expectedAbsentWorkspacePaths?: ReadonlyArray<string>;
   readonly assertOutput: (
-    result: OrchestratorV2ScenarioResult,
+    result: OrchestratorScenarioResult,
     transcript: ProviderReplayTranscript,
   ) => void;
 }
@@ -247,8 +247,8 @@ export interface OrchestratorReplayFixture {
 }
 
 export interface MaterializedOrchestratorFixtureInput {
-  readonly commands: ReadonlyArray<OrchestrationV2Command>;
-  readonly steps: ReadonlyArray<OrchestratorV2ScenarioStep>;
+  readonly commands: ReadonlyArray<EngineCommand>;
+  readonly steps: ReadonlyArray<OrchestratorScenarioStep>;
   readonly projectionThreadIds: ReadonlyArray<ThreadId>;
 }
 
@@ -317,7 +317,7 @@ export const READ_ONLY_ON_REQUEST_POLICY = {
     access: { type: "fullAccess" },
     networkAccess: false,
   },
-} as const satisfies RuntimePolicyV2Override;
+} as const satisfies RuntimePolicyOverride;
 
 export const READ_ONLY_NEVER_POLICY = {
   approvalPolicy: "never",
@@ -326,7 +326,7 @@ export const READ_ONLY_NEVER_POLICY = {
     access: { type: "fullAccess" },
     networkAccess: false,
   },
-} as const satisfies RuntimePolicyV2Override;
+} as const satisfies RuntimePolicyOverride;
 
 export const WORKSPACE_NEVER_POLICY = {
   approvalPolicy: "never",
@@ -336,7 +336,7 @@ export const WORKSPACE_NEVER_POLICY = {
     readOnlyAccess: { type: "fullAccess" },
     networkAccess: false,
   },
-} as const satisfies RuntimePolicyV2Override;
+} as const satisfies RuntimePolicyOverride;
 
 export const RESTRICTED_GRANULAR_POLICY = {
   approvalPolicy: {
@@ -357,7 +357,7 @@ export const RESTRICTED_GRANULAR_POLICY = {
     },
     networkAccess: false,
   },
-} as const satisfies RuntimePolicyV2Override;
+} as const satisfies RuntimePolicyOverride;
 
 function createThreadCommand(input: {
   readonly commandId: CommandId;
@@ -366,7 +366,7 @@ function createThreadCommand(input: {
   readonly modelSelection: ModelSelection;
   readonly interactionMode?: ProviderInteractionMode;
   readonly runtimeMode?: RuntimeMode;
-}): OrchestrationV2Command {
+}): EngineCommand {
   return {
     type: "thread.create",
     createdBy: "user",
@@ -389,18 +389,18 @@ function dispatchMessageCommand(input: {
   readonly text: string;
   readonly attachments?: ReadonlyArray<ChatAttachment>;
   readonly createdBy?: Extract<
-    OrchestrationV2Command,
+    EngineCommand,
     { readonly type: "message.dispatch" }
   >["createdBy"];
   readonly creationSource?: Extract<
-    OrchestrationV2Command,
+    EngineCommand,
     { readonly type: "message.dispatch" }
   >["creationSource"];
   readonly dispatchMode?: Extract<
-    OrchestrationV2Command,
+    EngineCommand,
     { readonly type: "message.dispatch" }
   >["dispatchMode"];
-}): OrchestrationV2Command {
+}): EngineCommand {
   return {
     type: "message.dispatch",
     createdBy: input.createdBy ?? "user",
@@ -422,17 +422,17 @@ export function materializeFixtureInput(input: {
   readonly modelSelection: ModelSelection;
 }): Effect.Effect<
   MaterializedOrchestratorFixtureInput,
-  IdAllocator.IdAllocatorV2Error,
-  IdAllocator.IdAllocatorV2
+  IdAllocator.IdAllocatorError,
+  IdAllocator.IdAllocator
 > {
   return Effect.gen(function* () {
-    const idAllocator = yield* IdAllocator.IdAllocatorV2;
+    const idAllocator = yield* IdAllocator.IdAllocator;
     const threadId = yield* idAllocator.allocate.thread({
       fixtureName: input.scenario,
     });
     const ids = { threadId } satisfies FixtureIds;
-    const commands: Array<OrchestrationV2Command> = [];
-    const steps: Array<OrchestratorV2ScenarioStep> = [];
+    const commands: Array<EngineCommand> = [];
+    const steps: Array<OrchestratorScenarioStep> = [];
     let messageIndex = 0;
     let runIndex = 0;
     const activeRunDispatchKeys = new Set<string>();
@@ -443,7 +443,7 @@ export function materializeFixtureInput(input: {
     // A `set_model` step changes the selection every later message carries.
     let modelSelection = input.modelSelection;
     const pushDispatch = (
-      command: OrchestrationV2Command,
+      command: EngineCommand,
       options: {
         readonly await?: boolean;
         readonly key?: string;
@@ -878,9 +878,9 @@ export function field(value: unknown, key: string): unknown {
 }
 
 export function projectionFor(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   scenario: string,
-): OrchestrationV2ThreadProjection {
+): ThreadProjection {
   const projections = [...result.projections.values()].filter(
     (projection) => projection.thread.lineage.parentThreadId === null,
   );
@@ -892,11 +892,11 @@ export function projectionFor(
 }
 
 export function assertBaseProjection(input: {
-  readonly result: OrchestratorV2ScenarioResult;
+  readonly result: OrchestratorScenarioResult;
   readonly transcript: ProviderReplayTranscript;
   readonly runCount: number;
   readonly providerTurnCountAtLeast?: number;
-  readonly runStatuses?: ReadonlyArray<OrchestrationV2RunStatus>;
+  readonly runStatuses?: ReadonlyArray<RunStatus>;
 }) {
   const projection = projectionFor(input.result, input.transcript.scenario);
 
@@ -930,7 +930,7 @@ export function assertBaseProjection(input: {
 }
 
 export function assertRunOrdinals(
-  projection: OrchestrationV2ThreadProjection,
+  projection: ThreadProjection,
   expectedOrdinals: ReadonlyArray<number>,
 ) {
   assert.deepEqual(
@@ -939,7 +939,7 @@ export function assertRunOrdinals(
   );
 }
 
-function assertRunsHaveRootNodes(projection: OrchestrationV2ThreadProjection) {
+function assertRunsHaveRootNodes(projection: ThreadProjection) {
   for (const run of projection.runs) {
     assert.isNotNull(run.rootNodeId, `run ${run.id} must have a root node`);
     assert.isTrue(
@@ -949,7 +949,7 @@ function assertRunsHaveRootNodes(projection: OrchestrationV2ThreadProjection) {
   }
 }
 
-function assertRootNodesCountForRuns(projection: OrchestrationV2ThreadProjection) {
+function assertRootNodesCountForRuns(projection: ThreadProjection) {
   const rootNodes = projection.nodes.filter((node) => node.kind === "root_turn");
   assert.isAtLeast(rootNodes.length, projection.runs.length);
   for (const node of rootNodes) {
@@ -957,7 +957,7 @@ function assertRootNodesCountForRuns(projection: OrchestrationV2ThreadProjection
   }
 }
 
-function assertProviderTurnsReferenceNodes(projection: OrchestrationV2ThreadProjection) {
+function assertProviderTurnsReferenceNodes(projection: ThreadProjection) {
   for (const providerTurn of projection.providerTurns) {
     assert.isTrue(
       projection.nodes.some((node) => node.id === providerTurn.nodeId),
@@ -970,7 +970,7 @@ function assertProviderTurnsReferenceNodes(projection: OrchestrationV2ThreadProj
   }
 }
 
-function assertTurnItemsAreOrdered(projection: OrchestrationV2ThreadProjection) {
+function assertTurnItemsAreOrdered(projection: ThreadProjection) {
   const ordinals = projection.turnItems.map((item) => item.ordinal);
   assert.deepEqual(
     ordinals,
@@ -978,7 +978,7 @@ function assertTurnItemsAreOrdered(projection: OrchestrationV2ThreadProjection) 
   );
 }
 
-function assertTurnItemsReferenceProjection(projection: OrchestrationV2ThreadProjection) {
+function assertTurnItemsReferenceProjection(projection: ThreadProjection) {
   for (const item of projection.turnItems) {
     if (item.runId !== null) {
       assert.isTrue(
@@ -1002,7 +1002,7 @@ function assertTurnItemsReferenceProjection(projection: OrchestrationV2ThreadPro
 }
 
 export function assertVisibleTurnItemsMirrorLocalTurnItems(
-  projection: OrchestrationV2ThreadProjection,
+  projection: ThreadProjection,
 ) {
   assert.lengthOf(
     projection.visibleTurnItems,
@@ -1021,7 +1021,7 @@ export function assertVisibleTurnItemsMirrorLocalTurnItems(
   }
 }
 
-function assertMessagesReferenceProjection(projection: OrchestrationV2ThreadProjection) {
+function assertMessagesReferenceProjection(projection: ThreadProjection) {
   for (const message of projection.messages) {
     if (message.runId !== null) {
       assert.isTrue(
@@ -1038,7 +1038,7 @@ function assertMessagesReferenceProjection(projection: OrchestrationV2ThreadProj
   }
 }
 
-function assertRuntimeRequestsReferenceProjection(projection: OrchestrationV2ThreadProjection) {
+function assertRuntimeRequestsReferenceProjection(projection: ThreadProjection) {
   for (const request of projection.runtimeRequests) {
     const requestNode = projection.nodes.find((node) => node.id === request.nodeId);
     assert.isTrue(
@@ -1064,7 +1064,7 @@ function assertRuntimeRequestsReferenceProjection(projection: OrchestrationV2Thr
   }
 }
 
-export function assertSemanticProjectionIntegrity(projection: OrchestrationV2ThreadProjection) {
+export function assertSemanticProjectionIntegrity(projection: ThreadProjection) {
   assertRunsHaveRootNodes(projection);
   assertRootNodesCountForRuns(projection);
   assertProviderTurnsReferenceNodes(projection);
@@ -1075,7 +1075,7 @@ export function assertSemanticProjectionIntegrity(projection: OrchestrationV2Thr
 }
 
 export function assertRunProviderTurnCardinality(input: {
-  readonly projection: OrchestrationV2ThreadProjection;
+  readonly projection: ThreadProjection;
   readonly rootRunCount: number;
   readonly providerTurnCountAtLeast?: number;
 }) {
@@ -1087,7 +1087,7 @@ export function assertRunProviderTurnCardinality(input: {
 }
 
 export function assertNoExtraAppRunsForProviderChildren(input: {
-  readonly projection: OrchestrationV2ThreadProjection;
+  readonly projection: ThreadProjection;
   readonly expectedAppRuns: number;
 }) {
   assert.lengthOf(
@@ -1097,10 +1097,10 @@ export function assertNoExtraAppRunsForProviderChildren(input: {
   );
 }
 
-export function assertProviderNativeSubagentRootTurns(result: OrchestratorV2ScenarioResult) {
-  const activity = (statuses: ReadonlyArray<OrchestrationV2ExecutionNode["status"]>) =>
+export function assertProviderNativeSubagentRootTurns(result: OrchestratorScenarioResult) {
+  const activity = (statuses: ReadonlyArray<ExecutionNode["status"]>) =>
     statuses
-      .map((status) => (isOrchestrationV2WorkActive(status) ? "active" : status))
+      .map((status) => (isWorkActive(status) ? "active" : status))
       .filter((status, index, all) => status !== all[index - 1]);
   for (const projection of result.projections.values()) {
     for (const subagent of projection.subagents) {
@@ -1168,7 +1168,7 @@ export function assertProviderNativeSubagentRootTurns(result: OrchestratorV2Scen
         const nestedEndIndexes = result.domainEvents.flatMap((event, index) =>
           event.type === "subagent.updated" &&
           childSubagentIds.has(event.payload.id) &&
-          !isOrchestrationV2WorkActive(event.payload.status)
+          !isWorkActive(event.payload.status)
             ? [index]
             : [],
         );
@@ -1176,13 +1176,13 @@ export function assertProviderNativeSubagentRootTurns(result: OrchestratorV2Scen
           (event) =>
             event.type === "subagent.updated" &&
             event.payload.id === subagent.id &&
-            !isOrchestrationV2WorkActive(event.payload.status),
+            !isWorkActive(event.payload.status),
         );
         const wakeStarts = rootEvents.filter(
           (event, position) =>
             event.index > subagentEndIndex &&
-            isOrchestrationV2WorkActive(event.status) &&
-            !isOrchestrationV2WorkActive(rootEvents[position - 1]?.status ?? "completed"),
+            isWorkActive(event.status) &&
+            !isWorkActive(rootEvents[position - 1]?.status ?? "completed"),
         );
         assert.isNotEmpty(wakeStarts, `child ${childThreadId} woke without a new turn`);
         assert.isAtMost(
@@ -1202,8 +1202,8 @@ export function assertProviderNativeSubagentRootTurns(result: OrchestratorV2Scen
 }
 
 export function assertExecutionNodeKinds(
-  projection: OrchestrationV2ThreadProjection,
-  expectedKinds: ReadonlyArray<OrchestrationV2ExecutionNode["kind"]>,
+  projection: ThreadProjection,
+  expectedKinds: ReadonlyArray<ExecutionNode["kind"]>,
 ) {
   const kinds = projection.nodes.map((node) => node.kind);
   for (const expectedKind of expectedKinds) {
@@ -1212,8 +1212,8 @@ export function assertExecutionNodeKinds(
 }
 
 export function assertTurnItemTypes(
-  projection: OrchestrationV2ThreadProjection,
-  expectedTypes: ReadonlyArray<OrchestrationV2TurnItem["type"]>,
+  projection: ThreadProjection,
+  expectedTypes: ReadonlyArray<TurnItem["type"]>,
 ) {
   const actualTypes = projection.turnItems.map((item) => item.type);
   for (const expectedType of expectedTypes) {
@@ -1222,8 +1222,8 @@ export function assertTurnItemTypes(
 }
 
 export function assertTurnItemTypeSequence(
-  projection: OrchestrationV2ThreadProjection,
-  expectedTypes: ReadonlyArray<OrchestrationV2TurnItem["type"]>,
+  projection: ThreadProjection,
+  expectedTypes: ReadonlyArray<TurnItem["type"]>,
 ) {
   assert.deepEqual(
     projection.turnItems.map((item) => item.type),
@@ -1232,8 +1232,8 @@ export function assertTurnItemTypeSequence(
 }
 
 export function assertVisibleTurnItemTypeSequence(
-  projection: OrchestrationV2ThreadProjection,
-  expectedTypes: ReadonlyArray<OrchestrationV2TurnItem["type"]>,
+  projection: ThreadProjection,
+  expectedTypes: ReadonlyArray<TurnItem["type"]>,
 ) {
   assert.deepEqual(
     projection.visibleTurnItems.map((row) => row.item.type),
@@ -1242,7 +1242,7 @@ export function assertVisibleTurnItemTypeSequence(
 }
 
 export function assertAssistantTextIncludes(
-  projection: OrchestrationV2ThreadProjection,
+  projection: ThreadProjection,
   expectedText: string,
 ) {
   assert.isTrue(
@@ -1254,7 +1254,7 @@ export function assertAssistantTextIncludes(
 }
 
 export function assertRuntimeRequestCounts(
-  projection: OrchestrationV2ThreadProjection,
+  projection: ThreadProjection,
   expected: { readonly total: number; readonly resolved?: number },
 ) {
   assert.lengthOf(projection.runtimeRequests, expected.total);
@@ -1281,7 +1281,7 @@ export function assertReplayLabelPrefixCount(
 }
 
 export function assertRuntimeRequestKinds(
-  projection: OrchestrationV2ThreadProjection,
+  projection: ThreadProjection,
   expectedKinds: ReadonlyArray<string>,
 ) {
   assert.deepEqual(
@@ -1290,7 +1290,7 @@ export function assertRuntimeRequestKinds(
   );
 }
 
-export function assertAllRuntimeRequestsResolved(projection: OrchestrationV2ThreadProjection) {
+export function assertAllRuntimeRequestsResolved(projection: ThreadProjection) {
   assert.deepEqual(
     projection.runtimeRequests.map((request) => request.status),
     projection.runtimeRequests.map(() => "resolved"),
@@ -1298,7 +1298,7 @@ export function assertAllRuntimeRequestsResolved(projection: OrchestrationV2Thre
 }
 
 export function assertConversationMessageRoles(
-  projection: OrchestrationV2ThreadProjection,
+  projection: ThreadProjection,
   expectedRoles: ReadonlyArray<string>,
 ) {
   assert.deepEqual(
@@ -1330,7 +1330,7 @@ export function assertNoAcpClientFileOrTerminalRequests(transcript: ProviderRepl
 }
 
 export function assertUserMessagesInclude(
-  projection: OrchestrationV2ThreadProjection,
+  projection: ThreadProjection,
   expectedTexts: ReadonlyArray<string>,
 ) {
   for (const expectedText of expectedTexts) {
@@ -1344,7 +1344,7 @@ export function assertUserMessagesInclude(
 }
 
 export function assertVisibleUserMessagesInclude(
-  projection: OrchestrationV2ThreadProjection,
+  projection: ThreadProjection,
   expectedTexts: ReadonlyArray<string>,
 ) {
   for (const expectedText of expectedTexts) {
@@ -1358,7 +1358,7 @@ export function assertVisibleUserMessagesInclude(
 }
 
 export function assertVisibleUserMessagesExclude(
-  projection: OrchestrationV2ThreadProjection,
+  projection: ThreadProjection,
   rejectedTexts: ReadonlyArray<string>,
 ) {
   for (const rejectedText of rejectedTexts) {
@@ -1372,8 +1372,8 @@ export function assertVisibleUserMessagesExclude(
 }
 
 export function assertUserMessageInputIntents(
-  projection: OrchestrationV2ThreadProjection,
-  expectedIntents: ReadonlyArray<OrchestrationV2UserMessageInputIntent>,
+  projection: ThreadProjection,
+  expectedIntents: ReadonlyArray<UserMessageInputIntent>,
 ) {
   assert.deepEqual(
     projection.turnItems
@@ -1383,7 +1383,7 @@ export function assertUserMessageInputIntents(
   );
 }
 
-export function backgroundNotifications(projection: OrchestrationV2ThreadProjection) {
+export function backgroundNotifications(projection: ThreadProjection) {
   return projection.turnItems.flatMap((item) =>
     item.type === "notification"
       ? [{ summary: item.summary, outcome: item.outcome, source: item.source }]

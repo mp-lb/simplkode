@@ -1,4 +1,4 @@
-import type { OrchestrationV2TurnItem } from "@mp-lb/simplcode-contracts";
+import type { TurnItem } from "@mp-lb/simplcode-contracts";
 import { parseGrepOutput } from "@mp-lb/simplcode-shared/grepOutput";
 import { formatReadToolLabel, formatSearchToolLabel } from "@mp-lb/simplcode-shared/toolActivity";
 import {
@@ -29,7 +29,7 @@ export function openCodeToolOutput(
 const SEARCH_PREVIEW_MAX_CHARS = 8_000;
 
 type ToolItemBase = Omit<
-  Extract<OrchestrationV2TurnItem, { type: "dynamic_tool" }>,
+  Extract<TurnItem, { type: "dynamic_tool" }>,
   "type" | "toolName" | "input" | "output"
 >;
 
@@ -131,7 +131,7 @@ export function openCodeToolTurnItem(
     readonly completedMetadata: unknown;
     readonly files?: ReadonlyArray<{ readonly uri: string; readonly mime: string }> | undefined;
   },
-): OrchestrationV2TurnItem {
+): TurnItem {
   const { input, output } = tool;
   switch (openCodeToolProjectionKind(tool.name)) {
     case "command_execution": {

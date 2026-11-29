@@ -1,24 +1,24 @@
 import {
   type ChatAttachment,
   CommandId,
-  type OrchestrationV2Command,
-  OrchestrationV2ProviderCapabilities,
-  type OrchestrationV2GoalCommand,
-  type OrchestrationV2ProviderGoalStatus,
-  type OrchestrationV2Run,
-  OrchestrationV2ThreadProjection,
+  type EngineCommand,
+  ProviderCapabilities,
+  type GoalCommand,
+  type ProviderGoalStatus,
+  type Run,
+  ThreadProjection,
   ProviderInstanceId,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
 import { isSlashCommand } from "@mp-lb/simplcode-shared/composerTrigger";
-import { latestExecutedRun } from "@mp-lb/simplcode-shared/orchestrationV2ThreadError";
+import { latestExecutedRun } from "@mp-lb/simplcode-shared/engineThreadError";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 
-const SteeringExecutionPolicyV2 = Schema.Literals(["active_steering", "interrupt_restart"]);
-type SteeringExecutionPolicyV2 = typeof SteeringExecutionPolicyV2.Type;
+const SteeringExecutionPolicy = Schema.Literals(["active_steering", "interrupt_restart"]);
+type SteeringExecutionPolicy = typeof SteeringExecutionPolicy.Type;
 
 const CommandPolicyCapability = Schema.Literals([
   "queued_messages",
@@ -47,11 +47,11 @@ export class CommandPolicyCapabilityUnsupportedError extends Schema.TaggedError<
   }
 }
 
-const CommandPolicyV2Error = Schema.Union([CommandPolicyCapabilityUnsupportedError]);
-type CommandPolicyV2Error = typeof CommandPolicyV2Error.Type;
+const CommandPolicyError = Schema.Union([CommandPolicyCapabilityUnsupportedError]);
+type CommandPolicyError = typeof CommandPolicyError.Type;
 
 type MessageDispatchMode = Extract<
-  OrchestrationV2Command,
+  EngineCommand,
   { readonly type: "message.dispatch" }
 >["dispatchMode"];
 
@@ -71,8 +71,8 @@ export function isNativeMaintenanceCommand(message: {
  * replaces goal work, or ends a goal that is driving the run.
  */
 export function goalCommandStopsActiveRun(
-  command: OrchestrationV2GoalCommand,
-  goalStatus: OrchestrationV2ProviderGoalStatus | null,
+  command: GoalCommand,
+  goalStatus: ProviderGoalStatus | null,
 ): boolean {
   switch (command.type) {
     case "set":
@@ -87,9 +87,9 @@ export function goalCommandStopsActiveRun(
 }
 
 export function resolveMessageDispatch(
-  projection: OrchestrationV2ThreadProjection,
+  projection: ThreadProjection,
   message: Pick<
-    Extract<OrchestrationV2Command, { readonly type: "message.dispatch" }>,
+    Extract<EngineCommand, { readonly type: "message.dispatch" }>,
     "dispatchMode" | "deliveryIntent" | "text" | "attachments"
   >,
 ): MessageDispatchMode {
@@ -106,7 +106,7 @@ export function resolveMessageDispatch(
 
 /** How a message joins active work when it is free to steer. */
 export function resolveMessageDispatchIntent(
-  projection: OrchestrationV2ThreadProjection,
+  projection: ThreadProjection,
   requestedMode: MessageDispatchMode,
   deliveryIntent?: "auto" | "steer" | "restart",
 ): MessageDispatchMode {
@@ -129,7 +129,7 @@ export function resolveMessageDispatchIntent(
 }
 
 /** A run that still owns the thread's provider turn. */
-export function isActiveRun(run: OrchestrationV2Run): boolean {
+export function isActiveRun(run: Run): boolean {
   return (
     run.status === "starting" ||
     run.status === "running" ||
@@ -139,8 +139,8 @@ export function isActiveRun(run: OrchestrationV2Run): boolean {
 
 /** The run a follow-up to a finished child binds to: the latest active one, else the last that ran. */
 export function followUpOwnerRun(
-  runs: ReadonlyArray<OrchestrationV2Run>,
-): OrchestrationV2Run | null {
+  runs: ReadonlyArray<Run>,
+): Run | null {
   return (
     runs.filter(isActiveRun).toSorted((a, b) => b.ordinal - a.ordinal)[0] ?? latestExecutedRun(runs)
   );
@@ -148,7 +148,7 @@ export function followUpOwnerRun(
 
 /** A provider that cannot restart its turn for new input runs a provider switch after the turn. */
 export function providerSwitchWaitsForTurn(
-  turns: OrchestrationV2ProviderCapabilities["turns"],
+  turns: ProviderCapabilities["turns"],
 ): boolean {
   return (
     turns.supportsQueuedMessages &&
@@ -157,8 +157,8 @@ export function providerSwitchWaitsForTurn(
 }
 
 export function providerTurnCapabilities(
-  projection: OrchestrationV2ThreadProjection,
-  run: OrchestrationV2Run,
+  projection: ThreadProjection,
+  run: Run,
 ) {
   const providerThread = projection.providerThreads.find(
     (candidate) => candidate.id === run.providerThreadId,
@@ -173,7 +173,7 @@ export function providerTurnCapabilities(
 }
 
 function resolveDeliveryIntent(
-  projection: OrchestrationV2ThreadProjection,
+  projection: ThreadProjection,
   requestedMode: MessageDispatchMode,
   deliveryIntent?: "auto" | "steer" | "restart",
 ): MessageDispatchMode {
@@ -215,33 +215,33 @@ interface CapabilityCheckInput {
   readonly commandId: CommandId;
   readonly threadId: ThreadId;
   readonly providerInstanceId: ProviderInstanceId;
-  readonly capabilities: OrchestrationV2ProviderCapabilities;
+  readonly capabilities: ProviderCapabilities;
 }
 
-interface CommandPolicyV2Shape {
+interface CommandPolicyShape {
   readonly ensureQueuedMessages: (
     input: CapabilityCheckInput,
-  ) => Effect.Effect<void, CommandPolicyV2Error>;
+  ) => Effect.Effect<void, CommandPolicyError>;
   readonly decideSteeringExecution: (
     input: CapabilityCheckInput & {
       readonly forceRestart?: boolean;
     },
-  ) => Effect.Effect<SteeringExecutionPolicyV2, CommandPolicyV2Error>;
+  ) => Effect.Effect<SteeringExecutionPolicy, CommandPolicyError>;
   readonly ensureInterrupt: (
     input: CapabilityCheckInput,
-  ) => Effect.Effect<void, CommandPolicyV2Error>;
+  ) => Effect.Effect<void, CommandPolicyError>;
   readonly ensureRollback: (
     input: CapabilityCheckInput,
-  ) => Effect.Effect<void, CommandPolicyV2Error>;
+  ) => Effect.Effect<void, CommandPolicyError>;
   readonly ensureContextHandoff: (
     input: CapabilityCheckInput & {
       readonly strategy: "delta_context" | "full_thread_summary";
     },
-  ) => Effect.Effect<void, CommandPolicyV2Error>;
+  ) => Effect.Effect<void, CommandPolicyError>;
 }
 
-export class CommandPolicyV2 extends Context.Service<CommandPolicyV2, CommandPolicyV2Shape>()(
-  "t3/orchestration-v2/CommandPolicy/CommandPolicyV2",
+export class CommandPolicy extends Context.Service<CommandPolicy, CommandPolicyShape>()(
+  "simplcode/engine/CommandPolicy",
 ) {}
 
 function unsupported(
@@ -258,7 +258,7 @@ function unsupported(
   });
 }
 
-const ensureQueuedMessages: CommandPolicyV2Shape["ensureQueuedMessages"] = (input) =>
+const ensureQueuedMessages: CommandPolicyShape["ensureQueuedMessages"] = (input) =>
   input.capabilities.turns.supportsQueuedMessages
     ? Effect.void
     : Effect.fail(
@@ -269,7 +269,7 @@ const ensureQueuedMessages: CommandPolicyV2Shape["ensureQueuedMessages"] = (inpu
         ),
       );
 
-const decideSteeringExecution: CommandPolicyV2Shape["decideSteeringExecution"] = (input) => {
+const decideSteeringExecution: CommandPolicyShape["decideSteeringExecution"] = (input) => {
   if (!input.forceRestart && input.capabilities.turns.supportsActiveSteering) {
     return Effect.succeed("active_steering");
   }
@@ -292,14 +292,14 @@ const decideSteeringExecution: CommandPolicyV2Shape["decideSteeringExecution"] =
   );
 };
 
-const ensureInterrupt: CommandPolicyV2Shape["ensureInterrupt"] = (input) =>
+const ensureInterrupt: CommandPolicyShape["ensureInterrupt"] = (input) =>
   input.capabilities.turns.supportsInterrupt
     ? Effect.void
     : Effect.fail(
         unsupported(input, "interrupt", "providerInstanceId does not support turn interrupts"),
       );
 
-const ensureRollback: CommandPolicyV2Shape["ensureRollback"] = (input) => {
+const ensureRollback: CommandPolicyShape["ensureRollback"] = (input) => {
   // Without native truncation, the next turn replays the kept conversation as a handoff.
   if (
     !input.capabilities.threads.canRollbackThread ||
@@ -322,7 +322,7 @@ const ensureRollback: CommandPolicyV2Shape["ensureRollback"] = (input) => {
   return Effect.void;
 };
 
-const ensureContextHandoff: CommandPolicyV2Shape["ensureContextHandoff"] = (input) => {
+const ensureContextHandoff: CommandPolicyShape["ensureContextHandoff"] = (input) => {
   if (!input.capabilities.context.canConsumeHandoffSummaries) {
     return Effect.fail(
       unsupported(input, "context_handoff", "providerInstanceId cannot consume handoff summaries"),
@@ -360,7 +360,7 @@ const ensureContextHandoff: CommandPolicyV2Shape["ensureContextHandoff"] = (inpu
   return Effect.void;
 };
 
-export const layer: Layer.Layer<CommandPolicyV2> = Layer.succeed(CommandPolicyV2, {
+export const layer: Layer.Layer<CommandPolicy> = Layer.succeed(CommandPolicy, {
   ensureQueuedMessages,
   decideSteeringExecution,
   ensureInterrupt,

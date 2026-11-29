@@ -4,12 +4,12 @@ import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/Provider
 import * as RunExecutionService from "./RunExecutionService.ts";
 import type {
   NodeId,
-  OrchestrationV2DomainEvent,
-  OrchestrationV2ExecutionNode,
-  OrchestrationV2ProviderThread,
-  OrchestrationV2Run,
-  OrchestrationV2RunAttempt,
-  OrchestrationV2TurnItem,
+  DomainEvent,
+  ExecutionNode,
+  ProviderThread,
+  Run,
+  RunAttempt,
+  TurnItem,
   RunId,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
@@ -25,15 +25,15 @@ export const makeTurnStartRunControls = (ctx: TurnStartContext) => {
   const makeRunControls = (input: {
     readonly threadId: ThreadId;
     readonly runId: RunId;
-    readonly attemptId: OrchestrationV2RunAttempt["id"];
-    readonly providerThreadId: OrchestrationV2ProviderThread["id"];
+    readonly attemptId: RunAttempt["id"];
+    readonly providerThreadId: ProviderThread["id"];
     readonly runOrdinal: number;
     readonly cwd: string | null;
     readonly inheritedBackgroundTurnItems: ReturnType<
       typeof RunExecutionService.selectInheritedBackgroundTurnItems
     >;
   }) => {
-    const isCurrentAttemptIn = (statuses: ReadonlyArray<OrchestrationV2Run["status"]>) =>
+    const isCurrentAttemptIn = (statuses: ReadonlyArray<Run["status"]>) =>
       projectionStore
         .getRun(input.threadId, input.runId)
         .pipe(
@@ -41,7 +41,7 @@ export const makeTurnStartRunControls = (ctx: TurnStartContext) => {
             (run) => run?.activeAttemptId === input.attemptId && statuses.includes(run.status),
           ),
         );
-    const isCurrentAttemptInStatus = (expectedStatus: OrchestrationV2Run["status"]) =>
+    const isCurrentAttemptInStatus = (expectedStatus: Run["status"]) =>
       isCurrentAttemptIn([expectedStatus]);
     return {
       isCurrentAttemptInStatus,
@@ -154,30 +154,30 @@ export const makeTurnStartRunControls = (ctx: TurnStartContext) => {
     };
   };
 
-  const settleRunBeforeStart = Effect.fn("orchestrationV2.providerTurnStart.settleBeforeStart")(
+  const settleRunBeforeStart = Effect.fn("engine.providerTurnStart.settleBeforeStart")(
     function* (input: {
-      readonly run: OrchestrationV2Run;
-      readonly rootNode: OrchestrationV2ExecutionNode;
-      readonly attempt: OrchestrationV2RunAttempt;
-      readonly turnItems: ReadonlyArray<OrchestrationV2TurnItem>;
+      readonly run: Run;
+      readonly rootNode: ExecutionNode;
+      readonly attempt: RunAttempt;
+      readonly turnItems: ReadonlyArray<TurnItem>;
       readonly signal: string;
       readonly status: "completed" | "failed";
       readonly now: DateTime.Utc;
       readonly startedAt?: DateTime.Utc;
-      readonly providerInstanceId: OrchestrationV2Run["providerInstanceId"];
-      readonly itemProviderThreadId: OrchestrationV2ProviderThread["id"] | null;
+      readonly providerInstanceId: Run["providerInstanceId"];
+      readonly itemProviderThreadId: ProviderThread["id"] | null;
       readonly item:
-        | Pick<Extract<OrchestrationV2TurnItem, { type: "error" }>, "type" | "title" | "failure">
+        | Pick<Extract<TurnItem, { type: "error" }>, "type" | "title" | "failure">
         | Pick<
-            Extract<OrchestrationV2TurnItem, { type: "command_execution" }>,
+            Extract<TurnItem, { type: "command_execution" }>,
             "type" | "title" | "input" | "output" | "exitCode"
           >;
-      readonly providerThreadUpdate?: OrchestrationV2ProviderThread;
+      readonly providerThreadUpdate?: ProviderThread;
     }) {
       const { run, rootNode, attempt, turnItems, now, status } = input;
       const runId = run.id;
       const started = input.startedAt === undefined ? {} : { startedAt: input.startedAt };
-      const item: OrchestrationV2TurnItem = {
+      const item: TurnItem = {
         id: idAllocator.derive.runSignalTurnItem({ runId, signal: input.signal }),
         threadId: run.threadId,
         runId,
@@ -227,7 +227,7 @@ export const makeTurnStartRunControls = (ctx: TurnStartContext) => {
             nodeId: rootNode.id,
             providerInstanceId: input.providerInstanceId,
             occurredAt: now,
-          } satisfies OrchestrationV2DomainEvent;
+          } satisfies DomainEvent;
         }),
       );
       yield* eventSink.writeIfRunCurrent({

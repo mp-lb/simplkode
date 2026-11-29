@@ -39,7 +39,7 @@ The audit's sizes are lines of non-test code, as of 2026-11-28: about 370k lines
 
 ## Commands
 
-The engine accepts 58 commands (`OrchestrationV2Command` in `packages/contracts/src/orchestrationV2.ts`). The sessions interface sends five of them today: `message.dispatch`, `thread.stop`, `runtime-request.respond`, `thread.model-selection.set` and `thread.runtime-mode.set`, plus a launch.
+The engine accepts 58 commands (`EngineCommand` in `packages/contracts/src/engine.ts`). The sessions interface sends five of them today: `message.dispatch`, `thread.stop`, `runtime-request.respond`, `thread.model-selection.set` and `thread.runtime-mode.set`, plus a launch.
 
 | Command                                                                                                                                                                                        | Verdict  | Why                                                                                                                                               |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |

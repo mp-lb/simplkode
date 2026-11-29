@@ -1,15 +1,15 @@
 import type {
-  OrchestrationV2Run,
-  OrchestrationV2RunAttempt,
-  OrchestrationV2TurnItem,
-  OrchestrationV2UserMessageInputIntent,
+  Run,
+  RunAttempt,
+  TurnItem,
+  UserMessageInputIntent,
 } from "@mp-lb/simplcode-contracts";
 
-type TimelineRun = Pick<OrchestrationV2Run, "id" | "status"> &
-  Partial<Pick<OrchestrationV2Run, "startedAt">>;
-type TimelineRunAttempt = Pick<OrchestrationV2RunAttempt, "runId" | "rootNodeId" | "status">;
-type TimelineTurnItem = Pick<OrchestrationV2TurnItem, "type" | "runId" | "nodeId"> & {
-  readonly inputIntent?: OrchestrationV2UserMessageInputIntent;
+type TimelineRun = Pick<Run, "id" | "status"> &
+  Partial<Pick<Run, "startedAt">>;
+type TimelineRunAttempt = Pick<RunAttempt, "runId" | "rootNodeId" | "status">;
+type TimelineTurnItem = Pick<TurnItem, "type" | "runId" | "nodeId"> & {
+  readonly inputIntent?: UserMessageInputIntent;
 };
 
 // A run that started received its queued input, even if recovery cancelled it later.
@@ -17,7 +17,7 @@ function isHeldRun(run: TimelineRun): boolean {
   return run.status === "queued" || (run.status === "cancelled" && run.startedAt == null);
 }
 
-export function createOrchestrationV2TurnItemVisibility(input: {
+export function createTurnItemVisibility(input: {
   readonly runs: ReadonlyArray<TimelineRun>;
   readonly attempts: ReadonlyArray<TimelineRunAttempt>;
   readonly items: ReadonlyArray<TimelineTurnItem>;

@@ -5,8 +5,8 @@ import {
   ProviderThreadId,
   RunAttemptId,
   RunId,
-  type OrchestrationV2Run,
-  type OrchestrationV2Subagent,
+  type Run,
+  type Subagent,
 } from "@mp-lb/simplcode-contracts";
 import * as DateTime from "effect/DateTime";
 
@@ -29,8 +29,8 @@ const lost = [{ kind: "subagent" as const, label: "Background subagent test" }];
 function run(
   ordinal: number,
   providerThreadId: ProviderThreadId,
-  extra: Partial<OrchestrationV2Run> = {},
-): OrchestrationV2Run {
+  extra: Partial<Run> = {},
+): Run {
   return {
     id: RunId.make(`run:${ordinal}`),
     ordinal,
@@ -39,10 +39,10 @@ function run(
     activeAttemptId: RunAttemptId.make(`attempt:${ordinal}`),
     status: "completed",
     ...extra,
-  } as OrchestrationV2Run;
+  } as Run;
 }
 
-const turnFor = (source: OrchestrationV2Run) => ({
+const turnFor = (source: Run) => ({
   runAttemptId: source.activeAttemptId,
   providerThreadId: source.providerThreadId!,
   status: "completed" as const,
@@ -52,7 +52,7 @@ it("keeps the note for the provider thread that lost the work across a provider 
   const root = run(1, claudeThread, { restartCancelledBackgroundWork: lost });
   const onCodex = run(2, codexThread);
   const backOnClaude = run(3, claudeThread);
-  const pending = (target: OrchestrationV2Run, runs: ReadonlyArray<OrchestrationV2Run>) =>
+  const pending = (target: Run, runs: ReadonlyArray<Run>) =>
     pendingRestartCancelledBackgroundWork({
       runs,
       providerTurns: runs.filter((source) => source.id !== target.id).map(turnFor),
@@ -289,7 +289,7 @@ it("tells the next completed turn about delegated tasks its Stop interrupted, on
     requestedAt: at(0),
     delegatedCompletion: { disposition: "stopped", nextGeneration: 1, delivery: null },
   });
-  const task = (id: string, extra: Partial<OrchestrationV2Subagent> = {}) =>
+  const task = (id: string, extra: Partial<Subagent> = {}) =>
     ({
       id: NodeId.make(id),
       runId: spawning.id,
@@ -300,7 +300,7 @@ it("tells the next completed turn about delegated tasks its Stop interrupted, on
       completionDelivery: { state: "disposed", observedByRunId: null },
       completedAt: at(1),
       ...extra,
-    }) as OrchestrationV2Subagent;
+    }) as Subagent;
   const stopped = task("stopped", { title: "Build A" });
   const subagents = [
     stopped,
@@ -308,7 +308,7 @@ it("tells the next completed turn about delegated tasks its Stop interrupted, on
     task("finished", { status: "completed" }),
     task("delivered", { completionDelivery: { state: "delivered", observedByRunId: null } }),
   ];
-  const pending = (runs: ReadonlyArray<OrchestrationV2Run>, providerThreadId = claudeThread) =>
+  const pending = (runs: ReadonlyArray<Run>, providerThreadId = claudeThread) =>
     pendingStoppedDelegatedTasks({
       providerThreadId,
       runs,

@@ -9,10 +9,10 @@ import {
   ProviderInstanceId,
   ThreadId,
   TurnItemId,
-  type OrchestrationV2StoredEvent,
-  type OrchestrationV2ThreadProjection,
-  OrchestrationV2TurnItem,
-  OrchestrationV2TurnItemJson,
+  type StoredEvent,
+  type ThreadProjection,
+  TurnItem,
+  TurnItemJson,
 } from "@mp-lb/simplcode-contracts";
 import { describe, expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
@@ -27,9 +27,9 @@ import {
 import { threadShellFromProjection } from "../storage/projections/ProjectionStore.ts";
 import { MAX_TOOL_OUTPUT_IMAGES, toolOutputImages } from "@mp-lb/simplcode-shared/toolOutput";
 
-const decodeTurnItem = Schema.decodeUnknownSync(OrchestrationV2TurnItem);
-const encodeTurnItemJson = Schema.encodeSync(OrchestrationV2TurnItemJson);
-const decodeTurnItemJson = Schema.decodeUnknownSync(OrchestrationV2TurnItemJson);
+const decodeTurnItem = Schema.decodeUnknownSync(TurnItem);
+const encodeTurnItemJson = Schema.encodeSync(TurnItemJson);
+const decodeTurnItemJson = Schema.decodeUnknownSync(TurnItemJson);
 
 const base = {
   id: TurnItemId.make("tool-1"),
@@ -51,7 +51,7 @@ const base = {
   updatedAt: DateTime.makeUnsafe("2026-08-13T00:00:01.000Z"),
 };
 
-describe("orchestration V2 wire projection", () => {
+describe("engine wire projection", () => {
   it("keeps copied handoff transcripts out of activity items and live events", () => {
     const item = {
       ...base,
@@ -85,7 +85,7 @@ describe("orchestration V2 wire projection", () => {
       input: { file_path: "/workspace/reference.png" },
       viewedImagePath: "/workspace/reference.png",
       output: { data: "private-image-data" },
-    } satisfies OrchestrationV2TurnItem;
+    } satisfies TurnItem;
     const projected = projectTurnItemForWire(item);
     const live = decodeTurnItem(projected);
     const encoded = encodeTurnItemJson(live);
@@ -138,7 +138,7 @@ describe("orchestration V2 wire projection", () => {
       visibleTurnItems: [],
       plans: [],
       updatedAt: now,
-    } as unknown as OrchestrationV2ThreadProjection;
+    } as unknown as ThreadProjection;
 
     const shell = threadShellFromProjection(projection);
 
@@ -147,7 +147,7 @@ describe("orchestration V2 wire projection", () => {
   });
 
   it("omits even small dynamic tool results while retaining input", () => {
-    const item = { ...base, output: { ok: true } } satisfies OrchestrationV2TurnItem;
+    const item = { ...base, output: { ok: true } } satisfies TurnItem;
     expect(projectTurnItemForWire(item)).toEqual({ ...base, outputOmitted: true });
     expect(item.output).toEqual({ ok: true });
   });
@@ -378,7 +378,7 @@ describe("orchestration V2 wire projection", () => {
   });
 
   it("shares one wire projection per stored event", () => {
-    const tool: OrchestrationV2StoredEvent = {
+    const tool: StoredEvent = {
       sequence: 1,
       commandId: null,
       event: {
@@ -392,7 +392,7 @@ describe("orchestration V2 wire projection", () => {
     const projected = projectStoredEventForWire(tool);
     expect(projected).toEqual({ ...tool, event: projectDomainEventForWire(tool.event) });
     expect(projectStoredEventForWire(tool)).toBe(projected);
-    const detached: OrchestrationV2StoredEvent = {
+    const detached: StoredEvent = {
       sequence: 2,
       commandId: null,
       event: {

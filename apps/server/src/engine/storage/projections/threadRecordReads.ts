@@ -1,11 +1,11 @@
 import * as Effect from "effect/Effect";
-import type { OrchestrationV2ThreadProjection, ThreadId } from "@mp-lb/simplcode-contracts";
+import type { ThreadProjection, ThreadId } from "@mp-lb/simplcode-contracts";
 import {
   isProjectionStoreReadError,
   isProjectionStoreThreadNotFoundError,
   ProjectionStoreReadError,
   ProjectionStoreThreadNotFoundError,
-  type ProjectionStoreV2Error,
+  type ProjectionStoreError,
 } from "./projectionErrors.ts";
 import type { ProjectionRecords } from "./projectionTypes.ts";
 import {
@@ -17,7 +17,7 @@ import {
 import { withLocalVisibleTurnItems } from "./turnItemVisibility.ts";
 import type { ProjectionSql } from "./projectionSql.ts";
 import type { CanonicalProjection } from "./canonicalProjection.ts";
-import type { ProjectionStoreV2Shape, ProjectionWindow } from "./ProjectionStore.ts";
+import type { ProjectionStoreShape, ProjectionWindow } from "./ProjectionStore.ts";
 
 /** Whole-thread reads: projections, records, snapshots and windows. */
 export const makeThreadRecordReads = (ctx: ProjectionSql & CanonicalProjection) => {
@@ -25,7 +25,7 @@ export const makeThreadRecordReads = (ctx: ProjectionSql & CanonicalProjection) 
   const readProjection: (
     threadId: ThreadId,
     window?: ProjectionWindow,
-  ) => Effect.Effect<OrchestrationV2ThreadProjection, ProjectionStoreV2Error> = Effect.fn(
+  ) => Effect.Effect<ThreadProjection, ProjectionStoreError> = Effect.fn(
     "ProjectionStore.readProjection",
   )(
     function* (threadId: ThreadId, window?: ProjectionWindow) {
@@ -42,7 +42,7 @@ export const makeThreadRecordReads = (ctx: ProjectionSql & CanonicalProjection) 
       ),
   );
 
-  const getThreadProjection: ProjectionStoreV2Shape["getThreadProjection"] = (threadId) =>
+  const getThreadProjection: ProjectionStoreShape["getThreadProjection"] = (threadId) =>
     sql
       .withTransaction(readProjection(threadId))
       .pipe(
@@ -53,7 +53,7 @@ export const makeThreadRecordReads = (ctx: ProjectionSql & CanonicalProjection) 
         ),
       );
 
-  const getThreadRecords: ProjectionStoreV2Shape["getThreadRecords"] = (
+  const getThreadRecords: ProjectionStoreShape["getThreadRecords"] = (
     threadId,
     fields,
     filter,
@@ -69,7 +69,7 @@ export const makeThreadRecordReads = (ctx: ProjectionSql & CanonicalProjection) 
       Effect.mapError(controlReadError(threadId)),
     );
 
-  const getRunProviderRecords: ProjectionStoreV2Shape["getRunProviderRecords"] = Effect.fn(
+  const getRunProviderRecords: ProjectionStoreShape["getRunProviderRecords"] = Effect.fn(
     "ProjectionStore.getRunProviderRecords",
   )(
     function* (threadId, runId, nodeId) {
@@ -101,7 +101,7 @@ export const makeThreadRecordReads = (ctx: ProjectionSql & CanonicalProjection) 
       sql.withTransaction(effect).pipe(Effect.mapError(controlReadError(threadId))),
   );
 
-  const getThreadSnapshot: ProjectionStoreV2Shape["getThreadSnapshot"] = (threadId) =>
+  const getThreadSnapshot: ProjectionStoreShape["getThreadSnapshot"] = (threadId) =>
     sql
       .withTransaction(
         Effect.gen(function* () {
@@ -129,7 +129,7 @@ export const makeThreadRecordReads = (ctx: ProjectionSql & CanonicalProjection) 
         ),
       );
 
-  const getThreadSnapshotWindow: ProjectionStoreV2Shape["getThreadSnapshotWindow"] = (
+  const getThreadSnapshotWindow: ProjectionStoreShape["getThreadSnapshotWindow"] = (
     threadId,
     options,
   ) =>

@@ -22,7 +22,7 @@ export class ResourceCleanupService extends Context.Reference<{
   readonly cleanupAttachments: (
     attachmentIds: ReadonlyArray<string>,
   ) => Effect.Effect<void, ResourceCleanupError>;
-}>("t3/orchestration-v2/ResourceCleanupService", {
+}>("simplcode/engine/ResourceCleanupService", {
   defaultValue: () => ({
     cleanupAttachments: () => Effect.void,
   }),

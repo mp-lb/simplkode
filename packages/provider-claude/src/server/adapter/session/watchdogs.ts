@@ -2,7 +2,7 @@ import type * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
-import type { OrchestrationV2ProviderFailure } from "@mp-lb/simplcode-contracts";
+import type { ProviderFailure } from "@mp-lb/simplcode-contracts";
 import {
   makeProviderFailure,
   PROVIDER_RETRY_BUDGET_MS,
@@ -71,7 +71,7 @@ export const makeClaudeSessionWatchdogs = (
   });
   const failStalledTurn = Effect.fn("ClaudeAdapterV2.failStalledTurn")(function* (
     context: ActiveClaudeTurnContext,
-    failure: OrchestrationV2ProviderFailure,
+    failure: ProviderFailure,
     stillStalled: Effect.Effect<boolean>,
   ) {
     // A user Stop already in flight keeps its interrupted outcome.
@@ -84,7 +84,7 @@ export const makeClaudeSessionWatchdogs = (
     }).pipe(
       Effect.timeoutOption(CLAUDE_STOP_CONFIRM_TIMEOUT_MS),
       Effect.catch((cause) =>
-        Effect.logWarning("orchestration-v2.claude-retry-budget-stop-failed", { cause }),
+        Effect.logWarning("provider.claude-retry-budget-stop-failed", { cause }),
       ),
     );
     if (liveQuery === null || !(yield* stillStalled)) return;

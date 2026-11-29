@@ -9,8 +9,8 @@ import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
 import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
 import {
-  isOrchestrationV2WorkActive,
-  type OrchestrationV2TurnItem,
+  isWorkActive,
+  type TurnItem,
   type ProviderThreadId,
   type ProviderTurnId,
   type ThreadId,
@@ -25,7 +25,7 @@ import type { SessionRelease } from "./sessionRelease.ts";
 // Providers can announce a retry and never resume. Longer than any adapter's own stall handling.
 const PROVIDER_RETRY_STALL_TIMEOUT = Duration.minutes(15);
 
-type ProviderErrorItem = Extract<OrchestrationV2TurnItem, { readonly type: "error" }>;
+type ProviderErrorItem = Extract<TurnItem, { readonly type: "error" }>;
 
 type ProviderRetryItem = ProviderErrorItem & {
   readonly providerTurnId: ProviderTurnId;
@@ -112,7 +112,7 @@ export const makeSessionEventPump = (
     (effect, entry, _event) =>
       effect.pipe(
         Effect.catchCause((cause) =>
-          Effect.logWarning("orchestration-v2.driver-session.status-persist-failed", {
+          Effect.logWarning("engine.driver-session.status-persist-failed", {
             providerSessionId: entry.runtime.providerSessionId,
             cause,
           }),
@@ -167,7 +167,7 @@ export const makeSessionEventPump = (
             // A slow stop can still end the turn later, so that terminal keeps the retry failure.
             Effect.catchTags({
               ProviderAdapterInterruptTimeoutError: (cause) =>
-                Effect.logWarning("orchestration-v2.provider-retry-stall-stop-timed-out", {
+                Effect.logWarning("engine.provider-retry-stall-stop-timed-out", {
                   providerSessionId: entry.runtime.providerSessionId,
                   cause,
                 }),
@@ -179,7 +179,7 @@ export const makeSessionEventPump = (
           Effect.catchCause((cause) =>
             Effect.sync(() => stalledRetries.delete(item.providerTurnId)).pipe(
               Effect.andThen(
-                Effect.logWarning("orchestration-v2.provider-retry-stall-stop-failed", {
+                Effect.logWarning("engine.provider-retry-stall-stop-failed", {
                   providerSessionId: entry.runtime.providerSessionId,
                   cause,
                 }),
@@ -351,7 +351,7 @@ export const makeSessionEventPump = (
         const releaseLiveOutput =
           event.type === "turn_item.updated" &&
           event.turnItem.type === "command_execution" &&
-          !isOrchestrationV2WorkActive(event.turnItem.status)
+          !isWorkActive(event.turnItem.status)
             ? commandOutput.finish({
                 threadId: event.turnItem.threadId,
                 itemId: event.turnItem.id,
@@ -479,7 +479,7 @@ export const makeSessionEventPump = (
                 );
           // lastError is the thread banner, so it gets the same bounded
           // message as a failed turn; the raw cause survives only in the log.
-          yield* Effect.logWarning("orchestration-v2.provider-session-runtime-failed", {
+          yield* Effect.logWarning("engine.provider-session-runtime-failed", {
             providerSessionId: entry.runtime.providerSessionId,
             cause,
           });

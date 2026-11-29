@@ -47,13 +47,13 @@ export class ProjectionStoreReadError extends Schema.TaggedError<ProjectionStore
   }
 }
 
-export const ProjectionStoreV2Error = Schema.Union([
+export const ProjectionStoreError = Schema.Union([
   ProjectionStoreSetupError,
   ProjectionStoreApplyEventError,
   ProjectionStoreThreadNotFoundError,
   ProjectionStoreReadError,
 ]);
-export type ProjectionStoreV2Error = typeof ProjectionStoreV2Error.Type;
+export type ProjectionStoreError = typeof ProjectionStoreError.Type;
 
 export const isProjectionStoreThreadNotFoundError = Schema.is(ProjectionStoreThreadNotFoundError);
 

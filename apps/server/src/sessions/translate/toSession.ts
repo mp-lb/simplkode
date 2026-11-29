@@ -1,5 +1,5 @@
 import { SessionId, type Session } from "@mp-lb/simplcode-sessions";
-import type { OrchestrationV2ThreadShell } from "@mp-lb/simplcode-contracts";
+import type { ThreadShell } from "@mp-lb/simplcode-contracts";
 import * as DateTime from "effect/DateTime";
 import { runtimeModeToAccess } from "./runtimeModeToAccess.ts";
 import { toModelChoice } from "./toModelChoice.ts";
@@ -8,7 +8,7 @@ import { toSessionStatus } from "./toSessionStatus.ts";
 import { waitsOnUserKinds } from "./waitsOnUserKinds.ts";
 
 /** A session's summary from the engine's thread shell. */
-export const toSession = (thread: OrchestrationV2ThreadShell): Session => ({
+export const toSession = (thread: ThreadShell): Session => ({
   id: SessionId.make(thread.id),
   title: thread.title,
   status: toSessionStatus(

@@ -1,6 +1,6 @@
-import { type OrchestrationV2ServerCommand, ThreadId } from "@mp-lb/simplcode-contracts";
+import { type ServerCommand, ThreadId } from "@mp-lb/simplcode-contracts";
 
-export function commandThreadId(command: OrchestrationV2ServerCommand): ThreadId {
+export function commandThreadId(command: ServerCommand): ThreadId {
   switch (command.type) {
     case "thread.create":
     case "thread.archive":

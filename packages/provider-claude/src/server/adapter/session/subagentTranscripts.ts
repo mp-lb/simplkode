@@ -10,7 +10,7 @@ import {
   readWorkflowAgentTranscript,
 } from "../workflowAgentTranscript.ts";
 import type { SDKAssistantMessage } from "@anthropic-ai/claude-agent-sdk";
-import type { OrchestrationV2ExecutionNode, ThreadId } from "@mp-lb/simplcode-contracts";
+import type { ExecutionNode, ThreadId } from "@mp-lb/simplcode-contracts";
 import { mcpToolPresentation } from "@mp-lb/simplcode-provider-core/server/mcpToolPresentation";
 import {
   makeSubagentConversationArtifacts,
@@ -83,7 +83,7 @@ export const makeClaudeSessionSubagentTranscripts = (
       })
       .pipe(
         Effect.catch(() =>
-          Effect.logWarning("orchestration-v2.claude-subagent-model-lookup-failed", {
+          Effect.logWarning("provider.claude-subagent-model-lookup-failed", {
             taskId,
           }).pipe(Effect.as(null)),
         ),
@@ -96,7 +96,7 @@ export const makeClaudeSessionSubagentTranscripts = (
     readonly nativeItemId: string;
     readonly threadId: ThreadId;
     readonly senderThreadId?: ThreadId;
-    readonly rootNodeId: OrchestrationV2ExecutionNode["id"];
+    readonly rootNodeId: ExecutionNode["id"];
     readonly role: "user" | "assistant";
     readonly text: string;
     readonly workflowScript?: boolean;

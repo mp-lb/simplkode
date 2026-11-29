@@ -1,9 +1,9 @@
 import { assert, it } from "@effect/vitest";
 import {
   type ModelSelection,
-  type OrchestrationV2AppThread,
-  type OrchestrationV2CommandOutputFrame,
-  type OrchestrationV2TurnItem,
+  type AppThread,
+  type CommandOutputFrame,
+  type TurnItem,
   ProviderDriverKind,
   ProviderInstanceId,
   type ThreadId,
@@ -53,7 +53,7 @@ const ITEM_ID = TurnItemId.make("turn-item:command");
 
 function applyFrame(
   state: TerminalOutputState,
-  frame: OrchestrationV2CommandOutputFrame,
+  frame: CommandOutputFrame,
 ): TerminalOutputState {
   return frame.kind === "replace"
     ? appendTerminalOutput({ ...EMPTY_TERMINAL_OUTPUT, truncated: frame.truncated }, frame.text)
@@ -61,11 +61,11 @@ function applyFrame(
 }
 
 const seedThread = Effect.gen(function* () {
-  const idAllocator = yield* IdAllocator.IdAllocatorV2;
-  const eventSink = yield* EventSink.EventSinkV2;
+  const idAllocator = yield* IdAllocator.IdAllocator;
+  const eventSink = yield* EventSink.EventSink;
   const now = yield* DateTime.now;
   const threadId = yield* idAllocator.allocate.thread({ fixtureName: "command-output" });
-  const thread: OrchestrationV2AppThread = {
+  const thread: AppThread = {
     createdBy: "user",
     creationSource: "web",
     id: threadId,
@@ -99,7 +99,7 @@ const seedThread = Effect.gen(function* () {
 const writeCommandItem = (
   threadId: ThreadId,
   fields: Pick<
-    Extract<OrchestrationV2TurnItem, { type: "command_execution" }>,
+    Extract<TurnItem, { type: "command_execution" }>,
     "status" | "output" | "exitCode"
   > & {
     readonly driver?: ProviderDriverKind;
@@ -107,11 +107,11 @@ const writeCommandItem = (
   },
 ) =>
   Effect.gen(function* () {
-    const idAllocator = yield* IdAllocator.IdAllocatorV2;
-    const eventSink = yield* EventSink.EventSinkV2;
+    const idAllocator = yield* IdAllocator.IdAllocator;
+    const eventSink = yield* EventSink.EventSink;
     const { driver = CODEX_DRIVER, startedAt = yield* DateTime.now, ...itemFields } = fields;
     const settled = fields.status !== "running";
-    const item: OrchestrationV2TurnItem = {
+    const item: TurnItem = {
       id: ITEM_ID,
       threadId,
       runId: null,
@@ -147,7 +147,7 @@ const writeCommandItem = (
 const subscribeFrames = (threadId: ThreadId) =>
   Effect.gen(function* () {
     const hub = yield* CommandOutputHub.CommandOutputHub;
-    const frames = yield* Queue.unbounded<OrchestrationV2CommandOutputFrame | "ended">();
+    const frames = yield* Queue.unbounded<CommandOutputFrame | "ended">();
     yield* hub.subscribe({ threadId, itemId: ITEM_ID }).pipe(
       Stream.runForEach((frame) => Queue.offer(frames, frame)),
       Effect.andThen(Queue.offer(frames, "ended")),
@@ -156,7 +156,7 @@ const subscribeFrames = (threadId: ThreadId) =>
     return frames;
   });
 
-const takeFrame = (frames: Queue.Queue<OrchestrationV2CommandOutputFrame | "ended">) =>
+const takeFrame = (frames: Queue.Queue<CommandOutputFrame | "ended">) =>
   Queue.take(frames).pipe(
     Effect.filterOrElse(
       (frame) => !(frame === "ended"),
@@ -225,7 +225,7 @@ layer("CommandOutputHub", (it) => {
       const error = yield* hub
         .subscribe({ threadId, itemId: ITEM_ID })
         .pipe(Stream.runDrain, Effect.flip);
-      assert.equal(error._tag, "OrchestrationV2CommandOutputError");
+      assert.equal(error._tag, "CommandOutputError");
       assert.equal(error.message, "No such command.");
     }),
   );

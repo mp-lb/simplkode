@@ -1,5 +1,5 @@
 import { CommandId, MessageId, ThreadId } from "@mp-lb/simplcode-contracts";
-import type { PendingOrchestrationEffectV2 } from "../effects/EffectOutbox.ts";
+import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 
 export function pendingThreadTitleGenerationEffect(
   commandId: CommandId,
@@ -7,7 +7,7 @@ export function pendingThreadTitleGenerationEffect(
   kind:
     | { readonly type: "initial"; readonly messageId: MessageId }
     | { readonly type: "regenerate" },
-): PendingOrchestrationEffectV2 {
+): PendingOrchestrationEffect {
   return {
     id: `effect:${commandId}:thread-title.generate`,
     commandId,

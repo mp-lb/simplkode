@@ -11,15 +11,15 @@ import * as TurnItemPositionStore from "../storage/TurnItemPositionStore.ts";
 
 /** The services starting a provider turn uses. */
 export const makeTurnStartContext = Effect.fnUntraced(function* () {
-  const eventSink = yield* EventSink.EventSinkV2;
-  const contextHandoffService = yield* ContextHandoffService.ContextHandoffServiceV2;
-  const idAllocator = yield* IdAllocator.IdAllocatorV2;
+  const eventSink = yield* EventSink.EventSink;
+  const contextHandoffService = yield* ContextHandoffService.ContextHandoffService;
+  const idAllocator = yield* IdAllocator.IdAllocator;
   const providerAuth = yield* ProviderAuthService.ProviderAuthService;
-  const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
-  const providerSessions = yield* ProviderSessionManager.ProviderSessionManagerV2;
-  const runExecution = yield* RunExecutionService.RunExecutionServiceV2;
-  const runtimePolicy = yield* RuntimePolicy.RuntimePolicyV2;
-  const turnItemPositions = yield* TurnItemPositionStore.TurnItemPositionStoreV2;
+  const projectionStore = yield* ProjectionStore.ProjectionStore;
+  const providerSessions = yield* ProviderSessionManager.ProviderSessionManager;
+  const runExecution = yield* RunExecutionService.RunExecutionService;
+  const runtimePolicy = yield* RuntimePolicy.RuntimePolicy;
+  const turnItemPositions = yield* TurnItemPositionStore.TurnItemPositionStore;
   return {
     eventSink,
     contextHandoffService,

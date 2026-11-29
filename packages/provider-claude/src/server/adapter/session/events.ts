@@ -4,8 +4,8 @@ import * as Queue from "effect/Queue";
 import * as Ref from "effect/Ref";
 import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
 import type {
-  OrchestrationV2ProviderThread,
-  OrchestrationV2ProviderTurn,
+  ProviderThread,
+  ProviderTurn,
 } from "@mp-lb/simplcode-contracts";
 import type { ClaudeAgentSdkQuerySession } from "../queryTypes.ts";
 import {
@@ -33,9 +33,9 @@ export const makeClaudeSessionEvents = (ctx: ClaudeSessionInput & ClaudeSessionS
   } = ctx;
   // Overlays state the adapter owns per native session onto persisted provider metadata.
   const withAdapterNativeMetadata = (
-    providerThread: OrchestrationV2ProviderThread,
+    providerThread: ProviderThread,
     nativeThreadId: string,
-  ): OrchestrationV2ProviderThread => {
+  ): ProviderThread => {
     const budget = pdfBudgets.get(nativeThreadId);
     const hasAppliedTitle = appliedSessionTitles.has(nativeThreadId);
     const recordedTitle = providerThread.nativeMetadata?.title;
@@ -175,7 +175,7 @@ export const makeClaudeSessionEvents = (ctx: ClaudeSessionInput & ClaudeSessionS
   });
   const rememberProviderThread =
     /* Provider events include streaming deltas; avoid a span for each update. */
-    Effect.fnUntraced(function* (providerThread: OrchestrationV2ProviderThread) {
+    Effect.fnUntraced(function* (providerThread: ProviderThread) {
       const nativeThreadId = providerThread.nativeThreadRef?.nativeId;
       if (nativeThreadId === undefined || nativeThreadId === null) {
         return;
@@ -218,9 +218,9 @@ export const makeClaudeSessionEvents = (ctx: ClaudeSessionInput & ClaudeSessionS
     });
   const providerTurnPayload = (input: {
     readonly context: ActiveClaudeTurnContext;
-    readonly status: OrchestrationV2ProviderTurn["status"];
+    readonly status: ProviderTurn["status"];
     readonly completedAt: DateTime.Utc | null;
-  }): OrchestrationV2ProviderTurn => ({
+  }): ProviderTurn => ({
     id: input.context.providerTurnId,
     providerThreadId: input.context.input.providerThread.id,
     nodeId: input.context.input.rootNodeId,

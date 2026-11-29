@@ -2,20 +2,20 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import {
   CommandId,
-  type OrchestrationV2CheckpointScope,
-  type OrchestrationV2ContextHandoff,
-  type OrchestrationV2ExecutionNode,
-  type OrchestrationV2ProviderThread,
-  type OrchestrationV2ProviderTurn,
-  type OrchestrationV2Run,
-  type OrchestrationV2RunAttempt,
-  type OrchestrationV2TurnItem,
+  type CheckpointScope,
+  type ContextHandoff,
+  type ExecutionNode,
+  type ProviderThread,
+  type ProviderTurn,
+  type Run,
+  type RunAttempt,
+  type TurnItem,
   type RunAttemptId,
 } from "@mp-lb/simplcode-contracts";
 import {
   PROVIDER_STOP_REASON_SIGNAL,
 } from "@mp-lb/simplcode-provider-core/server/subagentProjection";
-import type { ProjectionStoreV2Error } from "../storage/projections/ProjectionStore.ts";
+import type { ProjectionStoreError } from "../storage/projections/ProjectionStore.ts";
 import { makeProviderFailureTurnItem } from "@mp-lb/simplcode-provider-core/server/failure";
 import { makeInterruptResultTurnItem } from "./runInterruptResult.ts";
 import {
@@ -38,32 +38,32 @@ export const makeFinalRunEvents = (ctx: RunExecutionContext) => {
   const { eventSink, idAllocator } = ctx;
   const writeFinalRunEvents = Effect.fn("RunExecutionService.writeFinalRunEvents")(
     function* (input: {
-      readonly run: OrchestrationV2Run;
-      readonly rootNode: OrchestrationV2ExecutionNode;
-      readonly checkpointScope: OrchestrationV2CheckpointScope;
-      readonly providerThread: OrchestrationV2ProviderThread;
-      readonly attempt: OrchestrationV2RunAttempt;
-      readonly shouldFinalizeRun?: () => Effect.Effect<boolean, ProjectionStoreV2Error>;
+      readonly run: Run;
+      readonly rootNode: ExecutionNode;
+      readonly checkpointScope: CheckpointScope;
+      readonly providerThread: ProviderThread;
+      readonly attempt: RunAttempt;
+      readonly shouldFinalizeRun?: () => Effect.Effect<boolean, ProjectionStoreError>;
       readonly hasUnpairedRunInterruptRequest?: () => Effect.Effect<boolean, never>;
       readonly loadRunInterruptReason?: () => Effect.Effect<string | undefined, never>;
       readonly openRunOwnedSubagents?: OpenRunOwnedSubagentProjection;
       readonly openRunOwnedSubagentsTerminal?: ProviderTerminalEvent;
       // Root turn snapshot written with the run when T3 ends the run itself.
-      readonly abandonedProviderTurn?: OrchestrationV2ProviderTurn;
+      readonly abandonedProviderTurn?: ProviderTurn;
       // Stored root tool calls still open when the provider runtime was lost; nothing else ends them.
-      readonly lostToolCalls?: ReadonlyArray<OrchestrationV2TurnItem>;
-      readonly restoredHandoffs?: ReadonlyArray<OrchestrationV2ContextHandoff>;
+      readonly lostToolCalls?: ReadonlyArray<TurnItem>;
+      readonly restoredHandoffs?: ReadonlyArray<ContextHandoff>;
       readonly terminal: ProviderTerminalEvent;
       readonly completedAt?: DateTime.Utc;
       readonly failureItemPersisted: boolean;
       readonly writeIfRunCurrent?: {
         readonly activeAttemptId: RunAttemptId;
-        readonly expectedStatus: OrchestrationV2Run["status"];
+        readonly expectedStatus: Run["status"];
         readonly unlessInterruptRequested?: boolean;
       };
     }) {
       const completedAt = input.completedAt ?? (yield* DateTime.now);
-      const finalizedAttempt: OrchestrationV2RunAttempt = {
+      const finalizedAttempt: RunAttempt = {
         ...input.attempt,
         status: input.terminal.status,
         completedAt,
@@ -156,18 +156,18 @@ export const makeFinalRunEvents = (ctx: RunExecutionContext) => {
       // Omit delegatedCompletion; the startup snapshot must not overwrite newer acknowledgements, successors, or Stop barriers.
       const { delegatedCompletion: _delegatedCompletion, ...runWithoutDelegatedCompletion } =
         input.run;
-      const finalizedRun: OrchestrationV2Run = {
+      const finalizedRun: Run = {
         ...runWithoutDelegatedCompletion,
         status: persistedStatus,
         completedAt,
       };
-      const finalizedRootNode: OrchestrationV2ExecutionNode = {
+      const finalizedRootNode: ExecutionNode = {
         ...input.rootNode,
         status: persistedStatus,
         completedAt,
         checkpointScopeId: input.checkpointScope.id,
       };
-      const finalizedProviderThread: OrchestrationV2ProviderThread = {
+      const finalizedProviderThread: ProviderThread = {
         ...input.providerThread,
         status: finalProviderThreadStatus(input.terminal.threadDisposition),
         updatedAt: completedAt,

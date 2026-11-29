@@ -1,33 +1,33 @@
 import { describe, expect, it } from "vite-plus/test";
 import type {
-  OrchestrationV2ProviderTurn,
-  OrchestrationV2Run,
-  OrchestrationV2RunAttempt,
-  OrchestrationV2ThreadProjection,
+  ProviderTurn,
+  Run,
+  RunAttempt,
+  ThreadProjection,
   RunAttemptId,
   RunId,
 } from "@mp-lb/simplcode-contracts";
 
-import { unsentManualContinuationSource } from "./orchestrationV2ManualContinuation.ts";
+import { unsentManualContinuationSource } from "./engineManualContinuation.ts";
 
 // The source only reads id/manualContinuationOfRunId on runs, runId+attemptOrdinal+reason+id
 // on attempts, and runAttemptId on turns, so the fixtures carry just those fields.
 const run = (id: string, manualContinuationOfRunId?: string) =>
-  ({ id, manualContinuationOfRunId }) as unknown as OrchestrationV2Run;
+  ({ id, manualContinuationOfRunId }) as unknown as Run;
 
 const attempt = (id: string, runId: string, ordinal: number, reason = "initial") =>
-  ({ id, runId, attemptOrdinal: ordinal, reason }) as unknown as OrchestrationV2RunAttempt;
+  ({ id, runId, attemptOrdinal: ordinal, reason }) as unknown as RunAttempt;
 
 const turn = (runAttemptId: string | null) =>
-  ({ runAttemptId: runAttemptId as RunAttemptId | null }) as OrchestrationV2ProviderTurn;
+  ({ runAttemptId: runAttemptId as RunAttemptId | null }) as ProviderTurn;
 
 const projection = (
-  runs: OrchestrationV2Run[],
-  attempts: OrchestrationV2RunAttempt[],
-  providerTurns: OrchestrationV2ProviderTurn[],
+  runs: Run[],
+  attempts: RunAttempt[],
+  providerTurns: ProviderTurn[],
 ) =>
   ({ runs, attempts, providerTurns }) as Pick<
-    OrchestrationV2ThreadProjection,
+    ThreadProjection,
     "runs" | "attempts" | "providerTurns"
   >;
 

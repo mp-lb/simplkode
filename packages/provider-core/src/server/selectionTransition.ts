@@ -1,9 +1,9 @@
-import type { ModelSelection, OrchestrationV2ProviderCapabilities } from "@mp-lb/simplcode-contracts";
+import type { ModelSelection, ProviderCapabilities } from "@mp-lb/simplcode-contracts";
 
 export interface ProviderSelectionTransitionInput {
   readonly current: ModelSelection;
   readonly target: ModelSelection;
-  readonly sessionCapabilities: OrchestrationV2ProviderCapabilities;
+  readonly sessionCapabilities: ProviderCapabilities;
 }
 
 export type ProviderSelectionTransitionPlan =

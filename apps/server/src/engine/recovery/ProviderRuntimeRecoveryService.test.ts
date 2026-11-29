@@ -12,7 +12,7 @@ import {
   RuntimeRequestId,
   ThreadId,
   TurnItemId,
-  type OrchestrationV2ThreadProjection,
+  type ThreadProjection,
 } from "@mp-lb/simplcode-contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -28,10 +28,10 @@ import * as ServerSettings from "../../serverSettings.ts";
 
 it.effect("expires orphaned runtime requests before command readiness", () => {
   const threadId = ThreadId.make("thread_recovery_requests");
-  let committedInput: Parameters<EventSink.EventSinkV2["Service"]["commitCommand"]>[0] | null =
+  let committedInput: Parameters<EventSink.EventSink["Service"]["commitCommand"]>[0] | null =
     null;
   const committed = vi.fn(
-    (input: Parameters<EventSink.EventSinkV2["Service"]["commitCommand"]>[0]) => {
+    (input: Parameters<EventSink.EventSink["Service"]["commitCommand"]>[0]) => {
       committedInput = input;
       return Effect.succeed({ committed: true, cancelledEffectCount: 0 } as never);
     },
@@ -50,21 +50,21 @@ it.effect("expires orphaned runtime requests before command readiness", () => {
     providerThreads: [],
     runs: [],
     nodes: [],
-  } as unknown as OrchestrationV2ThreadProjection;
+  } as unknown as ThreadProjection;
   const layer = ProviderRuntimeRecovery.layer.pipe(
     Layer.provide(ServerSettings.layerTest()),
     Layer.provide(
       Layer.mergeAll(
-        Layer.mock(ProjectionStore.ProjectionStoreV2)({
+        Layer.mock(ProjectionStore.ProjectionStore)({
           getRecoveryThreadIds: () => Effect.succeed([threadId]),
           getRuntimeRecoveryProjection: () => Effect.succeed(projection),
         }),
-        Layer.mock(EventSink.EventSinkV2)({ commitCommand: committed }),
+        Layer.mock(EventSink.EventSink)({ commitCommand: committed }),
         IdAllocator.layer,
-        Layer.mock(EffectWorker.OrchestrationEffectWorkerV2)({
+        Layer.mock(EffectWorker.OrchestrationEffectWorker)({
           runRecoveryOnce: Effect.succeed(false),
         }),
-        Layer.mock(EffectOutbox.EffectOutboxV2)({
+        Layer.mock(EffectOutbox.EffectOutbox)({
           reconcileAfterProcessLoss: Effect.succeed({ requeued: 0, cancelled: 0 }),
         }),
       ),
@@ -101,22 +101,22 @@ it.effect("preserves async questions across startup and shutdown", () => {
     runs: [],
     nodes: [],
     turnItems: [],
-  } as unknown as OrchestrationV2ThreadProjection;
+  } as unknown as ThreadProjection;
   const commitCommand = vi.fn(() => Effect.die("an async question needs no process-loss write"));
   const layer = ProviderRuntimeRecovery.layer.pipe(
     Layer.provide(ServerSettings.layerTest()),
     Layer.provide(
       Layer.mergeAll(
-        Layer.mock(ProjectionStore.ProjectionStoreV2)({
+        Layer.mock(ProjectionStore.ProjectionStore)({
           getRecoveryThreadIds: () => Effect.succeed([threadId]),
           getRuntimeRecoveryProjection: () => Effect.succeed(projection),
         }),
-        Layer.mock(EventSink.EventSinkV2)({ commitCommand }),
+        Layer.mock(EventSink.EventSink)({ commitCommand }),
         IdAllocator.layer,
-        Layer.mock(EffectWorker.OrchestrationEffectWorkerV2)({
+        Layer.mock(EffectWorker.OrchestrationEffectWorker)({
           runRecoveryOnce: Effect.succeed(false),
         }),
-        Layer.mock(EffectOutbox.EffectOutboxV2)({
+        Layer.mock(EffectOutbox.EffectOutbox)({
           reconcileAfterProcessLoss: Effect.succeed({ requeued: 0, cancelled: 0 }),
           cancelUnsettled: () => Effect.succeed([]),
           signalCancellations: () => Effect.void,
@@ -140,7 +140,7 @@ it.effect(
     const providerThreadId = ProviderThreadId.make("provider_thread_waiting_checkpoint");
     const providerInstanceId = ProviderInstanceId.make("claude");
     const backgroundItemId = TurnItemId.make("turn_item_waiting_checkpoint");
-    let committedInput: Parameters<EventSink.EventSinkV2["Service"]["commitCommand"]>[0] | null =
+    let committedInput: Parameters<EventSink.EventSink["Service"]["commitCommand"]>[0] | null =
       null;
     const projection = {
       thread: { id: threadId },
@@ -172,16 +172,16 @@ it.effect(
           status: "running",
         },
       ],
-    } as unknown as OrchestrationV2ThreadProjection;
+    } as unknown as ThreadProjection;
     const layer = ProviderRuntimeRecovery.layer.pipe(
       Layer.provide(ServerSettings.layerTest()),
       Layer.provide(
         Layer.mergeAll(
-          Layer.mock(ProjectionStore.ProjectionStoreV2)({
+          Layer.mock(ProjectionStore.ProjectionStore)({
             getRecoveryThreadIds: () => Effect.succeed([threadId]),
             getRuntimeRecoveryProjection: () => Effect.succeed(projection),
           }),
-          Layer.mock(EventSink.EventSinkV2)({
+          Layer.mock(EventSink.EventSink)({
             commitCommand: (input) => {
               committedInput = input;
               return Effect.succeed({
@@ -191,10 +191,10 @@ it.effect(
             },
           }),
           IdAllocator.layer,
-          Layer.mock(EffectWorker.OrchestrationEffectWorkerV2)({
+          Layer.mock(EffectWorker.OrchestrationEffectWorker)({
             runRecoveryOnce: Effect.succeed(false),
           }),
-          Layer.mock(EffectOutbox.EffectOutboxV2)({
+          Layer.mock(EffectOutbox.EffectOutbox)({
             listByCommandId: () =>
               Effect.succeed([
                 {
@@ -260,7 +260,7 @@ it.effect(
     const codexThreadId = ProviderThreadId.make("provider_thread_switch_note_codex");
     const claude = ProviderInstanceId.make("claude");
     const codex = ProviderInstanceId.make("codex");
-    let committedInput: Parameters<EventSink.EventSinkV2["Service"]["commitCommand"]>[0] | null =
+    let committedInput: Parameters<EventSink.EventSink["Service"]["commitCommand"]>[0] | null =
       null;
 
     const projection = {
@@ -317,26 +317,26 @@ it.effect(
           status: "running",
         },
       ],
-    } as unknown as OrchestrationV2ThreadProjection;
+    } as unknown as ThreadProjection;
     const layer = ProviderRuntimeRecovery.layer.pipe(
       Layer.provide(ServerSettings.layerTest()),
       Layer.provide(
         Layer.mergeAll(
-          Layer.mock(ProjectionStore.ProjectionStoreV2)({
+          Layer.mock(ProjectionStore.ProjectionStore)({
             getRecoveryThreadIds: () => Effect.succeed([threadId]),
             getRuntimeRecoveryProjection: () => Effect.succeed(projection),
           }),
-          Layer.mock(EventSink.EventSinkV2)({
+          Layer.mock(EventSink.EventSink)({
             commitCommand: (input) => {
               committedInput = input;
               return Effect.succeed({ committed: true, cancelledEffectCount: 0 } as never);
             },
           }),
           IdAllocator.layer,
-          Layer.mock(EffectWorker.OrchestrationEffectWorkerV2)({
+          Layer.mock(EffectWorker.OrchestrationEffectWorker)({
             runRecoveryOnce: Effect.succeed(false),
           }),
-          Layer.mock(EffectOutbox.EffectOutboxV2)({
+          Layer.mock(EffectOutbox.EffectOutbox)({
             reconcileAfterProcessLoss: Effect.succeed({ requeued: 0, cancelled: 0 }),
           }),
         ),
@@ -363,7 +363,7 @@ it.effect(
 it.effect("cancels a stale waiting run when no checkpoint capture can finish it", () => {
   const threadId = ThreadId.make("thread_stale_waiting");
   const runId = RunId.make("run_stale_waiting");
-  let committedInput: Parameters<EventSink.EventSinkV2["Service"]["commitCommand"]>[0] | null =
+  let committedInput: Parameters<EventSink.EventSink["Service"]["commitCommand"]>[0] | null =
     null;
   const projection = {
     thread: { id: threadId },
@@ -383,26 +383,26 @@ it.effect("cancels a stale waiting run when no checkpoint capture can finish it"
     subagents: [],
     messages: [],
     turnItems: [],
-  } as unknown as OrchestrationV2ThreadProjection;
+  } as unknown as ThreadProjection;
   const layer = ProviderRuntimeRecovery.layer.pipe(
     Layer.provide(ServerSettings.layerTest()),
     Layer.provide(
       Layer.mergeAll(
-        Layer.mock(ProjectionStore.ProjectionStoreV2)({
+        Layer.mock(ProjectionStore.ProjectionStore)({
           getRecoveryThreadIds: () => Effect.succeed([threadId]),
           getRuntimeRecoveryProjection: () => Effect.succeed(projection),
         }),
-        Layer.mock(EventSink.EventSinkV2)({
+        Layer.mock(EventSink.EventSink)({
           commitCommand: (input) => {
             committedInput = input;
             return Effect.succeed({ committed: true, cancelledEffectCount: 0 } as never);
           },
         }),
         IdAllocator.layer,
-        Layer.mock(EffectWorker.OrchestrationEffectWorkerV2)({
+        Layer.mock(EffectWorker.OrchestrationEffectWorker)({
           runRecoveryOnce: Effect.succeed(false),
         }),
-        Layer.mock(EffectOutbox.EffectOutboxV2)({
+        Layer.mock(EffectOutbox.EffectOutbox)({
           listByCommandId: () => Effect.succeed([]),
           reconcileAfterProcessLoss: Effect.succeed({ requeued: 0, cancelled: 0 }),
         }),
@@ -454,9 +454,9 @@ it.effect.each([
   const attemptId = RunAttemptId.make("attempt_queued_restart");
   const steeredAttemptId = RunAttemptId.make("attempt_queued_restart_steered");
   const rootNodeId = NodeId.make("node_queued_restart");
-  let committedInput: Parameters<EventSink.EventSinkV2["Service"]["commitCommand"]>[0] | null =
+  let committedInput: Parameters<EventSink.EventSink["Service"]["commitCommand"]>[0] | null =
     null;
-  const written: Array<EffectOutbox.PendingOrchestrationEffectV2> = [];
+  const written: Array<EffectOutbox.PendingOrchestrationEffect> = [];
   const projection = {
     thread: {
       id: threadId,
@@ -568,12 +568,12 @@ it.effect.each([
             },
           ]
         : [],
-  } as unknown as OrchestrationV2ThreadProjection;
+  } as unknown as ThreadProjection;
   const layer = ProviderRuntimeRecovery.layer.pipe(
     Layer.provide(ServerSettings.layerTest()),
     Layer.provide(
       Layer.mergeAll(
-        Layer.mock(ProjectionStore.ProjectionStoreV2)({
+        Layer.mock(ProjectionStore.ProjectionStore)({
           getRecoveryThreadIds: () => Effect.succeed([threadId]),
           // Like the store, recovery state carries only provider turns that have not ended.
           getRuntimeRecoveryProjection: () =>
@@ -593,7 +593,7 @@ it.effect.each([
             ),
           getThreadRecords: () => Effect.succeed(projection),
         }),
-        Layer.mock(EventSink.EventSinkV2)({
+        Layer.mock(EventSink.EventSink)({
           commitCommand: (input) => {
             committedInput = input;
             return Effect.succeed({ committed: true, cancelledEffectCount: 0 } as never);
@@ -604,10 +604,10 @@ it.effect.each([
           },
         }),
         IdAllocator.layer,
-        Layer.mock(EffectWorker.OrchestrationEffectWorkerV2)({
+        Layer.mock(EffectWorker.OrchestrationEffectWorker)({
           runRecoveryOnce: Effect.succeed(false),
         }),
-        Layer.mock(EffectOutbox.EffectOutboxV2)({
+        Layer.mock(EffectOutbox.EffectOutbox)({
           // Three earlier restarts each cut a resend the worker had claimed.
           listByCommandId: () =>
             Effect.succeed(
@@ -691,7 +691,7 @@ it.effect(
     const providerThreadId = ProviderThreadId.make("provider_thread_recovery_cancel");
     const providerTurnId = ProviderTurnId.make("provider_turn_recovery_cancel");
     const providerSessionId = ProviderSessionId.make("provider_session_recovery_cancel");
-    let committedInput: Parameters<EventSink.EventSinkV2["Service"]["commitCommand"]>[0] | null =
+    let committedInput: Parameters<EventSink.EventSink["Service"]["commitCommand"]>[0] | null =
       null;
     const projection = {
       thread: { id: threadId },
@@ -757,26 +757,26 @@ it.effect(
           streaming: true,
         })),
       ],
-    } as unknown as OrchestrationV2ThreadProjection;
+    } as unknown as ThreadProjection;
     const layer = ProviderRuntimeRecovery.layer.pipe(
       Layer.provide(ServerSettings.layerTest()),
       Layer.provide(
         Layer.mergeAll(
-          Layer.mock(ProjectionStore.ProjectionStoreV2)({
+          Layer.mock(ProjectionStore.ProjectionStore)({
             getRecoveryThreadIds: () => Effect.succeed([threadId]),
             getRuntimeRecoveryProjection: () => Effect.succeed(projection),
           }),
-          Layer.mock(EventSink.EventSinkV2)({
+          Layer.mock(EventSink.EventSink)({
             commitCommand: (input) => {
               committedInput = input;
               return Effect.succeed({ committed: true, cancelledEffectCount: 2 } as never);
             },
           }),
           IdAllocator.layer,
-          Layer.mock(EffectWorker.OrchestrationEffectWorkerV2)({
+          Layer.mock(EffectWorker.OrchestrationEffectWorker)({
             runRecoveryOnce: Effect.succeed(false),
           }),
-          Layer.mock(EffectOutbox.EffectOutboxV2)({
+          Layer.mock(EffectOutbox.EffectOutbox)({
             reconcileAfterProcessLoss: Effect.succeed({ requeued: 0, cancelled: 0 }),
           }),
         ),
@@ -874,7 +874,7 @@ it.effect("cancels workflow members and child roots without run ids after restar
     providerTurns: [],
     messages: [],
     turnItems: [],
-  } as unknown as OrchestrationV2ThreadProjection;
+  } as unknown as ThreadProjection;
   const childProjection = {
     ...parentProjection,
     thread: { id: childThreadId, providerInstanceId },
@@ -888,28 +888,28 @@ it.effect("cancels workflow members and child roots without run ids after restar
       },
     ],
     subagents: [],
-  } as unknown as OrchestrationV2ThreadProjection;
-  const committed: Array<Parameters<EventSink.EventSinkV2["Service"]["commitCommand"]>[0]> = [];
+  } as unknown as ThreadProjection;
+  const committed: Array<Parameters<EventSink.EventSink["Service"]["commitCommand"]>[0]> = [];
   const layer = ProviderRuntimeRecovery.layer.pipe(
     Layer.provide(ServerSettings.layerTest()),
     Layer.provide(
       Layer.mergeAll(
-        Layer.mock(ProjectionStore.ProjectionStoreV2)({
+        Layer.mock(ProjectionStore.ProjectionStore)({
           getRecoveryThreadIds: () => Effect.succeed([parentThreadId, childThreadId]),
           getRuntimeRecoveryProjection: (threadId) =>
             Effect.succeed(threadId === parentThreadId ? parentProjection : childProjection),
         }),
-        Layer.mock(EventSink.EventSinkV2)({
+        Layer.mock(EventSink.EventSink)({
           commitCommand: (input) => {
             committed.push(input);
             return Effect.succeed({ committed: true, cancelledEffectCount: 0 } as never);
           },
         }),
         IdAllocator.layer,
-        Layer.mock(EffectWorker.OrchestrationEffectWorkerV2)({
+        Layer.mock(EffectWorker.OrchestrationEffectWorker)({
           runRecoveryOnce: Effect.succeed(false),
         }),
-        Layer.mock(EffectOutbox.EffectOutboxV2)({
+        Layer.mock(EffectOutbox.EffectOutbox)({
           reconcileAfterProcessLoss: Effect.succeed({ requeued: 0, cancelled: 0 }),
         }),
       ),
@@ -958,7 +958,7 @@ it.effect(
     const claudeInstanceId = ProviderInstanceId.make("claude");
     const secondaryInstanceId = ProviderInstanceId.make("claude-secondary");
     const subagentInstanceId = ProviderInstanceId.make("claude-subagent");
-    let committedInput: Parameters<EventSink.EventSinkV2["Service"]["commitCommand"]>[0] | null =
+    let committedInput: Parameters<EventSink.EventSink["Service"]["commitCommand"]>[0] | null =
       null;
     const projection = {
       thread: { id: threadId },
@@ -1055,26 +1055,26 @@ it.effect(
           providerInstanceId: subagentInstanceId,
         },
       ],
-    } as unknown as OrchestrationV2ThreadProjection;
+    } as unknown as ThreadProjection;
     const layer = ProviderRuntimeRecovery.layer.pipe(
       Layer.provide(ServerSettings.layerTest()),
       Layer.provide(
         Layer.mergeAll(
-          Layer.mock(ProjectionStore.ProjectionStoreV2)({
+          Layer.mock(ProjectionStore.ProjectionStore)({
             getRecoveryThreadIds: () => Effect.succeed([threadId]),
             getRuntimeRecoveryProjection: () => Effect.succeed(projection),
           }),
-          Layer.mock(EventSink.EventSinkV2)({
+          Layer.mock(EventSink.EventSink)({
             commitCommand: (input) => {
               committedInput = input;
               return Effect.succeed({ committed: true, cancelledEffectCount: 0 } as never);
             },
           }),
           IdAllocator.layer,
-          Layer.mock(EffectWorker.OrchestrationEffectWorkerV2)({
+          Layer.mock(EffectWorker.OrchestrationEffectWorker)({
             runRecoveryOnce: Effect.succeed(false),
           }),
-          Layer.mock(EffectOutbox.EffectOutboxV2)({
+          Layer.mock(EffectOutbox.EffectOutbox)({
             listByCommandId: () => Effect.succeed([]),
             reconcileAfterProcessLoss: Effect.succeed({ requeued: 0, cancelled: 0 }),
           }),
@@ -1157,7 +1157,7 @@ it.effect(
     const orphanWaitNodeId = NodeId.make("node_recovery_orphan_wait");
     const persistentMonitorNodeId = NodeId.make("node_recovery_persistent_monitor");
     const codexInstanceId = ProviderInstanceId.make("codex");
-    let committedInput: Parameters<EventSink.EventSinkV2["Service"]["commitCommand"]>[0] | null =
+    let committedInput: Parameters<EventSink.EventSink["Service"]["commitCommand"]>[0] | null =
       null;
     const projection = {
       thread: { id: threadId, providerInstanceId: codexInstanceId },
@@ -1212,26 +1212,26 @@ it.effect(
           input: { persistent: true, command: "tail -f" },
         },
       ],
-    } as unknown as OrchestrationV2ThreadProjection;
+    } as unknown as ThreadProjection;
     const layer = ProviderRuntimeRecovery.layer.pipe(
       Layer.provide(ServerSettings.layerTest()),
       Layer.provide(
         Layer.mergeAll(
-          Layer.mock(ProjectionStore.ProjectionStoreV2)({
+          Layer.mock(ProjectionStore.ProjectionStore)({
             getRecoveryThreadIds: () => Effect.succeed([threadId]),
             getRuntimeRecoveryProjection: () => Effect.succeed(projection),
           }),
-          Layer.mock(EventSink.EventSinkV2)({
+          Layer.mock(EventSink.EventSink)({
             commitCommand: (input) => {
               committedInput = input;
               return Effect.succeed({ committed: true, cancelledEffectCount: 0 } as never);
             },
           }),
           IdAllocator.layer,
-          Layer.mock(EffectWorker.OrchestrationEffectWorkerV2)({
+          Layer.mock(EffectWorker.OrchestrationEffectWorker)({
             runRecoveryOnce: Effect.succeed(false),
           }),
-          Layer.mock(EffectOutbox.EffectOutboxV2)({
+          Layer.mock(EffectOutbox.EffectOutbox)({
             listByCommandId: () => Effect.succeed([]),
             reconcileAfterProcessLoss: Effect.succeed({ requeued: 0, cancelled: 0 }),
           }),
@@ -1277,7 +1277,7 @@ it.effect(
     const staleItemId = TurnItemId.make("turn_item_recovery_subagent_stale");
     const doneItemId = TurnItemId.make("turn_item_recovery_subagent_done");
     const claudeInstanceId = ProviderInstanceId.make("claude");
-    let committedInput: Parameters<EventSink.EventSinkV2["Service"]["commitCommand"]>[0] | null =
+    let committedInput: Parameters<EventSink.EventSink["Service"]["commitCommand"]>[0] | null =
       null;
     const projection = {
       thread: { id: threadId },
@@ -1342,26 +1342,26 @@ it.effect(
           providerInstanceId: claudeInstanceId,
         },
       ],
-    } as unknown as OrchestrationV2ThreadProjection;
+    } as unknown as ThreadProjection;
     const layer = ProviderRuntimeRecovery.layer.pipe(
       Layer.provide(ServerSettings.layerTest()),
       Layer.provide(
         Layer.mergeAll(
-          Layer.mock(ProjectionStore.ProjectionStoreV2)({
+          Layer.mock(ProjectionStore.ProjectionStore)({
             getRecoveryThreadIds: () => Effect.succeed([threadId]),
             getRuntimeRecoveryProjection: () => Effect.succeed(projection),
           }),
-          Layer.mock(EventSink.EventSinkV2)({
+          Layer.mock(EventSink.EventSink)({
             commitCommand: (input) => {
               committedInput = input;
               return Effect.succeed({ committed: true, cancelledEffectCount: 0 } as never);
             },
           }),
           IdAllocator.layer,
-          Layer.mock(EffectWorker.OrchestrationEffectWorkerV2)({
+          Layer.mock(EffectWorker.OrchestrationEffectWorker)({
             runRecoveryOnce: Effect.succeed(false),
           }),
-          Layer.mock(EffectOutbox.EffectOutboxV2)({
+          Layer.mock(EffectOutbox.EffectOutbox)({
             listByCommandId: () => Effect.succeed([]),
             reconcileAfterProcessLoss: Effect.succeed({ requeued: 0, cancelled: 0 }),
           }),
@@ -1445,7 +1445,7 @@ it.effect("leaves delegated tasks to their own child threads after process loss"
     providerInstanceId: claudeInstanceId,
     title: `subagent ${subagentId}`,
   });
-  let committedInput: Parameters<EventSink.EventSinkV2["Service"]["commitCommand"]>[0] | null =
+  let committedInput: Parameters<EventSink.EventSink["Service"]["commitCommand"]>[0] | null =
     null;
   const projection = {
     thread: { id: threadId, providerInstanceId: claudeInstanceId },
@@ -1502,26 +1502,26 @@ it.effect("leaves delegated tasks to their own child threads after process loss"
       subagentItem(runningTaskId, runningRunId, "app_owned"),
       subagentItem(nativeSubagentId, settledRunId, "provider_native"),
     ],
-  } as unknown as OrchestrationV2ThreadProjection;
+  } as unknown as ThreadProjection;
   const layer = ProviderRuntimeRecovery.layer.pipe(
     Layer.provide(ServerSettings.layerTest()),
     Layer.provide(
       Layer.mergeAll(
-        Layer.mock(ProjectionStore.ProjectionStoreV2)({
+        Layer.mock(ProjectionStore.ProjectionStore)({
           getRecoveryThreadIds: () => Effect.succeed([threadId]),
           getRuntimeRecoveryProjection: () => Effect.succeed(projection),
         }),
-        Layer.mock(EventSink.EventSinkV2)({
+        Layer.mock(EventSink.EventSink)({
           commitCommand: (input) => {
             committedInput = input;
             return Effect.succeed({ committed: true, cancelledEffectCount: 0 } as never);
           },
         }),
         IdAllocator.layer,
-        Layer.mock(EffectWorker.OrchestrationEffectWorkerV2)({
+        Layer.mock(EffectWorker.OrchestrationEffectWorker)({
           runRecoveryOnce: Effect.succeed(false),
         }),
-        Layer.mock(EffectOutbox.EffectOutboxV2)({
+        Layer.mock(EffectOutbox.EffectOutbox)({
           listByCommandId: () => Effect.succeed([]),
           reconcileAfterProcessLoss: Effect.succeed({ requeued: 0, cancelled: 0 }),
         }),

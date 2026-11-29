@@ -7,7 +7,7 @@ import * as Layer from "effect/Layer";
 export class ThreadCommandExecutor extends Context.Service<
   ThreadCommandExecutor,
   KeyedLock.KeyedLock<ThreadId>
->()("t3/orchestration-v2/ThreadCommandExecutor") {}
+>()("simplcode/engine/ThreadCommandExecutor") {}
 
 const make = Effect.gen(function* () {
   return ThreadCommandExecutor.of(yield* KeyedLock.make<ThreadId>());

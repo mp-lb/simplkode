@@ -4,12 +4,12 @@ import * as Ref from "effect/Ref";
 import {
   CommandId,
   type MessageId,
-  type OrchestrationV2ContextHandoff,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2ProviderThread,
-  type OrchestrationV2Run,
-  type OrchestrationV2ThreadProjection,
-  type OrchestrationV2TurnItem,
+  type ContextHandoff,
+  type DomainEvent,
+  type ProviderThread,
+  type Run,
+  type ThreadProjection,
+  type TurnItem,
   type ProviderSessionId,
   resolveProviderInstanceEnabled,
   type RunId,
@@ -18,7 +18,7 @@ import {
 import {
   latestExecutedRun,
   latestRootProviderFailure,
-} from "@mp-lb/simplcode-shared/orchestrationV2ThreadError";
+} from "@mp-lb/simplcode-shared/engineThreadError";
 import { modelSelectionsEqual } from "@mp-lb/simplcode-shared/model";
 import { modelSwitchSince } from "../providerSessions/modelSwitch.ts";
 import { contextBoundaryOrdinal } from "../providerSessions/contextBoundary.ts";
@@ -51,9 +51,9 @@ import {
 import type { OrchestratorContext } from "../commands/orchestratorContext.ts";
 
 function appendContextHandoffId(
-  handoffIds: OrchestrationV2ProviderThread["handoffIds"],
-  handoffId: OrchestrationV2ContextHandoff["id"] | null,
-): OrchestrationV2ProviderThread["handoffIds"] {
+  handoffIds: ProviderThread["handoffIds"],
+  handoffId: ContextHandoff["id"] | null,
+): ProviderThread["handoffIds"] {
   return handoffId === null ? handoffIds : Array.from(new Set([...handoffIds, handoffId]));
 }
 
@@ -206,9 +206,9 @@ export const makeQueuedRunStart = (ctx: OrchestratorContext) => {
   });
 
   const isStaleQuestionWake = Effect.fn("Orchestrator.isStaleQuestionWake")(function* (
-    projection: Pick<OrchestrationV2ThreadProjection, "thread" | "subagents">,
+    projection: Pick<ThreadProjection, "thread" | "subagents">,
     messageId: MessageId,
-    notification: OrchestrationV2ThreadProjection["messages"][number]["notification"],
+    notification: ThreadProjection["messages"][number]["notification"],
   ) {
     if (notification?.source.kind !== "delegated_task" || notification.outcome !== "updated")
       return false;
@@ -245,9 +245,9 @@ export const makeQueuedRunStart = (ctx: OrchestratorContext) => {
   });
 
   const cancelStaleQuestionWakes = Effect.fn("Orchestrator.cancelStaleQuestionWakes")(function* (
-    projection: OrchestrationV2ThreadProjection,
+    projection: ThreadProjection,
   ) {
-    const events = yield* Ref.make<Array<OrchestrationV2DomainEvent>>([]);
+    const events = yield* Ref.make<Array<DomainEvent>>([]);
     for (const run of projection.runs) {
       if (run.status !== "queued") continue;
       const message = projection.messages.find((candidate) => candidate.id === run.userMessageId);
@@ -419,7 +419,7 @@ export const makeQueuedRunStart = (ctx: OrchestratorContext) => {
       const legacyQueuedTurnItem = projection.turnItems.find(
         (
           candidate,
-        ): candidate is Extract<OrchestrationV2TurnItem, { readonly type: "user_message" }> =>
+        ): candidate is Extract<TurnItem, { readonly type: "user_message" }> =>
           candidate.type === "user_message" &&
           candidate.runId === queuedRun.id &&
           candidate.messageId === queuedRun.userMessageId,
@@ -483,7 +483,7 @@ export const makeQueuedRunStart = (ctx: OrchestratorContext) => {
               storedProviderThread.nativeThreadRef !== null)
           ? undefined
           : storedProviderThread;
-      const queuedProviderThread: OrchestrationV2ProviderThread = targetProviderThread ?? {
+      const queuedProviderThread: ProviderThread = targetProviderThread ?? {
         id: idAllocator.derive.providerThread({
           driver: targetAdapter.driver,
           // The queue reserved `pending:<run>` for this run; another run may have taken it. An edit
@@ -745,7 +745,7 @@ export const makeQueuedRunStart = (ctx: OrchestratorContext) => {
               }),
           ),
         ));
-      const providerThread: OrchestrationV2ProviderThread = {
+      const providerThread: ProviderThread = {
         ...deliveryProviderThread,
         providerSessionId,
         status: deliveryProviderThread.status === "error" ? "error" : "not_loaded",
@@ -769,7 +769,7 @@ export const makeQueuedRunStart = (ctx: OrchestratorContext) => {
           ))
           ? "explicit-queue"
           : "automatic-queue";
-      const startingRun: OrchestrationV2Run = {
+      const startingRun: Run = {
         ...queuedRun,
         providerThreadId: queuedProviderThread.id,
         ordinal,
@@ -790,7 +790,7 @@ export const makeQueuedRunStart = (ctx: OrchestratorContext) => {
           queueDelivery,
         ),
       };
-      const userTurnItem: OrchestrationV2TurnItem = {
+      const userTurnItem: TurnItem = {
         ...(legacyQueuedTurnItem ?? {
           id: idAllocator.derive.userTurnItem({ messageId: queuedMessage.id }),
           threadId,
@@ -829,7 +829,7 @@ export const makeQueuedRunStart = (ctx: OrchestratorContext) => {
         updatedAt: now,
         ...(activeHandoff === null ? modelSwitchSince(projection, queuedRun.modelSelection) : {}),
       };
-      const handoffTurnItem: OrchestrationV2TurnItem | null =
+      const handoffTurnItem: TurnItem | null =
         activeHandoff === null
           ? null
           : {
@@ -870,7 +870,7 @@ export const makeQueuedRunStart = (ctx: OrchestratorContext) => {
               strategy: activeHandoff.strategy,
               summary: activeHandoff.summaryText,
             };
-      const executionIdentityEvents: ReadonlyArray<Omit<OrchestrationV2DomainEvent, "id">> =
+      const executionIdentityEvents: ReadonlyArray<Omit<DomainEvent, "id">> =
         reusableCheckpointScope === undefined ||
         storedProviderThread.id !== queuedProviderThread.id ||
         attempt.providerInstanceId !== queuedRun.providerInstanceId

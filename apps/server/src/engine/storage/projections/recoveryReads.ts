@@ -1,7 +1,7 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import { RunId, ThreadId } from "@mp-lb/simplcode-contracts";
-import { threadErrorSummary } from "@mp-lb/simplcode-shared/orchestrationV2ThreadError";
+import { threadErrorSummary } from "@mp-lb/simplcode-shared/engineThreadError";
 import {
   isProjectionStoreThreadNotFoundError,
   ProjectionStoreReadError,
@@ -34,13 +34,13 @@ import {
   type PayloadRow,
 } from "./projectionCodecs.ts";
 import type { ProjectionSql } from "./projectionSql.ts";
-import type { ProjectionStoreV2Shape } from "./ProjectionStore.ts";
+import type { ProjectionStoreShape } from "./ProjectionStore.ts";
 
 /** What recovery reads after a restart or a usage limit. */
 export const makeRecoveryReads = (ctx: ProjectionSql) => {
   const { LIVE_NODES_INDEX, sql } = ctx;
   const getLimitRecoveryCandidates = Effect.fn("ProjectionStore.getLimitRecoveryCandidates")(
-    function* (options: Parameters<ProjectionStoreV2Shape["getLimitRecoveryCandidates"]>[0]) {
+    function* (options: Parameters<ProjectionStoreShape["getLimitRecoveryCandidates"]>[0]) {
       const rows = yield* sql<{
         readonly payload_json: string;
         readonly run_id: string;
@@ -508,7 +508,7 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
     Effect.mapError((cause) => new ProjectionStoreSetupError({ cause })),
   );
 
-  const getRuntimeRecoveryProjection: ProjectionStoreV2Shape["getRuntimeRecoveryProjection"] =
+  const getRuntimeRecoveryProjection: ProjectionStoreShape["getRuntimeRecoveryProjection"] =
     Effect.fn("ProjectionStore.getRuntimeRecoveryProjection")(
       function* (threadId) {
         const threadRows = yield* sql<PayloadRow>`

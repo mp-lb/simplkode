@@ -96,7 +96,7 @@ export const makeSessionSubscribers = (ctx: SessionManagerContext) => {
   ) =>
     activity.pipe(
       Effect.catchCause((cause) =>
-        Effect.logWarning("orchestration-v2.driver-session.activity-failed", {
+        Effect.logWarning("engine.driver-session.activity-failed", {
           providerSessionId,
           cause,
         }),

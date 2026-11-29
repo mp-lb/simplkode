@@ -1,10 +1,10 @@
 import * as KeyedLock from "@mp-lb/simplcode-shared/KeyedLock";
 import * as Effect from "effect/Effect";
 import {
-  isOrchestrationV2WorkActive,
-  type OrchestrationV2AppThread,
-  type OrchestrationV2Run,
-  type OrchestrationV2Subagent,
+  isWorkActive,
+  type AppThread,
+  type Run,
+  type Subagent,
   type ProviderInstanceId,
   type ThreadId,
 } from "@mp-lb/simplcode-contracts";
@@ -13,10 +13,10 @@ import type { SessionManagerContext } from "./sessionManagerContext.ts";
 
 /** Matches planDelegatedCompletionDelivery: true while a delegated task's result still wakes the thread. */
 export const delegatedTaskWillWake = (records: {
-  readonly thread: Pick<OrchestrationV2AppThread, "archivedAt" | "deletedAt">;
-  readonly runs: ReadonlyArray<Pick<OrchestrationV2Run, "id" | "delegatedCompletion">>;
+  readonly thread: Pick<AppThread, "archivedAt" | "deletedAt">;
+  readonly runs: ReadonlyArray<Pick<Run, "id" | "delegatedCompletion">>;
   readonly subagents: ReadonlyArray<
-    Pick<OrchestrationV2Subagent, "origin" | "status" | "runId" | "completionDelivery">
+    Pick<Subagent, "origin" | "status" | "runId" | "completionDelivery">
   >;
 }): boolean =>
   records.thread.archivedAt === null &&
@@ -26,7 +26,7 @@ export const delegatedTaskWillWake = (records: {
     const delivery = task.completionDelivery?.state;
     return (
       task.origin === "app_owned" &&
-      isOrchestrationV2WorkActive(task.status) &&
+      isWorkActive(task.status) &&
       run !== undefined &&
       (run.delegatedCompletion?.disposition ?? "open") === "open" &&
       delivery !== "acknowledged" &&

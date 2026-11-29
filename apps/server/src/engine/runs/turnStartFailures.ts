@@ -4,10 +4,10 @@ import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/Provider
 import {
   isDeliveredProviderTurn,
   NodeId,
-  type OrchestrationV2ProviderThread,
-  type OrchestrationV2Run,
-  type OrchestrationV2RunAttempt,
-  type OrchestrationV2ThreadProjection,
+  type ProviderThread,
+  type Run,
+  type RunAttempt,
+  type ThreadProjection,
   RunAttemptId,
   RunId,
 } from "@mp-lb/simplcode-contracts";
@@ -24,7 +24,7 @@ export class ProviderTurnStartError extends Schema.TaggedError<ProviderTurnStart
 ) {}
 
 /** Runs that ended without completing: their provider turn may still project as running. */
-const NON_COMPLETING_TERMINAL_RUN_STATUSES: ReadonlySet<OrchestrationV2Run["status"]> = new Set([
+const NON_COMPLETING_TERMINAL_RUN_STATUSES: ReadonlySet<Run["status"]> = new Set([
   "failed",
   "interrupted",
   "cancelled",
@@ -32,12 +32,12 @@ const NON_COMPLETING_TERMINAL_RUN_STATUSES: ReadonlySet<OrchestrationV2Run["stat
 ]);
 
 export function abandonedProviderTurns(
-  projection: Pick<OrchestrationV2ThreadProjection, "runs" | "attempts" | "providerTurns">,
-  run: Pick<OrchestrationV2Run, "ordinal">,
-  providerThreadId: OrchestrationV2ProviderThread["id"],
+  projection: Pick<ThreadProjection, "runs" | "attempts" | "providerTurns">,
+  run: Pick<Run, "ordinal">,
+  providerThreadId: ProviderThread["id"],
 ) {
   const attemptsByRun = Map.groupBy(projection.attempts, (attempt) => attempt.runId);
-  const abandonedRuns = new Map<string | null, OrchestrationV2Run>();
+  const abandonedRuns = new Map<string | null, Run>();
   for (const previous of projection.runs) {
     if (
       previous.ordinal >= run.ordinal ||
@@ -71,11 +71,11 @@ export const CUT_TURN_SETTLED = "cut-turn-settled";
  * left to tell, and an interrupted turn the adapter only remembered in memory is lost with its session.
  */
 export function unsettledStoppedProviderTurn(
-  projection: Pick<OrchestrationV2ThreadProjection, "runs" | "providerTurns">,
-  run: Pick<OrchestrationV2Run, "ordinal">,
-  providerThread: Pick<OrchestrationV2ProviderThread, "id" | "nativeThreadRef">,
+  projection: Pick<ThreadProjection, "runs" | "providerTurns">,
+  run: Pick<Run, "ordinal">,
+  providerThread: Pick<ProviderThread, "id" | "nativeThreadRef">,
 ) {
-  const previous = projection.runs.reduce<OrchestrationV2Run | undefined>(
+  const previous = projection.runs.reduce<Run | undefined>(
     (latest, candidate) =>
       candidate.ordinal < run.ordinal &&
       candidate.providerThreadId === providerThread.id &&
@@ -145,11 +145,11 @@ export const refusedBeforePrompt = (error: unknown): boolean =>
  */
 export const nativeSessionMissesKeptTurns = (
   projection: Pick<
-    OrchestrationV2ThreadProjection,
+    ThreadProjection,
     "thread" | "runs" | "attempts" | "providerTurns" | "contextHandoffs"
   >,
-  providerThread: OrchestrationV2ProviderThread,
-  run: OrchestrationV2Run,
+  providerThread: ProviderThread,
+  run: Run,
 ): boolean => {
   const nativeId = providerThread.nativeThreadRef?.nativeId;
   if (nativeId === undefined) return false;
@@ -158,7 +158,7 @@ export const nativeSessionMissesKeptTurns = (
   );
   const accepted = projection.attempts.filter((attempt) => acceptedAttemptIds.has(attempt.id));
   const runsById = new Map(projection.runs.map((source) => [source.id, source]));
-  const ordinalOf = (attempt: OrchestrationV2RunAttempt) =>
+  const ordinalOf = (attempt: RunAttempt) =>
     runsById.get(attempt.runId)?.ordinal ?? 0;
   const newest = accepted
     .filter((attempt) => attempt.providerThreadId === providerThread.id)

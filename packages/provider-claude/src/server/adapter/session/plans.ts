@@ -2,10 +2,10 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
 import type {
-  OrchestrationV2ExecutionNode,
-  OrchestrationV2PlanArtifact,
-  OrchestrationV2PlanStep,
-  OrchestrationV2TurnItem,
+  ExecutionNode,
+  PlanArtifact,
+  PlanStep,
+  TurnItem,
 } from "@mp-lb/simplcode-contracts";
 import { CLAUDE_PROVIDER } from "../constants.ts";
 import type { ActiveClaudeTurnContext } from "../sessionState.ts";
@@ -22,7 +22,7 @@ export const makeClaudeSessionPlans = (
     readonly context: ActiveClaudeTurnContext;
     readonly nativeItemId: string;
     readonly kind: "todo_list";
-    readonly steps?: ReadonlyArray<OrchestrationV2PlanStep>;
+    readonly steps?: ReadonlyArray<PlanStep>;
   }) {
     const updatedAt = yield* DateTime.now;
     const projectionNativeItemId = `${input.kind}:${input.nativeItemId}`;
@@ -49,7 +49,7 @@ export const makeClaudeSessionPlans = (
     const todoStatus = steps.every((step) => step.status === "completed")
       ? "completed"
       : "active";
-    const plan: OrchestrationV2PlanArtifact = {
+    const plan: PlanArtifact = {
       id: planId,
       threadId: input.context.input.threadId,
       runId: input.context.input.runId,
@@ -58,7 +58,7 @@ export const makeClaudeSessionPlans = (
       status: todoStatus,
       steps,
     };
-    const node: OrchestrationV2ExecutionNode = {
+    const node: ExecutionNode = {
       id: nodeId,
       threadId: input.context.input.threadId,
       runId: input.context.input.runId,
@@ -94,7 +94,7 @@ export const makeClaudeSessionPlans = (
       completedAt: updatedAt,
       updatedAt,
     };
-    const turnItem: OrchestrationV2TurnItem = { ...common, type: "todo_list", planId, steps };
+    const turnItem: TurnItem = { ...common, type: "todo_list", planId, steps };
     const latestPlanKey = `${input.context.input.threadId}:${input.kind}`;
     const previousPlan = (yield* Ref.get(latestPlanByKind)).get(latestPlanKey);
     yield* Effect.all(

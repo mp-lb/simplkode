@@ -5,26 +5,26 @@ import * as Ref from "effect/Ref";
 import * as RunExecutionService from "./RunExecutionService.ts";
 import {
   CommandId,
-  type OrchestrationV2AppThread,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2ProviderThread,
-  type OrchestrationV2ProviderTurn,
-  type OrchestrationV2Run,
-  type OrchestrationV2ServerCommand,
-  type OrchestrationV2ThreadProjection,
-  type OrchestrationV2TurnItem,
+  type AppThread,
+  type DomainEvent,
+  type ProviderThread,
+  type ProviderTurn,
+  type Run,
+  type ServerCommand,
+  type ThreadProjection,
+  type TurnItem,
   type RunId,
   type ThreadId,
 } from "@mp-lb/simplcode-contracts";
 import {
   latestExecutedRun,
   latestRootProviderFailure,
-} from "@mp-lb/simplcode-shared/orchestrationV2ThreadError";
+} from "@mp-lb/simplcode-shared/engineThreadError";
 import {
   pendingBackgroundTurnItems,
-} from "@mp-lb/simplcode-shared/orchestrationV2PendingBackgroundWork";
+} from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
 import { isBufferedProviderNotification } from "../subagents/NotificationMailbox.ts";
-import type { PendingOrchestrationEffectV2 } from "../effects/EffectOutbox.ts";
+import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 import { makeInterruptResultTurnItem } from "./runInterruptResult.ts";
 import { OrchestratorProjectionError } from "../commands/OrchestratorErrors.ts";
 import type { OrchestratorContext } from "../commands/orchestratorContext.ts";
@@ -55,15 +55,15 @@ export const makeRunSettlement = (
   } = ctx;
   const settleBackgroundWork = Effect.fn("Orchestrator.settleBackgroundWork")(function* (input: {
     readonly command: Extract<
-      OrchestrationV2ServerCommand,
+      ServerCommand,
       { readonly type: "run.interrupt" | "thread.background-work.settle" }
     >;
-    readonly events: Ref.Ref<Array<OrchestrationV2DomainEvent>>;
+    readonly events: Ref.Ref<Array<DomainEvent>>;
     readonly projection: Pick<
-      OrchestrationV2ThreadProjection,
+      ThreadProjection,
       "runs" | "nodes" | "subagents" | "turnItems" | "providerThreads"
     >;
-    readonly stoppedProviderThreadId: OrchestrationV2ProviderThread["id"] | null;
+    readonly stoppedProviderThreadId: ProviderThread["id"] | null;
     readonly throughRunOrdinal: number;
     readonly now: DateTime.Utc;
   }) {
@@ -72,7 +72,7 @@ export const makeRunSettlement = (
     const childThreadIds = new Set<ThreadId>();
     const liveness = new Map<string, boolean>();
     const hasLiveSession = Effect.fn("Orchestrator.hasLiveSession")(function* (
-      providerThreadId: OrchestrationV2ProviderThread["id"],
+      providerThreadId: ProviderThread["id"],
     ) {
       const known = liveness.get(providerThreadId);
       if (known !== undefined) return known;
@@ -89,7 +89,7 @@ export const makeRunSettlement = (
       return live;
     });
     const stillReportsBackgroundWork = Effect.fnUntraced(function* (
-      providerThread: OrchestrationV2ProviderThread,
+      providerThread: ProviderThread,
     ) {
       if (providerThread.providerSessionId == null) return false;
       const session = yield* providerSessions
@@ -176,15 +176,15 @@ export const makeRunSettlement = (
 
   const runInterruptReason = Effect.fnUntraced(function* (
     command: Extract<
-      OrchestrationV2ServerCommand,
+      ServerCommand,
       { readonly type: "run.interrupt" | "thread.background-work.settle" }
     >,
-    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
+    events: Ref.Ref<Array<DomainEvent>>,
     runId: RunId,
   ) {
     const isRequest = (
-      item: OrchestrationV2TurnItem,
-    ): item is Extract<OrchestrationV2TurnItem, { readonly type: "run_interrupt_request" }> =>
+      item: TurnItem,
+    ): item is Extract<TurnItem, { readonly type: "run_interrupt_request" }> =>
       item.runId === runId && item.type === "run_interrupt_request";
     const pending = (yield* Ref.get(events))
       .flatMap((event) => (event.type === "turn-item.updated" ? [event.payload] : []))
@@ -203,11 +203,11 @@ export const makeRunSettlement = (
   // native turn already died, or its final write failed when storage filled.
   const settleInterruptedRun = Effect.fn("Orchestrator.settleInterruptedRun")(function* (input: {
     readonly command: Extract<
-      OrchestrationV2ServerCommand,
+      ServerCommand,
       { readonly type: "run.interrupt" | "thread.background-work.settle" }
     >;
     readonly projection: Pick<
-      OrchestrationV2ThreadProjection,
+      ThreadProjection,
       | "runs"
       | "attempts"
       | "nodes"
@@ -217,9 +217,9 @@ export const makeRunSettlement = (
       | "turnItems"
       | "providerThreads"
     >;
-    readonly providerTurn: OrchestrationV2ProviderTurn;
-    readonly events: Ref.Ref<Array<OrchestrationV2DomainEvent>>;
-    readonly effects: Ref.Ref<Array<PendingOrchestrationEffectV2>>;
+    readonly providerTurn: ProviderTurn;
+    readonly events: Ref.Ref<Array<DomainEvent>>;
+    readonly effects: Ref.Ref<Array<PendingOrchestrationEffect>>;
     readonly now: DateTime.Utc;
   }) {
     const attempt = input.projection.attempts.find(
@@ -392,19 +392,19 @@ export const makeRunSettlement = (
             runId: run.id,
             scopeId,
           },
-        } satisfies PendingOrchestrationEffectV2,
+        } satisfies PendingOrchestrationEffect,
       ]);
     }
   });
 
   const markStoppedRun = Effect.fnUntraced(function* (input: {
     readonly command: Extract<
-      OrchestrationV2ServerCommand,
+      ServerCommand,
       { readonly type: "run.interrupt" | "thread.stop" }
     >;
-    readonly events: Ref.Ref<Array<OrchestrationV2DomainEvent>>;
-    readonly thread: OrchestrationV2AppThread;
-    readonly run: OrchestrationV2Run;
+    readonly events: Ref.Ref<Array<DomainEvent>>;
+    readonly thread: AppThread;
+    readonly run: Run;
     readonly now: DateTime.Utc;
   }) {
     const { command, events, thread, run, now } = input;
@@ -451,11 +451,11 @@ export const makeRunSettlement = (
 
   const holdStoppedThread = Effect.fn("Orchestrator.holdStoppedThread")(function* (input: {
     readonly command: Extract<
-      OrchestrationV2ServerCommand,
+      ServerCommand,
       { readonly type: "run.interrupt" | "thread.stop" }
     >;
-    readonly events: Ref.Ref<Array<OrchestrationV2DomainEvent>>;
-    readonly projection: Pick<OrchestrationV2ThreadProjection, "thread" | "runs" | "subagents">;
+    readonly events: Ref.Ref<Array<DomainEvent>>;
+    readonly projection: Pick<ThreadProjection, "thread" | "runs" | "subagents">;
     readonly cohortRunIds: ReadonlyArray<RunId>;
     readonly now: DateTime.Utc;
   }) {

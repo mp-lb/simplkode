@@ -1,7 +1,7 @@
 import { assert } from "@effect/vitest";
 import type { ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
 
-import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
+import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import {
   assertBaseProjection,
   assertRunOrdinals,
@@ -27,7 +27,7 @@ function outboundOfType(transcript: ProviderReplayTranscript, type: string) {
 
 /** Stop kills Pi; read the stopped turn's session-tree user entry first. */
 export function assertPiThreadRollbackAfterStopOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   assertBaseProjection({ result, transcript, runCount: 4 });

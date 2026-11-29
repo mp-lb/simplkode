@@ -1,12 +1,12 @@
 import type {
   ChatAttachment,
   ModelSelection,
-  OrchestrationV2ThreadProjection,
+  ThreadProjection,
   ThreadTokenUsageSnapshot,
-  OrchestrationV2ContextHandoff,
-  OrchestrationV2HistoricalMessage,
-  OrchestrationV2ProviderThread,
-  OrchestrationV2TurnItem,
+  ContextHandoff,
+  HistoricalMessage,
+  ProviderThread,
+  TurnItem,
 } from "@mp-lb/simplcode-contracts";
 import { withMessageSenderNote } from "@mp-lb/simplcode-contracts";
 
@@ -21,8 +21,8 @@ export const handoffTokenCapConfig = Config.Int("T3CODE_CONTEXT_HANDOFF_TOKEN_CA
 
 // Only accepted roots with matching native identity count; row reuse must not revive old usage.
 export function latestNativeContextUsage(
-  projection: Pick<OrchestrationV2ThreadProjection, "providerTurns" | "attempts" | "runs">,
-  providerThread: OrchestrationV2ProviderThread,
+  projection: Pick<ThreadProjection, "providerTurns" | "attempts" | "runs">,
+  providerThread: ProviderThread,
 ) {
   const nativeId = providerThread.nativeThreadRef?.nativeId;
   if (nativeId === undefined) return undefined;
@@ -110,7 +110,7 @@ export function handoffBudget(input: {
   readonly tokenCap: number;
   readonly userText: string;
   readonly attachments: ReadonlyArray<ChatAttachment>;
-  readonly providerThread: OrchestrationV2ProviderThread;
+  readonly providerThread: ProviderThread;
   readonly nativeContextEstimate: number;
   readonly modelContextWindow?: number | undefined;
 }): number {
@@ -132,8 +132,8 @@ export function handoffBudget(input: {
 }
 
 export function historicalMessage(
-  item: OrchestrationV2TurnItem,
-): OrchestrationV2HistoricalMessage | null {
+  item: TurnItem,
+): HistoricalMessage | null {
   let text: string;
   switch (item.type) {
     case "user_message":
@@ -173,12 +173,12 @@ export function historicalMessage(
   };
 }
 
-function renderHistoricalMessage(message: OrchestrationV2HistoricalMessage): string {
+function renderHistoricalMessage(message: HistoricalMessage): string {
   return `[Historical ${message.role}; ${message.kind}; thread=${message.threadId}; run=${message.runId ?? "imported"}; item=${message.itemId}; provider-thread=${message.providerThreadId ?? "none"}; status=${message.status}${message.runStatus === undefined ? "" : `; run-status=${message.runStatus}`}]\n${message.text}`;
 }
 
 export function historyResponseItems(
-  messages: ReadonlyArray<OrchestrationV2HistoricalMessage>,
+  messages: ReadonlyArray<HistoricalMessage>,
   context: string,
 ) {
   return [
@@ -197,7 +197,7 @@ export function historyResponseItems(
 }
 
 export function renderHistory(
-  messages: ReadonlyArray<OrchestrationV2HistoricalMessage>,
+  messages: ReadonlyArray<HistoricalMessage>,
   context: string,
 ): string {
   return [context, ...messages.map(renderHistoricalMessage)].join("\n\n");
@@ -206,7 +206,7 @@ export function renderHistory(
 const jsonByteLength = (value: unknown) => Buffer.byteLength(JSON.stringify(value));
 
 export function historyCost(
-  messages: ReadonlyArray<OrchestrationV2HistoricalMessage>,
+  messages: ReadonlyArray<HistoricalMessage>,
   context: string,
 ): number {
   return (
@@ -220,7 +220,7 @@ export function historyCost(
 const MAX_LISTED_OMITTED_ITEMS = 20;
 
 export function selectHistory(input: {
-  readonly messages: ReadonlyArray<OrchestrationV2HistoricalMessage>;
+  readonly messages: ReadonlyArray<HistoricalMessage>;
   readonly coverage: string;
   readonly omittedItems?: number;
   readonly omittedItemIds?: ReadonlyArray<string>;
@@ -278,8 +278,8 @@ export function selectHistory(input: {
 
 export function handoffCoverage(input: {
   readonly threadId: string;
-  readonly coveredRunOrdinals: OrchestrationV2ContextHandoff["coveredRunOrdinals"];
-  readonly items: ReadonlyArray<OrchestrationV2TurnItem>;
+  readonly coveredRunOrdinals: ContextHandoff["coveredRunOrdinals"];
+  readonly items: ReadonlyArray<TurnItem>;
 }): string {
   return [
     `Provider context handoff. Thread: ${input.threadId}. Covered app runs: ${input.coveredRunOrdinals.from}-${input.coveredRunOrdinals.to}.`,

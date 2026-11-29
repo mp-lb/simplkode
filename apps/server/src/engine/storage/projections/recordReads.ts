@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import {
   type MessageId,
-  type OrchestrationV2ConversationMessage,
+  type ConversationMessage,
   type RunId,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
@@ -20,7 +20,7 @@ import {
 } from "./projectionCodecs.ts";
 import type { ProjectionSql } from "./projectionSql.ts";
 import type { ThreadRecordReads } from "./threadRecordReads.ts";
-import type { ProjectionStoreV2Shape } from "./ProjectionStore.ts";
+import type { ProjectionStoreShape } from "./ProjectionStore.ts";
 
 /** Point reads: a thread, run, message or turn item, queue state, counts and attachments. */
 export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
@@ -36,7 +36,7 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
       Effect.mapError((cause) => new ProjectionStoreReadError({ threadId, cause })),
     );
 
-  const getThread: ProjectionStoreV2Shape["getThread"] = Effect.fn("ProjectionStore.getThread")(
+  const getThread: ProjectionStoreShape["getThread"] = Effect.fn("ProjectionStore.getThread")(
     function* (threadId) {
       const thread = yield* selectThread(threadId);
       if (thread === null) return yield* new ProjectionStoreThreadNotFoundError({ threadId });
@@ -44,11 +44,11 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
     },
   );
 
-  const findThread: ProjectionStoreV2Shape["findThread"] = Effect.fn(
+  const findThread: ProjectionStoreShape["findThread"] = Effect.fn(
     "ProjectionStore.findThread",
   )(selectThread);
 
-  const getRunMessage: ProjectionStoreV2Shape["getRunMessage"] = (threadId, runId) =>
+  const getRunMessage: ProjectionStoreShape["getRunMessage"] = (threadId, runId) =>
     sql
       .withTransaction(
         Effect.gen(function* () {
@@ -66,7 +66,7 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
       )
       .pipe(Effect.mapError(controlReadError(threadId)));
 
-  const getDelegatedChildControls: ProjectionStoreV2Shape["getDelegatedChildControls"] = (
+  const getDelegatedChildControls: ProjectionStoreShape["getDelegatedChildControls"] = (
     threadId,
     { taskIds, windowSize },
   ) =>
@@ -143,7 +143,7 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
       )
       .pipe(Effect.mapError(controlReadError(threadId)));
 
-  const getRun: ProjectionStoreV2Shape["getRun"] = (threadId, runId) =>
+  const getRun: ProjectionStoreShape["getRun"] = (threadId, runId) =>
     sql
       .withTransaction(
         Effect.gen(function* () {
@@ -158,7 +158,7 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
       )
       .pipe(Effect.mapError(controlReadError(threadId)));
 
-  const canStartQueuedRun: ProjectionStoreV2Shape["canStartQueuedRun"] = (threadId) =>
+  const canStartQueuedRun: ProjectionStoreShape["canStartQueuedRun"] = (threadId) =>
     sql
       .withTransaction(
         Effect.gen(function* () {
@@ -177,7 +177,7 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
       )
       .pipe(Effect.mapError(controlReadError(threadId)));
 
-  const getHeldQueuedRuns: ProjectionStoreV2Shape["getHeldQueuedRuns"] = (threadId) =>
+  const getHeldQueuedRuns: ProjectionStoreShape["getHeldQueuedRuns"] = (threadId) =>
     sql<PayloadRow>`
         SELECT payload_json FROM orchestration_v2_projection_runs
         WHERE thread_id = ${threadId} AND status = 'queued'
@@ -188,7 +188,7 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
       Effect.mapError(controlReadError(threadId)),
     );
 
-  const getMessageCount: ProjectionStoreV2Shape["getMessageCount"] = (threadId) =>
+  const getMessageCount: ProjectionStoreShape["getMessageCount"] = (threadId) =>
     sql<{
       count: number;
     }>`SELECT COUNT(*) AS count FROM orchestration_v2_projection_messages WHERE thread_id = ${threadId}`.pipe(
@@ -199,7 +199,7 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
   // result, are a floor for the export. Other stored bytes are not: decoding drops fields. A
   // rolled back run is the only way the export hides a tool row. The output sum parses payloads,
   // so it runs only when the tool rows exceed `limit`.
-  const getTranscriptByteFloor: ProjectionStoreV2Shape["getTranscriptByteFloor"] = (
+  const getTranscriptByteFloor: ProjectionStoreShape["getTranscriptByteFloor"] = (
     threadId,
     limit,
   ) =>
@@ -230,21 +230,21 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
       Effect.map((rows) => rows[0]?.bytes ?? 0),
       Effect.mapError(controlReadError(threadId)),
     );
-  const getRunCount: ProjectionStoreV2Shape["getRunCount"] = (threadId) =>
+  const getRunCount: ProjectionStoreShape["getRunCount"] = (threadId) =>
     sql<{
       count: number;
     }>`SELECT COUNT(*) AS count FROM orchestration_v2_projection_runs WHERE thread_id = ${threadId}`.pipe(
       Effect.map((rows) => rows[0]?.count ?? 0),
       Effect.mapError(controlReadError(threadId)),
     );
-  const getSubagentCount: ProjectionStoreV2Shape["getSubagentCount"] = (threadId) =>
+  const getSubagentCount: ProjectionStoreShape["getSubagentCount"] = (threadId) =>
     sql<{
       count: number;
     }>`SELECT COUNT(*) AS count FROM orchestration_v2_projection_subagents WHERE thread_id = ${threadId}`.pipe(
       Effect.map((rows) => rows[0]?.count ?? 0),
       Effect.mapError(controlReadError(threadId)),
     );
-  const listAppOwnedChildThreadIds: ProjectionStoreV2Shape["listAppOwnedChildThreadIds"] = (
+  const listAppOwnedChildThreadIds: ProjectionStoreShape["listAppOwnedChildThreadIds"] = (
     threadId,
   ) =>
     sql<{ readonly child_thread_id: string }>`SELECT child_thread_id
@@ -254,7 +254,7 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
       Effect.map((rows) => [...new Set(rows.map((row) => ThreadId.make(row.child_thread_id)))]),
       Effect.mapError(controlReadError(threadId)),
     );
-  const hasPendingDelegatedCompletion: ProjectionStoreV2Shape["hasPendingDelegatedCompletion"] =
+  const hasPendingDelegatedCompletion: ProjectionStoreShape["hasPendingDelegatedCompletion"] =
     Effect.fn("ProjectionStore.hasPendingDelegatedCompletion")((childThreadId) =>
       sql`SELECT 1 FROM orchestration_v2_projection_subagents AS task
         LEFT JOIN orchestration_v2_projection_runs AS owner ON owner.run_id = task.run_id
@@ -268,14 +268,14 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
         Effect.mapError(controlReadError(childThreadId)),
       ),
     );
-  const getNextTurnItemOrdinal: ProjectionStoreV2Shape["getNextTurnItemOrdinal"] = (threadId) =>
+  const getNextTurnItemOrdinal: ProjectionStoreShape["getNextTurnItemOrdinal"] = (threadId) =>
     sql<{ ordinal: number | null }>`SELECT MAX(ordinal) AS ordinal
         FROM orchestration_v2_projection_turn_items WHERE thread_id = ${threadId}`.pipe(
       Effect.map((rows) => (rows[0]?.ordinal ?? 0) + 1),
       Effect.mapError(controlReadError(threadId)),
     );
 
-  const getTurnItem: ProjectionStoreV2Shape["getTurnItem"] = ({ threadId, itemId }) =>
+  const getTurnItem: ProjectionStoreShape["getTurnItem"] = ({ threadId, itemId }) =>
     sql<{ payload_json: string }>`SELECT payload_json
         FROM orchestration_v2_projection_turn_items
         WHERE turn_item_id = ${itemId} AND thread_id = ${threadId}`.pipe(
@@ -312,7 +312,7 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
     ];
   });
 
-  const getThreadAttachmentIds: ProjectionStoreV2Shape["getThreadAttachmentIds"] = Effect.fn(
+  const getThreadAttachmentIds: ProjectionStoreShape["getThreadAttachmentIds"] = Effect.fn(
     "ProjectionStore.getThreadAttachmentIds",
   )(
     function* (threadId) {
@@ -325,7 +325,7 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
   const getMessagesById = Effect.fn("ProjectionStore.getMessagesById")(
     function* (threadId: ThreadId, messageIds: ReadonlyArray<MessageId>) {
       if (messageIds.length === 0)
-        return new Map<MessageId, OrchestrationV2ConversationMessage>();
+        return new Map<MessageId, ConversationMessage>();
       const rows = yield* sql<PayloadRow>`
           SELECT message.payload_json
           FROM json_each(${encodeIdList([...new Set(messageIds)])}) AS requested

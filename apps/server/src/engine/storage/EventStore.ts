@@ -1,8 +1,8 @@
 import {
   type ApplicationStoredEvent,
   CommandId,
-  OrchestrationV2DomainEvent,
-  OrchestrationV2StoredEvent,
+  DomainEvent,
+  StoredEvent,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
 import * as Context from "effect/Context";
@@ -40,45 +40,45 @@ class EventStoreReadEventsError extends Schema.TaggedError<EventStoreReadEventsE
   }
 }
 
-const EventStoreV2Error = Schema.Union([
+const EventStoreError = Schema.Union([
   EventStoreAppendEventsError,
   EventStoreReadEventsError,
 ]);
-type EventStoreV2Error = typeof EventStoreV2Error.Type;
+type EventStoreError = typeof EventStoreError.Type;
 
-interface EventStoreV2Shape {
+interface EventStoreShape {
   readonly append: (input: {
     readonly commandId?: CommandId;
-    readonly events: ReadonlyArray<OrchestrationV2DomainEvent>;
-  }) => Effect.Effect<ReadonlyArray<OrchestrationV2StoredEvent>, EventStoreV2Error>;
+    readonly events: ReadonlyArray<DomainEvent>;
+  }) => Effect.Effect<ReadonlyArray<StoredEvent>, EventStoreError>;
   readonly read: (input?: {
     readonly afterSequence?: number;
     readonly throughSequence?: number;
     readonly threadId?: ThreadId;
-    readonly eventType?: OrchestrationV2DomainEvent["type"];
+    readonly eventType?: DomainEvent["type"];
     readonly limit?: number;
-  }) => Stream.Stream<OrchestrationV2StoredEvent, EventStoreV2Error>;
+  }) => Stream.Stream<StoredEvent, EventStoreError>;
   readonly readByCommandId: (input: {
     readonly commandId: CommandId;
-  }) => Stream.Stream<OrchestrationV2StoredEvent, EventStoreV2Error>;
+  }) => Stream.Stream<StoredEvent, EventStoreError>;
   readonly latestSequence: (input?: {
     readonly threadId?: ThreadId;
-  }) => Effect.Effect<number, EventStoreV2Error>;
-  readonly latestApplicationSequence: Effect.Effect<number, EventStoreV2Error>;
+  }) => Effect.Effect<number, EventStoreError>;
+  readonly latestApplicationSequence: Effect.Effect<number, EventStoreError>;
   readonly publishCommitted: (events: ReadonlyArray<ApplicationStoredEvent>) => Effect.Effect<void>;
 }
 
-export class EventStoreV2 extends Context.Service<EventStoreV2, EventStoreV2Shape>()(
-  "t3/orchestration-v2/EventStore/EventStoreV2",
+export class EventStore extends Context.Service<EventStore, EventStoreShape>()(
+  "simplcode/engine/EventStore",
 ) {}
 
-const layerBase: Layer.Layer<EventStoreV2, never, OrchestrationEventStore.OrchestrationEventStore> =
+const layerBase: Layer.Layer<EventStore, never, OrchestrationEventStore.OrchestrationEventStore> =
   Layer.effect(
-    EventStoreV2,
+    EventStore,
     Effect.gen(function* () {
       const applicationEvents = yield* OrchestrationEventStore.OrchestrationEventStore;
 
-      const read: EventStoreV2Shape["read"] = (input) =>
+      const read: EventStoreShape["read"] = (input) =>
         applicationEvents
           .readAgentEvents({
             ...(input?.afterSequence === undefined ? {} : { afterSequence: input.afterSequence }),
@@ -102,8 +102,8 @@ const layerBase: Layer.Layer<EventStoreV2, never, OrchestrationEventStore.Orches
             ),
           );
 
-      return EventStoreV2.of({
-        append: Effect.fn("EventStoreV2.append")(function (input) {
+      return EventStore.of({
+        append: Effect.fn("EventStore.append")(function (input) {
           return applicationEvents.appendAgentEvents(input).pipe(
             Effect.mapError(
               (cause) =>
@@ -119,7 +119,7 @@ const layerBase: Layer.Layer<EventStoreV2, never, OrchestrationEventStore.Orches
           applicationEvents
             .readAgentEvents({ commandId })
             .pipe(Stream.mapError((cause) => new EventStoreReadEventsError({ cause }))),
-        latestSequence: Effect.fn("EventStoreV2.latestSequence")(function (input) {
+        latestSequence: Effect.fn("EventStore.latestSequence")(function (input) {
           return applicationEvents.latestAgentSequence(input?.threadId).pipe(
             Effect.mapError(
               (cause) =>
@@ -138,7 +138,7 @@ const layerBase: Layer.Layer<EventStoreV2, never, OrchestrationEventStore.Orches
     }),
   );
 
-export const layer: Layer.Layer<EventStoreV2, never, SqlClient.SqlClient> = layerBase.pipe(
+export const layer: Layer.Layer<EventStore, never, SqlClient.SqlClient> = layerBase.pipe(
   Layer.provide(OrchestrationEventStore.layer),
 );
 

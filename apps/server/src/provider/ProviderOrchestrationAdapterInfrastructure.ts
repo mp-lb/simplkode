@@ -7,7 +7,7 @@ import * as ProviderContinuationRequests from "@mp-lb/simplcode-provider-core/se
 
 export type ProviderOrchestrationAdapterInfrastructure =
   | ClaudeAdapterV2.ClaudeAgentSdkQueryRunner
-  | IdAllocator.IdAllocatorV2;
+  | IdAllocator.IdAllocator;
 
 /** Reuse the continuation worker's exact layer reference so memoization shares one queue. */
 export const layer = Layer.mergeAll(

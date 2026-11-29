@@ -1,20 +1,20 @@
 import type {
-  OrchestrationV2ExecutionNode,
-  OrchestrationV2ProviderThread,
-  OrchestrationV2Run,
-  OrchestrationV2TurnItem,
+  ExecutionNode,
+  ProviderThread,
+  Run,
+  TurnItem,
 } from "@mp-lb/simplcode-contracts";
 import type * as DateTime from "effect/DateTime";
 import type * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
 
 export function makeInterruptResultTurnItem(input: {
-  readonly idAllocator: IdAllocator.IdAllocatorV2["Service"];
-  readonly run: OrchestrationV2Run;
-  readonly rootNode: OrchestrationV2ExecutionNode;
-  readonly providerThread: OrchestrationV2ProviderThread;
+  readonly idAllocator: IdAllocator.IdAllocator["Service"];
+  readonly run: Run;
+  readonly rootNode: ExecutionNode;
+  readonly providerThread: ProviderThread;
   readonly reason: string | undefined;
   readonly completedAt: DateTime.Utc;
-}): OrchestrationV2TurnItem {
+}): TurnItem {
   return {
     id: input.idAllocator.derive.runSignalTurnItem({
       runId: input.run.id,

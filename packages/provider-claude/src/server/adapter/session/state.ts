@@ -11,12 +11,12 @@ import type { WorkflowAgentTranscriptCursor } from "../workflowAgentTranscript.t
 import type { ClaudeLedgerUsage } from "../../ClaudeTurnTokenUsage.ts";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import type {
-  OrchestrationV2PendingBackgroundTask,
-  OrchestrationV2PlanArtifact,
-  OrchestrationV2ProviderGoal,
-  OrchestrationV2ProviderThread,
-  OrchestrationV2ProviderTurn,
-  OrchestrationV2Subagent,
+  PendingBackgroundTask,
+  PlanArtifact,
+  ProviderGoal,
+  ProviderThread,
+  ProviderTurn,
+  Subagent,
   ProviderThreadId,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
@@ -66,7 +66,7 @@ export const makeClaudeSessionState = Effect.fnUntraced(function* (ctx: ClaudeSe
     new Map<
       string,
       {
-        readonly status: OrchestrationV2Subagent["status"];
+        readonly status: Subagent["status"];
         readonly attempt: number;
         readonly transcriptReadAttempts: number;
         readonly finalTranscriptRead: boolean;
@@ -88,8 +88,8 @@ export const makeClaudeSessionState = Effect.fnUntraced(function* (ctx: ClaudeSe
       }
     >(),
   );
-  const interruptedTurns = yield* Ref.make(new Set<OrchestrationV2ProviderTurn["id"]>());
-  const steeredTurns = yield* Ref.make(new Set<OrchestrationV2ProviderTurn["id"]>());
+  const interruptedTurns = yield* Ref.make(new Set<ProviderTurn["id"]>());
+  const steeredTurns = yield* Ref.make(new Set<ProviderTurn["id"]>());
   const queryContext = yield* Ref.make<ClaudeLiveQueryContext | null>(null);
   // Wake buffers replay result frames, so ledger growth is measured once on arrival.
   const resultLedgerUsage = new WeakMap<SDKMessage, ClaudeLedgerUsage>();
@@ -98,13 +98,13 @@ export const makeClaudeSessionState = Effect.fnUntraced(function* (ctx: ClaudeSe
   // Sessions Claude Code reported gone on resume; resumeThread fails them into a fresh session.
   const missingNativeThreads = new Set<string>();
   const pdfBudgets = new Map<string, ReturnType<typeof makeClaudeAttachmentBudget>>();
-  const latestPlanByKind = yield* Ref.make(new Map<string, OrchestrationV2PlanArtifact>());
+  const latestPlanByKind = yield* Ref.make(new Map<string, PlanArtifact>());
   // Claude 5 task tools edit one list per native session, across turns.
   const taskListsByNativeThread = yield* Ref.make(
     new Map<string, ClaudeTaskList | undefined>(),
   );
   const providerRetries = yield* Ref.make(
-    new Map<OrchestrationV2ProviderTurn["id"], ActiveClaudeProviderRetry>(),
+    new Map<ProviderTurn["id"], ActiveClaudeProviderRetry>(),
   );
   const pendingRuntimeRequests = yield* Ref.make(
     new Map<string, PendingClaudeRuntimeRequest>(),
@@ -118,7 +118,7 @@ export const makeClaudeSessionState = Effect.fnUntraced(function* (ctx: ClaudeSe
     >(),
   );
   const pendingBackgroundTasksByNativeThread = yield* Ref.make(
-    new Map<string, Map<string, OrchestrationV2PendingBackgroundTask>>(),
+    new Map<string, Map<string, PendingBackgroundTask>>(),
   );
   // Survives roster REPLACE levels, which rebuild every entry without the agent's mark.
   const awaitedBackgroundTasksByNativeThread = yield* Ref.make(
@@ -138,16 +138,16 @@ export const makeClaudeSessionState = Effect.fnUntraced(function* (ctx: ClaudeSe
     string,
     {
       readonly turn: ActiveClaudeTurnContext;
-      readonly tasks: Map<string, OrchestrationV2PendingBackgroundTask>;
+      readonly tasks: Map<string, PendingBackgroundTask>;
     }
   >();
   const opaqueBackgroundTaskReplayTombstonesByNativeThread = yield* Ref.make(
     new Map<string, Set<string>>(),
   );
   const lastProviderThreadByNativeThread = yield* Ref.make(
-    new Map<string, OrchestrationV2ProviderThread>(),
+    new Map<string, ProviderThread>(),
   );
-  const goalsByNativeThread = new Map<string, OrchestrationV2ProviderGoal | null>();
+  const goalsByNativeThread = new Map<string, ProviderGoal | null>();
   // The title T3 last applied to each native session, so a turn renames it only when the
   // thread title changed. A native `/rename` T3 never applied survives later turns.
   const appliedSessionTitles = new Map<string, string>();
@@ -207,7 +207,7 @@ export const makeClaudeSessionState = Effect.fnUntraced(function* (ctx: ClaudeSe
   const nestedSubagentTaskIds = yield* Ref.make<ReadonlySet<string>>(new Set());
   // Empty roster levels can precede notifications; retain tasks for wake attribution.
   const lastKnownOpaqueTasks = yield* Ref.make(
-    new Map<string, OrchestrationV2PendingBackgroundTask>(),
+    new Map<string, PendingBackgroundTask>(),
   );
   // Roster entries carry only Claude's task id; the timeline item is keyed by the tool call.
   const toolUseIdsByTaskId = yield* Ref.make(new Map<string, string>());

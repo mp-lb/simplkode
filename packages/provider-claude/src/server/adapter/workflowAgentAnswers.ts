@@ -1,8 +1,8 @@
-import type { OrchestrationV2WorkflowAgent } from "@mp-lb/simplcode-contracts";
+import type { WorkflowAgent } from "@mp-lb/simplcode-contracts";
 
 import { field, text } from "./unknownField.ts";
 
-export type WorkflowAgentMetadata = Pick<OrchestrationV2WorkflowAgent, "effort" | "speed"> & {
+export type WorkflowAgentMetadata = Pick<WorkflowAgent, "effort" | "speed"> & {
   readonly messageId?: string;
 };
 

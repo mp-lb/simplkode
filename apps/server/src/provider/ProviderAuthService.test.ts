@@ -6,8 +6,8 @@ import {
   ProviderSetupError,
   ProviderThreadId,
   ThreadId,
-  type OrchestrationV2ProviderSession,
-  type OrchestrationV2ThreadShell,
+  type ProviderSession,
+  type ThreadShell,
   type ProviderAuthState,
 } from "@mp-lb/simplcode-contracts";
 import * as DateTime from "effect/DateTime";
@@ -79,9 +79,9 @@ const nowUtc = DateTime.makeUnsafe(now);
 function makeThread(
   thread: string,
   input: { readonly providerInstanceId?: ProviderInstanceId; readonly active?: boolean } = {},
-): OrchestrationV2ThreadShell {
+): ThreadShell {
   const shell: Pick<
-    OrchestrationV2ThreadShell,
+    ThreadShell,
     "id" | "providerInstanceId" | "activeProviderThreadId"
   > = {
     id: ThreadId.make(thread),
@@ -89,14 +89,14 @@ function makeThread(
     activeProviderThreadId:
       input.active === false ? null : ProviderThreadId.make(`${thread}:native`),
   };
-  return shell as unknown as OrchestrationV2ThreadShell;
+  return shell as unknown as ThreadShell;
 }
 
 function makeSession(
   session: string,
-  status: OrchestrationV2ProviderSession["status"] = "ready",
+  status: ProviderSession["status"] = "ready",
   providerInstanceId = instanceId,
-): OrchestrationV2ProviderSession {
+): ProviderSession {
   return {
     id: ProviderSessionId.make(session),
     driver: driverKind,
@@ -111,7 +111,7 @@ function makeSession(
   };
 }
 
-function sessionThreads(list: ReadonlyArray<OrchestrationV2ProviderSession>) {
+function sessionThreads(list: ReadonlyArray<ProviderSession>) {
   return {
     threads: list.map((session) => makeThread(session.id)),
     sessions: new Map(list.map((session) => [ThreadId.make(session.id), [session]])),
@@ -121,8 +121,8 @@ function sessionThreads(list: ReadonlyArray<OrchestrationV2ProviderSession>) {
 const makeHarness = Effect.fn("ProviderAuthService.test.makeHarness")(function* (
   input: {
     enabled?: boolean;
-    threads?: ReadonlyArray<OrchestrationV2ThreadShell>;
-    sessions?: ReadonlyMap<ThreadId, ReadonlyArray<OrchestrationV2ProviderSession>>;
+    threads?: ReadonlyArray<ThreadShell>;
+    sessions?: ReadonlyMap<ThreadId, ReadonlyArray<ProviderSession>>;
     shellError?: boolean;
     stopError?: boolean;
     logoutError?: ProviderSetupError;
@@ -250,7 +250,7 @@ const makeHarness = Effect.fn("ProviderAuthService.test.makeHarness")(function* 
           listInstances: Effect.succeed(instances),
           subscribeChanges: PubSub.subscribe(registryChanges),
         }),
-        Layer.mock(ProjectionStore.ProjectionStoreV2)({
+        Layer.mock(ProjectionStore.ProjectionStore)({
           getRecoveryThreadIds: () =>
             Effect.gen(function* () {
               assert.isTrue(gateClosed);
@@ -274,7 +274,7 @@ const makeHarness = Effect.fn("ProviderAuthService.test.makeHarness")(function* 
               } as never;
             }),
         }),
-        Layer.mock(ProviderSessionManager.ProviderSessionManagerV2)({
+        Layer.mock(ProviderSessionManager.ProviderSessionManager)({
           release: ({ providerSessionId, reason }) =>
             Effect.gen(function* () {
               assert.isTrue(gateClosed);
@@ -372,8 +372,8 @@ const makeSubscriptionHarness = Effect.fn("ProviderAuthService.test.makeSubscrip
                 return instance;
               }),
           }),
-          Layer.mock(ProjectionStore.ProjectionStoreV2)({}),
-          Layer.mock(ProviderSessionManager.ProviderSessionManagerV2)({}),
+          Layer.mock(ProjectionStore.ProjectionStore)({}),
+          Layer.mock(ProviderSessionManager.ProviderSessionManager)({}),
         ),
       ),
     );

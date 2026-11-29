@@ -2,7 +2,7 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import { CommandId, type RunId, type ThreadId } from "@mp-lb/simplcode-contracts";
-import { latestExecutedRun } from "@mp-lb/simplcode-shared/orchestrationV2ThreadError";
+import { latestExecutedRun } from "@mp-lb/simplcode-shared/engineThreadError";
 import { isActiveRun } from "../commands/CommandPolicy.ts";
 import { continuationStartRetryDelayMs } from "../recovery/RestartBackgroundNote.ts";
 import { OrchestratorDispatchError } from "../commands/OrchestratorErrors.ts";
@@ -263,7 +263,7 @@ export const makeQueueRecovery = (ctx: OrchestratorContext & QueuedRunStart) => 
         return true;
       }).pipe(
         Effect.catch((cause) =>
-          Effect.logWarning("Failed to resume queued V2 run after recovery", {
+          Effect.logWarning("Failed to resume queued run after recovery", {
             threadId,
             cause,
           }).pipe(Effect.as(false)),

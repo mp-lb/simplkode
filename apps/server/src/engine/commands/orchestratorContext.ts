@@ -12,43 +12,43 @@ import * as ServerSettings from "../../serverSettings.ts";
 import {
   type ChatAttachment,
   CommandId,
-  type OrchestrationV2Command,
-  type OrchestrationV2ConversationMessage,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2Run,
-  type OrchestrationV2ServerCommand,
-  type OrchestrationV2Subagent,
-  type OrchestrationV2ThreadProjection,
+  type EngineCommand,
+  type ConversationMessage,
+  type DomainEvent,
+  type Run,
+  type ServerCommand,
+  type Subagent,
+  type ThreadProjection,
   parseGoalCommand,
   type ProviderInstanceId,
   type RunId,
   type ThreadId,
 } from "@mp-lb/simplcode-contracts";
-import { runRanAfter } from "@mp-lb/simplcode-shared/orchestrationV2ThreadError";
-import { CheckpointServiceV2 } from "../checkpoints/CheckpointService.ts";
-import { CommandPolicyV2 } from "./CommandPolicy.ts";
-import { CommandReceiptStoreV2 } from "../storage/CommandReceiptStore.ts";
-import { ContextHandoffServiceV2 } from "../providerSessions/ContextHandoffService.ts";
-import { EventSinkV2 } from "../storage/EventSink.ts";
-import type { PendingOrchestrationEffectV2 } from "../effects/EffectOutbox.ts";
+import { runRanAfter } from "@mp-lb/simplcode-shared/engineThreadError";
+import { CheckpointService } from "../checkpoints/CheckpointService.ts";
+import { CommandPolicy } from "./CommandPolicy.ts";
+import { CommandReceiptStore } from "../storage/CommandReceiptStore.ts";
+import { ContextHandoffService } from "../providerSessions/ContextHandoffService.ts";
+import { EventSink } from "../storage/EventSink.ts";
+import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 import {
   applyToProjection,
   emptyProjection,
   type ProjectionRecordField,
   type ProjectionRecordFilter,
-  ProjectionStoreV2,
+  ProjectionStore,
 } from "../storage/projections/ProjectionStore.ts";
 import { ProviderAdapterRegistryV2 } from "../providerSessions/ProviderAdapterRegistry.ts";
-import { ProviderSessionManagerV2 } from "../providerSessions/ProviderSessionManager.ts";
-import { ProviderSwitchServiceV2 } from "../providerSessions/ProviderSwitchService.ts";
-import { RuntimePolicyV2 } from "../providerSessions/RuntimePolicy.ts";
+import { ProviderSessionManager } from "../providerSessions/ProviderSessionManager.ts";
+import { ProviderSwitchService } from "../providerSessions/ProviderSwitchService.ts";
+import { RuntimePolicy } from "../providerSessions/RuntimePolicy.ts";
 import {
   OrchestratorDispatchError,
   OrchestratorProjectionError,
-  type OrchestratorV2Error,
+  type OrchestratorError,
 } from "./OrchestratorErrors.ts";
 import { commandThreadId } from "./commandThreadId.ts";
-import type { OrchestratorV2DispatchResult } from "./Orchestrator.ts";
+import type { OrchestratorDispatchResult } from "./Orchestrator.ts";
 
 /**
  * The receipt-taking dispatch, built last from every handler. Handlers that dispatch a
@@ -56,22 +56,22 @@ import type { OrchestratorV2DispatchResult } from "./Orchestrator.ts";
  */
 export interface LateCommandDispatch {
   readonly dispatchWithReceiptEffect: (
-    command: OrchestrationV2ServerCommand,
-    cancelledTask?: OrchestrationV2Subagent,
-  ) => Effect.Effect<OrchestratorV2DispatchResult, OrchestratorV2Error>;
+    command: ServerCommand,
+    cancelledTask?: Subagent,
+  ) => Effect.Effect<OrchestratorDispatchResult, OrchestratorError>;
   readonly dispatchWithReceipt: (
-    command: OrchestrationV2ServerCommand,
-  ) => Effect.Effect<OrchestratorV2DispatchResult, OrchestratorV2Error>;
+    command: ServerCommand,
+  ) => Effect.Effect<OrchestratorDispatchResult, OrchestratorError>;
 }
 
 function queuedRunCancellationEvents(
-  projection: Pick<OrchestrationV2ThreadProjection, "nodes" | "attempts">,
-  run: OrchestrationV2Run,
+  projection: Pick<ThreadProjection, "nodes" | "attempts">,
+  run: Run,
   now: DateTime.Utc,
-): ReadonlyArray<Omit<OrchestrationV2DomainEvent, "id">> {
+): ReadonlyArray<Omit<DomainEvent, "id">> {
   const rootNode = projection.nodes.find((node) => node.id === run.rootNodeId);
   const attempt = projection.attempts.find((candidate) => candidate.id === run.activeAttemptId);
-  const events: Array<Omit<OrchestrationV2DomainEvent, "id">> = [
+  const events: Array<Omit<DomainEvent, "id">> = [
     {
       type: "run.updated",
       threadId: run.threadId,
@@ -107,10 +107,10 @@ function queuedRunCancellationEvents(
   return events;
 }
 
-function latestStartedRun(runs: ReadonlyArray<OrchestrationV2Run>): OrchestrationV2Run | undefined {
+function latestStartedRun(runs: ReadonlyArray<Run>): Run | undefined {
   return runs
     .filter((run) => run.status !== "queued")
-    .reduce<OrchestrationV2Run | undefined>(
+    .reduce<Run | undefined>(
       (latest, run) => (latest === undefined || run.ordinal > latest.ordinal ? run : latest),
       undefined,
     );
@@ -121,17 +121,17 @@ function latestStartedRun(runs: ReadonlyArray<OrchestrationV2Run>): Orchestratio
  * the late-bound receipt dispatch.
  */
 export const makeOrchestratorContext = Effect.fnUntraced(function* () {
-  const checkpointService = yield* CheckpointServiceV2;
-  const commandPolicy = yield* CommandPolicyV2;
-  const contextHandoffService = yield* ContextHandoffServiceV2;
-  const eventSink = yield* EventSinkV2;
-  const commandReceipts = yield* CommandReceiptStoreV2;
-  const idAllocator = yield* IdAllocator.IdAllocatorV2;
-  const projectionStore = yield* ProjectionStoreV2;
-  const effectOutbox = yield* EffectOutbox.EffectOutboxV2;
+  const checkpointService = yield* CheckpointService;
+  const commandPolicy = yield* CommandPolicy;
+  const contextHandoffService = yield* ContextHandoffService;
+  const eventSink = yield* EventSink;
+  const commandReceipts = yield* CommandReceiptStore;
+  const idAllocator = yield* IdAllocator.IdAllocator;
+  const projectionStore = yield* ProjectionStore;
+  const effectOutbox = yield* EffectOutbox.EffectOutbox;
   const nextTurnItemOrdinal = (
-    projection: Pick<OrchestrationV2ThreadProjection, "thread"> &
-      Partial<Pick<OrchestrationV2ThreadProjection, "turnItems">>,
+    projection: Pick<ThreadProjection, "thread"> &
+      Partial<Pick<ThreadProjection, "turnItems">>,
   ) =>
     projectionStore.getNextTurnItemOrdinal(projection.thread.id).pipe(
       Effect.mapError(
@@ -147,16 +147,16 @@ export const makeOrchestratorContext = Effect.fnUntraced(function* () {
 
   const providerAdapters = yield* ProviderAdapterRegistryV2;
   const continuationRequests = yield* ProviderContinuationRequests.ProviderContinuationRequests;
-  const providerSessions = yield* ProviderSessionManagerV2;
-  const providerSwitchService = yield* ProviderSwitchServiceV2;
+  const providerSessions = yield* ProviderSessionManager;
+  const providerSwitchService = yield* ProviderSwitchService;
   const serverSettings = yield* ServerSettings.ServerSettingsService;
-  const runtimePolicy = yield* RuntimePolicyV2;
+  const runtimePolicy = yield* RuntimePolicy;
   const threadDispatch = yield* ThreadCommandExecutor.ThreadCommandExecutor;
   const messageIntake = yield* KeyedLock.make<ThreadId>();
 
   /** The driver when this provider runs `/goal` natively, else undefined. */
   const goalDriverFor = Effect.fn("Orchestrator.goalDriverFor")(function* (
-    command: Pick<OrchestrationV2ServerCommand, "commandId" | "type">,
+    command: Pick<ServerCommand, "commandId" | "type">,
     providerInstanceId: ProviderInstanceId,
   ) {
     const adapter = yield* providerAdapters.get(providerInstanceId).pipe(mapDispatchError(command));
@@ -171,7 +171,7 @@ export const makeOrchestratorContext = Effect.fnUntraced(function* () {
   /** Unsupported goal controls can become new objectives in native providers. */
   const ensureGoalCommandSupported = Effect.fn("Orchestrator.ensureGoalCommandSupported")(
     function* (
-      command: Pick<OrchestrationV2ServerCommand, "commandId" | "type">,
+      command: Pick<ServerCommand, "commandId" | "type">,
       message: { readonly text: string; readonly attachments: ReadonlyArray<ChatAttachment> },
       providerInstanceId: ProviderInstanceId,
     ) {
@@ -197,7 +197,7 @@ export const makeOrchestratorContext = Effect.fnUntraced(function* () {
   );
 
   const mapDispatchError =
-    (command: Pick<OrchestrationV2ServerCommand, "commandId" | "type">) =>
+    (command: Pick<ServerCommand, "commandId" | "type">) =>
     <A, E, R>(effect: Effect.Effect<A, E, R>): Effect.Effect<A, OrchestratorDispatchError, R> =>
       effect.pipe(
         Effect.mapError(
@@ -244,8 +244,8 @@ export const makeOrchestratorContext = Effect.fnUntraced(function* () {
 
   const makeEvent =
     /* This helper runs for individual orchestration events; the enclosing operation owns the span. */
-    Effect.fnUntraced(function* <Event extends OrchestrationV2DomainEvent>(
-      command: OrchestrationV2ServerCommand,
+    Effect.fnUntraced(function* <Event extends DomainEvent>(
+      command: ServerCommand,
       event: Omit<Event, "id">,
     ) {
       const eventId = yield* mapDispatchError(command)(
@@ -261,8 +261,8 @@ export const makeOrchestratorContext = Effect.fnUntraced(function* () {
     });
 
   const emit =
-    (events: Ref.Ref<Array<OrchestrationV2DomainEvent>>, command: OrchestrationV2ServerCommand) =>
-    <Event extends OrchestrationV2DomainEvent>(event: Omit<Event, "id">) =>
+    (events: Ref.Ref<Array<DomainEvent>>, command: ServerCommand) =>
+    <Event extends DomainEvent>(event: Omit<Event, "id">) =>
       Effect.gen(function* () {
         const withId = yield* makeEvent(command, event);
         yield* Ref.update(events, (existing) => [...existing, withId]);
@@ -273,8 +273,8 @@ export const makeOrchestratorContext = Effect.fnUntraced(function* () {
   // Probe even with an empty roster: Claude's native subagents never reach
   // pendingBackgroundTasks. Sessions shared across threads probe per thread.
   const sessionHasBackgroundWork = Effect.fn("Orchestrator.sessionHasBackgroundWork")(function* (
-    detaching: OrchestrationV2ThreadProjection["providerSessions"][number],
-    providerThreads: OrchestrationV2ThreadProjection["providerThreads"],
+    detaching: ThreadProjection["providerSessions"][number],
+    providerThreads: ThreadProjection["providerThreads"],
   ) {
     const session = yield* providerSessions
       .get(detaching.id)
@@ -332,7 +332,7 @@ export const makeOrchestratorContext = Effect.fnUntraced(function* () {
         },
       )
       .pipe(
-        Effect.map((records): OrchestrationV2ThreadProjection => ({
+        Effect.map((records): ThreadProjection => ({
           ...records,
           checkpoints: [],
           plans: [],
@@ -348,7 +348,7 @@ export const makeOrchestratorContext = Effect.fnUntraced(function* () {
   // Commands decide as if the latest run were still `waiting` until its turn-end capture commits:
   // the capture keeps the thread's effect lane, and steers and queued turns must line up behind it.
   const holdRunAwaitingCapture = Effect.fn("Orchestrator.holdRunAwaitingCapture")(function* (
-    projection: OrchestrationV2ThreadProjection,
+    projection: ThreadProjection,
   ) {
     const latest = latestStartedRun(projection.runs);
     if (latest === undefined || !(yield* awaitsCheckpointCapture(latest))) return projection;
@@ -363,8 +363,8 @@ export const makeOrchestratorContext = Effect.fnUntraced(function* () {
   // Command reads omit settled tasks, but a completion notice counts its whole cohort.
   const notificationTasks = (
     threadId: ThreadId,
-    message: Pick<OrchestrationV2ConversationMessage, "delegatedCompletion">,
-    loaded: ReadonlyArray<OrchestrationV2Subagent>,
+    message: Pick<ConversationMessage, "delegatedCompletion">,
+    loaded: ReadonlyArray<Subagent>,
   ) =>
     message.delegatedCompletion === undefined
       ? Effect.succeed(loaded)
@@ -399,18 +399,18 @@ export const makeOrchestratorContext = Effect.fnUntraced(function* () {
     /* This helper runs for individual orchestration events; the enclosing operation owns the span. */
     Effect.fnUntraced(function* (
       threadId: ThreadId,
-      events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
+      events: Ref.Ref<Array<DomainEvent>>,
       recent?: ProjectionRecordFilter["sinceLastCompaction"],
     ) {
       const pending = (yield* Ref.get(events)).filter((event) => event.threadId === threadId);
       const created = pending.find(
         (
           event,
-        ): event is Extract<OrchestrationV2DomainEvent, { readonly type: "thread.created" }> =>
+        ): event is Extract<DomainEvent, { readonly type: "thread.created" }> =>
           event.type === "thread.created",
       );
       // A thread created here has no stored row: create refuses used ids, delegation derives a fresh one.
-      let projection: OrchestrationV2ThreadProjection;
+      let projection: ThreadProjection;
       if (created === undefined) {
         projection = yield* readCommandProjection(threadId, recent);
       } else {
@@ -429,7 +429,7 @@ export const makeOrchestratorContext = Effect.fnUntraced(function* () {
 
   const makeSystemEvent =
     /* This helper runs for individual orchestration events; the enclosing operation owns the span. */
-    Effect.fnUntraced(function* <Event extends OrchestrationV2DomainEvent>(
+    Effect.fnUntraced(function* <Event extends DomainEvent>(
       event: Omit<Event, "id">,
     ) {
       const eventId = yield* idAllocator.allocate.event({
@@ -444,8 +444,8 @@ export const makeOrchestratorContext = Effect.fnUntraced(function* () {
   const writeSystemEvents =
     /* This helper runs for individual orchestration events; the enclosing operation owns the span. */
     Effect.fnUntraced(function* (
-      events: ReadonlyArray<Omit<OrchestrationV2DomainEvent, "id">>,
-      effects: ReadonlyArray<PendingOrchestrationEffectV2> = [],
+      events: ReadonlyArray<Omit<DomainEvent, "id">>,
+      effects: ReadonlyArray<PendingOrchestrationEffect> = [],
       options: { readonly updateDelegatedCompletionOnly?: boolean } = {},
     ) {
       const withIds = yield* Effect.forEach(events, (event) => makeSystemEvent(event));
@@ -454,10 +454,10 @@ export const makeOrchestratorContext = Effect.fnUntraced(function* () {
 
   const emitQueuedRunCancellation = Effect.fn("Orchestrator.emitQueuedRunCancellation")(
     function* (input: {
-      readonly command: OrchestrationV2ServerCommand;
-      readonly events: Ref.Ref<Array<OrchestrationV2DomainEvent>>;
-      readonly projection: Pick<OrchestrationV2ThreadProjection, "nodes" | "attempts">;
-      readonly run: OrchestrationV2Run;
+      readonly command: ServerCommand;
+      readonly events: Ref.Ref<Array<DomainEvent>>;
+      readonly projection: Pick<ThreadProjection, "nodes" | "attempts">;
+      readonly run: Run;
       readonly now: DateTime.Utc;
     }) {
       const emitEvent = emit(input.events, input.command);
@@ -471,7 +471,7 @@ export const makeOrchestratorContext = Effect.fnUntraced(function* () {
   // completed, and one Stop dropped cancelled. It runs next, in its place among waiting messages.
   // A run completes before its turn-end checkpoint capture. Steers and queued turns advance when
   // the capture commits and repeats the update, after the deliveries ahead of it on the lane.
-  const awaitsCheckpointCapture = (run: OrchestrationV2Run) =>
+  const awaitsCheckpointCapture = (run: Run) =>
     run.status !== "completed" || run.checkpointId !== null
       ? Effect.succeed(false)
       : effectOutbox.get(`effect:checkpoint.capture:${run.id}`).pipe(
@@ -487,7 +487,7 @@ export const makeOrchestratorContext = Effect.fnUntraced(function* () {
       .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
 
   const loadProjectionForCommand = <K extends ProjectionRecordField>(
-    command: OrchestrationV2Command,
+    command: EngineCommand,
     fields: ReadonlyArray<K>,
     filter?: ProjectionRecordFilter,
   ) =>
@@ -501,7 +501,7 @@ export const makeOrchestratorContext = Effect.fnUntraced(function* () {
 
   /** Late tool calls and restart continuations must not outlive Stop. */
   const stopReachedRun = (
-    command: OrchestrationV2ServerCommand,
+    command: ServerCommand,
     threadId: ThreadId,
     runId: RunId,
   ) => projectionStore.hasRunInterruptRequest(threadId, runId).pipe(mapDispatchError(command));
@@ -522,7 +522,7 @@ export const makeOrchestratorContext = Effect.fnUntraced(function* () {
     },
   );
 
-  const awaitsRestartContinuation = (run: OrchestrationV2Run) =>
+  const awaitsRestartContinuation = (run: Run) =>
     effectOutbox
       .get(`effect:restart-continuation:${run.id}`)
       .pipe(
@@ -532,8 +532,8 @@ export const makeOrchestratorContext = Effect.fnUntraced(function* () {
       );
 
   const childAwaitsRestartContinuation = (
-    runs: ReadonlyArray<OrchestrationV2Run>,
-    resultRun: OrchestrationV2Run,
+    runs: ReadonlyArray<Run>,
+    resultRun: Run,
     settledContinuationOf?: RunId,
   ) =>
     Effect.forEach(

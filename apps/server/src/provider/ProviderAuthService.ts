@@ -74,8 +74,8 @@ export class ProviderAuthService extends Context.Service<
 
 export const makeProviderAuthService = Effect.gen(function* () {
   const registry = yield* ProviderInstanceRegistry.ProviderInstanceRegistry;
-  const projections = yield* ProjectionStore.ProjectionStoreV2;
-  const providerSessions = yield* ProviderSessionManager.ProviderSessionManagerV2;
+  const projections = yield* ProjectionStore.ProjectionStore;
+  const providerSessions = yield* ProviderSessionManager.ProviderSessionManager;
   const credentialChanges = yield* Semaphore.make(1);
 
   const getController = Effect.fn("ProviderAuthService.getController")(function* (

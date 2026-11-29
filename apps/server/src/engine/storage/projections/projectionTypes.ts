@@ -3,20 +3,20 @@ import {
   CheckpointId,
   MessageId,
   NodeId,
-  type OrchestrationV2AppThread,
-  type OrchestrationV2Checkpoint,
-  type OrchestrationV2CheckpointScope,
-  type OrchestrationV2ConversationMessage,
-  type OrchestrationV2ExecutionNode,
-  type OrchestrationV2ProjectedTurnItem,
-  type OrchestrationV2ProviderThread,
-  type OrchestrationV2ProviderTurn,
-  type OrchestrationV2Run,
-  OrchestrationV2RunAttemptJson as OrchestrationV2RunAttemptJsonSchema,
-  type OrchestrationV2RuntimeRequest,
-  type OrchestrationV2ThreadProjection,
-  type OrchestrationV2ThreadShell,
-  type OrchestrationV2TurnItem,
+  type AppThread,
+  type Checkpoint,
+  type CheckpointScope,
+  type ConversationMessage,
+  type ExecutionNode,
+  type ProjectedTurnItem,
+  type ProviderThread,
+  type ProviderTurn,
+  type Run,
+  RunAttemptJson as RunAttemptJsonSchema,
+  type RuntimeRequest,
+  type ThreadProjection,
+  type ThreadShell,
+  type TurnItem,
   type ProviderThreadId,
   type ProviderTurnId,
   type RunAttemptId,
@@ -35,7 +35,7 @@ export type ProjectionRecoveryKind =
   | "unread-steers";
 
 export type ProjectionLimitRecoveryCandidate = Pick<
-  OrchestrationV2ThreadShell,
+  ThreadShell,
   | "id"
   | "status"
   | "lastErrorClass"
@@ -49,10 +49,10 @@ export type ProjectionLimitRecoveryCandidate = Pick<
 >;
 
 export interface ProjectionCheckpointCaptureContext {
-  readonly run: OrchestrationV2Run | undefined;
-  readonly rootNode: OrchestrationV2ExecutionNode | undefined;
-  readonly scope: OrchestrationV2CheckpointScope | undefined;
-  readonly providerThread: OrchestrationV2ProviderThread | undefined;
+  readonly run: Run | undefined;
+  readonly rootNode: ExecutionNode | undefined;
+  readonly scope: CheckpointScope | undefined;
+  readonly providerThread: ProviderThread | undefined;
   /**
    * Ordinals a runless baseline must not overwrite: ready snapshots, and missing checkpoints pinning
    * a run. Without file snapshots that run link is what rewind uses. Stale rows are rebaselined.
@@ -61,7 +61,7 @@ export interface ProjectionCheckpointCaptureContext {
 }
 
 const RollbackTargetAttempts = Schema.Array(
-  OrchestrationV2RunAttemptJsonSchema.mapFields(({ id, providerTurnId }) => ({
+  RunAttemptJsonSchema.mapFields(({ id, providerTurnId }) => ({
     id,
     providerTurnId,
   })),
@@ -70,26 +70,26 @@ const RollbackTargetAttempts = Schema.Array(
 export const decodeRollbackTargetAttempts = Schema.decodeUnknownEffect(RollbackTargetAttempts);
 
 export interface ProjectionCheckpointRollbackContext {
-  readonly thread: OrchestrationV2AppThread;
-  readonly providerThread: OrchestrationV2ProviderThread | undefined;
-  readonly providerSession: OrchestrationV2ThreadProjection["providerSessions"][number] | undefined;
-  readonly checkpoint: OrchestrationV2Checkpoint | undefined;
-  readonly scope: OrchestrationV2CheckpointScope | undefined;
+  readonly thread: AppThread;
+  readonly providerThread: ProviderThread | undefined;
+  readonly providerSession: ThreadProjection["providerSessions"][number] | undefined;
+  readonly checkpoint: Checkpoint | undefined;
+  readonly scope: CheckpointScope | undefined;
   readonly targetAttempt: (typeof RollbackTargetAttempts.Type)[number] | undefined;
-  readonly providerTurns: ReadonlyArray<OrchestrationV2ProviderTurn>;
+  readonly providerTurns: ReadonlyArray<ProviderTurn>;
   readonly rolledBackAttemptIds: ReadonlyArray<RunAttemptId>;
-  readonly runsToRollback: ReadonlyArray<OrchestrationV2Run>;
-  readonly rootNodes: ReadonlyArray<OrchestrationV2ExecutionNode>;
+  readonly runsToRollback: ReadonlyArray<Run>;
+  readonly rootNodes: ReadonlyArray<ExecutionNode>;
   /** Ready checkpoints of the target scope and of repository scopes that the rollback discards. */
-  readonly staleCheckpoints: ReadonlyArray<OrchestrationV2Checkpoint>;
+  readonly staleCheckpoints: ReadonlyArray<Checkpoint>;
 }
 
 export interface ProjectionProviderControlContext {
-  readonly providerThread: OrchestrationV2ThreadProjection["providerThreads"][number] | undefined;
-  readonly providerTurn: OrchestrationV2ProviderTurn | undefined;
-  readonly attempt: OrchestrationV2ThreadProjection["attempts"][number] | undefined;
-  readonly message: OrchestrationV2ConversationMessage | undefined;
-  readonly run: OrchestrationV2Run | undefined;
+  readonly providerThread: ThreadProjection["providerThreads"][number] | undefined;
+  readonly providerTurn: ProviderTurn | undefined;
+  readonly attempt: ThreadProjection["attempts"][number] | undefined;
+  readonly message: ConversationMessage | undefined;
+  readonly run: Run | undefined;
 }
 
 export interface ProjectionProviderControlTarget {
@@ -100,7 +100,7 @@ export interface ProjectionProviderControlTarget {
 }
 
 export type ProjectionRuntimeRecoveryState = Pick<
-  OrchestrationV2ThreadProjection,
+  ThreadProjection,
   | "thread"
   | "runs"
   | "attempts"
@@ -115,20 +115,20 @@ export type ProjectionRuntimeRecoveryState = Pick<
 >;
 
 export type ProjectionPendingUserInputs = Pick<
-  OrchestrationV2ThreadProjection,
+  ThreadProjection,
   "runtimeRequests" | "nodes" | "turnItems"
 >;
 
 export type ProjectionThreadProviderContext = Pick<
-  OrchestrationV2ThreadProjection,
+  ThreadProjection,
   "thread" | "providerSessions" | "providerThreads"
 >;
 
 export interface ProjectionRuntimeResponseContext {
-  readonly request: OrchestrationV2ThreadProjection["runtimeRequests"][number] | undefined;
-  readonly node: OrchestrationV2ThreadProjection["nodes"][number] | undefined;
-  readonly item: OrchestrationV2ThreadProjection["turnItems"][number] | undefined;
-  readonly session: OrchestrationV2ThreadProjection["providerSessions"][number] | undefined;
+  readonly request: ThreadProjection["runtimeRequests"][number] | undefined;
+  readonly node: ThreadProjection["nodes"][number] | undefined;
+  readonly item: ThreadProjection["turnItems"][number] | undefined;
+  readonly session: ThreadProjection["providerSessions"][number] | undefined;
 }
 
 export const PROMPT_NARROWING_BLOCKING_FILTERS = [
@@ -148,7 +148,7 @@ export interface ProjectionRecordFilter {
   readonly providerTurnAttemptIds?: ReadonlyArray<RunAttemptId>;
   readonly attemptIds?: ReadonlyArray<RunAttemptId>;
   readonly checkpointIds?: ReadonlyArray<CheckpointId>;
-  readonly messageRoles?: ReadonlyArray<OrchestrationV2ConversationMessage["role"]>;
+  readonly messageRoles?: ReadonlyArray<ConversationMessage["role"]>;
   readonly monitorNotificationsOnly?: boolean;
   /** User messages that are monitor notifications or delegated-completion wakes, through their partial index. */
   readonly delegatedTaskMessagesOnly?: true;
@@ -159,7 +159,7 @@ export interface ProjectionRecordFilter {
   readonly turnItemNodeIds?: ReadonlyArray<NodeId>;
   readonly runIds?: ReadonlyArray<RunId>;
   /** Without `includeLatestRun`, reads through a status index and sorts the matches, so keep it to statuses few runs hold. */
-  readonly runStatuses?: ReadonlyArray<OrchestrationV2Run["status"]>;
+  readonly runStatuses?: ReadonlyArray<Run["status"]>;
   /** Keeps the thread's highest-ordinal run even when `runStatuses` excludes it. */
   readonly includeLatestRun?: true;
   /** The thread's N highest-ordinal runs, plus any run `runStatuses` matches. Ignores `includeLatestRun`. */
@@ -169,14 +169,14 @@ export interface ProjectionRecordFilter {
   readonly providerTurnThreadIds?: ReadonlyArray<ProviderThreadId>;
   /** Only the provider turn whose token usage was updated last. */
   readonly latestProviderTurnUsageOnly?: true;
-  readonly runtimeRequestStatuses?: ReadonlyArray<OrchestrationV2RuntimeRequest["status"]>;
+  readonly runtimeRequestStatuses?: ReadonlyArray<RuntimeRequest["status"]>;
   readonly subagentIds?: ReadonlyArray<NodeId>;
   readonly subagentRunIds?: ReadonlyArray<RunId>;
   readonly subagentChildThreadIds?: ReadonlyArray<ThreadId>;
   readonly nodeIds?: ReadonlyArray<NodeId>;
   readonly turnItemRequestIds?: ReadonlyArray<RuntimeRequestId>;
-  readonly turnItemTypes?: ReadonlyArray<OrchestrationV2TurnItem["type"]>;
-  readonly turnItemStatuses?: ReadonlyArray<OrchestrationV2TurnItem["status"]>;
+  readonly turnItemTypes?: ReadonlyArray<TurnItem["type"]>;
+  readonly turnItemStatuses?: ReadonlyArray<TurnItem["status"]>;
   readonly omitSettledLeafNodes?: boolean;
   /**
    * Skips ended subagents whose completion was acknowledged, delivered or disposed, unless their
@@ -203,12 +203,12 @@ export interface ProjectionRecordFilter {
 }
 
 export type ProjectionRecordField = Exclude<
-  keyof OrchestrationV2ThreadProjection,
+  keyof ThreadProjection,
   "thread" | "updatedAt" | "visibleTurnItems"
 >;
 
 export type ProjectionRecords<K extends ProjectionRecordField> = Pick<
-  OrchestrationV2ThreadProjection,
+  ThreadProjection,
   "thread" | K
 >;
 
@@ -226,7 +226,7 @@ export interface ProjectionTimelinePageOptions {
 }
 
 export interface ProjectionTimelinePage {
-  readonly items: ReadonlyArray<OrchestrationV2ProjectedTurnItem>;
+  readonly items: ReadonlyArray<ProjectedTurnItem>;
   readonly totalItems: number;
   /** Matches exist after the page. */
   readonly hasMore: boolean;
@@ -246,7 +246,7 @@ export interface ShellSnapshotOptions {
 
 /** What thread listings filter and order an active thread by, without building its shell. */
 export type ActiveThreadListEntry = Pick<
-  OrchestrationV2ThreadShell,
+  ThreadShell,
   | "id"
   | "title"
   | "lineage"

@@ -6,19 +6,19 @@ import {
   CommandId,
   MessageId,
   NodeId,
-  type OrchestrationV2AppThread,
-  type OrchestrationV2CheckpointScope,
-  type OrchestrationV2ContextHandoff,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2ExecutionNode,
-  type OrchestrationV2PendingBackgroundTask,
-  type OrchestrationV2ProviderThread,
-  type OrchestrationV2ProviderTurn,
-  type OrchestrationV2Run,
-  type OrchestrationV2RunAttempt,
-  type OrchestrationV2StoredEvent,
-  type OrchestrationV2Subagent,
-  type OrchestrationV2TurnItem,
+  type AppThread,
+  type CheckpointScope,
+  type ContextHandoff,
+  type DomainEvent,
+  type ExecutionNode,
+  type PendingBackgroundTask,
+  type ProviderThread,
+  type ProviderTurn,
+  type Run,
+  type RunAttempt,
+  type StoredEvent,
+  type Subagent,
+  type TurnItem,
   ProviderDriverKind,
   ProviderInstanceId,
   ProviderSessionId,
@@ -48,7 +48,7 @@ import { SqlError, classifySqliteError } from "effect/sql/SqlError";
 
 import { toPersistenceSqlError } from "../../persistence/Errors.ts";
 import * as ServerSettings from "../../serverSettings.ts";
-import type { PendingOrchestrationEffectV2 } from "../effects/EffectOutbox.ts";
+import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 import * as EventSink from "../storage/EventSink.ts";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
 import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
@@ -59,8 +59,8 @@ import * as RunExecutionService from "./RunExecutionService.ts";
 import * as ThreadCommandExecutor from "../commands/ThreadCommandExecutor.ts";
 import * as TurnItemPositionStore from "../storage/TurnItemPositionStore.ts";
 
-const mockEventSink = (implementation: Partial<EventSink.EventSinkV2["Service"]>) =>
-  Layer.mock(EventSink.EventSinkV2)({
+const mockEventSink = (implementation: Partial<EventSink.EventSink["Service"]>) =>
+  Layer.mock(EventSink.EventSink)({
     consumeProviderEvents: (source, process, after) =>
       source.pipe(
         Stream.mapEffect((event) => process(event).pipe(Effect.andThen(after))),
@@ -75,9 +75,9 @@ const rootAppThread = (id: ThreadId) =>
   ({
     id,
     lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: id },
-  }) as OrchestrationV2AppThread;
+  }) as AppThread;
 
-const layerTurnItemPositionsTest = Layer.mock(TurnItemPositionStore.TurnItemPositionStoreV2)({
+const layerTurnItemPositionsTest = Layer.mock(TurnItemPositionStore.TurnItemPositionStore)({
   allocate: () => Effect.succeed(1),
 });
 
@@ -88,7 +88,7 @@ const layerRunExecutionTest = RunExecutionService.layer.pipe(
       mockEventSink({}),
       IdAllocator.layer,
       ThreadCommandExecutor.layer,
-      Layer.mock(ProviderEventIngestor.ProviderEventIngestorV2)({
+      Layer.mock(ProviderEventIngestor.ProviderEventIngestor)({
         ingestNormalized: () => Effect.succeed([]),
       }),
       ServerSettings.layerTest(),
@@ -262,7 +262,7 @@ it("routes only enrolled workflow members after the root turn ends", () => {
   assert.isFalse(
     RunExecutionService.routeProviderEvent(childCreated(memberId, earlyChild), identity, ended)[0],
   );
-  const coordinator: OrchestrationV2Subagent = {
+  const coordinator: Subagent = {
     id: NodeId.make("node:late-child:workflow"),
     threadId,
     runId: identity.runId,
@@ -358,7 +358,7 @@ it("moves a child thread to the run that shows its subagent now", () => {
   const siblingChild = ThreadId.make("thread:handoff:sibling");
   const providerThreadOf = (childThreadId: ThreadId) =>
     ProviderThreadId.make(`provider-thread:${childThreadId}`);
-  const subagent = (childThreadId: ThreadId, runId: RunId): OrchestrationV2Subagent => ({
+  const subagent = (childThreadId: ThreadId, runId: RunId): Subagent => ({
     id: NodeId.make(`node:${childThreadId}`),
     threadId,
     runId,
@@ -691,7 +691,7 @@ it("selects only live background items from non-completed settled prior runs", (
   const makeRun = (
     id: RunId,
     ordinal: number,
-    status: OrchestrationV2Run["status"],
+    status: Run["status"],
     runThreadId = threadId,
   ) =>
     ({
@@ -699,12 +699,12 @@ it("selects only live background items from non-completed settled prior runs", (
       threadId: runThreadId,
       ordinal,
       status,
-    }) as OrchestrationV2Run;
+    }) as Run;
   const makeItem = (
     id: TurnItemId,
     runId: RunId,
-    status: OrchestrationV2TurnItem["status"],
-    type: OrchestrationV2TurnItem["type"] = "subagent",
+    status: TurnItem["status"],
+    type: TurnItem["type"] = "subagent",
     itemThreadId = threadId,
     providerThreadId = currentProviderThreadId,
   ) =>
@@ -715,7 +715,7 @@ it("selects only live background items from non-completed settled prior runs", (
       providerThreadId,
       type,
       status,
-    }) as OrchestrationV2TurnItem;
+    }) as TurnItem;
 
   const selected = RunExecutionService.selectInheritedBackgroundTurnItems({
     threadId,
@@ -835,7 +835,7 @@ it("does not carry interrupted or still-running child ownership into later attem
 
 it.effect("rechecks run ownership immediately before calling the provider", () =>
   Effect.gen(function* () {
-    const runExecution = yield* RunExecutionService.RunExecutionServiceV2;
+    const runExecution = yield* RunExecutionService.RunExecutionService;
     const guardCalls = yield* Ref.make(0);
     const providerStarts = yield* Ref.make(0);
     const threadId = ThreadId.make("thread:run-execution-start-guard");
@@ -850,16 +850,16 @@ it.effect("rechecks run ownership immediately before calling the provider", () =
       threadId,
       ordinal: 1,
       providerInstanceId,
-    } as OrchestrationV2Run;
-    const rootNode = { id: rootNodeId } as OrchestrationV2ExecutionNode;
+    } as Run;
+    const rootNode = { id: rootNodeId } as ExecutionNode;
     const providerThread = {
       id: providerThreadId,
       driver,
-    } as OrchestrationV2ProviderThread;
+    } as ProviderThread;
     const attempt = {
       id: attemptId,
       providerTurnId: null,
-    } as OrchestrationV2RunAttempt;
+    } as RunAttempt;
     const session = {
       events: Stream.never,
       startTurn: () => Ref.update(providerStarts, (count) => count + 1),
@@ -874,7 +874,7 @@ it.effect("rechecks run ownership immediately before calling the provider", () =
       rootNode,
       checkpointScope: {
         id: CheckpointScopeId.make("checkpoint-scope:run-execution-start-guard"),
-      } as OrchestrationV2CheckpointScope,
+      } as CheckpointScope,
       providerThread,
       attempt,
       attemptId,
@@ -912,7 +912,7 @@ it.effect("fails the run when its ownership check cannot be read before calling 
   Effect.gen(function* () {
     const guardCalls = yield* Ref.make(0);
     const providerStarts = yield* Ref.make(0);
-    const writes = yield* Ref.make<ReadonlyArray<OrchestrationV2DomainEvent>>([]);
+    const writes = yield* Ref.make<ReadonlyArray<DomainEvent>>([]);
     const threadId = ThreadId.make("thread:run-execution-start-guard-read");
     const runId = RunId.make("run:run-execution-start-guard-read");
     const attemptId = RunAttemptId.make("attempt:run-execution-start-guard-read");
@@ -929,7 +929,7 @@ it.effect("fails the run when its ownership check cannot be read before calling 
           }),
           IdAllocator.layer,
           ThreadCommandExecutor.layer,
-          Layer.mock(ProviderEventIngestor.ProviderEventIngestorV2)({
+          Layer.mock(ProviderEventIngestor.ProviderEventIngestor)({
             ingestNormalized: () => Effect.succeed([]),
           }),
           ServerSettings.layerTest(),
@@ -938,7 +938,7 @@ it.effect("fails the run when its ownership check cannot be read before calling 
     );
 
     yield* Effect.gen(function* () {
-      const runExecution = yield* RunExecutionService.RunExecutionServiceV2;
+      const runExecution = yield* RunExecutionService.RunExecutionService;
       yield* runExecution.startRootRun({
         commandId: CommandId.make("command:run-execution-start-guard-read"),
         appThread: rootAppThread(threadId),
@@ -947,18 +947,18 @@ it.effect("fails the run when its ownership check cannot be read before calling 
           events: Stream.never,
           startTurn: () => Ref.update(providerStarts, (count) => count + 1),
         } as unknown as ProviderAdapter.ProviderAdapterV2SessionRuntime,
-        run: { id: runId, threadId, ordinal: 1, providerInstanceId } as OrchestrationV2Run,
+        run: { id: runId, threadId, ordinal: 1, providerInstanceId } as Run,
         rootNode: {
           id: NodeId.make("node:run-execution-start-guard-read"),
-        } as OrchestrationV2ExecutionNode,
+        } as ExecutionNode,
         checkpointScope: {
           id: CheckpointScopeId.make("checkpoint-scope:run-execution-start-guard-read"),
-        } as OrchestrationV2CheckpointScope,
+        } as CheckpointScope,
         providerThread: {
           id: ProviderThreadId.make("provider-thread:run-execution-start-guard-read"),
           driver,
-        } as OrchestrationV2ProviderThread,
-        attempt: { id: attemptId, providerTurnId: null } as OrchestrationV2RunAttempt,
+        } as ProviderThread,
+        attempt: { id: attemptId, providerTurnId: null } as RunAttempt,
         attemptId,
         providerTurnOrdinal: 1,
         shouldStartProviderTurn: () =>
@@ -1017,7 +1017,7 @@ it.effect(
   "dispatches only attachment-free compact commands through the native compaction path",
   () =>
     Effect.gen(function* () {
-      const runExecution = yield* RunExecutionService.RunExecutionServiceV2;
+      const runExecution = yield* RunExecutionService.RunExecutionService;
       const calls: Array<string> = [];
       const attachment = ChatFileAttachment.make({
         type: "file",
@@ -1054,18 +1054,18 @@ it.effect(
             threadId,
             ordinal: 1,
             providerInstanceId: ProviderInstanceId.make("codex"),
-          } as OrchestrationV2Run,
+          } as Run,
           rootNode: {
             id: NodeId.make(`node:compact-routing:${index}`),
-          } as OrchestrationV2ExecutionNode,
+          } as ExecutionNode,
           checkpointScope: {
             id: CheckpointScopeId.make(`checkpoint:compact-routing:${index}`),
-          } as OrchestrationV2CheckpointScope,
+          } as CheckpointScope,
           providerThread: {
             id: ProviderThreadId.make(`provider-thread:compact-routing:${index}`),
             driver,
-          } as OrchestrationV2ProviderThread,
-          attempt: { id: attemptId, providerTurnId: null } as OrchestrationV2RunAttempt,
+          } as ProviderThread,
+          attempt: { id: attemptId, providerTurnId: null } as RunAttempt,
           attemptId,
           providerTurnOrdinal: 1,
           message: {
@@ -1112,10 +1112,10 @@ it.effect.each(["failure", "interruption", "stale-attempt", "start-guard"] as co
       const rootNodeId = NodeId.make("node:run-execution-settings-failure");
       const checkpointScope = {
         id: CheckpointScopeId.make("checkpoint-scope:run-execution-settings-failure"),
-      } as OrchestrationV2CheckpointScope;
+      } as CheckpointScope;
       const providerStarts = yield* Ref.make(0);
       const guardedWrites = yield* Ref.make(0);
-      const writes = yield* Ref.make<ReadonlyArray<ReadonlyArray<OrchestrationV2DomainEvent>>>([]);
+      const writes = yield* Ref.make<ReadonlyArray<ReadonlyArray<DomainEvent>>>([]);
       const layerTest = RunExecutionService.layer.pipe(
         Layer.provide(
           Layer.mergeAll(
@@ -1137,7 +1137,7 @@ it.effect.each(["failure", "interruption", "stale-attempt", "start-guard"] as co
             }),
             IdAllocator.layer,
             ThreadCommandExecutor.layer,
-            Layer.mock(ProviderEventIngestor.ProviderEventIngestorV2)({
+            Layer.mock(ProviderEventIngestor.ProviderEventIngestor)({
               ingestNormalized: () => Effect.succeed([]),
             }),
             scenario === "start-guard"
@@ -1159,7 +1159,7 @@ it.effect.each(["failure", "interruption", "stale-attempt", "start-guard"] as co
       );
 
       const result = yield* Effect.gen(function* () {
-        const runExecution = yield* RunExecutionService.RunExecutionServiceV2;
+        const runExecution = yield* RunExecutionService.RunExecutionService;
         yield* runExecution.startRootRun({
           commandId: CommandId.make("command:run-execution-settings-failure"),
           appThread: rootAppThread(threadId),
@@ -1174,18 +1174,18 @@ it.effect.each(["failure", "interruption", "stale-attempt", "start-guard"] as co
             ordinal: 1,
             providerInstanceId,
             status: "running",
-          } as OrchestrationV2Run,
-          rootNode: { id: rootNodeId, status: "running" } as OrchestrationV2ExecutionNode,
+          } as Run,
+          rootNode: { id: rootNodeId, status: "running" } as ExecutionNode,
           checkpointScope,
           providerThread: {
             id: providerThreadId,
             driver,
-          } as OrchestrationV2ProviderThread,
+          } as ProviderThread,
           attempt: {
             id: attemptId,
             providerTurnId: null,
             status: "running",
-          } as OrchestrationV2RunAttempt,
+          } as RunAttempt,
           attemptId,
           providerTurnOrdinal: 1,
           ...(scenario === "start-guard"
@@ -1295,7 +1295,7 @@ it.effect("ingests new member threads of an owned child after the root turn term
           }),
           IdAllocator.layer,
           ThreadCommandExecutor.layer,
-          Layer.mock(ProviderEventIngestor.ProviderEventIngestorV2)({
+          Layer.mock(ProviderEventIngestor.ProviderEventIngestor)({
             ingestNormalized: (input) =>
               Effect.gen(function* () {
                 if (
@@ -1430,7 +1430,7 @@ it.effect("ingests new member threads of an owned child after the root turn term
     ];
 
     yield* Effect.gen(function* () {
-      const runExecution = yield* RunExecutionService.RunExecutionServiceV2;
+      const runExecution = yield* RunExecutionService.RunExecutionService;
       yield* runExecution.startRootRun({
         commandId: CommandId.make("command:run-execution-late-child"),
         appThread: rootAppThread(threadId),
@@ -1444,20 +1444,20 @@ it.effect("ingests new member threads of an owned child after the root turn term
           threadId,
           ordinal: 1,
           providerInstanceId,
-        } as OrchestrationV2Run,
-        rootNode: { id: rootNodeId } as OrchestrationV2ExecutionNode,
+        } as Run,
+        rootNode: { id: rootNodeId } as ExecutionNode,
         checkpointScope: {
           id: CheckpointScopeId.make("checkpoint-scope:run-execution-late-child"),
-        } as OrchestrationV2CheckpointScope,
+        } as CheckpointScope,
         providerThread: {
           id: providerThreadId,
           driver,
-        } as OrchestrationV2ProviderThread,
+        } as ProviderThread,
         attempt: {
           id: attemptId,
           providerTurnId: rootProviderTurnId,
           reason: "initial",
-        } as OrchestrationV2RunAttempt,
+        } as RunAttempt,
         attemptId,
         providerTurnOrdinal: 1,
         message: {
@@ -1503,7 +1503,7 @@ it.effect("ends a nested native subagent and its thread when the root run is int
     const rootProviderTurnId = ProviderTurnId.make(`provider-turn:${key}`);
     const nestedId = NodeId.make(`node:${key}:nested`);
     const grandchildRootId = NodeId.make(`node:${key}:grandchild-root`);
-    const finalized = yield* Deferred.make<ReadonlyArray<OrchestrationV2DomainEvent>>();
+    const finalized = yield* Deferred.make<ReadonlyArray<DomainEvent>>();
     const layerTest = RunExecutionService.layer.pipe(
       Layer.provide(
         Layer.mergeAll(
@@ -1520,7 +1520,7 @@ it.effect("ends a nested native subagent and its thread when the root run is int
           }),
           IdAllocator.layer,
           ThreadCommandExecutor.layer,
-          Layer.mock(ProviderEventIngestor.ProviderEventIngestorV2)({
+          Layer.mock(ProviderEventIngestor.ProviderEventIngestor)({
             ingestNormalized: () => Effect.succeed([]),
           }),
           ServerSettings.layerTest(),
@@ -1575,7 +1575,7 @@ it.effect("ends a nested native subagent and its thread when the root run is int
     ];
 
     yield* Effect.gen(function* () {
-      const runExecution = yield* RunExecutionService.RunExecutionServiceV2;
+      const runExecution = yield* RunExecutionService.RunExecutionService;
       yield* runExecution.startRootRun({
         commandId: CommandId.make(`command:${key}`),
         appThread: rootAppThread(threadId),
@@ -1584,13 +1584,13 @@ it.effect("ends a nested native subagent and its thread when the root run is int
           events: Stream.fromIterable(events),
           startTurn: () => Effect.void,
         } as unknown as ProviderAdapter.ProviderAdapterV2SessionRuntime,
-        run: { id: runId, threadId, ordinal: 1, providerInstanceId } as OrchestrationV2Run,
-        rootNode: { id: NodeId.make(`node:${key}`) } as OrchestrationV2ExecutionNode,
+        run: { id: runId, threadId, ordinal: 1, providerInstanceId } as Run,
+        rootNode: { id: NodeId.make(`node:${key}`) } as ExecutionNode,
         checkpointScope: {
           id: CheckpointScopeId.make(`checkpoint-scope:${key}`),
-        } as OrchestrationV2CheckpointScope,
-        providerThread: { id: providerThreadId, driver } as OrchestrationV2ProviderThread,
-        attempt: { id: attemptId, providerTurnId: rootProviderTurnId } as OrchestrationV2RunAttempt,
+        } as CheckpointScope,
+        providerThread: { id: providerThreadId, driver } as ProviderThread,
+        attempt: { id: attemptId, providerTurnId: rootProviderTurnId } as RunAttempt,
         attemptId,
         providerTurnOrdinal: 1,
         message: {
@@ -1649,7 +1649,7 @@ it.effect("drains queued child output after the root loses provider-thread owner
             pendingBackgroundTasks: [],
             createdAt: DateTime.makeUnsafe(0),
             updatedAt: DateTime.makeUnsafe(0),
-          } satisfies OrchestrationV2ProviderThread,
+          } satisfies ProviderThread,
           pendingBackgroundWork,
         });
         const childTurn = (status: "running" | "completed") => ({
@@ -1662,7 +1662,7 @@ it.effect("drains queued child output after the root loses provider-thread owner
             runAttemptId: null,
             ordinal: 2,
             status,
-          } as OrchestrationV2ProviderTurn,
+          } as ProviderTurn,
         });
         const message = (text: string) =>
           ({
@@ -1908,7 +1908,7 @@ it.effect.each(["none", "sibling", "grandchild"] as const)(
                 id: providerThreadId,
                 appThreadId,
                 status: "idle",
-              } as OrchestrationV2ProviderThread,
+              } as ProviderThread,
               pendingBackgroundWork,
             });
             const running = subagentEvent(ids, "running");
@@ -2022,7 +2022,7 @@ it.effect("refreshes inherited background items after event subscription", () =>
     const key = "inherited-background-subscription-refresh";
     const ids = backgroundScenarioIds(key);
     const priorRunId = RunId.make(`run:${key}:prior`);
-    const itemStatus = yield* Ref.make<OrchestrationV2TurnItem["status"]>("running");
+    const itemStatus = yield* Ref.make<TurnItem["status"]>("running");
     const loadInheritedBackgroundTurnItems = () =>
       Ref.get(itemStatus).pipe(
         Effect.map((status) =>
@@ -2036,7 +2036,7 @@ it.effect("refreshes inherited background items after event subscription", () =>
                 threadId: ids.threadId,
                 ordinal: 1,
                 status: "interrupted",
-              } as OrchestrationV2Run,
+              } as Run,
             ],
             turnItems: [
               {
@@ -2046,7 +2046,7 @@ it.effect("refreshes inherited background items after event subscription", () =>
                 providerThreadId: ids.providerThreadId,
                 type: "subagent",
                 status,
-              } as OrchestrationV2TurnItem,
+              } as TurnItem,
             ],
           }),
         ),
@@ -2077,7 +2077,7 @@ it.effect(
         "thread:subagent-interrupt-cascade:unrelated-child",
       );
       const providerInstanceId = ProviderInstanceId.make("codex");
-      const written = yield* Ref.make<ReadonlyArray<OrchestrationV2DomainEvent>>([]);
+      const written = yield* Ref.make<ReadonlyArray<DomainEvent>>([]);
       const ingested = yield* Ref.make<ReadonlyArray<ProviderAdapter.ProviderAdapterV2Event>>([]);
       const ingestionDone = yield* Deferred.make<void>();
       const layerTest = RunExecutionService.layer.pipe(
@@ -2095,7 +2095,7 @@ it.effect(
             }),
             IdAllocator.layer,
             ThreadCommandExecutor.layer,
-            Layer.mock(ProviderEventIngestor.ProviderEventIngestorV2)({
+            Layer.mock(ProviderEventIngestor.ProviderEventIngestor)({
               ingestNormalized: (input) =>
                 Ref.update(ingested, (current) => [...current, input.event]).pipe(Effect.as([])),
             }),
@@ -2185,7 +2185,7 @@ it.effect(
       };
 
       yield* Effect.gen(function* () {
-        const runExecution = yield* RunExecutionService.RunExecutionServiceV2;
+        const runExecution = yield* RunExecutionService.RunExecutionService;
         yield* runExecution.startRootRun({
           commandId: CommandId.make("command:subagent-interrupt-cascade"),
           appThread: rootAppThread(ids.threadId),
@@ -2291,19 +2291,19 @@ it.effect(
             threadId: ids.threadId,
             ordinal: 1,
             providerInstanceId,
-          } as OrchestrationV2Run,
-          rootNode: { id: ids.rootNodeId } as OrchestrationV2ExecutionNode,
+          } as Run,
+          rootNode: { id: ids.rootNodeId } as ExecutionNode,
           checkpointScope: {
             id: CheckpointScopeId.make("checkpoint-scope:subagent-interrupt-cascade"),
-          } as OrchestrationV2CheckpointScope,
+          } as CheckpointScope,
           providerThread: {
             id: ids.providerThreadId,
             driver,
-          } as OrchestrationV2ProviderThread,
+          } as ProviderThread,
           attempt: {
             id: ids.attemptId,
             providerTurnId: ids.rootProviderTurnId,
-          } as OrchestrationV2RunAttempt,
+          } as RunAttempt,
           attemptId: ids.attemptId,
           relatedThreadIds: [unrelatedChildThreadId, memberThreadId],
           providerTurnOrdinal: 1,
@@ -2536,7 +2536,7 @@ it.effect("emits run_interrupt_result when superseded attempt still has a hard-s
     assert.deepEqual(observed, []);
     const ids = backgroundScenarioIds("stop-then-steer-supersede");
     const expectedRequestId = yield* Effect.gen(function* () {
-      const idAllocator = yield* IdAllocator.IdAllocatorV2;
+      const idAllocator = yield* IdAllocator.IdAllocator;
       return idAllocator.derive.runSignalTurnItem({
         runId: ids.runId,
         signal: "interrupt-request",
@@ -2820,16 +2820,16 @@ it.effect.each([
       const terminalAt = DateTime.subtract(now, { seconds: 1 });
       const key = `terminal-snapshot:${status}:${failure}:${interrupt}`;
       const durableTurns = yield* Ref.make<
-        ReadonlyMap<ProviderTurnId, OrchestrationV2ProviderTurn>
+        ReadonlyMap<ProviderTurnId, ProviderTurn>
       >(new Map());
-      const persist = (turn: OrchestrationV2ProviderTurn) =>
+      const persist = (turn: ProviderTurn) =>
         Ref.update(durableTurns, (current) => new Map(current).set(turn.id, turn));
       const interrupts = yield* Ref.make<
         ReadonlyArray<ProviderAdapter.ProviderAdapterV2InterruptInput>
       >([]);
       const ids = backgroundScenarioIds(key);
       const rootTurn = (
-        turnStatus: OrchestrationV2ProviderTurn["status"],
+        turnStatus: ProviderTurn["status"],
         completedAt: DateTime.Utc | null,
       ) => ({
         type: "provider_turn.updated" as const,
@@ -3137,7 +3137,7 @@ it.effect("restores dropped inline handoffs when ingestion fails before the term
   Effect.gen(function* () {
     const key = "dropped-turn-ingest-error";
     const ids = backgroundScenarioIds(key);
-    const handoff = { id: `handoff:${key}` } as unknown as OrchestrationV2ContextHandoff;
+    const handoff = { id: `handoff:${key}` } as unknown as ContextHandoff;
     const { finalEvents } = yield* captureRootRunTermination({
       key,
       shouldFinalizeRun: () => Effect.succeed(true),
@@ -3154,7 +3154,7 @@ it.effect("restores dropped inline handoffs when ingestion fails before the term
             ordinal: 1,
             status: "failed",
             promptDropped: true,
-          } as OrchestrationV2ProviderTurn,
+          } as ProviderTurn,
         }),
       ingestNormalized: ({ event }) =>
         event.type === "provider_turn.updated"
@@ -3295,12 +3295,12 @@ it.effect.each(["completed", "failed"] as const)(
         shouldFinalizeRun: () => Effect.succeed(true),
         hasPendingBackgroundWorkForThread: () => Ref.get(pending),
         events: (ids) => {
-          const runningBuild: OrchestrationV2PendingBackgroundTask = {
+          const runningBuild: PendingBackgroundTask = {
             taskId: "running-build",
             kind: "command",
           };
           const roster = (hasTask: boolean): ProviderAdapter.ProviderAdapterV2Event => {
-            const pendingBackgroundTasks: ReadonlyArray<OrchestrationV2PendingBackgroundTask> =
+            const pendingBackgroundTasks: ReadonlyArray<PendingBackgroundTask> =
               hasTask ? [runningBuild] : [];
             return {
               type: "provider_thread.updated",
@@ -3310,7 +3310,7 @@ it.effect.each(["completed", "failed"] as const)(
                 driver,
                 appThreadId: ids.threadId,
                 pendingBackgroundTasks,
-              } as OrchestrationV2ProviderThread,
+              } as ProviderThread,
             };
           };
           return Stream.fromIterable([roster(true), rootTerminalEvent(ids, status), roster(false)]);
@@ -3321,7 +3321,7 @@ it.effect.each(["completed", "failed"] as const)(
           Ref.update(ingested, (all) => [...all, input.event]).pipe(
             Effect.as(
               input.event.type === "provider_thread.updated"
-                ? [{} as OrchestrationV2StoredEvent]
+                ? [{} as StoredEvent]
                 : [],
             ),
           ),
@@ -3337,11 +3337,11 @@ it.effect.each(["completed", "failed"] as const)(
 
 function captureRootRunTermination(input: {
   readonly key: string;
-  readonly shouldFinalizeRun: () => Effect.Effect<boolean, ProjectionStore.ProjectionStoreV2Error>;
+  readonly shouldFinalizeRun: () => Effect.Effect<boolean, ProjectionStore.ProjectionStoreError>;
   readonly rejectTerminalWrite?: boolean;
   readonly hasUnpairedRunInterruptRequest?: () => Effect.Effect<boolean, never>;
   readonly loadRunInterruptReason?: () => Effect.Effect<string | undefined, never>;
-  readonly loadDroppedInlineHandoffs?: RunExecutionService.RunExecutionServiceV2StartRootRunInput["loadDroppedInlineHandoffs"];
+  readonly loadDroppedInlineHandoffs?: RunExecutionService.RunExecutionServiceStartRootRunInput["loadDroppedInlineHandoffs"];
   readonly hasPendingBackgroundWorkForThread?: ProviderAdapter.ProviderAdapterV2SessionRuntime["hasPendingBackgroundWorkForThread"];
   readonly seedOpenSubagent?: boolean;
   readonly events?: (
@@ -3355,14 +3355,14 @@ function captureRootRunTermination(input: {
   readonly messageText?: string;
   readonly initialProviderTurnId?: ProviderTurnId | null;
   readonly onStartFailure?: (
-    error: RunExecutionService.RunExecutionServiceV2Error,
+    error: RunExecutionService.RunExecutionServiceError,
   ) => Effect.Effect<void>;
   readonly onSubscriptionClose?: Effect.Effect<void>;
-  readonly shouldStartProviderTurn?: RunExecutionService.RunExecutionServiceV2StartRootRunInput["shouldStartProviderTurn"];
-  readonly ingestNormalized?: ProviderEventIngestor.ProviderEventIngestorV2["Service"]["ingestNormalized"];
+  readonly shouldStartProviderTurn?: RunExecutionService.RunExecutionServiceStartRootRunInput["shouldStartProviderTurn"];
+  readonly ingestNormalized?: ProviderEventIngestor.ProviderEventIngestor["Service"]["ingestNormalized"];
   readonly beforeTerminalWrite?: (
-    request: Parameters<EventSink.EventSinkV2["Service"]["writeIfRunCurrent"]>[0],
-  ) => Effect.Effect<boolean, EventSink.EventSinkV2Error>;
+    request: Parameters<EventSink.EventSink["Service"]["writeIfRunCurrent"]>[0],
+  ) => Effect.Effect<boolean, EventSink.EventSinkError>;
   readonly afterStart?: (closed: Deferred.Deferred<void>) => Effect.Effect<void>;
   /** Changes the stored rows after the provider reported them, as a concurrent Stop does. */
   readonly settleStored?: (
@@ -3373,9 +3373,9 @@ function captureRootRunTermination(input: {
     const ids = backgroundScenarioIds(input.key);
     // The rows the provider's events stored, which the run reads back when its runtime is lost.
     const stored = {
-      subagents: new Map<string, OrchestrationV2Subagent>(),
-      nodes: new Map<string, OrchestrationV2ExecutionNode>(),
-      turnItems: new Map<string, OrchestrationV2TurnItem>(),
+      subagents: new Map<string, Subagent>(),
+      nodes: new Map<string, ExecutionNode>(),
+      turnItems: new Map<string, TurnItem>(),
     };
     const store = (event: ProviderAdapter.ProviderAdapterV2Event) =>
       Effect.sync(() => {
@@ -3402,15 +3402,15 @@ function captureRootRunTermination(input: {
       driver,
       status: "running",
     });
-    const writtenItems = yield* Ref.make<ReadonlyArray<OrchestrationV2TurnItem>>([]);
-    const finalEvents = yield* Ref.make<ReadonlyArray<OrchestrationV2DomainEvent>>([]);
+    const writtenItems = yield* Ref.make<ReadonlyArray<TurnItem>>([]);
+    const finalEvents = yield* Ref.make<ReadonlyArray<DomainEvent>>([]);
     const observed = yield* Ref.make<ReadonlyArray<string>>([]);
-    const submittedEffects = yield* Ref.make<ReadonlyArray<PendingOrchestrationEffectV2>>([]);
-    const committedEffects = yield* Ref.make<ReadonlyArray<PendingOrchestrationEffectV2>>([]);
+    const submittedEffects = yield* Ref.make<ReadonlyArray<PendingOrchestrationEffect>>([]);
+    const committedEffects = yield* Ref.make<ReadonlyArray<PendingOrchestrationEffect>>([]);
     const ingestionDone = yield* Deferred.make<void>();
-    const captureTurnItem = (payload: OrchestrationV2TurnItem) =>
+    const captureTurnItem = (payload: TurnItem) =>
       Ref.update(writtenItems, (current) => [...current, payload]);
-    const captureFinalEvents = (events: ReadonlyArray<OrchestrationV2DomainEvent>) =>
+    const captureFinalEvents = (events: ReadonlyArray<DomainEvent>) =>
       Effect.gen(function* () {
         yield* Ref.update(finalEvents, (current) => [...current, ...events]);
         for (const event of events) {
@@ -3474,7 +3474,7 @@ function captureRootRunTermination(input: {
           }),
           IdAllocator.layer,
           ThreadCommandExecutor.layer,
-          Layer.mock(ProviderEventIngestor.ProviderEventIngestorV2)({
+          Layer.mock(ProviderEventIngestor.ProviderEventIngestor)({
             ingestNormalized: (request) =>
               store(request.event).pipe(
                 Effect.andThen(input.ingestNormalized?.(request) ?? Effect.succeed([])),
@@ -3486,7 +3486,7 @@ function captureRootRunTermination(input: {
     );
 
     yield* Effect.gen(function* () {
-      const runExecution = yield* RunExecutionService.RunExecutionServiceV2;
+      const runExecution = yield* RunExecutionService.RunExecutionService;
       const start = runExecution.startRootRun({
         commandId: CommandId.make(`command:${input.key}`),
         appThread: rootAppThread(ids.threadId),
@@ -3534,25 +3534,25 @@ function captureRootRunTermination(input: {
           threadId: ids.threadId,
           ordinal: 1,
           providerInstanceId,
-        } as OrchestrationV2Run,
+        } as Run,
         rootNode: {
           id: ids.rootNodeId,
           providerTurnId: ids.rootProviderTurnId,
-        } as OrchestrationV2ExecutionNode,
+        } as ExecutionNode,
         checkpointScope: {
           id: CheckpointScopeId.make(`checkpoint-scope:${input.key}`),
-        } as OrchestrationV2CheckpointScope,
+        } as CheckpointScope,
         providerThread: {
           id: ids.providerThreadId,
           driver,
-        } as OrchestrationV2ProviderThread,
+        } as ProviderThread,
         attempt: {
           id: ids.attemptId,
           providerTurnId:
             input.initialProviderTurnId === undefined
               ? ids.rootProviderTurnId
               : input.initialProviderTurnId,
-        } as OrchestrationV2RunAttempt,
+        } as RunAttempt,
         attemptId: ids.attemptId,
         providerTurnOrdinal: 1,
         shouldFinalizeRun: input.shouldFinalizeRun,
@@ -3731,7 +3731,7 @@ function makeRunOwnedSubagentFixture(input: {
   readonly childThreadId: ThreadId;
   readonly driver: typeof driver;
   readonly status: "running" | "interrupted";
-}): OrchestrationV2Subagent {
+}): Subagent {
   const now = DateTime.makeUnsafe("2026-07-21T12:00:00.000Z");
   return {
     id: input.ids.subagentNodeId,
@@ -3766,7 +3766,7 @@ function makeRunOwnedSubagentTurnItemFixture(input: {
   readonly childThreadId: ThreadId;
   readonly driver: typeof driver;
   readonly status: "running" | "interrupted";
-}): Extract<OrchestrationV2TurnItem, { type: "subagent" }> {
+}): Extract<TurnItem, { type: "subagent" }> {
   const now = DateTime.makeUnsafe("2026-07-21T12:00:00.000Z");
   return {
     id: input.ids.itemId,
@@ -3802,7 +3802,7 @@ function makeLinkedChildTurnItemFixture(input: {
   readonly ids: BackgroundScenarioIds;
   readonly driver: typeof driver;
   readonly type: "assistant_message" | "command_execution" | "reasoning";
-}): OrchestrationV2TurnItem {
+}): TurnItem {
   const now = DateTime.makeUnsafe("2026-07-21T12:00:00.000Z");
   const base = {
     id: input.ids.childItemId,
@@ -3847,7 +3847,7 @@ function makeLinkedChildTurnItemFixture(input: {
 function makeRunOwnedSubagentNodeFixture(input: {
   readonly ids: BackgroundScenarioIds;
   readonly status: "running" | "interrupted";
-}): OrchestrationV2ExecutionNode {
+}): ExecutionNode {
   const now = DateTime.makeUnsafe("2026-07-21T12:00:00.000Z");
   return {
     id: input.ids.subagentNodeId,
@@ -3875,7 +3875,7 @@ function makeRunOwnedSubagentNodeFixture(input: {
 function makeRunOwnedSubagentChildNodeFixture(input: {
   readonly ids: BackgroundScenarioIds;
   readonly status: "running" | "interrupted";
-}): OrchestrationV2ExecutionNode {
+}): ExecutionNode {
   const now = DateTime.makeUnsafe("2026-07-21T12:00:00.000Z");
   return {
     id: NodeId.make(`${input.ids.subagentNodeId}:child-root`),
@@ -3939,7 +3939,7 @@ function runBackgroundItemScenario(
     readonly batched?: boolean;
     readonly keepEventStreamOpen?: boolean;
     readonly hasPendingBackgroundWorkForThread?: (
-      providerThread: OrchestrationV2ProviderThread,
+      providerThread: ProviderThread,
     ) => Effect.Effect<boolean>;
     readonly loadInheritedBackgroundTurnItems?: () => Effect.Effect<
       ReadonlyArray<{ readonly id: TurnItemId; readonly runId: RunId }>
@@ -3949,7 +3949,7 @@ function runBackgroundItemScenario(
     // Owner-gated root snapshots store nothing, as after a newer run claims the thread.
     readonly providerThreadOwnerLost?: boolean;
     readonly onFinalized?: (
-      events: ReadonlyArray<OrchestrationV2DomainEvent>,
+      events: ReadonlyArray<DomainEvent>,
     ) => Effect.Effect<void>;
   },
 ) {
@@ -3999,7 +3999,7 @@ function runBackgroundItemScenario(
           }),
           IdAllocator.layer,
           ThreadCommandExecutor.layer,
-          Layer.mock(ProviderEventIngestor.ProviderEventIngestorV2)({
+          Layer.mock(ProviderEventIngestor.ProviderEventIngestor)({
             ingestNormalized: (input) => {
               const write = Effect.gen(function* () {
                 const event = input.event;
@@ -4022,7 +4022,7 @@ function runBackgroundItemScenario(
                     options?.providerThreadOwnerLost === true &&
                     input.writeIfProviderThreadOwner !== undefined
                   )
-                  ? [{} as OrchestrationV2StoredEvent]
+                  ? [{} as StoredEvent]
                   : [];
               });
               // A write outside a batch waits for queued snapshots, as the event sink's does.
@@ -4035,7 +4035,7 @@ function runBackgroundItemScenario(
     );
 
     yield* Effect.gen(function* () {
-      const runExecution = yield* RunExecutionService.RunExecutionServiceV2;
+      const runExecution = yield* RunExecutionService.RunExecutionService;
       yield* runExecution.startRootRun({
         commandId: CommandId.make(`command:${key}`),
         appThread: rootAppThread(ids.threadId),
@@ -4068,19 +4068,19 @@ function runBackgroundItemScenario(
           threadId: ids.threadId,
           ordinal: 1,
           providerInstanceId,
-        } as OrchestrationV2Run,
-        rootNode: { id: ids.rootNodeId } as OrchestrationV2ExecutionNode,
+        } as Run,
+        rootNode: { id: ids.rootNodeId } as ExecutionNode,
         checkpointScope: {
           id: CheckpointScopeId.make(`checkpoint-scope:${key}`),
-        } as OrchestrationV2CheckpointScope,
+        } as CheckpointScope,
         providerThread: {
           id: ids.providerThreadId,
           driver,
-        } as OrchestrationV2ProviderThread,
+        } as ProviderThread,
         attempt: {
           id: ids.attemptId,
           providerTurnId: ids.rootProviderTurnId,
-        } as OrchestrationV2RunAttempt,
+        } as RunAttempt,
         attemptId: ids.attemptId,
         ...(options?.loadInheritedBackgroundTurnItems === undefined
           ? {}
@@ -4119,7 +4119,7 @@ function runBackgroundItemScenario(
 
 it.effect("keeps a failed root's still-running native children live while the run settles", () =>
   Effect.gen(function* () {
-    const finalized = yield* Ref.make<ReadonlyArray<OrchestrationV2DomainEvent>>([]);
+    const finalized = yield* Ref.make<ReadonlyArray<DomainEvent>>([]);
     const childTurn = (
       ids: BackgroundScenarioIds,
       status: "running" | "completed",
@@ -4370,7 +4370,7 @@ it.effect("settles a child message only an idle flush wrote when the root is int
     const events = yield* Queue.unbounded<ProviderAdapter.ProviderAdapterV2Event, Cause.Done>();
     const subagentIngested = yield* Deferred.make<void>();
     const flushed = yield* Deferred.make<void>();
-    const finalized = yield* Ref.make<ReadonlyArray<OrchestrationV2DomainEvent>>([]);
+    const finalized = yield* Ref.make<ReadonlyArray<DomainEvent>>([]);
     const scenario = yield* runBackgroundItemScenario(
       "idle-child-interrupt",
       () => Stream.fromQueue(events),

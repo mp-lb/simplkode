@@ -5,16 +5,16 @@ import * as Ref from "effect/Ref";
 import {
   isProviderNativeSubagentThread,
   latestProviderTurnForAttempt,
-  type OrchestrationV2AppThread,
-  type OrchestrationV2Command,
-  type OrchestrationV2ConversationMessage,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2ExecutionNode,
-  type OrchestrationV2ProviderSession,
-  type OrchestrationV2ProviderThread,
-  type OrchestrationV2Run,
-  type OrchestrationV2RunAttempt,
-  type OrchestrationV2TurnItem,
+  type AppThread,
+  type EngineCommand,
+  type ConversationMessage,
+  type DomainEvent,
+  type ExecutionNode,
+  type ProviderSession,
+  type ProviderThread,
+  type Run,
+  type RunAttempt,
+  type TurnItem,
   parseGoalCommand,
   type RunId,
   type ThreadId,
@@ -24,7 +24,7 @@ import {
   latestRootProviderFailure,
   runRanAfter,
   usageLimitBlockedRun,
-} from "@mp-lb/simplcode-shared/orchestrationV2ThreadError";
+} from "@mp-lb/simplcode-shared/engineThreadError";
 import { modelSelectionsEqual } from "@mp-lb/simplcode-shared/model";
 import { modelSwitchSince } from "../providerSessions/modelSwitch.ts";
 import { contextBoundaryOrdinal } from "../providerSessions/contextBoundary.ts";
@@ -50,7 +50,7 @@ import {
   isBufferedProviderNotification,
   isUndeliveredMailboxSteer,
 } from "../subagents/NotificationMailbox.ts";
-import type { PendingOrchestrationEffectV2 } from "../effects/EffectOutbox.ts";
+import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 import {
   applyToProjection,
   threadShellFromProjection,
@@ -82,7 +82,7 @@ import type { Steering } from "./steering.ts";
 // Clients seed a new thread with its first message, and empty threads start as "New thread" or
 // an agent's placeholder. Any other title on a thread without messages was chosen on purpose.
 function hasTitleSetBeforeFirstMessage(
-  thread: OrchestrationV2AppThread,
+  thread: AppThread,
   titleSeed: string | undefined,
 ): boolean {
   if (thread.titleRenamed === true) return true;
@@ -130,7 +130,7 @@ export const makeMessageDispatch = (
   } = ctx;
   // Providers own native subagent conversations; messages cannot target them, and adapters ask questions on the parent.
   const refuseNativeSubagentMessage = Effect.fnUntraced(function* (
-    command: Pick<OrchestrationV2Command, "commandId"> & { readonly threadId: ThreadId },
+    command: Pick<EngineCommand, "commandId"> & { readonly threadId: ThreadId },
   ) {
     const thread = yield* projectionStore
       .getThread(command.threadId)
@@ -149,9 +149,9 @@ export const makeMessageDispatch = (
   });
 
   const dispatchMessage = Effect.fn("Orchestrator.dispatchMessage")(function* (
-    command: Extract<OrchestrationV2Command, { readonly type: "message.dispatch" }>,
-    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
-    effects: Ref.Ref<Array<PendingOrchestrationEffectV2>>,
+    command: Extract<EngineCommand, { readonly type: "message.dispatch" }>,
+    events: Ref.Ref<Array<DomainEvent>>,
+    effects: Ref.Ref<Array<PendingOrchestrationEffect>>,
   ) {
     // A compacted thread reads every run, but attempts, nodes, messages, provider turns and prompts
     // only for its recent runs and the runs this command names. An idle compaction reads in full:
@@ -379,7 +379,7 @@ export const makeMessageDispatch = (
           (yield* onlyMaintenanceHistory)))
     ) {
       const now = yield* DateTime.now;
-      const thread: OrchestrationV2AppThread = {
+      const thread: AppThread = {
         ...projection.thread,
         title: command.titleSeed ?? projection.thread.title,
         titleRegeneration: { requestId: command.commandId, startedAt: now },
@@ -566,7 +566,7 @@ export const makeMessageDispatch = (
         cause: "Notifications must be server- or provider-created queued messages.",
       });
     }
-    let delegatedCompletion: OrchestrationV2ConversationMessage["delegatedCompletion"] | undefined;
+    let delegatedCompletion: ConversationMessage["delegatedCompletion"] | undefined;
     if (command.delegatedCompletion !== undefined) {
       const requestedCompletion = command.delegatedCompletion;
       if (
@@ -890,7 +890,7 @@ export const makeMessageDispatch = (
           capabilities: queuedCapabilities,
         }),
       );
-      const queuedProviderThread: OrchestrationV2ProviderThread = targetProviderThread ?? {
+      const queuedProviderThread: ProviderThread = targetProviderThread ?? {
         id: idAllocator.derive.providerThread({
           driver: queuedAdapter.driver,
           nativeThreadId: `pending:${runId}`,
@@ -974,7 +974,7 @@ export const makeMessageDispatch = (
               .map((candidate) => candidate.queuePosition ?? candidate.ordinal),
           ) + 1;
       }
-      const run: OrchestrationV2Run = {
+      const run: Run = {
         id: runId,
         threadId: command.threadId,
         ordinal,
@@ -1023,7 +1023,7 @@ export const makeMessageDispatch = (
         ...(freshContext ? { freshContext: true } : {}),
         ...output,
       };
-      const attempt: OrchestrationV2RunAttempt = {
+      const attempt: RunAttempt = {
         id: attemptId,
         runId,
         attemptOrdinal: 1,
@@ -1036,7 +1036,7 @@ export const makeMessageDispatch = (
         startedAt: null,
         completedAt: null,
       };
-      const rootNode: OrchestrationV2ExecutionNode = {
+      const rootNode: ExecutionNode = {
         id: rootNodeId,
         threadId: command.threadId,
         runId,
@@ -1053,7 +1053,7 @@ export const makeMessageDispatch = (
         startedAt: null,
         completedAt: null,
       };
-      const message: OrchestrationV2ConversationMessage = {
+      const message: ConversationMessage = {
         createdBy: command.createdBy,
         creationSource: command.creationSource,
         ...(command.scheduledTaskId === undefined
@@ -1257,7 +1257,7 @@ export const makeMessageDispatch = (
       ),
       ...(freshContext ? sessionsReleasedByFreshContext(projection, activeProviderThread) : []),
     ]);
-    const sessionsToDetach: Array<OrchestrationV2ProviderSession> = [];
+    const sessionsToDetach: Array<ProviderSession> = [];
     for (const detaching of releasableSessions) {
       if (yield* sessionHasBackgroundWork(detaching, projection.providerThreads)) {
         // A schedule has nobody to wait or press Stop; like a queued fresh start, leave it running.
@@ -1300,7 +1300,7 @@ export const makeMessageDispatch = (
           driver: adapter.driver,
           nativeThreadId: `pending:${runId}`,
         });
-      const providerThread: OrchestrationV2ProviderThread =
+      const providerThread: ProviderThread =
         reusableProviderThread === undefined
           ? {
               id: providerThreadId,
@@ -1346,7 +1346,7 @@ export const makeMessageDispatch = (
           ),
           mapDispatchError(command),
         );
-      const run: OrchestrationV2Run = {
+      const run: Run = {
         id: runId,
         threadId: command.threadId,
         ordinal,
@@ -1377,7 +1377,7 @@ export const makeMessageDispatch = (
         ...(freshContext ? { freshContext: true } : {}),
         ...output,
       };
-      const attempt: OrchestrationV2RunAttempt = {
+      const attempt: RunAttempt = {
         id: attemptId,
         runId,
         attemptOrdinal: 1,
@@ -1390,7 +1390,7 @@ export const makeMessageDispatch = (
         startedAt: null,
         completedAt: null,
       };
-      const rootNode: OrchestrationV2ExecutionNode = {
+      const rootNode: ExecutionNode = {
         id: rootNodeId,
         threadId: command.threadId,
         runId,
@@ -1407,7 +1407,7 @@ export const makeMessageDispatch = (
         startedAt: null,
         completedAt: null,
       };
-      const message: OrchestrationV2ConversationMessage = {
+      const message: ConversationMessage = {
         createdBy: command.createdBy,
         creationSource: command.creationSource,
         ...(command.scheduledTaskId === undefined
@@ -1430,7 +1430,7 @@ export const makeMessageDispatch = (
         ...(delegatedCompletion === undefined ? {} : { delegatedCompletion }),
         ...(notification === undefined ? {} : { notification }),
       };
-      const turnItem: OrchestrationV2TurnItem = {
+      const turnItem: TurnItem = {
         createdBy: command.createdBy,
         creationSource: command.creationSource,
         ...(command.scheduledTaskId === undefined
@@ -1555,7 +1555,7 @@ export const makeMessageDispatch = (
               providerSessionId: session.id,
               detail: FRESH_CONTEXT_DETACH_REASON,
             },
-          } satisfies PendingOrchestrationEffectV2,
+          } satisfies PendingOrchestrationEffect,
         ]);
       }
       const pendingEffect = {
@@ -1563,7 +1563,7 @@ export const makeMessageDispatch = (
         commandId: command.commandId,
         threadId: command.threadId,
         request: { type: "provider-turn.start", runId },
-      } satisfies PendingOrchestrationEffectV2;
+      } satisfies PendingOrchestrationEffect;
       yield* Ref.update(effects, (existing) => [...existing, pendingEffect]);
       return;
     }
@@ -1616,7 +1616,7 @@ export const makeMessageDispatch = (
           }),
       ),
     );
-    const ensuredProviderThread: OrchestrationV2ProviderThread =
+    const ensuredProviderThread: ProviderThread =
       targetProviderThread === undefined
         ? {
             id: idAllocator.derive.providerThread({
@@ -1719,7 +1719,7 @@ export const makeMessageDispatch = (
                   }),
               ),
             );
-    const providerThread: OrchestrationV2ProviderThread = {
+    const providerThread: ProviderThread = {
       ...ensuredProviderThread,
       status: ensuredProviderThread.status === "error" ? "error" : "active",
       firstRunOrdinal: ensuredProviderThread.firstRunOrdinal ?? ordinal,
@@ -1757,7 +1757,7 @@ export const makeMessageDispatch = (
             }),
         ),
       );
-    const run: OrchestrationV2Run = {
+    const run: Run = {
       id: runId,
       threadId: command.threadId,
       ordinal,
@@ -1787,7 +1787,7 @@ export const makeMessageDispatch = (
       ...wakeWorkStartedAt(projection, command),
       ...output,
     };
-    const attempt: OrchestrationV2RunAttempt = {
+    const attempt: RunAttempt = {
       id: attemptId,
       runId,
       attemptOrdinal: 1,
@@ -1800,7 +1800,7 @@ export const makeMessageDispatch = (
       startedAt: null,
       completedAt: null,
     };
-    const rootNode: OrchestrationV2ExecutionNode = {
+    const rootNode: ExecutionNode = {
       id: rootNodeId,
       threadId: command.threadId,
       runId,
@@ -1817,7 +1817,7 @@ export const makeMessageDispatch = (
       startedAt: null,
       completedAt: null,
     };
-    const message: OrchestrationV2ConversationMessage = {
+    const message: ConversationMessage = {
       createdBy: command.createdBy,
       creationSource: command.creationSource,
       ...(command.scheduledTaskId === undefined
@@ -1839,7 +1839,7 @@ export const makeMessageDispatch = (
       ...(delegatedCompletion === undefined ? {} : { delegatedCompletion }),
       ...(notification === undefined ? {} : { notification }),
     };
-    const turnItem: OrchestrationV2TurnItem = {
+    const turnItem: TurnItem = {
       createdBy: command.createdBy,
       creationSource: command.creationSource,
       ...(command.scheduledTaskId === undefined
@@ -1879,7 +1879,7 @@ export const makeMessageDispatch = (
         ]),
       ).values(),
     );
-    const handoffTurnItem: OrchestrationV2TurnItem | null =
+    const handoffTurnItem: TurnItem | null =
       activeHandoff === null
         ? null
         : {
@@ -2029,7 +2029,7 @@ export const makeMessageDispatch = (
               ? { handoffProviderThread: activeProviderThread, handoffRunId: runId }
               : {}),
           },
-        } satisfies PendingOrchestrationEffectV2,
+        } satisfies PendingOrchestrationEffect,
       ]);
     }
     const pendingEffect = {
@@ -2037,7 +2037,7 @@ export const makeMessageDispatch = (
       commandId: command.commandId,
       threadId: command.threadId,
       request: { type: "provider-turn.start", runId },
-    } satisfies PendingOrchestrationEffectV2;
+    } satisfies PendingOrchestrationEffect;
     yield* Ref.update(effects, (existing) => [...existing, pendingEffect]);
   });
   return { refuseNativeSubagentMessage, dispatchMessage };

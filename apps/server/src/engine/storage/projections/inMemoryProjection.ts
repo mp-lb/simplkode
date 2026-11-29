@@ -1,11 +1,11 @@
 import {
   isQueuedProviderThreadPlaceholder,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2ProviderThread,
-  type OrchestrationV2ProviderTurn,
-  type OrchestrationV2Run,
-  type OrchestrationV2Subagent,
-  type OrchestrationV2ThreadProjection,
+  type DomainEvent,
+  type ProviderThread,
+  type ProviderTurn,
+  type Run,
+  type Subagent,
+  type ThreadProjection,
 } from "@mp-lb/simplcode-contracts";
 import { withLocalVisibleTurnItems } from "./turnItemVisibility.ts";
 
@@ -22,10 +22,10 @@ function upsertById<T extends { readonly id: string }>(items: ReadonlyArray<T>, 
 
 /** Adapters resend whole rosters without runs, so a task keeps the run it first appeared under. */
 export function attributePendingBackgroundTasks(
-  next: OrchestrationV2ProviderThread,
-  previous: Pick<OrchestrationV2ProviderThread, "pendingBackgroundTasks"> | undefined,
-  runId: OrchestrationV2DomainEvent["runId"],
-): OrchestrationV2ProviderThread {
+  next: ProviderThread,
+  previous: Pick<ProviderThread, "pendingBackgroundTasks"> | undefined,
+  runId: DomainEvent["runId"],
+): ProviderThread {
   const tasks = next.pendingBackgroundTasks ?? [];
   if (tasks.every((task) => task.runId !== undefined)) return next;
   const known = new Map(
@@ -41,9 +41,9 @@ export function attributePendingBackgroundTasks(
 }
 
 export function upsertProviderTurn(
-  turns: ReadonlyArray<OrchestrationV2ProviderTurn>,
-  next: OrchestrationV2ProviderTurn,
-): Array<OrchestrationV2ProviderTurn> {
+  turns: ReadonlyArray<ProviderTurn>,
+  next: ProviderTurn,
+): Array<ProviderTurn> {
   const current = turns.find((turn) => turn.id === next.id);
   return upsertById(turns, {
     ...next,
@@ -54,9 +54,9 @@ export function upsertProviderTurn(
 }
 
 function preserveRunRecordedFields(
-  current: OrchestrationV2Run | undefined,
-  next: OrchestrationV2Run,
-): OrchestrationV2Run {
+  current: Run | undefined,
+  next: Run,
+): Run {
   if (current === undefined) return next;
   return {
     ...next,
@@ -76,9 +76,9 @@ function preserveRunRecordedFields(
 }
 
 function preserveCompletionDelivery(
-  current: OrchestrationV2Subagent | undefined,
-  next: OrchestrationV2Subagent,
-): OrchestrationV2Subagent {
+  current: Subagent | undefined,
+  next: Subagent,
+): Subagent {
   if (next.completionDelivery !== undefined || current?.completionDelivery === undefined) {
     return next;
   }
@@ -86,8 +86,8 @@ function preserveCompletionDelivery(
 }
 
 export function emptyProjection(
-  event: Extract<OrchestrationV2DomainEvent, { readonly type: "thread.created" }>,
-): OrchestrationV2ThreadProjection {
+  event: Extract<DomainEvent, { readonly type: "thread.created" }>,
+): ThreadProjection {
   return {
     thread: event.payload,
     runs: [],
@@ -111,9 +111,9 @@ export function emptyProjection(
 }
 
 export function applyToProjection(
-  projection: OrchestrationV2ThreadProjection,
-  event: OrchestrationV2DomainEvent,
-): OrchestrationV2ThreadProjection {
+  projection: ThreadProjection,
+  event: DomainEvent,
+): ThreadProjection {
   const base = {
     ...projection,
     thread: {

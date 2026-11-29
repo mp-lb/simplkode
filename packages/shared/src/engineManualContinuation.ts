@@ -1,12 +1,12 @@
 import {
   isDeliveredProviderTurn,
-  type OrchestrationV2Run,
-  type OrchestrationV2ThreadProjection,
+  type Run,
+  type ThreadProjection,
 } from "@mp-lb/simplcode-contracts";
 
 export function unsentManualContinuationSource(
-  run: Pick<OrchestrationV2Run, "manualContinuationOfRunId"> | undefined,
-  projection: Pick<OrchestrationV2ThreadProjection, "runs" | "attempts" | "providerTurns">,
+  run: Pick<Run, "manualContinuationOfRunId"> | undefined,
+  projection: Pick<ThreadProjection, "runs" | "attempts" | "providerTurns">,
 ) {
   let sourceId = run?.manualContinuationOfRunId;
   if (sourceId === undefined) return undefined;
@@ -15,7 +15,7 @@ export function unsentManualContinuationSource(
     projection.providerTurns.filter(isDeliveredProviderTurn).map((turn) => turn.runAttemptId),
   );
   const latestAttempt = (
-    runId: OrchestrationV2Run["id"],
+    runId: Run["id"],
     matches: (attempt: (typeof projection.attempts)[number]) => boolean,
   ) =>
     Math.max(
@@ -24,7 +24,7 @@ export function unsentManualContinuationSource(
         .filter((attempt) => attempt.runId === runId && matches(attempt))
         .map((attempt) => attempt.attemptOrdinal),
     );
-  const visited = new Set<OrchestrationV2Run["id"]>();
+  const visited = new Set<Run["id"]>();
   while (sourceId !== undefined && !visited.has(sourceId)) {
     visited.add(sourceId);
     const source = runs.get(sourceId);

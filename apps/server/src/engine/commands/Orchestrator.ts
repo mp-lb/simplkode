@@ -11,49 +11,49 @@ import {
   CommandId,
   MessageId,
   type NodeId,
-  type OrchestrationV2ConversationMessage,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2LimitRecoveryUpdate,
-  type OrchestrationV2Run,
-  type OrchestrationV2ServerCommand,
-  type OrchestrationV2StoredEvent,
-  type OrchestrationV2ThreadHistoryPage,
-  type OrchestrationV2ThreadLinkMetadata,
-  type OrchestrationV2ThreadProjection,
-  type OrchestrationV2ThreadShell,
-  type OrchestrationV2ThreadShellSnapshot,
-  type OrchestrationV2TurnItem,
+  type ConversationMessage,
+  type DomainEvent,
+  type LimitRecoveryUpdate,
+  type Run,
+  type ServerCommand,
+  type StoredEvent,
+  type ThreadHistoryPage,
+  type ThreadLinkMetadata,
+  type ThreadProjection,
+  type ThreadShell,
+  type ThreadShellSnapshot,
+  type TurnItem,
   RunId,
   ThreadId,
   TurnItemId,
 } from "@mp-lb/simplcode-contracts";
-import { CheckpointServiceV2 } from "../checkpoints/CheckpointService.ts";
-import { CommandPolicyV2 } from "./CommandPolicy.ts";
-import { CommandReceiptStoreV2 } from "../storage/CommandReceiptStore.ts";
-import { ContextHandoffServiceV2 } from "../providerSessions/ContextHandoffService.ts";
-import { EventSinkV2 } from "../storage/EventSink.ts";
+import { CheckpointService } from "../checkpoints/CheckpointService.ts";
+import { CommandPolicy } from "./CommandPolicy.ts";
+import { CommandReceiptStore } from "../storage/CommandReceiptStore.ts";
+import { ContextHandoffService } from "../providerSessions/ContextHandoffService.ts";
+import { EventSink } from "../storage/EventSink.ts";
 import type {
-  OrchestrationEffectRequestV2,
-  PendingOrchestrationEffectV2,
+  OrchestrationEffectRequest,
+  PendingOrchestrationEffect,
 } from "../effects/EffectOutbox.ts";
 import {
   type ActiveThreadListEntry,
   type ProjectionRecordField,
   type ProjectionRecordFilter,
   type ProjectionRecords,
-  ProjectionStoreV2,
+  ProjectionStore,
   type ProjectionTimelinePage,
   type ProjectionTimelinePageOptions,
   type ShellSnapshotOptions,
 } from "../storage/projections/ProjectionStore.ts";
 import { ProviderAdapterRegistryV2 } from "../providerSessions/ProviderAdapterRegistry.ts";
-import { ProviderSessionManagerV2 } from "../providerSessions/ProviderSessionManager.ts";
-import { ProviderSwitchServiceV2 } from "../providerSessions/ProviderSwitchService.ts";
-import { RuntimePolicyV2 } from "../providerSessions/RuntimePolicy.ts";
+import { ProviderSessionManager } from "../providerSessions/ProviderSessionManager.ts";
+import { ProviderSwitchService } from "../providerSessions/ProviderSwitchService.ts";
+import { RuntimePolicy } from "../providerSessions/RuntimePolicy.ts";
 import {
   OrchestratorDomainEventStreamError,
   OrchestratorProjectionError,
-  type OrchestratorV2Error,
+  type OrchestratorError,
 } from "./OrchestratorErrors.ts";
 import { makeOrchestratorContext } from "./orchestratorContext.ts";
 import { makeDelegatedCompletionDelivery } from "../subagents/delegatedCompletionDelivery.ts";
@@ -80,18 +80,18 @@ export {
   OrchestratorCommandPreviouslyRejectedError,
   OrchestratorDispatchError,
   OrchestratorProjectionError,
-  OrchestratorV2Error,
+  OrchestratorError,
 } from "./OrchestratorErrors.ts";
 
-export interface OrchestratorV2DispatchResult {
+export interface OrchestratorDispatchResult {
   readonly sequence: number;
-  readonly storedEvents: ReadonlyArray<OrchestrationV2StoredEvent>;
+  readonly storedEvents: ReadonlyArray<StoredEvent>;
   /** The command id was already accepted; analytics skip it. */
   readonly replayed?: true;
 }
 
-export interface OrchestratorV2Shape {
-  readonly resumeQueuedRuns: Effect.Effect<number, OrchestratorV2Error>;
+export interface OrchestratorShape {
+  readonly resumeQueuedRuns: Effect.Effect<number, OrchestratorError>;
   readonly recoverDelegatedTasks: Effect.Effect<void>;
   readonly recoverDelegatedTask: (
     threadId: ThreadId,
@@ -101,138 +101,138 @@ export interface OrchestratorV2Shape {
   readonly cancelDelegatedTask: <E, R>(input: {
     readonly parentThreadId: ThreadId;
     readonly taskId: NodeId;
-    readonly command: Extract<OrchestrationV2ServerCommand, { readonly type: "thread.stop" }>;
+    readonly command: Extract<ServerCommand, { readonly type: "thread.stop" }>;
     readonly stopDescendants: (
-      dispatch: OrchestratorV2Shape["dispatch"],
+      dispatch: OrchestratorShape["dispatch"],
     ) => Effect.Effect<void, E, R>;
-  }) => Effect.Effect<void, E | OrchestratorV2Error, R>;
+  }) => Effect.Effect<void, E | OrchestratorError, R>;
   readonly delegatedTaskResultPending: (
     childThreadId: ThreadId,
     taskId?: NodeId,
   ) => Effect.Effect<boolean, OrchestratorProjectionError>;
-  readonly restartContinuationPending: (run: OrchestrationV2Run) => Effect.Effect<boolean>;
+  readonly restartContinuationPending: (run: Run) => Effect.Effect<boolean>;
   /** Declined continuations emit no thread event; this still wakes waiters. */
-  readonly awaitRestartContinuation: (run: OrchestrationV2Run) => Effect.Effect<void>;
+  readonly awaitRestartContinuation: (run: Run) => Effect.Effect<void>;
   readonly dispatch: (
-    command: OrchestrationV2ServerCommand,
-  ) => Effect.Effect<OrchestratorV2DispatchResult, OrchestratorV2Error>;
+    command: ServerCommand,
+  ) => Effect.Effect<OrchestratorDispatchResult, OrchestratorError>;
   readonly autoArmLimitRecovery: (input: {
     readonly commandId: CommandId;
     readonly threadId: ThreadId;
-    readonly limitRecovery: OrchestrationV2LimitRecoveryUpdate;
-  }) => Effect.Effect<void, OrchestratorV2Error>;
+    readonly limitRecovery: LimitRecoveryUpdate;
+  }) => Effect.Effect<void, OrchestratorError>;
   readonly getThreadHistoryPage: (
     threadId: ThreadId,
     cursor: string,
     throughEntryId?: string,
     conversationOnly?: boolean,
     workMode?: "deferred" | "work",
-  ) => Effect.Effect<OrchestrationV2ThreadHistoryPage, OrchestratorV2Error>;
+  ) => Effect.Effect<ThreadHistoryPage, OrchestratorError>;
   readonly getTimelinePage: (
     threadId: ThreadId,
     options: ProjectionTimelinePageOptions,
   ) => Effect.Effect<ProjectionTimelinePage, OrchestratorProjectionError>;
-  readonly getMessageCount: (threadId: ThreadId) => Effect.Effect<number, OrchestratorV2Error>;
-  readonly getRunCount: (threadId: ThreadId) => Effect.Effect<number, OrchestratorV2Error>;
+  readonly getMessageCount: (threadId: ThreadId) => Effect.Effect<number, OrchestratorError>;
+  readonly getRunCount: (threadId: ThreadId) => Effect.Effect<number, OrchestratorError>;
   readonly getMessagesById: (
     threadId: ThreadId,
     messageIds: ReadonlyArray<MessageId>,
   ) => Effect.Effect<
-    ReadonlyMap<MessageId, OrchestrationV2ConversationMessage>,
-    OrchestratorV2Error
+    ReadonlyMap<MessageId, ConversationMessage>,
+    OrchestratorError
   >;
   readonly getTranscriptByteFloor: (
     threadId: ThreadId,
     limit: number,
-  ) => Effect.Effect<number, OrchestratorV2Error>;
+  ) => Effect.Effect<number, OrchestratorError>;
   readonly getTurnItem: (input: {
     readonly threadId: ThreadId;
     readonly itemId: TurnItemId;
-  }) => Effect.Effect<OrchestrationV2TurnItem | null, OrchestratorV2Error>;
+  }) => Effect.Effect<TurnItem | null, OrchestratorError>;
   readonly getThreadRecords: <K extends ProjectionRecordField>(
     threadId: ThreadId,
     fields: ReadonlyArray<K>,
     filter?: ProjectionRecordFilter,
-  ) => Effect.Effect<ProjectionRecords<K>, OrchestratorV2Error>;
+  ) => Effect.Effect<ProjectionRecords<K>, OrchestratorError>;
   readonly listAppOwnedChildThreadIds: (
     threadId: ThreadId,
-  ) => Effect.Effect<ReadonlyArray<ThreadId>, OrchestratorV2Error>;
+  ) => Effect.Effect<ReadonlyArray<ThreadId>, OrchestratorError>;
   readonly getThreadProjection: (
     threadId: ThreadId,
-  ) => Effect.Effect<OrchestrationV2ThreadProjection, OrchestratorV2Error>;
+  ) => Effect.Effect<ThreadProjection, OrchestratorError>;
   readonly getThreadSnapshot: (threadId: ThreadId) => Effect.Effect<
     {
       readonly schemaVersion: number;
       readonly snapshotSequence: number;
-      readonly projection: OrchestrationV2ThreadProjection;
+      readonly projection: ThreadProjection;
     },
-    OrchestratorV2Error
+    OrchestratorError
   >;
   readonly getThreadSnapshotWindow: (
     threadId: ThreadId,
-    options: Parameters<ProjectionStoreV2["Service"]["getThreadSnapshotWindow"]>[1],
+    options: Parameters<ProjectionStore["Service"]["getThreadSnapshotWindow"]>[1],
   ) => Effect.Effect<
     {
       readonly schemaVersion: number;
       readonly snapshotSequence: number;
-      readonly projection: OrchestrationV2ThreadProjection;
+      readonly projection: ThreadProjection;
     },
-    OrchestratorV2Error
+    OrchestratorError
   >;
   readonly getShellSnapshot: (
     options?: ShellSnapshotOptions,
-  ) => Effect.Effect<OrchestrationV2ThreadShellSnapshot, OrchestratorV2Error>;
+  ) => Effect.Effect<ThreadShellSnapshot, OrchestratorError>;
   readonly listActiveSubagentThreadIds: () => Effect.Effect<
     ReadonlyArray<ThreadId>,
-    OrchestratorV2Error
+    OrchestratorError
   >;
-  readonly countThreads: () => Effect.Effect<number, OrchestratorV2Error>;
-  readonly listActiveThreads: () => Effect.Effect<ReadonlyArray<ActiveThreadListEntry>, OrchestratorV2Error>;
+  readonly countThreads: () => Effect.Effect<number, OrchestratorError>;
+  readonly listActiveThreads: () => Effect.Effect<ReadonlyArray<ActiveThreadListEntry>, OrchestratorError>;
   readonly readShellSnapshot: (
     options?: ShellSnapshotOptions,
   ) => Effect.Effect<
-    Effect.Effect<OrchestrationV2ThreadShellSnapshot, OrchestratorV2Error>,
-    OrchestratorV2Error
+    Effect.Effect<ThreadShellSnapshot, OrchestratorError>,
+    OrchestratorError
   >;
   readonly getThreadShell: (
     threadId: ThreadId,
-  ) => Effect.Effect<OrchestrationV2ThreadShell | null, OrchestratorV2Error>;
+  ) => Effect.Effect<ThreadShell | null, OrchestratorError>;
   /** Titles of the given threads that exist, archived ones included. */
   readonly getThreadLinkMetadata: (
     threadIds: ReadonlyArray<ThreadId>,
-  ) => Effect.Effect<Record<ThreadId, OrchestrationV2ThreadLinkMetadata>, OrchestratorV2Error>;
+  ) => Effect.Effect<Record<ThreadId, ThreadLinkMetadata>, OrchestratorError>;
   readonly getThreadTitles: (
     threadIds: ReadonlyArray<ThreadId>,
-  ) => Effect.Effect<Record<ThreadId, string>, OrchestratorV2Error>;
+  ) => Effect.Effect<Record<ThreadId, string>, OrchestratorError>;
   readonly getThreadEventSequence: (
     threadId: ThreadId,
-  ) => Effect.Effect<number, OrchestratorV2Error>;
-  readonly streamStoredEvents: Stream.Stream<OrchestrationV2StoredEvent, OrchestratorV2Error>;
+  ) => Effect.Effect<number, OrchestratorError>;
+  readonly streamStoredEvents: Stream.Stream<StoredEvent, OrchestratorError>;
   /** Events arrive projected for the wire and shared by every subscriber; never mutate them. */
   readonly streamStoredEventsFrom: (input?: {
     readonly threadId?: ThreadId;
     readonly afterSequence?: number;
-    readonly eventType?: OrchestrationV2DomainEvent["type"];
-  }) => Stream.Stream<OrchestrationV2StoredEvent, OrchestratorV2Error>;
-  readonly streamDomainEvents: Stream.Stream<OrchestrationV2DomainEvent, OrchestratorV2Error>;
+    readonly eventType?: DomainEvent["type"];
+  }) => Stream.Stream<StoredEvent, OrchestratorError>;
+  readonly streamDomainEvents: Stream.Stream<DomainEvent, OrchestratorError>;
 }
 
-export class OrchestratorV2 extends Context.Service<OrchestratorV2, OrchestratorV2Shape>()(
-  "t3/orchestration-v2/Orchestrator/OrchestratorV2",
+export class Orchestrator extends Context.Service<Orchestrator, OrchestratorShape>()(
+  "simplcode/engine/Orchestrator",
 ) {}
 
 /** What handling one command produces: the events and effects to commit with its receipt. */
 export interface CommandOutcome {
-  readonly events: ReadonlyArray<OrchestrationV2DomainEvent>;
-  readonly effects: ReadonlyArray<PendingOrchestrationEffectV2>;
+  readonly events: ReadonlyArray<DomainEvent>;
+  readonly effects: ReadonlyArray<PendingOrchestrationEffect>;
   readonly cancelUnsettledEffects?: {
-    readonly effectTypes: ReadonlyArray<OrchestrationEffectRequestV2["type"]>;
+    readonly effectTypes: ReadonlyArray<OrchestrationEffectRequest["type"]>;
     readonly reason: string;
   };
   readonly updateDelegatedCompletionOnlyRunId?: RunId;
 }
 
-const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(function* () {
+const makeOrchestrator = Effect.fn("engine.Orchestrator.layer")(function* () {
   // The context holds the services and helpers every handler shares. Each handler module then
   // gets the context plus the modules it calls, in dependency order; handlers that dispatch
   // follow-up commands reach the receipt dispatch through the context once it's bound.
@@ -352,22 +352,22 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
   const shellProjectionError = (cause: unknown) =>
     new OrchestratorProjectionError({ threadId: ThreadId.make("thread:shell"), cause });
 
-  return OrchestratorV2.of({
+  return Orchestrator.of({
     resumeQueuedRuns,
     recoverDelegatedTasks,
     recoverDelegatedTask,
     cancelDelegatedTask,
     delegatedTaskResultPending,
-    restartContinuationPending: Effect.fn("OrchestratorV2.restartContinuationPending")(
+    restartContinuationPending: Effect.fn("Orchestrator.restartContinuationPending")(
       function (run) {
         return awaitsRestartContinuation(run).pipe(Effect.orElseSucceed(() => false));
       },
     ),
-    awaitRestartContinuation: Effect.fn("OrchestratorV2.awaitRestartContinuation")(function (run) {
+    awaitRestartContinuation: Effect.fn("Orchestrator.awaitRestartContinuation")(function (run) {
       return effectOutbox.awaitSettled(`effect:restart-continuation:${run.id}`).pipe(Effect.ignore);
     }),
     dispatch: dispatchWithReceipt,
-    autoArmLimitRecovery: Effect.fn("OrchestratorV2.autoArmLimitRecovery")(function (input) {
+    autoArmLimitRecovery: Effect.fn("Orchestrator.autoArmLimitRecovery")(function (input) {
       return threadDispatch.withLock(
         input.threadId,
         Effect.gen(function* () {
@@ -398,41 +398,41 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         }),
       );
     }),
-    getThreadHistoryPage: Effect.fn("OrchestratorV2.getThreadHistoryPage")(
+    getThreadHistoryPage: Effect.fn("Orchestrator.getThreadHistoryPage")(
       function (threadId, cursor, throughEntryId, conversationOnly, workMode) {
         return projectionStore
           .getThreadHistoryPage(threadId, cursor, throughEntryId, conversationOnly, workMode)
           .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
       },
     ),
-    getTimelinePage: Effect.fn("OrchestratorV2.getTimelinePage")(function (threadId, options) {
+    getTimelinePage: Effect.fn("Orchestrator.getTimelinePage")(function (threadId, options) {
       return projectionStore
         .getTimelinePage(threadId, options)
         .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
     }),
-    getMessageCount: Effect.fn("OrchestratorV2.getMessageCount")(function (threadId) {
+    getMessageCount: Effect.fn("Orchestrator.getMessageCount")(function (threadId) {
       return projectionStore
         .getMessageCount(threadId)
         .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
     }),
-    getRunCount: Effect.fn("OrchestratorV2.getRunCount")(function (threadId) {
+    getRunCount: Effect.fn("Orchestrator.getRunCount")(function (threadId) {
       return projectionStore
         .getRunCount(threadId)
         .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
     }),
-    getMessagesById: Effect.fn("OrchestratorV2.getMessagesById")(function (threadId, messageIds) {
+    getMessagesById: Effect.fn("Orchestrator.getMessagesById")(function (threadId, messageIds) {
       return projectionStore
         .getMessagesById(threadId, messageIds)
         .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
     }),
-    getTranscriptByteFloor: Effect.fn("OrchestratorV2.getTranscriptByteFloor")(
+    getTranscriptByteFloor: Effect.fn("Orchestrator.getTranscriptByteFloor")(
       function (threadId, limit) {
         return projectionStore
           .getTranscriptByteFloor(threadId, limit)
           .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
       },
     ),
-    getTurnItem: Effect.fn("OrchestratorV2.getTurnItem")(function (input) {
+    getTurnItem: Effect.fn("Orchestrator.getTurnItem")(function (input) {
       return projectionStore
         .getTurnItem(input)
         .pipe(
@@ -441,54 +441,54 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           ),
         );
     }),
-    getThreadRecords: Effect.fn("OrchestratorV2.getThreadRecords")(
+    getThreadRecords: Effect.fn("Orchestrator.getThreadRecords")(
       function (threadId, fields, filter) {
         return projectionStore
           .getThreadRecords(threadId, fields, filter)
           .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
       },
     ),
-    listAppOwnedChildThreadIds: Effect.fn("OrchestratorV2.listAppOwnedChildThreadIds")(
+    listAppOwnedChildThreadIds: Effect.fn("Orchestrator.listAppOwnedChildThreadIds")(
       function (threadId) {
         return projectionStore
           .listAppOwnedChildThreadIds(threadId)
           .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
       },
     ),
-    getThreadProjection: Effect.fn("OrchestratorV2.getThreadProjection")(function (threadId) {
+    getThreadProjection: Effect.fn("Orchestrator.getThreadProjection")(function (threadId) {
       return projectionStore
         .getThreadProjection(threadId)
         .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
     }),
-    getThreadSnapshot: Effect.fn("OrchestratorV2.getThreadSnapshot")(function (threadId) {
+    getThreadSnapshot: Effect.fn("Orchestrator.getThreadSnapshot")(function (threadId) {
       return projectionStore
         .getThreadSnapshot(threadId)
         .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
     }),
-    getThreadSnapshotWindow: Effect.fn("OrchestratorV2.getThreadSnapshotWindow")(
+    getThreadSnapshotWindow: Effect.fn("Orchestrator.getThreadSnapshotWindow")(
       function (threadId, options) {
         return projectionStore
           .getThreadSnapshotWindow(threadId, options)
           .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
       },
     ),
-    getShellSnapshot: Effect.fn("OrchestratorV2.getShellSnapshot")(function (options) {
+    getShellSnapshot: Effect.fn("Orchestrator.getShellSnapshot")(function (options) {
       return projectionStore.getShellSnapshot(options).pipe(Effect.mapError(shellProjectionError));
     }),
-    listActiveSubagentThreadIds: Effect.fn("OrchestratorV2.listActiveSubagentThreadIds")(
+    listActiveSubagentThreadIds: Effect.fn("Orchestrator.listActiveSubagentThreadIds")(
       function () {
         return projectionStore
           .listActiveSubagentThreadIds()
           .pipe(Effect.mapError(shellProjectionError));
       },
     ),
-    countThreads: Effect.fn("OrchestratorV2.countThreads")(function () {
+    countThreads: Effect.fn("Orchestrator.countThreads")(function () {
       return projectionStore.countThreads().pipe(Effect.mapError(shellProjectionError));
     }),
-    listActiveThreads: Effect.fn("OrchestratorV2.listActiveThreads")(function () {
+    listActiveThreads: Effect.fn("Orchestrator.listActiveThreads")(function () {
       return projectionStore.listActiveThreads().pipe(Effect.mapError(shellProjectionError));
     }),
-    readShellSnapshot: Effect.fn("OrchestratorV2.readShellSnapshot")(function (options) {
+    readShellSnapshot: Effect.fn("Orchestrator.readShellSnapshot")(function (options) {
       return projectionStore
         .readShellSnapshot(options)
         .pipe(
@@ -496,20 +496,20 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           Effect.map(Effect.mapError(shellProjectionError)),
         );
     }),
-    getThreadShell: Effect.fn("OrchestratorV2.getThreadShell")(function (threadId) {
+    getThreadShell: Effect.fn("Orchestrator.getThreadShell")(function (threadId) {
       return projectionStore
         .getThreadShell(threadId)
         .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
     }),
-    getThreadLinkMetadata: Effect.fn("OrchestratorV2.getThreadLinkMetadata")(function (threadIds) {
+    getThreadLinkMetadata: Effect.fn("Orchestrator.getThreadLinkMetadata")(function (threadIds) {
       return projectionStore
         .getThreadLinkMetadata(threadIds)
         .pipe(Effect.mapError(shellProjectionError));
     }),
-    getThreadTitles: Effect.fn("OrchestratorV2.getThreadTitles")(function (threadIds) {
+    getThreadTitles: Effect.fn("Orchestrator.getThreadTitles")(function (threadIds) {
       return projectionStore.getThreadTitles(threadIds).pipe(Effect.mapError(shellProjectionError));
     }),
-    getThreadEventSequence: Effect.fn("OrchestratorV2.getThreadEventSequence")(function (threadId) {
+    getThreadEventSequence: Effect.fn("Orchestrator.getThreadEventSequence")(function (threadId) {
       return eventSink
         .latestSequence({ threadId })
         .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
@@ -549,21 +549,21 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
 });
 
 export const layer: Layer.Layer<
-  OrchestratorV2,
+  Orchestrator,
   never,
-  | CheckpointServiceV2
-  | CommandPolicyV2
-  | CommandReceiptStoreV2
-  | ContextHandoffServiceV2
-  | EffectOutbox.EffectOutboxV2
-  | EventSinkV2
-  | IdAllocator.IdAllocatorV2
+  | CheckpointService
+  | CommandPolicy
+  | CommandReceiptStore
+  | ContextHandoffService
+  | EffectOutbox.EffectOutbox
+  | EventSink
+  | IdAllocator.IdAllocator
   | ProviderAdapterRegistryV2
-  | ProviderSessionManagerV2
-  | ProviderSwitchServiceV2
-  | ProjectionStoreV2
-  | RuntimePolicyV2
+  | ProviderSessionManager
+  | ProviderSwitchService
+  | ProjectionStore
+  | RuntimePolicy
   | ServerSettings.ServerSettingsService
-> = Layer.effect(OrchestratorV2, makeOrchestrator()).pipe(
+> = Layer.effect(Orchestrator, makeOrchestrator()).pipe(
   Layer.provide(ThreadCommandExecutor.layer),
 );

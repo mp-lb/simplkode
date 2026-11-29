@@ -10,9 +10,9 @@ import {
 import { isWorkspaceImagePreviewPath } from "@mp-lb/simplcode-shared/filePreview";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import type {
-  OrchestrationV2ExecutionNode,
-  OrchestrationV2ProviderTurn,
-  OrchestrationV2TurnItem,
+  ExecutionNode,
+  ProviderTurn,
+  TurnItem,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
 import { CLAUDE_PROVIDER } from "../constants.ts";
@@ -66,12 +66,12 @@ export const makeClaudeSessionToolCalls = (
     readonly toolInput: ClaudeNativeToolInput;
     readonly threadId: ThreadId;
     readonly runId: ProviderAdapter.ProviderAdapterV2TurnInput["runId"] | null;
-    readonly rootNodeId: OrchestrationV2ExecutionNode["id"];
-    readonly parentNodeId: OrchestrationV2ExecutionNode["id"];
+    readonly rootNodeId: ExecutionNode["id"];
+    readonly parentNodeId: ExecutionNode["id"];
     readonly ordinal: number;
     readonly output: ClaudeNativeToolOutput;
     readonly status: Extract<
-      OrchestrationV2TurnItem["status"],
+      TurnItem["status"],
       "running" | "completed" | "failed" | "interrupted" | "cancelled"
     >;
     readonly startedAt: DateTime.Utc;
@@ -93,7 +93,7 @@ export const makeClaudeSessionToolCalls = (
       nativeId: input.nativeItemId,
       strength: "strong" as const,
     };
-    const node: OrchestrationV2ExecutionNode = {
+    const node: ExecutionNode = {
       id: nodeId,
       threadId: input.threadId,
       runId: input.runId,
@@ -151,7 +151,7 @@ export const makeClaudeSessionToolCalls = (
       completedAt,
       updatedAt: input.updatedAt,
     } satisfies Pick<
-      OrchestrationV2TurnItem,
+      TurnItem,
       | "id"
       | "threadId"
       | "runId"
@@ -188,7 +188,7 @@ export const makeClaudeSessionToolCalls = (
         : itemType === "file_change"
           ? claudeFileChangeText(input.output)
           : claudeNativeToolOutputText(input.output);
-    const turnItem: OrchestrationV2TurnItem =
+    const turnItem: TurnItem =
       itemType === "command_execution"
         ? {
             ...itemBase,
@@ -243,8 +243,8 @@ export const makeClaudeSessionToolCalls = (
     return { node, turnItem };
   };
   const emitToolCallArtifacts = Effect.fnUntraced(function* (artifacts: {
-    readonly node: OrchestrationV2ExecutionNode;
-    readonly turnItem: OrchestrationV2TurnItem;
+    readonly node: ExecutionNode;
+    readonly turnItem: TurnItem;
   }) {
     yield* emitProviderEvent({
       type: "node.updated",
@@ -269,7 +269,7 @@ export const makeClaudeSessionToolCalls = (
     readonly presentation: ClaudeToolPresentation | undefined;
     readonly threadId: ThreadId;
     readonly runId: ProviderAdapter.ProviderAdapterV2TurnInput["runId"] | null;
-    readonly rootNodeId: OrchestrationV2ExecutionNode["id"];
+    readonly rootNodeId: ExecutionNode["id"];
     readonly ordinal: number;
     readonly startedAt: DateTime.Utc;
     readonly registry: Map<string, ActiveClaudeToolCall>;
@@ -365,7 +365,7 @@ export const makeClaudeSessionToolCalls = (
     readonly context: ActiveClaudeTurnContext | null;
     readonly toolCalls: ReadonlyArray<ActiveClaudeToolCall>;
     readonly status: Extract<
-      OrchestrationV2ProviderTurn["status"],
+      ProviderTurn["status"],
       "interrupted" | "failed" | "cancelled"
     >;
     readonly completedAt: DateTime.Utc;

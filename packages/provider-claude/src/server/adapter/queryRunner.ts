@@ -312,7 +312,7 @@ export const layerQueryRunner: Layer.Layer<
               Effect.gen(function* () {
                 if (mcpServers !== undefined) {
                   const timedOut = (phase: ClaudeMcpRegistrationTimeoutError["phase"]) => () =>
-                    Effect.logWarning("orchestration-v2.claude-mcp-registration-timeout", {
+                    Effect.logWarning("provider.claude-mcp-registration-timeout", {
                       threadId: input.threadId,
                       providerSessionId: input.providerSessionId,
                       phase,
@@ -344,7 +344,7 @@ export const layerQueryRunner: Layer.Layer<
                     }),
                   );
                   if (failed.length > 0) {
-                    yield* Effect.logWarning("orchestration-v2.claude-mcp-servers-unavailable", {
+                    yield* Effect.logWarning("provider.claude-mcp-servers-unavailable", {
                       threadId: input.threadId,
                       servers: failed,
                     });
@@ -405,7 +405,7 @@ export const layerQueryRunner: Layer.Layer<
                 const startupExit = answered ? undefined : claudeProcessExit(cause);
                 if (startupExit !== undefined) {
                   // The turn failure omits this output, so the log is the only place it is kept.
-                  yield* Effect.logWarning("orchestration-v2.claude-startup-exit", {
+                  yield* Effect.logWarning("provider.claude-startup-exit", {
                     threadId: input.threadId,
                     status: startupExit.status,
                     stderr: stderrTail,

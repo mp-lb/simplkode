@@ -5,7 +5,7 @@ import {
   ProviderSessionId,
   ProviderThreadId,
   ThreadId,
-  type OrchestrationV2ThreadProjection,
+  type ThreadProjection,
 } from "@mp-lb/simplcode-contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -29,7 +29,7 @@ const capabilitiesWithoutModelSwitch = {
   },
 };
 
-function projection(): OrchestrationV2ThreadProjection {
+function projection(): ThreadProjection {
   return {
     thread: {
       id: ThreadId.make("thread_switch_service"),
@@ -49,7 +49,7 @@ function projection(): OrchestrationV2ThreadProjection {
       },
     ],
     providerThreads: [],
-  } as unknown as OrchestrationV2ThreadProjection;
+  } as unknown as ThreadProjection;
 }
 
 function deadSessionRecord(
@@ -106,7 +106,7 @@ function layerTest(
 
 it.effect("releases the newest live session, not the newest record overall", () =>
   Effect.gen(function* () {
-    const service = yield* ProviderSwitch.ProviderSwitchServiceV2;
+    const service = yield* ProviderSwitch.ProviderSwitchService;
     const thread = projection();
     const newerLiveSessionId = ProviderSessionId.make("session_newer_live");
     const result = yield* service.plan({
@@ -135,7 +135,7 @@ it.effect("releases the newest live session, not the newest record overall", () 
 
 it.effect("creates a fresh session with handoff when every recorded session is dead", () =>
   Effect.gen(function* () {
-    const service = yield* ProviderSwitch.ProviderSwitchServiceV2;
+    const service = yield* ProviderSwitch.ProviderSwitchService;
     const thread = projection();
     const result = yield* service.plan({
       projection: {
@@ -159,7 +159,7 @@ it.effect("creates a fresh session with handoff when every recorded session is d
 function deadNativeThreadProjection(
   status: "stopped" | "error",
   capabilities = capabilitiesWithoutModelSwitch,
-): OrchestrationV2ThreadProjection {
+): ThreadProjection {
   const thread = projection();
   return {
     ...thread,
@@ -190,12 +190,12 @@ function deadNativeThreadProjection(
         updatedAt: now,
       },
     ],
-  } as OrchestrationV2ThreadProjection;
+  } as ThreadProjection;
 }
 
 it.effect("falls back to the native provider thread when every recorded session is dead", () =>
   Effect.gen(function* () {
-    const service = yield* ProviderSwitch.ProviderSwitchServiceV2;
+    const service = yield* ProviderSwitch.ProviderSwitchService;
     const result = yield* service.plan({
       projection: deadNativeThreadProjection("stopped"),
       targetModelSelection: { instanceId: currentInstanceId, model: "gpt-5.2-codex" },
@@ -211,7 +211,7 @@ it.effect("falls back to the native provider thread when every recorded session 
 
 it.effect("hands off from a native provider thread after its session detaches", () =>
   Effect.gen(function* () {
-    const service = yield* ProviderSwitch.ProviderSwitchServiceV2;
+    const service = yield* ProviderSwitch.ProviderSwitchService;
     const result = yield* service.plan({
       projection: { ...deadNativeThreadProjection("stopped"), providerSessions: [] },
       targetModelSelection: {
@@ -235,7 +235,7 @@ it.effect.each(["stopped", "error"] as const)(
   "applies a model change on next turn when a %s session negotiated model switching",
   (deadStatus) =>
     Effect.gen(function* () {
-      const service = yield* ProviderSwitch.ProviderSwitchServiceV2;
+      const service = yield* ProviderSwitch.ProviderSwitchService;
       const result = yield* service.plan({
         projection: deadNativeThreadProjection(deadStatus, FullProviderCapabilitiesV2),
         targetModelSelection: { instanceId: currentInstanceId, model: "gpt-5.2-codex" },
@@ -253,7 +253,7 @@ it.effect.each(["stopped", "error"] as const)(
 
 it.effect("applies a model change on next turn after a settled thread's session detached", () =>
   Effect.gen(function* () {
-    const service = yield* ProviderSwitch.ProviderSwitchServiceV2;
+    const service = yield* ProviderSwitch.ProviderSwitchService;
     const result = yield* service.plan({
       projection: { ...deadNativeThreadProjection("stopped"), providerSessions: [] },
       targetModelSelection: { instanceId: currentInstanceId, model: "gpt-5.2-codex" },
@@ -271,7 +271,7 @@ it.effect("applies a model change on next turn after a settled thread's session 
 
 it.effect("rejects a model change the dead record never negotiated support for", () =>
   Effect.gen(function* () {
-    const service = yield* ProviderSwitch.ProviderSwitchServiceV2;
+    const service = yield* ProviderSwitch.ProviderSwitchService;
     const result = yield* service
       .plan({
         projection: deadNativeThreadProjection("stopped"),
@@ -290,7 +290,7 @@ it.effect("rejects a model change the dead record never negotiated support for",
 
 it.effect("distinguishes compatible and incompatible instances of the same driver", () =>
   Effect.gen(function* () {
-    const service = yield* ProviderSwitch.ProviderSwitchServiceV2;
+    const service = yield* ProviderSwitch.ProviderSwitchService;
     const compatibleId = ProviderInstanceId.make("codex_compatible");
     const incompatibleId = ProviderInstanceId.make("codex_incompatible");
     const compatible = yield* service.plan({
@@ -318,7 +318,7 @@ it.effect(
   "applies a next-turn selection change when a shared session's cwd is another thread's",
   () =>
     Effect.gen(function* () {
-      const service = yield* ProviderSwitch.ProviderSwitchServiceV2;
+      const service = yield* ProviderSwitch.ProviderSwitchService;
       const thread = projection();
       const result = yield* service.plan({
         projection: {

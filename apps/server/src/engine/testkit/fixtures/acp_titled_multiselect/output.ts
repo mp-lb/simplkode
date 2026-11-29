@@ -1,7 +1,7 @@
 import { assert } from "@effect/vitest";
 import type { ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
 
-import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
+import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import {
   assertAllRuntimeRequestsResolved,
   assertAssistantTextIncludes,
@@ -16,7 +16,7 @@ import { ACP_TITLED_MULTISELECT_PROMPT } from "./input.ts";
 
 /** The transcript's expected `elicitation/create` response pins the typed answer. */
 export function assertAcpTitledMultiSelectOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   assertBaseProjection({ result, transcript, runCount: 1, runStatuses: ["completed"] });

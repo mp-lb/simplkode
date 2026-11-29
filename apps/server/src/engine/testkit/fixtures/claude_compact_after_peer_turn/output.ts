@@ -1,11 +1,11 @@
 import { assert } from "@effect/vitest";
-import type { OrchestrationV2ThreadProjection, ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
+import type { ThreadProjection, ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
 
-import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
+import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import { assertSemanticProjectionIntegrity, projectionFor } from "../shared.ts";
 import { CLAUDE_COMPACT_FIRST_PROMPT } from "./input.ts";
 
-export function claudeCompactRuns(projection: OrchestrationV2ThreadProjection) {
+export function claudeCompactRuns(projection: ThreadProjection) {
   return projection.runs.map((run) => {
     const message = projection.messages.find((candidate) => candidate.id === run.userMessageId);
     const items = projection.turnItems.filter((item) => item.runId === run.id);
@@ -24,7 +24,7 @@ export function claudeCompactRuns(projection: OrchestrationV2ThreadProjection) {
 }
 
 export function assertClaudeCompactAfterPeerTurnOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   const projection = projectionFor(result, transcript.scenario);

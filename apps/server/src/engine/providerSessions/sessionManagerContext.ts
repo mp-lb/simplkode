@@ -19,13 +19,13 @@ import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import * as ProjectionStore from "../storage/projections/ProjectionStore.ts";
 import { AgentScope } from "@mp-lb/simplcode-shared/AgentScope";
 import type {
-  OrchestrationV2PromptSuggestion,
+  PromptSuggestion,
   ProviderSessionId,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
 import type { LiveSessionEntry } from "./liveSessions.ts";
 import { ProviderSessionActivityError } from "./sessionManagerErrors.ts";
-import type { ProviderSessionManagerV2LayerOptions } from "./ProviderSessionManager.ts";
+import type { ProviderSessionManagerLayerOptions } from "./ProviderSessionManager.ts";
 
 const DEFAULT_IDLE_TIMEOUT_MS = 2 * 60 * 1000;
 
@@ -38,20 +38,20 @@ const DEFAULT_MAX_IDLE_PIN_MS = 4 * 60 * 60 * 1000;
  * What the session manager's parts share: its services, the live sessions, their locks and
  * idle timing.
  */
-export const makeSessionManagerContext = Effect.fnUntraced(function* (options: ProviderSessionManagerV2LayerOptions) {
+export const makeSessionManagerContext = Effect.fnUntraced(function* (options: ProviderSessionManagerLayerOptions) {
   const registry = yield* ProviderAdapterRegistry.ProviderAdapterRegistryV2;
   const fileSystem = yield* FileSystem.FileSystem;
   const mcpSessionRegistry = yield* McpSessionRegistry.McpSessionRegistry;
   const mcpSessions = yield* McpProviderSessions.McpProviderSessions;
   const serverSettings = yield* Effect.serviceOption(ServerSettings.ServerSettingsService);
-  const eventSink = yield* EventSink.EventSinkV2;
+  const eventSink = yield* EventSink.EventSink;
   const commandOutput = yield* CommandOutputHub.CommandOutputHub;
   const promptSuggestionStore = yield* SubscriptionRef.make<
-    ReadonlyMap<ThreadId, NonNullable<OrchestrationV2PromptSuggestion>>
+    ReadonlyMap<ThreadId, NonNullable<PromptSuggestion>>
   >(new Map());
-  const idAllocator = yield* IdAllocator.IdAllocatorV2;
-  const providerEventIngestor = yield* ProviderEventIngestor.ProviderEventIngestorV2;
-  const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
+  const idAllocator = yield* IdAllocator.IdAllocator;
+  const providerEventIngestor = yield* ProviderEventIngestor.ProviderEventIngestor;
+  const projectionStore = yield* ProjectionStore.ProjectionStore;
   const agentScope = yield* AgentScope;
   const installationGate = yield* ProviderInstallationGate.ProviderInstallationGate;
   // Labs flag, read live: Codex per turn (its shared session outlives a toggle), Claude per query.

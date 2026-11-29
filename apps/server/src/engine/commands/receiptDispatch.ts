@@ -3,12 +3,12 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Stream from "effect/Stream";
 import type {
-  OrchestrationV2ServerCommand,
-  OrchestrationV2StoredEvent,
-  OrchestrationV2Subagent,
+  ServerCommand,
+  StoredEvent,
+  Subagent,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
-import type { CommandReceiptV2 } from "../storage/CommandReceiptStore.ts";
+import type { CommandReceipt } from "../storage/CommandReceiptStore.ts";
 import { withCommandMetrics } from "../../observability/Metrics.ts";
 import {
   OrchestratorCommandIdConflictError,
@@ -16,7 +16,7 @@ import {
   OrchestratorCommandRejectedError,
   OrchestratorDispatchError,
   OrchestratorProjectionError,
-  type OrchestratorV2Error,
+  type OrchestratorError,
 } from "./OrchestratorErrors.ts";
 import { mayStartSubagentFollowup } from "../subagents/delegatedTaskHelpers.ts";
 import { commandThreadId } from "./commandThreadId.ts";
@@ -25,7 +25,7 @@ import type { DelegatedCompletionDelivery } from "../subagents/delegatedCompleti
 import type { QueuedRunStart } from "../runs/queuedRunStart.ts";
 import type { QueueRecovery } from "../runs/queueRecovery.ts";
 import type { CommandRouter } from "./routeCommand.ts";
-import type { OrchestratorV2DispatchResult } from "./Orchestrator.ts";
+import type { OrchestratorDispatchResult } from "./Orchestrator.ts";
 
 /**
  * Dispatches a command under its thread's lock and commits its events with a receipt,
@@ -53,9 +53,9 @@ export const bindCommandDispatch = (
     startNextQueuedRun,
     threadDispatch,
   } = ctx;
-  const replayCommandReceipt = Effect.fn("orchestrationV2.dispatch.replayReceipt")(function* (
-    command: OrchestrationV2ServerCommand,
-    receipt: CommandReceiptV2,
+  const replayCommandReceipt = Effect.fn("engine.dispatch.replayReceipt")(function* (
+    command: ServerCommand,
+    receipt: CommandReceipt,
   ) {
     if (receipt.status === "rejected") {
       return yield* new OrchestratorCommandPreviouslyRejectedError({
@@ -76,7 +76,7 @@ export const bindCommandDispatch = (
     }
     const storedEvents = yield* eventSink.readByCommandId({ commandId: command.commandId }).pipe(
       Stream.runCollect,
-      Effect.map((events): ReadonlyArray<OrchestrationV2StoredEvent> => Array.from(events)),
+      Effect.map((events): ReadonlyArray<StoredEvent> => Array.from(events)),
       Effect.mapError(
         (cause) =>
           new OrchestratorDispatchError({
@@ -98,13 +98,13 @@ export const bindCommandDispatch = (
       sequence: receipt.resultSequence,
       storedEvents,
       replayed: true,
-    } satisfies OrchestratorV2DispatchResult;
+    } satisfies OrchestratorDispatchResult;
   });
 
-  const dispatchWithReceiptEffect = Effect.fn("orchestrationV2.dispatch.withReceipt")(function* (
-    command: OrchestrationV2ServerCommand,
-    cancelledTask?: OrchestrationV2Subagent,
-  ): Effect.fn.Return<OrchestratorV2DispatchResult, OrchestratorV2Error> {
+  const dispatchWithReceiptEffect = Effect.fn("engine.dispatch.withReceipt")(function* (
+    command: ServerCommand,
+    cancelledTask?: Subagent,
+  ): Effect.fn.Return<OrchestratorDispatchResult, OrchestratorError> {
     yield* Effect.annotateCurrentSpan({
       "orchestration_v2.command_id": command.commandId,
       "orchestration_v2.command_type": command.type,
@@ -239,7 +239,7 @@ export const bindCommandDispatch = (
       return {
         sequence: resultSequence,
         storedEvents: [],
-      } satisfies OrchestratorV2DispatchResult;
+      } satisfies OrchestratorDispatchResult;
     }
     const acceptedAt = plan.events.at(-1)?.occurredAt ?? (yield* DateTime.now);
     const committed = yield* eventSink
@@ -338,7 +338,7 @@ export const bindCommandDispatch = (
       sequence: committed.receipt.resultSequence,
       storedEvents: committed.storedEvents,
       ...(committed.committed ? {} : { replayed: true as const }),
-    } satisfies OrchestratorV2DispatchResult;
+    } satisfies OrchestratorDispatchResult;
   }, withCommandMetrics);
 
   // Follow-up intake and Stop serialize on the parent before taking the child lock.
@@ -351,7 +351,7 @@ export const bindCommandDispatch = (
     );
 
   // dispatchWithReceiptEffect owns the dispatch span; this wrapper selects the thread locks.
-  const dispatchWithReceipt = Effect.fnUntraced(function* (command: OrchestrationV2ServerCommand) {
+  const dispatchWithReceipt = Effect.fnUntraced(function* (command: ServerCommand) {
     const dispatch = threadDispatch.withLock(
       commandThreadId(command),
       dispatchWithReceiptEffect(command),

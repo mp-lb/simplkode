@@ -1,25 +1,25 @@
 import type {
-  OrchestrationV2ProviderFailure,
-  OrchestrationV2Run,
-  OrchestrationV2TurnItem,
+  ProviderFailure,
+  Run,
+  TurnItem,
 } from "@mp-lb/simplcode-contracts";
 import * as DateTime from "effect/DateTime";
 
-type ErrorTurnItem = Extract<OrchestrationV2TurnItem, { type: "error" }>;
+type ErrorTurnItem = Extract<TurnItem, { type: "error" }>;
 /** Only error items are read, so callers may pass items stripped of other fields. */
 type FailureScanTurnItem =
   | ErrorTurnItem
-  | { readonly type: Exclude<OrchestrationV2TurnItem["type"], "error"> };
+  | { readonly type: Exclude<TurnItem["type"], "error"> };
 
 export function latestRootProviderFailure(
-  run: OrchestrationV2Run | null,
+  run: Run | null,
   turnItems: ReadonlyArray<FailureScanTurnItem>,
-): OrchestrationV2ProviderFailure | null {
+): ProviderFailure | null {
   return latestRootProviderFailureItem(run, turnItems)?.failure ?? null;
 }
 
 function latestRootProviderFailureItem(
-  run: OrchestrationV2Run | null,
+  run: Run | null,
   turnItems: ReadonlyArray<FailureScanTurnItem>,
 ): ErrorTurnItem | null {
   if (run?.status !== "failed") return null;
@@ -45,7 +45,7 @@ function latestRootProviderFailureItem(
 }
 
 export function threadErrorSummary(
-  failure: OrchestrationV2ProviderFailure | null,
+  failure: ProviderFailure | null,
   sessionError: string | null,
 ) {
   const currentFailure =
@@ -60,9 +60,9 @@ export function threadErrorSummary(
 }
 
 export function latestExecutedRun(
-  runs: ReadonlyArray<OrchestrationV2Run>,
-): OrchestrationV2Run | null {
-  let latest: OrchestrationV2Run | null = null;
+  runs: ReadonlyArray<Run>,
+): Run | null {
+  let latest: Run | null = null;
   for (const run of runs) {
     if (run.status === "queued") continue;
     if (run.status === "cancelled" && run.startedAt === null) continue;
@@ -73,8 +73,8 @@ export function latestExecutedRun(
 
 /** Held queues can execute out of ordinal order; unfinished runs count as latest. */
 export function runRanAfter(
-  run: Pick<OrchestrationV2Run, "ordinal" | "completedAt">,
-  other: Pick<OrchestrationV2Run, "ordinal" | "completedAt">,
+  run: Pick<Run, "ordinal" | "completedAt">,
+  other: Pick<Run, "ordinal" | "completedAt">,
 ): boolean {
   const end = (candidate: typeof run) =>
     !candidate.completedAt
@@ -84,10 +84,10 @@ export function runRanAfter(
 }
 
 export function usageLimitBlockedRun(
-  runs: ReadonlyArray<OrchestrationV2Run>,
+  runs: ReadonlyArray<Run>,
   turnItems: ReadonlyArray<FailureScanTurnItem>,
   sessionError: string | null,
-): OrchestrationV2Run | null {
+): Run | null {
   const executed = latestExecutedRun(runs);
   if (executed?.status !== "failed") return null;
   const summary = threadErrorSummary(latestRootProviderFailure(executed, turnItems), sessionError);
@@ -96,18 +96,18 @@ export function usageLimitBlockedRun(
 
 /** Retains a limited run's outcome when higher-ordinal runs never started. */
 export function usageLimitRunPresentedAsLatest(
-  runs: ReadonlyArray<OrchestrationV2Run>,
+  runs: ReadonlyArray<Run>,
   turnItems: ReadonlyArray<FailureScanTurnItem>,
   sessionError: string | null,
-): OrchestrationV2Run | null {
+): Run | null {
   const blocked = usageLimitBlockedRun(runs, turnItems, sessionError);
   return blocked !== null && runs.some((run) => run.ordinal > blocked.ordinal) ? blocked : null;
 }
 
 export function latestUnheldRun(
-  runs: ReadonlyArray<OrchestrationV2Run>,
-): OrchestrationV2Run | null {
-  let latest: OrchestrationV2Run | null = null;
+  runs: ReadonlyArray<Run>,
+): Run | null {
+  let latest: Run | null = null;
   for (const run of runs) {
     if (run.status === "queued" && run.queueHeld === true) continue;
     if (outlivedBeforeStart(run, runs)) continue;
@@ -119,8 +119,8 @@ export function latestUnheldRun(
 // Steering a queued message cancels its run before it starts and hands the message to the
 // earlier run, which outlives the cancellation; that earlier run then presents as latest.
 function outlivedBeforeStart(
-  run: OrchestrationV2Run,
-  runs: ReadonlyArray<OrchestrationV2Run>,
+  run: Run,
+  runs: ReadonlyArray<Run>,
 ): boolean {
   if (run.status !== "cancelled" || run.startedAt !== null || !run.completedAt) return false;
   const cancelledAt = DateTime.toEpochMillis(run.completedAt);

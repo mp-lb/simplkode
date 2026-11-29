@@ -3,8 +3,8 @@ import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import type {
-  OrchestrationV2PendingBackgroundTask,
-  OrchestrationV2ProviderThread,
+  PendingBackgroundTask,
+  ProviderThread,
 } from "@mp-lb/simplcode-contracts";
 import type { BackgroundWorkReport } from "@mp-lb/simplcode-provider-core/server/notification";
 import { CLAUDE_PROVIDER } from "../constants.ts";
@@ -75,10 +75,10 @@ export const makeClaudeSessionBackgroundTasks = (
     }
   });
   const rosterForNativeThread = (
-    all: ReadonlyMap<string, Map<string, OrchestrationV2PendingBackgroundTask>>,
+    all: ReadonlyMap<string, Map<string, PendingBackgroundTask>>,
     nativeThreadId: string,
-  ): Map<string, OrchestrationV2PendingBackgroundTask> =>
-    all.get(nativeThreadId) ?? new Map<string, OrchestrationV2PendingBackgroundTask>();
+  ): Map<string, PendingBackgroundTask> =>
+    all.get(nativeThreadId) ?? new Map<string, PendingBackgroundTask>();
   const hasPendingBackgroundTaskOnNativeThread = (nativeThreadId: string, taskId: string) =>
     Ref.get(pendingBackgroundTasksByNativeThread).pipe(
       Effect.map((all) => rosterForNativeThread(all, nativeThreadId).has(taskId)),
@@ -214,7 +214,7 @@ export const makeClaudeSessionBackgroundTasks = (
       yield* Ref.get(pendingBackgroundTasksByNativeThread),
       nativeThreadId,
     );
-    const tasks: OrchestrationV2PendingBackgroundTask[] = [];
+    const tasks: PendingBackgroundTask[] = [];
     const held =
       heldTurnNotificationsByNativeThread.get(nativeThreadId)?.tasks.values() ?? [];
     for (const task of [...(previous?.pendingBackgroundTasks ?? []), ...held]) {
@@ -229,8 +229,8 @@ export const makeClaudeSessionBackgroundTasks = (
   });
   const emitProviderThreadRoster = Effect.fnUntraced(function* (input: {
     readonly nativeThreadId: string;
-    readonly providerThread: OrchestrationV2ProviderThread;
-    readonly status?: OrchestrationV2ProviderThread["status"];
+    readonly providerThread: ProviderThread;
+    readonly status?: ProviderThread["status"];
   }) {
     const roster = rosterForNativeThread(
       yield* Ref.get(pendingBackgroundTasksByNativeThread),
@@ -242,7 +242,7 @@ export const makeClaudeSessionBackgroundTasks = (
     );
     const owedWakeTasks = yield* owedWakeTasksForNativeThread(input.nativeThreadId);
     const now = yield* DateTime.now;
-    const providerThread: OrchestrationV2ProviderThread = {
+    const providerThread: ProviderThread = {
       ...input.providerThread,
       providerSessionId: session.id,
       ...(input.status === undefined ? {} : { status: input.status }),
@@ -263,7 +263,7 @@ export const makeClaudeSessionBackgroundTasks = (
       pendingBackgroundWork: owedWakeTasks.length > 0,
     });
   });
-  const rememberOpaqueTasks = (tasks: ReadonlyArray<OrchestrationV2PendingBackgroundTask>) =>
+  const rememberOpaqueTasks = (tasks: ReadonlyArray<PendingBackgroundTask>) =>
     tasks.length === 0
       ? Effect.void
       : Ref.update(lastKnownOpaqueTasks, (current) => {
@@ -279,7 +279,7 @@ export const makeClaudeSessionBackgroundTasks = (
     /* Provider events include streaming deltas; avoid a span for each update. */
     Effect.fnUntraced(function* (
       nativeThreadId: string,
-      tasks: ReadonlyArray<OrchestrationV2PendingBackgroundTask>,
+      tasks: ReadonlyArray<PendingBackgroundTask>,
     ) {
       yield* Ref.update(pendingBackgroundTasksByNativeThread, (current) => {
         const updated = new Map(current);
@@ -321,7 +321,7 @@ export const makeClaudeSessionBackgroundTasks = (
     /* Provider events include streaming deltas; avoid a span for each update. */
     Effect.fnUntraced(function* (
       nativeThreadId: string,
-      task: OrchestrationV2PendingBackgroundTask,
+      task: PendingBackgroundTask,
     ) {
       const startedWait = yield* Ref.modify(
         pendingBackgroundTasksByNativeThread,
@@ -447,7 +447,7 @@ export const makeClaudeSessionBackgroundTasks = (
   const resetBackgroundTaskStateForNativeThreadProcess = Effect.fnUntraced(function* (
     nativeThreadId: string,
     options?: {
-      readonly status?: OrchestrationV2ProviderThread["status"];
+      readonly status?: ProviderThread["status"];
       /** The process exited on its own, taking work whose outcome had not reached the agent. */
       readonly exitedUnexpectedly?: boolean;
     },

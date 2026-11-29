@@ -20,12 +20,12 @@ export interface RecordedCommandOutput {
 export class CommandOutputRecorder extends Context.Service<
   CommandOutputRecorder,
   { readonly snapshot: Effect.Effect<ReadonlyMap<TurnItemId, RecordedCommandOutput>> }
->()("t3/orchestration-v2/testkit/CommandOutputRecorder") {}
+>()("simplcode/engine/testkit/CommandOutputRecorder") {}
 
 export const layer: Layer.Layer<
   CommandOutputHub.CommandOutputHub | CommandOutputRecorder,
   never,
-  EventSink.EventSinkV2 | ProjectionStore.ProjectionStoreV2
+  EventSink.EventSink | ProjectionStore.ProjectionStore
 > = Layer.effectContext(
   Effect.gen(function* () {
     const hub = yield* CommandOutputHub.make;

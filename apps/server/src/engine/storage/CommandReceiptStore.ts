@@ -15,7 +15,7 @@ class CommandReceiptStoreWriteError extends Schema.TaggedError<CommandReceiptSto
   },
 ) {
   override get message(): string {
-    return `Failed to write orchestration V2 command receipt ${this.commandId}.`;
+    return `Failed to write engine command receipt ${this.commandId}.`;
   }
 }
 
@@ -27,49 +27,49 @@ class CommandReceiptStoreReadError extends Schema.TaggedError<CommandReceiptStor
   },
 ) {
   override get message(): string {
-    return `Failed to read orchestration V2 command receipt ${this.commandId}.`;
+    return `Failed to read engine command receipt ${this.commandId}.`;
   }
 }
 
-const CommandReceiptStoreV2Error = Schema.Union([
+const CommandReceiptStoreError = Schema.Union([
   CommandReceiptStoreWriteError,
   CommandReceiptStoreReadError,
 ]);
-type CommandReceiptStoreV2Error = typeof CommandReceiptStoreV2Error.Type;
+type CommandReceiptStoreError = typeof CommandReceiptStoreError.Type;
 
-const CommandReceiptV2Status = Schema.Literals(["accepted", "rejected"]);
-type CommandReceiptV2Status = typeof CommandReceiptV2Status.Type;
+const CommandReceiptStatus = Schema.Literals(["accepted", "rejected"]);
+type CommandReceiptStatus = typeof CommandReceiptStatus.Type;
 
-export const CommandReceiptV2 = Schema.Struct({
+export const CommandReceipt = Schema.Struct({
   commandId: CommandId,
   threadId: ThreadId,
   commandType: Schema.String,
   acceptedAt: Schema.DateTimeUtc,
   resultSequence: NonNegativeInt,
-  status: CommandReceiptV2Status,
+  status: CommandReceiptStatus,
   error: Schema.NullOr(Schema.String),
 });
-export type CommandReceiptV2 = typeof CommandReceiptV2.Type;
+export type CommandReceipt = typeof CommandReceipt.Type;
 
-interface CommandReceiptStoreV2Shape {
+interface CommandReceiptStoreShape {
   readonly insertIfAbsent: (
-    receipt: CommandReceiptV2,
-  ) => Effect.Effect<boolean, CommandReceiptStoreV2Error>;
+    receipt: CommandReceipt,
+  ) => Effect.Effect<boolean, CommandReceiptStoreError>;
   readonly upsert: (
-    receipt: CommandReceiptV2,
-  ) => Effect.Effect<void, CommandReceiptStoreV2Error>;
+    receipt: CommandReceipt,
+  ) => Effect.Effect<void, CommandReceiptStoreError>;
   readonly getByCommandId: (
     commandId: CommandId,
-  ) => Effect.Effect<Option.Option<CommandReceiptV2>, CommandReceiptStoreV2Error>;
+  ) => Effect.Effect<Option.Option<CommandReceipt>, CommandReceiptStoreError>;
 }
 
-export class CommandReceiptStoreV2 extends Context.Service<
-  CommandReceiptStoreV2,
-  CommandReceiptStoreV2Shape
->()("t3/orchestration-v2/CommandReceiptStore/CommandReceiptStoreV2") {}
+export class CommandReceiptStore extends Context.Service<
+  CommandReceiptStore,
+  CommandReceiptStoreShape
+>()("simplcode/engine/CommandReceiptStore") {}
 
 const decodeReceipt = Schema.decodeUnknownEffect(
-  CommandReceiptV2.mapFields((fields) => ({
+  CommandReceipt.mapFields((fields) => ({
     ...fields,
     acceptedAt: Schema.DateTimeUtcFromString,
   })),
@@ -87,7 +87,7 @@ function fromApplicationReceipt(receipt: OrchestrationCommandReceipts.Orchestrat
 }
 
 function toApplicationReceipt(
-  receipt: CommandReceiptV2,
+  receipt: CommandReceipt,
 ): OrchestrationCommandReceipts.OrchestrationCommandReceipt {
   return {
     commandId: receipt.commandId,
@@ -101,15 +101,15 @@ function toApplicationReceipt(
 }
 
 const layerBase: Layer.Layer<
-  CommandReceiptStoreV2,
+  CommandReceiptStore,
   never,
   OrchestrationCommandReceipts.OrchestrationCommandReceiptRepository
 > = Layer.effect(
-  CommandReceiptStoreV2,
+  CommandReceiptStore,
   Effect.gen(function* () {
     const receipts = yield* OrchestrationCommandReceipts.OrchestrationCommandReceiptRepository;
 
-    return CommandReceiptStoreV2.of({
+    return CommandReceiptStore.of({
       insertIfAbsent: (receipt) =>
         receipts.insertIfAbsent(toApplicationReceipt(receipt)).pipe(
           Effect.mapError(
@@ -146,7 +146,7 @@ const layerBase: Layer.Layer<
               }),
           ),
         ),
-    } satisfies CommandReceiptStoreV2Shape);
+    } satisfies CommandReceiptStoreShape);
   }),
 );
 

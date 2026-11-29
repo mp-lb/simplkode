@@ -6,17 +6,17 @@ import {
   type ChatAttachment,
   isCompactionCommandMessage,
   type ModelSelection,
-  type OrchestrationV2Command,
-  type OrchestrationV2ContextHandoff,
-  type OrchestrationV2ConversationMessage,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2ExecutionNode,
-  type OrchestrationV2ModelSwitch,
-  type OrchestrationV2ProviderThread,
-  type OrchestrationV2Run,
-  type OrchestrationV2RunAttempt,
-  type OrchestrationV2ThreadProjection,
-  type OrchestrationV2TurnItem,
+  type EngineCommand,
+  type ContextHandoff,
+  type ConversationMessage,
+  type DomainEvent,
+  type ExecutionNode,
+  type ModelSwitch,
+  type ProviderThread,
+  type Run,
+  type RunAttempt,
+  type ThreadProjection,
+  type TurnItem,
   parseGoalCommand,
   PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
   type ProviderInstanceId,
@@ -32,7 +32,7 @@ import {
   isNativeMaintenanceCommand,
 } from "../commands/CommandPolicy.ts";
 import { notificationTurnItem } from "@mp-lb/simplcode-provider-core/server/notification";
-import type { PendingOrchestrationEffectV2 } from "../effects/EffectOutbox.ts";
+import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 import {
   OrchestratorCommandRejectedError,
   OrchestratorDispatchError,
@@ -75,10 +75,10 @@ export const makeSteering = (
   } = ctx;
   const ensureSteeringMessage = Effect.fn("Orchestrator.ensureSteeringMessage")(function* (
     command: Extract<
-      OrchestrationV2Command,
+      EngineCommand,
       { readonly type: "message.dispatch" | "queued-message.promote-to-steer" }
     >,
-    message: Pick<OrchestrationV2ConversationMessage, "text" | "attachments" | "context">,
+    message: Pick<ConversationMessage, "text" | "attachments" | "context">,
   ) {
     if (
       expandAssistantCitationsForProvider(message.text).length > PROVIDER_SEND_TURN_MAX_INPUT_CHARS
@@ -111,13 +111,13 @@ export const makeSteering = (
 
   const dispatchSteerIntoRun = Effect.fn("Orchestrator.dispatchSteerIntoRun")(function* (input: {
     readonly command: Extract<
-      OrchestrationV2Command,
+      EngineCommand,
       { readonly type: "message.dispatch" | "queued-message.promote-to-steer" }
     >;
-    readonly events: Ref.Ref<Array<OrchestrationV2DomainEvent>>;
-    readonly effects: Ref.Ref<Array<PendingOrchestrationEffectV2>>;
+    readonly events: Ref.Ref<Array<DomainEvent>>;
+    readonly effects: Ref.Ref<Array<PendingOrchestrationEffect>>;
     readonly projection: Pick<
-      OrchestrationV2ThreadProjection,
+      ThreadProjection,
       | "runs"
       | "messages"
       | "providerSessions"
@@ -130,18 +130,18 @@ export const makeSteering = (
       | "turnItems"
     >;
     readonly modelSelection: ModelSelection;
-    readonly targetRunId: OrchestrationV2Run["id"];
-    readonly messageId: OrchestrationV2ConversationMessage["id"];
+    readonly targetRunId: Run["id"];
+    readonly messageId: ConversationMessage["id"];
     readonly text: string;
     readonly attachments: ReadonlyArray<ChatAttachment>;
     readonly context?: import("@mp-lb/simplcode-contracts").OrchestrationMessageContext | undefined;
-    readonly createdBy: OrchestrationV2ConversationMessage["createdBy"];
-    readonly creationSource: OrchestrationV2ConversationMessage["creationSource"];
-    readonly scheduledTaskId?: OrchestrationV2ConversationMessage["scheduledTaskId"];
-    readonly senderThreadId?: OrchestrationV2ConversationMessage["senderThreadId"];
-    readonly idleCompaction?: OrchestrationV2ConversationMessage["idleCompaction"];
-    readonly delegatedCompletion?: OrchestrationV2ConversationMessage["delegatedCompletion"];
-    readonly notification?: OrchestrationV2ConversationMessage["notification"];
+    readonly createdBy: ConversationMessage["createdBy"];
+    readonly creationSource: ConversationMessage["creationSource"];
+    readonly scheduledTaskId?: ConversationMessage["scheduledTaskId"];
+    readonly senderThreadId?: ConversationMessage["senderThreadId"];
+    readonly idleCompaction?: ConversationMessage["idleCompaction"];
+    readonly delegatedCompletion?: ConversationMessage["delegatedCompletion"];
+    readonly notification?: ConversationMessage["notification"];
     readonly forceRestart: boolean;
   }) {
     const targetRun = input.projection.runs.find((candidate) => candidate.id === input.targetRunId);
@@ -274,15 +274,15 @@ export const makeSteering = (
     }
     const appendSteeringMessage = Effect.fn("Orchestrator.appendSteeringMessage")(
       function* (messageInput: {
-        readonly runId: OrchestrationV2Run["id"];
-        readonly nodeId: OrchestrationV2ExecutionNode["id"];
+        readonly runId: Run["id"];
+        readonly nodeId: ExecutionNode["id"];
         readonly providerTurnId: typeof providerTurn.id | null;
-        readonly providerThreadId: OrchestrationV2ProviderThread["id"];
+        readonly providerThreadId: ProviderThread["id"];
         readonly providerInstanceId: ProviderInstanceId;
-        readonly modelSwitch?: OrchestrationV2ModelSwitch | undefined;
+        readonly modelSwitch?: ModelSwitch | undefined;
         readonly ordinal?: number;
       }) {
-        const message: OrchestrationV2ConversationMessage = {
+        const message: ConversationMessage = {
           createdBy: input.createdBy,
           creationSource: input.creationSource,
           ...(input.delegatedCompletion === undefined
@@ -306,7 +306,7 @@ export const makeSteering = (
           createdAt: now,
           updatedAt: now,
         };
-        const turnItem: OrchestrationV2TurnItem = {
+        const turnItem: TurnItem = {
           createdBy: input.createdBy,
           creationSource: input.creationSource,
           ...(input.scheduledTaskId === undefined
@@ -434,7 +434,7 @@ export const makeSteering = (
               ...input.projection.runs.map((run) => run.ordinal),
             ),
           },
-        } satisfies PendingOrchestrationEffectV2,
+        } satisfies PendingOrchestrationEffect,
       ]);
       return;
     }
@@ -466,7 +466,7 @@ export const makeSteering = (
         }
       | { readonly type: "detach" }
       | null = null;
-    let restartHandoff: OrchestrationV2ContextHandoff | null = null;
+    let restartHandoff: ContextHandoff | null = null;
     const canResumeAcrossInstances =
       providerInstanceChanged &&
       providerThread.nativeThreadRef !== null &&
@@ -527,7 +527,7 @@ export const makeSteering = (
             threadId: input.command.threadId,
           }),
         ));
-      const targetProviderThreadBase: OrchestrationV2ProviderThread =
+      const targetProviderThreadBase: ProviderThread =
         existingTargetProviderThread === undefined
           ? {
               id: idAllocator.derive.providerThread({
@@ -637,7 +637,7 @@ export const makeSteering = (
             }),
         ),
       );
-    const restartedRun: OrchestrationV2Run = {
+    const restartedRun: Run = {
       ...targetRun,
       providerInstanceId: input.modelSelection.instanceId,
       modelSelection: input.modelSelection,
@@ -648,7 +648,7 @@ export const makeSteering = (
       status: "starting",
       contextHandoffId: restartHandoff?.id ?? targetRun.contextHandoffId,
     };
-    const nextAttempt: OrchestrationV2RunAttempt = {
+    const nextAttempt: RunAttempt = {
       id: nextAttemptId,
       runId: targetRun.id,
       attemptOrdinal,
@@ -661,7 +661,7 @@ export const makeSteering = (
       startedAt: null,
       completedAt: null,
     };
-    const nextRootNode: OrchestrationV2ExecutionNode = {
+    const nextRootNode: ExecutionNode = {
       id: nextRootNodeId,
       threadId: input.command.threadId,
       runId: targetRun.id,
@@ -869,16 +869,16 @@ export const makeSteering = (
             ? {}
             : { sessionTransition: restartSessionTransition }),
         },
-      } satisfies PendingOrchestrationEffectV2,
+      } satisfies PendingOrchestrationEffect,
     ]);
   });
 
   const dispatchQueuedMessagePromoteToSteer = Effect.fn(
     "Orchestrator.dispatchQueuedMessagePromoteToSteer",
   )(function* (
-    command: Extract<OrchestrationV2Command, { readonly type: "queued-message.promote-to-steer" }>,
-    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
-    effects: Ref.Ref<Array<PendingOrchestrationEffectV2>>,
+    command: Extract<EngineCommand, { readonly type: "queued-message.promote-to-steer" }>,
+    events: Ref.Ref<Array<DomainEvent>>,
+    effects: Ref.Ref<Array<PendingOrchestrationEffect>>,
   ) {
     const projection = yield* loadProjectionForCommand(
       command,

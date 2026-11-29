@@ -1,7 +1,7 @@
 import { assert } from "@effect/vitest";
-import type { OrchestrationV2TurnItem, ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
+import type { TurnItem, ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
 
-import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
+import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import {
   assertBaseProjection,
   assertNoAcpClientFileOrTerminalRequests,
@@ -16,7 +16,7 @@ const PROBE_FILE = ".codex-probe-write-action.txt";
 const PROBE_CONTENT = "codex app-server approval fixture";
 
 export function assertToolCallReadOnlyOnRequestOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   assertBaseProjection({ result, transcript, runCount: 1, runStatuses: ["completed"] });
@@ -62,7 +62,7 @@ export function assertToolCallReadOnlyOnRequestOutput(
 }
 
 export function assertToolCallReadOnlyOnRequestGrokOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   assertToolCallReadOnlyOnRequestOutput(result, transcript);
@@ -86,7 +86,7 @@ export function assertToolCallReadOnlyOnRequestGrokOutput(
   );
 }
 
-function writtenContent(item: OrchestrationV2TurnItem): string | undefined {
+function writtenContent(item: TurnItem): string | undefined {
   switch (item.type) {
     case "command_execution":
       return item.input;
@@ -102,7 +102,7 @@ function writtenContent(item: OrchestrationV2TurnItem): string | undefined {
 // prompts carry the tool call id but no kind, and only the choices T3 can
 // honour (no session-wide "always") reach the card.
 export function assertToolCallReadOnlyOnRequestKiroOutput(
-  result: OrchestratorV2ScenarioResult,
+  result: OrchestratorScenarioResult,
   transcript: ProviderReplayTranscript,
 ) {
   assertBaseProjection({ result, transcript, runCount: 1, runStatuses: ["completed"] });

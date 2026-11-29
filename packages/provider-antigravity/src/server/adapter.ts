@@ -2,7 +2,7 @@ import {
   ANTIGRAVITY_DEFAULT_MODEL,
   ProviderDriverKind,
   ProviderInstanceId,
-  type OrchestrationV2ProviderCapabilities,
+  type ProviderCapabilities,
   type ProviderSetupError,
 } from "@mp-lb/simplcode-contracts";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -76,7 +76,7 @@ const AntigravityProviderCapabilitiesV2 = {
     ...AcpProviderCapabilitiesV2.subagents,
     supportsSubagents: true,
   },
-} satisfies OrchestrationV2ProviderCapabilities;
+} satisfies ProviderCapabilities;
 
 /** Thread variables reach the driver here; `makeAntigravityAcpRuntime` never reads them. */
 export type AntigravityAdapterV2RuntimeInput = Omit<

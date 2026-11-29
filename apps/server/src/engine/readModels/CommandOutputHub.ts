@@ -1,9 +1,9 @@
 import {
-  isOrchestrationV2WorkActive,
-  OrchestrationV2CommandOutputError,
-  type OrchestrationV2CommandOutputFrame,
-  type OrchestrationV2SubscribeCommandOutputInput,
-  type OrchestrationV2TurnItem,
+  isWorkActive,
+  CommandOutputError,
+  type CommandOutputFrame,
+  type SubscribeCommandOutputInput,
+  type TurnItem,
 } from "@mp-lb/simplcode-contracts";
 import {
   appendTerminalOutput,
@@ -48,7 +48,7 @@ interface Subscriber {
   readonly wake: Queue.Queue<void>;
 }
 
-type CommandOutputTarget = OrchestrationV2SubscribeCommandOutputInput;
+type CommandOutputTarget = SubscribeCommandOutputInput;
 
 interface CommandOutputHubShape {
   readonly append: (input: CommandOutputTarget & { readonly chunk: string }) => Effect.Effect<void>;
@@ -56,14 +56,14 @@ interface CommandOutputHubShape {
   readonly finish: (input: CommandOutputTarget) => Effect.Effect<void>;
   readonly subscribe: (
     input: CommandOutputTarget,
-  ) => Stream.Stream<OrchestrationV2CommandOutputFrame, OrchestrationV2CommandOutputError>;
+  ) => Stream.Stream<CommandOutputFrame, CommandOutputError>;
 }
 
 export class CommandOutputHub extends Context.Service<CommandOutputHub, CommandOutputHubShape>()(
-  "t3/orchestration-v2/CommandOutputHub",
+  "simplcode/engine/CommandOutputHub",
 ) {}
 
-const isCommandOutputError = Schema.is(OrchestrationV2CommandOutputError);
+const isCommandOutputError = Schema.is(CommandOutputError);
 
 function commandKey(target: CommandOutputTarget): string {
   return `${target.threadId}\u0000${target.itemId}`;
@@ -104,8 +104,8 @@ function setBounded<V>(
 }
 
 export const make = Effect.gen(function* () {
-  const eventSink = yield* EventSink.EventSinkV2;
-  const projections = yield* ProjectionStore.ProjectionStoreV2;
+  const eventSink = yield* EventSink.EventSink;
+  const projections = yield* ProjectionStore.ProjectionStore;
   const tails = new Map<string, TerminalOutputState>();
   const finished = new Map<string, TerminalOutputState>();
   const subscribers = new Map<string, Set<Subscriber>>();
@@ -178,11 +178,11 @@ export const make = Effect.gen(function* () {
         // Persisted items provide settlement and final output; snapshot-only providers (ACP, Pi) also stream here.
         let snapshotOutput: string | undefined;
         let lost: Cause.Cause<unknown> | undefined;
-        let settled: Extract<OrchestrationV2TurnItem, { type: "command_execution" }> | undefined;
-        const observe = (item: OrchestrationV2TurnItem | undefined) =>
+        let settled: Extract<TurnItem, { type: "command_execution" }> | undefined;
+        const observe = (item: TurnItem | undefined) =>
           Effect.suspend(() => {
             if (item === undefined || item.type !== "command_execution") return Effect.void;
-            if (!isOrchestrationV2WorkActive(item.status)) {
+            if (!isWorkActive(item.status)) {
               settled = item;
             } else if (item.output !== undefined && item.output !== snapshotOutput) {
               snapshotOutput = item.output;
@@ -216,7 +216,7 @@ export const make = Effect.gen(function* () {
         const item = yield* projections.getTurnItem(target);
         // Non-command rows would hold output subscriptions open forever.
         if (item === null || item.type !== "command_execution") {
-          return yield* new OrchestrationV2CommandOutputError({
+          return yield* new CommandOutputError({
             threadId: target.threadId,
             message: "No such command.",
           });
@@ -227,12 +227,12 @@ export const make = Effect.gen(function* () {
         let lastFrameAt: number | undefined;
         let throttle = COMMAND_OUTPUT_FRAME_INTERVAL_MS;
         const nextFrame = Effect.gen(function* (): Effect.fn.Return<
-          OrchestrationV2CommandOutputFrame,
-          OrchestrationV2CommandOutputError
+          CommandOutputFrame,
+          CommandOutputError
         > {
           yield* Queue.take(wake);
           if (lost !== undefined) {
-            return yield* new OrchestrationV2CommandOutputError({
+            return yield* new CommandOutputError({
               threadId: target.threadId,
               message: "Lost the thread's event stream.",
               cause: Cause.squash(lost),
@@ -288,7 +288,7 @@ export const make = Effect.gen(function* () {
         Effect.mapError((cause) =>
           isCommandOutputError(cause)
             ? cause
-            : new OrchestrationV2CommandOutputError({
+            : new CommandOutputError({
                 threadId: target.threadId,
                 message: "Failed to read command output.",
                 cause,
@@ -303,5 +303,5 @@ export const make = Effect.gen(function* () {
 export const layer: Layer.Layer<
   CommandOutputHub,
   never,
-  EventSink.EventSinkV2 | ProjectionStore.ProjectionStoreV2
+  EventSink.EventSink | ProjectionStore.ProjectionStore
 > = Layer.effect(CommandOutputHub, make);

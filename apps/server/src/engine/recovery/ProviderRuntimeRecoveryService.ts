@@ -1,13 +1,13 @@
 import {
   CommandId,
   isProviderNativeSubagentThread,
-  type OrchestrationV2DomainEvent,
+  type DomainEvent,
   type ProviderThreadId,
   type RunAttemptId,
-  type OrchestrationV2RestartCancelledBackgroundWork,
-  type OrchestrationV2Subagent,
-  type OrchestrationV2ThreadProjection,
-  isOrchestrationV2WorkActive,
+  type RestartCancelledBackgroundWork,
+  type Subagent,
+  type ThreadProjection,
+  isWorkActive,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
 import * as Cause from "effect/Cause";
@@ -85,7 +85,7 @@ export class ProviderRuntimeRecoveryService extends Context.Service<
     readonly prepareForShutdown: Effect.Effect<void, ProviderRuntimeRecoveryError>;
     readonly recover: Effect.Effect<ProviderRuntimeRecoverySummary, ProviderRuntimeRecoveryError>;
   }
->()("t3/orchestration-v2/ProviderRuntimeRecoveryService") {}
+>()("simplcode/engine/ProviderRuntimeRecoveryService") {}
 
 function nonterminalRuns(projection: ProjectionStore.ProjectionRuntimeRecoveryState) {
   return projection.runs.filter((run) => {
@@ -110,28 +110,28 @@ function isNonterminalTurnItemStatus(status: string): boolean {
  * and reports back through the app, so it is not provider background work.
  */
 function isAppOwnedDelegation(task: {
-  readonly origin: OrchestrationV2Subagent["origin"];
+  readonly origin: Subagent["origin"];
   readonly childThreadId: ThreadId | null;
 }): boolean {
   return task.origin === "app_owned" && task.childThreadId !== null;
 }
 
 function isAppOwnedDelegationItem(
-  item: OrchestrationV2ThreadProjection["turnItems"][number],
+  item: ThreadProjection["turnItems"][number],
 ): boolean {
   return item.type === "subagent" && isAppOwnedDelegation(item);
 }
 
 function providerThreadHasPendingBackgroundTasks(
-  providerThread: OrchestrationV2ThreadProjection["providerThreads"][number],
+  providerThread: ThreadProjection["providerThreads"][number],
 ): boolean {
   return (providerThread.pendingBackgroundTasks?.length ?? 0) > 0;
 }
 
 function resolveStaleBackgroundItemProviderInstanceId(
-  item: OrchestrationV2ThreadProjection["turnItems"][number],
+  item: ThreadProjection["turnItems"][number],
   projection: ProjectionStore.ProjectionRuntimeRecoveryState,
-): OrchestrationV2ThreadProjection["thread"]["providerInstanceId"] {
+): ThreadProjection["thread"]["providerInstanceId"] {
   if (item.runId !== null) {
     const run = projection.runs.find((candidate) => candidate.id === item.runId);
     if (run !== undefined) {
@@ -153,9 +153,9 @@ function resolveStaleBackgroundItemProviderInstanceId(
 }
 
 const cancelledItem = (
-  item: OrchestrationV2ThreadProjection["turnItems"][number],
+  item: ThreadProjection["turnItems"][number],
   now: DateTime.Utc,
-): OrchestrationV2ThreadProjection["turnItems"][number] =>
+): ThreadProjection["turnItems"][number] =>
   ({
     ...item,
     ...("streaming" in item ? { streaming: false } : {}),
@@ -166,10 +166,10 @@ const cancelledItem = (
 
 export const make = Effect.gen(function* () {
   const settings = yield* ServerSettings.ServerSettingsService;
-  const projections = yield* ProjectionStore.ProjectionStoreV2;
-  const eventSink = yield* EventSink.EventSinkV2;
-  const ids = yield* IdAllocator.IdAllocatorV2;
-  const outbox = yield* EffectOutbox.EffectOutboxV2;
+  const projections = yield* ProjectionStore.ProjectionStore;
+  const eventSink = yield* EventSink.EventSink;
+  const ids = yield* IdAllocator.IdAllocator;
+  const outbox = yield* EffectOutbox.EffectOutbox;
   type RecoverySession = ProjectionStore.ProjectionRuntimeRecoveryState["providerSessions"][number];
   /** Shared sessions stop on their first recovered thread; later threads still decide wakes from pre-recovery liveness. */
   const sessionsLiveAtStart = (
@@ -252,7 +252,7 @@ export const make = Effect.gen(function* () {
     ) {
       const now = yield* DateTime.now;
       const projection = yield* rewindUnacceptedRuns(stored);
-      let runs = [] as Array<OrchestrationV2ThreadProjection["runs"][number]>;
+      let runs = [] as Array<ThreadProjection["runs"][number]>;
       for (const run of nonterminalRuns(projection)) {
         if (run.status === "waiting") {
           const checkpointEffects = yield* outbox
@@ -331,15 +331,15 @@ export const make = Effect.gen(function* () {
               }),
           ),
         );
-      const events: Array<OrchestrationV2DomainEvent> = [];
+      const events: Array<DomainEvent> = [];
       const cancelledBackgroundWork = new Map<
         ProviderThreadId,
-        Array<OrchestrationV2RestartCancelledBackgroundWork>
+        Array<RestartCancelledBackgroundWork>
       >();
       const cancelledBackgroundNativeIds = new Set<string>();
       const recordCancelledBackgroundWork = (
         providerThreadId: ProviderThreadId | null | undefined,
-        work: OrchestrationV2RestartCancelledBackgroundWork,
+        work: RestartCancelledBackgroundWork,
       ) => {
         if (providerThreadId == null) return;
         const existing = cancelledBackgroundWork.get(providerThreadId);
@@ -347,7 +347,7 @@ export const make = Effect.gen(function* () {
         else existing.push(work);
       };
       const recordCancelledBackgroundItem = (
-        item: OrchestrationV2ThreadProjection["turnItems"][number],
+        item: ThreadProjection["turnItems"][number],
       ) => {
         if (!isBackgroundCapableTurnItemType(item.type)) return;
         const awaitingId = awaitingProviderThreadId(item, projection.runs);
@@ -431,8 +431,8 @@ export const make = Effect.gen(function* () {
             ),
           )
         : [];
-      const resentRuns: Array<OrchestrationV2ThreadProjection["runs"][number]> = [];
-      const resends: Array<EffectOutbox.PendingOrchestrationEffectV2> = [];
+      const resentRuns: Array<ThreadProjection["runs"][number]> = [];
+      const resends: Array<EffectOutbox.PendingOrchestrationEffect> = [];
       for (const run of unattendedRuns) {
         if (
           restartContinuationBlocked(projection, run, false) ||
@@ -815,7 +815,7 @@ export const make = Effect.gen(function* () {
           task.runId === null ||
           !cutRunIds.has(task.runId) ||
           task.completionWake !== "settled_only" ||
-          !isOrchestrationV2WorkActive(task.status)
+          !isWorkActive(task.status)
         )
           continue;
         events.push({
@@ -1003,7 +1003,7 @@ export const make = Effect.gen(function* () {
         if (Option.isSome(previous) && previous.value.request.type === "provider-runtime.continue")
           processLossCount += previous.value.request.processLossCount ?? 0;
       }
-      const effects: Array<EffectOutbox.PendingOrchestrationEffectV2> = continuationRun
+      const effects: Array<EffectOutbox.PendingOrchestrationEffect> = continuationRun
         ? [
             {
               id: `effect:restart-continuation:${continuationRun.id}`,
@@ -1093,7 +1093,7 @@ export const make = Effect.gen(function* () {
     let stoppedSessions = 0;
     let closedRequests = 0;
     let retiredEffects = 0;
-    const resends: Array<EffectOutbox.PendingOrchestrationEffectV2> = [];
+    const resends: Array<EffectOutbox.PendingOrchestrationEffect> = [];
     const stoppedThisPass = new Map<string, RecoverySession>();
     const grouped = trigger === "shutdown" && threadIds.length > 1;
     const groupSize = grouped ? 32 : 1;

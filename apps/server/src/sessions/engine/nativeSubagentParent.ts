@@ -1,6 +1,6 @@
 import {
   isProviderNativeSubagentThread,
-  type OrchestrationV2AppThread,
+  type AppThread,
   type ThreadId,
 } from "@mp-lb/simplcode-contracts";
 
@@ -9,6 +9,6 @@ import {
  * null for any other thread.
  */
 export const nativeSubagentParent = (
-  thread: Pick<OrchestrationV2AppThread, "lineage" | "creationSource">,
+  thread: Pick<AppThread, "lineage" | "creationSource">,
 ): ThreadId | null =>
   isProviderNativeSubagentThread(thread) ? thread.lineage.parentThreadId : null;

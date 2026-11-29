@@ -48,7 +48,7 @@ class RuntimeRequestResponseExecutionError extends Schema.TaggedError<RuntimeReq
 
 const isRuntimeRequestResponseExecutionError = Schema.is(RuntimeRequestResponseExecutionError);
 
-interface RuntimeRequestServiceV2Shape {
+interface RuntimeRequestServiceShape {
   readonly respond: (input: {
     readonly threadId: ThreadId;
     readonly providerSessionId: ProviderSessionId;
@@ -59,22 +59,22 @@ interface RuntimeRequestServiceV2Shape {
   }) => Effect.Effect<void, RuntimeRequestResponseExecutionError>;
 }
 
-export class RuntimeRequestServiceV2 extends Context.Service<
-  RuntimeRequestServiceV2,
-  RuntimeRequestServiceV2Shape
->()("t3/orchestration-v2/RuntimeRequestService/RuntimeRequestServiceV2") {}
+export class RuntimeRequestService extends Context.Service<
+  RuntimeRequestService,
+  RuntimeRequestServiceShape
+>()("simplcode/engine/RuntimeRequestService") {}
 
 export const layer: Layer.Layer<
-  RuntimeRequestServiceV2,
+  RuntimeRequestService,
   never,
-  ProjectionStore.ProjectionStoreV2 | ProviderSessionManager.ProviderSessionManagerV2
+  ProjectionStore.ProjectionStore | ProviderSessionManager.ProviderSessionManager
 > = Layer.effect(
-  RuntimeRequestServiceV2,
+  RuntimeRequestService,
   Effect.gen(function* () {
-    const projections = yield* ProjectionStore.ProjectionStoreV2;
-    const sessions = yield* ProviderSessionManager.ProviderSessionManagerV2;
+    const projections = yield* ProjectionStore.ProjectionStore;
+    const sessions = yield* ProviderSessionManager.ProviderSessionManager;
 
-    return RuntimeRequestServiceV2.of({
+    return RuntimeRequestService.of({
       respond: Effect.fn("RuntimeRequestService.respond")(
         function* (input) {
           const request = yield* projections.getRuntimeRequest(input.threadId, input.requestId);
