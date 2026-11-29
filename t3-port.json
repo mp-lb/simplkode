@@ -1204,6 +1204,106 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
+    "packages/provider-acp/src/server/AcpSessionRuntime/auth.ts": {
+      "source": "packages/provider-acp/src/server/AcpSessionRuntime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/AcpSessionRuntime/client.ts": {
+      "source": "packages/provider-acp/src/server/AcpSessionRuntime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/AcpSessionRuntime/configOptions.ts": {
+      "source": "packages/provider-acp/src/server/AcpSessionRuntime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/AcpSessionRuntime/configuration.ts": {
+      "source": "packages/provider-acp/src/server/AcpSessionRuntime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/AcpSessionRuntime/constants.ts": {
+      "source": "packages/provider-acp/src/server/AcpSessionRuntime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/AcpSessionRuntime/errors.ts": {
+      "source": "packages/provider-acp/src/server/AcpSessionRuntime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/AcpSessionRuntime/linuxCgroup.ts": {
+      "source": "packages/provider-acp/src/server/AcpSessionRuntime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/AcpSessionRuntime/options.ts": {
+      "source": "packages/provider-acp/src/server/AcpSessionRuntime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/AcpSessionRuntime/posixProcessTree.ts": {
+      "source": "packages/provider-acp/src/server/AcpSessionRuntime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/AcpSessionRuntime/processGroup.ts": {
+      "source": "packages/provider-acp/src/server/AcpSessionRuntime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/AcpSessionRuntime/prompts.ts": {
+      "source": "packages/provider-acp/src/server/AcpSessionRuntime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/AcpSessionRuntime/requests.ts": {
+      "source": "packages/provider-acp/src/server/AcpSessionRuntime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/AcpSessionRuntime/runtimeState.ts": {
+      "source": "packages/provider-acp/src/server/AcpSessionRuntime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/AcpSessionRuntime/sessionLoad.ts": {
+      "source": "packages/provider-acp/src/server/AcpSessionRuntime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/AcpSessionRuntime/sessionUpdates.ts": {
+      "source": "packages/provider-acp/src/server/AcpSessionRuntime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/AcpSessionRuntime/spawn.ts": {
+      "source": "packages/provider-acp/src/server/AcpSessionRuntime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/AcpSessionRuntime/startup.ts": {
+      "source": "packages/provider-acp/src/server/AcpSessionRuntime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/AcpSessionRuntime/state.ts": {
+      "source": "packages/provider-acp/src/server/AcpSessionRuntime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/AcpSessionRuntime/wallClock.ts": {
+      "source": "packages/provider-acp/src/server/AcpSessionRuntime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/AcpSessionRuntime/windowsProcessTree.ts": {
+      "source": "packages/provider-acp/src/server/AcpSessionRuntime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
     "packages/provider-acp/src/server/adapter.ts": {
       "source": "packages/provider-acp/src/server/adapter.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -1490,6 +1590,66 @@
       "status": "modified"
     },
     "packages/provider-acp/src/server/runtimeModel.ts": {
+      "source": "packages/provider-acp/src/server/runtimeModel.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/runtimeModel/content.ts": {
+      "source": "packages/provider-acp/src/server/runtimeModel.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/runtimeModel/loadReplay.ts": {
+      "source": "packages/provider-acp/src/server/runtimeModel.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/runtimeModel/mcpTools.ts": {
+      "source": "packages/provider-acp/src/server/runtimeModel.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/runtimeModel/permissions.ts": {
+      "source": "packages/provider-acp/src/server/runtimeModel.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/runtimeModel/plans.ts": {
+      "source": "packages/provider-acp/src/server/runtimeModel.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/runtimeModel/records.ts": {
+      "source": "packages/provider-acp/src/server/runtimeModel.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/runtimeModel/sessionSetup.ts": {
+      "source": "packages/provider-acp/src/server/runtimeModel.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/runtimeModel/terminals.ts": {
+      "source": "packages/provider-acp/src/server/runtimeModel.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/runtimeModel/toolCallOutput.ts": {
+      "source": "packages/provider-acp/src/server/runtimeModel.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/runtimeModel/toolCallUpdates.ts": {
+      "source": "packages/provider-acp/src/server/runtimeModel.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/runtimeModel/toolCalls.ts": {
+      "source": "packages/provider-acp/src/server/runtimeModel.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/runtimeModel/unreadToolCalls.ts": {
       "source": "packages/provider-acp/src/server/runtimeModel.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
