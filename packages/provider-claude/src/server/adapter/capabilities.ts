@@ -1,6 +1,6 @@
 import type { ProviderCapabilities } from "@mp-lb/simplcode-contracts";
 
-export const ClaudeProviderCapabilitiesV2 = {
+export const ClaudeProviderCapabilities = {
   sessions: {
     supportsMultipleProviderThreadsPerSession: false,
     supportsModelSwitchInSession: true,

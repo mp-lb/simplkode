@@ -11,7 +11,7 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import { FullProviderCapabilitiesV2 } from "../testkit/FullProviderCapabilities.ts";
+import { FullProviderCapabilities } from "../testkit/FullProviderCapabilities.ts";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import { acpSelectionTransition } from "@mp-lb/simplcode-provider-core/server/selectionTransition";
 import * as ProviderSwitch from "./ProviderSwitchService.ts";
@@ -22,9 +22,9 @@ const currentInstanceId = ProviderInstanceId.make("codex_primary");
 const currentSessionId = ProviderSessionId.make("session_primary");
 const now = DateTime.makeUnsafe("2026-06-20T00:00:00.000Z");
 const capabilitiesWithoutModelSwitch = {
-  ...FullProviderCapabilitiesV2,
+  ...FullProviderCapabilities,
   sessions: {
-    ...FullProviderCapabilitiesV2.sessions,
+    ...FullProviderCapabilities.sessions,
     supportsModelSwitchInSession: false,
   },
 };
@@ -67,19 +67,19 @@ function deadSessionRecord(
 
 function layerTest(
   metadata: Readonly<Record<string, { continuationKey: string }>>,
-  planSelectionTransition: ProviderAdapter.ProviderAdapterV2["Service"]["planSelectionTransition"] = () =>
+  planSelectionTransition: ProviderAdapter.ProviderAdapter["Service"]["planSelectionTransition"] = () =>
     Effect.succeed({ type: "restart_session" }),
 ) {
   const adapter = (
     instanceId: ProviderInstanceId,
-  ): ProviderAdapter.ProviderAdapterV2["Service"] => ({
+  ): ProviderAdapter.ProviderAdapter["Service"] => ({
     instanceId,
     driver,
     getCapabilities: () => Effect.succeed(capabilitiesWithoutModelSwitch),
     planSelectionTransition,
     openSession: () => Effect.die("ProviderSwitchService tests do not open sessions."),
   });
-  const layerRegistry = Layer.mock(ProviderAdapterRegistry.ProviderAdapterRegistryV2)({
+  const layerRegistry = Layer.mock(ProviderAdapterRegistry.ProviderAdapterRegistry)({
     get: (instanceId) =>
       metadata[instanceId] === undefined
         ? Effect.fail(
@@ -237,7 +237,7 @@ it.effect.each(["stopped", "error"] as const)(
     Effect.gen(function* () {
       const service = yield* ProviderSwitch.ProviderSwitchService;
       const result = yield* service.plan({
-        projection: deadNativeThreadProjection(deadStatus, FullProviderCapabilitiesV2),
+        projection: deadNativeThreadProjection(deadStatus, FullProviderCapabilities),
         targetModelSelection: { instanceId: currentInstanceId, model: "gpt-5.2-codex" },
       });
       assert.equal(result.transition.type, "switch_model_in_session");

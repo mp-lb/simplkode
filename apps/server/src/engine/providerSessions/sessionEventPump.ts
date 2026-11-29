@@ -37,7 +37,7 @@ type ProviderRetryItem = ProviderErrorItem & {
 const MAX_PROMPT_SUGGESTIONS = 256;
 
 function sessionScopedArtifactThreadId(
-  event: ProviderAdapter.ProviderAdapterV2Event,
+  event: ProviderAdapter.ProviderAdapterEvent,
 ): ThreadId | undefined {
   switch (event.type) {
     case "provider_thread.updated":
@@ -92,7 +92,7 @@ export const makeSessionEventPump = (
     function* (
       entry: LiveSessionEntry,
       event: Extract<
-        ProviderAdapter.ProviderAdapterV2Event,
+        ProviderAdapter.ProviderAdapterEvent,
         { readonly type: "provider_session.updated" }
       >,
     ) {
@@ -127,7 +127,7 @@ export const makeSessionEventPump = (
     // Claude and Pi keep the retry row running while a recovered reply streams, so any
     // event on the retry's thread counts as the provider being alive.
     const activeSinceCheck = new Set<ProviderTurnId>();
-    const noteThreadActivity = (event: ProviderAdapter.ProviderAdapterV2Event) => {
+    const noteThreadActivity = (event: ProviderAdapter.ProviderAdapterEvent) => {
       if (runningRetries.size === 0) return;
       const threadId =
         event.type === "turn_item.updated"
@@ -195,9 +195,9 @@ export const makeSessionEventPump = (
       return fiber === undefined ? Effect.void : Fiber.interrupt(fiber);
     };
     const trackProviderRetry = (
-      event: ProviderAdapter.ProviderAdapterV2Event,
+      event: ProviderAdapter.ProviderAdapterEvent,
     ): {
-      readonly event: ProviderAdapter.ProviderAdapterV2Event;
+      readonly event: ProviderAdapter.ProviderAdapterEvent;
       readonly armed?: ProviderRetryItem;
       readonly settled?: ProviderTurnId;
     } => {

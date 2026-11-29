@@ -63,7 +63,7 @@ export const makeClaudeSessionEvents = (ctx: ClaudeSessionInput & ClaudeSessionS
       },
     };
   };
-  const emitProviderEvent = (event: ProviderAdapter.ProviderAdapterV2Event) => {
+  const emitProviderEvent = (event: ProviderAdapter.ProviderAdapterEvent) => {
     if (event.type === "provider_thread.updated") {
       const nativeThreadId = event.providerThread.nativeThreadRef?.nativeId ?? "";
       event = {
@@ -89,7 +89,7 @@ export const makeClaudeSessionEvents = (ctx: ClaudeSessionInput & ClaudeSessionS
     return Queue.offer(events, event).pipe(Effect.asVoid);
   };
   let reportedStartupPhase: string | undefined;
-  const reportStartupPhase = Effect.fn("ClaudeAdapterV2.reportStartupPhase")(function* (
+  const reportStartupPhase = Effect.fn("ClaudeAdapter.reportStartupPhase")(function* (
     phase: string | undefined,
   ) {
     if (phase === reportedStartupPhase) return;
@@ -187,7 +187,7 @@ export const makeClaudeSessionEvents = (ctx: ClaudeSessionInput & ClaudeSessionS
     });
   // `claude --resume` shows the native title. A failed or timed-out rename forgets the
   // applied title so the next turn, even after a restart, sends it again.
-  const applySessionTitle = Effect.fn("ClaudeAdapterV2.applySessionTitle")(function* (
+  const applySessionTitle = Effect.fn("ClaudeAdapter.applySessionTitle")(function* (
     query: ClaudeAgentSdkQuerySession,
     nativeThreadId: string,
     title: string,

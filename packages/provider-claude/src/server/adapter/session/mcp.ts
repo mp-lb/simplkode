@@ -23,7 +23,7 @@ export const makeClaudeSessionMcp = (
     queryContext,
     resolveItemOrdinal,
   } = ctx;
-  const liveQueryForThread = Effect.fn("ClaudeAdapterV2.liveQueryForThread")(function* (
+  const liveQueryForThread = Effect.fn("ClaudeAdapter.liveQueryForThread")(function* (
     providerThread: ProviderThread,
   ) {
     const liveQuery = yield* Ref.get(queryContext);
@@ -42,7 +42,7 @@ export const makeClaudeSessionMcp = (
     return liveQuery;
   });
   /** Claude reports a server that needs a sign-in only in its status, which settles after start. */
-  const announceMcpSignIns = Effect.fn("ClaudeAdapterV2.announceMcpSignIns")(function* (
+  const announceMcpSignIns = Effect.fn("ClaudeAdapter.announceMcpSignIns")(function* (
     liveQuery: ClaudeLiveQueryContext,
     context: ActiveClaudeTurnContext,
   ) {

@@ -18,7 +18,7 @@ import {
 import { isSettledTurnItemStatus } from "./providerEventRouting.ts";
 
 export type ProviderTerminalEvent = Extract<
-  ProviderAdapter.ProviderAdapterV2Event,
+  ProviderAdapter.ProviderAdapterEvent,
   { readonly type: "turn.terminal" }
 >;
 

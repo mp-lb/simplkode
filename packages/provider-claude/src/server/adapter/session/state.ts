@@ -54,7 +54,7 @@ export const makeClaudeSessionState = Effect.fnUntraced(function* (ctx: ClaudeSe
     adapterOptions.settings.binaryPath,
     adapterOptions.environment,
   );
-  const events = yield* Queue.unbounded<ProviderAdapter.ProviderAdapterV2Event>();
+  const events = yield* Queue.unbounded<ProviderAdapter.ProviderAdapterEvent>();
   const activeTurn = yield* Ref.make<ActiveClaudeTurnContext | null>(null);
   const taskOutputTails = new Map<
     string,
@@ -162,7 +162,7 @@ export const makeClaudeSessionState = Effect.fnUntraced(function* (ctx: ClaudeSe
   const settledTurnByNativeThread = new Map<string, ActiveClaudeTurnContext>();
   const subagentStopOutcomes = new Map<
     string,
-    Deferred.Deferred<ProviderAdapter.ProviderAdapterV2SubagentOutcome>
+    Deferred.Deferred<ProviderAdapter.ProviderAdapterSubagentOutcome>
   >();
   // Claude reports a stopped workflow's members as failed; this is the only evidence it was Stop.
   const workflowStopRequestedAt = new Map<string, number>();

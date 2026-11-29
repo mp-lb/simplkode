@@ -3516,11 +3516,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
-    "apps/server/src/engine/testkit/ClaudeAdapterV2.testkit.ts": {
-      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.testkit.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
     "apps/server/src/engine/testkit/ClaudeReplayFixtures.integration.test.ts": {
       "source": "apps/server/src/orchestration-v2/testkit/ClaudeReplayFixtures.integration.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -4843,6 +4838,11 @@
     },
     "packages/shared/src/engineTimeline.ts": {
       "source": "packages/shared/src/orchestrationV2Timeline.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/testkit/ClaudeAdapter.testkit.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.testkit.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     }

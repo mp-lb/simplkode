@@ -5,8 +5,8 @@ import { CLAUDE_PROVIDER } from "./constants.ts";
 import { claudeTurnCursor, isTerminalProviderTurn } from "./threads.ts";
 
 export const resolveClaudeRollbackResumeSessionAt = Effect.fn(
-  "ClaudeAdapterV2.resolveRollbackResumeSessionAt",
-)(function* (input: ProviderAdapter.ProviderAdapterV2RollbackThreadInput) {
+  "ClaudeAdapter.resolveRollbackResumeSessionAt",
+)(function* (input: ProviderAdapter.ProviderAdapterRollbackThreadInput) {
   switch (input.target.type) {
     case "thread_start":
       return null;

@@ -539,7 +539,7 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
       return CUT_TURN_SETTLED;
     }
     const loadFromProvider = Effect.fn("ProviderTurnStartService.loadFromProvider")(function* (
-      load: Effect.Effect<ProviderThread, ProviderAdapter.ProviderAdapterV2Error>,
+      load: Effect.Effect<ProviderThread, ProviderAdapter.ProviderAdapterError>,
     ) {
       const loaded = yield* Effect.result(load);
       if (loaded._tag === "Success") return loaded.success;
@@ -1360,7 +1360,7 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
           ...(session.injectHistory === undefined
             ? {}
             : {
-                inject: (history: ProviderAdapter.ProviderAdapterV2HistoricalContext) =>
+                inject: (history: ProviderAdapter.ProviderAdapterHistoricalContext) =>
                   session.injectHistory!({
                     providerThread: runningProviderThread,
                     ...history,

@@ -170,7 +170,7 @@ export interface OrchestratorProviderReplayHarness<
     transcript: Transcript,
     options?: { readonly replayGate?: ProviderReplayGate },
   ) => Layer.Layer<
-    ProviderAdapterRegistry.ProviderAdapterRegistryV2,
+    ProviderAdapterRegistry.ProviderAdapterRegistry,
     Error,
     McpProviderSessions.McpProviderSessions
   >;
@@ -259,7 +259,7 @@ export function layerProviderReplay<Transcript extends ProviderReplayTranscript,
 export function layerWithRegistry<Error>(
   scenario: Pick<OrchestratorProviderReplayScenario, "name" | "runtimePolicyOverride">,
   registryLayer: Layer.Layer<
-    ProviderAdapterRegistry.ProviderAdapterRegistryV2,
+    ProviderAdapterRegistry.ProviderAdapterRegistry,
     Error,
     McpProviderSessions.McpProviderSessions
   >,

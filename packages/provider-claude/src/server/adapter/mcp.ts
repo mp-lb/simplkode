@@ -59,7 +59,7 @@ export function claudeEffectiveQueryPolicyKey(
     readonly mcpServers?: ClaudeQueryOptions["mcpServers"];
   },
   // Folders are fixed when a query starts, so a changed list needs a new one.
-  workspace?: ProviderAdapter.ProviderAdapterV2RuntimePolicy["workspace"],
+  workspace?: ProviderAdapter.ProviderAdapterRuntimePolicy["workspace"],
 ): string {
   return JSON.stringify({
     workspace,

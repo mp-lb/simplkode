@@ -18,7 +18,7 @@ import {
   ACP_RAW_INPUT_PATH_KEYS,
   acpChangedPathsOfToolCall,
 } from "@mp-lb/simplcode-provider-acp/server/clientPolicy";
-import type { AcpAdapterV2Flavor } from "@mp-lb/simplcode-provider-acp/server/adapter";
+import type { AcpAdapterFlavor } from "@mp-lb/simplcode-provider-acp/server/adapter";
 import { parseElicitationForm } from "@mp-lb/simplcode-provider-acp/server/elicitationForm";
 import {
   type AcpToolCallState,
@@ -184,7 +184,7 @@ const isAskQuestionField = Schema.is(
 
 /** agy's ask_question puts each question in its field's title and a count in the message. */
 export const extractAntigravityElicitationForm: NonNullable<
-  AcpAdapterV2Flavor["extractElicitationForm"]
+  AcpAdapterFlavor["extractElicitationForm"]
 > = (request) => {
   if (request.mode !== "form" || !isAskQuestionForm(request.requestedSchema)) return undefined;
   const form = parseElicitationForm(request.requestedSchema, request.message);

@@ -9,6 +9,8 @@ The engine's names are its own. T3 called the engine orchestration v2 and gave m
 - **Contracts** (`packages/contracts/src/engine.ts`) have bare names: `ThreadShell`, `Run`, `TurnItem`, `ExecutionNode`, `DomainEvent`. A name that would clash with another type or a global takes the `Engine` prefix: `EngineCommand`, `EngineNotification` (with `EngineNotificationOutcome` and `EngineNotificationSource`), `EngineSessionCapabilities`, `EngineUserInputQuestion` and `EngineDelegatedCompletionDelivery`.
 - **Services** are named for what they do, with no suffix: `Orchestrator`, `ProjectionStore`, `EventSink`, `ProviderSessionManager`, `RunExecutionService`. Their service tags are `simplcode/engine/<Service>`, and their log messages start with `engine.`.
 - **Modules** named after T3's `orchestrationV2` prefix use `engine` instead: `contracts/engine.ts`, `contracts/engineIdTable.ts`, `shared/engineThreadError.ts`, `shared/engineTimeline.ts`.
+- **Providers**: the contract is `ProviderAdapter` (with `ProviderAdapterEvent`, `ProviderAdapterSessionRuntime` and so on), the engine finds adapters through `ProviderAdapterRegistry`, and each adapter is named for its provider: `ClaudeAdapter`, `OpenCodeAdapter` (`OpenCode2Adapter` for OpenCode 2.x), `AcpAdapter` and `AntigravityAdapter`. Provider packages' log messages start with `provider.`.
+- **What keeps a 2**: OpenCode 2.x (`OpenCode2*`, `provider-opencode/src/server/v2/`), version 2 of the Agent Client Protocol in the ACP packages (`AcpSchemaV2`, `toV2InitializeRequest`), and the `subagent_v2` replay fixture, a scenario beside `subagent`.
 
 The engine keeps its own vocabulary (threads, runs, turns, turn items, nodes), and the sessions interface translates it into sessions and entries. Don't merge the two.
 

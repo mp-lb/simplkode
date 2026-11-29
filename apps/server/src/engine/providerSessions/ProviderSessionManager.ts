@@ -79,18 +79,18 @@ interface ProviderSessionManagerShape {
     readonly threadId: ThreadId;
     readonly providerSessionId: ProviderSessionId;
     readonly modelSelection: ModelSelection;
-    readonly runtimePolicy: ProviderAdapter.ProviderAdapterV2RuntimePolicy;
+    readonly runtimePolicy: ProviderAdapter.ProviderAdapterRuntimePolicy;
     readonly resumeFromSession?: ProviderSession;
     readonly initialNativeThreadId?: string;
     readonly initialProviderItemIdentityVersion?: 2;
   }) => Effect.Effect<
-    ProviderAdapter.ProviderAdapterV2SessionRuntime,
+    ProviderAdapter.ProviderAdapterSessionRuntime,
     ProviderSessionManagerError
   >;
   readonly get: (
     providerSessionId: ProviderSessionId,
   ) => Effect.Effect<
-    Option.Option<ProviderAdapter.ProviderAdapterV2SessionRuntime>,
+    Option.Option<ProviderAdapter.ProviderAdapterSessionRuntime>,
     ProviderSessionManagerError
   >;
   readonly isLive: (providerSessionId: ProviderSessionId) => Effect.Effect<boolean>;
@@ -143,7 +143,7 @@ interface ProviderSessionManagerShape {
     readonly threadId: ThreadId;
     readonly providerThread: ProviderThread;
     readonly modelSelection: ModelSelection;
-    readonly runtimePolicy: ProviderAdapter.ProviderAdapterV2RuntimePolicy;
+    readonly runtimePolicy: ProviderAdapter.ProviderAdapterRuntimePolicy;
   }) => Effect.Effect<void>;
   /** The thread's latest predicted next prompt, then each replacement. */
   readonly subscribePromptSuggestion: (
@@ -175,7 +175,7 @@ export const layerWithOptions = (
   | McpSessionRegistry.McpSessionRegistry
   | ProjectionStore.ProjectionStore
   | ProviderEventIngestor.ProviderEventIngestor
-  | ProviderAdapterRegistry.ProviderAdapterRegistryV2
+  | ProviderAdapterRegistry.ProviderAdapterRegistry
   | ProviderInstallationGate.ProviderInstallationGate
 > =>
   Layer.effect(
@@ -457,7 +457,7 @@ export const layerWithOptions = (
           function* (providerSessionId) {
             const entry = (yield* Ref.get(sessions)).get(sessionKey(providerSessionId));
             if (entry === undefined) {
-              return Option.none<ProviderAdapter.ProviderAdapterV2SessionRuntime>();
+              return Option.none<ProviderAdapter.ProviderAdapterSessionRuntime>();
             }
             yield* touchActivity(providerSessionId);
             return Option.some(entry.exposedRuntime);

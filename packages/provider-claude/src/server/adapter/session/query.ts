@@ -135,7 +135,7 @@ export const makeClaudeSessionQuery = (
     live.selection = selection;
   });
   const openQuery = Effect.fnUntraced(function* (
-    turnInput: ProviderAdapter.ProviderAdapterV2TurnInput,
+    turnInput: ProviderAdapter.ProviderAdapterTurnInput,
     nativeThreadId: string,
     queryPolicy: Effect.Success<ReturnType<typeof queryPolicyForTurn>>,
   ) {

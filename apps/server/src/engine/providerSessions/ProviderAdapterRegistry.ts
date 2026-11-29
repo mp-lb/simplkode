@@ -33,45 +33,45 @@ class ProviderAdapterRegistryMetadataError extends Schema.TaggedError<ProviderAd
   { instanceId: ProviderInstanceId, cause: Schema.Defect() },
 ) {}
 
-const ProviderAdapterRegistryV2Error = Schema.Union([
+const ProviderAdapterRegistryError = Schema.Union([
   ProviderAdapterRegistryLookupError,
   ProviderAdapterRegistryMetadataError,
   ProviderAdapter.ProviderAdapterDriverCreateError,
 ]);
-type ProviderAdapterRegistryV2Error = typeof ProviderAdapterRegistryV2Error.Type;
+type ProviderAdapterRegistryError = typeof ProviderAdapterRegistryError.Type;
 
-interface ProviderAdapterRegistryV2Shape {
+interface ProviderAdapterRegistryShape {
   readonly get: (
     instanceId: ProviderInstanceId,
-  ) => Effect.Effect<ProviderAdapter.ProviderAdapterV2["Service"], ProviderAdapterRegistryV2Error>;
+  ) => Effect.Effect<ProviderAdapter.ProviderAdapter["Service"], ProviderAdapterRegistryError>;
   readonly list: () => Effect.Effect<ReadonlyArray<ProviderInstanceId>>;
   readonly getMetadata?: (instanceId: ProviderInstanceId) => Effect.Effect<
     {
-      readonly driver: ProviderAdapter.ProviderAdapterV2["Service"]["driver"];
+      readonly driver: ProviderAdapter.ProviderAdapter["Service"]["driver"];
       readonly continuationKey: string;
       readonly enabled: boolean;
       readonly capabilities: ProviderCapabilities;
     },
-    ProviderAdapterRegistryV2Error
+    ProviderAdapterRegistryError
   >;
 }
 
-export class ProviderAdapterRegistryV2 extends Context.Service<
-  ProviderAdapterRegistryV2,
-  ProviderAdapterRegistryV2Shape
->()("simplcode/engine/ProviderAdapterRegistry/ProviderAdapterRegistryV2") {}
+export class ProviderAdapterRegistry extends Context.Service<
+  ProviderAdapterRegistry,
+  ProviderAdapterRegistryShape
+>()("simplcode/engine/ProviderAdapterRegistry") {}
 
 export const layerFromProviderInstanceRegistry: Layer.Layer<
-  ProviderAdapterRegistryV2,
+  ProviderAdapterRegistry,
   never,
   ProviderInstanceRegistry.ProviderInstanceRegistry | ModelManifest.ModelManifest
 > = Layer.effect(
-  ProviderAdapterRegistryV2,
+  ProviderAdapterRegistry,
   Effect.gen(function* () {
     const instances = yield* ProviderInstanceRegistry.ProviderInstanceRegistry;
     const manifest = yield* ModelManifest.ModelManifest;
-    return ProviderAdapterRegistryV2.of({
-      get: Effect.fn("ProviderAdapterRegistryV2.get")(function (instanceId) {
+    return ProviderAdapterRegistry.of({
+      get: Effect.fn("ProviderAdapterRegistry.get")(function (instanceId) {
         return instances.getInstance(instanceId).pipe(
           Effect.flatMap((instance) => {
             if (instance === undefined)
@@ -123,8 +123,8 @@ export const layerFromProviderInstanceRegistry: Layer.Layer<
                       });
                   }
                   let admitted: Effect.Effect<
-                    ProviderAdapter.ProviderAdapterV2SessionRuntime,
-                    ProviderAdapter.ProviderAdapterV2Error | ProviderSetupError,
+                    ProviderAdapter.ProviderAdapterSessionRuntime,
+                    ProviderAdapter.ProviderAdapterError | ProviderSetupError,
                     Scope.Scope
                   > = adapter.openSession(input);
                   // Shared credential changes must interrupt a peer's startup too.
@@ -145,11 +145,11 @@ export const layerFromProviderInstanceRegistry: Layer.Layer<
                   ),
                 );
               },
-            } satisfies ProviderAdapter.ProviderAdapterV2["Service"]);
+            } satisfies ProviderAdapter.ProviderAdapter["Service"]);
           }),
         );
       }),
-      list: Effect.fn("ProviderAdapterRegistryV2.list")(function () {
+      list: Effect.fn("ProviderAdapterRegistry.list")(function () {
         return instances.listInstances.pipe(
           Effect.map((available) => available.map((instance) => instance.instanceId)),
         );
@@ -178,8 +178,8 @@ export const layerFromProviderInstanceRegistry: Layer.Layer<
 );
 
 function makeRegistry(
-  adapters: ReadonlyArray<ProviderAdapter.ProviderAdapterV2["Service"]>,
-): ProviderAdapterRegistryV2Shape {
+  adapters: ReadonlyArray<ProviderAdapter.ProviderAdapter["Service"]>,
+): ProviderAdapterRegistryShape {
   return {
     get: Effect.fn("ProviderAdapterRegistry.get")(function* (instanceId) {
       const adapter = adapters.find((candidate) => candidate.instanceId === instanceId);
@@ -193,25 +193,25 @@ function makeRegistry(
 }
 
 export function layerFromAdapters(
-  adapters: ReadonlyArray<ProviderAdapter.ProviderAdapterV2["Service"]>,
-): Layer.Layer<ProviderAdapterRegistryV2> {
+  adapters: ReadonlyArray<ProviderAdapter.ProviderAdapter["Service"]>,
+): Layer.Layer<ProviderAdapterRegistry> {
   return Layer.succeed(
-    ProviderAdapterRegistryV2,
-    ProviderAdapterRegistryV2.of(makeRegistry(adapters)),
+    ProviderAdapterRegistry,
+    ProviderAdapterRegistry.of(makeRegistry(adapters)),
   );
 }
 
 export function layerFromAdaptersEffect<R, E>(
-  adapters: Effect.Effect<ReadonlyArray<ProviderAdapter.ProviderAdapterV2["Service"]>, E, R>,
-): Layer.Layer<ProviderAdapterRegistryV2, E, Exclude<R, Scope.Scope>> {
+  adapters: Effect.Effect<ReadonlyArray<ProviderAdapter.ProviderAdapter["Service"]>, E, R>,
+): Layer.Layer<ProviderAdapterRegistry, E, Exclude<R, Scope.Scope>> {
   return Layer.effect(
-    ProviderAdapterRegistryV2,
-    adapters.pipe(Effect.map((entries) => ProviderAdapterRegistryV2.of(makeRegistry(entries)))),
+    ProviderAdapterRegistry,
+    adapters.pipe(Effect.map((entries) => ProviderAdapterRegistry.of(makeRegistry(entries)))),
   );
 }
 
 export function layerSingle(
-  adapter: ProviderAdapter.ProviderAdapterV2["Service"],
-): Layer.Layer<ProviderAdapterRegistryV2> {
+  adapter: ProviderAdapter.ProviderAdapter["Service"],
+): Layer.Layer<ProviderAdapterRegistry> {
   return layerFromAdapters([adapter]);
 }

@@ -2,7 +2,7 @@
 // It was the Codex adapter's capability set before Codex was dropped.
 import type { ProviderCapabilities } from "@mp-lb/simplcode-contracts";
 
-export const FullProviderCapabilitiesV2 = {
+export const FullProviderCapabilities = {
   sessions: {
     supportsMultipleProviderThreadsPerSession: true,
     supportsModelSwitchInSession: true,

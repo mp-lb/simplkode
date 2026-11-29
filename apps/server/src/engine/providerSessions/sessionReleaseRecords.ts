@@ -90,7 +90,7 @@ export const makeSessionReleaseRecords = (ctx: SessionManagerContext) => {
   const writeProviderSessionEvents = Effect.fn(
     "ProviderSessionManager.writeProviderSessionEvents",
   )(function* (input: {
-    readonly runtime: ProviderAdapter.ProviderAdapterV2SessionRuntime;
+    readonly runtime: ProviderAdapter.ProviderAdapterSessionRuntime;
     readonly threadIds: Iterable<ThreadId>;
     readonly type: "provider-session.attached" | "provider-session.updated";
     readonly payload: ProviderSession;

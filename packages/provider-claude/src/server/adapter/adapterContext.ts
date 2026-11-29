@@ -30,11 +30,11 @@ import {
 import { queryRunnerError } from "./errors.ts";
 import { claudeToolSearchOverride } from "./queryOptions.ts";
 import { isClaudeEnvTruthy } from "./tokenUsage.ts";
-import type { ClaudeAdapterV2Options } from "./options.ts";
+import type { ClaudeAdapterOptions } from "./options.ts";
 
 
 /** What every session of one Claude adapter shares: its options, services and settings readers. */
-export const makeClaudeAdapterContext = Effect.fnUntraced(function* (adapterOptions: ClaudeAdapterV2Options) {
+export const makeClaudeAdapterContext = Effect.fnUntraced(function* (adapterOptions: ClaudeAdapterOptions) {
   const mcpSessions = yield* McpProviderSessions.McpProviderSessions;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const serverSettings = Option.fromNullishOr(adapterOptions.serverSettings);
@@ -81,7 +81,7 @@ export const makeClaudeAdapterContext = Effect.fnUntraced(function* (adapterOpti
   const routeModelCatalog = adapterOptions.routeModelCatalog ?? Effect.succeed;
   // Claude Code's own subagent TTL setting, in its precedence order. Unset or unreadable means
   // Anthropic's default applies.
-  const resolveSubagentPromptCacheTtl = Effect.fn("ClaudeAdapterV2.resolveSubagentPromptCacheTtl")(
+  const resolveSubagentPromptCacheTtl = Effect.fn("ClaudeAdapter.resolveSubagentPromptCacheTtl")(
     function* (cwd: string | null) {
       const fromEnvironment = decodeClaudePromptCacheTtl(
         adapterOptions.environment.CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL,
@@ -113,7 +113,7 @@ export const makeClaudeAdapterContext = Effect.fnUntraced(function* (adapterOpti
       }),
       Effect.orElseSucceed(() => undefined),
     );
-  const settingsFilesByPrecedence = Effect.fn("ClaudeAdapterV2.settingsFilesByPrecedence")(
+  const settingsFilesByPrecedence = Effect.fn("ClaudeAdapter.settingsFilesByPrecedence")(
     function* (cwd: string | null) {
       const localDirectory =
         cwd === null
@@ -137,7 +137,7 @@ export const makeClaudeAdapterContext = Effect.fnUntraced(function* (adapterOpti
   // Settings env beats the process env, --settings over local over project over user, and a local
   // file an older Claude Code left in cwd applies under the root one. resolveSettings reads local
   // from cwd only.
-  const resolveClaudeEnv = Effect.fn("ClaudeAdapterV2.resolveClaudeEnv")(function* (
+  const resolveClaudeEnv = Effect.fn("ClaudeAdapter.resolveClaudeEnv")(function* (
     cwd: string | null,
     launchArgSettings: ClaudeSdkSettings | undefined,
     name: string,
@@ -157,7 +157,7 @@ export const makeClaudeAdapterContext = Effect.fnUntraced(function* (adapterOpti
     resolveClaudeEnv(cwd, launchArgSettings, "ENABLE_TOOL_SEARCH").pipe(
       Effect.map(claudeToolSearchOverride),
     );
-  const resolveAutoCompactWindow = Effect.fn("ClaudeAdapterV2.resolveAutoCompactWindow")(function* (
+  const resolveAutoCompactWindow = Effect.fn("ClaudeAdapter.resolveAutoCompactWindow")(function* (
     cwd: string | null,
     modelSelection: ModelSelection,
     launchArgSettings: ClaudeSdkSettings | undefined,
@@ -283,4 +283,4 @@ export const makeClaudeAdapterContext = Effect.fnUntraced(function* (adapterOpti
 export type ClaudeAdapterContext = Effect.Success<ReturnType<typeof makeClaudeAdapterContext>>;
 
 /** What a session's factories start from: the adapter's context and openSession's input. */
-export type ClaudeSessionInput = ClaudeAdapterContext & { readonly input: ProviderAdapter.ProviderAdapterV2OpenSessionInput };
+export type ClaudeSessionInput = ClaudeAdapterContext & { readonly input: ProviderAdapter.ProviderAdapterOpenSessionInput };

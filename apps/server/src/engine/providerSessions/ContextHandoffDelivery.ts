@@ -34,7 +34,7 @@ export const deliverContextHandoffs = Effect.fn("engine.deliverContextHandoffs")
     readonly deferInline?: boolean;
     readonly alreadyDeliveredItemIds: ReadonlySet<string>;
     readonly inject?: (
-      history: ProviderAdapter.ProviderAdapterV2HistoricalContext,
+      history: ProviderAdapter.ProviderAdapterHistoricalContext,
     ) => Effect.Effect<boolean, InjectError>;
     readonly persist: (handoff: ContextHandoff) => Effect.Effect<void, PersistError>;
   }) {

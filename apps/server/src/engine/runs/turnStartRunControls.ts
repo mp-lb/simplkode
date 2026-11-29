@@ -104,15 +104,15 @@ export const makeTurnStartRunControls = (ctx: TurnStartContext) => {
   };
 
   const makeDeliverySession = (
-    session: ProviderAdapter.ProviderAdapterV2SessionRuntime,
+    session: ProviderAdapter.ProviderAdapterSessionRuntime,
     startWithHandoffs: (
-      input: Parameters<ProviderAdapter.ProviderAdapterV2SessionRuntime["startTurn"]>[0],
+      input: Parameters<ProviderAdapter.ProviderAdapterSessionRuntime["startTurn"]>[0],
       compact?: boolean,
-    ) => ReturnType<ProviderAdapter.ProviderAdapterV2SessionRuntime["startTurn"]>,
+    ) => ReturnType<ProviderAdapter.ProviderAdapterSessionRuntime["startTurn"]>,
   ) => {
     let deliver: typeof startWithHandoffs | undefined = startWithHandoffs;
     const start = (
-      input: Parameters<ProviderAdapter.ProviderAdapterV2SessionRuntime["startTurn"]>[0],
+      input: Parameters<ProviderAdapter.ProviderAdapterSessionRuntime["startTurn"]>[0],
       compact = false,
     ) =>
       Effect.suspend(() => {
@@ -131,7 +131,7 @@ export const makeTurnStartRunControls = (ctx: TurnStartContext) => {
       ...session,
       startTurn: (input: Parameters<typeof session.startTurn>[0]) => start(input),
       // Pending context can prompt a resume, so even a session without native resume takes one.
-      resumeTurn: (input: ProviderAdapter.ProviderAdapterV2ResumeTurnInput) =>
+      resumeTurn: (input: ProviderAdapter.ProviderAdapterResumeTurnInput) =>
         session.resumeTurn === undefined && deliver === undefined
           ? Effect.fail(
               new ProviderAdapter.ProviderAdapterTurnStartError({

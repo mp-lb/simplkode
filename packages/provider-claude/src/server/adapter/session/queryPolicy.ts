@@ -31,7 +31,7 @@ export const makeClaudeSessionQueryPolicy = (
   let bypassCache: { cwd: string | null; availability: ClaudeBypassAvailability } | null =
     null;
   const queryPolicyForTurn = Effect.fnUntraced(function* (
-    turnInput: ProviderAdapter.ProviderAdapterV2TurnInput,
+    turnInput: ProviderAdapter.ProviderAdapterTurnInput,
   ) {
     if (
       permissionModeForClaudeRuntimePolicy(turnInput.runtimePolicy) !== "bypassPermissions"

@@ -22,7 +22,7 @@ import * as SubscriptionRef from "effect/SubscriptionRef";
 
 import * as ProjectionStore from "../engine/storage/projections/ProjectionStore.ts";
 import * as ProviderSessionManager from "../engine/providerSessions/ProviderSessionManager.ts";
-import { AcpProviderCapabilitiesV2 } from "@mp-lb/simplcode-provider-acp/server/adapter";
+import { AcpProviderCapabilities } from "@mp-lb/simplcode-provider-acp/server/adapter";
 import type { ProviderInstance } from "@mp-lb/simplcode-provider-core/server/driver";
 import * as ProviderAuthService from "./ProviderAuthService.ts";
 import * as ProviderInstanceRegistry from "./ProviderInstanceRegistry.ts";
@@ -104,7 +104,7 @@ function makeSession(
     status,
     cwd: "/workspace",
     model: null,
-    capabilities: AcpProviderCapabilitiesV2,
+    capabilities: AcpProviderCapabilities,
     createdAt: nowUtc,
     updatedAt: nowUtc,
     lastError: null,

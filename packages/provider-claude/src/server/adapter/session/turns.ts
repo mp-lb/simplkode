@@ -394,7 +394,7 @@ export const makeClaudeSessionTurns = (
     }
 
     const threadDisposition = input.threadDisposition ?? "reusable";
-    const terminalEvent: ProviderAdapter.ProviderAdapterV2Event =
+    const terminalEvent: ProviderAdapter.ProviderAdapterEvent =
       input.status === "failed"
         ? {
             type: "turn.terminal",

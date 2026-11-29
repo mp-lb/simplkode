@@ -62,7 +62,7 @@ export interface ProviderTurnControlServiceShape {
     readonly providerThreadId: ProviderThreadId;
     readonly providerTurnId: ProviderTurnId;
   }) => Effect.Effect<
-    void | ProviderAdapter.ProviderAdapterV2SubagentOutcome,
+    void | ProviderAdapter.ProviderAdapterSubagentOutcome,
     ProviderTurnControlError
   >;
   readonly steer: (input: {
@@ -83,7 +83,7 @@ export interface ProviderTurnControlServiceShape {
     void,
     | ProjectionStore.ProjectionStoreError
     | ProviderSessionManager.ProviderSessionManagerError
-    | ProviderAdapter.ProviderAdapterV2Error
+    | ProviderAdapter.ProviderAdapterError
   >;
   /** Best effort: a provider thread that is no longer live picks the title up when its next turn starts. */
   readonly applyThreadTitle: (input: {
@@ -93,7 +93,7 @@ export interface ProviderTurnControlServiceShape {
     void,
     | ProjectionStore.ProjectionStoreError
     | ProviderSessionManager.ProviderSessionManagerError
-    | ProviderAdapter.ProviderAdapterV2Error
+    | ProviderAdapter.ProviderAdapterError
   >;
   readonly interruptAndAwaitTerminal: (input: {
     readonly threadId: ThreadId;

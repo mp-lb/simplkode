@@ -52,7 +52,7 @@ export function resultTextFromSdkMessage(
 
 export function buildAssistantArtifacts(input: {
   readonly idAllocator: IdAllocator.IdAllocator["Service"];
-  readonly turnInput: ProviderAdapter.ProviderAdapterV2TurnInput;
+  readonly turnInput: ProviderAdapter.ProviderAdapterTurnInput;
   readonly providerTurnId: ProviderTurn["id"];
   readonly nativeItemId: string;
   readonly text: string;

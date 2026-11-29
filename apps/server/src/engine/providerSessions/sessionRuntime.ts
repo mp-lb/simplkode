@@ -45,11 +45,11 @@ export const makeSessionRuntime = (
     touchActivity,
   } = ctx;
   const decorateRuntime = (
-    runtime: ProviderAdapter.ProviderAdapterV2SessionRuntime,
+    runtime: ProviderAdapter.ProviderAdapterSessionRuntime,
     eventSubscribers: Ref.Ref<
       ReadonlyMap<number, Queue.Queue<ProviderSessionEventSignal, Cause.Done>>
     >,
-  ): ProviderAdapter.ProviderAdapterV2SessionRuntime => {
+  ): ProviderAdapter.ProviderAdapterSessionRuntime => {
     const providerSessionId = runtime.providerSessionId;
     const subscribeEvents = makeEventSubscription(eventSubscribers);
     const turnMetrics = (operation: string, model?: string) =>
@@ -65,7 +65,7 @@ export const makeSessionRuntime = (
     // A start, continuation or compaction keeps the session busy until its turn.terminal.
     const busyTurn = <E>(
       input: Pick<
-        ProviderAdapter.ProviderAdapterV2TurnInput,
+        ProviderAdapter.ProviderAdapterTurnInput,
         "threadId" | "providerThread" | "runOrdinal" | "runId"
       >,
       run: () => Effect.Effect<void, E>,
@@ -228,7 +228,7 @@ export const makeSessionRuntime = (
       ...(runtime.resumeTurn === undefined
         ? {}
         : {
-            resumeTurn: (input: ProviderAdapter.ProviderAdapterV2ResumeTurnInput) =>
+            resumeTurn: (input: ProviderAdapter.ProviderAdapterResumeTurnInput) =>
               busyTurn(input, () =>
                 runtime.resumeTurn!(input).pipe(
                   turnMetrics("resume", input.modelSelection.model),
@@ -238,7 +238,7 @@ export const makeSessionRuntime = (
       ...(runtime.compactThread === undefined
         ? {}
         : {
-            compactThread: (input: ProviderAdapter.ProviderAdapterV2TurnInput) =>
+            compactThread: (input: ProviderAdapter.ProviderAdapterTurnInput) =>
               busyTurn(input, () =>
                 runtime.compactThread!(input).pipe(
                   turnMetrics("compact", input.modelSelection.model),

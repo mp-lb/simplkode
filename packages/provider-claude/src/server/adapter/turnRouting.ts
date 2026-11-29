@@ -10,7 +10,7 @@ export function isClaudeActiveSteeringAbortResult(message: SDKResultMessage): bo
 }
 
 export function isClaudeProviderContinuationTurn(
-  input: ProviderAdapter.ProviderAdapterV2TurnInput,
+  input: ProviderAdapter.ProviderAdapterTurnInput,
 ): boolean {
   return input.message.createdBy === "agent" && input.message.creationSource === "provider";
 }

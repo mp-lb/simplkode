@@ -79,7 +79,7 @@ export const makeClaudeSessionRuntime = Effect.fnUntraced(function* (
     workflowStopRequestedAt,
   } = ctx;
   yield* Effect.addFinalizer(() => closeSession());
-  const runtime: ProviderAdapter.ProviderAdapterV2SessionRuntime = {
+  const runtime: ProviderAdapter.ProviderAdapterSessionRuntime = {
     instanceId: adapterOptions.instanceId,
     driver: CLAUDE_PROVIDER,
     providerSessionId: input.providerSessionId,
@@ -143,8 +143,8 @@ export const makeClaudeSessionRuntime = Effect.fnUntraced(function* (
         ).size > 0
       );
     }),
-    ensureThread: Effect.fn("ClaudeAdapterV2.ensureThread")(
-      function* (threadInput: ProviderAdapter.ProviderAdapterV2EnsureThreadInput) {
+    ensureThread: Effect.fn("ClaudeAdapter.ensureThread")(
+      function* (threadInput: ProviderAdapter.ProviderAdapterEnsureThreadInput) {
         const createdAt = yield* DateTime.now;
         const nativeThreadId = yield* queryRunner.allocateSessionId;
         if (threadInput.title !== undefined) {
@@ -176,7 +176,7 @@ export const makeClaudeSessionRuntime = Effect.fnUntraced(function* (
           ),
         ),
     ),
-    resumeThread: Effect.fn("ClaudeAdapterV2.resumeThread")(
+    resumeThread: Effect.fn("ClaudeAdapter.resumeThread")(
       function* (threadInput: {
         readonly providerThread: ProviderThread;
       }) {
@@ -260,7 +260,7 @@ export const makeClaudeSessionRuntime = Effect.fnUntraced(function* (
         message: { ...turnInput.message, text: "/compact" },
       }),
     steerTurn,
-    applyModelSelection: Effect.fn("ClaudeAdapterV2.applyModelSelection")(function* ({
+    applyModelSelection: Effect.fn("ClaudeAdapter.applyModelSelection")(function* ({
       providerThread,
       modelSelection,
     }) {
@@ -291,7 +291,7 @@ export const makeClaudeSessionRuntime = Effect.fnUntraced(function* (
         ),
       );
     }),
-    applyThreadTitle: Effect.fn("ClaudeAdapterV2.applyThreadTitle")(function* ({
+    applyThreadTitle: Effect.fn("ClaudeAdapter.applyThreadTitle")(function* ({
       providerThread,
       title,
     }) {
@@ -305,7 +305,7 @@ export const makeClaudeSessionRuntime = Effect.fnUntraced(function* (
       }
       yield* applySessionTitle(live.query, live.nativeThreadId, title);
     }),
-    stopTask: Effect.fn("ClaudeAdapterV2.stopTask")(function* ({ providerThread, taskId }) {
+    stopTask: Effect.fn("ClaudeAdapter.stopTask")(function* ({ providerThread, taskId }) {
       const liveQuery = yield* Ref.get(queryContext);
       const task = (yield* Ref.get(sessionSubagentsByTaskId)).get(taskId);
       if (
@@ -336,7 +336,7 @@ export const makeClaudeSessionRuntime = Effect.fnUntraced(function* (
         Effect.onError(() => Effect.sync(() => workflowStopRequestedAt.delete(taskId))),
       );
     }),
-    awaitBackgroundTasks: Effect.fn("ClaudeAdapterV2.awaitBackgroundTasks")(
+    awaitBackgroundTasks: Effect.fn("ClaudeAdapter.awaitBackgroundTasks")(
       function* ({ providerThread, taskIds, awaited }) {
         const nativeThreadId = providerThread.nativeThreadRef?.nativeId;
         if (nativeThreadId == null) return { matched: [] };
@@ -371,7 +371,7 @@ export const makeClaudeSessionRuntime = Effect.fnUntraced(function* (
       (effect) => sdkMessageLock.withPermits(1)(effect),
     ),
     interruptTurn,
-    stopSubagent: Effect.fn("ClaudeAdapterV2.stopSubagent")(function* (input) {
+    stopSubagent: Effect.fn("ClaudeAdapter.stopSubagent")(function* (input) {
       const existing = yield* Ref.get(queryContext);
       const nativeThreadId = input.providerThread.nativeThreadRef?.nativeId;
       const subagent = (yield* Ref.get(sessionSubagentsByTaskId)).get(input.nativeTaskId);
@@ -402,7 +402,7 @@ export const makeClaudeSessionRuntime = Effect.fnUntraced(function* (
       }
       const outcome =
         subagentStopOutcomes.get(input.nativeTaskId) ??
-        (yield* Deferred.make<ProviderAdapter.ProviderAdapterV2SubagentOutcome>());
+        (yield* Deferred.make<ProviderAdapter.ProviderAdapterSubagentOutcome>());
       subagentStopOutcomes.set(input.nativeTaskId, outcome);
       const recorded = (yield* Ref.get(sessionSubagentsByTaskId)).get(input.nativeTaskId);
       if (
@@ -436,7 +436,7 @@ export const makeClaudeSessionRuntime = Effect.fnUntraced(function* (
         ? confirmedOutcome
         : undefined;
     }),
-    respondToRuntimeRequest: Effect.fn("ClaudeAdapterV2.respondToRuntimeRequest")(
+    respondToRuntimeRequest: Effect.fn("ClaudeAdapter.respondToRuntimeRequest")(
       function* (requestInput) {
         const pending = (yield* Ref.get(pendingRuntimeRequests)).get(
           String(requestInput.requestId),
@@ -483,7 +483,7 @@ export const makeClaudeSessionRuntime = Effect.fnUntraced(function* (
           ),
         ),
     ),
-    rollbackThread: Effect.fn("ClaudeAdapterV2.rollbackThread")(
+    rollbackThread: Effect.fn("ClaudeAdapter.rollbackThread")(
       function* (rollbackInput) {
         const currentTurn = yield* Ref.get(activeTurn);
         if (currentTurn !== null) {

@@ -10,7 +10,7 @@ import {
 } from "@mp-lb/simplcode-contracts";
 import * as Effect from "effect/Effect";
 
-import { ClaudeOrchestratorReplayHarness } from "./ClaudeAdapterV2.testkit.ts";
+import { ClaudeOrchestratorReplayHarness } from "./ClaudeAdapter.testkit.ts";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
 import * as Orchestrator from "../commands/Orchestrator.ts";
 import { userFacingDispatchErrorMessage } from "../commands/UserFacingErrors.ts";

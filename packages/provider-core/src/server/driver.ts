@@ -5,7 +5,7 @@
 // - ProviderDriver: config schema, defaults and `create`, plus the optional usage reader.
 // - ProviderInstance: one configured provider. Its `snapshot` (ManagedServerProvider, snapshot.ts)
 //   carries status, sign-in state, models, version and usage limits; `orchestrationAdapter`
-//   (ProviderAdapterV2, ProviderAdapter.ts) runs turns and streams events, and declares
+//   (ProviderAdapter, ProviderAdapter.ts) runs turns and streams events, and declares
 //   capabilities (subagents, native goals, rollback, steering, approvals, MCP tools) through
 //   getCapabilities; the snapshot also lists the access levels it can enforce. `auth`
 //   (auth.ts) signs in where the provider can; `afterUpdate` and the snapshot's maintenance
@@ -82,7 +82,7 @@ export interface ProviderInstance {
   readonly consumeResetCredit?: (
     creditId: string | undefined,
   ) => Effect.Effect<ProviderConsumeResetCreditOutcome, ProviderDriverError>;
-  readonly orchestrationAdapter: ProviderAdapter.ProviderAdapterV2["Service"];
+  readonly orchestrationAdapter: ProviderAdapter.ProviderAdapter["Service"];
   readonly textGeneration: ProviderTextGeneration;
   readonly auth?: ProviderAuthController;
 }

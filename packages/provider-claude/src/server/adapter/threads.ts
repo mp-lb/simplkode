@@ -11,7 +11,7 @@ import type {
   ProviderInstanceId,
 } from "@mp-lb/simplcode-contracts";
 import { CLAUDE_PROVIDER } from "./constants.ts";
-import { ClaudeProviderCapabilitiesV2 } from "./capabilities.ts";
+import { ClaudeProviderCapabilities } from "./capabilities.ts";
 
 export function providerSession(input: {
   readonly providerSessionId: ProviderSession["id"];
@@ -27,7 +27,7 @@ export function providerSession(input: {
     status: "ready",
     cwd: input.cwd ?? process.cwd(),
     model: input.model,
-    capabilities: ClaudeProviderCapabilitiesV2,
+    capabilities: ClaudeProviderCapabilities,
     createdAt: input.now,
     updatedAt: input.now,
     lastError: null,

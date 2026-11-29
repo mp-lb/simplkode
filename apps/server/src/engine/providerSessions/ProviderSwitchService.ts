@@ -55,11 +55,11 @@ const isLiveProviderSession = (
 export const layer: Layer.Layer<
   ProviderSwitchService,
   never,
-  ProviderAdapterRegistry.ProviderAdapterRegistryV2
+  ProviderAdapterRegistry.ProviderAdapterRegistry
 > = Layer.effect(
   ProviderSwitchService,
   Effect.gen(function* () {
-    const adapters = yield* ProviderAdapterRegistry.ProviderAdapterRegistryV2;
+    const adapters = yield* ProviderAdapterRegistry.ProviderAdapterRegistry;
     return ProviderSwitchService.of({
       plan: Effect.fn("ProviderSwitchService.plan")(
         function* ({ projection, targetModelSelection }) {

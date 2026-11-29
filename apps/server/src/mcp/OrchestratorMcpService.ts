@@ -243,11 +243,11 @@ export const requireAdvertisedModel = (provider: ServerProvider, model: string) 
 
 function providerConstraints(
   provider: ServerProvider | undefined,
-  supportsOrchestration: boolean,
+  hasAdapter: boolean,
 ): ReadonlyArray<string> {
   const constraints: Array<string> = [];
-  if (!supportsOrchestration) {
-    constraints.push("No V2 provider adapter is registered.");
+  if (!hasAdapter) {
+    constraints.push("No provider adapter is registered.");
   }
   if (provider === undefined) return constraints;
   if (!isProviderAvailable(provider)) {
@@ -560,7 +560,7 @@ const make = Effect.gen(function* () {
   const random = yield* SecureRandom.SecureRandom;
   const threadManagement = yield* ThreadManagementService.ThreadManagementService;
   const providerRegistry = yield* ProviderRegistry.ProviderRegistry;
-  const providerAdapters = yield* ProviderAdapterRegistry.ProviderAdapterRegistryV2;
+  const providerAdapters = yield* ProviderAdapterRegistry.ProviderAdapterRegistry;
 
   const requireCapability = (scope: McpInvocationScope) =>
     scope.capabilities.has("orchestration")
@@ -1402,5 +1402,5 @@ export const layer: Layer.Layer<
   | SecureRandom.SecureRandom
   | ThreadManagementService.ThreadManagementService
   | ProviderRegistry.ProviderRegistry
-  | ProviderAdapterRegistry.ProviderAdapterRegistryV2
+  | ProviderAdapterRegistry.ProviderAdapterRegistry
 > = Layer.effect(OrchestratorMcpService, make);

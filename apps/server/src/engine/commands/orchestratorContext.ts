@@ -38,7 +38,7 @@ import {
   type ProjectionRecordFilter,
   ProjectionStore,
 } from "../storage/projections/ProjectionStore.ts";
-import { ProviderAdapterRegistryV2 } from "../providerSessions/ProviderAdapterRegistry.ts";
+import { ProviderAdapterRegistry } from "../providerSessions/ProviderAdapterRegistry.ts";
 import { ProviderSessionManager } from "../providerSessions/ProviderSessionManager.ts";
 import { ProviderSwitchService } from "../providerSessions/ProviderSwitchService.ts";
 import { RuntimePolicy } from "../providerSessions/RuntimePolicy.ts";
@@ -145,7 +145,7 @@ export const makeOrchestratorContext = Effect.fnUntraced(function* () {
       ),
     );
 
-  const providerAdapters = yield* ProviderAdapterRegistryV2;
+  const providerAdapters = yield* ProviderAdapterRegistry;
   const continuationRequests = yield* ProviderContinuationRequests.ProviderContinuationRequests;
   const providerSessions = yield* ProviderSessionManager;
   const providerSwitchService = yield* ProviderSwitchService;
@@ -223,7 +223,7 @@ export const makeOrchestratorContext = Effect.fnUntraced(function* () {
     );
 
   const providerSessionIdFor = (input: {
-    readonly adapter: ProviderAdapter.ProviderAdapterV2["Service"];
+    readonly adapter: ProviderAdapter.ProviderAdapter["Service"];
     readonly providerInstanceId: ProviderInstanceId;
     readonly threadId: ThreadId;
   }) =>

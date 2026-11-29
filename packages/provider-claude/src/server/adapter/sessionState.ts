@@ -39,7 +39,7 @@ export interface ActiveClaudeTurnContext {
   // Interrupted once the silence clears, so the session scope stops holding this context.
   unansweredRequestWatch?: Fiber.Fiber<unknown> | undefined;
   readonly queryPolicy: ClaudeRuntimeQueryPolicy;
-  readonly input: ProviderAdapter.ProviderAdapterV2TurnInput;
+  readonly input: ProviderAdapter.ProviderAdapterTurnInput;
   readonly autoCompactWindow: string;
   readonly nativeThreadId: string;
   readonly nativeTurnId: string;
@@ -167,7 +167,7 @@ export interface ActiveClaudeProviderRetry {
 export interface ActiveClaudeSubagent {
   task: Subagent;
   readonly nativeTaskType: string | undefined;
-  readonly confirmedOutcome: ProviderAdapter.ProviderAdapterV2SubagentOutcome | undefined;
+  readonly confirmedOutcome: ProviderAdapter.ProviderAdapterSubagentOutcome | undefined;
   readonly rootNodeId: ExecutionNode["id"];
   readonly childThreadId: ThreadId;
   childThread: AppThread | null;
@@ -233,7 +233,7 @@ export interface ActiveClaudeToolCall {
   readonly classification: ClaudeToolClassification;
   readonly input: ClaudeNativeToolInput;
   readonly threadId: ThreadId;
-  readonly runId: ProviderAdapter.ProviderAdapterV2TurnInput["runId"] | null;
+  readonly runId: ProviderAdapter.ProviderAdapterTurnInput["runId"] | null;
   readonly rootNodeId: ExecutionNode["id"];
   readonly parentNodeId: ExecutionNode["id"];
   readonly ordinal: number;

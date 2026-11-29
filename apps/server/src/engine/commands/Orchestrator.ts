@@ -46,7 +46,7 @@ import {
   type ProjectionTimelinePageOptions,
   type ShellSnapshotOptions,
 } from "../storage/projections/ProjectionStore.ts";
-import { ProviderAdapterRegistryV2 } from "../providerSessions/ProviderAdapterRegistry.ts";
+import { ProviderAdapterRegistry } from "../providerSessions/ProviderAdapterRegistry.ts";
 import { ProviderSessionManager } from "../providerSessions/ProviderSessionManager.ts";
 import { ProviderSwitchService } from "../providerSessions/ProviderSwitchService.ts";
 import { RuntimePolicy } from "../providerSessions/RuntimePolicy.ts";
@@ -558,7 +558,7 @@ export const layer: Layer.Layer<
   | EffectOutbox.EffectOutbox
   | EventSink
   | IdAllocator.IdAllocator
-  | ProviderAdapterRegistryV2
+  | ProviderAdapterRegistry
   | ProviderSessionManager
   | ProviderSwitchService
   | ProjectionStore

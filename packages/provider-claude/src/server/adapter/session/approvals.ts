@@ -226,7 +226,7 @@ export const makeClaudeSessionApprovals = (
       { concurrency: 1 },
     );
   });
-  const canUseToolEffect = Effect.fn("ClaudeAdapterV2.canUseTool")(function* (
+  const canUseToolEffect = Effect.fn("ClaudeAdapter.canUseTool")(function* (
     toolName: Parameters<CanUseTool>[0],
     toolInput: Parameters<CanUseTool>[1],
     callbackOptions: Parameters<CanUseTool>[2],
@@ -236,7 +236,7 @@ export const makeClaudeSessionApprovals = (
     if (context === null) {
       return {
         behavior: "deny",
-        message: "Claude V2 adapter has no active turn for this tool request.",
+        message: "Claude adapter has no active turn for this tool request.",
         toolUseID: callbackOptions.toolUseID,
       } satisfies PermissionResult;
     }
@@ -459,7 +459,7 @@ export const makeClaudeSessionApprovals = (
   });
   const canUseTool: CanUseTool = (toolName, toolInput, callbackOptions) =>
     runPromise(canUseToolEffect(toolName, toolInput, callbackOptions));
-  const onElicitationEffect = Effect.fn("ClaudeAdapterV2.onElicitation")(function* (
+  const onElicitationEffect = Effect.fn("ClaudeAdapter.onElicitation")(function* (
     request: ElicitationRequest,
     callbackOptions: Parameters<NonNullable<ClaudeQueryOptions["onElicitation"]>>[1],
   ) {

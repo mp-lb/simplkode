@@ -78,7 +78,7 @@ export function selectInheritedBackgroundTurnItems(input: {
   );
 }
 
-export function streamedThreadId(event: ProviderAdapter.ProviderAdapterV2Event): ThreadId | null {
+export function streamedThreadId(event: ProviderAdapter.ProviderAdapterEvent): ThreadId | null {
   if (event.type === "message.updated") return event.message.threadId;
   if (event.type === "turn_item.updated") return event.turnItem.threadId;
   return null;
@@ -116,7 +116,7 @@ export function makeProviderEventRoutingState(input: {
 }
 
 export function routeProviderEvent(
-  event: ProviderAdapter.ProviderAdapterV2Event,
+  event: ProviderAdapter.ProviderAdapterEvent,
   input: ProviderEventRouteIdentity,
   state: ProviderEventRoutingState,
 ): readonly [boolean, ProviderEventRoutingState] {

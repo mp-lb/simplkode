@@ -39,10 +39,10 @@ import {
   ClaudeAgentSdkQueryRunnerError,
   ClaudeAppendSystemPromptFileError,
   ClaudeBackgroundWorkBlocksQueryReplacementError,
-  ClaudeProviderCapabilitiesV2,
+  ClaudeProviderCapabilities,
 } from "@mp-lb/simplcode-provider-claude/server/adapter";
-import { FullProviderCapabilitiesV2 } from "./FullProviderCapabilities.ts";
-import { AcpProviderCapabilitiesV2 } from "@mp-lb/simplcode-provider-acp/server/adapter";
+import { FullProviderCapabilities } from "./FullProviderCapabilities.ts";
+import { AcpProviderCapabilities } from "@mp-lb/simplcode-provider-acp/server/adapter";
 import * as EventSink from "../storage/EventSink.ts";
 import * as Orchestrator from "../commands/Orchestrator.ts";
 import * as EffectWorker from "../effects/EffectWorker.ts";
@@ -112,7 +112,7 @@ function makeTestAdapter(input: {
   readonly failResumeOnce?: Ref.Ref<boolean>;
   readonly initialContextUsage?: ProviderThread["contextUsage"];
   readonly getModelContextWindow?: (selection: ModelSelection) => number | undefined;
-  readonly canReuseContextUsage?: ProviderAdapter.ProviderAdapterV2SessionRuntime["canReuseContextUsage"];
+  readonly canReuseContextUsage?: ProviderAdapter.ProviderAdapterSessionRuntime["canReuseContextUsage"];
   readonly tokenUsageByRunOrdinal?: Readonly<
     Record<number, Omit<ProviderTurnTokenUsage, "updatedAt">>
   >;
@@ -143,8 +143,8 @@ function makeTestAdapter(input: {
   // ACP cannot truncate, so its rollback answers with a fresh, empty native session.
   readonly rollback?: "truncates" | "replaces_native_thread";
   readonly beforeForcedNativeThread?: Effect.Effect<void>;
-  readonly unloadThread?: ProviderAdapter.ProviderAdapterV2SessionRuntime["unloadThread"];
-}): ProviderAdapter.ProviderAdapterV2["Service"] {
+  readonly unloadThread?: ProviderAdapter.ProviderAdapterSessionRuntime["unloadThread"];
+}): ProviderAdapter.ProviderAdapter["Service"] {
   return {
     instanceId: input.instanceId,
     driver: input.driver,
@@ -153,7 +153,7 @@ function makeTestAdapter(input: {
     openSession: (sessionInput) =>
       Effect.gen(function* () {
         if (input.holdOpenSession !== undefined) yield* Deferred.await(input.holdOpenSession);
-        const events = yield* PubSub.unbounded<ProviderAdapter.ProviderAdapterV2Event>();
+        const events = yield* PubSub.unbounded<ProviderAdapter.ProviderAdapterEvent>();
         if (input.runtimeStarts !== undefined) {
           yield* Ref.update(input.runtimeStarts, (starts) => [
             ...starts,
@@ -180,7 +180,7 @@ function makeTestAdapter(input: {
           lastError: null,
         };
 
-        const runtime: ProviderAdapter.ProviderAdapterV2SessionRuntime = {
+        const runtime: ProviderAdapter.ProviderAdapterSessionRuntime = {
           instanceId: input.instanceId,
           driver: input.driver,
           providerSessionId: sessionInput.providerSessionId,
@@ -267,7 +267,7 @@ function makeTestAdapter(input: {
           ...(input.injectedHistory === undefined
             ? {}
             : {
-                injectHistory: (history: ProviderAdapter.ProviderAdapterV2HistoricalContext) =>
+                injectHistory: (history: ProviderAdapter.ProviderAdapterHistoricalContext) =>
                   Ref.update(input.injectedHistory!, (current) => [
                     ...current,
                     ...historyResponseItems(history.messages, history.context),
@@ -402,7 +402,7 @@ function makeTestAdapter(input: {
                 input.responseByThreadId?.[turnInput.threadId]?.[turnInput.runOrdinal] ??
                 input.responseByRunOrdinal[turnInput.runOrdinal] ??
                 `${input.driver} response for run ${turnInput.runOrdinal}`;
-              const providerEvents: ReadonlyArray<ProviderAdapter.ProviderAdapterV2Event> = [
+              const providerEvents: ReadonlyArray<ProviderAdapter.ProviderAdapterEvent> = [
                 {
                   type: "provider_turn.updated",
                   driver: input.driver,
@@ -628,7 +628,7 @@ describe("engine provider switching", () => {
         makeTestAdapter({
           instanceId: CODEX_MODEL_SELECTION.instanceId,
           driver: CODEX_DRIVER,
-          capabilities: FullProviderCapabilitiesV2,
+          capabilities: FullProviderCapabilities,
           modelSelection: CODEX_MODEL_SELECTION,
           responseByRunOrdinal: { 1: "Original partial work" },
           capturedTurns,
@@ -636,7 +636,7 @@ describe("engine provider switching", () => {
         makeTestAdapter({
           instanceId: CLAUDE_MODEL_SELECTION.instanceId,
           driver: CLAUDE_DRIVER,
-          capabilities: ClaudeProviderCapabilitiesV2,
+          capabilities: ClaudeProviderCapabilities,
           modelSelection: CLAUDE_MODEL_SELECTION,
           responseByRunOrdinal: scenario.includes("target-estimate")
             ? { 2: "x".repeat(64_000) }
@@ -1183,7 +1183,7 @@ describe("engine provider switching", () => {
           makeTestAdapter({
             instanceId: CODEX_MODEL_SELECTION.instanceId,
             driver: CODEX_DRIVER,
-            capabilities: FullProviderCapabilitiesV2,
+            capabilities: FullProviderCapabilities,
             modelSelection: CODEX_MODEL_SELECTION,
             responseByRunOrdinal: { 1: "Original partial work" },
             capturedTurns,
@@ -1191,7 +1191,7 @@ describe("engine provider switching", () => {
           makeTestAdapter({
             instanceId: CLAUDE_MODEL_SELECTION.instanceId,
             driver: CLAUDE_DRIVER,
-            capabilities: ClaudeProviderCapabilitiesV2,
+            capabilities: ClaudeProviderCapabilities,
             modelSelection: CLAUDE_MODEL_SELECTION,
             responseByRunOrdinal: {},
             capturedTurns,
@@ -1356,7 +1356,7 @@ describe("engine provider switching", () => {
         makeTestAdapter({
           instanceId: CODEX_MODEL_SELECTION.instanceId,
           driver: CODEX_DRIVER,
-          capabilities: FullProviderCapabilitiesV2,
+          capabilities: FullProviderCapabilities,
           modelSelection: CODEX_MODEL_SELECTION,
           responseByRunOrdinal: { 2: "Source work" },
           capturedTurns,
@@ -1365,7 +1365,7 @@ describe("engine provider switching", () => {
         makeTestAdapter({
           instanceId: CLAUDE_MODEL_SELECTION.instanceId,
           driver: CLAUDE_DRIVER,
-          capabilities: ClaudeProviderCapabilitiesV2,
+          capabilities: ClaudeProviderCapabilities,
           modelSelection: CLAUDE_MODEL_SELECTION,
           responseByRunOrdinal: { 1: prose },
           capturedTurns,
@@ -1462,7 +1462,7 @@ describe("engine provider switching", () => {
           makeTestAdapter({
             instanceId: CODEX_MODEL_SELECTION.instanceId,
             driver: CODEX_DRIVER,
-            capabilities: FullProviderCapabilitiesV2,
+            capabilities: FullProviderCapabilities,
             modelSelection: CODEX_MODEL_SELECTION,
             capturedTurns,
             injectedHistory,
@@ -1652,7 +1652,7 @@ describe("engine provider switching", () => {
           makeTestAdapter({
             instanceId: CLAUDE_MODEL_SELECTION.instanceId,
             driver: CLAUDE_DRIVER,
-            capabilities: ClaudeProviderCapabilitiesV2,
+            capabilities: ClaudeProviderCapabilities,
             modelSelection: CLAUDE_MODEL_SELECTION,
             responseByRunOrdinal: {},
             capturedTurns,
@@ -1777,7 +1777,7 @@ describe("engine provider switching", () => {
 
   const unverifiedReplacementHarness = <A, E, R>(
     name: string,
-    adapters: ReadonlyArray<ProviderAdapter.ProviderAdapterV2["Service"]>,
+    adapters: ReadonlyArray<ProviderAdapter.ProviderAdapter["Service"]>,
     body: (helpers: {
       readonly orchestrator: Orchestrator.Orchestrator["Service"];
       readonly worker: EffectWorker.OrchestrationEffectWorker["Service"];
@@ -1873,7 +1873,7 @@ describe("engine provider switching", () => {
           makeTestAdapter({
             instanceId: CODEX_MODEL_SELECTION.instanceId,
             driver: CODEX_DRIVER,
-            capabilities: FullProviderCapabilitiesV2,
+            capabilities: FullProviderCapabilities,
             modelSelection: CODEX_MODEL_SELECTION,
             responseByRunOrdinal: { 2: `Source work ${"s".repeat(12_000)}` },
             capturedTurns,
@@ -1882,7 +1882,7 @@ describe("engine provider switching", () => {
           makeTestAdapter({
             instanceId: CLAUDE_MODEL_SELECTION.instanceId,
             driver: CLAUDE_DRIVER,
-            capabilities: ClaudeProviderCapabilitiesV2,
+            capabilities: ClaudeProviderCapabilities,
             modelSelection: CLAUDE_MODEL_SELECTION,
             responseByRunOrdinal: {},
             capturedTurns,
@@ -1940,7 +1940,7 @@ describe("engine provider switching", () => {
           makeTestAdapter({
             instanceId: CLAUDE_MODEL_SELECTION.instanceId,
             driver: CLAUDE_DRIVER,
-            capabilities: ClaudeProviderCapabilitiesV2,
+            capabilities: ClaudeProviderCapabilities,
             modelSelection: CLAUDE_MODEL_SELECTION,
             responseByRunOrdinal: {},
             capturedTurns,
@@ -1990,7 +1990,7 @@ describe("engine provider switching", () => {
           makeTestAdapter({
             instanceId: CLAUDE_MODEL_SELECTION.instanceId,
             driver: CLAUDE_DRIVER,
-            capabilities: ClaudeProviderCapabilitiesV2,
+            capabilities: ClaudeProviderCapabilities,
             modelSelection: CLAUDE_MODEL_SELECTION,
             responseByRunOrdinal: {},
             capturedTurns,
@@ -2041,7 +2041,7 @@ describe("engine provider switching", () => {
           makeTestAdapter({
             instanceId: CLAUDE_MODEL_SELECTION.instanceId,
             driver: CLAUDE_DRIVER,
-            capabilities: ClaudeProviderCapabilitiesV2,
+            capabilities: ClaudeProviderCapabilities,
             modelSelection: CLAUDE_MODEL_SELECTION,
             responseByRunOrdinal: {},
             capturedTurns,
@@ -2127,7 +2127,7 @@ describe("engine provider switching", () => {
           makeTestAdapter({
             instanceId: CLAUDE_MODEL_SELECTION.instanceId,
             driver: CLAUDE_DRIVER,
-            capabilities: ClaudeProviderCapabilitiesV2,
+            capabilities: ClaudeProviderCapabilities,
             modelSelection: CLAUDE_MODEL_SELECTION,
             responseByRunOrdinal: { 1: oldResult, 3: latestResult },
             capturedTurns,
@@ -2287,7 +2287,7 @@ describe("engine provider switching", () => {
         makeTestAdapter({
           instanceId: CLAUDE_MODEL_SELECTION.instanceId,
           driver: CLAUDE_DRIVER,
-          capabilities: ClaudeProviderCapabilitiesV2,
+          capabilities: ClaudeProviderCapabilities,
           modelSelection: CLAUDE_MODEL_SELECTION,
           responseByRunOrdinal: {},
           capturedTurns,
@@ -2414,8 +2414,8 @@ describe("engine provider switching", () => {
       const layerRegistry = ProviderAdapterRegistry.layerFromAdapters(
         (
           [
-            [CODEX_MODEL_SELECTION, CODEX_DRIVER, FullProviderCapabilitiesV2],
-            [CLAUDE_MODEL_SELECTION, CLAUDE_DRIVER, ClaudeProviderCapabilitiesV2],
+            [CODEX_MODEL_SELECTION, CODEX_DRIVER, FullProviderCapabilities],
+            [CLAUDE_MODEL_SELECTION, CLAUDE_DRIVER, ClaudeProviderCapabilities],
           ] as const
         ).map(([modelSelection, driver, capabilities]) =>
           makeTestAdapter({
@@ -2600,7 +2600,7 @@ describe("engine provider switching", () => {
             makeTestAdapter({
               instanceId: CODEX_MODEL_SELECTION.instanceId,
               driver: CODEX_DRIVER,
-              capabilities: FullProviderCapabilitiesV2,
+              capabilities: FullProviderCapabilities,
               modelSelection: CODEX_MODEL_SELECTION,
               responseByRunOrdinal: { 1: codexResponse },
               capturedTurns,
@@ -2608,7 +2608,7 @@ describe("engine provider switching", () => {
             makeTestAdapter({
               instanceId: GROK_MODEL_SELECTION.instanceId,
               driver: GROK_DRIVER,
-              capabilities: AcpProviderCapabilitiesV2,
+              capabilities: AcpProviderCapabilities,
               modelSelection: GROK_MODEL_SELECTION,
               responseByRunOrdinal: { 2: "Implemented.", 3: "Continued." },
               capturedTurns,
@@ -2716,9 +2716,9 @@ describe("engine provider switching", () => {
             instanceId: CODEX_MODEL_SELECTION.instanceId,
             driver: CODEX_DRIVER,
             capabilities: {
-              ...FullProviderCapabilitiesV2,
+              ...FullProviderCapabilities,
               turns: {
-                ...FullProviderCapabilitiesV2.turns,
+                ...FullProviderCapabilities.turns,
                 supportsQueuedMessages: scenario.activeSupportsQueue,
               },
             },
@@ -2731,9 +2731,9 @@ describe("engine provider switching", () => {
             instanceId: CLAUDE_MODEL_SELECTION.instanceId,
             driver: CLAUDE_DRIVER,
             capabilities: {
-              ...ClaudeProviderCapabilitiesV2,
+              ...ClaudeProviderCapabilities,
               turns: {
-                ...ClaudeProviderCapabilitiesV2.turns,
+                ...ClaudeProviderCapabilities.turns,
                 supportsQueuedMessages: scenario.selectedSupportsQueue,
               },
             },
@@ -2833,7 +2833,7 @@ describe("engine provider switching", () => {
       makeTestAdapter({
         instanceId: CLAUDE_MODEL_SELECTION.instanceId,
         driver: CLAUDE_DRIVER,
-        capabilities: ClaudeProviderCapabilitiesV2,
+        capabilities: ClaudeProviderCapabilities,
         modelSelection: CLAUDE_MODEL_SELECTION,
         responseByRunOrdinal: { 1: "Claude finished the current turn" },
         capturedTurns,
@@ -2844,7 +2844,7 @@ describe("engine provider switching", () => {
       makeTestAdapter({
         instanceId: CODEX_MODEL_SELECTION.instanceId,
         driver: CODEX_DRIVER,
-        capabilities: FullProviderCapabilitiesV2,
+        capabilities: FullProviderCapabilities,
         modelSelection: CODEX_MODEL_SELECTION,
         responseByRunOrdinal: { 2: "Codex continued" },
         capturedTurns,
@@ -3103,7 +3103,7 @@ describe("engine provider switching", () => {
         makeTestAdapter({
           instanceId: CODEX_MODEL_SELECTION.instanceId,
           driver: CODEX_DRIVER,
-          capabilities: FullProviderCapabilitiesV2,
+          capabilities: FullProviderCapabilities,
           modelSelection: CODEX_MODEL_SELECTION,
           responseByRunOrdinal: { 2: "Codex queued response" },
           capturedTurns,
@@ -3112,7 +3112,7 @@ describe("engine provider switching", () => {
         makeTestAdapter({
           instanceId: CLAUDE_MODEL_SELECTION.instanceId,
           driver: CLAUDE_DRIVER,
-          capabilities: ClaudeProviderCapabilitiesV2,
+          capabilities: ClaudeProviderCapabilities,
           modelSelection: CLAUDE_MODEL_SELECTION,
           responseByRunOrdinal: { 3: "Claude queued response" },
           capturedTurns,
@@ -3120,7 +3120,7 @@ describe("engine provider switching", () => {
         makeTestAdapter({
           instanceId: GROK_MODEL_SELECTION.instanceId,
           driver: GROK_DRIVER,
-          capabilities: AcpProviderCapabilitiesV2,
+          capabilities: AcpProviderCapabilities,
           modelSelection: GROK_MODEL_SELECTION,
           responseByRunOrdinal: { 1: "Grok steered response" },
           capturedTurns,
@@ -3319,14 +3319,14 @@ describe("engine provider switching", () => {
         instanceId: ProviderInstanceId.make("codex-alternate"),
       };
       const alternateCapabilities = {
-        ...FullProviderCapabilitiesV2,
+        ...FullProviderCapabilities,
         canConsumeHandoffSummaries: false,
       };
       const adapters = [
         makeTestAdapter({
           instanceId: CODEX_MODEL_SELECTION.instanceId,
           driver: CODEX_DRIVER,
-          capabilities: FullProviderCapabilitiesV2,
+          capabilities: FullProviderCapabilities,
           modelSelection: CODEX_MODEL_SELECTION,
           responseByRunOrdinal: {},
           capturedTurns,
@@ -3352,8 +3352,8 @@ describe("engine provider switching", () => {
         }),
       ];
       const layerRegistry = Layer.succeed(
-        ProviderAdapterRegistry.ProviderAdapterRegistryV2,
-        ProviderAdapterRegistry.ProviderAdapterRegistryV2.of({
+        ProviderAdapterRegistry.ProviderAdapterRegistry,
+        ProviderAdapterRegistry.ProviderAdapterRegistry.of({
           get: (instanceId) => {
             const adapter = adapters.find((candidate) => candidate.instanceId === instanceId);
             return adapter === undefined
@@ -3376,7 +3376,7 @@ describe("engine provider switching", () => {
                   capabilities:
                     instanceId === alternateSelection.instanceId
                       ? alternateCapabilities
-                      : FullProviderCapabilitiesV2,
+                      : FullProviderCapabilities,
                 });
           },
         }),
@@ -3519,7 +3519,7 @@ describe("engine provider switching", () => {
         makeTestAdapter({
           instanceId: ProviderInstanceId.make("codex"),
           driver: CODEX_DRIVER,
-          capabilities: FullProviderCapabilitiesV2,
+          capabilities: FullProviderCapabilities,
           modelSelection: CODEX_MODEL_SELECTION,
           responseByRunOrdinal: {
             1: "Codex current turn complete",
@@ -3532,7 +3532,7 @@ describe("engine provider switching", () => {
         makeTestAdapter({
           instanceId: ProviderInstanceId.make("claudeAgent"),
           driver: CLAUDE_DRIVER,
-          capabilities: ClaudeProviderCapabilitiesV2,
+          capabilities: ClaudeProviderCapabilities,
           modelSelection: CLAUDE_MODEL_SELECTION,
           responseByRunOrdinal: { 4: "Claude turn complete" },
           capturedTurns,
@@ -3779,7 +3779,7 @@ describe("engine provider switching", () => {
         makeTestAdapter({
           instanceId: CLAUDE_MODEL_SELECTION.instanceId,
           driver: CLAUDE_DRIVER,
-          capabilities: ClaudeProviderCapabilitiesV2,
+          capabilities: ClaudeProviderCapabilities,
           modelSelection: CLAUDE_MODEL_SELECTION,
           responseByRunOrdinal: { 1: "First account complete" },
           capturedTurns,
@@ -3790,7 +3790,7 @@ describe("engine provider switching", () => {
         makeTestAdapter({
           instanceId: secondSelection.instanceId,
           driver: CLAUDE_DRIVER,
-          capabilities: ClaudeProviderCapabilitiesV2,
+          capabilities: ClaudeProviderCapabilities,
           modelSelection: secondSelection,
           responseByRunOrdinal: { 2: "Second account complete" },
           capturedTurns,
@@ -3799,8 +3799,8 @@ describe("engine provider switching", () => {
       // Without a shared continuation key, each Claude instance owns its own native history.
       const layerRegistry = sharedHistory
         ? Layer.succeed(
-            ProviderAdapterRegistry.ProviderAdapterRegistryV2,
-            ProviderAdapterRegistry.ProviderAdapterRegistryV2.of({
+            ProviderAdapterRegistry.ProviderAdapterRegistry,
+            ProviderAdapterRegistry.ProviderAdapterRegistry.of({
               get: (instanceId) => {
                 const adapter = adapters.find((candidate) => candidate.instanceId === instanceId);
                 return adapter === undefined
@@ -3817,7 +3817,7 @@ describe("engine provider switching", () => {
                   driver: CLAUDE_DRIVER,
                   continuationKey: "claude:shared-native-account-history",
                   enabled: true,
-                  capabilities: ClaudeProviderCapabilitiesV2,
+                  capabilities: ClaudeProviderCapabilities,
                 }),
             }),
           )
@@ -4079,7 +4079,7 @@ describe("engine provider switching", () => {
               makeTestAdapter({
                 instanceId: CLAUDE_MODEL_SELECTION.instanceId,
                 driver: CLAUDE_DRIVER,
-                capabilities: ClaudeProviderCapabilitiesV2,
+                capabilities: ClaudeProviderCapabilities,
                 modelSelection: CLAUDE_MODEL_SELECTION,
                 responseByRunOrdinal: { 1: "Background work started" },
                 capturedTurns,
@@ -4089,7 +4089,7 @@ describe("engine provider switching", () => {
               makeTestAdapter({
                 instanceId: secondSelection.instanceId,
                 driver: CLAUDE_DRIVER,
-                capabilities: ClaudeProviderCapabilitiesV2,
+                capabilities: ClaudeProviderCapabilities,
                 modelSelection: secondSelection,
                 responseByRunOrdinal: {},
                 capturedTurns,
@@ -4204,7 +4204,7 @@ describe("engine provider switching", () => {
                 makeTestAdapter({
                   instanceId: CODEX_MODEL_SELECTION.instanceId,
                   driver: CODEX_DRIVER,
-                  capabilities: FullProviderCapabilitiesV2,
+                  capabilities: FullProviderCapabilities,
                   modelSelection: CODEX_MODEL_SELECTION,
                   responseByRunOrdinal: { 1: "Codex started background work" },
                   capturedTurns,
@@ -4215,7 +4215,7 @@ describe("engine provider switching", () => {
                 makeTestAdapter({
                   instanceId: CLAUDE_MODEL_SELECTION.instanceId,
                   driver: CLAUDE_DRIVER,
-                  capabilities: ClaudeProviderCapabilitiesV2,
+                  capabilities: ClaudeProviderCapabilities,
                   modelSelection: CLAUDE_MODEL_SELECTION,
                   responseByRunOrdinal: { 2: "Claude complete" },
                   capturedTurns,
@@ -4223,7 +4223,7 @@ describe("engine provider switching", () => {
                 makeTestAdapter({
                   instanceId: GROK_MODEL_SELECTION.instanceId,
                   driver: GROK_DRIVER,
-                  capabilities: AcpProviderCapabilitiesV2,
+                  capabilities: AcpProviderCapabilities,
                   modelSelection: GROK_MODEL_SELECTION,
                   responseByRunOrdinal: {},
                   capturedTurns,
@@ -4260,7 +4260,7 @@ describe("engine provider switching", () => {
           makeTestAdapter({
             instanceId: CLAUDE_MODEL_SELECTION.instanceId,
             driver: CLAUDE_DRIVER,
-            capabilities: ClaudeProviderCapabilitiesV2,
+            capabilities: ClaudeProviderCapabilities,
             modelSelection: CLAUDE_MODEL_SELECTION,
             responseByRunOrdinal: {},
             capturedTurns,
@@ -4281,7 +4281,7 @@ describe("engine provider switching", () => {
           makeTestAdapter({
             instanceId: CODEX_MODEL_SELECTION.instanceId,
             driver: CODEX_DRIVER,
-            capabilities: FullProviderCapabilitiesV2,
+            capabilities: FullProviderCapabilities,
             modelSelection: CODEX_MODEL_SELECTION,
             responseByRunOrdinal: {},
             capturedTurns,
@@ -4473,7 +4473,7 @@ describe("engine provider switching", () => {
           makeTestAdapter({
             instanceId: CLAUDE_MODEL_SELECTION.instanceId,
             driver: CLAUDE_DRIVER,
-            capabilities: ClaudeProviderCapabilitiesV2,
+            capabilities: ClaudeProviderCapabilities,
             modelSelection: CLAUDE_MODEL_SELECTION,
             responseByRunOrdinal: {},
             capturedTurns,
@@ -4559,7 +4559,7 @@ describe("engine provider switching", () => {
         makeTestAdapter({
           instanceId: CLAUDE_MODEL_SELECTION.instanceId,
           driver: CLAUDE_DRIVER,
-          capabilities: ClaudeProviderCapabilitiesV2,
+          capabilities: ClaudeProviderCapabilities,
           modelSelection: CLAUDE_MODEL_SELECTION,
           responseByRunOrdinal: {},
           capturedTurns,
@@ -4712,7 +4712,7 @@ describe("engine provider switching", () => {
           makeTestAdapter({
             instanceId: CLAUDE_MODEL_SELECTION.instanceId,
             driver: CLAUDE_DRIVER,
-            capabilities: ClaudeProviderCapabilitiesV2,
+            capabilities: ClaudeProviderCapabilities,
             modelSelection: CLAUDE_MODEL_SELECTION,
             responseByRunOrdinal: {},
             capturedTurns,
@@ -4835,7 +4835,7 @@ describe("engine provider switching", () => {
         makeTestAdapter({
           instanceId: CLAUDE_MODEL_SELECTION.instanceId,
           driver: CLAUDE_DRIVER,
-          capabilities: ClaudeProviderCapabilitiesV2,
+          capabilities: ClaudeProviderCapabilities,
           modelSelection: CLAUDE_MODEL_SELECTION,
           responseByRunOrdinal: {},
           capturedTurns,
@@ -4847,7 +4847,7 @@ describe("engine provider switching", () => {
         makeTestAdapter({
           instanceId: CODEX_MODEL_SELECTION.instanceId,
           driver: CODEX_DRIVER,
-          capabilities: FullProviderCapabilitiesV2,
+          capabilities: FullProviderCapabilities,
           modelSelection: CODEX_MODEL_SELECTION,
           responseByRunOrdinal: {},
           capturedTurns,
@@ -4957,18 +4957,18 @@ describe("engine provider switching", () => {
         };
         const targetCapabilities = compatible
           ? {
-              ...FullProviderCapabilitiesV2,
+              ...FullProviderCapabilities,
               context: {
-                ...FullProviderCapabilitiesV2.context,
+                ...FullProviderCapabilities.context,
                 canConsumeHandoffSummaries: broken,
               },
             }
-          : ClaudeProviderCapabilitiesV2;
+          : ClaudeProviderCapabilities;
         const adapters = [
           makeTestAdapter({
             instanceId: CODEX_MODEL_SELECTION.instanceId,
             driver: CODEX_DRIVER,
-            capabilities: FullProviderCapabilitiesV2,
+            capabilities: FullProviderCapabilities,
             modelSelection: CODEX_MODEL_SELECTION,
             responseByRunOrdinal: {},
             capturedTurns,
@@ -4998,8 +4998,8 @@ describe("engine provider switching", () => {
         ];
         const layerRegistry = compatible
           ? Layer.succeed(
-              ProviderAdapterRegistry.ProviderAdapterRegistryV2,
-              ProviderAdapterRegistry.ProviderAdapterRegistryV2.of({
+              ProviderAdapterRegistry.ProviderAdapterRegistry,
+              ProviderAdapterRegistry.ProviderAdapterRegistry.of({
                 get: (instanceId) => {
                   const adapter = adapters.find((candidate) => candidate.instanceId === instanceId);
                   return adapter === undefined
@@ -5019,7 +5019,7 @@ describe("engine provider switching", () => {
                     capabilities:
                       instanceId === selection.instanceId
                         ? targetCapabilities
-                        : FullProviderCapabilitiesV2,
+                        : FullProviderCapabilities,
                   }),
               }),
             )
@@ -5178,9 +5178,9 @@ describe("engine provider switching", () => {
       const rejectedThreadId = ThreadId.make("thread:queued-handoff-rejection");
       const rejectedMessageId = MessageId.make("message:queued-handoff-rejection:claude");
       const unsupportedClaudeCapabilities = {
-        ...ClaudeProviderCapabilitiesV2,
+        ...ClaudeProviderCapabilities,
         context: {
-          ...ClaudeProviderCapabilitiesV2.context,
+          ...ClaudeProviderCapabilities.context,
           canConsumeHandoffSummaries: false,
         },
       };
@@ -5188,7 +5188,7 @@ describe("engine provider switching", () => {
         makeTestAdapter({
           instanceId: CODEX_MODEL_SELECTION.instanceId,
           driver: CODEX_DRIVER,
-          capabilities: FullProviderCapabilitiesV2,
+          capabilities: FullProviderCapabilities,
           modelSelection: CODEX_MODEL_SELECTION,
           responseByRunOrdinal: { 3: "Later Codex queued turn complete" },
           capturedTurns,
@@ -5448,7 +5448,7 @@ describe("engine provider switching", () => {
         makeTestAdapter({
           instanceId: CODEX_MODEL_SELECTION.instanceId,
           driver: CODEX_DRIVER,
-          capabilities: FullProviderCapabilitiesV2,
+          capabilities: FullProviderCapabilities,
           modelSelection: CODEX_MODEL_SELECTION,
           responseByRunOrdinal: {
             1: "Morning Codex summary.",
@@ -5468,7 +5468,7 @@ describe("engine provider switching", () => {
         makeTestAdapter({
           instanceId: CLAUDE_MODEL_SELECTION.instanceId,
           driver: CLAUDE_DRIVER,
-          capabilities: ClaudeProviderCapabilitiesV2,
+          capabilities: ClaudeProviderCapabilities,
           modelSelection: CLAUDE_MODEL_SELECTION,
           responseByRunOrdinal: {
             2: "Afternoon Claude shipped b63 live draft.",
@@ -5608,7 +5608,7 @@ describe("engine provider switching", () => {
         makeTestAdapter({
           instanceId: CODEX_MODEL_SELECTION.instanceId,
           driver: CODEX_DRIVER,
-          capabilities: FullProviderCapabilitiesV2,
+          capabilities: FullProviderCapabilities,
           modelSelection: CODEX_MODEL_SELECTION,
           responseByRunOrdinal: { 1: "hello", 2: "", 3: "Answer." },
           capturedTurns,
@@ -5699,7 +5699,7 @@ describe("engine provider switching", () => {
         makeTestAdapter({
           instanceId: CODEX_MODEL_SELECTION.instanceId,
           driver: CODEX_DRIVER,
-          capabilities: FullProviderCapabilitiesV2,
+          capabilities: FullProviderCapabilities,
           modelSelection: CODEX_MODEL_SELECTION,
           responseByRunOrdinal: { 1: "Morning Codex summary.", 4: "", 5: "Recovered." },
           capturedTurns,
@@ -5711,7 +5711,7 @@ describe("engine provider switching", () => {
         makeTestAdapter({
           instanceId: CLAUDE_MODEL_SELECTION.instanceId,
           driver: CLAUDE_DRIVER,
-          capabilities: ClaudeProviderCapabilitiesV2,
+          capabilities: ClaudeProviderCapabilities,
           modelSelection: CLAUDE_MODEL_SELECTION,
           responseByRunOrdinal: { 2: "Afternoon Claude shipped b63 live draft." },
           capturedTurns,

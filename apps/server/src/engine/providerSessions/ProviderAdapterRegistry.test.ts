@@ -29,18 +29,18 @@ const workId = ProviderInstanceId.make("codex_work");
 
 const makeAdapter = (
   instanceId: ProviderInstanceId,
-): ProviderAdapter.ProviderAdapterV2["Service"] =>
+): ProviderAdapter.ProviderAdapter["Service"] =>
   ({
     instanceId,
     driver,
     getCapabilities: () => Effect.die("capabilities are not used by this registry test"),
     planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" }),
     openSession: () => Effect.die("sessions are not used by this registry test"),
-  }) as ProviderAdapter.ProviderAdapterV2["Service"];
+  }) as ProviderAdapter.ProviderAdapter["Service"];
 
 const makeInstance = (
   instanceId: ProviderInstanceId,
-  orchestrationAdapter: ProviderAdapter.ProviderAdapterV2["Service"],
+  orchestrationAdapter: ProviderAdapter.ProviderAdapter["Service"],
   version: string | null = null,
   refreshedVersion = version,
 ): ProviderInstance => ({
@@ -81,7 +81,7 @@ const layerTest = layerRegistry.pipe(Layer.provide(layerInstanceRegistry));
 
 it.effect("routes two configured instances of the same driver independently", () =>
   Effect.gen(function* () {
-    const registry = yield* ProviderAdapterRegistry.ProviderAdapterRegistryV2;
+    const registry = yield* ProviderAdapterRegistry.ProviderAdapterRegistry;
 
     assert.strictEqual((yield* registry.get(personalId)).instanceId, personalId);
     assert.strictEqual((yield* registry.get(workId)).instanceId, workId);
@@ -90,7 +90,7 @@ it.effect("routes two configured instances of the same driver independently", ()
 );
 
 const openOn = Effect.fn("openOn")(function* (instance: ProviderInstance) {
-  const registry = yield* Effect.service(ProviderAdapterRegistry.ProviderAdapterRegistryV2).pipe(
+  const registry = yield* Effect.service(ProviderAdapterRegistry.ProviderAdapterRegistry).pipe(
     Effect.provide(
       layerRegistry.pipe(
         Layer.provide(
@@ -145,7 +145,7 @@ it.effect(
         { ...instances[1], auth: { ...auth, isChangingCredentials: Effect.succeed(true) } },
       ];
       const registry = yield* Effect.service(
-        ProviderAdapterRegistry.ProviderAdapterRegistryV2,
+        ProviderAdapterRegistry.ProviderAdapterRegistry,
       ).pipe(
         Effect.provide(
           layerRegistry.pipe(
@@ -196,7 +196,7 @@ it.effect("interrupts admitted session startup when a shared peer signs out", ()
       authenticate: () => Effect.void,
       logout: Effect.void,
     });
-    const adapter: ProviderAdapter.ProviderAdapterV2["Service"] = {
+    const adapter: ProviderAdapter.ProviderAdapter["Service"] = {
       ...workAdapter,
       openSession: () =>
         Effect.gen(function* () {
@@ -208,7 +208,7 @@ it.effect("interrupts admitted session startup when a shared peer signs out", ()
       { ...instances[0], auth },
       { ...instances[1], auth: peerAuth, orchestrationAdapter: adapter },
     ];
-    const registry = yield* Effect.service(ProviderAdapterRegistry.ProviderAdapterRegistryV2).pipe(
+    const registry = yield* Effect.service(ProviderAdapterRegistry.ProviderAdapterRegistry).pipe(
       Effect.provide(
         layerRegistry.pipe(
           Layer.provide(

@@ -65,7 +65,7 @@ export const makeClaudeSessionToolCalls = (
     readonly classification: ClaudeToolClassification;
     readonly toolInput: ClaudeNativeToolInput;
     readonly threadId: ThreadId;
-    readonly runId: ProviderAdapter.ProviderAdapterV2TurnInput["runId"] | null;
+    readonly runId: ProviderAdapter.ProviderAdapterTurnInput["runId"] | null;
     readonly rootNodeId: ExecutionNode["id"];
     readonly parentNodeId: ExecutionNode["id"];
     readonly ordinal: number;
@@ -268,7 +268,7 @@ export const makeClaudeSessionToolCalls = (
     readonly toolInput: ClaudeNativeToolInput;
     readonly presentation: ClaudeToolPresentation | undefined;
     readonly threadId: ThreadId;
-    readonly runId: ProviderAdapter.ProviderAdapterV2TurnInput["runId"] | null;
+    readonly runId: ProviderAdapter.ProviderAdapterTurnInput["runId"] | null;
     readonly rootNodeId: ExecutionNode["id"];
     readonly ordinal: number;
     readonly startedAt: DateTime.Utc;

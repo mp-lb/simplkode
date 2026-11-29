@@ -84,7 +84,7 @@ export const makeClaudeSessionTranscripts = (
   });
   // A failed read keeps the process: replacing it is only right when the file proves a miss.
   const liveProcessMissedTranscriptMessages = Effect.fn(
-    "ClaudeAdapterV2.liveProcessMissedTranscriptMessages",
+    "ClaudeAdapter.liveProcessMissedTranscriptMessages",
   )(
     function* (live: ClaudeLiveQueryContext) {
       if (live.emittedMessageUuids.size === 0) return false;
@@ -126,7 +126,7 @@ export const makeClaudeSessionTranscripts = (
     Effect.orElseSucceed(() => false),
   );
   // Metadata-only transcripts cannot be resumed or recreated; fail resumeThread to trigger a fresh session and handoff.
-  const claudeTranscriptState = Effect.fn("ClaudeAdapterV2.claudeTranscriptState")(function* (
+  const claudeTranscriptState = Effect.fn("ClaudeAdapter.claudeTranscriptState")(function* (
     nativeThreadId: string,
   ) {
     const projectsDir = yield* claudeProjectsDir;

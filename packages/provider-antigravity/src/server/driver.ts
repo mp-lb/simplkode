@@ -65,8 +65,8 @@ import {
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
 import * as ProviderContinuationRequests from "@mp-lb/simplcode-provider-core/server/ProviderContinuationRequests";
 import {
-  makeAntigravityAdapterV2,
-  type AntigravityAdapterV2RuntimeInput,
+  makeAntigravityAdapter,
+  type AntigravityAdapterRuntimeInput,
 } from "./adapter.ts";
 import { makeAcpNativeLoggerFactory } from "@mp-lb/simplcode-provider-acp/server/nativeLogging";
 import { ProviderDriverError } from "@mp-lb/simplcode-provider-core/server/errors";
@@ -362,7 +362,7 @@ export const AntigravityDriver: ProviderDriver<
       | undefined;
 
     const makeRuntime = Effect.fn("AntigravityDriver.makeRuntime")(function* (
-      input: AntigravityAdapterV2RuntimeInput,
+      input: AntigravityAdapterRuntimeInput,
     ): Effect.fn.Return<
       AcpSessionRuntime.AcpSessionRuntime["Service"],
       AcpErrors.AcpError | ProviderSetupError,
@@ -679,7 +679,7 @@ export const AntigravityDriver: ProviderDriver<
       ),
     );
     const defaultModel = currentCatalog.pipe(Effect.map((catalog) => catalog?.defaultChatModel));
-    const orchestrationAdapter = yield* makeAntigravityAdapterV2({
+    const orchestrationAdapter = yield* makeAntigravityAdapter({
       instanceId,
       makeRuntime,
       withProcess: authFlow.withProcess,

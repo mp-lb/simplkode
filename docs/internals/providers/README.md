@@ -24,7 +24,7 @@ The contract lives in `packages/provider-core/src/server`. Its root is `driver.t
   - `afterUpdate`, `invalidateCaches` and `refreshModels`: what the server calls after updating the CLI or when settings change. Installing and updating a CLI is otherwise the snapshot's maintenance advice (`maintenance.ts`, `maintenanceResolver.ts`) and, for Antigravity, its own installation service.
   - `consumeResetCredit`: spends a usage-limit reset (Claude only).
   - `textGeneration` (`textGeneration.ts`): writes thread titles.
-- **The adapter** (`ProviderAdapterV2`, `ProviderAdapter.ts`): `getCapabilities`, `planSelectionTransition` and `openSession`, which returns a session runtime. The runtime streams `ProviderAdapterV2Event`s (threads, turns, items, messages, subagents, requests, plans, terminals) and takes the engine's calls: ensure and resume threads, start, steer, interrupt and compact turns, answer requests, roll back, and the optional extras (stop a task or subagent, apply a model or title live, inject history, background-work probes).
+- **The adapter** (`ProviderAdapter`, `ProviderAdapter.ts`): `getCapabilities`, `planSelectionTransition` and `openSession`, which returns a session runtime. The runtime streams `ProviderAdapterEvent`s (threads, turns, items, messages, subagents, requests, plans, terminals) and takes the engine's calls: ensure and resume threads, start, steer, interrupt and compact turns, answer requests, roll back, and the optional extras (stop a task or subagent, apply a model or title live, inject history, background-work probes).
 - **Capabilities** (`ProviderCapabilities`, in contracts): what the adapter can do, read by the engine before it relies on it: subagents, native goals (`turns.supportsNativeGoals`), rollback, steering, approvals and MCP tools. Access levels are the runtime modes a snapshot offers. File restore isn't part of the contract yet; Claude's file checkpoints are the planned source ([Undo comes from the harness](../sessions-interface.md#undo-comes-from-the-harness-not-from-git)).
 - **Delegation tools**: the engine gives each provider session a credential for Simplcode's tool server (`McpProviderSessions.ts`, `mcpSession.ts`), and adapters that can register MCP servers add it as `simplcode`, with the guidance in `orchestrationInstructions.ts`.
 - **The host** (`ProviderHost`, `ProviderHost.ts`): what the server gives providers: its folders, the app version, settings, the background-work policy, attachment paths and extracted document text, a credential store, and version compatibility from the model manifest.
@@ -39,7 +39,7 @@ Every provider package has the same shape, which follows T3 Code's own provider 
 packages/provider-<name>/
   src/server.ts              what the server wires: the driver, plus any shared service it provides
   src/server/driver.ts       the ProviderDriver
-  src/server/adapter.ts      the ProviderAdapterV2 (Claude's has adapter/ beside it)
+  src/server/adapter.ts      the ProviderAdapter (Claude's has adapter/ beside it)
   src/server/status.ts       status probes and the snapshot
   src/server/textGeneration.ts
   src/server/usage.ts        usage read from the CLI's records
@@ -74,4 +74,4 @@ A few places still know about one provider, by name rather than by import: the e
 
 ## Tests
 
-Each package's tests run with `pnpm --filter @mp-lb/simplcode-provider-<name> test`. Tests that need the server's real host, registry or engine stay in the server: Claude's replay testkit (`engine/testkit/ClaudeAdapterV2.testkit.ts`), which replays recorded transcripts through the real engine, and Antigravity's driver, status and installation tests in `apps/server/src/provider/`.
+Each package's tests run with `pnpm --filter @mp-lb/simplcode-provider-<name> test`. Tests that need the server's real host, registry or engine stay in the server: Claude's replay testkit (`engine/testkit/ClaudeAdapter.testkit.ts`), which replays recorded transcripts through the real engine, and Antigravity's driver, status and installation tests in `apps/server/src/provider/`.

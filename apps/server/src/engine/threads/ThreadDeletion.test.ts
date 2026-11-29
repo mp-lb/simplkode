@@ -18,7 +18,7 @@ import {
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 
-import { FullProviderCapabilitiesV2 } from "../testkit/FullProviderCapabilities.ts";
+import { FullProviderCapabilities } from "../testkit/FullProviderCapabilities.ts";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
 import { applyToProjection, emptyProjection } from "../storage/projections/ProjectionStore.ts";
 import { planThreadDeletion } from "./ThreadDeletion.ts";
@@ -231,7 +231,7 @@ it.effect("queues provider and resource cleanup and preserves an earlier deletio
         status: status === "running" ? "running" : status === "stopped" ? "stopped" : "error",
         cwd: "/workspace/feature",
         model: null,
-        capabilities: FullProviderCapabilitiesV2,
+        capabilities: FullProviderCapabilities,
         createdAt,
         updatedAt: createdAt,
         lastError: null,

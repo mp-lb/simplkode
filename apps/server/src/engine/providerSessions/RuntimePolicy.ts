@@ -36,7 +36,7 @@ export interface RuntimePolicyShape {
   readonly resolve: (input: {
     readonly thread: AppThread;
     readonly modelSelection: ModelSelection;
-  }) => Effect.Effect<ProviderAdapter.ProviderAdapterV2RuntimePolicy, RuntimePolicyResolveError>;
+  }) => Effect.Effect<ProviderAdapter.ProviderAdapterRuntimePolicy, RuntimePolicyResolveError>;
 }
 
 export class RuntimePolicy extends Context.Service<RuntimePolicy, RuntimePolicyShape>()(
@@ -70,7 +70,7 @@ export const layer: Layer.Layer<
           instance === undefined
             ? undefined
             : (yield* instance.snapshot.getSnapshot).supportedRuntimeModes;
-        return ProviderAdapter.ProviderAdapterV2RuntimePolicy.make({
+        return ProviderAdapter.ProviderAdapterRuntimePolicy.make({
           runtimeMode: providerRuntimeMode(input.thread.runtimeMode, supportedRuntimeModes),
           interactionMode: input.thread.interactionMode,
           cwd: input.thread.cwd,
@@ -91,7 +91,7 @@ export function layerWithOverride(
         resolve: (input) =>
           base.resolve(input).pipe(
             Effect.map((policy) =>
-              ProviderAdapter.ProviderAdapterV2RuntimePolicy.make({
+              ProviderAdapter.ProviderAdapterRuntimePolicy.make({
                 ...policy,
                 ...(override.cwd === undefined ? {} : { cwd: override.cwd }),
                 ...(override.approvalPolicy === undefined

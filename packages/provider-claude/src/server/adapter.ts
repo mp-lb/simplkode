@@ -1,4 +1,4 @@
-// Split from T3 Code's ClaudeAdapterV2.ts. createClaudeAdapterV2 builds the adapter here;
+// Split from T3 Code's ClaudeAdapter.ts. createClaudeAdapter builds the adapter here;
 // adapter/ holds its helpers by concern (query runner and options, permissions, attachments,
 // tools, subagents, approvals, results, tasks), adapterContext.ts what every session shares, and
 // adapter/session/ the factories openSession chains to build one session, each from what the
@@ -25,8 +25,8 @@ import {
 import type { ProviderDriverCreateInput } from "@mp-lb/simplcode-provider-core/server/driver";
 import { ClaudeAgentSdkQueryRunner } from "./adapter/queryTypes.ts";
 import { CLAUDE_PROVIDER } from "./adapter/constants.ts";
-import { ClaudeProviderCapabilitiesV2 } from "./adapter/capabilities.ts";
-import type { ClaudeAdapterV2Options } from "./adapter/options.ts";
+import { ClaudeProviderCapabilities } from "./adapter/capabilities.ts";
+import type { ClaudeAdapterOptions } from "./adapter/options.ts";
 import { makeClaudeAdapterContext } from "./adapter/adapterContext.ts";
 import { makeClaudeSessionState } from "./adapter/session/state.ts";
 import { makeClaudeSessionMonitors } from "./adapter/session/monitors.ts";
@@ -62,7 +62,7 @@ export {
   CLAUDE_PROVIDER,
   CLAUDE_QUERY_ENDED_BEFORE_TURN_DETAIL,
 } from "./adapter/constants.ts";
-export { ClaudeProviderCapabilitiesV2 } from "./adapter/capabilities.ts";
+export { ClaudeProviderCapabilities } from "./adapter/capabilities.ts";
 export {
   ClaudeAgentSdkQueryRunner,
   type ClaudeAgentSdkQueryOpenInput,
@@ -80,21 +80,21 @@ export { CLAUDE_PLAN_MODE_TOOLS } from "./adapter/queryOptions.ts";
 export { readClaudeLaunchArgSettings } from "./adapter/launchArgs.ts";
 export { resolveClaudeModeAvailability } from "./adapter/runtimePolicy.ts";
 
-const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
-  adapterOptions: ClaudeAdapterV2Options,
+const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
+  adapterOptions: ClaudeAdapterOptions,
 ) {
   const adapter = yield* makeClaudeAdapterContext(adapterOptions);
-  return ProviderAdapter.ProviderAdapterV2.of({
+  return ProviderAdapter.ProviderAdapter.of({
     instanceId: adapterOptions.instanceId,
     driver: CLAUDE_PROVIDER,
-    getCapabilities: Effect.fn("ClaudeAdapterV2.getCapabilities")(function () {
-      return Effect.succeed(ClaudeProviderCapabilitiesV2);
+    getCapabilities: Effect.fn("ClaudeAdapter.getCapabilities")(function () {
+      return Effect.succeed(ClaudeProviderCapabilities);
     }),
-    planSelectionTransition: Effect.fn("ClaudeAdapterV2.planSelectionTransition")(function () {
+    planSelectionTransition: Effect.fn("ClaudeAdapter.planSelectionTransition")(function () {
       return Effect.succeed(turnScopedSelectionTransition());
     }),
-    openSession: Effect.fn("ClaudeAdapterV2.openSession")(
-      function* (input: ProviderAdapter.ProviderAdapterV2OpenSessionInput) {
+    openSession: Effect.fn("ClaudeAdapter.openSession")(
+      function* (input: ProviderAdapter.ProviderAdapterOpenSessionInput) {
         const ctx0 = { ...adapter, input };
         const ctx1 = { ...ctx0, ...(yield* makeClaudeSessionState(ctx0)) };
         const ctx2 = { ...ctx1, ...(makeClaudeSessionMonitors(ctx1)) };
@@ -142,7 +142,7 @@ const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
   });
 });
 
-export type ClaudeAdapterV2DriverEnv =
+export type ClaudeAdapterDriverEnv =
   | ChildProcessSpawner.ChildProcessSpawner
   | ClaudeAgentSdkQueryRunner
   | SecureRandom.SecureRandom
@@ -153,11 +153,11 @@ export type ClaudeAdapterV2DriverEnv =
   | ProviderInstallationGate.ProviderInstallationGate
   | ProviderHost.ProviderHost;
 
-export const createClaudeAdapterV2 = Effect.fn("ClaudeAdapterV2Driver.create")(
+export const createClaudeAdapter = Effect.fn("ClaudeAdapterDriver.create")(
   function* (
     input: ProviderDriverCreateInput<ClaudeSettings>,
     hooks: Pick<
-      ClaudeAdapterV2Options,
+      ClaudeAdapterOptions,
       "scopedLimitNames" | "onUsageLimits" | "onSessionInit" | "modelCatalog" | "routeModelCatalog"
     > = {},
   ) {
@@ -181,7 +181,7 @@ export const createClaudeAdapterV2 = Effect.fn("ClaudeAdapterV2Driver.create")(
       expandHomePath(config.binaryPath, yield* HostProcess.HomeDirectory),
       claudeEnvironment,
     );
-    return yield* makeClaudeAdapterV2({
+    return yield* makeClaudeAdapter({
       instanceId,
       settings: { ...config, enabled, binaryPath },
       environment: claudeEnvironment,

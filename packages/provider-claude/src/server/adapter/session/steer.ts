@@ -119,8 +119,8 @@ export const makeClaudeSessionSteer = (
     const remaining = deadline - (yield* Clock.currentTimeMillis);
     yield* Fiber.joinAll(moves).pipe(Effect.timeoutOption(Math.max(0, remaining)));
   });
-  const steerTurn = Effect.fn("ClaudeAdapterV2.steerTurn")(
-    function* (turnInput: ProviderAdapter.ProviderAdapterV2SteerInput) {
+  const steerTurn = Effect.fn("ClaudeAdapter.steerTurn")(
+    function* (turnInput: ProviderAdapter.ProviderAdapterSteerInput) {
       modelCatalogCell.value = yield* loadModelCatalog;
       // Measured from the request, not from when the moves are forked:
       // building the message and the moves can take clock time a timer

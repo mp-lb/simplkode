@@ -29,7 +29,7 @@ export const makeClaudeSessionWatchdogs = (
   } = ctx;
   // A hung request can take many minutes per attempt, so the budget spans the
   // whole retry window rather than counting attempts.
-  const failExpiredProviderRetry = Effect.fn("ClaudeAdapterV2.failExpiredProviderRetry")(
+  const failExpiredProviderRetry = Effect.fn("ClaudeAdapter.failExpiredProviderRetry")(
     function* (context: ActiveClaudeTurnContext, startedAt: DateTime.Utc) {
       const isCurrentRetry = Effect.gen(function* () {
         const retry = (yield* Ref.get(providerRetries)).get(context.providerTurnId);
@@ -48,7 +48,7 @@ export const makeClaudeSessionWatchdogs = (
   );
   // Partial messages are on, so a started prompt or a sent request streams within seconds.
   // A gateway can hold the request open without ever letting the CLI time out and retry.
-  const failUnansweredRequest = Effect.fn("ClaudeAdapterV2.failUnansweredRequest")(function* (
+  const failUnansweredRequest = Effect.fn("ClaudeAdapter.failUnansweredRequest")(function* (
     context: ActiveClaudeTurnContext,
     since: DateTime.Utc,
   ) {
@@ -69,7 +69,7 @@ export const makeClaudeSessionWatchdogs = (
       Effect.map(Ref.get(activeTurn), (active) => active === context),
     );
   });
-  const failStalledTurn = Effect.fn("ClaudeAdapterV2.failStalledTurn")(function* (
+  const failStalledTurn = Effect.fn("ClaudeAdapter.failStalledTurn")(function* (
     context: ActiveClaudeTurnContext,
     failure: ProviderFailure,
     stillStalled: Effect.Effect<boolean>,

@@ -35,7 +35,7 @@ export const makeSessionSubscribers = (ctx: SessionManagerContext) => {
     entry: LiveSessionEntry,
     detail: string,
     afterDrain: Effect.Effect<void>,
-    cause?: Cause.Cause<ProviderAdapter.ProviderAdapterV2Error>,
+    cause?: Cause.Cause<ProviderAdapter.ProviderAdapterError>,
     detachedThreadId?: ThreadId,
   ) {
     const error = new ProviderAdapter.ProviderAdapterEventStreamError({
@@ -108,7 +108,7 @@ export const makeSessionSubscribers = (ctx: SessionManagerContext) => {
       subscribers: Ref.Ref<
         ReadonlyMap<number, Queue.Queue<ProviderSessionEventSignal, Cause.Done>>
       >,
-    ): Effect.fn.Return<ProviderAdapter.ProviderAdapterV2EventSubscription> {
+    ): Effect.fn.Return<ProviderAdapter.ProviderAdapterEventSubscription> {
       const queue = yield* Queue.unbounded<ProviderSessionEventSignal, Cause.Done>();
       const subscriberId = yield* Ref.getAndUpdate(nextSubscriberId, (value) => value + 1);
       yield* Ref.update(subscribers, (current) => {
@@ -146,7 +146,7 @@ export const makeSessionSubscribers = (ctx: SessionManagerContext) => {
         ),
         Stream.ensuring(close),
       );
-      return { events, close } satisfies ProviderAdapter.ProviderAdapterV2EventSubscription;
+      return { events, close } satisfies ProviderAdapter.ProviderAdapterEventSubscription;
     },
   );
   return {

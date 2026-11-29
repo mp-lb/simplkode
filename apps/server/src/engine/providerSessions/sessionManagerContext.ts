@@ -39,7 +39,7 @@ const DEFAULT_MAX_IDLE_PIN_MS = 4 * 60 * 60 * 1000;
  * idle timing.
  */
 export const makeSessionManagerContext = Effect.fnUntraced(function* (options: ProviderSessionManagerLayerOptions) {
-  const registry = yield* ProviderAdapterRegistry.ProviderAdapterRegistryV2;
+  const registry = yield* ProviderAdapterRegistry.ProviderAdapterRegistry;
   const fileSystem = yield* FileSystem.FileSystem;
   const mcpSessionRegistry = yield* McpSessionRegistry.McpSessionRegistry;
   const mcpSessions = yield* McpProviderSessions.McpProviderSessions;
@@ -89,7 +89,7 @@ export const makeSessionManagerContext = Effect.fnUntraced(function* (options: P
     readonly providerSessionId: ProviderSessionId;
     readonly threadId: ThreadId;
   }) => `${input.providerSessionId}\u0000${input.threadId}`;
-  const idleTimeoutFor = (runtime: ProviderAdapter.ProviderAdapterV2SessionRuntime) =>
+  const idleTimeoutFor = (runtime: ProviderAdapter.ProviderAdapterSessionRuntime) =>
     Math.max(
       1,
       options.idleTimeoutMs ??

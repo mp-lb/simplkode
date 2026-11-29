@@ -46,7 +46,7 @@ export const makeClaudeSessionRetries = (ctx: ClaudeSessionState & ClaudeSession
         startedAt: providerRetry.startedAt,
         updatedAt,
       }),
-    }).pipe(Effect.withSpan("ClaudeAdapterV2.completeProviderRetry"));
+    }).pipe(Effect.withSpan("ClaudeAdapter.completeProviderRetry"));
   });
   const clearUnansweredRequestWatch = (context: ActiveClaudeTurnContext) => {
     const watch = context.unansweredRequestWatch;

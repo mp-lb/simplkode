@@ -14,7 +14,7 @@ import type { ClaudeScopedLimitNames } from "../usageLimits.ts";
 import type { ManagedServerProvider } from "@mp-lb/simplcode-provider-core/server/snapshot";
 import type { ClaudeAgentSdkQueryRunnerShape } from "./queryTypes.ts";
 
-export interface ClaudeAdapterV2Options {
+export interface ClaudeAdapterOptions {
   readonly instanceId: ProviderInstanceId;
   readonly settings: ClaudeSettings;
   readonly modelCatalog?: Effect.Effect<ClaudeModelCatalog>;

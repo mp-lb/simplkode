@@ -651,7 +651,7 @@ it.effect.each([
                   return { matched: input.taskIds.filter((taskId) => taskId === "tests") };
                 }),
             }),
-      } as unknown as ProviderAdapter.ProviderAdapterV2SessionRuntime;
+      } as unknown as ProviderAdapter.ProviderAdapterSessionRuntime;
       const layerTest = ThreadManagementService.layer.pipe(
         Layer.provide(
           Layer.mergeAll(

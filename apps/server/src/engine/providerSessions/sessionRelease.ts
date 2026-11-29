@@ -201,7 +201,7 @@ export const makeSessionRelease = (
     readonly keepIfBusyOtherThan?: OwnBusyTurns;
     readonly keepIf?: Effect.Effect<boolean>;
     readonly gracefulSubscribers?: boolean;
-    readonly eventStreamCause?: Cause.Cause<ProviderAdapter.ProviderAdapterV2Error>;
+    readonly eventStreamCause?: Cause.Cause<ProviderAdapter.ProviderAdapterError>;
   }) =>
     Effect.acquireUseRelease(
       removeLiveEntry(input),
@@ -466,7 +466,7 @@ export const makeSessionRelease = (
   const markBusy = (
     providerSessionId: ProviderSessionId,
     turnKey: string,
-    runtime: ProviderAdapter.ProviderAdapterV2SessionRuntime,
+    runtime: ProviderAdapter.ProviderAdapterSessionRuntime,
   ) =>
     withActivityError(
       providerSessionId,

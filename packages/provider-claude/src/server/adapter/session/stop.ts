@@ -31,8 +31,8 @@ export const makeClaudeSessionStop = (
     queryRunner,
     resetBackgroundTaskStateForNativeThreadProcess,
   } = ctx;
-  const interruptTurn = Effect.fn("ClaudeAdapterV2.interruptTurn")(
-    function* (turnInput: ProviderAdapter.ProviderAdapterV2InterruptInput) {
+  const interruptTurn = Effect.fn("ClaudeAdapter.interruptTurn")(
+    function* (turnInput: ProviderAdapter.ProviderAdapterInterruptInput) {
       const existing = yield* Ref.get(queryContext);
       const currentTurn = yield* Ref.get(activeTurn);
       const nativeThreadId = turnInput.providerThread.nativeThreadRef?.nativeId ?? null;

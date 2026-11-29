@@ -21,7 +21,7 @@ import { ATTACHMENT_ONLY_BOOTSTRAP_PROMPT } from "@mp-lb/simplcode-shared/compos
 import * as SqlitePersistence from "../../persistence/Sqlite.ts";
 import * as ServerSettings from "../../serverSettings.ts";
 import * as TextGeneration from "../../textGeneration/TextGeneration.ts";
-import { FullProviderCapabilitiesV2 } from "../testkit/FullProviderCapabilities.ts";
+import { FullProviderCapabilities } from "../testkit/FullProviderCapabilities.ts";
 import * as CommandReceiptStore from "../storage/CommandReceiptStore.ts";
 import * as EffectOutbox from "../effects/EffectOutbox.ts";
 import * as ProviderAdapterRegistry from "../providerSessions/ProviderAdapterRegistry.ts";
@@ -39,10 +39,10 @@ const modelSelection = {
 const adapter = {
   instanceId: modelSelection.instanceId,
   driver: ProviderDriverKind.make("codex"),
-  getCapabilities: () => Effect.succeed(FullProviderCapabilitiesV2),
+  getCapabilities: () => Effect.succeed(FullProviderCapabilities),
   planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" as const }),
   openSession: () => Effect.die("provider execution is disabled in title regeneration tests"),
-} as ProviderAdapter.ProviderAdapterV2["Service"];
+} as ProviderAdapter.ProviderAdapter["Service"];
 
 function makeHarness(
   options: {

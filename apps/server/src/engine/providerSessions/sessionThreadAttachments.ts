@@ -47,7 +47,7 @@ export const makeSessionThreadAttachments = (
   const removeThreadAttachment = (input: {
     readonly providerSessionId: ProviderSessionId;
     readonly threadId: ThreadId;
-    readonly runtime: ProviderAdapter.ProviderAdapterV2SessionRuntime;
+    readonly runtime: ProviderAdapter.ProviderAdapterSessionRuntime;
   }) =>
     Ref.update(sessions, (current) => {
       const key = sessionKey(input.providerSessionId);
@@ -89,7 +89,7 @@ export const makeSessionThreadAttachments = (
   const forgetProviderThreadLoaded = (input: {
     readonly providerSessionId: ProviderSessionId;
     readonly threadId: ThreadId;
-    readonly runtime: ProviderAdapter.ProviderAdapterV2SessionRuntime;
+    readonly runtime: ProviderAdapter.ProviderAdapterSessionRuntime;
   }) =>
     Ref.update(sessions, (current) => {
       const key = sessionKey(input.providerSessionId);
@@ -132,7 +132,7 @@ export const makeSessionThreadAttachments = (
     readonly providerInstanceId: ProviderInstanceId;
   }) =>
     Effect.suspend(() => {
-      let attachedTo: ProviderAdapter.ProviderAdapterV2SessionRuntime | undefined;
+      let attachedTo: ProviderAdapter.ProviderAdapterSessionRuntime | undefined;
       let preparedForCleanup: PreparedMcpCredential | undefined;
       let reservationDropped = false;
       const dropReservation = () => {

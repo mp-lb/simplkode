@@ -93,8 +93,8 @@ export const makeClaudeSessionStartTurn = (
     userInvocableSkills,
     wakeBuffers,
   } = ctx;
-  const startTurn = Effect.fn("ClaudeAdapterV2.startTurn")(
-    function* (turnInput: ProviderAdapter.ProviderAdapterV2TurnInput) {
+  const startTurn = Effect.fn("ClaudeAdapter.startTurn")(
+    function* (turnInput: ProviderAdapter.ProviderAdapterTurnInput) {
       modelCatalogCell.value = yield* loadModelCatalog;
       const startedAt = yield* DateTime.now;
       const nativeThreadId = yield* getNativeThreadId(turnInput.providerThread);

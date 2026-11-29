@@ -38,7 +38,7 @@ import { TestClock } from "effect/testing";
 
 import { ProviderWorkspaceMissingError } from "../../provider/Errors.ts";
 import * as SqlitePersistence from "../../persistence/Sqlite.ts";
-import { FullProviderCapabilitiesV2 } from "../testkit/FullProviderCapabilities.ts";
+import { FullProviderCapabilities } from "../testkit/FullProviderCapabilities.ts";
 import * as EffectOutbox from "../effects/EffectOutbox.ts";
 import * as EventSink from "../storage/EventSink.ts";
 import * as EventStore from "../storage/EventStore.ts";
@@ -199,7 +199,7 @@ const layerBeforeUnchangedWriteEventSink = (
     }),
   ).pipe(Layer.provide(layerTestEventSink));
 
-const CodexCapabilities: ProviderCapabilities = FullProviderCapabilitiesV2;
+const CodexCapabilities: ProviderCapabilities = FullProviderCapabilities;
 const ExclusiveCapabilities: ProviderCapabilities = {
   ...CodexCapabilities,
   sessions: {
@@ -216,7 +216,7 @@ interface TestProviderRuntimeState {
   readonly unloadedNativeThreadIds: ReadonlyArray<string>;
   readonly eventQueues: ReadonlyMap<
     string,
-    Queue.Queue<ProviderAdapter.ProviderAdapterV2Event, Cause.Done>
+    Queue.Queue<ProviderAdapter.ProviderAdapterEvent, Cause.Done>
   >;
 }
 
@@ -239,7 +239,7 @@ const runtimePolicy = {
   runtimeMode: "full-access",
   interactionMode: "default",
   cwd: process.cwd(),
-} satisfies ProviderAdapter.ProviderAdapterV2RuntimePolicy;
+} satisfies ProviderAdapter.ProviderAdapterRuntimePolicy;
 
 function makeProviderSession(input: {
   readonly providerSessionId: ProviderSessionId;
@@ -485,7 +485,7 @@ const makeProviderAdapter = Effect.fnUntraced(function* (
       : Deferred.succeed(options.scopeCloseReached, undefined)
     ).pipe(Effect.andThen(Effect.never)),
   );
-  return ProviderAdapter.ProviderAdapterV2.of({
+  return ProviderAdapter.ProviderAdapter.of({
     instanceId: ProviderInstanceId.make("codex"),
     driver: CODEX_DRIVER,
     getCapabilities: () => Effect.succeed(options.capabilities ?? CodexCapabilities),
@@ -500,7 +500,7 @@ const makeProviderAdapter = Effect.fnUntraced(function* (
           yield* options.beforeOpen(input);
         }
         const now = yield* DateTime.now;
-        const events = yield* Queue.unbounded<ProviderAdapter.ProviderAdapterV2Event, Cause.Done>();
+        const events = yield* Queue.unbounded<ProviderAdapter.ProviderAdapterEvent, Cause.Done>();
         let session: ProviderSession = {
           ...makeProviderSession({
             providerSessionId: input.providerSessionId,
@@ -604,7 +604,7 @@ const makeProviderAdapter = Effect.fnUntraced(function* (
             ),
           respondToRuntimeRequest: () => Effect.void,
           rollbackThread: () => unimplemented("rollbackThread unused in test"),
-        } satisfies ProviderAdapter.ProviderAdapterV2SessionRuntime;
+        } satisfies ProviderAdapter.ProviderAdapterSessionRuntime;
       }),
   });
 });
@@ -857,7 +857,7 @@ function makePendingRuntimeRequestEvents(input: {
         driver: CODEX_DRIVER,
         turnItem,
       },
-    ] satisfies ReadonlyArray<ProviderAdapter.ProviderAdapterV2Event>;
+    ] satisfies ReadonlyArray<ProviderAdapter.ProviderAdapterEvent>;
     return { events, providerEvents, requestId, nodeId };
   });
 }
@@ -2032,7 +2032,7 @@ it.effect.each(["session metadata", "session status changes", "provider work"] a
           runtimePolicy,
         });
         const subscriber = yield* runtime.subscribeEvents!;
-        const observed = yield* Queue.unbounded<ProviderAdapter.ProviderAdapterV2Event>();
+        const observed = yield* Queue.unbounded<ProviderAdapter.ProviderAdapterEvent>();
         yield* subscriber.events.pipe(
           Stream.runForEach((event) => Queue.offer(observed, event)),
           Effect.ignore,
@@ -4343,7 +4343,7 @@ it.effect.each([{ name: "default load key", normalizeThreadLoadModelSelection: u
           name: string;
           providerThread: ProviderThread;
           selection: ModelSelection;
-          policy: ProviderAdapter.ProviderAdapterV2RuntimePolicy;
+          policy: ProviderAdapter.ProviderAdapterRuntimePolicy;
         }>;
         for (const { name, providerThread, selection, policy } of reloadCases) {
           const before = (yield* Ref.get(state)).resumeCount;
@@ -4585,7 +4585,7 @@ it.effect(
         );
         assert.isDefined(queue);
         const publish = Effect.fnUntraced(function* (
-          event: ProviderAdapter.ProviderAdapterV2Event,
+          event: ProviderAdapter.ProviderAdapterEvent,
         ) {
           const subscription = yield* failed.runtime.subscribeEvents!;
           yield* Queue.offer(queue!, event);
