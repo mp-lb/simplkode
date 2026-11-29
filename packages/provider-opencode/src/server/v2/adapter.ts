@@ -306,7 +306,6 @@ interface Wake {
   readonly after: string | undefined;
   readonly first: string | undefined;
   readonly children: Set<string>;
-  readonly awaited: Set<string>;
   /** Held shell launches whose end report arrived first; the report already cleared their status. */
   readonly ended: Map<
     string,
@@ -1014,7 +1013,6 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
         tool?: { name: string; input: Record<string, unknown> };
         command: string;
         running: boolean;
-        awaited?: boolean;
         stopping?: boolean;
         output: string;
         cursor: number;
@@ -1038,22 +1036,6 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
               event.data.metadata?.["timeout"] !== true,
           ),
         );
-    const wakeLaunchingShell = (state: ThreadState, taskId: string) => {
-      const wake = heldLaunch(state, taskId);
-      return wake === undefined ||
-        wake.ended.has(taskId) ||
-        (shellInfo.get(taskId)?.status ?? "running") !== "running" ||
-        // An end report held with the launch replays after it.
-        wake.events.some(
-          (event) =>
-            event.type === "session.inbox.enqueued" &&
-            event.data.item.type === "synthetic" &&
-            stringField(event.data.item.payload.metadata, "source") === "shell" &&
-            stringField(event.data.item.payload.metadata, "shellID") === taskId,
-        )
-        ? undefined
-        : wake;
-    };
     let replaying: Wake | undefined;
 
     const owesWork = (state: ThreadState) =>
@@ -1755,7 +1737,6 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
             taskId,
             kind: "command",
             description: shell.command,
-            ...(shell.awaited === true ? { awaited: true } : {}),
             ...(shell.state.subagent === undefined
               ? {}
               : { parentTaskId: shell.state.subagent.call.nativeId }),
@@ -1974,10 +1955,6 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
                     tool: { name: "shell", input: { command: info.command } },
                   }),
               command: info.command,
-              awaited:
-                state.providerThread.pendingBackgroundTasks?.some(
-                  (task) => task.taskId === info.id && task.awaited === true,
-                ) === true || wakeLaunchingShell(state, info.id)?.awaited.has(info.id) === true,
               running: true,
               output: "",
               cursor: 0,
@@ -2875,7 +2852,6 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
               toolId: event.data.id,
               tool,
               command: stringField(tool.input, "command") ?? "Shell command",
-              ...(replaying?.awaited.has(shellId) === true ? { awaited: true } : {}),
               running: true,
               output: "",
               cursor: 0,
@@ -3026,7 +3002,6 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
         after: delivered.at(-1)?.inboxId,
         first: leading ?? delivered[0]?.inboxId,
         children: new Set(),
-        awaited: new Set(),
         ended: new Map(),
       };
       state.wakes.push(wake);
