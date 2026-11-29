@@ -1,4 +1,3 @@
-import { OrchestrationDispatchCommandError } from "./orchestrationDispatch.ts";
 import {
   ChatGptReconnectProfileInput,
   ChatGptReconnectProfile,
@@ -63,30 +62,6 @@ import {
   FilesystemBrowseResult,
   FilesystemBrowseError,
 } from "./filesystem.ts";
-import {
-  WorkspaceFoldersError,
-  TaskFolder,
-  TaskFolderError,
-  WorkspaceAddTaskFolderRepositoryInput,
-  WorkspaceApproveLayoutCommandsInput,
-  WorkspaceLayoutCommandsInput,
-  WorkspaceLayoutCommandsResult,
-  WorkspaceListFoldersInput,
-  WorkspaceListFoldersResult,
-  WorkspaceScanFoldersInput,
-  WorkspaceScanFoldersResult,
-  WorkspaceTaskFolderInput,
-  WorkspaceTaskFolderResult,
-} from "./workspaceFolders.ts";
-import {
-  AgentSessionImportInput,
-  AgentSessionImportProjectChangedError,
-  AgentSessionImportProjectNotFoundError,
-  AgentSessionImportResult,
-  AgentSessionScanInput,
-  AgentSessionScanResult,
-  AgentSessionScanError,
-} from "./agentSessions.ts";
 import {
   AssetAccessError,
   AssetCreateUrlInput,
@@ -173,30 +148,6 @@ import {
   OrchestrationV2RpcSchemas,
   OrchestrationV2ThreadLaunchError,
 } from "./orchestrationV2.ts";
-import {
-  ProjectCreateNewInput,
-  ProjectCreateNewResult,
-  ProjectCreateFromThreadInput,
-  ProjectCreateFromThreadResult,
-  ProjectEnsureScratchResult,
-  ProjectListEntriesError,
-  ProjectListEntriesInput,
-  ProjectListEntriesResult,
-  ProjectListIgnoredFilesInput,
-  ProjectListIgnoredFilesResult,
-  ProjectReadFileError,
-  ProjectReadFileInput,
-  ProjectReadFileResult,
-  ProjectSearchContentsError,
-  ProjectSearchContentsInput,
-  ProjectSearchContentsResult,
-  ProjectSearchEntriesError,
-  ProjectSearchEntriesInput,
-  ProjectSearchEntriesResult,
-  ProjectWriteFileError,
-  ProjectWriteFileInput,
-  ProjectWriteFileResult,
-} from "./project.ts";
 import {
   TerminalAttachInput,
   TerminalObserveInput,
@@ -345,14 +296,6 @@ import {
 import { SecretRequestAnswerInput, SecretRequestError } from "./secretRequest.ts";
 import { AgentFeedbackAnswerInput, AgentFeedbackRequestError } from "./agentFeedback.ts";
 import {
-  ProjectCloneActionInput,
-  ProjectCloneActionResult,
-  ProjectCloneListEvent,
-  ProjectCloneStartInput,
-  ProjectCloneStartResult,
-  ProjectCloneSubscribeInput,
-} from "./projectClone.ts";
-import {
   SourceControlCloneRepositoryInput,
   SourceControlCloneRepositoryResult,
   SourceControlDiscoveryResult,
@@ -370,37 +313,17 @@ import {
   SourceControlSignInResult,
 } from "./sourceControl.ts";
 import { VcsError } from "./vcs.ts";
-import { Project, ProjectMutation, ProjectMutationError } from "./project.ts";
 
 export const WS_METHODS = {
-  projectsListEntries: "projects.listEntries",
-  projectsListIgnoredFiles: "projects.listIgnoredFiles",
-  projectsReadFile: "projects.readFile",
-  projectsSearchContents: "projects.searchContents",
-  projectsSearchEntries: "projects.searchEntries",
-  projectsWriteFile: "projects.writeFile",
-  projectsMutate: "projects.mutate",
-  projectsEnsureScratch: "projects.ensureScratch",
-  projectsCreateNew: "projects.createNew",
-  projectsCreateFromThread: "projects.createFromThread",
 
   shellOpenInEditor: "shell.openInEditor",
 
   filesystemBrowse: "filesystem.browse",
-  workspaceListFolders: "workspace.listFolders",
-  workspaceScanFolders: "workspace.scanFolders",
-  workspaceTaskFolder: "workspace.taskFolder",
-  workspaceAddTaskFolderRepository: "workspace.addTaskFolderRepository",
-  workspaceLayoutCommands: "workspace.layoutCommands",
-  workspaceApproveLayoutCommands: "workspace.approveLayoutCommands",
   filesystemGetMetadata: "filesystem.getMetadata",
-  agentSessionsScan: "agentSessions.scan",
-  agentSessionsImport: "agentSessions.import",
   assetsCreateUrl: "assets.createUrl",
   assetsPersistChatAttachments: "assets.persistChatAttachments",
   attachmentsCreateUploadUrl: "attachments.createUploadUrl",
   attachmentsDelete: "attachments.delete",
-
 
   providerUploadFeedback: "provider.uploadFeedback",
   providerMcpSignInStart: "provider.mcpSignIn.start",
@@ -534,8 +457,6 @@ export const WS_METHODS = {
   cloudGetRelayClientStatus: "cloud.getRelayClientStatus",
   cloudInstallRelayClient: "cloud.installRelayClient",
 
-
-
   sourceControlLookupRepository: "sourceControl.lookupRepository",
   sourceControlCloneRepository: "sourceControl.cloneRepository",
   sourceControlPublishRepository: "sourceControl.publishRepository",
@@ -545,10 +466,6 @@ export const WS_METHODS = {
   sourceControlAppAccess: "sourceControl.appAccess",
   sourceControlStarred: "sourceControl.starred",
   sourceControlStar: "sourceControl.star",
-  projectCloneStart: "projectClone.start",
-  projectCloneCancel: "projectClone.cancel",
-  projectCloneRetry: "projectClone.retry",
-  subscribeProjectClones: "subscribeProjectClones",
 
   subscribeVcsStatus: "subscribeVcsStatus",
   subscribeVcsBranch: "subscribeVcsBranch",
@@ -1032,100 +949,10 @@ const WsSourceControlStarRpc = Rpc.make(WS_METHODS.sourceControlStar, {
   error: EnvironmentAuthorizationError,
 });
 
-// Returns when the project exists and cloning starts; progress uses the subscription.
-const WsProjectCloneStartRpc = Rpc.make(WS_METHODS.projectCloneStart, {
-  payload: ProjectCloneStartInput,
-  success: ProjectCloneStartResult,
-  error: Schema.Union([
-    SourceControlRepositoryError,
-    OrchestrationDispatchCommandError,
-    EnvironmentAuthorizationError,
-  ]),
-});
-
-const WsProjectCloneCancelRpc = Rpc.make(WS_METHODS.projectCloneCancel, {
-  payload: ProjectCloneActionInput,
-  success: ProjectCloneActionResult,
-  error: EnvironmentAuthorizationError,
-});
-
-const WsProjectCloneRetryRpc = Rpc.make(WS_METHODS.projectCloneRetry, {
-  payload: ProjectCloneActionInput,
-  success: ProjectCloneActionResult,
-  error: Schema.Union([SourceControlRepositoryError, EnvironmentAuthorizationError]),
-});
-
-const WsSubscribeProjectClonesRpc = Rpc.make(WS_METHODS.subscribeProjectClones, {
-  payload: ProjectCloneSubscribeInput,
-  success: ProjectCloneListEvent,
-  error: EnvironmentAuthorizationError,
-  stream: true,
-});
-
 const WsSourceControlPublishRepositoryRpc = Rpc.make(WS_METHODS.sourceControlPublishRepository, {
   payload: SourceControlPublishRepositoryInput,
   success: SourceControlPublishRepositoryResult,
   error: Schema.Union([SourceControlRepositoryError, EnvironmentAuthorizationError]),
-});
-
-const WsProjectsSearchEntriesRpc = Rpc.make(WS_METHODS.projectsSearchEntries, {
-  payload: ProjectSearchEntriesInput,
-  success: ProjectSearchEntriesResult,
-  error: Schema.Union([ProjectSearchEntriesError, EnvironmentAuthorizationError]),
-});
-
-const WsProjectsSearchContentsRpc = Rpc.make(WS_METHODS.projectsSearchContents, {
-  payload: ProjectSearchContentsInput,
-  success: ProjectSearchContentsResult,
-  error: Schema.Union([ProjectSearchContentsError, EnvironmentAuthorizationError]),
-});
-
-const WsProjectsListEntriesRpc = Rpc.make(WS_METHODS.projectsListEntries, {
-  payload: ProjectListEntriesInput,
-  success: ProjectListEntriesResult,
-  error: Schema.Union([ProjectListEntriesError, EnvironmentAuthorizationError]),
-});
-
-const WsProjectsListIgnoredFilesRpc = Rpc.make(WS_METHODS.projectsListIgnoredFiles, {
-  payload: ProjectListIgnoredFilesInput,
-  success: ProjectListIgnoredFilesResult,
-  error: Schema.Union([ProjectListEntriesError, EnvironmentAuthorizationError]),
-});
-
-const WsProjectsReadFileRpc = Rpc.make(WS_METHODS.projectsReadFile, {
-  payload: ProjectReadFileInput,
-  success: ProjectReadFileResult,
-  error: Schema.Union([ProjectReadFileError, EnvironmentAuthorizationError]),
-});
-
-const WsProjectsWriteFileRpc = Rpc.make(WS_METHODS.projectsWriteFile, {
-  payload: ProjectWriteFileInput,
-  success: ProjectWriteFileResult,
-  error: Schema.Union([ProjectWriteFileError, EnvironmentAuthorizationError]),
-});
-
-const WsProjectsMutateRpc = Rpc.make(WS_METHODS.projectsMutate, {
-  payload: ProjectMutation,
-  success: Project,
-  error: Schema.Union([ProjectMutationError, EnvironmentAuthorizationError]),
-});
-
-const WsProjectsEnsureScratchRpc = Rpc.make(WS_METHODS.projectsEnsureScratch, {
-  payload: Schema.Struct({}),
-  success: ProjectEnsureScratchResult,
-  error: Schema.Union([OrchestrationDispatchCommandError, EnvironmentAuthorizationError]),
-});
-
-const WsProjectsCreateNewRpc = Rpc.make(WS_METHODS.projectsCreateNew, {
-  payload: ProjectCreateNewInput,
-  success: ProjectCreateNewResult,
-  error: Schema.Union([OrchestrationDispatchCommandError, EnvironmentAuthorizationError]),
-});
-
-const WsProjectsCreateFromThreadRpc = Rpc.make(WS_METHODS.projectsCreateFromThread, {
-  payload: ProjectCreateFromThreadInput,
-  success: ProjectCreateFromThreadResult,
-  error: Schema.Union([OrchestrationDispatchCommandError, EnvironmentAuthorizationError]),
 });
 
 const WsShellOpenInEditorRpc = Rpc.make(WS_METHODS.shellOpenInEditor, {
@@ -1143,62 +970,6 @@ const WsFilesystemBrowseRpc = Rpc.make(WS_METHODS.filesystemBrowse, {
   payload: FilesystemBrowseInput,
   success: FilesystemBrowseResult,
   error: Schema.Union([FilesystemBrowseError, EnvironmentAuthorizationError]),
-});
-
-const WsWorkspaceListFoldersRpc = Rpc.make(WS_METHODS.workspaceListFolders, {
-  payload: WorkspaceListFoldersInput,
-  success: WorkspaceListFoldersResult,
-  error: Schema.Union([WorkspaceFoldersError, EnvironmentAuthorizationError]),
-});
-
-const WsWorkspaceScanFoldersRpc = Rpc.make(WS_METHODS.workspaceScanFolders, {
-  payload: WorkspaceScanFoldersInput,
-  success: WorkspaceScanFoldersResult,
-  error: Schema.Union([WorkspaceFoldersError, EnvironmentAuthorizationError]),
-});
-
-const WsWorkspaceTaskFolderRpc = Rpc.make(WS_METHODS.workspaceTaskFolder, {
-  payload: WorkspaceTaskFolderInput,
-  success: WorkspaceTaskFolderResult,
-  error: Schema.Union([TaskFolderError, EnvironmentAuthorizationError]),
-});
-
-const WsWorkspaceAddTaskFolderRepositoryRpc = Rpc.make(
-  WS_METHODS.workspaceAddTaskFolderRepository,
-  {
-    payload: WorkspaceAddTaskFolderRepositoryInput,
-    success: TaskFolder,
-    error: Schema.Union([TaskFolderError, EnvironmentAuthorizationError]),
-  },
-);
-
-const WsWorkspaceLayoutCommandsRpc = Rpc.make(WS_METHODS.workspaceLayoutCommands, {
-  payload: WorkspaceLayoutCommandsInput,
-  success: WorkspaceLayoutCommandsResult,
-  error: Schema.Union([TaskFolderError, EnvironmentAuthorizationError]),
-});
-
-const WsWorkspaceApproveLayoutCommandsRpc = Rpc.make(WS_METHODS.workspaceApproveLayoutCommands, {
-  payload: WorkspaceApproveLayoutCommandsInput,
-  success: WorkspaceLayoutCommandsResult,
-  error: Schema.Union([TaskFolderError, EnvironmentAuthorizationError]),
-});
-
-const WsAgentSessionsScanRpc = Rpc.make(WS_METHODS.agentSessionsScan, {
-  payload: AgentSessionScanInput,
-  success: AgentSessionScanResult,
-  error: Schema.Union([AgentSessionScanError, EnvironmentAuthorizationError]),
-});
-
-const WsAgentSessionsImportRpc = Rpc.make(WS_METHODS.agentSessionsImport, {
-  payload: AgentSessionImportInput,
-  success: AgentSessionImportResult,
-  error: Schema.Union([
-    AgentSessionImportProjectChangedError,
-    AgentSessionImportProjectNotFoundError,
-    AgentSessionScanError,
-    EnvironmentAuthorizationError,
-  ]),
 });
 
 const WsAssetsCreateUrlRpc = Rpc.make(WS_METHODS.assetsCreateUrl, {
@@ -1932,31 +1703,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsSourceControlAppAccessRpc,
   WsSourceControlStarredRpc,
   WsSourceControlStarRpc,
-  WsProjectCloneStartRpc,
-  WsProjectCloneCancelRpc,
-  WsProjectCloneRetryRpc,
-  WsSubscribeProjectClonesRpc,
-  WsProjectsListEntriesRpc,
-  WsProjectsListIgnoredFilesRpc,
-  WsProjectsReadFileRpc,
-  WsProjectsSearchContentsRpc,
-  WsProjectsSearchEntriesRpc,
-  WsProjectsEnsureScratchRpc,
-  WsProjectsCreateNewRpc,
-  WsProjectsCreateFromThreadRpc,
-  WsProjectsWriteFileRpc,
-  WsProjectsMutateRpc,
   WsShellOpenInEditorRpc,
   WsFilesystemBrowseRpc,
-  WsWorkspaceListFoldersRpc,
-  WsWorkspaceScanFoldersRpc,
-  WsWorkspaceTaskFolderRpc,
-  WsWorkspaceAddTaskFolderRepositoryRpc,
-  WsWorkspaceLayoutCommandsRpc,
-  WsWorkspaceApproveLayoutCommandsRpc,
   WsFilesystemGetMetadataRpc,
-  WsAgentSessionsScanRpc,
-  WsAgentSessionsImportRpc,
   WsAssetsCreateUrlRpc,
   WsAssetsPersistChatAttachmentsRpc,
   WsAttachmentsCreateUploadUrlRpc,

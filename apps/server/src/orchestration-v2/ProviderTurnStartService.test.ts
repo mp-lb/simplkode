@@ -19,7 +19,6 @@ import {
   RunId,
   ScheduledTaskId,
   ThreadId,
-  ProjectId,
   EnvironmentId,
   PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
   type OrchestrationV2Checkpoint,
@@ -49,7 +48,6 @@ import {
   withCheckpointRestoreReservation,
   withWorkspaceLease,
 } from "../workspace/workspaceLease.ts";
-import * as ProjectService from "../project/ProjectService.ts";
 import * as ProviderAuthService from "../provider/ProviderAuthService.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as ContextHandoffService from "./ContextHandoffService.ts";
@@ -94,7 +92,6 @@ function makeLocalCommandHarness(input: {
   readonly nativeGoals?: boolean;
   readonly goalDriver?: "opencode" | "antigravity";
   readonly worktreePath?: string;
-  readonly workspaceRoot?: string;
   readonly fileSystem?: FileSystem.FileSystem;
   readonly previousNativeSession?: boolean;
   readonly previousMessages?: ReadonlyArray<string>;
@@ -202,7 +199,6 @@ function makeLocalCommandHarness(input: {
     thread: {
       id: threadId,
       activeProviderThreadId: providerThreadId,
-      projectId: ProjectId.make("project-native-account-command"),
       runtimeMode: "full-access",
       interactionMode: "default",
       branch: input.worktreePath === undefined ? null : "feature/restore",
@@ -788,12 +784,6 @@ function makeLocalCommandHarness(input: {
         input.fileSystem === undefined
           ? FileSystem.layerNoop({ exists: () => Effect.succeed(true) })
           : Layer.succeed(FileSystem.FileSystem, input.fileSystem),
-        Layer.mock(ProjectService.ProjectService)({
-          getById: () =>
-            Effect.succeedSome({
-              workspaceRoot: input.workspaceRoot ?? "/tmp/native-account-project",
-            } as never),
-        }),
         Layer.mock(ProjectionStore.ProjectionStoreV2)({
           getThreadRecords,
           getTurnStartContext,
@@ -1734,13 +1724,6 @@ effectIt.effect("does not resume a continuation stopped while recovery was in fl
 // The filesystem is synchronous so the turn start either reaches the provider or parks on the
 // lease before the restore is released; realPath models the symlink alias and missing worktrees.
 effectIt.effect.each([
-  {
-    overlap: "a project-root thread during a restore of the project checkout",
-    restorePath: "/tmp/native-account-project",
-    worktreePath: undefined,
-    realPaths: {},
-    missing: [],
-  },
   {
     overlap: "a symlink alias of the restoring checkout",
     restorePath: "/tmp/restore-overlap/link",

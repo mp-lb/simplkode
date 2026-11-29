@@ -11,17 +11,14 @@ import {
   type OrchestrationV2CreationSource,
   type OrchestrationV2ThreadProjection,
   type ProviderInteractionMode,
-  ProjectId,
   type RuntimeMode,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-import * as ProjectService from "../project/ProjectService.ts";
 import * as ThreadManagement from "./ThreadManagementService.ts";
 
 export interface ThreadLaunchInitialMessage {
@@ -36,7 +33,6 @@ export interface ThreadLaunchInitialMessage {
 export interface ThreadLaunchInput {
   readonly commandId: CommandId;
   readonly threadId: ThreadId;
-  readonly projectId: ProjectId;
   readonly title: string;
   readonly generateTitle?: boolean;
   /** The caller chose `title`, so a first message keeps it. */
@@ -59,9 +55,8 @@ export interface ThreadLaunchResult {
 export class ThreadLaunchError extends Schema.TaggedError<ThreadLaunchError>()(
   "ThreadLaunchError",
   {
-    operation: Schema.Literals(["resolve-project", "create-thread"]),
+    operation: Schema.Literal("create-thread"),
     commandId: CommandId,
-    projectId: ProjectId,
     threadId: ThreadId,
     cause: Schema.Defect(),
   },
@@ -84,7 +79,6 @@ export class ThreadLaunchService extends Context.Service<
 >()("t3/orchestration-v2/ThreadLaunchService") {}
 
 const make = Effect.gen(function* () {
-  const projects = yield* ProjectService.ProjectService;
   const threads = yield* ThreadManagement.ThreadManagementService;
 
   const mapError =
@@ -92,24 +86,13 @@ const make = Effect.gen(function* () {
       new ThreadLaunchError({
         operation,
         commandId: input.commandId,
-        projectId: input.projectId,
         threadId: input.threadId,
         cause,
       });
 
   const launch: ThreadLaunchService["Service"]["launch"] = Effect.fn("ThreadLaunchService.launch")(
     function* (input) {
-      yield* projects.getById(input.projectId).pipe(
-        Effect.mapError(mapError(input, "resolve-project")),
-        Effect.flatMap(
-          Option.match({
-            onNone: () => Effect.fail(mapError(input, "resolve-project")("Project not found.")),
-            onSome: Effect.succeed,
-          }),
-        ),
-      );
       yield* threads.assertProviderInstanceEnabled({
-        projectId: input.projectId,
         commandId: input.commandId,
         instanceId: input.modelSelection.instanceId,
       });
@@ -120,7 +103,6 @@ const make = Effect.gen(function* () {
           type: "thread.create",
           commandId: input.commandId,
           threadId: input.threadId,
-          projectId: input.projectId,
           title: input.title,
           ...(input.titleRenamed === true ? { titleRenamed: true } : {}),
           modelSelection: input.modelSelection,

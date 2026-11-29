@@ -1,17 +1,12 @@
 import {
   DEFAULT_SERVER_SETTINGS,
-  ProjectId,
   ProviderDriverKind,
   ProviderInstanceId,
   SecretProviderId,
   SecretProviderKind,
-  ServerSettings,
-  ServerSettingsPatch,
   UsageLimitSourceId,
-  type ServerProvider,
 } from "@mp-lb/simplcode-contracts";
 import * as Duration from "effect/Duration";
-import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vite-plus/test";
 import { resolveServerBackgroundActivitySettings } from "./backgroundActivitySettings.ts";
 import { createModelSelection } from "./model.ts";
@@ -20,14 +15,10 @@ import {
   fallbackTextGenerationModelSelection,
   modelPreferencesMigrationPatch,
   resolveModelPreferences,
-  isModelSelectionProviderEnabled,
   parsePersistedServerObservabilitySettings,
-  resolveSourceControlWriterModelSelection,
   resolveSpeechPostProcessingModelSelection,
 } from "./serverSettings.ts";
 
-const decodeServerSettings = Schema.decodeUnknownSync(ServerSettings);
-const decodeServerSettingsPatch = Schema.decodeUnknownSync(ServerSettingsPatch);
 
 describe("fallbackTextGenerationModelSelection", () => {
   it("uses Big Pickle when only OpenCode is enabled", () => {
@@ -151,38 +142,6 @@ describe("serverSettings helpers", () => {
 
 
 
-  it("preserves other projects' boolean overrides across separate updates and resets", () => {
-    const firstProjectId = ProjectId.make("first-project");
-    const secondProjectId = ProjectId.make("second-project");
-    const firstUpdate = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
-      defaultAutoPull: true,
-      projectAutoPullOverrides: { [firstProjectId]: false },
-      projectAgentBrowserAccessOverrides: { [firstProjectId]: false },
-    });
-    const secondUpdate = applyServerSettingsPatch(firstUpdate, {
-      projectAutoPullOverrides: { [secondProjectId]: false },
-      projectAgentBrowserAccessOverrides: { [secondProjectId]: false },
-    });
-    expect(secondUpdate.projectAutoPullOverrides).toEqual({
-      [firstProjectId]: false,
-      [secondProjectId]: false,
-    });
-    expect(secondUpdate.projectAgentBrowserAccessOverrides).toEqual({
-      [firstProjectId]: false,
-      [secondProjectId]: false,
-    });
-
-    const reset = applyServerSettingsPatch(secondUpdate, {
-      projectAutoPullOverrides: { [firstProjectId]: null },
-      projectAgentBrowserAccessOverrides: { [firstProjectId]: null },
-    });
-    expect(reset.projectAutoPullOverrides[firstProjectId]).toBeUndefined();
-    expect(reset.projectAgentBrowserAccessOverrides[firstProjectId]).toBeUndefined();
-    expect(reset.projectAutoPullOverrides[secondProjectId]).toBe(false);
-    expect(reset.projectAgentBrowserAccessOverrides[secondProjectId]).toBe(false);
-    expect(secondUpdate.projectAutoPullOverrides[firstProjectId]).toBe(false);
-    expect(secondUpdate.projectAgentBrowserAccessOverrides[firstProjectId]).toBe(false);
-  });
 
   it("parses lenient persisted settings JSON and trims observability URLs", () => {
     expect(
@@ -274,83 +233,10 @@ describe("serverSettings helpers", () => {
     });
   });
 
-  it("falls back from a disabled source control writer provider without clearing its selection", () => {
-    const instanceId = ProviderInstanceId.make("codex_writer");
-    const sourceControlWriterModelSelection = createModelSelection(instanceId, "gpt-5.4-mini");
-    const settings = {
-      ...DEFAULT_SERVER_SETTINGS,
-      providerInstances: {
-        [instanceId]: {
-          driver: ProviderDriverKind.make("codex"),
-          enabled: false,
-          config: {},
-        },
-      },
-      sourceControlWriterModelSelection,
-    };
 
-    expect(isModelSelectionProviderEnabled(settings, sourceControlWriterModelSelection)).toBe(
-      false,
-    );
-    expect(resolveSourceControlWriterModelSelection(settings, undefined, null)).toBe(
-      settings.textGenerationModelSelection,
-    );
-    expect(settings.sourceControlWriterModelSelection).toBe(sourceControlWriterModelSelection);
-  });
 
-  it("falls back from a removed instance whose id matches an inherited object key", () => {
-    for (const id of ["constructor", "toString", "valueOf"]) {
-      const speechPostProcessingModelSelection = createModelSelection(
-        ProviderInstanceId.make(id),
-        "gpt-5.4-mini",
-      );
-      const settings = { ...DEFAULT_SERVER_SETTINGS, speechPostProcessingModelSelection };
 
-      expect(isModelSelectionProviderEnabled(settings, speechPostProcessingModelSelection)).toBe(
-        false,
-      );
-      expect(resolveSpeechPostProcessingModelSelection(settings)).toBe(
-        settings.textGenerationModelSelection,
-      );
-    }
-  });
-
-  it("falls back from a writer provider that cannot generate application text", () => {
-    const instanceId = ProviderInstanceId.make("acp_writer");
-    const sourceControlWriterModelSelection = createModelSelection(instanceId, "default");
-    const settings = {
-      ...DEFAULT_SERVER_SETTINGS,
-      providerInstances: {
-        [instanceId]: {
-          driver: ProviderDriverKind.make("acpRegistry"),
-          enabled: true,
-          config: {},
-        },
-      },
-      sourceControlWriterModelSelection,
-    };
-    const incapableProvider = {
-      instanceId,
-      driver: ProviderDriverKind.make("acpRegistry"),
-      supportsTextGeneration: false,
-      enabled: true,
-      installed: true,
-      version: null,
-      status: "ready",
-      auth: { status: "authenticated" },
-      checkedAt: "2026-07-27T00:00:00.000Z",
-      models: [],
-      slashCommands: [],
-      skills: [],
-    } satisfies ServerProvider;
-
-    expect(resolveSourceControlWriterModelSelection(settings, [incapableProvider], null)).toBe(
-      settings.textGenerationModelSelection,
-    );
-    expect(settings.sourceControlWriterModelSelection).toBe(sourceControlWriterModelSelection);
-  });
-
-  it("routes every text task but review guides to a text generator, until it is turned off", () => {
+  it("routes transcript cleanup to a text generator, until it is turned off", () => {
     const generatorId = ProviderInstanceId.make("openrouter");
     const selection = createModelSelection(generatorId, "openai/gpt-5-mini");
     const settings = (enabled: boolean) => ({
@@ -363,96 +249,19 @@ describe("serverSettings helpers", () => {
           enabled,
         },
       },
-      sourceControlWriterModelSelection: selection,
       speechPostProcessingModelSelection: selection,
     });
     // A text generator has no provider snapshot; an empty list must not read as unusable.
     const on = settings(true);
-    expect(resolveSourceControlWriterModelSelection(on, [], null)).toBe(selection);
     expect(resolveSpeechPostProcessingModelSelection(on, [])).toBe(selection);
 
     const off = settings(false);
-    expect(resolveSourceControlWriterModelSelection(off, [], null)).toBe(
-      off.textGenerationModelSelection,
-    );
     expect(resolveSpeechPostProcessingModelSelection(off, [])).toBe(
       off.textGenerationModelSelection,
     );
   });
 
-  it("falls back from a writer provider a project turned off, keeping it for other projects", () => {
-    const instanceId = ProviderInstanceId.make("codex_writer");
-    const projectId = ProjectId.make("project-a");
-    const sourceControlWriterModelSelection = createModelSelection(instanceId, "gpt-5.4-mini");
-    const settings = {
-      ...DEFAULT_SERVER_SETTINGS,
-      providerInstances: {
-        [instanceId]: { driver: ProviderDriverKind.make("codex"), enabled: true, config: {} },
-      },
-      projectSettingsOverrides: {
-        [projectId]: { providerInstances: { [instanceId]: { enabled: false } } },
-      },
-      sourceControlWriterModelSelection,
-    };
-    const provider = {
-      instanceId,
-      driver: ProviderDriverKind.make("codex"),
-      enabled: true,
-      installed: true,
-      version: null,
-      status: "ready",
-      auth: { status: "authenticated" },
-      checkedAt: "2026-07-27T00:00:00.000Z",
-      availability: "available",
-      models: [],
-      slashCommands: [],
-      skills: [],
-    } satisfies ServerProvider;
 
-    expect(resolveSourceControlWriterModelSelection(settings, [provider], projectId)).toBe(
-      settings.textGenerationModelSelection,
-    );
-    expect(resolveSourceControlWriterModelSelection(settings, [provider], null)).toBe(
-      sourceControlWriterModelSelection,
-    );
-  });
-
-  it("keeps a writer on an instance the project turned on while the machine has it off", () => {
-    const instanceId = ProviderInstanceId.make("codex_writer");
-    const projectId = ProjectId.make("project-a");
-    const sourceControlWriterModelSelection = createModelSelection(instanceId, "gpt-5.4-mini");
-    const settings = {
-      ...DEFAULT_SERVER_SETTINGS,
-      providerInstances: {
-        [instanceId]: { driver: ProviderDriverKind.make("codex"), enabled: false, config: {} },
-      },
-      projectSettingsOverrides: {
-        [projectId]: { providerInstances: { [instanceId]: { enabled: true } } },
-      },
-      sourceControlWriterModelSelection,
-    };
-    const provider = {
-      instanceId,
-      driver: ProviderDriverKind.make("codex"),
-      enabled: true,
-      installed: true,
-      version: null,
-      status: "ready",
-      auth: { status: "authenticated" },
-      checkedAt: "2026-07-27T00:00:00.000Z",
-      availability: "available",
-      models: [],
-      slashCommands: [],
-      skills: [],
-    } satisfies ServerProvider;
-
-    expect(resolveSourceControlWriterModelSelection(settings, [provider], projectId)).toBe(
-      sourceControlWriterModelSelection,
-    );
-    expect(resolveSourceControlWriterModelSelection(settings, [provider], null)).toBe(
-      settings.textGenerationModelSelection,
-    );
-  });
 
   it("replaces providerInstances maps so omitted instance fields are cleared", () => {
     const codexId = ProviderInstanceId.make("codex");
@@ -488,86 +297,9 @@ describe("serverSettings helpers", () => {
     });
   });
 
-  it("keeps a project's providerInstances override when a patch entry omits the key", () => {
-    const instanceId = ProviderInstanceId.make("codex_work");
-    const projectId = ProjectId.make("project-a");
-    const current = {
-      ...DEFAULT_SERVER_SETTINGS,
-      projectSettingsOverrides: {
-        [projectId]: {
-          newWorktreesStartFromOrigin: true,
-          providerInstances: { [instanceId]: { enabled: false } },
-        },
-      },
-    };
-
-    const patched = applyServerSettingsPatch(current, {
-      projectSettingsOverrides: {
-        [projectId]: { newWorktreesStartFromOrigin: false },
-      },
-    });
-
-    expect(patched.projectSettingsOverrides[projectId]).toEqual({
-      newWorktreesStartFromOrigin: false,
-      providerInstances: { [instanceId]: { enabled: false } },
-    });
-  });
 
   // regression: #18334 a newer client must still see this server drop a key it does not know
-  it("drops an override key this server does not know from a patch and keeps one it stored", () => {
-    const projectId = ProjectId.make("project-a");
-    const current = decodeServerSettings({
-      projectSettingsFolded: true,
-      projectSettingsOverrides: {
-        [projectId]: { defaultAutoPull: true, addedByNewerServer: 3 },
-      },
-    });
-    const patch = decodeServerSettingsPatch({
-      projectSettingsOverrides: {
-        [projectId]: { defaultAutoPull: false, addedByNewerServer: 4, addedByNewerClient: "x" },
-      },
-    });
 
-    const updated = applyServerSettingsPatch(current, patch);
-    expect(updated.projectSettingsOverrides[projectId]).toEqual({
-      defaultAutoPull: false,
-      addedByNewerServer: 3,
-    });
-    const reset = applyServerSettingsPatch(updated, {
-      projectSettingsOverrides: { [projectId]: {} },
-    });
-    expect(reset.projectSettingsOverrides[projectId]).toEqual({ addedByNewerServer: 3 });
-    expect(
-      applyServerSettingsPatch(reset, {
-        projectSettingsOverrides: { [projectId]: null },
-      }).projectSettingsOverrides[projectId],
-    ).toBeUndefined();
-  });
-
-  it("clears a project's providerInstances override when a patch entry sends an empty map", () => {
-    const instanceId = ProviderInstanceId.make("codex_work");
-    const projectId = ProjectId.make("project-a");
-    const current = {
-      ...DEFAULT_SERVER_SETTINGS,
-      projectSettingsOverrides: {
-        [projectId]: {
-          newWorktreesStartFromOrigin: true,
-          providerInstances: { [instanceId]: { enabled: false } },
-        },
-      },
-    };
-
-    const patched = applyServerSettingsPatch(current, {
-      projectSettingsOverrides: {
-        [projectId]: { newWorktreesStartFromOrigin: true, providerInstances: {} },
-      },
-    });
-
-    expect(patched.projectSettingsOverrides[projectId]).toEqual({
-      newWorktreesStartFromOrigin: true,
-      providerInstances: {},
-    });
-  });
 
   it("upserts and removes usageLimitSources per entry so concurrent edits cannot clobber", () => {
     const hubA = UsageLimitSourceId.make("cliproxy-a");

@@ -11,7 +11,6 @@ import {
   ProviderSessionId,
   type OrchestrationV2StoredEvent,
   type OrchestrationV2ThreadProjection,
-  ProjectId,
   ProviderInstanceId,
   RunId,
   ThreadId,
@@ -38,10 +37,6 @@ import * as ProviderSessionManager from "./ProviderSessionManager.ts";
 import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
 import * as ThreadManagementService from "./ThreadManagementService.ts";
 import * as ThreadCommandExecutor from "./ThreadCommandExecutor.ts";
-import {
-  ThreadWorktreeRestore,
-  WorktreeRecreateError,
-} from "../workspace/restoreMissingWorktree.ts";
 
 it("stamps authoritative provenance on commands that create threads or messages", () => {
   const command: OrchestrationV2Command = {
@@ -50,7 +45,6 @@ it("stamps authoritative provenance on commands that create threads or messages"
     creationSource: "mcp",
     commandId: CommandId.make("command:thread-management:create"),
     threadId: ThreadId.make("thread:thread-management:create"),
-    projectId: ProjectId.make("project:thread-management"),
     title: "Thread management",
     modelSelection: {
       instanceId: ProviderInstanceId.make("codex"),
@@ -102,7 +96,6 @@ const layerDispatchChokepointTest =
             Effect.succeed({
               thread: {
                 id: ThreadId.make("thread:thread-management:chokepoint"),
-                projectId: ProjectId.make("project:thread-management:chokepoint"),
                 deletedAt: null,
                 modelSelection: {
                   instanceId: ProviderInstanceId.make("codex_work"),
@@ -122,19 +115,15 @@ const layerDispatchChokepointTest =
     );
 
 it.effect(
-  "the dispatch chokepoint refuses a continuation message.dispatch on a project-disabled instance before reaching the orchestrator",
+  "the dispatch chokepoint refuses a continuation message.dispatch on a disabled instance before reaching the orchestrator",
   () => {
-    const projectId = ProjectId.make("project:thread-management:chokepoint");
     const threadId = ThreadId.make("thread:thread-management:chokepoint");
     const instanceId = ProviderInstanceId.make("codex_work");
     const commandId = CommandId.make("command:thread-management:chokepoint-disabled");
     const dispatched: Array<string> = [];
     const layerTest = layerDispatchChokepointTest(
       ServerSettings.layerTest({
-        providerInstances: { [instanceId]: { driver: "codex", enabled: true } },
-        projectSettingsOverrides: {
-          [projectId]: { providerInstances: { [instanceId]: { enabled: false } } },
-        },
+        providerInstances: { [instanceId]: { driver: "codex", enabled: false } },
       }),
     )(dispatched);
 
@@ -157,7 +146,7 @@ it.effect(
       expect(error).toBeInstanceOf(
         ThreadManagementService.ThreadManagementProviderInstanceDisabledError,
       );
-      expect(error).toMatchObject({ projectId, instanceId });
+      expect(error).toMatchObject({ instanceId });
       expect(dispatched).toEqual([]);
     }).pipe(Effect.provide(layerTest));
   },
@@ -166,17 +155,13 @@ it.effect(
 it.effect(
   "a replay of an already-accepted command id dispatches despite the instance now being disabled",
   () => {
-    const projectId = ProjectId.make("project:thread-management:chokepoint");
     const threadId = ThreadId.make("thread:thread-management:chokepoint");
     const instanceId = ProviderInstanceId.make("codex_work");
     const commandId = CommandId.make("command:thread-management:chokepoint-replay");
     const dispatched: Array<string> = [];
     const layerTest = layerDispatchChokepointTest(
       ServerSettings.layerTest({
-        providerInstances: { [instanceId]: { driver: "codex", enabled: true } },
-        projectSettingsOverrides: {
-          [projectId]: { providerInstances: { [instanceId]: { enabled: false } } },
-        },
+        providerInstances: { [instanceId]: { driver: "codex", enabled: false } },
       }),
     )(dispatched);
 
@@ -210,103 +195,9 @@ it.effect(
   },
 );
 
-it.effect.each([
-  { label: "fails a send that starts a turn", running: false },
-  { label: "still steers a running turn", running: true },
-])("sendToThread with a missing worktree that cannot be recreated $label", ({ running }) => {
-  const projectId = ProjectId.make("project:thread-management:worktree-gone");
-  const threadId = ThreadId.make("thread:thread-management:worktree-gone");
-  const dispatched: Array<string> = [];
-  const layerTest = ThreadManagementService.layerWithWorktreeRestore.pipe(
-    Layer.provide(
-      Layer.succeed(ThreadWorktreeRestore, {
-        takeRecreated: () => Effect.undefined,
-        restore: () =>
-          Effect.fail(
-            new WorktreeRecreateError({
-              worktreePath: "/worktrees/gone",
-              branch: "t3/gone",
-              cause: new Error("branch_checked_out_in_worktree"),
-            }),
-          ),
-      }),
-    ),
-    Layer.provide(Layer.mock(ProviderSessionManager.ProviderSessionManagerV2)({})),
-    Layer.provide(
-      Layer.mock(Orchestrator.OrchestratorV2)({
-        getThreadRecords: () =>
-          Effect.succeed({
-            thread: {
-              id: threadId,
-              projectId,
-              deletedAt: null,
-              archivedAt: null,
-              worktreePath: "/worktrees/gone",
-              branch: "t3/gone",
-              modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "test" },
-            },
-            runs: running
-              ? [
-                  {
-                    id: RunId.make("run:thread-management:worktree-gone"),
-                    status: "running",
-                    activeAttemptId: "attempt:thread-management:worktree-gone",
-                  },
-                ]
-              : [],
-            providerTurns: running
-              ? [
-                  {
-                    runAttemptId: "attempt:thread-management:worktree-gone",
-                    status: "running",
-                  },
-                ]
-              : [],
-            messages: [],
-            turnItems: [],
-          } as unknown as OrchestrationV2ThreadProjection),
-        dispatch: (command) =>
-          Effect.sync(() => {
-            dispatched.push(command.type);
-            return { sequence: 1, storedEvents: [] } as never;
-          }),
-      }),
-    ),
-    Layer.provide(ServerSettings.layerTest({
-      // Simplcode doesn't ship Codex, so the stand-in "codex" instance must be turned on.
-      providerInstances: { [ProviderInstanceId.make("codex")]: { driver: "codex", enabled: true } },
-    })),
-    Layer.provideMerge(layerReceiptsTest),
-  );
-
-  return Effect.gen(function* () {
-    const threads = yield* ThreadManagementService.ThreadManagementService;
-    const error = yield* Effect.flip(
-      threads.sendToThread({
-        projectId,
-        threadId,
-        commandId: CommandId.make("command:thread-management:worktree-gone"),
-        messageId: MessageId.make("message:thread-management:worktree-gone"),
-        text: "Reply with ok.",
-        attachments: [],
-        mode: "auto",
-        createdBy: "agent",
-        creationSource: "mcp",
-      }),
-    );
-    // The mock records no message, so a dispatched send ends in the projection read.
-    expect(error._tag).toBe(
-      running
-        ? "ThreadManagementDurableRunProjectionError"
-        : "ThreadManagementWorktreeRestoreError",
-    );
-    expect(dispatched).toEqual(running ? ["message.dispatch"] : []);
-  }).pipe(Effect.provide(layerTest));
-});
 
 it.effect("waitForThread follows a restart continuation instead of the cut run", () =>
   Effect.gen(function* () {
-    const projectId = ProjectId.make("project:thread-management:wait-restart");
     const threadId = ThreadId.make("thread:thread-management:wait-restart");
     const runId = RunId.make("run:thread-management:wait-restart");
     const continuationId = RunId.make("run:thread-management:wait-restart:2");
@@ -338,7 +229,7 @@ it.effect("waitForThread follows a restart continuation instead of the cut run",
             Effect.sync(
               () =>
                 ({
-                  thread: { id: threadId, projectId, deletedAt: null },
+                  thread: { id: threadId, deletedAt: null },
                   runs,
                 }) as unknown as OrchestrationV2ThreadProjection,
             ),
@@ -351,7 +242,7 @@ it.effect("waitForThread follows a restart continuation instead of the cut run",
       Effect.provide(layerTest),
     );
     const fiber = yield* service
-      .waitForThread({ projectId, threadId, runId, timeoutMs: 60 * 60 * 1_000 })
+      .waitForThread({ threadId, runId, timeoutMs: 60 * 60 * 1_000 })
       .pipe(Effect.forkChild);
     yield* Deferred.await(subscribed);
     const continuation = { id: continuationId, restartContinuationOfRunId: runId };
@@ -379,7 +270,6 @@ it.effect(
   "a turn that ended without its result is waited past, and a later turn answers for it",
   () =>
     Effect.gen(function* () {
-      const projectId = ProjectId.make("project:thread-management:owed");
       const threadId = ThreadId.make("thread:thread-management:owed");
       const runId = RunId.make("run:thread-management:owed");
       const wakeRunId = RunId.make("run:thread-management:owed:wake");
@@ -410,7 +300,7 @@ it.effect(
               Effect.sync(
                 () =>
                   ({
-                    thread: { id: threadId, projectId, deletedAt: null },
+                    thread: { id: threadId, deletedAt: null },
                     runs,
                   }) as unknown as OrchestrationV2ThreadProjection,
               ),
@@ -427,7 +317,7 @@ it.effect(
       const service = yield* ThreadManagementService.ThreadManagementService.pipe(
         Effect.provide(layerTest),
       );
-      const wait = { projectId, threadId, runId, timeoutMs: 60 * 60 * 1_000 };
+      const wait = { threadId, runId, timeoutMs: 60 * 60 * 1_000 };
       // Without the option the ended turn is the answer, as before.
       expect(yield* service.waitForThread(wait)).toMatchObject({ timedOut: false });
       // A turn asked for nothing owes nothing, so the option does not hold it.
@@ -484,7 +374,6 @@ it.effect(
 
 it.effect("waitForThread waits for output only from a run that was asked for one", () =>
   Effect.gen(function* () {
-    const projectId = ProjectId.make("project:thread-management:wait-output");
     const threadId = ThreadId.make("thread:thread-management:wait-output");
     const askedRunId = RunId.make("run:thread-management:wait-output:asked");
     const plainRunId = RunId.make("run:thread-management:wait-output:plain");
@@ -497,7 +386,7 @@ it.effect("waitForThread waits for output only from a run that was asked for one
           streamStoredEventsFrom: () => Stream.never,
           getThreadRecords: () =>
             Effect.succeed({
-              thread: { id: threadId, projectId, deletedAt: null },
+              thread: { id: threadId, deletedAt: null },
               runs: [
                 { id: askedRunId, status: "completed", outputSchema: { type: "object" } },
                 { id: plainRunId, status: "completed" },
@@ -513,7 +402,7 @@ it.effect("waitForThread waits for output only from a run that was asked for one
     );
     const wait = (runId: RunId) =>
       service
-        .waitForThread({ projectId, threadId, runId, timeoutMs: 60_000, untilOutput: true })
+        .waitForThread({ threadId, runId, timeoutMs: 60_000, untilOutput: true })
         .pipe(Effect.forkChild);
     const asked = yield* wait(askedRunId);
     const plain = yield* wait(plainRunId);
@@ -531,7 +420,6 @@ it.effect("waitForThread waits for output only from a run that was asked for one
 
 it.effect("waitForThread returns the cut run once its continuation is declined", () =>
   Effect.gen(function* () {
-    const projectId = ProjectId.make("project:thread-management:wait-declined");
     const threadId = ThreadId.make("thread:thread-management:wait-declined");
     const runId = RunId.make("run:thread-management:wait-declined");
     const subscribed = yield* Deferred.make<void>();
@@ -553,7 +441,7 @@ it.effect("waitForThread returns the cut run once its continuation is declined",
               : Stream.never,
           getThreadRecords: () =>
             Effect.succeed({
-              thread: { id: threadId, projectId, deletedAt: null },
+              thread: { id: threadId, deletedAt: null },
               runs: [{ id: runId, status: "cancelled" }],
             } as unknown as OrchestrationV2ThreadProjection),
         }),
@@ -565,7 +453,7 @@ it.effect("waitForThread returns the cut run once its continuation is declined",
       Effect.provide(layerTest),
     );
     const fiber = yield* service
-      .waitForThread({ projectId, threadId, runId, timeoutMs: 60 * 60 * 1_000 })
+      .waitForThread({ threadId, runId, timeoutMs: 60 * 60 * 1_000 })
       .pipe(Effect.forkChild);
     yield* Deferred.await(subscribed);
     pending = false;

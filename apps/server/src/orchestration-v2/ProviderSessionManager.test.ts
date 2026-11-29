@@ -13,7 +13,6 @@ import {
   type OrchestrationV2ProviderThread,
   type OrchestrationV2RestartCancelledBackgroundWork,
   type OrchestrationV2TurnItem,
-  ProjectId,
   ProviderDriverKind,
   ProviderInstanceId,
   type ProviderSessionId,
@@ -263,15 +262,9 @@ function makeThreadCreatedEvent(input: {
   readonly idAllocator: IdAllocator.IdAllocatorV2["Service"];
   readonly threadId: ThreadId;
   readonly now: DateTime.Utc;
-  readonly projectId?: ProjectId;
   readonly delegatedBy?: ThreadId;
 }) {
   return Effect.gen(function* () {
-    const projectId =
-      input.projectId ??
-      (yield* input.idAllocator.allocate.project({
-        fixtureName: "provider-session-manager",
-      }));
     const providerThreadId = input.idAllocator.derive.providerThread({
       driver: CODEX_DRIVER,
       nativeThreadId: "native-thread",
@@ -280,7 +273,6 @@ function makeThreadCreatedEvent(input: {
       createdBy: "user",
       creationSource: "web",
       id: input.threadId,
-      projectId,
       title: "Provider session manager",
       providerInstanceId: modelSelection.instanceId,
       modelSelection,
@@ -2645,7 +2637,6 @@ const openSessionWithBackgroundCommand = (fixtureName: string) =>
     const now = yield* DateTime.now;
     const threadId = yield* idAllocator.allocate.thread({
       fixtureName,
-      projectId: yield* idAllocator.allocate.project({ fixtureName }),
     });
     const providerSessionId = yield* idAllocator.allocate.providerSession({
       providerInstanceId: modelSelection.instanceId,
@@ -3221,12 +3212,8 @@ it.effect(
         const manager = yield* ProviderSessionManager.ProviderSessionManagerV2;
         const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
         const now = yield* DateTime.now;
-        const projectId = yield* idAllocator.allocate.project({
-          fixtureName: "provider-session-manager-busy-during-check",
-        });
         const threadId = yield* idAllocator.allocate.thread({
           fixtureName: "provider-session-manager-busy-during-check",
-          projectId,
         });
         const providerSessionId = yield* idAllocator.allocate.providerSession({
           providerInstanceId: modelSelection.instanceId,
@@ -3340,12 +3327,8 @@ it.effect("ProviderSessionManagerV2 releases sessions when provider event stream
       const manager = yield* ProviderSessionManager.ProviderSessionManagerV2;
       const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
       const now = yield* DateTime.now;
-      const projectId = yield* idAllocator.allocate.project({
-        fixtureName: "provider-session-manager-stream-error",
-      });
       const threadId = yield* idAllocator.allocate.thread({
         fixtureName: "provider-session-manager-stream-error",
-        projectId,
       });
       const providerSessionId = yield* idAllocator.allocate.providerSession({
         providerInstanceId: modelSelection.instanceId,
@@ -3399,12 +3382,8 @@ it.effect("ProviderSessionManagerV2 marks pending runtime requests non-live on r
       const manager = yield* ProviderSessionManager.ProviderSessionManagerV2;
       const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
       const now = yield* DateTime.now;
-      const projectId = yield* idAllocator.allocate.project({
-        fixtureName: "provider-session-manager-request-expire",
-      });
       const threadId = yield* idAllocator.allocate.thread({
         fixtureName: "provider-session-manager-request-expire",
-        projectId,
       });
       const providerSessionId = yield* idAllocator.allocate.providerSession({
         providerInstanceId: modelSelection.instanceId,
@@ -3781,12 +3760,8 @@ it.effect.each(["manual_shutdown", "server_shutdown"] as const)(
         const manager = yield* ProviderSessionManager.ProviderSessionManagerV2;
         const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
         const now = yield* DateTime.now;
-        const projectId = yield* idAllocator.allocate.project({
-          fixtureName: "provider-session-manager-request-expire",
-        });
         const threadId = yield* idAllocator.allocate.thread({
           fixtureName: "provider-session-manager-request-expire",
-          projectId,
         });
         const providerSessionId = yield* idAllocator.allocate.providerSession({
           providerInstanceId: modelSelection.instanceId,
@@ -3867,12 +3842,8 @@ it.effect(
         const manager = yield* ProviderSessionManager.ProviderSessionManagerV2;
         const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
         const now = yield* DateTime.now;
-        const projectId = yield* idAllocator.allocate.project({
-          fixtureName: "provider-session-manager-detach-request",
-        });
         const threadId = yield* idAllocator.allocate.thread({
           fixtureName: "provider-session-manager-detach-request",
-          projectId,
         });
         const providerSessionId = yield* idAllocator.allocate.providerSession({
           providerInstanceId: modelSelection.instanceId,
@@ -3928,12 +3899,8 @@ it.effect(
         const manager = yield* ProviderSessionManager.ProviderSessionManagerV2;
         const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
         const now = yield* DateTime.now;
-        const projectId = yield* idAllocator.allocate.project({
-          fixtureName: "provider-session-manager-session-request",
-        });
         const threadId = yield* idAllocator.allocate.thread({
           fixtureName: "provider-session-manager-session-request",
-          projectId,
         });
         const providerSessionId = yield* idAllocator.allocate.providerSession({
           providerInstanceId: modelSelection.instanceId,
@@ -3948,7 +3915,6 @@ it.effect(
 
         const otherThreadId = yield* idAllocator.allocate.thread({
           fixtureName: "unattached-shell-owner",
-          projectId,
         });
         yield* eventSink.write({
           events: [
@@ -4128,16 +4094,11 @@ it.effect.each([{ name: "default load key", normalizeThreadLoadModelSelection: u
         const idAllocator = yield* IdAllocator.IdAllocatorV2;
         const manager = yield* ProviderSessionManager.ProviderSessionManagerV2;
         const now = yield* DateTime.now;
-        const projectId = yield* idAllocator.allocate.project({
-          fixtureName: "provider-session-manager-shared-runtime",
-        });
         const firstThreadId = yield* idAllocator.allocate.thread({
           fixtureName: "provider-session-manager-shared-runtime-a",
-          projectId,
         });
         const secondThreadId = yield* idAllocator.allocate.thread({
           fixtureName: "provider-session-manager-shared-runtime-b",
-          projectId,
         });
         const providerSessionId = idAllocator.derive.providerSession({
           providerInstanceId: modelSelection.instanceId,
@@ -4719,16 +4680,11 @@ it.effect(
         const idAllocator = yield* IdAllocator.IdAllocatorV2;
         const manager = yield* ProviderSessionManager.ProviderSessionManagerV2;
         const now = yield* DateTime.now;
-        const projectId = yield* idAllocator.allocate.project({
-          fixtureName: "provider-session-manager-unload-race",
-        });
         const threadId = yield* idAllocator.allocate.thread({
           fixtureName: "provider-session-manager-unload-race-a",
-          projectId,
         });
         const otherThreadId = yield* idAllocator.allocate.thread({
           fixtureName: "provider-session-manager-unload-race-b",
-          projectId,
         });
         const providerSessionId = idAllocator.derive.providerSession({
           providerInstanceId: modelSelection.instanceId,
@@ -4807,16 +4763,11 @@ it.effect(
         const idAllocator = yield* IdAllocator.IdAllocatorV2;
         const manager = yield* ProviderSessionManager.ProviderSessionManagerV2;
         const now = yield* DateTime.now;
-        const projectId = yield* idAllocator.allocate.project({
-          fixtureName: "provider-session-manager-exclusive-runtime",
-        });
         const firstThreadId = yield* idAllocator.allocate.thread({
           fixtureName: "provider-session-manager-exclusive-runtime-a",
-          projectId,
         });
         const secondThreadId = yield* idAllocator.allocate.thread({
           fixtureName: "provider-session-manager-exclusive-runtime-b",
-          projectId,
         });
         const providerSessionId = yield* idAllocator.allocate.providerSession({
           providerInstanceId: modelSelection.instanceId,

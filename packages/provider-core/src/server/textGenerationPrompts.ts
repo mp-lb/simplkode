@@ -152,18 +152,13 @@ export function buildBranchNamePrompt(input: BranchNamePromptInput) {
 
 export interface ThreadTitlePromptInput {
   message: string;
-  projectTitle?: string | undefined;
   previousTitle?: string | undefined;
   attachments?: ReadonlyArray<ChatAttachment> | undefined;
   instructions?: string | undefined;
 }
 
-// The UI shows the project beside the title; naming it lets small models actually omit it.
-function avoidRule(projectTitle: string | undefined, others: string): string {
-  const name = projectTitle?.trim();
-  return name
-    ? `- Never include the project name (${JSON.stringify(name)}); the UI already shows it next to the title. Avoid ${others}.`
-    : `- Avoid project names already visible in the UI, ${others}.`;
+function avoidRule(others: string): string {
+  return `- Avoid ${others}.`;
 }
 
 function lengthRule(hasInstructions: boolean): string {
@@ -173,10 +168,7 @@ function lengthRule(hasInstructions: boolean): string {
 }
 
 // Keep shared editorial rules in these two prompts in sync.
-function initialThreadTitlePrompt(
-  projectTitle: string | undefined,
-  hasInstructions: boolean,
-): string {
+function initialThreadTitlePrompt(hasInstructions: boolean): string {
   return `Generate a title that will help the user recognize this T3 Code thread weeks later.
 Return JSON with keys title and needsRefinement.
 Set needsRefinement to true only if the subject is still unknown, such as an unresolved link, "fix this", or an unexplained attachment. Otherwise set it to false.
@@ -199,7 +191,7 @@ ${lengthRule(hasInstructions)}
 - For research, name the question domain rather than the requested research process.
 - Do not claim the work is complete.
 - Do not copy and truncate the user's message.
-${avoidRule(projectTitle, "quotes, labels, filler, and trailing punctuation")}
+${avoidRule("quotes, labels, filler, and trailing punctuation")}
 - Use attached images as primary context for UI issues.
 - When a URL or attachment is the only source of the subject, use available tools to inspect it directly.
 - Local git history is not evidence of what a linked PR or issue is about. Never title the thread after branch names, commit messages, or merged commits found in the checkout.
@@ -208,7 +200,6 @@ ${avoidRule(projectTitle, "quotes, labels, filler, and trailing punctuation")}
 
 function regenerateThreadTitlePrompt(
   previousTitle: string,
-  projectTitle: string | undefined,
   hasInstructions: boolean,
 ): string {
   return `Regenerate the title for an existing T3 Code thread so the user can recognize it weeks later.
@@ -234,7 +225,7 @@ ${lengthRule(hasInstructions)}
 - For research, name the question domain rather than the research process.
 - Do not claim the work is complete.
 - Do not copy and truncate a thread message.
-${avoidRule(projectTitle, "PR numbers, quotes, labels, filler, and trailing punctuation")}
+${avoidRule("PR numbers, quotes, labels, filler, and trailing punctuation")}
 - Use attached images as primary context for UI issues.
 - When a URL or attachment is the only source of the subject, use available tools to inspect it directly.
 - Local git history is not evidence of what a linked PR or issue is about. Never title the thread after branch names, commit messages, or merged commits found in the checkout.
@@ -282,10 +273,10 @@ export function buildThreadTitlePrompt(input: ThreadTitlePromptInput) {
   let prompt: string;
   if (input.previousTitle === undefined) {
     const message = limitTitleMessage(input.message, 8_000);
-    prompt = `${initialThreadTitlePrompt(input.projectTitle, hasInstructions)}\n\nUser message:\n${message}${threadTitlePromptSuffix(input)}`;
+    prompt = `${initialThreadTitlePrompt(hasInstructions)}\n\nUser message:\n${message}${threadTitlePromptSuffix(input)}`;
   } else {
     const message = preserveMessageEnd(input.message);
-    prompt = `${regenerateThreadTitlePrompt(input.previousTitle, input.projectTitle, hasInstructions)}\n\nThread contents:\n${message}${threadTitlePromptSuffix(input)}`;
+    prompt = `${regenerateThreadTitlePrompt(input.previousTitle, hasInstructions)}\n\nThread contents:\n${message}${threadTitlePromptSuffix(input)}`;
   }
   const outputSchema = Schema.Struct({
     title: Schema.String,

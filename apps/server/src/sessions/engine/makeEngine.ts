@@ -4,7 +4,6 @@ import * as Stream from "effect/Stream";
 import { activeThreads } from "./activeThreads.ts";
 import { attachmentUrl } from "./attachmentUrl.ts";
 import { dispatchCommand } from "./dispatchCommand.ts";
-import { ensureScratchProject } from "./ensureScratchProject.ts";
 import { launchThread } from "./launchThread.ts";
 import { providerChanges } from "./providerChanges.ts";
 import { providers } from "./providers.ts";
@@ -20,7 +19,6 @@ type EngineServices =
   | Effect.Services<ReturnType<typeof attachmentUrl>>
   | Effect.Services<ReturnType<typeof uploadUrl>>
   | Effect.Services<typeof activeThreads>
-  | Effect.Services<typeof ensureScratchProject>
   | Effect.Services<typeof providers>
   | Stream.Services<ReturnType<typeof threadChanges>>
   | Stream.Services<typeof threadListChanges>
@@ -38,7 +36,6 @@ export const makeEngine = Effect.gen(function* () {
     Stream.provideContext(stream, services);
 
   return {
-    ensureScratchProject: run(ensureScratchProject),
     launchThread: (input: Parameters<typeof launchThread>[0]) =>
       run(launchThread(input)),
     dispatch: (command: Parameters<typeof dispatchCommand>[0]) =>

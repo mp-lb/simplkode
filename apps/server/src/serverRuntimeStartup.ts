@@ -18,7 +18,6 @@ import * as Orchestrator from "./orchestration-v2/Orchestrator.ts";
 import * as ProviderRuntimeRecovery from "./orchestration-v2/ProviderRuntimeRecoveryService.ts";
 import * as ProviderSessionManager from "./orchestration-v2/ProviderSessionManager.ts";
 import * as ThreadManagement from "./orchestration-v2/ThreadManagementService.ts";
-import * as ProjectService from "./project/ProjectService.ts";
 import * as ServerLifecycleEvents from "./serverLifecycleEvents.ts";
 import * as ServerSettings from "./serverSettings.ts";
 import { forkParked, forkParkedFiber } from "./serverActivation.ts";
@@ -119,32 +118,18 @@ export const makeCommandGate = Effect.gen(function* () {
 
 const recordStartupHeartbeat = Effect.gen(function* () {
   const analytics = yield* AnalyticsService.AnalyticsService;
-  const projects = yield* ProjectService.ProjectService;
   const threads = yield* ThreadManagement.ThreadManagementService;
 
-  const { threadCount, projectCount } = yield* Effect.all({
-    projects: projects.snapshot,
-    threadCount: threads.countThreads(),
-  }).pipe(
-    Effect.map(({ projects: projectSnapshot, threadCount }) => ({
-      projectCount: projectSnapshot.projects.length,
-      threadCount,
-    })),
+  const threadCount = yield* threads.countThreads().pipe(
     Effect.catch((cause) =>
       Effect.logWarning("failed to gather V2 startup counts for telemetry", {
         cause,
-      }).pipe(
-        Effect.as({
-          threadCount: 0,
-          projectCount: 0,
-        }),
-      ),
+      }).pipe(Effect.as(0)),
     ),
   );
 
   yield* analytics.record("server.boot.heartbeat", {
     threadCount,
-    projectCount,
   });
   yield* analytics.recordOwners(yield* getServerOwners, "server");
 });

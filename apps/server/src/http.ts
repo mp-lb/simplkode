@@ -8,7 +8,6 @@ import {
   injectMcpAppDocumentBootstrap,
   injectMcpAppThemeBootstrap,
 } from "@mp-lb/simplcode-shared/mcpApp";
-import { FILE_PREVIEW_SCROLL_SCRIPT } from "@mp-lb/simplcode-shared/htmlRender";
 import { hostPreviewMimeTypeFromExtension } from "@mp-lb/simplcode-shared/filePreview";
 import {
   DESKTOP_READINESS_CHALLENGE_MAX_LENGTH,
@@ -172,17 +171,13 @@ export const assetFileResponse = Effect.fn("assetFileResponse")(function* (
     readonly fileName?: string;
     readonly mimeType?: string;
     readonly file?: OpenMediaFile;
-    readonly renderIntent?: "mcp-app" | "file-preview";
+    readonly renderIntent?: "mcp-app";
   },
   rangeHeader?: string,
   ifRangeHeader?: string,
   method: "GET" | "HEAD" = "GET",
 ) {
   const headers = assetResponseHeaders(asset.path, asset);
-  if (asset.renderIntent === "file-preview") {
-    // The signed URL stays the same while the workspace file changes, so a reload must revalidate.
-    headers["Cache-Control"] = "private, no-cache";
-  }
   if (
     asset.renderIntent === "mcp-app" &&
     !asset.download &&
@@ -204,24 +199,6 @@ export const assetFileResponse = Effect.fn("assetFileResponse")(function* (
     return method === "HEAD"
       ? HttpServerResponse.empty({ status: 200, headers })
       : HttpServerResponse.uint8Array(body, { headers });
-  }
-  if (
-    asset.renderIntent === "file-preview" &&
-    !asset.download &&
-    headers["Content-Type"] === "text/html; charset=utf-8"
-  ) {
-    const bytes = yield* readMcpAppHtml(asset.path);
-    // A page too large to buffer is served as is, without scroll restoration.
-    if (bytes !== null) {
-      const script = new TextEncoder().encode(FILE_PREVIEW_SCROLL_SCRIPT);
-      const body = new Uint8Array(bytes.byteLength + script.byteLength);
-      body.set(bytes);
-      body.set(script, bytes.byteLength);
-      headers["Content-Length"] = String(body.byteLength);
-      return method === "HEAD"
-        ? HttpServerResponse.empty({ status: 200, headers })
-        : HttpServerResponse.uint8Array(body, { headers });
-    }
   }
   const mediaFile = asset.file;
   const mediaInfo = mediaFile ? yield* statMediaFile(asset.path, mediaFile) : undefined;
@@ -508,10 +485,7 @@ export const layerAssetRoute = HttpRouter.add(
       return HttpServerResponse.text("Not Found", { status: 404 });
     }
 
-    const asset = yield* resolveAsset(
-      suffix.slice(0, separatorIndex),
-      suffix.slice(separatorIndex + 1),
-    );
+    const asset = yield* resolveAsset(suffix.slice(0, separatorIndex));
     if (!asset) {
       return HttpServerResponse.text("Not Found", { status: 404 });
     }

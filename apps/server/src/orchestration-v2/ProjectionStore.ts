@@ -70,7 +70,6 @@ import {
   ThreadId,
   TurnItemId,
   NodeId,
-  ProjectId,
   ProviderInstanceId,
 } from "@mp-lb/simplcode-contracts";
 import { createOrchestrationV2TurnItemVisibility } from "@mp-lb/simplcode-shared/orchestrationV2Timeline";
@@ -229,7 +228,7 @@ export interface ProjectionCheckpointCaptureContext {
    */
   readonly preservedCheckpointOrdinals: ReadonlyArray<number>;
   /** What resolves the tracked folders the thread reaches. */
-  readonly thread: Pick<OrchestrationV2AppThread, "projectId" | "worktreePath"> | undefined;
+  readonly thread: Pick<OrchestrationV2AppThread, "worktreePath"> | undefined;
   /** Every repository scope the thread has recorded so far. */
   readonly repositoryScopes: ReadonlyArray<OrchestrationV2CheckpointScope>;
   /** Repository scopes whose baseline for this run a runless baseline must not overwrite. */
@@ -395,7 +394,6 @@ export interface ProjectionTimelinePage {
 
 export interface ShellSnapshotOptions {
   readonly location?: "active" | "archive";
-  readonly projectId?: ProjectId;
   /**
    * Only the threads sharing this thread's `lineage.rootThreadId`: the root and its subagent tree.
    * The thread may be deleted.
@@ -409,7 +407,6 @@ export interface ShellSnapshotOptions {
 export type ActiveThreadListEntry = Pick<
   OrchestrationV2ThreadShell,
   | "id"
-  | "projectId"
   | "title"
   | "lineage"
   | "updatedAt"
@@ -476,10 +473,8 @@ export interface ProjectionStoreV2Shape {
   >;
   /** Threads that are not deleted, archived ones included. */
   readonly countThreads: () => Effect.Effect<number, ProjectionStoreV2Error>;
-  /** Every active thread, or one project's. */
-  readonly listActiveThreads: (
-    projectId?: ProjectId,
-  ) => Effect.Effect<ReadonlyArray<ActiveThreadListEntry>, ProjectionStoreV2Error>;
+  /** Every active thread. */
+  readonly listActiveThreads: () => Effect.Effect<ReadonlyArray<ActiveThreadListEntry>, ProjectionStoreV2Error>;
   /**
    * Callers that combine the shell with other reads run this inside their own
    * transaction and the returned decode after it commits, so the shared
@@ -651,10 +646,6 @@ export interface ProjectionStoreV2Shape {
   ) => Effect.Effect<ReadonlyArray<OrchestrationV2Run>, ProjectionStoreV2Error>;
   readonly getRecoveryThreadIds: (
     kind: ProjectionRecoveryKind,
-    projects?: {
-      readonly include?: ReadonlyArray<string>;
-      readonly exclude?: ReadonlyArray<string>;
-    },
   ) => Effect.Effect<ReadonlyArray<ThreadId>, ProjectionStoreV2Error>;
   readonly getUnreadableThreadIds: () => Effect.Effect<
     ReadonlyArray<ThreadId>,
@@ -973,7 +964,6 @@ type ShellPendingTurnItemRow = PayloadRow & {
 export type AgentAwarenessThread = ProjectThreadAwarenessV2Input["thread"] &
   Pick<
     OrchestrationV2ThreadShell,
-    | "projectId"
     | "creationSource"
     | "latestRunCompletedAt"
     | "archivedAt"
@@ -1357,7 +1347,6 @@ export function threadShellFromProjection(
     createdBy: projection.thread.createdBy,
     creationSource: projection.thread.creationSource,
     id: projection.thread.id,
-    projectId: projection.thread.projectId,
     title: projection.thread.title,
     providerInstanceId: projection.thread.providerInstanceId,
     modelSelection: projection.thread.modelSelection,
@@ -1548,7 +1537,6 @@ function shellFromState(input: {
     createdBy: input.state.thread.createdBy,
     creationSource: input.state.thread.creationSource,
     id: input.state.thread.id,
-    projectId: input.state.thread.projectId,
     title: input.state.thread.title,
     providerInstanceId: input.state.thread.providerInstanceId,
     modelSelection: input.state.thread.modelSelection,
@@ -1751,7 +1739,6 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
               yield* sql`
               INSERT INTO orchestration_v2_projection_threads (
                 thread_id,
-                project_id,
                 title,
                 default_provider,
                 provider_instance_id,
@@ -1766,7 +1753,6 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
               )
               VALUES (
                 ${event.payload.id},
-                ${event.payload.projectId},
                 ${event.payload.title},
                 ${event.payload.providerInstanceId},
                 ${event.payload.providerInstanceId},
@@ -1781,7 +1767,6 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
               )
               ON CONFLICT(thread_id)
               DO UPDATE SET
-                project_id = excluded.project_id,
                 title = excluded.title,
                 default_provider = excluded.default_provider,
                 provider_instance_id = excluded.provider_instance_id,
@@ -3970,10 +3955,6 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
     const getRecoveryThreadIds = Effect.fn("ProjectionStore.getRecoveryThreadIds")(
       function* (
         kind: ProjectionRecoveryKind,
-        projects?: {
-          readonly include?: ReadonlyArray<string>;
-          readonly exclude?: ReadonlyArray<string>;
-        },
       ) {
         const candidates = (() => {
           switch (kind) {
@@ -4128,8 +4109,6 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
           SELECT thread_id FROM orchestration_v2_projection_threads
           WHERE deleted_at IS NULL
             AND thread_id IN (${candidates})
-            ${projects?.include === undefined ? sql`` : sql`AND project_id IN (SELECT value FROM json_each(${encodeIdList(projects.include)}))`}
-            ${projects?.exclude === undefined ? sql`` : sql`AND project_id NOT IN (SELECT value FROM json_each(${encodeIdList(projects.exclude)}))`}
             ${kind === "queued-runs" ? sql`AND archived_at IS NULL` : sql``}
           ORDER BY updated_at ASC, thread_id ASC
         `;
@@ -5131,11 +5110,9 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
         .withTransaction(
           Effect.gen(function* () {
             const threadRows = yield* sql<{
-              readonly project_id: ProjectId;
               readonly worktree_path: string | null;
             }>`
-          SELECT json_extract(payload_json, '$.projectId') AS project_id,
-            json_extract(payload_json, '$.worktreePath') AS worktree_path
+          SELECT json_extract(payload_json, '$.worktreePath') AS worktree_path
           FROM orchestration_v2_projection_threads WHERE thread_id = ${threadId} LIMIT 1`;
             if (threadRows[0] === undefined) {
               return yield* new ProjectionStoreThreadNotFoundError({ threadId });
@@ -5195,7 +5172,6 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
                   : yield* decodeProviderThreadPayload(providerRows[0].payload_json),
               preservedCheckpointOrdinals: preservedRows.map(({ ordinal }) => ordinal),
               thread: {
-                projectId: threadRows[0].project_id,
                 worktreePath: threadRows[0].worktree_path,
               },
               repositoryScopes: yield* decodeRows(
@@ -6813,7 +6789,6 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
       threadId?: ThreadId,
       {
         location,
-        projectId,
         familyOf,
         worktreePath,
         threadIds,
@@ -6983,8 +6958,6 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
                 ? sql` AND json_extract(t.payload_json, '$.lineage.relationshipToParent') IS NOT 'subagent'`
                 : sql``
             }${threadId === undefined ? sql`` : sql` AND t.thread_id = ${threadId}`}${
-              projectId === undefined ? sql`` : sql` AND t.project_id = ${projectId}`
-            }${
               location === "active"
                 ? sql` AND t.archived_at IS NULL`
                 : location === "archive"
@@ -7453,7 +7426,6 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
           }).pipe(
             Effect.map((state): AgentAwarenessThread => ({
               id: state.thread.id,
-              projectId: state.thread.projectId,
               creationSource: state.thread.creationSource,
               archivedAt: state.thread.archivedAt,
               activeRunId: state.activeRunId,
@@ -7503,12 +7475,9 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
       return rows[0]?.count ?? 0;
     }, Effect.mapError(shellSnapshotReadError));
 
-    const listActiveThreads = Effect.fn("ProjectionStore.listActiveThreads")(function* (
-      projectId?: ProjectId,
-    ) {
+    const listActiveThreads = Effect.fn("ProjectionStore.listActiveThreads")(function* () {
       const rows = yield* sql<{
         readonly thread_id: string;
-        readonly project_id: string;
         readonly title: string;
         readonly updated_at: string;
         readonly relationship_to_parent: string | null;
@@ -7518,7 +7487,6 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
       }>`
         SELECT
           t.thread_id,
-          t.project_id,
           t.title,
           t.updated_at,
           json_extract(t.payload_json, '$.lineage.relationshipToParent') AS relationship_to_parent,
@@ -7527,11 +7495,10 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
           json_extract(t.payload_json, '$.lineage.workflowStep') AS workflow_step
         FROM orchestration_v2_projection_threads t
         WHERE t.deleted_at IS NULL
-          AND t.archived_at IS NULL${projectId === undefined ? sql`` : sql` AND t.project_id = ${projectId}`}
+          AND t.archived_at IS NULL
       `;
       return rows.map((row): ActiveThreadListEntry => ({
         id: ThreadId.make(row.thread_id),
-        projectId: ProjectId.make(row.project_id),
         title: row.title,
         lineage: {
           ...shellIndexLineage(row),
@@ -7548,14 +7515,13 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
       const rows = yield* sql<{
         readonly thread_id: ThreadId;
         readonly title: string;
-        readonly project_id: ProjectId;
       }>`
-        SELECT thread_id, title, project_id
+        SELECT thread_id, title
         FROM orchestration_v2_projection_threads
         WHERE deleted_at IS NULL AND thread_id IN ${sql.in(threadIds)}
       `;
       return Object.fromEntries(
-        rows.map((row) => [row.thread_id, { title: row.title, projectId: row.project_id }]),
+        rows.map((row) => [row.thread_id, { title: row.title }]),
       );
     }, Effect.mapError(shellSnapshotReadError));
 

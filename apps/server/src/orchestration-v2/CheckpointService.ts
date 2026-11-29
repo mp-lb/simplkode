@@ -87,7 +87,7 @@ export interface CheckpointServiceV2Shape {
     readonly scope: OrchestrationV2CheckpointScope;
     readonly ordinalWithinScope: number;
     readonly sourceOrdinalWithinScope?: number | undefined;
-    readonly thread?: Pick<OrchestrationV2AppThread, "projectId" | "worktreePath">;
+    readonly thread?: Pick<OrchestrationV2AppThread, "worktreePath">;
   }) => Effect.Effect<void, CheckpointServiceV2Error>;
   readonly materializeBaselineCheckpoint: (input: {
     readonly scope: OrchestrationV2CheckpointScope;

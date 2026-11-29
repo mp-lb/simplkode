@@ -119,7 +119,6 @@ export const layer = Layer.effectDiscard(
           Effect.logInfo("orchestration-v2.provider-continuation.instance-disabled", {
             threadId: request.threadId,
             providerThreadId: request.providerThreadId,
-            projectId: error.projectId,
             instanceId: error.instanceId,
           }).pipe(
             Effect.andThen(

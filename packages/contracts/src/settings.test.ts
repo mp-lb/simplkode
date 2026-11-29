@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import * as Schema from "effect/Schema";
 
-import { ProjectId } from "./baseSchemas.ts";
 import {
   ProviderDriverKind,
   ProviderInstanceEnvironment,
@@ -15,9 +14,7 @@ import {
   DEFAULT_SERVER_SETTINGS,
   globalIdleCompaction,
   idleCompactionPatch,
-  PROJECT_SCOPED_SERVER_SETTING_KEYS,
   resolveIdleCompaction,
-  resolveProjectProviderInstanceEnabled,
   resolveProviderInstanceEnabled,
   ServerSettings,
   ServerSettingsPatch,
@@ -39,7 +36,6 @@ const decodeStringOnlyEnvironment = Schema.decodeUnknownSync(
 const decodeServerSettingsPatch = Schema.decodeUnknownSync(ServerSettingsPatch);
 const decodeClientServerSettingsPatch = Schema.decodeUnknownSync(ClientServerSettingsPatch);
 const encodeServerSettings = Schema.encodeSync(ServerSettings);
-const encodeServerSettingsPatch = Schema.encodeSync(ServerSettingsPatch);
 const decodeClaudeSettings = Schema.decodeUnknownSync(ClaudeSettings);
 
 it("drops theme defaults from a client's settings patch", () => {
@@ -69,40 +65,6 @@ describe("storage cleanup settings", () => {
     });
   });
 
-  it("accepts partial custom patches but requires complete stored project rules", () => {
-    expect(
-      decodeServerSettingsPatch({
-        worktreeCleanup: { mode: "custom", rules: { worktreeAfterDays: 8 } },
-      }),
-    ).toEqual({ worktreeCleanup: { mode: "custom", rules: { worktreeAfterDays: 8 } } });
-    expect(() =>
-      decodeServerSettings({
-        projectSettingsOverrides: {
-          project: { worktreeCleanup: { mode: "custom", rules: { worktreeAfterDays: 8 } } },
-        },
-      }),
-    ).toThrow();
-    expect(
-      decodeServerSettings({
-        projectSettingsOverrides: {
-          project: {
-            worktreeCleanup: {
-              mode: "custom",
-              rules: {
-                worktreeAfterDays: null,
-                worktreeOnMerge: false,
-                worktreeOnDelete: false,
-                worktreeUnchanged: false,
-              },
-            },
-          },
-        },
-      }).projectSettingsOverrides[ProjectId.make("project")]?.worktreeCleanup,
-    ).toMatchObject({
-      mode: "custom",
-      rules: { worktreeSettledAfterDays: null, worktreeKeepWhen: "uncommitted-changes" },
-    });
-  });
 
   it("decodes older custom rules with the default local-file policy", () => {
     const settings = decodeServerSettings({
@@ -394,10 +356,6 @@ describe("ServerSettings.sourceControlWritingStyle", () => {
     const style = { ...expected, followChangeRequestTemplates: true };
     for (const [input, normalized] of [
       [{ sourceControlWritingStyle: legacy }, { sourceControlWritingStyle: style }],
-      [
-        { projectSettingsOverrides: { project: { sourceControlWritingStyle: legacy } } },
-        { projectSettingsOverrides: { project: { sourceControlWritingStyle: style } } },
-      ],
     ] as const) {
       const settings = decodeServerSettings(input);
       expect(settings).toMatchObject(normalized);
@@ -448,45 +406,6 @@ it("validates remote device hosts and rejects ambiguous host ids", () => {
   expect(() => decodeDeviceHostSettings({ deviceHosts: [{ ...host, port: 0 }] })).toThrow();
 });
 
-describe("ServerSettings project overrides across versions", () => {
-  it("sends back an override key from a newer server when an older client edits the entry", () => {
-    const projectId = ProjectId.make("project-a");
-    // As an older client reads a newer server's settings, with one key it does not know.
-    const entry = decodeServerSettings({
-      projectSettingsOverrides: {
-        [projectId]: { defaultAutoPull: true, addedByNewerServer: { mode: "kept" } },
-      },
-    }).projectSettingsOverrides[projectId];
-
-    const sent = encodeServerSettingsPatch({
-      projectSettingsOverrides: { [projectId]: { ...entry, defaultAutoPull: false } },
-    });
-
-    expect(decodeServerSettingsPatch(sent).projectSettingsOverrides?.[projectId]).toEqual({
-      defaultAutoPull: false,
-      addedByNewerServer: { mode: "kept" },
-    });
-  });
-});
-
-describe("resolveProjectProviderInstanceEnabled", () => {
-  const projectId = "project-a" as ProjectId;
-  const instanceId = ProviderInstanceId.make("codex_work");
-
-  it("lets a project disable an instance the machine enabled", () => {
-    const settings: ServerSettings = {
-      ...DEFAULT_SERVER_SETTINGS,
-      providerInstances: {
-        [instanceId]: { driver: ProviderDriverKind.make("codex"), enabled: true },
-      },
-      projectSettingsOverrides: {
-        [projectId]: { providerInstances: { [instanceId]: { enabled: false } } },
-      },
-    };
-    expect(resolveProjectProviderInstanceEnabled(settings, projectId, instanceId)).toBe(false);
-  });
-});
-
 describe("voice settings", () => {
   it("does not import voice consent from ordinary device preferences", () => {
     const imported = {
@@ -513,7 +432,6 @@ describe("voice settings", () => {
     expect(decodeClientSettings({}).speechCorrectionWord).toBe("");
     expect(() => decodeClientSettingsPatch({ speechCorrectionWord: "x".repeat(51) })).toThrow();
     expect(DEFAULT_SERVER_SETTINGS.speechProjectCustomWords).toEqual([]);
-    expect(PROJECT_SCOPED_SERVER_SETTING_KEYS).toContain("speechProjectCustomWords");
   });
 });
 

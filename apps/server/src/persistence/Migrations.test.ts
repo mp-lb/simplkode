@@ -33,7 +33,6 @@ describe("runMigrations", () => {
       for (const table of [
         "orchestration_events",
         "orchestration_command_receipts",
-        "projection_projects",
         "orchestration_v2_projection_threads",
         "orchestration_v2_effect_outbox",
         "auth_sessions",

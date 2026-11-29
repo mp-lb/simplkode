@@ -1,7 +1,6 @@
 import type {
   OrchestrationV2ThreadLinkMetadata,
   OrchestrationV2ThreadHistoryPage,
-  ProjectId,
 } from "@mp-lb/simplcode-contracts";
 import {
   latestExecutedRun,
@@ -45,7 +44,7 @@ import {
   ProviderInstanceId,
   PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
   resolveProviderInstanceEnabled,
-  resolveProjectProviderInstanceEnabled,
+  resolveSettingsProviderInstanceEnabled,
   type ProviderSessionId,
   RunId,
   ThreadId,
@@ -77,7 +76,6 @@ import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 
-import * as ProjectStore from "./ProjectStore.ts";
 import { CheckpointServiceV2 } from "./CheckpointService.ts";
 import {
   CommandPolicyV2,
@@ -360,9 +358,7 @@ export interface OrchestratorV2Shape {
     OrchestratorV2Error
   >;
   readonly countThreads: () => Effect.Effect<number, OrchestratorV2Error>;
-  readonly listActiveThreads: (
-    projectId?: ProjectId,
-  ) => Effect.Effect<ReadonlyArray<ActiveThreadListEntry>, OrchestratorV2Error>;
+  readonly listActiveThreads: () => Effect.Effect<ReadonlyArray<ActiveThreadListEntry>, OrchestratorV2Error>;
   readonly readShellSnapshot: (
     options?: ShellSnapshotOptions,
   ) => Effect.Effect<
@@ -437,23 +433,6 @@ function wakeWorkStartedAt(
   return previous === undefined ? {} : { workStartedAt: orchestrationV2RunWorkStartedAt(previous) };
 }
 
-/** Unfinished runs (including queued) or open requests block moving a thread to another project. */
-export function threadHasUnfinishedWork(records: {
-  readonly runs: ReadonlyArray<{ readonly status: string }>;
-  readonly runtimeRequests: ReadonlyArray<{ readonly status: string }>;
-}): boolean {
-  return (
-    records.runs.some(
-      (run) =>
-        run.status !== "completed" &&
-        run.status !== "failed" &&
-        run.status !== "cancelled" &&
-        run.status !== "interrupted" &&
-        run.status !== "rolled_back",
-    ) || records.runtimeRequests.some((request) => request.status === "pending")
-  );
-}
-
 function commandThreadId(command: OrchestrationV2ServerCommand): ThreadId {
   switch (command.type) {
     case "thread.create":
@@ -462,7 +441,6 @@ function commandThreadId(command: OrchestrationV2ServerCommand): ThreadId {
     case "thread.delete":
     case "thread.metadata.update":
     case "thread.title.regeneration.complete":
-    case "thread.project.adopt-folder":
     case "thread.runtime-mode.set":
     case "thread.model-selection.set":
     case "provider-session.detach":
@@ -924,7 +902,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
   const eventSink = yield* EventSinkV2;
   const commandReceipts = yield* CommandReceiptStoreV2;
   const idAllocator = yield* IdAllocator.IdAllocatorV2;
-  const projects = yield* ProjectStore.ProjectStoreV2;
   const projectionStore = yield* ProjectionStoreV2;
   const effectOutbox = yield* EffectOutbox.EffectOutboxV2;
   const nextTurnItemOrdinal = (
@@ -1415,28 +1392,22 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           ? latestRootProviderFailure(failedRun, projection.turnItems)?.class
           : undefined;
       const settings = yield* serverSettings.getSettings.pipe(Effect.orDie);
-      const projectOverride =
-        settings.projectSettingsOverrides[projection.thread.projectId]?.providerInstances?.[
-          queuedRun.providerInstanceId
-        ]?.enabled;
       const machineInstance = Object.hasOwn(
         settings.providerInstances,
         queuedRun.providerInstanceId,
       )
         ? settings.providerInstances[queuedRun.providerInstanceId]
         : undefined;
-      const instanceDisabledForProject =
-        projectOverride !== undefined
-          ? !projectOverride
-          : machineInstance !== undefined && !resolveProviderInstanceEnabled(machineInstance);
+      const instanceDisabled =
+        machineInstance !== undefined && !resolveProviderInstanceEnabled(machineInstance);
       const providerFailed =
         failureClass !== undefined &&
         failureClass !== "validation_error" &&
         failedRun?.providerInstanceId === queuedRun.providerInstanceId;
-      if (instanceDisabledForProject || providerFailed) {
+      if (instanceDisabled || providerFailed) {
         // A buffered wake prompts nothing: it replays output the CLI already produced.
         const wakes =
-          instanceDisabledForProject
+          instanceDisabled
             ? []
             : queuedRunsInDeliveryOrder(projection).filter((run) => {
                 const message = projection.messages.find(
@@ -2455,7 +2426,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       createdBy: command.createdBy,
       creationSource: command.creationSource,
       id: command.threadId,
-      projectId: command.projectId,
       title: command.title,
       ...(command.titleRenamed === true ? { titleRenamed: true } : {}),
       providerInstanceId: command.modelSelection.instanceId,
@@ -3056,56 +3026,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       yield* Ref.update(effects, (existing) => [...existing, pendingEffect]);
     },
   );
-
-  const dispatchThreadProjectAdoptFolder = Effect.fn(
-    "orchestrationV2.dispatch.threadProjectAdoptFolder",
-  )(function* (
-    command: Extract<
-      OrchestrationV2ServerCommand,
-      { readonly type: "thread.project.adopt-folder" }
-    >,
-    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
-  ) {
-    const reject = (cause: string) =>
-      new OrchestratorDispatchError({
-        commandId: command.commandId,
-        commandType: command.type,
-        cause: `Thread ${command.threadId} ${cause}`,
-      });
-    const projection = yield* projectionStore
-      .getThreadRecords(command.threadId, ["runs", "runtimeRequests"], { turnItemTypes: [] })
-      .pipe(
-        Effect.mapError(
-          (cause) => new OrchestratorProjectionError({ threadId: command.threadId, cause }),
-        ),
-      );
-    const thread = projection.thread;
-    if (thread.deletedAt !== null) return yield* reject("is deleted.");
-    if (threadHasUnfinishedWork(projection)) {
-      return yield* reject("still has work in progress. Finish or stop it first.");
-    }
-    const current = yield* projects.get(thread.projectId).pipe(mapDispatchError(command));
-    const target = yield* projects.get(command.projectId).pipe(mapDispatchError(command));
-    if (Option.isNone(target) || target.value.deletedAt !== null) {
-      return yield* reject(`cannot move to missing project ${command.projectId}.`);
-    }
-    // The thread always lands in the project root, so the move must not change its cwd.
-    const cwd = thread.worktreePath ?? Option.getOrUndefined(current)?.workspaceRoot;
-    if (cwd !== target.value.workspaceRoot) {
-      return yield* reject(`does not work in ${target.value.workspaceRoot}.`);
-    }
-    const now = yield* DateTime.now;
-    yield* emit(
-      events,
-      command,
-    )({
-      type: "thread.metadata-updated",
-      threadId: command.threadId,
-      providerInstanceId: thread.providerInstanceId,
-      occurredAt: now,
-      payload: { ...thread, projectId: command.projectId, worktreePath: null, updatedAt: now },
-    });
-  });
 
   const ensureSteeringMessage = Effect.fn("Orchestrator.ensureSteeringMessage")(function* (
     command: Extract<
@@ -6061,16 +5981,12 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           .pipe(mapDispatchError(command));
         const settings = yield* serverSettings.getSettings.pipe(Effect.orDie);
         if (
-          !resolveProjectProviderInstanceEnabled(
-            settings,
-            thread.projectId,
-            thread.providerInstanceId,
-          )
+          !resolveSettingsProviderInstanceEnabled(settings, thread.providerInstanceId)
         ) {
           return yield* new OrchestratorDispatchError({
             commandId: command.commandId,
             commandType: command.type,
-            cause: "The provider for this project is disabled.",
+            cause: "The provider for this thread is disabled.",
           });
         }
         const questionIds = new Set(approvalTurnItem.questions.map((question) => question.id));
@@ -8743,9 +8659,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       case "provider-session.detach":
         yield* dispatchProviderSessionDetach(command, events, effects);
         break;
-      case "thread.project.adopt-folder":
-        yield* dispatchThreadProjectAdoptFolder(command, events);
-        break;
       case "message.dispatch": {
         yield* refuseNativeSubagentMessage(command);
         cancelUnsettledEffects = yield* dispatchMessage(command, events, effects);
@@ -9465,10 +9378,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     countThreads: Effect.fn("OrchestratorV2.countThreads")(function () {
       return projectionStore.countThreads().pipe(Effect.mapError(shellProjectionError));
     }),
-    listActiveThreads: Effect.fn("OrchestratorV2.listActiveThreads")(function (projectId) {
-      return projectionStore
-        .listActiveThreads(projectId)
-        .pipe(Effect.mapError(shellProjectionError));
+    listActiveThreads: Effect.fn("OrchestratorV2.listActiveThreads")(function () {
+      return projectionStore.listActiveThreads().pipe(Effect.mapError(shellProjectionError));
     }),
     readShellSnapshot: Effect.fn("OrchestratorV2.readShellSnapshot")(function (options) {
       return projectionStore
@@ -9540,7 +9451,6 @@ export const layer: Layer.Layer<
   | EffectOutbox.EffectOutboxV2
   | EventSinkV2
   | IdAllocator.IdAllocatorV2
-  | ProjectStore.ProjectStoreV2
   | ProviderAdapterRegistryV2
   | ProviderSessionManagerV2
   | ProviderSwitchServiceV2

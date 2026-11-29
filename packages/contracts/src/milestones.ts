@@ -2,7 +2,6 @@ import * as Schema from "effect/Schema";
 
 import {
   IsoDateTime,
-  ProjectId,
   RunId,
   RuntimeRequestId,
   ThreadId,
@@ -30,7 +29,6 @@ const MilestoneEnvelope = Schema.Struct({
   /** Stable for one transition, so publishing it twice is one milestone. */
   id: MilestoneId,
   occurredAt: IsoDateTime,
-  projectId: Schema.NullOr(ProjectId),
   threadId: Schema.NullOr(ThreadId),
   parentThreadId: Schema.NullOr(ThreadId),
   actor: MilestoneActor,
@@ -133,7 +131,6 @@ export type MilestoneEventType = typeof MilestoneEventType.Type;
 
 export const MilestoneFilter = Schema.Struct({
   types: Schema.optional(Schema.Array(MilestoneEventType)),
-  projectIds: Schema.optional(Schema.Array(ProjectId)),
   threadIds: Schema.optional(Schema.Array(ThreadId)),
   /** Workflow names. Given, it matches only workflow milestones. */
   workflows: Schema.optional(Schema.Array(TrimmedNonEmptyString)),
@@ -148,8 +145,6 @@ export type MilestoneFilter = typeof MilestoneFilter.Type;
 export const milestoneMatches = (event: MilestoneEvent, filter: MilestoneFilter = {}): boolean =>
   (filter.includeSubagentChildren === true || !event.isSubagentChild) &&
   (filter.types === undefined || filter.types.includes(event.type)) &&
-  (filter.projectIds === undefined ||
-    (event.projectId !== null && filter.projectIds.includes(event.projectId))) &&
   (filter.threadIds === undefined ||
     (event.threadId !== null && filter.threadIds.includes(event.threadId))) &&
   (filter.workflows === undefined ||

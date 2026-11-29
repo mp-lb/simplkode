@@ -116,7 +116,6 @@ export function fromRunner(name: string, run: Runner): ProviderTextGeneration {
       attachments: input.attachments,
       ...buildThreadTitlePrompt({
         message: input.message,
-        projectTitle: input.projectTitle,
         previousTitle: input.previousTitle,
         attachments: input.attachments,
         instructions: input.instructions,

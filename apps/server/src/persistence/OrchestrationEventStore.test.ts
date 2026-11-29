@@ -1,8 +1,7 @@
 import {
-  CommandId,
+  ProviderSessionId,
   EventId,
   NodeId,
-  ProjectId,
   ProviderDriverKind,
   ProviderInstanceId,
   ThreadId,
@@ -37,10 +36,10 @@ const layerTest = OrchestrationEventStore.layer.pipe(
 const layer = it.layer(layerTest);
 
 // Keeps an event's place and thread but drops its body, as a thread list would.
-const toThreadListEvent = (stored: ApplicationStoredEvent) =>
-  "aggregateKind" in stored
-    ? { sequence: stored.sequence, aggregateId: stored.aggregateId }
-    : { sequence: stored.sequence, event: { threadId: stored.event.threadId } };
+const toThreadListEvent = (stored: ApplicationStoredEvent) => ({
+  sequence: stored.sequence,
+  event: { threadId: stored.event.threadId },
+});
 
 layer("OrchestrationEventStore", (it) => {
   it.effect("retains only shell metadata from oversized replay and live application events", () =>
@@ -299,101 +298,7 @@ layer("OrchestrationEventStore", (it) => {
     }),
   );
 
-  it.effect("orders project and V2 agent events in the retained application event source", () =>
-    Effect.gen(function* () {
-      const eventStore = yield* OrchestrationEventStore.OrchestrationEventStore;
-      const projectId = ProjectId.make("project-shared-stream");
-      const threadId = ThreadId.make("thread-shared-stream");
-      const providerInstanceId = ProviderInstanceId.make("codex");
-      const occurredAt = DateTime.makeUnsafe("2026-01-02T00:00:00.000Z");
-      const now = DateTime.formatIso(occurredAt);
-      const baselineSequence = yield* eventStore.latestApplicationSequence;
 
-      const projectEvent = yield* eventStore.appendProjectEvent({
-        type: "project.created",
-        eventId: EventId.make("event-project-shared-stream"),
-        aggregateKind: "project",
-        aggregateId: projectId,
-        occurredAt: now,
-        commandId: CommandId.make("command-project-shared-stream"),
-        causationEventId: null,
-        correlationId: CommandId.make("command-project-shared-stream"),
-        metadata: {},
-        payload: {
-          projectId,
-          title: "Shared stream",
-          workspaceRoot: "/tmp/shared-stream",
-          defaultModelSelection: null,
-          scripts: [],
-          createdAt: now,
-          updatedAt: now,
-        },
-      });
-      const [threadEvent] = yield* eventStore.appendAgentEvents({
-        commandId: CommandId.make("command-thread-shared-stream"),
-        events: [
-          {
-            id: EventId.make("event-thread-shared-stream"),
-            type: "thread.created",
-            threadId,
-            providerInstanceId,
-            occurredAt,
-            payload: {
-              id: threadId,
-              projectId,
-              title: "Thread",
-              providerInstanceId,
-              modelSelection: { instanceId: providerInstanceId, model: "gpt-5.4" },
-              runtimeMode: "full-access",
-              interactionMode: "default",
-              branch: null,
-              worktreePath: null,
-              activeProviderThreadId: null,
-              lineage: {
-                rootThreadId: threadId,
-                parentThreadId: null,
-                relationshipToParent: null,
-              },
-              createdBy: "user",
-              creationSource: "web",
-              createdAt: occurredAt,
-              updatedAt: occurredAt,
-              archivedAt: null,
-              deletedAt: null,
-            },
-          },
-        ],
-      });
-
-      const applicationEvents = yield* eventStore
-        .streamApplicationEvents({ afterSequence: baselineSequence })
-        .pipe(
-          Stream.take(2),
-          Stream.runCollect,
-          Effect.map((chunk) => Array.from(chunk)),
-        );
-      assert.deepEqual(
-        applicationEvents.map((event) => event.sequence),
-        [projectEvent.sequence, threadEvent!.sequence],
-      );
-      assert.isTrue("aggregateKind" in applicationEvents[0]!);
-      assert.isTrue("event" in applicationEvents[1]!);
-
-      const finiteReplay = yield* eventStore
-        .readApplicationEvents({
-          afterSequence: baselineSequence,
-          throughSequence: threadEvent!.sequence,
-        })
-        .pipe(
-          Stream.runCollect,
-          Effect.map((chunk) => Array.from(chunk)),
-        );
-      assert.deepEqual(
-        finiteReplay.map((event) => event.sequence),
-        [projectEvent.sequence, threadEvent!.sequence],
-      );
-    }),
-  );
   it.effect("measures only a bounded thread replay before decoding its payloads", () =>
     Effect.gen(function* () {
       const store = yield* OrchestrationEventStore.OrchestrationEventStore;
@@ -470,7 +375,6 @@ layer("OrchestrationEventStore", (it) => {
   it.effect.each([
     ["agent", "thread"],
     ["application", "thread"],
-    ["application", "project"],
   ] as const)(
     "%s replay skips unknown %s types but rejects malformed known payloads",
     ([reader, aggregateKind]) =>
@@ -518,13 +422,8 @@ layer("OrchestrationEventStore", (it) => {
                 Stream.runCollect,
               );
         };
-        const knownType =
-          aggregateKind === "thread" ? "provider-session.detached" : "project.meta-updated";
-        const knownPayload = JSON.stringify(
-          aggregateKind === "thread"
-            ? { providerSessionId: "session:known", detachedAt: now }
-            : { projectId: streamId, updatedAt: now },
-        );
+        const knownType = "provider-session.detached";
+        const knownPayload = JSON.stringify({ providerSessionId: "session:known", detachedAt: now });
         const baseline = yield* store.latestApplicationSequence;
         const before = yield* insertRow(0, knownType, knownPayload);
         yield* Effect.forEach(
@@ -532,11 +431,7 @@ layer("OrchestrationEventStore", (it) => {
           (version) => insertRow(version, "future.event", "not JSON"),
           { discard: true },
         );
-        yield* insertRow(
-          1_001,
-          aggregateKind === "thread" ? "project.meta-updated" : "provider-session.detached",
-          "{}",
-        );
+        yield* insertRow(1_001, "project.meta-updated", "{}");
         const after = yield* insertRow(1_002, knownType, knownPayload);
         const highWater = yield* insertRow(1_003, "future.trailing", "{}");
         yield* insertRow(1_004, knownType, knownPayload);
@@ -546,11 +441,7 @@ layer("OrchestrationEventStore", (it) => {
           assert.deepEqual(yield* read(baseline, highWater, true, 2), [before]);
         }
         const beforeBroken = yield* store.latestApplicationSequence;
-        const broken = yield* insertRow(
-          1_005,
-          aggregateKind === "thread" ? "thread.metadata-updated" : "project.created",
-          "{}",
-        );
+        const broken = yield* insertRow(1_005, "thread.metadata-updated", "{}");
         assert.isTrue(
           isPersistenceDecodeError(yield* read(beforeBroken, broken, true).pipe(Effect.flip)),
         );
@@ -565,29 +456,21 @@ it.effect.each(["high-water", "replay"] as const)(
       Effect.gen(function* () {
         const store = yield* OrchestrationEventStore.OrchestrationEventStore;
         const now = "2026-01-03T00:00:00.000Z";
-        const projectId = ProjectId.make(`project:blocked-${phase}`);
-        const projectEvent = yield* store.appendProjectEvent({
-          type: "project.created",
-          eventId: EventId.make(`event:blocked-${phase}:created`),
-          aggregateKind: "project",
-          aggregateId: projectId,
-          occurredAt: now,
-          commandId: CommandId.make(`command:blocked-${phase}`),
-          causationEventId: null,
-          correlationId: null,
-          metadata: {},
-          payload: {
-            projectId,
-            title: "Blocked stream",
-            workspaceRoot: "/tmp/blocked-stream",
-            defaultModelSelection: null,
-            scripts: [],
-            createdAt: now,
-            updatedAt: now,
-          },
+        const threadId = ThreadId.make(`thread:blocked-${phase}`);
+        const [threadEvent] = yield* store.appendAgentEvents({
+          events: [
+            {
+              id: EventId.make(`event:blocked-${phase}:detached`),
+              type: "provider-session.detached",
+              threadId,
+              occurredAt: DateTime.makeUnsafe(now),
+              payload: {
+                providerSessionId: ProviderSessionId.make(`session:blocked-${phase}`),
+                detachedAt: DateTime.makeUnsafe(now),
+              },
+            },
+          ],
         });
-        if (projectEvent.type !== "project.created")
-          return yield* Effect.die("Expected project.created");
         const readStarted = yield* Deferred.make<void>();
         const readClosed = yield* Deferred.make<void>();
         const blockRead: Statement.Transformer = (statement) => {
@@ -605,7 +488,7 @@ it.effect.each(["high-water", "replay"] as const)(
           return Effect.succeed(statement);
         };
         const reader = yield* store
-          .streamApplicationEvents({ afterSequence: projectEvent.sequence })
+          .streamApplicationEvents({ afterSequence: threadEvent!.sequence })
           .pipe(
             Stream.provideService(Statement.CurrentTransformer, blockRead),
             Stream.runDrain,
@@ -615,9 +498,8 @@ it.effect.each(["high-water", "replay"] as const)(
         yield* Deferred.await(readStarted);
         yield* store.publishCommitted(
           Array.from({ length: LIVE_STREAM_MAX_ITEMS + 1 }, (_, index) => ({
-            ...projectEvent,
-            eventId: EventId.make(`event:blocked-${phase}:${index}`),
-            sequence: projectEvent.sequence + index + 1,
+            ...threadEvent!,
+            sequence: threadEvent!.sequence + index + 1,
           })),
         );
         yield* Deferred.await(readClosed);

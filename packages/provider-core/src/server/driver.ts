@@ -88,7 +88,7 @@ export interface ProviderInstance {
       cwd: string,
     ) => Effect.Effect<AcpRegistryListProvidersResult, AcpRegistryOperationError>;
     readonly setProvider: (
-      input: Omit<AcpRegistrySetProviderInput, "instanceId" | "projectId"> & {
+      input: Omit<AcpRegistrySetProviderInput, "instanceId"> & {
         readonly cwd: string;
       },
     ) => Effect.Effect<void, AcpRegistryOperationError>;

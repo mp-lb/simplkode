@@ -6,7 +6,6 @@ import {
   PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
   PROVIDER_SEND_TURN_SUPPORTED_IMAGE_MIME_TYPES,
 } from "./chatAttachment.ts";
-import { ProjectFaviconPath } from "./project.ts";
 import { ToolActivityNativeAppReference } from "./providerRuntime.ts";
 import { EnvironmentThemeId } from "./server.ts";
 
@@ -21,22 +20,6 @@ export const NativeAppIconReference = Schema.Union([
 export type NativeAppIconReference = typeof NativeAppIconReference.Type;
 
 export const AssetResource = Schema.Union([
-  Schema.TaggedStruct("workspace-file", {
-    threadId: ThreadId,
-    path: TrimmedNonEmptyString.check(Schema.isMaxLength(ASSET_PATH_MAX_LENGTH)),
-  }),
-  Schema.TaggedStruct("media-file", {
-    threadId: ThreadId,
-    path: TrimmedNonEmptyString.check(Schema.isMaxLength(ASSET_PATH_MAX_LENGTH)),
-    disposition: Schema.optionalKey(Schema.Literal("attachment")),
-    // Written relative to the thread's workspace, so only that host's file is meant.
-    hostOnly: Schema.optionalKey(Schema.Literal(true)),
-  }),
-  Schema.TaggedStruct("draft-workspace-file", {
-    cwd: TrimmedNonEmptyString.check(Schema.isMaxLength(ASSET_PATH_MAX_LENGTH)),
-    path: TrimmedNonEmptyString.check(Schema.isMaxLength(ASSET_PATH_MAX_LENGTH)),
-    disposition: Schema.optionalKey(Schema.Literal("attachment")),
-  }),
   Schema.TaggedStruct("attachment", {
     attachmentId: TrimmedNonEmptyString.check(Schema.isMaxLength(256)),
     fileName: Schema.optionalKey(TrimmedNonEmptyString.check(Schema.isMaxLength(255))),
@@ -49,11 +32,6 @@ export const AssetResource = Schema.Union([
     threadId: ThreadId,
     itemId: TurnItemId,
     index: NonNegativeInt,
-  }),
-  Schema.TaggedStruct("project-favicon", {
-    cwd: TrimmedNonEmptyString.check(Schema.isMaxLength(ASSET_PATH_MAX_LENGTH)),
-    // Cache-key hint only; the project projection supplies the authoritative path.
-    path: Schema.optional(ProjectFaviconPath),
   }),
   Schema.TaggedStruct("native-app-icon", {
     app: NativeAppIconReference,
@@ -144,66 +122,6 @@ export class AttachmentUploadSigningKeyError extends Schema.TaggedError<Attachme
   }
 }
 
-export class AssetWorkspaceContextNotFoundError extends Schema.TaggedError<AssetWorkspaceContextNotFoundError>()(
-  "AssetWorkspaceContextNotFoundError",
-  {
-    resource: AssetResource,
-  },
-) {
-  override get message(): string {
-    return "Workspace context was not found.";
-  }
-}
-
-export class AssetWorkspaceContextResolutionError extends Schema.TaggedError<AssetWorkspaceContextResolutionError>()(
-  "AssetWorkspaceContextResolutionError",
-  {
-    resource: AssetResource,
-    cause: Schema.Defect(),
-  },
-) {
-  override get message(): string {
-    return "Failed to resolve workspace context.";
-  }
-}
-
-export class AssetWorkspaceRootNormalizationError extends Schema.TaggedError<AssetWorkspaceRootNormalizationError>()(
-  "AssetWorkspaceRootNormalizationError",
-  {
-    resource: AssetResource,
-    cause: Schema.Defect(),
-  },
-) {
-  override get message(): string {
-    return "Failed to normalize the workspace root.";
-  }
-}
-
-export class AssetWorkspacePathValidationError extends Schema.TaggedError<AssetWorkspacePathValidationError>()(
-  "AssetWorkspacePathValidationError",
-  {
-    resource: AssetResource,
-    cause: Schema.Defect(),
-  },
-) {
-  override get message(): string {
-    return "Workspace file path must be relative to the project root.";
-  }
-}
-
-export class AssetPreviewTypeValidationError extends Schema.TaggedError<AssetPreviewTypeValidationError>()(
-  "AssetPreviewTypeValidationError",
-  {
-    resource: AssetResource,
-  },
-) {
-  override get message(): string {
-    return this.resource._tag === "media-file" || this.resource._tag === "draft-workspace-file"
-      ? "Only images, videos, audio, HTML, and PDF files can be previewed."
-      : "Only browser documents and images can be previewed.";
-  }
-}
-
 export class AssetWorkspaceAssetInspectionError extends Schema.TaggedError<AssetWorkspaceAssetInspectionError>()(
   "AssetWorkspaceAssetInspectionError",
   {
@@ -212,9 +130,7 @@ export class AssetWorkspaceAssetInspectionError extends Schema.TaggedError<Asset
   },
 ) {
   override get message(): string {
-    return this.resource._tag === "media-file"
-      ? "Failed to inspect the media file."
-      : "Failed to inspect the workspace asset.";
+    return "Failed to inspect the workspace asset.";
   }
 }
 
@@ -227,23 +143,9 @@ export class AssetWorkspaceAssetNotFoundError extends Schema.TaggedError<AssetWo
   },
 ) {
   override get message(): string {
-    return this.resource._tag === "media-file"
-      ? "Media file was not found."
-      : this.resource._tag === "tool-output-image"
-        ? "Tool output image was not found."
-        : "Workspace asset was not found.";
-  }
-}
-
-export class AssetWorkspaceResolutionError extends Schema.TaggedError<AssetWorkspaceResolutionError>()(
-  "AssetWorkspaceResolutionError",
-  {
-    resource: AssetResource,
-    cause: Schema.Defect(),
-  },
-) {
-  override get message(): string {
-    return "Failed to resolve workspace.";
+    return this.resource._tag === "tool-output-image"
+      ? "Tool output image was not found."
+      : "Workspace asset was not found.";
   }
 }
 
@@ -255,41 +157,6 @@ export class AssetAttachmentNotFoundError extends Schema.TaggedError<AssetAttach
 ) {
   override get message(): string {
     return "Attachment was not found.";
-  }
-}
-
-export class AssetProjectFaviconResolutionError extends Schema.TaggedError<AssetProjectFaviconResolutionError>()(
-  "AssetProjectFaviconResolutionError",
-  {
-    resource: AssetResource,
-    cause: Schema.Defect(),
-  },
-) {
-  override get message(): string {
-    return "Failed to resolve project favicon.";
-  }
-}
-
-export class AssetProjectFaviconInspectionError extends Schema.TaggedError<AssetProjectFaviconInspectionError>()(
-  "AssetProjectFaviconInspectionError",
-  {
-    resource: AssetResource,
-    cause: Schema.Defect(),
-  },
-) {
-  override get message(): string {
-    return "Failed to inspect the project favicon.";
-  }
-}
-
-export class AssetProjectFaviconNotFoundError extends Schema.TaggedError<AssetProjectFaviconNotFoundError>()(
-  "AssetProjectFaviconNotFoundError",
-  {
-    resource: AssetResource,
-  },
-) {
-  override get message(): string {
-    return "Project favicon was not found.";
   }
 }
 
@@ -306,18 +173,9 @@ export class AssetSigningKeyLoadError extends Schema.TaggedError<AssetSigningKey
 }
 
 export const AssetAccessError = Schema.Union([
-  AssetWorkspaceContextNotFoundError,
-  AssetWorkspaceContextResolutionError,
-  AssetWorkspaceRootNormalizationError,
-  AssetWorkspacePathValidationError,
-  AssetPreviewTypeValidationError,
   AssetWorkspaceAssetInspectionError,
   AssetWorkspaceAssetNotFoundError,
-  AssetWorkspaceResolutionError,
   AssetAttachmentNotFoundError,
-  AssetProjectFaviconResolutionError,
-  AssetProjectFaviconInspectionError,
-  AssetProjectFaviconNotFoundError,
   AssetSigningKeyLoadError,
 ]);
 export type AssetAccessError = typeof AssetAccessError.Type;

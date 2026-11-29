@@ -4,7 +4,6 @@ import {
   CheckpointScopeId,
   CommandId,
   NodeId,
-  ProjectId,
   ProviderInstanceId,
   ProviderSessionId,
   ProviderThreadId,
@@ -733,7 +732,6 @@ it.effect.each([3, 4])(
             Effect.succeed({
               thread: {
                 id: threadId,
-                projectId: ProjectId.make("project:executor-recovery"),
                 providerInstanceId: instanceId,
                 archivedAt: null,
                 deletedAt: null,

@@ -1,31 +1,26 @@
 import {
   ModelSelection,
   OrchestrationV2AppThread,
-  ProjectId,
   ProviderInstanceId,
   RuntimeMode,
 } from "@mp-lb/simplcode-contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
 import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import * as WorkspaceFolders from "../workspace/WorkspaceFolders.ts";
-import * as ProjectStore from "./ProjectStore.ts";
 
 export class RuntimePolicyResolveError extends Schema.TaggedError<RuntimePolicyResolveError>()(
   "RuntimePolicyResolveError",
   {
-    projectId: ProjectId,
     providerInstanceId: ProviderInstanceId,
     cause: Schema.optional(Schema.Defect()),
   },
 ) {
   override get message(): string {
-    return `Failed to resolve runtime policy for provider instance ${this.providerInstanceId} in project ${this.projectId}.`;
+    return `Failed to resolve runtime policy for provider instance ${this.providerInstanceId}.`;
   }
 }
 
@@ -59,17 +54,14 @@ export function providerRuntimeMode(
     : "approval-required";
 }
 
-export const layerFromProjectStore: Layer.Layer<
+// Simplcode: a thread runs in its own folder; there are no projects or tracked folders.
+export const layer: Layer.Layer<
   RuntimePolicyV2,
   never,
-  | ProjectStore.ProjectStoreV2
-  | ProviderInstanceRegistry.ProviderInstanceRegistry
-  | WorkspaceFolders.WorkspaceFolders
+  ProviderInstanceRegistry.ProviderInstanceRegistry
 > = Layer.effect(
   RuntimePolicyV2,
   Effect.gen(function* () {
-    const projects = yield* ProjectStore.ProjectStoreV2;
-    const workspaceFolders = yield* WorkspaceFolders.WorkspaceFolders;
     const providerInstances = yield* ProviderInstanceRegistry.ProviderInstanceRegistry;
     return RuntimePolicyV2.of({
       resolve: Effect.fn("RuntimePolicyV2.resolve")(function* (input) {
@@ -78,49 +70,10 @@ export const layerFromProjectStore: Layer.Layer<
           instance === undefined
             ? undefined
             : (yield* instance.snapshot.getSnapshot).supportedRuntimeModes;
-        const cwd =
-          input.thread.worktreePath ??
-          (yield* projects.get(input.thread.projectId).pipe(
-            Effect.mapError(
-              (cause) =>
-                new RuntimePolicyResolveError({
-                  projectId: input.thread.projectId,
-                  providerInstanceId: input.modelSelection.instanceId,
-                  cause,
-                }),
-            ),
-            Effect.flatMap(
-              Option.match({
-                onNone: () =>
-                  Effect.fail(
-                    new RuntimePolicyResolveError({
-                      projectId: input.thread.projectId,
-                      providerInstanceId: input.modelSelection.instanceId,
-                      cause: "Project not found.",
-                    }),
-                  ),
-                onSome: (project) => Effect.succeed(project.workspaceRoot),
-              }),
-            ),
-          ));
-        // The turn can still run in its own cwd, as a single-folder thread does.
-        const workspace = yield* workspaceFolders
-          .forThread({
-            projectId: input.thread.projectId,
-            worktreePath: input.thread.worktreePath,
-          })
-          .pipe(
-            Effect.catch((cause) =>
-              Effect.logWarning("Could not resolve the thread's tracked folders.", cause).pipe(
-                Effect.as(undefined),
-              ),
-            ),
-          );
         return ProviderAdapter.ProviderAdapterV2RuntimePolicy.make({
           runtimeMode: providerRuntimeMode(input.thread.runtimeMode, supportedRuntimeModes),
           interactionMode: input.thread.interactionMode,
-          cwd,
-          ...(workspace === undefined || workspace.folders.length === 0 ? {} : { workspace }),
+          cwd: input.thread.worktreePath,
         });
       }),
     });

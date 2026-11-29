@@ -44,7 +44,7 @@ const statements = [
   `
     CREATE INDEX idx_orchestration_events_application_high_water
       ON orchestration_events(sequence)
-      WHERE aggregate_kind = 'project' OR (application_event_version = 2 AND aggregate_kind = 'thread')
+      WHERE application_event_version = 2 AND aggregate_kind = 'thread'
   `,
   `
     CREATE INDEX idx_orchestration_events_agent_stream_sequence
@@ -77,34 +77,6 @@ const statements = [
       ON orchestration_command_receipts(result_sequence)
   `,
   `
-    CREATE TABLE projection_projects (
-      project_id TEXT PRIMARY KEY,
-      title TEXT NOT NULL,
-      workspace_root TEXT NOT NULL,
-      scripts_json TEXT NOT NULL,
-      created_at TEXT NOT NULL,
-      updated_at TEXT NOT NULL,
-      deleted_at TEXT,
-      default_model_selection_json TEXT,
-      default_thread_env_mode TEXT,
-      favicon_path TEXT,
-      auto_pull INTEGER NOT NULL DEFAULT 0,
-      project_icon_json TEXT,
-      pinned_at TEXT,
-      archived_at TEXT,
-      has_custom_title INTEGER NOT NULL DEFAULT 0,
-      tracked_folders_json TEXT NOT NULL DEFAULT '[]'
-    )
-  `,
-  `
-    CREATE INDEX idx_projection_projects_updated_at
-      ON projection_projects(updated_at)
-  `,
-  `
-    CREATE INDEX idx_projection_projects_workspace_root_deleted_at
-      ON projection_projects(workspace_root, deleted_at)
-  `,
-  `
     CREATE TABLE auth_sessions (
       session_id TEXT PRIMARY KEY,
       subject TEXT NOT NULL,
@@ -116,7 +88,6 @@ const statements = [
   `
     CREATE TABLE orchestration_v2_projection_threads (
       thread_id TEXT PRIMARY KEY,
-      project_id TEXT NOT NULL,
       title TEXT NOT NULL,
       default_provider TEXT NOT NULL,
       runtime_mode TEXT NOT NULL,
@@ -129,10 +100,6 @@ const statements = [
       payload_json TEXT NOT NULL,
       provider_instance_id TEXT
     )
-  `,
-  `
-    CREATE INDEX orchestration_v2_projection_threads_project_updated_idx
-      ON orchestration_v2_projection_threads(project_id, updated_at)
   `,
   `
     CREATE INDEX orchestration_v2_projection_threads_worktree_path_idx
@@ -698,23 +665,6 @@ const statements = [
       thread_id TEXT PRIMARY KEY,
       item_count INTEGER NOT NULL
     ) WITHOUT ROWID
-  `,
-  `
-    CREATE TABLE task_folders (
-      root TEXT PRIMARY KEY,
-      real_root TEXT NOT NULL,
-      project_id TEXT NOT NULL,
-      project_root TEXT NOT NULL,
-      anchor TEXT NOT NULL,
-      project_path TEXT NOT NULL,
-      project_is_worktree INTEGER NOT NULL,
-      repositories_json TEXT NOT NULL DEFAULT '[]',
-      created_at TEXT NOT NULL
-    )
-  `,
-  `
-    CREATE INDEX idx_task_folders_real_root
-      ON task_folders (real_root)
   `,
   `
     CREATE TRIGGER orchestration_v2_turn_item_counts_insert

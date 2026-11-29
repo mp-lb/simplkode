@@ -1,4 +1,4 @@
-import { resolveProjectSettings } from "@mp-lb/simplcode-shared/projectSettings";
+import * as OS from "node:os";
 import { isAttachmentOnlyBootstrapPrompt } from "@mp-lb/simplcode-shared/composerContextReferences";
 import {
   CommandId,
@@ -13,14 +13,12 @@ import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
-import * as Option from "effect/Option";
 import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 
 import * as ServerSettings from "../serverSettings.ts";
 import * as TextGeneration from "../textGeneration/TextGeneration.ts";
 import type { OrchestratorV2Error } from "./Orchestrator.ts";
-import * as ProjectStore from "./ProjectStore.ts";
 import * as ThreadManagementService from "./ThreadManagementService.ts";
 
 import { formatThreadTitleContext } from "@mp-lb/simplcode-provider-core/server/threadTitleContext";
@@ -38,7 +36,6 @@ export class ThreadTitleRegenerationService extends Context.Service<
     }) => Effect.Effect<
       void,
       | OrchestratorV2Error
-      | ProjectStore.ProjectStoreV2Error
       | ServerSettingsError
       | ThreadManagementService.ThreadManagementProviderInstanceDisabledError
     >;
@@ -77,7 +74,6 @@ function failureMessage(cause: Cause.Cause<unknown>): string {
 
 const make = Effect.gen(function* () {
   const threads = yield* ThreadManagementService.ThreadManagementService;
-  const projects = yield* ProjectStore.ProjectStoreV2;
   const serverSettings = yield* ServerSettings.ServerSettingsService;
   const textGeneration = yield* TextGeneration.TextGeneration;
   const fileSystem = yield* FileSystem.FileSystem;
@@ -121,11 +117,6 @@ const make = Effect.gen(function* () {
         return { status: "stale" as const };
       }
 
-      const project = yield* projects.get(projection.thread.projectId);
-      if (Option.isNone(project)) {
-        return { status: "failed" as const, message: "This thread's project no longer exists." };
-      }
-
       let context: {
         readonly message: string;
         readonly attachments: ReadonlyArray<ChatAttachment>;
@@ -153,24 +144,19 @@ const make = Effect.gen(function* () {
           message: "This thread has no messages to title yet.",
         };
       }
-      const settings = resolveProjectSettings(
-        yield* serverSettings.getSettings,
-        projection.thread.projectId,
-      ).settings;
-      // Storage cleanup removes worktrees but keeps the path; CLIs cannot spawn in a missing cwd.
+      const settings = yield* serverSettings.getSettings;
+      // CLIs cannot spawn in a missing cwd, so a thread whose folder is gone titles from a temp one.
       const worktreePath = projection.thread.worktreePath;
       const worktreeExists =
         worktreePath !== null &&
         (yield* fileSystem.exists(worktreePath).pipe(Effect.orElseSucceed(() => false)));
       const result = yield* textGeneration.generateThreadTitle({
-        cwd: worktreeExists ? worktreePath : project.value.workspaceRoot,
+        cwd: worktreeExists ? worktreePath : OS.tmpdir(),
         message: context.message,
-        projectTitle: project.value.title,
         attachments: context.attachments,
         ...(input.kind.type === "regenerate" ? { previousTitle: projection.thread.title } : {}),
         instructions: settings.threadTitleInstructions,
         modelSelection: settings.textGenerationModelSelection,
-        projectId: projection.thread.projectId,
       });
       const generatedTitle = result.title.trim();
       return generatedTitle === "New thread" ||

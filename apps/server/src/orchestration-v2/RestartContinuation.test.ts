@@ -2,7 +2,6 @@ import { assert, it } from "@effect/vitest";
 import {
   MessageId,
   NodeId,
-  ProjectId,
   ProviderDriverKind,
   ProviderInstanceId,
   ProviderSessionId,
@@ -39,14 +38,12 @@ const driver = ProviderDriverKind.make("codex");
 const providerThreadId = ProviderThreadId.make("provider-thread:restart");
 const sessionId = ProviderSessionId.make("session:restart");
 const attemptId = RunAttemptId.make("attempt:restart");
-const scratchProjectId = ProjectId.make("project:scratch");
 const now = DateTime.makeUnsafe("2026-10-03T12:00:00.000Z");
 
 function makeProjection() {
   return {
     thread: {
       id: threadId,
-      projectId: ProjectId.make("restart-project"),
       providerInstanceId: instanceId,
       archivedAt: null,
       deletedAt: null,
@@ -222,16 +219,13 @@ it("does not continue settled root runs with restart-cancelled background work",
     providerSessions: [{ ...projection.providerSessions[0]!, status: "stopped" as const }],
     providerTurns: [],
   };
-  for (const projectId of [scratchProjectId, projection.thread.projectId])
-    for (const status of ["completed", "waiting"] as const)
-      assert.isUndefined(
-        restartContinuationRun(
-          {
-            ...settled,
-            thread: { ...settled.thread, projectId },
-            runs: [{ ...settled.runs[0]!, status }],
-          }),
-      );
+  for (const status of ["completed", "waiting"] as const)
+    assert.isUndefined(
+      restartContinuationRun({
+        ...settled,
+        runs: [{ ...settled.runs[0]!, status }],
+      }),
+    );
 });
 
 it.effect.each(["completed", "waiting", "cancelled"] as const)(
@@ -275,14 +269,9 @@ it.effect.each(["completed", "waiting", "cancelled"] as const)(
     }),
 );
 
-it.effect.each([
-  [false, undefined],
-  [true, undefined],
-  [false, true],
-  [true, false],
-] as const)(
-  "atomically records restart intent with cancellation when opt-in is %s and project override is %s",
-  ([enabled, projectOverride]) =>
+it.effect.each([false, true] as const)(
+  "atomically records restart intent with cancellation when opt-in is %s",
+  (enabled) =>
     Effect.gen(function* () {
       let committed: Parameters<EventSink.EventSinkV2["Service"]["commitCommand"]>[0] | undefined;
       const recovery = yield* ProviderRuntimeRecovery.make.pipe(
@@ -290,14 +279,6 @@ it.effect.each([
           Layer.mergeAll(
             ServerSettings.layerTest({
               continueThreadsAfterServerUpdate: enabled,
-              projectSettingsOverrides:
-                projectOverride === undefined
-                  ? {}
-                  : {
-                      [ProjectId.make("restart-project")]: {
-                        continueThreadsAfterServerUpdate: projectOverride,
-                      },
-                    },
             }),
             Layer.mock(ProjectionStore.ProjectionStoreV2)({
               getRecoveryThreadIds: () => Effect.succeed([threadId]),
@@ -326,8 +307,8 @@ it.effect.each([
           (event) => event.type === "run.updated" && event.payload.status === "cancelled",
         ),
       );
-      assert.lengthOf(committed!.effects, (projectOverride ?? enabled) ? 1 : 0);
-      if (projectOverride ?? enabled)
+      assert.lengthOf(committed!.effects, enabled ? 1 : 0);
+      if (enabled)
         assert.deepEqual(committed!.effects[0]?.request, {
           type: "provider-runtime.continue",
           sourceRunId: runId,
@@ -592,25 +573,18 @@ const unacceptedFollowUp = {
 };
 
 it.effect.each([
-  ["completed", scratchProjectId, backgroundSubagent, true, ""],
-  ["waiting", ProjectId.make("restart-project"), backgroundSubagent, true, ""],
-  ["completed", ProjectId.make("restart-project"), devServer, false, ""],
-  ["waiting", scratchProjectId, devServer, false, ""],
-  [
-    "completed",
-    ProjectId.make("restart-project"),
-    backgroundSubagent,
-    true,
-    ", past a later prompt the provider never accepted",
-  ],
+  ["completed", backgroundSubagent, true, ""],
+  ["waiting", backgroundSubagent, true, ""],
+  ["completed", devServer, false, ""],
+  ["waiting", devServer, false, ""],
+  ["completed", backgroundSubagent, true, ", past a later prompt the provider never accepted"],
 ] as const)(
-  "cleans up background work of a $0 run in project $1 and wakes it only for awaited work$4",
-  ([status, projectId, background, wakes, followUp]) =>
+  "cleans up background work of a $0 run and wakes it only for awaited work$3",
+  ([status, background, wakes, followUp]) =>
     Effect.gen(function* () {
       const base = makeProjection();
       const projection = {
         ...base,
-        thread: { ...base.thread, projectId },
         runs: [
           { ...base.runs[0]!, status },
           ...(followUp === "" ? [] : [{ ...base.runs[0]!, ...unacceptedFollowUp }]),

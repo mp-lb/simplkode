@@ -17,10 +17,7 @@ import { toModelSelection } from "../translate/toModelSelection.ts";
 import { refusePlanCommand } from "./refusePlanCommand.ts";
 import { resolveAttachments } from "./resolveAttachments.ts";
 
-/**
- * Starts a session in its own hidden folder. The engine needs a project per
- * thread, so every session belongs to its scratch project, which users never see.
- */
+/** Starts a session in its own hidden scratch folder. */
 export const startSession = (
   deps: SessionsDeps,
   input: {
@@ -38,9 +35,6 @@ export const startSession = (
       input.prompt.attachments,
     );
     const config = yield* ServerConfig;
-    const project = yield* deps.engine.ensureScratchProject.pipe(
-      Effect.mapError(rejected),
-    );
     const threadId = newIds.thread();
     const folder = path.join(config.baseDir, "sessions", threadId);
     yield* fs.makeDirectory(folder, { recursive: true }).pipe(Effect.orDie);
@@ -51,7 +45,6 @@ export const startSession = (
         createdBy: "user",
         creationSource: "web",
         threadId,
-        projectId: project.projectId,
         title:
           firstLine(input.prompt.text, 80) ||
           attachments[0]?.name ||

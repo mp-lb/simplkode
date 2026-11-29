@@ -49,7 +49,6 @@ import * as OpenCodeServerLedger from "@mp-lb/simplcode-provider-opencode/server
 import * as DocumentText from "./provider/DocumentText.ts";
 import * as SecretResolver from "./secrets/SecretResolver.ts";
 import * as ProviderInstanceRegistryHydration from "./provider/ProviderInstanceRegistryHydration.ts";
-import * as ProjectSettingsOverrideSweep from "./provider/ProjectSettingsOverrideSweep.ts";
 import * as TerminalManager from "./terminal/Manager.ts";
 import * as DeviceService from "./device/DeviceService.ts";
 import * as PreviewManager from "./preview/Manager.ts";
@@ -58,18 +57,10 @@ import * as ProcessRunner from "./processRunner.ts";
 import * as ServerRuntimeStartup from "./serverRuntimeStartup.ts";
 import * as ServerOwnership from "./serverOwnership.ts";
 import * as ServerSettings from "./serverSettings.ts";
-import * as ProjectEnrichmentService from "./project/ProjectEnrichmentService.ts";
 import * as AntigravityInstallation from "./provider/AntigravityInstallation.ts";
 import * as ProviderInstallationGate from "./provider/ProviderInstallationGate.ts";
 import * as ProviderRegistry from "./provider/ProviderRegistry.ts";
 import * as UsageLimitSources from "./usage/UsageLimitSources.ts";
-import * as ProjectFaviconResolver from "./project/ProjectFaviconResolver.ts";
-import * as T3ProjectFileLoader from "./project/T3ProjectFileLoader.ts";
-import * as RepositoryIdentityResolver from "./project/RepositoryIdentityResolver.ts";
-import * as WorkspaceFolders from "./workspace/WorkspaceFolders.ts";
-import * as TaskFolderStore from "./workspace/TaskFolderStore.ts";
-import * as KnownWorkspaces from "./workspace/KnownWorkspaces.ts";
-import * as WorkspacePaths from "./workspace/WorkspacePaths.ts";
 import * as GitVcsDriver from "./vcs/GitVcsDriver.ts";
 import * as GitWorkflowService from "./git/GitWorkflowService.ts";
 import * as ServerEnvironment from "./environment/ServerEnvironment.ts";
@@ -80,7 +71,6 @@ import * as ServiceLauncherClient from "./cloud/serviceLauncherClient.ts";
 import * as DesktopTelemetryReceiver from "./resourceTelemetry/DesktopTelemetryReceiver.ts";
 import * as RuntimeLayer from "./orchestration-v2/runtimeLayer.ts";
 import * as ThreadViewers from "./orchestration-v2/ThreadViewers.ts";
-import * as ProjectStore from "./orchestration-v2/ProjectStore.ts";
 import { makePersistedServerRuntimeState } from "./serverRuntimeState.ts";
 import { closeNonPrivateNetworkConnections } from "./startupAccess.ts";
 import * as NetService from "@mp-lb/simplcode-shared/Net";
@@ -188,11 +178,6 @@ const layerPersistence = Layer.empty.pipe(Layer.provideMerge(SqlitePersistence.l
 // see no repositories, so the engine skips worktrees and branches.
 const layerGitStubs = Layer.mergeAll(GitVcsDriver.layer, GitWorkflowService.layer);
 
-const layerKnownWorkspaces = KnownWorkspaces.layer.pipe(
-  Layer.provide(ProjectStore.layer),
-  Layer.provide(GitVcsDriver.layer),
-);
-
 const layerPortScanner = PortScanner.layer.pipe(
   Layer.provide(ProcessRunner.layer),
   Layer.provide(layerBackground),
@@ -209,19 +194,6 @@ const layerPreview = Layer.empty.pipe(
 // Simplcode: device control isn't ported; the service is a stub.
 const layerDevice = DeviceService.layer;
 
-const layerWorkspace = Layer.mergeAll(
-  WorkspacePaths.layer,
-  layerKnownWorkspaces,
-  WorkspaceFolders.layer.pipe(
-    Layer.provide(Layer.merge(ProjectStore.layer, TaskFolderStore.layer)),
-  ),
-);
-
-const layerProjectFaviconResolver = ProjectFaviconResolver.layer.pipe(
-  Layer.provide(WorkspacePaths.layer),
-  Layer.provide(T3ProjectFileLoader.layer),
-);
-
 const layerServerEnvironment = ServerEnvironment.layer.pipe(Layer.provide(ServerSecretStore.layer));
 
 const layerAuth = EnvironmentAuth.layer.pipe(
@@ -237,12 +209,8 @@ const layerOrchestrationV2Runtime = RuntimeLayer.layerProduction.pipe(
 
 const layerOrchestrationApplication = layerOrchestrationV2Runtime;
 
-const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
-  Layer.effectDiscard(ProjectSettingsOverrideSweep.sweep),
-).pipe(
-  Layer.provideMerge(layerOrchestrationApplication),
+const layerRuntimeCoreDependenciesBase = layerOrchestrationApplication.pipe(
   Layer.provideMerge(RuntimeLayer.layerEventInfrastructure),
-  Layer.provideMerge(ProjectStore.layer),
   Layer.provideMerge(SecretResolver.layer),
   Layer.provideMerge(layerServerSettings),
   Layer.provideMerge(layerGitStubs),
@@ -290,10 +258,6 @@ const layerRuntimeCoreDependencies = layerRuntimeCoreDependenciesBase.pipe(
       ),
     ),
   ),
-  Layer.provideMerge(layerWorkspace),
-  Layer.provideMerge(ProjectEnrichmentService.layer),
-  Layer.provideMerge(layerProjectFaviconResolver),
-  Layer.provideMerge(RepositoryIdentityResolver.layer),
   Layer.provideMerge(layerServerEnvironment),
   Layer.provideMerge(layerAuth),
   Layer.provideMerge(

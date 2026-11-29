@@ -3,7 +3,6 @@ import { describe, expect, it } from "@effect/vitest";
 import type {
   EnvironmentId,
   OrchestrationV2ThreadShell,
-  Project,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
 import { ProviderInstanceId, RuntimeRequestId } from "@mp-lb/simplcode-contracts";
@@ -12,10 +11,6 @@ import * as DateTime from "effect/DateTime";
 import { projectThreadAwarenessV2 } from "./agentAwareness.ts";
 
 const NOW = "2026-05-22T12:00:00.000Z";
-
-const project = {
-  title: "t3code",
-} satisfies Pick<Project, "title">;
 
 describe("projectThreadAwarenessV2", () => {
   const updatedAt = DateTime.makeUnsafe(NOW);
@@ -50,7 +45,6 @@ describe("projectThreadAwarenessV2", () => {
   it("does not announce completion after a manual stop", () => {
     const input = {
       environmentId: "env-1" as EnvironmentId,
-      project,
       thread: v2Thread({ status: "completed" }),
     };
     expect(projectThreadAwarenessV2(input)?.phase).toBe("completed");
@@ -90,7 +84,6 @@ describe("projectThreadAwarenessV2", () => {
     expect(
       projectThreadAwarenessV2({
         environmentId: "env-1" as EnvironmentId,
-        project,
         thread: v2Thread({
           status: "completed",
           latestRunBackgroundWake,
@@ -106,7 +99,6 @@ describe("projectThreadAwarenessV2", () => {
       expect(
         projectThreadAwarenessV2({
           environmentId: "env-1" as EnvironmentId,
-          project,
           thread: v2Thread({
             status,
             lineage: {
@@ -124,7 +116,6 @@ describe("projectThreadAwarenessV2", () => {
     expect(
       projectThreadAwarenessV2({
         environmentId: "env-1" as EnvironmentId,
-        project,
         thread: v2Thread({ status: "cancelled", activityRunStatus: "running" }),
       }),
     ).toMatchObject({ phase: "running", headline: "Agent is working" });
@@ -150,7 +141,6 @@ describe("projectThreadAwarenessV2", () => {
     expect(
       projectThreadAwarenessV2({
         environmentId: "env-1" as EnvironmentId,
-        project,
         thread: v2Thread({ status: "completed", pendingBackgroundTasks: tasks }),
       }),
     ).toMatchObject({ phase });
@@ -159,7 +149,6 @@ describe("projectThreadAwarenessV2", () => {
   it("reports an async question as input while the run keeps working", () => {
     const input = {
       environmentId: "env-1" as EnvironmentId,
-      project,
       thread: v2Thread({
         pendingRuntimeRequest: {
           id: RuntimeRequestId.make("request-async"),
@@ -179,7 +168,6 @@ describe("projectThreadAwarenessV2", () => {
     expect(
       projectThreadAwarenessV2({
         environmentId: "env-1" as EnvironmentId,
-        project,
         thread: v2Thread({
           pendingRuntimeRequest: {
             id: RuntimeRequestId.make("request-auth-refresh"),

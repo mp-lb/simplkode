@@ -1,5 +1,4 @@
 import { makeAssistantStreamingFilter } from "./assistantStreaming.ts";
-import { resolveProjectSettings } from "@mp-lb/simplcode-shared/projectSettings";
 import {
   isSubagentAppThread,
   isOrchestrationV2WorkActive,
@@ -1117,7 +1116,7 @@ export const layer: Layer.Layer<
         };
         // Startup failure and stream shutdown can report the same attempt.
         const refreshAfterTurn = yield* Effect.cached(
-          finalizationObserver.refreshAfterTurn(input.appThread.projectId).pipe(
+          finalizationObserver.refreshAfterTurn().pipe(
             Effect.catchCause((cause) =>
               Effect.logWarning("failed to refresh pull requests after run termination", {
                 threadId: input.run.threadId,
@@ -1150,9 +1149,7 @@ export const layer: Layer.Layer<
         const responseStreamingMode = yield* Effect.gen(function* () {
           const responseStreamingMode = yield* serverSettings.getSettings.pipe(
             Effect.map(
-              (settings) =>
-                resolveProjectSettings(settings, input.appThread.projectId).settings
-                  .responseStreamingMode,
+              (settings) => settings.responseStreamingMode,
             ),
           );
           yield* input.baseline ?? captureRunBaseline(input);

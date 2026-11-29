@@ -1,11 +1,11 @@
 import { assert, describe, it, vi } from "@effect/vitest";
+import * as OS from "node:os";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import {
   CommandId,
   ChatAttachmentId,
   type ChatAttachment,
   MessageId,
-  ProjectId,
   ProviderDriverKind,
   ProviderInstanceId,
   TextGenerationError,
@@ -15,12 +15,10 @@ import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
-import * as Option from "effect/Option";
 import * as TestClock from "effect/testing/TestClock";
 import { ATTACHMENT_ONLY_BOOTSTRAP_PROMPT } from "@mp-lb/simplcode-shared/composerContextReferences";
 
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
-import * as ProjectStore from "./ProjectStore.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as TextGeneration from "../textGeneration/TextGeneration.ts";
 import { FullProviderCapabilitiesV2 } from "./testkit/FullProviderCapabilities.ts";
@@ -33,7 +31,6 @@ import * as ProviderReplayHarness from "./testkit/ProviderReplayHarness.ts";
 import { placeholderThreadTitle } from "./placeholderThreadTitle.ts";
 import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
 
-const projectId = ProjectId.make("project:title-regeneration");
 const modelSelection = {
   instanceId: ProviderInstanceId.make("codex"),
   model: "gpt-5.1-codex",
@@ -72,36 +69,11 @@ function makeHarness(
   const generateThreadTitle = vi.fn(
     options.generateTitle ?? (() => Effect.succeed({ title: "Generated title" })),
   );
-  const layerProjectedProjects = Layer.mock(ProjectStore.ProjectStoreV2)({
-    get: (requestedProjectId) =>
-      Effect.succeed(
-        requestedProjectId === projectId
-          ? Option.some({
-              projectId,
-              title: "Project",
-              workspaceRoot: "/repo",
-              defaultModelSelection: modelSelection,
-              defaultThreadEnvMode: null,
-              hasCustomTitle: false,
-              autoPull: false,
-              faviconPath: null,
-              projectIcon: null,
-              scripts: [],
-              trackedFolders: [],
-              pinnedAt: null,
-              archivedAt: null,
-              createdAt: "2026-06-20T00:00:00.000Z",
-              updatedAt: "2026-06-20T00:00:00.000Z",
-              deletedAt: null,
-            })
-          : Option.none(),
-      ),
-  });
+
   const layerTitleRegeneration = ThreadTitleRegeneration.layer.pipe(
     Layer.provide(
       Layer.mergeAll(
         layerThreadManagement,
-        layerProjectedProjects,
         Layer.mock(TextGeneration.TextGeneration)({ generateThreadTitle }),
         layerServerSettings,
         NodeServices.layer,
@@ -132,7 +104,6 @@ function createThread(input: {
       type: "thread.create",
       commandId: CommandId.make(input.command),
       threadId,
-      projectId,
       title: "Seed title",
       modelSelection,
       runtimeMode: "full-access",
@@ -224,7 +195,6 @@ describe("ThreadTitleRegenerationService", () => {
             type: "thread.create",
             commandId: CommandId.make(`command:title:${key}:create`),
             threadId,
-            projectId,
             title,
             ...(titleRenamed ? { titleRenamed } : {}),
             modelSelection,
@@ -401,7 +371,7 @@ describe("ThreadTitleRegenerationService", () => {
         const threads = yield* ThreadManagement.ThreadManagementService;
         const titleRegeneration = yield* ThreadTitleRegeneration.ThreadTitleRegenerationService;
         const cases = [
-          { name: "removed", worktreePath: "/repo-worktrees/removed-by-cleanup", cwd: "/repo" },
+          { name: "removed", worktreePath: "/repo-worktrees/removed-by-cleanup", cwd: OS.tmpdir() },
           { name: "existing", worktreePath: existingWorktree, cwd: existingWorktree },
         ];
         for (const [index, testCase] of cases.entries()) {

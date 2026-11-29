@@ -2,7 +2,6 @@ import type {
   BranchNamingOptions,
   ChatAttachment,
   ModelSelection,
-  ProjectId,
   TextGenerationError,
 } from "@mp-lb/simplcode-contracts";
 import type * as Effect from "effect/Effect";
@@ -17,7 +16,6 @@ export interface CommitMessageGenerationInput {
   includeBranch?: boolean;
   policy?: TextGenerationPolicy | undefined;
   modelSelection: ModelSelection;
-  projectId?: ProjectId | null | undefined;
 }
 
 export interface CommitMessageGenerationResult {
@@ -32,7 +30,6 @@ export interface BranchNameGenerationInput {
   message: string;
   attachments?: ReadonlyArray<ChatAttachment> | undefined;
   modelSelection: ModelSelection;
-  projectId?: ProjectId | null | undefined;
 }
 
 export interface BranchNameGenerationResult {
@@ -42,12 +39,10 @@ export interface BranchNameGenerationResult {
 export interface ThreadTitleGenerationInput {
   cwd: string;
   message: string;
-  projectTitle?: string | undefined;
   previousTitle?: string | undefined;
   attachments?: ReadonlyArray<ChatAttachment> | undefined;
   instructions?: string | undefined;
   modelSelection: ModelSelection;
-  projectId?: ProjectId | null | undefined;
 }
 
 export interface ThreadTitleGenerationResult {

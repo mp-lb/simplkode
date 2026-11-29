@@ -131,7 +131,6 @@ describe("orchestration V2 contracts", () => {
         createdBy: "user",
         creationSource: "web",
         id: "thread-1",
-        projectId: "project-1",
         title: "Thread",
         providerInstanceId: "codex",
         modelSelection: { instanceId: "codex", model: "gpt-5-codex" },

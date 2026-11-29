@@ -3,7 +3,6 @@ import {
   type EnvironmentId,
   isProviderNativeSubagentThread,
   type OrchestrationV2ThreadShell,
-  type Project,
   type RuntimeRequestId,
   type ThreadId,
 } from "@mp-lb/simplcode-contracts";
@@ -64,7 +63,6 @@ export function subagentAwaitsUser(
 export interface AgentAwarenessState {
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
-  readonly projectTitle: string;
   readonly threadTitle: string;
   readonly phase: AgentAwarenessPhase;
   readonly headline: string;
@@ -83,7 +81,6 @@ function buildAgentAwarenessDeepLink(input: {
 
 export interface ProjectThreadAwarenessV2Input {
   readonly environmentId: EnvironmentId;
-  readonly project: Pick<Project, "title">;
   readonly thread: Pick<
     OrchestrationV2ThreadShell,
     | "activityRunStatus"
@@ -105,7 +102,7 @@ export interface ProjectThreadAwarenessV2Input {
 export function projectThreadAwarenessV2(
   input: ProjectThreadAwarenessV2Input,
 ): AgentAwarenessState | null {
-  const { environmentId, project, thread } = input;
+  const { environmentId, thread } = input;
   if (!isListedThreadLineage(thread.lineage)) return null;
   const subagentRequest = input.pendingSubagentRequest ?? null;
   const phase = resolveThreadAwarenessPhaseV2(thread, subagentRequest);
@@ -122,7 +119,6 @@ export function projectThreadAwarenessV2(
   return {
     environmentId,
     threadId: thread.id,
-    projectTitle: project.title,
     threadTitle: thread.title,
     phase,
     headline: headlineForPhase(phase),

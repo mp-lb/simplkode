@@ -29,7 +29,6 @@ function dispatchWasNotAccepted(
     case "OrchestratorSubagentThreadReadOnlyError":
     case "OrchestratorProviderSelectionBusyError":
     case "ThreadManagementProviderInstanceDisabledError":
-    case "ThreadManagementWorktreeRestoreError":
       return true;
     default:
       return false;
@@ -258,14 +257,12 @@ export const launchThread = Effect.fn("ThreadMessageIntake.launchThread")(functi
         if (error._tag === "ThreadManagementProviderInstanceDisabledError") {
           return AttachmentClaims.releaseClaimedAttachments(claimed.claimedPaths);
         }
-        // The project read precedes dispatch; create-thread errors can wrap post-message reads and prove nothing alone.
+        // Launch errors can wrap post-message reads and prove nothing alone.
         const notAccepted =
-          error.operation === "resolve-project" ||
-          (error.operation === "create-thread" &&
-            (isOrchestratorError(error.cause) || isThreadManagementError(error.cause)) &&
-            // Projection errors under create-thread can occur after the message commit.
-            error.cause._tag !== "OrchestratorProjectionError" &&
-            dispatchWasNotAccepted(error.cause));
+          (isOrchestratorError(error.cause) || isThreadManagementError(error.cause)) &&
+          // Projection errors can occur after the message commit.
+          error.cause._tag !== "OrchestratorProjectionError" &&
+          dispatchWasNotAccepted(error.cause);
         return notAccepted
           ? AttachmentClaims.releaseClaimedAttachments(claimed.claimedPaths)
           : Effect.void;

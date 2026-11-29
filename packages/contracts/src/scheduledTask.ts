@@ -4,7 +4,6 @@ import {
   CommandId,
   ForwardCompatibleArray,
   IsoDateTime,
-  ProjectId,
   ScheduledTaskId,
   SecretRef,
   ThreadId,
@@ -243,7 +242,6 @@ export const ScheduledTask = Schema.Struct({
   prompt: TrimmedNonEmptyString,
   enabled: Schema.Boolean,
   schedule: ScheduledTaskSchedule,
-  projectId: ProjectId,
   threadId: Schema.NullOr(ThreadId),
   threadMode: Schema.optional(ScheduledTaskThreadMode),
   modelSelection: ModelSelection,
@@ -285,7 +283,6 @@ export const ScheduledTaskUpsertInput = Schema.Struct({
   prompt: TrimmedNonEmptyString,
   enabled: Schema.Boolean,
   schedule: ScheduledTaskUpsertSchedule,
-  projectId: ProjectId,
   /** Omitted or null: keep the stored thread, which a first run may have bound since the form opened. */
   threadId: Schema.optional(Schema.NullOr(ThreadId)),
   /** True with no `threadId`: the user cleared the thread, so the next run starts one. */

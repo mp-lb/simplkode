@@ -4,7 +4,6 @@ import * as Schema from "effect/Schema";
 import {
   EnvironmentId,
   ForwardCompatibleOptional,
-  ProjectId,
   ThreadId,
   TrimmedNonEmptyString,
 } from "./baseSchemas.ts";
@@ -226,12 +225,6 @@ export function repositoryGroupingDisplayNameOf(identity: RepositoryIdentity): s
     ? (identity.origin.displayName ?? identity.origin.canonicalKey)
     : identity.displayName;
 }
-
-export const ScopedProjectRef = Schema.Struct({
-  environmentId: EnvironmentId,
-  projectId: ProjectId,
-});
-export type ScopedProjectRef = typeof ScopedProjectRef.Type;
 
 export const ScopedThreadRef = Schema.Struct({
   environmentId: EnvironmentId,
