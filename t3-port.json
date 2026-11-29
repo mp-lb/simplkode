@@ -1075,6 +1075,16 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
+    "apps/server/src/orchestration-v2/storage/projections/canonicalProjection.ts": {
+      "source": "apps/server/src/orchestration-v2/ProjectionStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/orchestration-v2/storage/projections/controlContextReads.ts": {
+      "source": "apps/server/src/orchestration-v2/ProjectionStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
     "apps/server/src/orchestration-v2/storage/projections/deferredCommandMessage.ts": {
       "source": "apps/server/src/orchestration-v2/deferredCommandMessage.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -1082,6 +1092,81 @@
     },
     "apps/server/src/orchestration-v2/storage/projections/delegatedTaskMessage.ts": {
       "source": "apps/server/src/orchestration-v2/delegatedTaskMessage.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/orchestration-v2/storage/projections/inMemoryProjection.ts": {
+      "source": "apps/server/src/orchestration-v2/ProjectionStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/orchestration-v2/storage/projections/projectionCodecs.ts": {
+      "source": "apps/server/src/orchestration-v2/ProjectionStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/orchestration-v2/storage/projections/projectionErrors.ts": {
+      "source": "apps/server/src/orchestration-v2/ProjectionStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/orchestration-v2/storage/projections/projectionSql.ts": {
+      "source": "apps/server/src/orchestration-v2/ProjectionStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/orchestration-v2/storage/projections/projectionTypes.ts": {
+      "source": "apps/server/src/orchestration-v2/ProjectionStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/orchestration-v2/storage/projections/projectionWriter.ts": {
+      "source": "apps/server/src/orchestration-v2/ProjectionStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/orchestration-v2/storage/projections/providerBatchProjection.ts": {
+      "source": "apps/server/src/orchestration-v2/ProjectionStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/orchestration-v2/storage/projections/recordReads.ts": {
+      "source": "apps/server/src/orchestration-v2/ProjectionStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/orchestration-v2/storage/projections/recoveryReads.ts": {
+      "source": "apps/server/src/orchestration-v2/ProjectionStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/orchestration-v2/storage/projections/retainedWindow.ts": {
+      "source": "apps/server/src/orchestration-v2/ProjectionStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/orchestration-v2/storage/projections/threadRecordReads.ts": {
+      "source": "apps/server/src/orchestration-v2/ProjectionStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/orchestration-v2/storage/projections/threadShell.ts": {
+      "source": "apps/server/src/orchestration-v2/ProjectionStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/orchestration-v2/storage/projections/threadShellReads.ts": {
+      "source": "apps/server/src/orchestration-v2/ProjectionStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/orchestration-v2/storage/projections/timelineReads.ts": {
+      "source": "apps/server/src/orchestration-v2/ProjectionStore.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/orchestration-v2/storage/projections/turnItemVisibility.ts": {
+      "source": "apps/server/src/orchestration-v2/ProjectionStore.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
