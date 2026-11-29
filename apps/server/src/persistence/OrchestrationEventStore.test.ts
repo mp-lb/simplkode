@@ -313,16 +313,15 @@ layer("OrchestrationEventStore", (it) => {
         readonly payload: string;
         readonly type?: string;
         readonly threadId?: string;
-        readonly version?: number;
       }) {
         const rows = yield* sql<{ readonly sequence: number }>`
           INSERT INTO orchestration_events (
-            event_id, aggregate_kind, stream_id, stream_version, event_type,
-            occurred_at, actor_kind, payload_json, metadata_json, application_event_version
+            event_id, stream_id, stream_version, event_type,
+            occurred_at, actor_kind, payload_json, metadata_json
           ) VALUES (
-            ${input.id}, 'thread', ${input.threadId ?? threadId},
+            ${input.id}, ${input.threadId ?? threadId},
             ${streamVersion++}, ${input.type ?? "thread.metadata-updated"},
-            '2026-09-04T00:00:00.000Z', 'server', ${input.payload}, '{}', ${input.version ?? 2}
+            '2026-09-04T00:00:00.000Z', 'server', ${input.payload}, '{}'
           ) RETURNING sequence
         `;
         return rows[0]!.sequence;
@@ -337,7 +336,6 @@ layer("OrchestrationEventStore", (it) => {
         threadId: "other-replay-thread",
         payload: oversizedPayload,
       });
-      yield* insert({ id: "measured-legacy", payload: oversizedPayload, version: 1 });
       const head = yield* insert({ id: "measured-replay-02", payload: oversizedPayload });
       const later = yield* insert({ id: "measured-replay-003", payload: "{}" });
       const range = { threadId, afterSequence: baseline, throughSequence: head, maxEvents: 128 };
@@ -372,16 +370,13 @@ layer("OrchestrationEventStore", (it) => {
     }),
   );
 
-  it.effect.each([
-    ["agent", "thread"],
-    ["application", "thread"],
-  ] as const)(
-    "%s replay skips unknown %s types but rejects malformed known payloads",
-    ([reader, aggregateKind]) =>
+  it.effect.each(["agent", "application"] as const)(
+    "%s replay skips unknown thread types but rejects malformed known payloads",
+    (reader) =>
       Effect.gen(function* () {
         const store = yield* OrchestrationEventStore.OrchestrationEventStore;
         const sql = yield* SqlClient.SqlClient;
-        const streamId = ThreadId.make(`skip-unknown:${reader}:${aggregateKind}`);
+        const streamId = ThreadId.make(`skip-unknown:${reader}:thread`);
         const now = "2026-01-05T00:00:00.000Z";
         const insertRow = Effect.fnUntraced(function* (
           version: number,
@@ -390,11 +385,11 @@ layer("OrchestrationEventStore", (it) => {
         ) {
           const [row] = yield* sql<{ sequence: number }>`
           INSERT INTO orchestration_events (
-            event_id, aggregate_kind, stream_id, stream_version, event_type,
-            occurred_at, actor_kind, payload_json, metadata_json, application_event_version
+            event_id, stream_id, stream_version, event_type,
+            occurred_at, actor_kind, payload_json, metadata_json
           ) VALUES (
-            ${`${streamId}:${version}`}, ${aggregateKind}, ${streamId}, ${version}, ${eventType},
-            ${now}, 'server', ${payload}, '{}', 2
+            ${`${streamId}:${version}`}, ${streamId}, ${version}, ${eventType},
+            ${now}, 'server', ${payload}, '{}'
           ) RETURNING sequence
         `;
           return row!.sequence;

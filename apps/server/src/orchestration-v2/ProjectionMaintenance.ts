@@ -136,7 +136,7 @@ export const layer: Layer.Layer<ProjectionMaintenanceV2, never, SqlClient.SqlCli
         SELECT json_extract(event.payload_json, '$.promptSequence') AS prompt_sequence
         FROM (
           SELECT MAX(sequence) AS sequence FROM orchestration_events
-          GROUP BY aggregate_kind, stream_id
+          GROUP BY stream_id
         ) AS heads
         JOIN orchestration_events AS event ON event.sequence = heads.sequence
         WHERE heads.sequence <= ${throughSequence}
@@ -153,7 +153,6 @@ export const layer: Layer.Layer<ProjectionMaintenanceV2, never, SqlClient.SqlCli
           SELECT
             event.sequence,
             CASE
-              WHEN event.application_event_version = 1 THEN 0
               WHEN event.event_type = 'thread.created' THEN 0
               -- Codex usage history reads the selection a run attempt started with.
               WHEN event.event_type = 'run.updated'
@@ -161,8 +160,7 @@ export const layer: Layer.Layer<ProjectionMaintenanceV2, never, SqlClient.SqlCli
               -- The newest row keeps each stream's high water, stream_version, and snapshot sequence.
               WHEN event.sequence = (
                 SELECT MAX(newer.sequence) FROM orchestration_events AS newer
-                WHERE newer.aggregate_kind = event.aggregate_kind
-                  AND newer.stream_id = event.stream_id
+                WHERE newer.stream_id = event.stream_id
               ) THEN 0
               ELSE 1
             END AS prunable
@@ -248,9 +246,7 @@ export const layer: Layer.Layer<ProjectionMaintenanceV2, never, SqlClient.SqlCli
                 sql`EXISTS (
             SELECT 1 FROM orchestration_events
               INDEXED BY idx_orchestration_events_agent_stream_sequence
-            WHERE application_event_version = 2
-              AND aggregate_kind = 'thread'
-              AND stream_id = thread.thread_id
+            WHERE stream_id = thread.thread_id
               AND event_type IN ('thread.created', 'thread.deleted')
               AND json_extract(payload_json, '$.title') IS NOT ${DELETED_THREAD_TITLE}
           )`,
@@ -258,9 +254,7 @@ export const layer: Layer.Layer<ProjectionMaintenanceV2, never, SqlClient.SqlCli
                 sql`EXISTS (
                   SELECT 1 FROM orchestration_events
                     INDEXED BY idx_orchestration_events_agent_stream_sequence
-                  WHERE application_event_version = 2
-                    AND aggregate_kind = 'thread'
-                    AND stream_id = thread.thread_id
+                  WHERE stream_id = thread.thread_id
                     AND event_type NOT IN ('thread.created', 'thread.deleted')
                     AND NOT (
                       event_type = 'run.updated'
@@ -311,9 +305,7 @@ export const layer: Layer.Layer<ProjectionMaintenanceV2, never, SqlClient.SqlCli
         yield* sql`
           UPDATE orchestration_events
           SET payload_json = json_set(payload_json, '$.title', ${DELETED_THREAD_TITLE})
-          WHERE application_event_version = 2
-            AND aggregate_kind = 'thread'
-            AND stream_id = ${threadId}
+          WHERE stream_id = ${threadId}
             AND event_type IN ('thread.created', 'thread.deleted')
         `;
         // The head row only holds the stream's position, so any other head becomes the tombstone.
@@ -323,9 +315,7 @@ export const layer: Layer.Layer<ProjectionMaintenanceV2, never, SqlClient.SqlCli
           SET event_type = 'thread.deleted', payload_json = ${tombstone}, metadata_json = '{}'
           WHERE sequence = (
               SELECT MAX(sequence) FROM orchestration_events
-              WHERE application_event_version = 2
-                AND aggregate_kind = 'thread'
-                AND stream_id = ${threadId}
+              WHERE stream_id = ${threadId}
             )
             AND event_type NOT IN ('thread.created', 'thread.deleted')
             AND NOT (
@@ -347,18 +337,14 @@ export const layer: Layer.Layer<ProjectionMaintenanceV2, never, SqlClient.SqlCli
           WHERE sequence IN (
             SELECT sequence FROM orchestration_events
               INDEXED BY idx_orchestration_events_agent_stream_sequence
-            WHERE application_event_version = 2
-              AND aggregate_kind = 'thread'
-              AND stream_id = ${threadId}
+            WHERE stream_id = ${threadId}
               AND event_type NOT IN ('thread.created', 'thread.deleted')
               AND NOT (
                 event_type = 'run.updated' AND json_extract(payload_json, '$.status') = 'running'
               )
               AND sequence < (
                 SELECT MAX(sequence) FROM orchestration_events
-                WHERE application_event_version = 2
-                  AND aggregate_kind = 'thread'
-                  AND stream_id = ${threadId}
+                WHERE stream_id = ${threadId}
               )
             -- Newest first: a row borrowing its prompt goes before the anchor it borrows from.
             ORDER BY sequence DESC

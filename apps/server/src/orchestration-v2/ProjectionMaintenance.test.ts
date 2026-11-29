@@ -221,12 +221,12 @@ const insertRunningRunUpdate = (threadId: ThreadId) =>
     SqlClient.SqlClient,
     (sql) => sql<{ readonly sequence: number }>`
       INSERT INTO orchestration_events (
-        event_id, aggregate_kind, stream_id, stream_version, event_type,
-        occurred_at, actor_kind, payload_json, metadata_json, application_event_version
+        event_id, stream_id, stream_version, event_type,
+        occurred_at, actor_kind, payload_json, metadata_json
       ) VALUES (
-        'event:prune:run-running', 'thread', ${threadId},
+        'event:prune:run-running', ${threadId},
         (SELECT MAX(stream_version) + 1 FROM orchestration_events WHERE stream_id = ${threadId}),
-        'run.updated', '2026-11-01T00:00:00.000Z', 'server', '{"status":"running"}', '{}', 2
+        'run.updated', '2026-11-01T00:00:00.000Z', 'server', '{"status":"running"}', '{}'
       ) RETURNING sequence
     `,
   );

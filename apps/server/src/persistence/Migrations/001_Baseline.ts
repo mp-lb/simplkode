@@ -11,7 +11,6 @@ const statements = [
     CREATE TABLE orchestration_events (
       sequence INTEGER PRIMARY KEY AUTOINCREMENT,
       event_id TEXT NOT NULL UNIQUE,
-      aggregate_kind TEXT NOT NULL,
       stream_id TEXT NOT NULL,
       stream_version INTEGER NOT NULL,
       event_type TEXT NOT NULL,
@@ -21,45 +20,29 @@ const statements = [
       correlation_id TEXT,
       actor_kind TEXT NOT NULL,
       payload_json TEXT NOT NULL,
-      metadata_json TEXT NOT NULL,
-      application_event_version INTEGER NOT NULL DEFAULT 1
+      metadata_json TEXT NOT NULL
     )
   `,
   `
     CREATE UNIQUE INDEX idx_orch_events_stream_version
-      ON orchestration_events(aggregate_kind, stream_id, stream_version)
-  `,
-  `
-    CREATE INDEX idx_orch_events_stream_sequence
-      ON orchestration_events(aggregate_kind, stream_id, sequence)
+      ON orchestration_events(stream_id, stream_version)
   `,
   `
     CREATE INDEX idx_orch_events_command_id
       ON orchestration_events(command_id)
   `,
   `
-    CREATE INDEX idx_orchestration_events_application_sequence
-      ON orchestration_events(application_event_version, sequence)
-  `,
-  `
-    CREATE INDEX idx_orchestration_events_application_high_water
-      ON orchestration_events(sequence)
-      WHERE application_event_version = 2 AND aggregate_kind = 'thread'
-  `,
-  `
     CREATE INDEX idx_orchestration_events_agent_stream_sequence
       ON orchestration_events(stream_id, sequence)
-      WHERE application_event_version = 2 AND aggregate_kind = 'thread'
   `,
   `
     CREATE INDEX orchestration_events_v2_created_threads_idx
       ON orchestration_events(stream_id)
-      WHERE application_event_version = 2 AND aggregate_kind = 'thread' AND event_type = 'thread.created'
+      WHERE event_type = 'thread.created'
   `,
   `
     CREATE TABLE orchestration_command_receipts (
       command_id TEXT PRIMARY KEY,
-      aggregate_kind TEXT NOT NULL,
       aggregate_id TEXT NOT NULL,
       accepted_at TEXT NOT NULL,
       result_sequence INTEGER NOT NULL,
@@ -70,7 +53,7 @@ const statements = [
   `,
   `
     CREATE INDEX idx_orch_command_receipts_aggregate
-      ON orchestration_command_receipts(aggregate_kind, aggregate_id)
+      ON orchestration_command_receipts(aggregate_id)
   `,
   `
     CREATE INDEX idx_orch_command_receipts_sequence

@@ -91,7 +91,6 @@ function toApplicationReceipt(
 ): OrchestrationCommandReceipts.OrchestrationCommandReceipt {
   return {
     commandId: receipt.commandId,
-    aggregateKind: "thread",
     aggregateId: receipt.threadId,
     commandType: receipt.commandType,
     acceptedAt: DateTime.formatIso(receipt.acceptedAt),

@@ -112,13 +112,11 @@ interface ApplicationEventRow {
   readonly sequence: number;
   readonly event_id: string;
   readonly command_id: string | null;
-  readonly aggregate_kind: "thread";
   readonly stream_id: string;
   readonly event_type: string;
   readonly occurred_at: string;
   readonly payload_json: string;
   readonly metadata_json: string;
-  readonly application_event_version: number;
   readonly causation_event_id: string | null;
   readonly correlation_id: string | null;
 }
@@ -191,7 +189,6 @@ const keepKnownEventTypeRow = (row: ApplicationEventRow) =>
   isKnownOrchestrationV2EventType(row.event_type)
     ? Effect.succeed(true)
     : Effect.logWarning("Skipping an application event row with an unknown event type", {
-        aggregateKind: row.aggregate_kind,
         sequence: row.sequence,
         eventTypeLength: row.event_type.length,
       }).pipe(Effect.as(false));
@@ -226,7 +223,6 @@ const makeEventStore = Effect.gen(function* () {
     readonly threadId?: ThreadId;
     readonly commandId?: CommandId;
     readonly eventType?: OrchestrationV2DomainEvent["type"];
-    readonly onlyAgentEvents?: boolean;
     readonly limit: number;
   }) =>
     sql<ApplicationEventRow>`
@@ -234,33 +230,20 @@ const makeEventStore = Effect.gen(function* () {
         sequence,
         event_id,
         command_id,
-        aggregate_kind,
         stream_id,
         event_type,
         occurred_at,
         ${restoredPayloadJson} AS payload_json,
         metadata_json,
-        application_event_version,
         causation_event_id,
         correlation_id
       FROM orchestration_events
       ${
-        // Otherwise the sequence index wins and command lookups scan every V2 event.
-        input.commandId !== undefined
-          ? sql`INDEXED BY idx_orch_events_command_id`
-          : input.onlyAgentEvents === true
-            ? sql``
-            : sql`INDEXED BY idx_orchestration_events_application_high_water`
+        // Otherwise the sequence index wins and command lookups scan every event.
+        input.commandId !== undefined ? sql`INDEXED BY idx_orch_events_command_id` : sql``
       }
       WHERE sequence > ${input.afterSequence}
         AND sequence <= ${input.throughSequence ?? Number.MAX_SAFE_INTEGER}
-        AND (
-          ${
-            input.onlyAgentEvents === true
-              ? sql`application_event_version = 2 AND aggregate_kind = 'thread'`
-              : sql`application_event_version = 2 AND aggregate_kind = 'thread'`
-          }
-        )
         AND ${sql.and([
           ...(input.threadId === undefined ? [] : [sql`stream_id = ${input.threadId}`]),
           ...(input.commandId === undefined ? [] : [sql`command_id = ${input.commandId}`]),
@@ -302,7 +285,6 @@ const makeEventStore = Effect.gen(function* () {
           }>`
             INSERT INTO orchestration_events (
               event_id,
-              aggregate_kind,
               stream_id,
               stream_version,
               event_type,
@@ -312,18 +294,16 @@ const makeEventStore = Effect.gen(function* () {
               correlation_id,
               actor_kind,
               payload_json,
-              metadata_json,
-              application_event_version
+              metadata_json
             )
             VALUES (
               ${event.id},
-              'thread',
               ${event.threadId},
               COALESCE(
                 (
                   SELECT MAX(stream_version) + 1
                   FROM orchestration_events
-                  WHERE aggregate_kind = 'thread' AND stream_id = ${event.threadId}
+                  WHERE stream_id = ${event.threadId}
                 ),
                 0
               ),
@@ -334,8 +314,7 @@ const makeEventStore = Effect.gen(function* () {
               ${input.commandId ?? null},
               ${event.rawEventId === undefined ? "server" : "provider"},
               ${storedPayload},
-              ${yield* encodeJson(metadataForV2Event(event))},
-              2
+              ${yield* encodeJson(metadataForV2Event(event))}
             )
             RETURNING sequence${
               hint === undefined
@@ -389,7 +368,6 @@ const makeEventStore = Effect.gen(function* () {
           ...(input?.threadId === undefined ? {} : { threadId: input.threadId }),
           ...(input?.commandId === undefined ? {} : { commandId: input.commandId }),
           ...(input?.eventType === undefined ? {} : { eventType: input.eventType }),
-          onlyAgentEvents: true,
           limit: pageLimit,
         }).pipe(
           Effect.mapError(toPersistenceSqlError("OrchestrationEventStore.readAgentEvents:query")),
@@ -436,9 +414,7 @@ const makeEventStore = Effect.gen(function* () {
       FROM (
         SELECT ${restoredPayloadJson} AS payload_json, event_type
         FROM orchestration_events
-        WHERE aggregate_kind = 'thread'
-          AND stream_id = ${input.threadId}
-          AND application_event_version = 2
+        WHERE stream_id = ${input.threadId}
           AND sequence > ${input.afterSequence}
           AND sequence <= ${input.throughSequence}
         ORDER BY sequence ASC
@@ -459,12 +435,9 @@ const makeEventStore = Effect.gen(function* () {
       SELECT
         COUNT(*) AS "eventCount",
         COALESCE(SUM(octet_length(${restoredPayloadJson})), 0) AS "rawPayloadBytes"
-      FROM orchestration_events INDEXED BY idx_orchestration_events_application_high_water
+      FROM orchestration_events
       WHERE sequence > ${input.afterSequence}
         AND sequence <= ${input.throughSequence}
-        AND (
-          application_event_version = 2 AND aggregate_kind = 'thread'
-        )
     `.pipe(
       NodeSqliteClient.readOnly,
       Effect.mapError(toPersistenceSqlError("OrchestrationEventStore.getReplayStats:query")),
@@ -482,24 +455,18 @@ const makeEventStore = Effect.gen(function* () {
       FROM orchestration_events
       ${
         threadId === undefined
-          ? // The planner can otherwise pick the covering stream index and scan every agent event.
-            sql`INDEXED BY idx_orchestration_events_application_sequence`
-          : sql`INDEXED BY idx_orchestration_events_agent_stream_sequence`
+          ? sql``
+          : sql`INDEXED BY idx_orchestration_events_agent_stream_sequence WHERE stream_id = ${threadId}`
       }
-      WHERE application_event_version = 2
-        AND aggregate_kind = 'thread'
-        ${threadId === undefined ? sql`` : sql`AND stream_id = ${threadId}`}
     `.pipe(
       NodeSqliteClient.readOnly,
       Effect.map((rows) => rows[0]?.sequence ?? 0),
       Effect.mapError(toPersistenceSqlError("OrchestrationEventStore.latestAgentSequence:query")),
     );
 
-  // The OR planner otherwise scans every V2 event instead of seeking the final sequence.
   const latestApplicationSequence = sql<{ readonly sequence: number | null }>`
     SELECT MAX(sequence) AS sequence
-    FROM orchestration_events INDEXED BY idx_orchestration_events_application_high_water
-    WHERE application_event_version = 2 AND aggregate_kind = 'thread'
+    FROM orchestration_events
   `.pipe(
     NodeSqliteClient.readOnly,
     Effect.map((rows) => rows[0]?.sequence ?? 0),

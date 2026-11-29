@@ -15,7 +15,6 @@ import {
 
 export const OrchestrationCommandReceipt = Schema.Struct({
   commandId: CommandId,
-  aggregateKind: Schema.Literal("thread"),
   aggregateId: ThreadId,
   commandType: Schema.String,
   acceptedAt: IsoDateTime,
@@ -59,7 +58,6 @@ const makeOrchestrationCommandReceiptRepository = Effect.gen(function* () {
       sql`
         INSERT INTO orchestration_command_receipts (
           command_id,
-          aggregate_kind,
           aggregate_id,
           command_type,
           accepted_at,
@@ -69,7 +67,6 @@ const makeOrchestrationCommandReceiptRepository = Effect.gen(function* () {
         )
         VALUES (
           ${receipt.commandId},
-          ${receipt.aggregateKind},
           ${receipt.aggregateId},
           ${receipt.commandType},
           ${receipt.acceptedAt},
@@ -79,7 +76,6 @@ const makeOrchestrationCommandReceiptRepository = Effect.gen(function* () {
         )
         ON CONFLICT (command_id)
         DO UPDATE SET
-          aggregate_kind = excluded.aggregate_kind,
             aggregate_id = excluded.aggregate_id,
             command_type = excluded.command_type,
           accepted_at = excluded.accepted_at,
@@ -96,7 +92,6 @@ const makeOrchestrationCommandReceiptRepository = Effect.gen(function* () {
       sql`
         SELECT
           command_id AS "commandId",
-          aggregate_kind AS "aggregateKind",
           aggregate_id AS "aggregateId",
           command_type AS "commandType",
           accepted_at AS "acceptedAt",
@@ -119,7 +114,6 @@ const makeOrchestrationCommandReceiptRepository = Effect.gen(function* () {
     sql<{ readonly command_id: string }>`
       INSERT INTO orchestration_command_receipts (
         command_id,
-        aggregate_kind,
         aggregate_id,
         command_type,
         accepted_at,
@@ -129,7 +123,6 @@ const makeOrchestrationCommandReceiptRepository = Effect.gen(function* () {
       )
       VALUES (
         ${receipt.commandId},
-        ${receipt.aggregateKind},
         ${receipt.aggregateId},
         ${receipt.commandType},
         ${receipt.acceptedAt},
