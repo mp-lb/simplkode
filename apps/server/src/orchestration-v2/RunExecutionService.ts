@@ -39,6 +39,7 @@ import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 
+import * as McpSessionRegistry from "../mcp/McpSessionRegistry.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as EventSink from "./EventSink.ts";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
@@ -2065,6 +2066,15 @@ export const layer: Layer.Layer<
             Effect.forkDetach,
           );
 
+        // A provider turn is a sign that the session is still alive. Keep
+        // its already-issued MCP credential valid even when the agent goes
+        // a long time between tool calls.
+        yield* McpSessionRegistry.touchActiveMcpThread(input.run.threadId).pipe(
+          Effect.ignoreCause({
+            log: true,
+            message: "Failed to refresh MCP credential liveness.",
+          }),
+        );
         const turnInput = {
           appThread: input.appThread,
           threadId: input.run.threadId,
