@@ -5386,24 +5386,6 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
             ),
           ),
       ),
-      readThreadSnapshot: Effect.fn("OpenCode2Adapter.readThreadSnapshot")(
-        function* ({ providerThread }) {
-          const sessionId = yield* sessionIdOf(providerThread);
-          return yield* snapshotOf(providerThread, sessionId);
-        },
-        (effect, { providerThread }) =>
-          effect.pipe(
-            Effect.mapError((cause) =>
-              isProviderAdapterError(cause)
-                ? cause
-                : new ProviderAdapter.ProviderAdapterReadThreadSnapshotError({
-                    driver,
-                    providerThreadId: providerThread.id,
-                    cause,
-                  }),
-            ),
-          ),
-      ),
       rollbackThread: Effect.fn("OpenCode2Adapter.rollbackThread")(
         function* (rollbackInput) {
           const { providerThread, target } = rollbackInput;

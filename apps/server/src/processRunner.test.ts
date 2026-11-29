@@ -22,7 +22,7 @@ import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
 import { SpawnExecutableResolution } from "@mp-lb/simplcode-shared/shell";
 
 import * as ProcessLauncher from "./process/ProcessLauncher.ts";
-import * as ProcessRunner from "./processRunner.ts";
+import * as ProcessRunner from "@mp-lb/simplcode-provider-core/server/processRunner";
 
 type ChildProcessCommand = {
   readonly command: string;

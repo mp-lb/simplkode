@@ -1,10 +1,21 @@
+// Modified from T3 Code: this file is the root of Simplcode's provider contract. Every provider
+// package exports one ProviderDriver; the server registers it and talks to its instances only
+// through the types below. See docs/internals/providers/README.md.
+//
+// - ProviderDriver: config schema, defaults and `create`, plus the optional usage reader.
+// - ProviderInstance: one configured provider. Its `snapshot` (ManagedServerProvider, snapshot.ts)
+//   carries status, sign-in state, models, version and usage limits; `orchestrationAdapter`
+//   (ProviderAdapterV2, ProviderAdapter.ts) runs turns and streams events, and declares
+//   capabilities (subagents, native goals, rollback, steering, approvals, MCP tools) through
+//   getCapabilities; the snapshot also lists the access levels it can enforce. `auth`
+//   (auth.ts) signs in where the provider can; `afterUpdate` and the snapshot's maintenance
+//   cover installing and updating; `textGeneration` writes titles.
+// - ProviderHost (ProviderHost.ts): what the server gives providers: paths, settings,
+//   attachments, credentials and version compatibility.
+//
 // Context tags are runtime singletons; drivers need multiple instances.
 import type {
   ProviderConsumeResetCreditOutcome,
-  AcpRegistryListSessionsResult,
-  AcpRegistryListProvidersResult,
-  AcpRegistryOperationError,
-  AcpRegistrySetProviderInput,
   ProviderDriverKind,
   ResolvedProviderInstanceEnvironment,
   ProviderInstanceId,
@@ -74,29 +85,6 @@ export interface ProviderInstance {
   readonly orchestrationAdapter: ProviderAdapter.ProviderAdapterV2["Service"];
   readonly textGeneration: ProviderTextGeneration;
   readonly auth?: ProviderAuthController;
-  readonly acpSessionManagement?: {
-    readonly listSessions: (input: {
-      readonly cwd: string;
-      readonly cursor?: string;
-    }) => Effect.Effect<AcpRegistryListSessionsResult, AcpRegistryOperationError>;
-    readonly logout: (cwd: string) => Effect.Effect<void, AcpRegistryOperationError>;
-    readonly deleteSession: (input: {
-      readonly cwd: string;
-      readonly sessionId: string;
-    }) => Effect.Effect<void, AcpRegistryOperationError>;
-    readonly listProviders: (
-      cwd: string,
-    ) => Effect.Effect<AcpRegistryListProvidersResult, AcpRegistryOperationError>;
-    readonly setProvider: (
-      input: Omit<AcpRegistrySetProviderInput, "instanceId"> & {
-        readonly cwd: string;
-      },
-    ) => Effect.Effect<void, AcpRegistryOperationError>;
-    readonly disableProvider: (input: {
-      readonly cwd: string;
-      readonly providerId: string;
-    }) => Effect.Effect<void, AcpRegistryOperationError>;
-  };
 }
 
 export interface ProviderContinuationIdentity {

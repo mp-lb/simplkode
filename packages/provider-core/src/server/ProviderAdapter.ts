@@ -23,7 +23,6 @@ import {
   ProviderInteractionMode,
   ProviderDriverKind,
   ProviderInstanceId,
-  ProviderMcpSignInError,
   PositiveInt,
   ProviderUserInputAnswers,
   ProviderSessionId,
@@ -342,19 +341,6 @@ export class ProviderAdapterEnsureThreadError extends Schema.TaggedError<Provide
   }
 }
 
-export class ProviderAdapterReadThreadSnapshotError extends Schema.TaggedError<ProviderAdapterReadThreadSnapshotError>()(
-  "ProviderAdapterReadThreadSnapshotError",
-  {
-    driver: ProviderDriverKind,
-    providerThreadId: ProviderThreadId,
-    cause: Schema.optional(Schema.Defect()),
-  },
-) {
-  override get message(): string {
-    return `Failed to read ${this.driver} provider thread snapshot ${this.providerThreadId}.`;
-  }
-}
-
 export class ProviderAdapterRollbackThreadError extends Schema.TaggedError<ProviderAdapterRollbackThreadError>()(
   "ProviderAdapterRollbackThreadError",
   {
@@ -495,6 +481,8 @@ export class ProviderAdapterProtocolError extends Schema.TaggedError<ProviderAda
     reason: Schema.optional(ProviderAdapterFailureReason),
     cause: Schema.optional(Schema.Defect()),
     payload: Schema.optional(Schema.Unknown),
+    /** The agent received no part of the turn, so context staged for it is still unsent. */
+    refusedBeforePrompt: Schema.optional(Schema.Boolean),
   },
 ) {
   override get message(): string {
@@ -511,6 +499,21 @@ export class ProviderAdapterSessionStoppedError extends Schema.TaggedError<Provi
   }
 }
 
+/** Building an instance's adapter failed. */
+export class ProviderAdapterDriverCreateError extends Schema.TaggedError<ProviderAdapterDriverCreateError>()(
+  "ProviderAdapterDriverCreateError",
+  {
+    driver: ProviderDriverKind,
+    instanceId: ProviderInstanceId,
+    detail: Schema.String,
+    cause: Schema.optional(Schema.Defect()),
+  },
+) {
+  override get message(): string {
+    return `Failed to create orchestration-v2 provider adapter ${this.instanceId} (${this.driver}): ${this.detail}`;
+  }
+}
+
 export const ProviderAdapterV2Error = Schema.Union([
   ProviderAdapterCapabilitiesError,
   ProviderAdapterOpenSessionError,
@@ -518,7 +521,6 @@ export const ProviderAdapterV2Error = Schema.Union([
   ProviderAdapterResumeThreadError,
   ProviderAdapterThreadInUseError,
   ProviderAdapterEnsureThreadError,
-  ProviderAdapterReadThreadSnapshotError,
   ProviderAdapterRollbackThreadError,
   ProviderAdapterTurnStartError,
   ProviderResumeUnsupportedError,
@@ -625,10 +627,6 @@ export interface ProviderAdapterV2ThreadSnapshot {
   readonly providerPayload?: unknown;
 }
 
-export interface ProviderAdapterV2ReadThreadSnapshotInput {
-  readonly providerThread: OrchestrationV2ProviderThread;
-}
-
 export type ProviderAdapterV2RollbackTarget =
   | {
       readonly type: "thread_start";
@@ -664,21 +662,6 @@ export interface ProviderAdapterV2HistoricalContext {
  * on; `complete` takes the address the browser was sent back to afterwards,
  * usually a localhost page that may sit on another machine, and finishes here.
  */
-export interface ProviderAdapterV2McpSignIn {
-  readonly start: (input: {
-    readonly providerThread: OrchestrationV2ProviderThread;
-    readonly server: string;
-  }) => Effect.Effect<
-    { readonly authorizationUrl: string | null },
-    ProviderMcpSignInError | ProviderAdapterV2Error
-  >;
-  readonly complete: (input: {
-    readonly providerThread: OrchestrationV2ProviderThread;
-    readonly server: string;
-    readonly callbackUrl: string;
-  }) => Effect.Effect<void, ProviderMcpSignInError | ProviderAdapterV2Error>;
-}
-
 export type ProviderAdapterV2SubagentOutcome = {
   readonly status: "completed" | "failed" | "cancelled";
   readonly completedAt: NonNullable<OrchestrationV2Subagent["completedAt"]>;
@@ -690,8 +673,6 @@ export interface ProviderAdapterV2SessionRuntime {
   readonly driver: ProviderDriverKind;
   readonly providerSessionId: ProviderSessionId;
   readonly providerSession: OrchestrationV2ProviderSession;
-  /** False keeps conversations alive when the provider cannot restore them after a restart. */
-  readonly canResumeAfterRestart?: boolean;
   readonly events: Stream.Stream<ProviderAdapterV2Event, ProviderAdapterV2Error>;
   /** Manager runtimes broadcast independent subscriptions; adapters may expose only a single-consumer stream. */
   readonly subscribeEvents?: Effect.Effect<ProviderAdapterV2EventSubscription>;
@@ -791,15 +772,6 @@ export interface ProviderAdapterV2SessionRuntime {
   readonly respondToRuntimeRequest: (
     input: ProviderAdapterV2RuntimeRequestResponseInput,
   ) => Effect.Effect<void, ProviderAdapterV2Error>;
-  readonly readThreadSnapshot: (
-    input: ProviderAdapterV2ReadThreadSnapshotInput,
-  ) => Effect.Effect<ProviderAdapterV2ThreadSnapshot, ProviderAdapterV2Error>;
-  readonly uploadFeedback?: (input: {
-    readonly providerThread: OrchestrationV2ProviderThread;
-    readonly reason?: string;
-  }) => Effect.Effect<{ readonly feedbackId: string }, ProviderAdapterV2Error>;
-  /** Absent when the agent has no way to sign an MCP server in. */
-  readonly mcpSignIn?: ProviderAdapterV2McpSignIn;
   readonly rollbackThread: (
     input: ProviderAdapterV2RollbackThreadInput,
   ) => Effect.Effect<ProviderAdapterV2ThreadSnapshot, ProviderAdapterV2Error>;

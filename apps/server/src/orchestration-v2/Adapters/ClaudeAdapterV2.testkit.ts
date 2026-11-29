@@ -23,8 +23,8 @@ import * as ServerConfig from "../../config.ts";
 import * as ClaudeAdapterV2 from "./ClaudeAdapterV2.ts";
 import { claudeTaskOutputRoot } from "./ClaudeTaskOutputTail.ts";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import * as ProviderInstallationGate from "../../provider/ProviderInstallationGate.ts";
-import { ProviderAdapterDriverCreateError } from "@mp-lb/simplcode-provider-core/server/adapterDriver";
+import * as ProviderInstallationGate from "@mp-lb/simplcode-provider-core/server/ProviderInstallationGate";
+import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
 import * as ProviderAdapterRegistry from "../ProviderAdapterRegistry.ts";
 import {
   makeReplayServerConfig,
@@ -155,7 +155,7 @@ const ClaudeAgentSdkReplayError = Schema.Union([
 type ClaudeAgentSdkReplayError = typeof ClaudeAgentSdkReplayError.Type;
 const ClaudeOrchestratorReplayHarnessError = Schema.Union([
   ClaudeAgentSdkReplayError,
-  ProviderAdapterDriverCreateError,
+  ProviderAdapter.ProviderAdapterDriverCreateError,
 ]);
 type ClaudeOrchestratorReplayHarnessError = typeof ClaudeOrchestratorReplayHarnessError.Type;
 

@@ -14,7 +14,7 @@ import * as ServerSettings from "../serverSettings.ts";
 import type { ProviderTextGeneration } from "@mp-lb/simplcode-provider-core/server/textGeneration";
 import { TextGenerationError } from "@mp-lb/simplcode-contracts";
 
-import * as ProviderInstallationGate from "../provider/ProviderInstallationGate.ts";
+import * as ProviderInstallationGate from "@mp-lb/simplcode-provider-core/server/ProviderInstallationGate";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
 import type { ProviderInstance } from "@mp-lb/simplcode-provider-core/server/driver";
 import * as TextGenerators from "./TextGenerators.ts";

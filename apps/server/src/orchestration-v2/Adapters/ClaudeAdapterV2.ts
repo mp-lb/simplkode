@@ -3,7 +3,7 @@ import {
   mcpToolResultOutput,
   toolOutputImages,
 } from "@mp-lb/simplcode-shared/toolOutput";
-import { makeProviderTextDeltaCoalescer } from "./ProviderTextDeltaCoalescer.ts";
+import { makeProviderTextDeltaCoalescer } from "@mp-lb/simplcode-provider-core/server/ProviderTextDeltaCoalescer";
 import { claudeTaskOutputRoot, tailClaudeTaskOutput } from "./ClaudeTaskOutputTail.ts";
 import {
   dynamicToolTitle,
@@ -25,7 +25,6 @@ import {
 } from "./claudeWorkflowProgress.ts";
 
 import { isWorkspaceImagePreviewPath } from "@mp-lb/simplcode-shared/filePreview";
-import { pastedUrl } from "@mp-lb/simplcode-shared/oauthCallback";
 import {
   addClaudeLedgerUsage,
   claudeLedgerDelta,
@@ -35,7 +34,7 @@ import {
   type ClaudeLedgerUsage,
   type ClaudeModelLedger,
 } from "../../provider/ClaudeTurnTokenUsage.ts";
-import { toMcpElicitationResponse } from "../../provider/McpElicitation.ts";
+import { toMcpElicitationResponse } from "@mp-lb/simplcode-provider-core/server/McpElicitation";
 import {
   type CanUseTool,
   type ElicitationRequest,
@@ -71,8 +70,8 @@ import * as NodeUtil from "node:util";
 import { parseCliArgs } from "@mp-lb/simplcode-shared/cliArgs";
 import { fromLenientJson } from "@mp-lb/simplcode-shared/schemaJson";
 import { AgentScope } from "@mp-lb/simplcode-shared/AgentScope";
-import * as ProviderProcesses from "../../process/providerProcesses.ts";
-import * as SpawnWorker from "../../process/SpawnWorker.ts";
+import * as ProviderProcesses from "@mp-lb/simplcode-provider-core/server/ProviderProcesses";
+import * as SpawnWorker from "@mp-lb/simplcode-provider-core/server/SpawnWorker";
 import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
 import { applyClaudePromptEffortPrefix } from "@mp-lb/simplcode-shared/model";
 import { compareSemverVersions } from "@mp-lb/simplcode-shared/semver";
@@ -113,7 +112,6 @@ import {
   type OrchestrationV2WebSearchResult,
   type ProviderApprovalDecision,
   type ProviderApprovalFullAccessOverride,
-  ProviderMcpSignInError,
   type ProviderApprovalOption,
   type ProviderApprovalPushHooks,
   ProviderDriverKind,
@@ -161,7 +159,7 @@ import {
   claudeProgramWasReplaced,
   resolveClaudeSdkExecutablePath,
 } from "../../provider/Drivers/ClaudeExecutable.ts";
-import * as ProviderInstallationGate from "../../provider/ProviderInstallationGate.ts";
+import * as ProviderInstallationGate from "@mp-lb/simplcode-provider-core/server/ProviderInstallationGate";
 import {
   planClaudeSkillDispatch,
   type ClaudeSkillTarget,
@@ -179,7 +177,7 @@ import {
   type CompiledClaudeModelSelection,
 } from "../../claudeModelOptions.ts";
 import * as ServerConfig from "../../config.ts";
-import * as ProcessRunner from "../../processRunner.ts";
+import * as ProcessRunner from "@mp-lb/simplcode-provider-core/server/processRunner";
 import * as ServerSettings from "../../serverSettings.ts";
 import { expandHomePath } from "@mp-lb/simplcode-provider-core/server/pathExpansion";
 import { spawnAndCollect } from "@mp-lb/simplcode-provider-core/server/snapshotProbe";
@@ -203,7 +201,7 @@ import {
 import {
   boundProviderEventForLogging,
   shouldPersistProviderEvent,
-} from "../../provider/EventNdjsonLogger.ts";
+} from "@mp-lb/simplcode-provider-core/server/providerEventLogPolicy";
 import * as ProviderEventLoggers from "@mp-lb/simplcode-provider-core/server/ProviderEventLoggers";
 import {
   claudeRateLimitEventToUpdate,
@@ -231,10 +229,7 @@ import {
 import { turnScopedSelectionTransition } from "@mp-lb/simplcode-provider-core/server/selectionTransition";
 import { providerMessageTextWithAttachmentPaths } from "@mp-lb/simplcode-provider-core/server/attachmentPrompt";
 import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import {
-  ProviderAdapterDriverCreateError,
-  type ProviderAdapterDriverCreateInput,
-} from "@mp-lb/simplcode-provider-core/server/adapterDriver";
+import type { ProviderDriverCreateInput } from "@mp-lb/simplcode-provider-core/server/driver";
 import {
   type BackgroundWorkReport,
   backgroundWorkNotification,
@@ -13904,6 +13899,7 @@ const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
                 return yield* new ProviderAdapter.ProviderAdapterProtocolError({
                   driver: CLAUDE_PROVIDER,
                   detail: CLAUDE_QUERY_ENDED_BEFORE_TURN_DETAIL,
+                  refusedBeforePrompt: true,
                   ...(querySession.exitCause === undefined
                     ? {}
                     : { cause: querySession.exitCause }),
@@ -14754,61 +14750,6 @@ const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             }
             yield* applySessionTitle(live.query, live.nativeThreadId, title);
           }),
-          mcpSignIn: {
-            start: Effect.fn("ClaudeAdapterV2.mcpSignIn.start")(function* ({
-              providerThread,
-              server,
-            }) {
-              const liveQuery = yield* liveQueryForThread(providerThread);
-              const authorizationUrl = yield* liveQuery.query.mcpAuthenticate(server).pipe(
-                Effect.mapError(
-                  () =>
-                    new ProviderMcpSignInError({
-                      server,
-                      detail: `Claude couldn't start the sign-in to ${server}.`,
-                    }),
-                ),
-              );
-              return { authorizationUrl };
-            }),
-            complete: Effect.fn("ClaudeAdapterV2.mcpSignIn.complete")(function* ({
-              providerThread,
-              server,
-              callbackUrl,
-            }) {
-              const fail = (detail: string) => new ProviderMcpSignInError({ server, detail });
-              const liveQuery = yield* liveQueryForThread(providerThread);
-              const statuses = yield* liveQuery.query.mcpServerStatus.pipe(
-                Effect.mapError(() => fail(`Claude couldn't finish the sign-in to ${server}.`)),
-              );
-              // A browser on this machine may already have finished it on Claude's own page.
-              if (statuses.find((status) => status.name === server)?.status === "connected") return;
-              const pasted = yield* Effect.try({
-                try: () => pastedUrl(callbackUrl).toString(),
-                catch: () =>
-                  fail("That isn't an address. Paste the whole address from your browser."),
-              });
-              yield* liveQuery.query
-                .mcpSubmitOAuthCallbackUrl({ server, callbackUrl: pasted })
-                .pipe(
-                  Effect.mapError(() =>
-                    fail(
-                      "Claude didn't accept that address. Paste the address your browser went to after you approved, or start again.",
-                    ),
-                  ),
-                );
-              // The CLI reconnects after its own callback page, but not after a pasted address.
-              yield* liveQuery.query
-                .reconnectMcpServer(server)
-                .pipe(
-                  Effect.mapError(() =>
-                    fail(
-                      `Signed in, but ${server} didn't reconnect. Restart the agent session to use it.`,
-                    ),
-                  ),
-                );
-            }),
-          },
           stopTask: Effect.fn("ClaudeAdapterV2.stopTask")(function* ({ providerThread, taskId }) {
             const liveQuery = yield* Ref.get(queryContext);
             const task = (yield* Ref.get(sessionSubagentsByTaskId)).get(taskId);
@@ -14987,14 +14928,6 @@ const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
                 ),
               ),
           ),
-          readThreadSnapshot: (snapshotInput) =>
-            Effect.fail(
-              new ProviderAdapter.ProviderAdapterReadThreadSnapshotError({
-                driver: CLAUDE_PROVIDER,
-                providerThreadId: snapshotInput.providerThread.id,
-                cause: "Claude V2 adapter does not implement snapshots.",
-              }),
-            ),
           rollbackThread: Effect.fn("ClaudeAdapterV2.rollbackThread")(
             function* (rollbackInput) {
               const currentTurn = yield* Ref.get(activeTurn);
@@ -15097,7 +15030,7 @@ export type ClaudeAdapterV2DriverEnv =
 
 export const createClaudeAdapterV2 = Effect.fn("ClaudeAdapterV2Driver.create")(
   function* (
-    input: ProviderAdapterDriverCreateInput<ClaudeSettings>,
+    input: ProviderDriverCreateInput<ClaudeSettings>,
     hooks: Pick<
       ClaudeAdapterV2Options,
       "scopedLimitNames" | "onUsageLimits" | "onSessionInit" | "modelCatalog" | "routeModelCatalog"
@@ -15142,7 +15075,7 @@ export const createClaudeAdapterV2 = Effect.fn("ClaudeAdapterV2Driver.create")(
     effect.pipe(
       Effect.mapError(
         (cause) =>
-          new ProviderAdapterDriverCreateError({
+          new ProviderAdapter.ProviderAdapterDriverCreateError({
             driver: CLAUDE_PROVIDER,
             instanceId: input.instanceId,
             detail: "Failed to create Claude Agent SDK adapter.",

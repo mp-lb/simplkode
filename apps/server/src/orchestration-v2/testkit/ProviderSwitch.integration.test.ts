@@ -511,8 +511,6 @@ function makeTestAdapter(input: {
           steerTurn: () => Effect.void,
           interruptTurn: () => Effect.void,
           respondToRuntimeRequest: () => Effect.void,
-          readThreadSnapshot: () =>
-            unimplemented(input.driver, "readThreadSnapshot unused in provider switch test"),
           rollbackThread: ({ providerThread }) =>
             input.rollback === undefined
               ? unimplemented(input.driver, "rollbackThread unused in provider switch test")
@@ -2251,6 +2249,7 @@ describe("orchestration v2 provider switching", () => {
       new ProviderAdapter.ProviderAdapterProtocolError({
         driver: CLAUDE_DRIVER,
         detail: "Claude provider query ended before the turn could start.",
+        refusedBeforePrompt: true,
       }),
     ],
     // ACP rejects a model it cannot select before sending the prompt.

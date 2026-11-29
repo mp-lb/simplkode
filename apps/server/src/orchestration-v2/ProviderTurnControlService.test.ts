@@ -282,7 +282,6 @@ it.effect(
             { discard: true },
           ),
         respondToRuntimeRequest: () => Effect.die("unused respondToRuntimeRequest"),
-        readThreadSnapshot: () => Effect.die("unused readThreadSnapshot"),
         rollbackThread: () => Effect.die("unused rollbackThread"),
       };
       const layerProjection = layerProjectionStore((_threadId, target) =>

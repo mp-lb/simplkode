@@ -29,7 +29,7 @@ import { ProviderDriverError } from "../Errors.ts";
 import { claudeUsageReader } from "./claudeUsage.ts";
 import { makeClaudeScopedLimitNames } from "../claudeUsageLimits.ts";
 import * as ClaudeResetCredits from "../claudeResetCredits.ts";
-import * as ResetCreditCoordinator from "../resetCreditCoordinator.ts";
+import * as ResetCreditCoordinator from "@mp-lb/simplcode-provider-core/server/resetCreditCoordinator";
 import {
   checkClaudeProviderStatus,
   makePendingClaudeProvider,

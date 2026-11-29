@@ -13,7 +13,6 @@ import * as Scope from "effect/Scope";
 import * as ModelManifest from "../provider/ModelManifest.ts";
 import { brokenRuntimeError } from "../provider/providerCompatibility.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
-import { ProviderAdapterDriverCreateError } from "@mp-lb/simplcode-provider-core/server/adapterDriver";
 import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
 
 const isProviderSetupError = Schema.is(ProviderSetupError);
@@ -37,7 +36,7 @@ class ProviderAdapterRegistryMetadataError extends Schema.TaggedError<ProviderAd
 const ProviderAdapterRegistryV2Error = Schema.Union([
   ProviderAdapterRegistryLookupError,
   ProviderAdapterRegistryMetadataError,
-  ProviderAdapterDriverCreateError,
+  ProviderAdapter.ProviderAdapterDriverCreateError,
 ]);
 type ProviderAdapterRegistryV2Error = typeof ProviderAdapterRegistryV2Error.Type;
 

@@ -107,6 +107,7 @@ function layerProviderHost(input: {
     ProviderHost.ProviderHost,
     ProviderHost.ProviderHost.of({
       compatibility: () => Effect.undefined,
+      appVersion: "0.0.0-test",
       paths: {
         cwd: process.cwd(),
         baseDir: "/t3",

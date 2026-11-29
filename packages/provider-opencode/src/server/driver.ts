@@ -343,7 +343,7 @@ export const OpenCodeDriver: ProviderDriver<
               Effect.andThen(cachedMaintenance({ fresh: true })),
             )
           : cachedMaintenance();
-    const openCodeV1Adapter = yield* OpenCodeAdapterV2.OpenCodeAdapterV2Driver.create({
+    const openCodeV1Adapter = yield* OpenCodeAdapterV2.createOpenCodeAdapterV2({
       instanceId,
       displayName,
       accentColor,

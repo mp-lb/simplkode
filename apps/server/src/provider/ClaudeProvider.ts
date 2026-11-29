@@ -23,7 +23,7 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { createModelCapabilities } from "@mp-lb/simplcode-shared/model";
 import { envTrampoline, supportsEnvChdir } from "@mp-lb/simplcode-shared/envTrampoline";
 import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
-import * as SpawnWorker from "../process/SpawnWorker.ts";
+import * as SpawnWorker from "@mp-lb/simplcode-provider-core/server/SpawnWorker";
 import { resolveSpawnCommand } from "@mp-lb/simplcode-shared/shell";
 import {
   query as claudeQuery,

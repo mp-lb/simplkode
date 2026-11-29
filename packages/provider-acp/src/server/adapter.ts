@@ -10173,7 +10173,6 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           get providerSession() {
             return providerSession;
           },
-          canResumeAfterRestart: canLoadSession || canResumeSession,
           events: Stream.fromEffectRepeat(Queue.take(events)),
           ...(flavor.getModelContextWindow === undefined
             ? {}
@@ -10825,79 +10824,6 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                   }),
               ),
             ),
-          readThreadSnapshot: Effect.fn("AcpAdapterV2.readThreadSnapshot")(
-            function* (snapshotInput) {
-              return yield* runtimeTransitionPermit.withPermit(
-                Effect.gen(function* () {
-                  yield* awaitRuntimeTeardown();
-                  useProviderThreadIdentity(snapshotInput.providerThread);
-                  yield* restartRuntimeAfterTeardownIfRequired(
-                    snapshotInput.providerThread.appThreadId,
-                  );
-                  const sessionId = yield* nativeThreadId(driver, snapshotInput.providerThread);
-                  if ((yield* Ref.get(activeSessionId)) !== sessionId) {
-                    if (!capabilities.threads.canReadThreadSnapshot) {
-                      return yield* new ProviderAdapter.ProviderAdapterProtocolError({
-                        driver,
-                        detail: "ACP driver does not support session/load snapshots",
-                      });
-                    }
-                    yield* Ref.set(snapshot, emptySnapshotState());
-                    prepareTerminalEnvironment(
-                      acpThreadEnvironment(snapshotInput.providerThread.appThreadId),
-                      sessionId,
-                    );
-                    yield* Ref.set(loadingSessionId, sessionId);
-                    const activated = yield* runtime
-                      .loadSession(sessionId)
-                      .pipe(Effect.onError(() => Ref.set(loadingSessionId, null)));
-                    rememberTerminalEnvironment(
-                      activated.sessionId,
-                      acpThreadEnvironment(snapshotInput.providerThread.appThreadId),
-                    );
-                    yield* Ref.set(activeSessionId, activated.sessionId);
-                    yield* Ref.set(loadingSessionId, null);
-                    yield* setActiveSessionSetup(activated);
-                    yield* Ref.set(activeSelection, null);
-                    yield* Ref.set(activeInteractionMode, null);
-                  }
-                  const state = yield* Ref.get(snapshot);
-                  const messages = state.order.flatMap((key) => {
-                    const message = state.messages.get(key);
-                    return message === undefined ||
-                      (message.text.trim().length === 0 && message.attachments.length === 0)
-                      ? []
-                      : [message];
-                  });
-                  const now = yield* DateTime.now;
-                  return {
-                    providerThread: {
-                      ...snapshotInput.providerThread,
-                      providerSessionId: input.providerSessionId,
-                      status: "idle" as const,
-                      updatedAt: now,
-                    },
-                    // Imports read only the transcript; turns reach orchestration as events.
-                    messages,
-                    reasoningMessageIds: [...state.reasoningIds],
-                    runtimeRequests: [],
-                    providerPayload: { protocol: ACP_PROTOCOL, sessionId },
-                  };
-                }),
-              );
-            },
-            (effect, snapshotInput) =>
-              effect.pipe(
-                Effect.mapError(
-                  (cause) =>
-                    new ProviderAdapter.ProviderAdapterReadThreadSnapshotError({
-                      driver,
-                      providerThreadId: snapshotInput.providerThread.id,
-                      cause,
-                    }),
-                ),
-              ),
-          ),
           rollbackThread: (rollbackInput) =>
             runtimeTransitionPermit
               .withPermit(

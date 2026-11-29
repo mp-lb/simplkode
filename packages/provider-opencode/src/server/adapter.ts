@@ -77,11 +77,7 @@ import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failu
 import { turnScopedSelectionTransition } from "@mp-lb/simplcode-provider-core/server/selectionTransition";
 import { providerMessageTextWithAttachmentPaths } from "@mp-lb/simplcode-provider-core/server/attachmentPrompt";
 import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import {
-  ProviderAdapterDriverCreateError,
-  type ProviderAdapterDriver,
-  type ProviderAdapterDriverCreateInput,
-} from "@mp-lb/simplcode-provider-core/server/adapterDriver";
+import type { ProviderDriverCreateInput } from "@mp-lb/simplcode-provider-core/server/driver";
 import {
   makeSubagentChildThread,
   subagentThreadTitle,
@@ -90,7 +86,6 @@ import { openCodeCommandFailed, openCodeToolOutput, openCodeToolTurnItem } from 
 
 export const OPENCODE_PROVIDER = ProviderDriverKind.make("opencode");
 const OPENCODE_SDK_PROTOCOL = "opencode-sdk.sse" as const;
-const DEFAULT_OPENCODE_SETTINGS = Schema.decodeSync(OpenCodeSettings)({});
 const OPENCODE_STOP_CONFIRM_TIMEOUT_MS = 10_000;
 
 const makeOpenCodeMessageId = Effect.fnUntraced(function* (
@@ -4324,17 +4319,6 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
                 ),
               ),
           ),
-          readThreadSnapshot: (snapshotInput) =>
-            readSnapshot(snapshotInput.providerThread).pipe(
-              Effect.mapError(
-                (cause) =>
-                  new ProviderAdapter.ProviderAdapterReadThreadSnapshotError({
-                    driver: OPENCODE_PROVIDER,
-                    providerThreadId: snapshotInput.providerThread.id,
-                    cause,
-                  }),
-              ),
-            ),
           rollbackThread: Effect.fn("OpencodeAdapter.rollbackThread")(
             function* (rollbackInput) {
               const sessionId = nativeThreadId(rollbackInput.providerThread);
@@ -4448,37 +4432,29 @@ export type OpenCodeAdapterV2DriverEnv =
   | ProviderEventLoggers.ProviderEventLoggers
   | ProviderHost.ProviderHost;
 
-export const OpenCodeAdapterV2Driver: ProviderAdapterDriver<
-  OpenCodeSettings,
-  OpenCodeAdapterV2DriverEnv
-> = {
-  driverKind: OPENCODE_PROVIDER,
-  configSchema: OpenCodeSettings,
-  defaultConfig: (): OpenCodeSettings => DEFAULT_OPENCODE_SETTINGS,
-  create: Effect.fn("OpenCodeAdapterV2Driver.create")(
-    function* (input: ProviderAdapterDriverCreateInput<OpenCodeSettings>) {
-      const hostEnvironment = yield* HostProcess.Environment;
-      const providerEventLoggers = yield* ProviderEventLoggers.ProviderEventLoggers;
-      return yield* makeOpenCodeAdapterV2({
-        instanceId: input.instanceId,
-        settings: { ...input.config, enabled: input.enabled },
-        environment: yield* mergeProviderInstanceEnvironment(input.environment, hostEnvironment),
-        ...(providerEventLoggers.native === undefined
-          ? {}
-          : { nativeEventLogger: providerEventLoggers.native }),
-      });
-    },
-    (effect, input) =>
-      effect.pipe(
-        Effect.mapError(
-          (cause) =>
-            new ProviderAdapterDriverCreateError({
-              driver: OPENCODE_PROVIDER,
-              instanceId: input.instanceId,
-              detail: "Failed to create OpenCode v2 adapter.",
-              cause,
-            }),
-        ),
+export const createOpenCodeAdapterV2 = Effect.fn("OpenCodeAdapterV2Driver.create")(
+  function* (input: ProviderDriverCreateInput<OpenCodeSettings>) {
+    const hostEnvironment = yield* HostProcess.Environment;
+    const providerEventLoggers = yield* ProviderEventLoggers.ProviderEventLoggers;
+    return yield* makeOpenCodeAdapterV2({
+      instanceId: input.instanceId,
+      settings: { ...input.config, enabled: input.enabled },
+      environment: yield* mergeProviderInstanceEnvironment(input.environment, hostEnvironment),
+      ...(providerEventLoggers.native === undefined
+        ? {}
+        : { nativeEventLogger: providerEventLoggers.native }),
+    });
+  },
+  (effect, input) =>
+    effect.pipe(
+      Effect.mapError(
+        (cause) =>
+          new ProviderAdapter.ProviderAdapterDriverCreateError({
+            driver: OPENCODE_PROVIDER,
+            instanceId: input.instanceId,
+            detail: "Failed to create OpenCode v2 adapter.",
+            cause,
+          }),
       ),
-  ),
-};
+    ),
+);

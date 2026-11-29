@@ -343,6 +343,7 @@ it.layer(NodeServices.layer)("ClaudeMaintenance", (it) => {
         Effect.provide(
           Layer.mock(ProviderHost.ProviderHost)({
             awaitServerReady: Effect.void,
+            appVersion: "0.0.0-test",
             paths: {
               cwd: f.directory,
               baseDir: f.directory,
