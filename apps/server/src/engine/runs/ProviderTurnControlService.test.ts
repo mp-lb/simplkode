@@ -422,7 +422,7 @@ it.effect("steers a running turn with its sender", () =>
     assert.equal(steered.length, 1);
     assert.equal(
       steered[0]!.message.text,
-      '[T3 Code: the agent in T3 thread "thread:steer-sender" sent this message, not the user.]\n\nWhat did the app report?',
+      '[Simplcode: the agent in Simplcode thread "thread:steer-sender" sent this message, not the user.]\n\nWhat did the app report?',
     );
   }),
 );

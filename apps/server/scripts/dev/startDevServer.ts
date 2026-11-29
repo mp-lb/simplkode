@@ -41,7 +41,7 @@ export async function startDevServer(port = 3795, existingHome?: string) {
       mode: "desktop",
       noBrowser: true,
       port,
-      t3Home: home,
+      simplcodeHome: home,
       desktopBootstrapToken: token,
       shellEnvironmentPrepared: true,
     })}\n`,
@@ -57,7 +57,8 @@ export async function startDevServer(port = 3795, existingHome?: string) {
   for (let attempt = 0; ; attempt++) {
     if (attempt === 120) throw new Error("Server never became ready");
     try {
-      if ((await fetch(`${httpBaseUrl}/.well-known/t3/environment`)).ok) break;
+      if ((await fetch(`${httpBaseUrl}/.well-known/simplcode/environment`)).ok)
+        break;
     } catch {}
     await new Promise((resolve) => setTimeout(resolve, 500));
   }

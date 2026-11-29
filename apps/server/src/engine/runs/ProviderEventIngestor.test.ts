@@ -619,7 +619,7 @@ layer("ProviderEventIngestor", (it) => {
             createdAt: now,
             updatedAt: now,
           },
-          retainedNativeTurnIds: ["turn-started-outside-t3", "kept-turn"],
+          retainedNativeTurnIds: ["turn-started-outside-simplcode", "kept-turn"],
         },
       });
 

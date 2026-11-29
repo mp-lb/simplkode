@@ -247,7 +247,7 @@ export const makeAcpClientTerminals = Effect.fn("makeAcpClientTerminals")(functi
           // Thread identity must come from the requesting session.
           const inheritedEnvironment = Object.fromEntries(
             Object.entries(options.environment ?? (yield* HostProcess.Environment)).filter(
-              ([name]) => name.toUpperCase() !== "T3CODE_THREAD_ID",
+              ([name]) => name.toUpperCase() !== "SIMPLCODE_THREAD_ID",
             ),
           );
           const sessionEnvironment = options.environmentForSession?.(request.sessionId);
@@ -291,7 +291,7 @@ export const makeAcpClientTerminals = Effect.fn("makeAcpClientTerminals")(functi
             ),
           );
 
-          const terminalId = `t3-term-${nextTerminalNumber}`;
+          const terminalId = `simplcode-term-${nextTerminalNumber}`;
           nextTerminalNumber += 1;
           const record: ManagedAcpTerminal = {
             terminalId,

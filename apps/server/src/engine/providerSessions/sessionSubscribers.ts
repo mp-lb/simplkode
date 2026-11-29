@@ -41,7 +41,7 @@ export const makeSessionSubscribers = (ctx: SessionManagerContext) => {
     const error = new ProviderAdapter.ProviderAdapterEventStreamError({
       driver: entry.runtime.driver,
       providerSessionId: entry.runtime.providerSessionId,
-      raisedByT3: true,
+      raisedByEngine: true,
       ...(detachedThreadId === undefined ? {} : { detachedThreadId }),
       cause: detail,
     });

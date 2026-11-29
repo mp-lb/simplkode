@@ -11,7 +11,7 @@ export const renderBootstrap = (input: {
     mode: "desktop",
     noBrowser: true,
     port: input.port,
-    t3Home: input.home,
+    simplcodeHome: input.home,
     desktopBootstrapToken: input.token,
     // Electron inherits the person's shell environment on every platform
     // Simplcode targets, so the server needn't hydrate PATH itself.

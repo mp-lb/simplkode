@@ -16,7 +16,7 @@ import { waitForServer } from "./waitForServer";
 export const startBackend = async (input: {
   /** apps/server/src/simplcode/main.ts, or its bundle once packaged. */
   entry: string;
-  /** The server's T3 home: database, settings, logs. */
+  /** The server's home folder: database, settings, logs. */
   home: string;
 }) => {
   const port = await findFreePort();

@@ -947,7 +947,7 @@ effectIt.effect(
           failure: {
             class: "unknown",
             message:
-              "T3 Code could not start this turn. Send the message again; if it keeps failing, check the server logs.",
+              "Simplcode could not start this turn. Send the message again; if it keeps failing, check the server logs.",
           },
         },
       ]);
@@ -2005,7 +2005,7 @@ for (const previousMessages of [[], ["/compact", " /COMPACT "]]) {
 
 /** A T3 assistant quote link, as `expandAssistantCitationsForProvider` reads it. */
 const assistantQuoteMarker = (text: string) =>
-  `[Assistant quote](t3-citation://v1/env/thread/assistant?${new URLSearchParams({
+  `[Assistant quote](simplcode-citation://v1/env/thread/assistant?${new URLSearchParams({
     text,
     start: "0",
     end: String(text.length),

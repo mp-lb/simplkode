@@ -16,8 +16,8 @@ import * as OtelEnvironment from "@mp-lb/simplcode-shared/otelEnvironment";
 import { type ReleaseChannel } from "@mp-lb/simplcode-shared/releaseResource";
 
 // Official release workflows set this telemetry channel; other builds report dev.
-// Unlike __T3CODE_BUILD_CHANNEL__, this is not the sign-in page's latest/nightly channel.
-declare const __T3CODE_TELEMETRY_CHANNEL__: ReleaseChannel | undefined;
+// Unlike __SIMPLCODE_BUILD_CHANNEL__, this is not the sign-in page's latest/nightly channel.
+declare const __SIMPLCODE_TELEMETRY_CHANNEL__: ReleaseChannel | undefined;
 
 export const DEFAULT_PORT = 3773;
 /** Simplcode's server only listens locally. */
@@ -89,7 +89,7 @@ export class ServerConfig extends Context.Service<
     readonly shellEnvironmentPrepared?: boolean | undefined;
     readonly logWebSocketEvents: boolean;
   }
->()("t3/config/ServerConfig") {
+>()("simplcode/config/ServerConfig") {
   static readonly layerTest = (
     cwd: string,
     baseDirOrPrefix: string | { readonly prefix: string },

@@ -216,7 +216,7 @@ describe("engine wire projection", () => {
     });
     expect(item.output.content[0]?.source.data).toBe(data);
 
-    const t3McpApp = {
+    const mcpApp = {
       attachmentId: "app-html",
       server: "repro",
       tool: "chart",
@@ -227,12 +227,12 @@ describe("engine wire projection", () => {
       ...item,
       toolName: "repro.chart",
       output: {
-        t3McpApp,
+        mcpApp,
         result: { content: [text, { type: "image", mimeType: "image/png", data }] },
       },
     };
     expect(projectTurnItemForDetail(appItem)).toMatchObject({
-      output: { t3McpApp, result: { content: [text, { type: "image", mimeType: "image/png" }] } },
+      output: { mcpApp, result: { content: [text, { type: "image", mimeType: "image/png" }] } },
     });
     const largeOutput = projectTurnItemForDetail(appItem);
     expect(
@@ -240,7 +240,7 @@ describe("engine wire projection", () => {
     ).not.toContain(data);
 
     const smallApp = {
-      t3McpApp,
+      mcpApp,
       result: { content: [text, { type: "image", mimeType: "image/png", data: "iVBORw0KGgo=" }] },
     };
     expect(projectTurnItemForDetail({ ...appItem, output: smallApp })).toMatchObject({
@@ -249,7 +249,7 @@ describe("engine wire projection", () => {
 
     const forged = projectTurnItemForDetail({
       ...appItem,
-      output: { t3McpApp: { ...t3McpApp, resourceUri: data }, result: { content: [text] } },
+      output: { mcpApp: { ...mcpApp, resourceUri: data }, result: { content: [text] } },
     });
     expect(
       JSON.stringify(forged.type === "dynamic_tool" ? forged.output : null).length,

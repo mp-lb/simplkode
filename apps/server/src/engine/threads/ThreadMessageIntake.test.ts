@@ -38,7 +38,7 @@ const dispatchCommand = (command: EngineCommand) =>
   ThreadMessageIntake.dispatchCommand(command);
 
 const layerIntakeTest = ServerConfig.layerTest(process.cwd(), {
-  prefix: "t3-question-intake-",
+  prefix: "simplcode-question-intake-",
 }).pipe(
   Layer.provideMerge(DocumentText.layer.pipe(Layer.provideMerge(NodeServices.layer))),
   Layer.provideMerge(ServerSettings.layerTest()),

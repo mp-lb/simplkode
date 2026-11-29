@@ -56,7 +56,7 @@ export class AuthSessionRepository extends Context.Service<
       input: GetAuthSessionByIdInput,
     ) => Effect.Effect<Option.Option<AuthSessionRecord>, AuthSessionRepositoryError>;
   }
->()("t3/persistence/AuthSessions/AuthSessionRepository") {}
+>()("simplcode/persistence/AuthSessions/AuthSessionRepository") {}
 
 const AuthSessionRawDbRow = Schema.Struct({
   sessionId: Schema.String,

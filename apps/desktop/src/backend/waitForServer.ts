@@ -7,7 +7,9 @@ export const waitForServer = async (
 
   while (Date.now() < deadline) {
     try {
-      const response = await fetch(`${httpBaseUrl}/.well-known/t3/environment`);
+      const response = await fetch(
+        `${httpBaseUrl}/.well-known/simplcode/environment`,
+      );
 
       if (response.ok) return;
     } catch {

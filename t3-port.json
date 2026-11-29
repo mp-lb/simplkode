@@ -364,7 +364,7 @@
     "apps/server/scripts/acp-mock-agent.ts": {
       "source": "apps/server/scripts/acp-mock-agent.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/scripts/acpMockCancellationState.ts": {
       "source": "apps/server/scripts/acpMockCancellationState.ts",
@@ -379,7 +379,7 @@
     "apps/server/src/assets/AssetSigner.ts": {
       "source": "apps/server/src/assets/AssetSigner.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/assets/AttachmentUpload.test.ts": {
       "source": "apps/server/src/assets/AttachmentUpload.test.ts",
@@ -424,7 +424,7 @@
     "apps/server/src/auth/ServerSecretStore.test.ts": {
       "source": "apps/server/src/auth/ServerSecretStore.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/auth/ServerSecretStore.ts": {
       "source": "apps/server/src/auth/ServerSecretStore.ts",
@@ -454,7 +454,7 @@
     "apps/server/src/background/BackgroundPolicy.ts": {
       "source": "apps/server/src/background/BackgroundPolicy.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/background/HostPowerMonitor.ts": {
       "source": "apps/server/src/background/HostPowerMonitor.ts",
@@ -469,7 +469,7 @@
     "apps/server/src/bootstrap.test.ts": {
       "source": "apps/server/src/bootstrap.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/bootstrap.ts": {
       "source": "apps/server/src/bootstrap.ts",
@@ -484,7 +484,7 @@
     "apps/server/src/compileCache.ts": {
       "source": "apps/server/src/compileCache.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/config.ts": {
       "source": "apps/server/src/config.ts",
@@ -519,7 +519,7 @@
     "apps/server/src/httpCors.ts": {
       "source": "apps/server/src/httpCors.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/httpResponseErrorGuard.test.ts": {
       "source": "apps/server/src/httpResponseErrorGuard.test.ts",
@@ -594,7 +594,7 @@
     "apps/server/src/observability/Metrics.test.ts": {
       "source": "apps/server/src/observability/Metrics.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/observability/Metrics.ts": {
       "source": "apps/server/src/observability/Metrics.ts",
@@ -604,12 +604,12 @@
     "apps/server/src/os-jank.test.ts": {
       "source": "apps/server/src/os-jank.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/os-jank.ts": {
       "source": "apps/server/src/os-jank.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/persistence/AuthSessions.ts": {
       "source": "apps/server/src/persistence/AuthSessions.ts",
@@ -669,7 +669,7 @@
     "apps/server/src/process/NonBlockingSpawner.test.ts": {
       "source": "apps/server/src/process/NonBlockingSpawner.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/process/NonBlockingSpawner.ts": {
       "source": "apps/server/src/process/NonBlockingSpawner.ts",
@@ -679,7 +679,7 @@
     "apps/server/src/process/ProcessLauncher.ts": {
       "source": "apps/server/src/process/ProcessLauncher.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/process/agentScope.ts": {
       "source": "apps/server/src/process/agentScope.ts",
@@ -689,12 +689,12 @@
     "apps/server/src/process/processLauncherWorker.ts": {
       "source": "apps/server/src/process/processLauncherWorker.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/process/providerProcesses.test.ts": {
       "source": "apps/server/src/process/providerProcesses.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/process/providerProcesses.ts": {
       "source": "apps/server/src/process/providerProcesses.ts",
@@ -724,7 +724,7 @@
     "apps/server/src/provider/DocumentText.ts": {
       "source": "apps/server/src/provider/DocumentText.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/provider/Errors.ts": {
       "source": "apps/server/src/provider/Errors.ts",
@@ -734,7 +734,7 @@
     "apps/server/src/provider/EventNdjsonLogger.test.ts": {
       "source": "apps/server/src/provider/EventNdjsonLogger.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/provider/EventNdjsonLogger.ts": {
       "source": "apps/server/src/provider/EventNdjsonLogger.ts",
@@ -769,7 +769,7 @@
     "apps/server/src/provider/ProviderCredentialStore.ts": {
       "source": "apps/server/src/provider/ProviderCredentialStore.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/provider/ProviderHostLive.ts": {
       "source": "apps/server/src/provider/ProviderHostLive.ts",
@@ -789,7 +789,7 @@
     "apps/server/src/provider/ProviderInstanceRegistryMutator.ts": {
       "source": "apps/server/src/provider/ProviderInstanceRegistryMutator.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/provider/ProviderOrchestrationAdapterInfrastructure.ts": {
       "source": "apps/server/src/provider/ProviderOrchestrationAdapterInfrastructure.ts",
@@ -824,7 +824,7 @@
     "apps/server/src/provider/providerStatusCache.test.ts": {
       "source": "apps/server/src/provider/providerStatusCache.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/provider/providerStatusCache.ts": {
       "source": "apps/server/src/provider/providerStatusCache.ts",
@@ -1149,7 +1149,7 @@
     "packages/effect-acp/src/agent.test.ts": {
       "source": "packages/effect-acp/src/agent.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/effect-acp/src/agent.ts": {
       "source": "packages/effect-acp/src/agent.ts",
@@ -1204,7 +1204,7 @@
     "packages/effect-acp/test/fixtures/acp-mock-peer.ts": {
       "source": "packages/effect-acp/test/fixtures/acp-mock-peer.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/effect-acp/test/fixtures/antigravity-initialize.json": {
       "source": "packages/effect-acp/test/fixtures/antigravity-initialize.json",
@@ -1224,7 +1224,7 @@
     "packages/provider-acp/src/server/clientPolicy.test.ts": {
       "source": "packages/provider-acp/src/server/clientPolicy.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-acp/src/server/clientPolicy.ts": {
       "source": "packages/provider-acp/src/server/clientPolicy.ts",
@@ -2004,7 +2004,7 @@
     "packages/provider-core/src/server/auth.ts": {
       "source": "packages/provider-core/src/server/auth.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-core/src/server/collectStreamText.test.ts": {
       "source": "packages/provider-core/src/server/collectStreamText.test.ts",
@@ -2019,7 +2019,7 @@
     "packages/provider-core/src/server/compatibility.ts": {
       "source": "packages/provider-core/src/server/compatibility.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-core/src/server/driver.ts": {
       "source": "packages/provider-core/src/server/driver.ts",
@@ -2049,7 +2049,7 @@
     "packages/provider-core/src/server/instanceEnvironment.test.ts": {
       "source": "packages/provider-core/src/server/instanceEnvironment.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-core/src/server/instanceEnvironment.ts": {
       "source": "packages/provider-core/src/server/instanceEnvironment.ts",
@@ -2079,7 +2079,7 @@
     "packages/provider-core/src/server/managedProvider.ts": {
       "source": "packages/provider-core/src/server/managedProvider.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-core/src/server/mcpSession.ts": {
       "source": "packages/provider-core/src/server/mcpSession.ts",
@@ -2149,7 +2149,7 @@
     "packages/provider-core/src/server/providerAuthFlow.test.ts": {
       "source": "packages/provider-core/src/server/providerAuthFlow.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-core/src/server/providerAuthFlow.ts": {
       "source": "packages/provider-core/src/server/providerAuthFlow.ts",
@@ -2204,7 +2204,7 @@
     "packages/provider-core/src/server/snapshotProbe.test.ts": {
       "source": "packages/provider-core/src/server/snapshotProbe.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-core/src/server/snapshotProbe.ts": {
       "source": "packages/provider-core/src/server/snapshotProbe.ts",
@@ -2299,12 +2299,12 @@
     "packages/provider-opencode/src/server/OpenCodeServerLedger.test.ts": {
       "source": "packages/provider-opencode/src/server/OpenCodeServerLedger.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-opencode/src/server/OpenCodeServerLedger.ts": {
       "source": "packages/provider-opencode/src/server/OpenCodeServerLedger.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-opencode/src/server/OpenCodeServerOwner.test.ts": {
       "source": "packages/provider-opencode/src/server/OpenCodeServerOwner.test.ts",
@@ -2379,7 +2379,7 @@
     "packages/provider-opencode/src/server/v2/OpenCode2Server.test.ts": {
       "source": "packages/provider-opencode/src/server/v2/OpenCode2Server.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-opencode/src/server/v2/OpenCode2Server.ts": {
       "source": "packages/provider-opencode/src/server/v2/OpenCode2Server.ts",
@@ -2464,7 +2464,7 @@
     "packages/shared/src/FeatureFlags.test.ts": {
       "source": "packages/shared/src/FeatureFlags.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/shared/src/FeatureFlags.ts": {
       "source": "packages/shared/src/FeatureFlags.ts",
@@ -2514,7 +2514,7 @@
     "packages/shared/src/atomicWrite.test.ts": {
       "source": "packages/shared/src/atomicWrite.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/shared/src/atomicWrite.ts": {
       "source": "packages/shared/src/atomicWrite.ts",
@@ -2779,7 +2779,7 @@
     "packages/shared/src/testing/providerEnv.ts": {
       "source": "packages/shared/src/testing/providerEnv.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/shared/src/threadTranscript.ts": {
       "source": "packages/shared/src/threadTranscript.ts",

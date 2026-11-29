@@ -101,10 +101,6 @@ Simplcode's runtime note is sent as the system prompt on every message (1.x), or
 10. The shell tool reports success even when the command fails.
 11. A server you connect to gets no attachments and uses its own working folder.
 
-## T3 leftovers to remove
-
-- The session instruction entry's key, `t3-code`.
-
 ## Tests
 
 - Unit tests cover the server owner and ledger, tool items, the 2.x catalog, server and service. The adapters, driver and status have no unit tests.

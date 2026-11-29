@@ -15,7 +15,7 @@ import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
 import {
   applyAntigravityAcpModelSelection,
   antigravityPermissionDisposition,
-  antigravityServesT3Code,
+  antigravityServesSimplcode,
   antigravitySessionMeta,
   antigravitySessionMode,
   buildAntigravityPrompt,
@@ -57,7 +57,7 @@ function makeModelRuntime(
   };
 }
 
-describe("antigravityServesT3Code", () => {
+describe("antigravityServesSimplcode", () => {
   // The model manifest accepts the same `v` and `agy_acp_server_` prefixes.
   it.each([
     ["1.5.0", false],
@@ -67,7 +67,7 @@ describe("antigravityServesT3Code", () => {
     ["agy_acp_server_1.5.12", true],
     ["custom", true],
   ] as const)("%s → %s", (version, serves) => {
-    expect(antigravityServesT3Code(version)).toBe(serves);
+    expect(antigravityServesSimplcode(version)).toBe(serves);
   });
 });
 
@@ -286,7 +286,7 @@ const makeAttachmentFixture = Effect.fn("AntigravityAcpSupportTest.makeAttachmen
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const attachmentsDir = yield* fs.makeTempDirectoryScoped({
-      prefix: "t3-antigravity-attachments-",
+      prefix: "simplcode-antigravity-attachments-",
     });
     // Simplcode: the server's attachment store is out of reach here; any stable path will do.
     const resolveAttachmentPath = (input: {

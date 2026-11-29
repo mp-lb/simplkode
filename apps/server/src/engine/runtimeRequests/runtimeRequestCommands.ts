@@ -38,7 +38,7 @@ const decodeUserInputAnswers = Schema.decodeUnknownEffect(
 );
 
 const RUNTIME_REQUEST_DELIVERY_FAILED_MESSAGE =
-  "T3 Code could not confirm that your answer reached the agent. If the run stays stuck, stop it and try again.";
+  "Simplcode could not confirm that your answer reached the agent. If the run stays stuck, stop it and try again.";
 
 /** Answering approvals and questions, and recording failed deliveries. */
 export const makeRuntimeRequestCommands = (

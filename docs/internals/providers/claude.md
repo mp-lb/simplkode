@@ -106,12 +106,11 @@ The system prompt is Claude Code's preset plus an appended part: Simplcode's run
 7. Bash removal-safety prompts under bypass mode are denied automatically, with guidance.
 8. A model or setting change that needs a new CLI process is refused while background work runs.
 9. A model name that matches an alias is pinned through `ANTHROPIC_DEFAULT_*_MODEL`.
+10. Claude runs with `CLAUDE_CODE_ENTRYPOINT=simplcode` (`ClaudeHome.ts`) unless the instance or the user's settings name another. Claude Code accepts any value: it acts only on the entrypoints it knows (such as `claude-desktop`, `sdk-ts` or `remote*`) and treats the rest like the SDK.
 
 ## T3 leftovers to remove
 
-- `CLAUDE_CODE_ENTRYPOINT=t3-code` (`packages/provider-claude/src/server/ClaudeHome.ts`), so Claude identifies Simplcode as T3 Code.
-- The model manifest's refresh from T3's repository.
-- Error text that names T3 Code.
+- The model manifest's refresh from T3's repository. Its entries key on T3 Code's version (`t3CodeRange`), which is why the server keeps T3's version number.
 
 ## Tests
 

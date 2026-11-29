@@ -21,7 +21,7 @@ import * as TextGenerators from "./TextGenerators.ts";
 import * as TextGenerationOperations from "@mp-lb/simplcode-provider-core/server/textGenerationOperations";
 
 export class TextGeneration extends Context.Service<TextGeneration, ProviderTextGeneration>()(
-  "t3/textGeneration/TextGeneration",
+  "simplcode/textGeneration/TextGeneration",
 ) {}
 
 type TextGenerationOp = "generateThreadTitle";

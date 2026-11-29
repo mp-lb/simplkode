@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 import { renderBootstrap } from "./renderBootstrap";
 
 describe("renderBootstrap", () => {
-  it("writes one line of T3's desktop bootstrap JSON", () => {
+  it("writes one line of the server's desktop bootstrap JSON", () => {
     const line = renderBootstrap({ port: 4100, home: "/data", token: "abc" });
 
     expect(line.endsWith("\n")).toBe(true);
     expect(JSON.parse(line)).toMatchObject({
       mode: "desktop",
       port: 4100,
-      t3Home: "/data",
+      simplcodeHome: "/data",
       desktopBootstrapToken: "abc",
     });
   });

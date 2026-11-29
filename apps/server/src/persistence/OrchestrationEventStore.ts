@@ -104,7 +104,7 @@ export class OrchestrationEventStore extends Context.Service<
       readonly filter?: (event: ApplicationStoredEvent) => boolean;
     }) => Stream.Stream<A, OrchestrationEventStoreError>;
   }
->()("t3/persistence/OrchestrationEventStore") {}
+>()("simplcode/persistence/OrchestrationEventStore") {}
 
 const READ_PAGE_SIZE = 500;
 

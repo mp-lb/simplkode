@@ -95,7 +95,7 @@ export class EnvironmentAuth extends Context.Service<
       session: Pick<AuthenticatedSession, "sessionId">,
     ) => Effect.Effect<AuthWebSocketTicketResult, ServerAuthInternalError>;
   }
->()("t3/auth/EnvironmentAuth") {}
+>()("simplcode/auth/EnvironmentAuth") {}
 
 export function parseBearerToken(request: HttpServerRequest.HttpServerRequest): string | null {
   const header = request.headers["authorization"];

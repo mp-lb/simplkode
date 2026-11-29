@@ -13,7 +13,6 @@ export default mergeConfig(
     resolve: {
       alias: {
         "@": resolve(import.meta.dirname, "./src"),
-        "~": resolve(import.meta.dirname, "./src/t3"),
       },
     },
   })

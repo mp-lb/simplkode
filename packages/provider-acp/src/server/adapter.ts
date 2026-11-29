@@ -1013,7 +1013,7 @@ function negotiatedCapabilities(
 // thread. Claude and Codex sessions set the same variable (PortScanner.AGENT_THREAD_ENV; a
 // string literal here because this package cannot reach apps/server).
 function acpThreadEnvironment(threadId: ThreadId | null): NodeJS.ProcessEnv | undefined {
-  return threadId === null ? undefined : { T3CODE_THREAD_ID: threadId };
+  return threadId === null ? undefined : { SIMPLCODE_THREAD_ID: threadId };
 }
 
 function nativeThreadId(
@@ -3087,7 +3087,7 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (
               elicitation: { form: {}, ...(flavor.onUrlElicitation ? { url: {} } : {}) },
               ...(flavor.clientCapabilitiesMeta ? { _meta: flavor.clientCapabilitiesMeta } : {}),
             },
-            clientInfo: { name: "t3-code", version: "0.0.0" },
+            clientInfo: { name: "simplcode", version: "0.0.0" },
             onTermination: (error) =>
               Effect.sync(() => agentRequests.clear()).pipe(Effect.andThen(onTermination(error))),
             ...(promptInactivityTimeoutMillis === undefined
@@ -7475,8 +7475,8 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (
               Effect.fail(
                 EffectAcpErrors.AcpRequestError.internalError(
                   disposition === "ask"
-                    ? `The active T3 runtime policy requires approval for ${operation}. Request permission with session/request_permission before retrying.`
-                    : `The active T3 runtime policy does not allow ${operation}.`,
+                    ? `The active Simplcode runtime policy requires approval for ${operation}. Request permission with session/request_permission before retrying.`
+                    : `The active Simplcode runtime policy does not allow ${operation}.`,
                 ),
               ),
             ),
@@ -9133,7 +9133,7 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (
                 recorded?.failure ??
                   makeProviderFailure({
                     class: "provider_error",
-                    message: `${flavor.runtimeHarness ?? driver} sent nothing for ${minutes} ${minutes === 1 ? "minute" : "minutes"}, so T3 Code stopped the turn and restarted the agent. Send a message to continue.`,
+                    message: `${flavor.runtimeHarness ?? driver} sent nothing for ${minutes} ${minutes === 1 ? "minute" : "minutes"}, so Simplcode stopped the turn and restarted the agent. Send a message to continue.`,
                   }),
                 recorded === undefined
                   ? undefined

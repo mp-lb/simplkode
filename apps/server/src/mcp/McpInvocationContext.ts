@@ -30,7 +30,7 @@ export interface McpInvocationScope {
 export class McpInvocationContext extends Context.Service<
   McpInvocationContext,
   McpInvocationScope
->()("t3/mcp/McpInvocationContext") {}
+>()("simplcode/mcp/McpInvocationContext") {}
 
 const threadCallerRequired = (operation: string) =>
   new OrchestratorMcpFailure({

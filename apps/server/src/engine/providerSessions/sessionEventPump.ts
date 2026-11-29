@@ -324,7 +324,7 @@ export const makeSessionEventPump = (
                 new ProviderAdapter.ProviderAdapterEventStreamError({
                   driver: entry.runtime.driver,
                   providerSessionId: entry.runtime.providerSessionId,
-                  raisedByT3: true,
+                  raisedByEngine: true,
                   cause,
                 }),
             ),
@@ -432,7 +432,7 @@ export const makeSessionEventPump = (
                           new ProviderAdapter.ProviderAdapterEventStreamError({
                             driver: entry.runtime.driver,
                             providerSessionId: entry.runtime.providerSessionId,
-                            raisedByT3: true,
+                            raisedByEngine: true,
                             cause,
                           }),
                       ),
@@ -473,7 +473,7 @@ export const makeSessionEventPump = (
                   new ProviderAdapter.ProviderAdapterEventStreamError({
                     driver: entry.runtime.driver,
                     providerSessionId: entry.runtime.providerSessionId,
-                    raisedByT3: true,
+                    raisedByEngine: true,
                     cause: "Provider event stream ended unexpectedly.",
                   }),
                 );

@@ -2,7 +2,7 @@
 const grantType = "urn:ietf:params:oauth:grant-type:token-exchange";
 
 const bootstrapTokenType =
-  "urn:t3:params:oauth:token-type:environment-bootstrap";
+  "urn:simplcode:params:oauth:token-type:environment-bootstrap";
 
 const accessTokenType = "urn:ietf:params:oauth:token-type:access_token";
 

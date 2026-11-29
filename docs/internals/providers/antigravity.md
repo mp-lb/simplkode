@@ -95,11 +95,6 @@ Simplcode's runtime note travels in the prompt: on the first message and wheneve
 5. IPv6 is required, and kernels with large memory pages fail.
 6. Edits made under full access report no changed lines.
 
-## T3 leftovers to remove
-
-- The client name sent to `agy` ("t3-code"/"T3 Code"), and error text naming T3 Code.
-- The `<t3_code_instructions>` wrapper around prompt instructions.
-
 ## Tests
 
 - Unit tests: ACP support, protocol, turn outcomes, edit locations and auth, in the package. The driver (against `apps/server/scripts/acp-mock-agent.ts`), status and installation tests run in `apps/server/src/provider/`, against the server's real host.
