@@ -314,7 +314,7 @@ export const BrowserLinkTarget = Schema.Literals(["system", "app"]);
 export type BrowserLinkTarget = typeof BrowserLinkTarget.Type;
 export const DEFAULT_BROWSER_LINK_TARGET: BrowserLinkTarget = "system";
 /**
- * Where a plain click opens a subagent, a side chat or a linked environment's thread: beside the
+ * Where a plain click opens a subagent or a linked environment's thread: beside the
  * thread you are in, or in its place. A modified click opens it in the other one.
  */
 export const SideThreadOpenTarget = Schema.Literals(["panel", "main"]);

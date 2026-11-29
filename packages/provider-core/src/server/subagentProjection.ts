@@ -49,7 +49,6 @@ export function subagentThreadTitle(input: {
 export function makeSubagentChildThread(input: {
   readonly parentThread: OrchestrationV2AppThread;
   readonly childThreadId: ThreadId;
-  readonly parentNodeId: NodeId;
   readonly activeProviderThreadId: ProviderThreadId | null;
   readonly providerInstanceId: ProviderInstanceId;
   readonly modelSelection: ModelSelection;
@@ -74,10 +73,6 @@ export function makeSubagentChildThread(input: {
       parentThreadId: input.parentThread.id,
       relationshipToParent: "subagent",
       rootThreadId: input.parentThread.lineage.rootThreadId,
-    },
-    forkedFrom: {
-      type: "node",
-      nodeId: input.parentNodeId,
     },
     createdAt: input.now,
     updatedAt: input.now,

@@ -66,19 +66,6 @@ export function assertGrokSubagentLineageOutput(
     assert.lengthOf(child.runs, 0);
     assert.lengthOf(child.providerThreads, 1);
     assert.equal(child.providerThreads[0]?.nativeThreadRef?.nativeId, expected.sessionId);
-    const forkedFrom = child.providerThreads[0]?.forkedFrom;
-    if (forkedFrom == null) {
-      throw new Error(`Grok subagent ${expected.title} is missing provider lineage`);
-    }
-    assert.notEqual(forkedFrom.providerThreadId, subagent.providerThreadId);
-    assert.isTrue(
-      parent.providerTurns.some(
-        (turn) =>
-          turn.id === forkedFrom.providerTurnId &&
-          turn.providerThreadId === forkedFrom.providerThreadId,
-      ),
-      "the native child session must fork from the parent provider turn",
-    );
     assertTurnItemTypes(child, ["user_message", "assistant_message"]);
     const assistant = child.messages.find((message) => message.role === "assistant");
     assert.isDefined(assistant);

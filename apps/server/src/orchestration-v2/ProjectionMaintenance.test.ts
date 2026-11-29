@@ -10,7 +10,6 @@ import {
   ProjectId,
   ProviderDriverKind,
   ProviderInstanceId,
-  RunId,
   ThreadId,
   TurnItemId,
 } from "@mp-lb/simplcode-contracts";
@@ -59,7 +58,6 @@ function makeThread(threadId: ThreadId, now: DateTime.Utc): OrchestrationV2AppTh
     worktreePath: null,
     activeProviderThreadId: null,
     lineage: { rootThreadId: threadId, parentThreadId: null, relationshipToParent: null },
-    forkedFrom: null,
     createdBy: "user",
     creationSource: "web",
     createdAt: now,
@@ -492,28 +490,6 @@ it.effect("a deleted thread keeps only its tombstone", () =>
   }).pipe(Effect.provide(layerTest)),
 );
 
-it.effect("a deleted run-fork source stays until its last live fork is deleted", () =>
-  Effect.gen(function* () {
-    const maintenance = yield* ProjectionMaintenance.ProjectionMaintenanceV2;
-    const now = yield* DateTime.now;
-    const source = makeThread(ThreadId.make("thread:purge-source"), now);
-    const fork: OrchestrationV2AppThread = {
-      ...makeThread(ThreadId.make("thread:purge-fork"), now),
-      forkedFrom: { type: "run", threadId: source.id, runId: RunId.make("run:purge-source") },
-    };
-    yield* writeThread(source, now);
-    yield* writeThread(fork, now);
-
-    yield* deleteThread(source, now);
-    assert.equal(yield* maintenance.purgeDeletedThread(source.id), 0);
-    assert.isAbove(yield* contentRowCount(source.id), 0);
-
-    yield* deleteThread(fork, now);
-    yield* maintenance.purgeDeletedThread(fork.id);
-    assert.equal(yield* contentRowCount(source.id), 0);
-    assert.equal(yield* contentRowCount(fork.id), 0);
-  }).pipe(Effect.provide(layerTest)),
-);
 
 it.effect("the maintenance pass purges threads deleted before purging existed", () =>
   Effect.gen(function* () {

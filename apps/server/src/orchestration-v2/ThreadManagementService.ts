@@ -96,8 +96,6 @@ export function withCreationProvenance(
       return { ...rest, ...provenance };
     }
     case "message.dispatch":
-    case "thread.fork":
-    case "thread.merge_back":
       return { ...command, ...provenance };
     default:
       return command;
@@ -428,7 +426,7 @@ export interface ThreadManagementServiceShape {
   readonly getThreadShell: Orchestrator.OrchestratorV2["Service"]["getThreadShell"];
   readonly getThreadLinkMetadata: Orchestrator.OrchestratorV2["Service"]["getThreadLinkMetadata"];
   readonly getThreadTitles: Orchestrator.OrchestratorV2["Service"]["getThreadTitles"];
-  /** Omit `projectId` to list every project's threads. Side chats are never listed. */
+  /** Omit `projectId` to list every project's threads. */
   readonly listProjectThreads: (input: {
     readonly projectId?: ProjectId | undefined;
     readonly includeSubagents: boolean;
@@ -753,10 +751,10 @@ const make = Effect.gen(function* () {
       ),
       Effect.map((threads) =>
         threads
-          .filter((thread) =>
-            input.includeSubagents
-              ? thread.lineage.sideChat !== true
-              : isListedThreadLineage(thread.lineage) && !isSubagentAppThread(thread),
+          .filter(
+            (thread) =>
+              input.includeSubagents ||
+              (isListedThreadLineage(thread.lineage) && !isSubagentAppThread(thread)),
           )
           .toSorted(
             (left, right) =>

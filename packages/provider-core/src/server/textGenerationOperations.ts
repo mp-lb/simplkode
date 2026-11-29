@@ -118,7 +118,6 @@ export function fromRunner(name: string, run: Runner): ProviderTextGeneration {
         message: input.message,
         projectTitle: input.projectTitle,
         previousTitle: input.previousTitle,
-        forkSource: input.forkSource,
         attachments: input.attachments,
         instructions: input.instructions,
       }),

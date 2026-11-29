@@ -152,7 +152,6 @@ describe("EventSink run outcomes", () => {
         worktreePath: null,
         activeProviderThreadId: null,
         lineage,
-        forkedFrom: null,
         createdAt: now,
         updatedAt: now,
         archivedAt: null,

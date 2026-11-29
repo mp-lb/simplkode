@@ -124,7 +124,6 @@ describe("orchestration V2 wire projection", () => {
           relationshipToParent: null,
           rootThreadId: threadId,
         },
-        forkedFrom: null,
         activeProviderThreadId: null,
         createdAt: now,
         updatedAt: now,

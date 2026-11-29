@@ -57,7 +57,6 @@ function makeProjection(): OrchestrationV2ThreadProjection {
       worktreePath: "/workspace/feature",
       activeProviderThreadId: null,
       lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: threadId },
-      forkedFrom: null,
       createdAt,
       updatedAt: createdAt,
       archivedAt: null,

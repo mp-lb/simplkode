@@ -7,8 +7,6 @@ import { it as effectIt } from "@effect/vitest";
 import {
   CheckpointScopeId,
   CommandId,
-  ContextHandoffId,
-  ContextTransferId,
   MessageId,
   NodeId,
   ProviderSessionId,
@@ -21,7 +19,6 @@ import {
   RunId,
   ScheduledTaskId,
   ThreadId,
-  TurnItemId,
   ProjectId,
   EnvironmentId,
   PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
@@ -57,7 +54,6 @@ import * as ProjectService from "../project/ProjectService.ts";
 import * as ProviderAuthService from "../provider/ProviderAuthService.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as ContextHandoffService from "./ContextHandoffService.ts";
-import { withInlineContext } from "./ContextHandoffDelivery.ts";
 import * as EventSink from "./EventSink.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as EffectOutbox from "./EffectOutbox.ts";
@@ -97,8 +93,6 @@ function makeLocalCommandHarness(input: {
   readonly nativeResumeUnsupported?: boolean;
   readonly steeringRestart?: boolean;
   readonly nativeGoals?: boolean;
-  readonly canForkWhileSourceRunning?: boolean;
-  readonly exposesNativeTurnId?: boolean;
   readonly goalDriver?: "opencode" | "antigravity";
   readonly worktreePath?: string;
   readonly workspaceRoot?: string;
@@ -129,21 +123,16 @@ function makeLocalCommandHarness(input: {
     readonly supersededTurn?: boolean;
   };
   /**
-   * A side chat whose context targets this run, an earlier run that failed or was cancelled before
-   * the provider, or an earlier run that delivered it. `nativeForkFrom` plans a native fork of the
-   * parent. `switchedProvider` puts the earlier run and its context on another provider thread.
+   * A thread whose earlier run failed, was cancelled or completed before this one. `switchedProvider`
+   * puts the earlier run on another provider thread.
    */
-  readonly sideChat?: {
-    readonly contextRun: "current" | "failed" | "cancelled" | "delivered";
+  readonly continuation?: {
+    readonly earlierRun: "failed" | "cancelled" | "completed";
     readonly unsentResume?: boolean;
     readonly repeatedResume?: boolean;
     readonly acceptedResume?: boolean;
     readonly restartedResume?: boolean;
-    readonly nativeForkFrom?: "idle" | "busy";
-    readonly sourceBoundary?: "native" | "synthetic";
-    readonly sourceRolledBack?: boolean;
     readonly switchedProvider?: boolean;
-    readonly threadRuntimeMode?: OrchestrationV2ThreadProjection["thread"]["runtimeMode"];
   };
 }) {
   const settledRuns: Array<string> = [];
@@ -192,7 +181,6 @@ function makeLocalCommandHarness(input: {
     firstRunOrdinal: 2,
     lastRunOrdinal: 2,
     handoffIds: [],
-    forkedFrom: null,
     createdAt: now,
     updatedAt: now,
   };
@@ -316,7 +304,6 @@ function makeLocalCommandHarness(input: {
     providerSessions: [],
     providerTurns: [],
     contextHandoffs: [],
-    contextTransfers: [],
     turnItems: [],
     visibleTurnItems: [],
     runtimeRequests: [],
@@ -325,185 +312,25 @@ function makeLocalCommandHarness(input: {
     checkpoints: [],
     updatedAt: now,
   };
-  const parentThreadId = ThreadId.make("side-chat-parent");
-  const parentRunId = RunId.make("side-chat-parent-run");
-  const parentProviderThread = {
-    ...providerThread,
-    id: ProviderThreadId.make("side-chat-parent-provider-thread"),
-    appThreadId: parentThreadId,
-    nativeThreadRef: {
-      driver: providerThread.driver,
-      nativeId: "side-chat-parent-native",
-      strength: "strong" as const,
-    },
-  };
-  const parentProviderTurn = (ordinal: number, attemptRunId: RunId) => ({
-    attempt: {
-      ...projection.attempts[0]!,
-      id: RunAttemptId.make(`side-chat-parent-attempt-${ordinal}`),
-      runId: attemptRunId,
-      providerThreadId: parentProviderThread.id,
-      status: "completed" as const,
-    },
-    turn: {
-      id: ProviderTurnId.make(`side-chat-parent-turn-${ordinal}`),
-      providerThreadId: parentProviderThread.id,
-      nodeId: rootNodeId,
-      runAttemptId: RunAttemptId.make(`side-chat-parent-attempt-${ordinal}`),
-      nativeTurnRef:
-        ordinal === 1 && input.sideChat?.sourceBoundary === "synthetic"
-          ? null
-          : {
-              driver: providerThread.driver,
-              nativeId: `side-chat-parent-native-turn-${ordinal}`,
-              strength: "strong" as const,
-            },
-      ordinal,
-      status: "completed" as const,
-      startedAt: now,
-      completedAt: now,
-    },
-  });
-  const parentRolledBackRunId = RunId.make("side-chat-parent-rolled-back-run");
-  const parentTurns = [
-    parentProviderTurn(1, parentRunId),
-    parentProviderTurn(2, parentRolledBackRunId),
-  ];
-  const parentRecords = {
-    ...projection,
-    thread: { ...projection.thread, id: parentThreadId },
-    runs: [
-      {
-        ...run,
-        id: parentRunId,
-        threadId: parentThreadId,
-        ordinal: 1,
-        providerThreadId: parentProviderThread.id,
-        activeAttemptId: parentTurns[0]!.attempt.id,
-        status:
-          input.sideChat?.sourceRolledBack === true
-            ? ("rolled_back" as const)
-            : ("completed" as const),
-        completedAt: now,
-      },
-      {
-        ...run,
-        id: parentRolledBackRunId,
-        threadId: parentThreadId,
-        ordinal: 2,
-        providerThreadId: parentProviderThread.id,
-        activeAttemptId: parentTurns[1]!.attempt.id,
-        status: "rolled_back" as const,
-        completedAt: now,
-      },
-      ...(input.sideChat?.nativeForkFrom === "busy"
-        ? [
-            {
-              ...run,
-              id: RunId.make("side-chat-parent-busy-run"),
-              threadId: parentThreadId,
-              ordinal: 3,
-              providerThreadId: parentProviderThread.id,
-              status: "running" as const,
-            },
-          ]
-        : []),
-    ],
-    providerThreads: [parentProviderThread],
-    attempts: parentTurns.map(({ attempt }) => attempt),
-    providerTurns: parentTurns.map(({ turn }) => turn),
-    turnItems: [],
-  };
-  if (input.sideChat !== undefined) {
-    const earlierRunId = RunId.make("side-chat-earlier-run");
+  if (input.continuation !== undefined) {
     projection = {
       ...projection,
-      thread: {
-        ...projection.thread,
-        runtimeMode: input.sideChat.threadRuntimeMode ?? "full-access",
-        lineage: {
-          parentThreadId,
-          relationshipToParent: "fork",
-          rootThreadId: parentThreadId,
-          sideChat: true,
-        },
-      },
-      runs:
-        input.sideChat.contextRun === "current"
-          ? projection.runs
-          : [
-              {
-                ...run,
-                id: earlierRunId,
-                ordinal: 1,
-                userMessageId: MessageId.make("side-chat-earlier-message"),
-                activeAttemptId: RunAttemptId.make("side-chat-earlier-attempt"),
-                ...(input.sideChat.switchedProvider
-                  ? { providerThreadId: oldProviderThreadId }
-                  : {}),
-                status:
-                  input.sideChat.contextRun === "delivered"
-                    ? "completed"
-                    : input.sideChat.contextRun,
-                completedAt: now,
-              },
-              run,
-            ],
-      contextTransfers:
-        input.sideChat.nativeForkFrom === undefined
-          ? []
-          : [
-              {
-                id: ContextTransferId.make("side-chat-fork"),
-                type: "fork",
-                sourceThreadId: parentThreadId,
-                targetThreadId: threadId,
-                sourcePoint: { threadId: parentThreadId, runId: parentRunId },
-                basePoint: null,
-                sourceProviderInstanceId: newInstanceId,
-                targetProviderInstanceId: newInstanceId,
-                targetRunId: runId,
-                status: "pending",
-                resolution: null,
-                createdBy: "user",
-                error: null,
-                createdAt: now,
-                updatedAt: now,
-                consumedAt: null,
-              },
-            ],
-      contextHandoffs: [
+      runs: [
         {
-          id: ContextHandoffId.make("side-chat-context"),
-          transferId: ContextTransferId.make("side-chat-fork"),
-          threadId,
-          targetRunId: input.sideChat.contextRun === "current" ? runId : earlierRunId,
-          fromProviderThreadIds: [],
-          toProviderThreadId: input.sideChat.switchedProvider
-            ? oldProviderThreadId
-            : providerThreadId,
-          coveredRunOrdinals: { from: 1, to: 1 },
-          strategy: "manual_context",
-          status: "ready",
-          summaryMessageId: null,
-          summaryText: "SIDE_CHAT_CONTEXT",
-          createdByProviderInstanceId: null,
-          createdAt: now,
-          updatedAt: now,
-          ...(input.sideChat.contextRun === "delivered"
-            ? {
-                delivery: {
-                  nativeThreadId: "side-chat-native",
-                  status: "inline" as const,
-                  itemIds: [],
-                },
-              }
-            : {}),
+          ...run,
+          id: RunId.make("earlier-run"),
+          ordinal: 1,
+          userMessageId: MessageId.make("earlier-message"),
+          activeAttemptId: RunAttemptId.make("earlier-attempt"),
+          ...(input.continuation.switchedProvider ? { providerThreadId: oldProviderThreadId } : {}),
+          status: input.continuation.earlierRun,
+          completedAt: now,
         },
+        run,
       ],
     };
   }
-  if (input.sideChat?.unsentResume) {
+  if (input.continuation?.unsentResume) {
     const originalMessageId = MessageId.make("original-unsent-message");
     projection = {
       ...projection,
@@ -524,7 +351,7 @@ function makeLocalCommandHarness(input: {
       ],
     };
   }
-  if (input.sideChat?.repeatedResume) {
+  if (input.continuation?.repeatedResume) {
     const retry = RunId.make("stopped-resume");
     projection = {
       ...projection,
@@ -538,7 +365,7 @@ function makeLocalCommandHarness(input: {
         }),
     };
   }
-  if (input.sideChat?.acceptedResume) {
+  if (input.continuation?.acceptedResume) {
     const acceptedId = RunAttemptId.make("accepted-original");
     projection = {
       ...projection,
@@ -551,7 +378,7 @@ function makeLocalCommandHarness(input: {
           providerThreadId: oldProviderThreadId,
           status: "interrupted",
         },
-        ...(input.sideChat.restartedResume
+        ...(input.continuation.restartedResume
           ? [
               {
                 ...projection.attempts[0]!,
@@ -753,16 +580,8 @@ function makeLocalCommandHarness(input: {
     model: null,
     capabilities: {
       ...FullProviderCapabilitiesV2,
-      threads: {
-        ...FullProviderCapabilitiesV2.threads,
-        canForkWhileSourceRunning:
-          input.canForkWhileSourceRunning ??
-          FullProviderCapabilitiesV2.threads.canForkWhileSourceRunning,
-      },
       turns: {
         ...FullProviderCapabilitiesV2.turns,
-        exposesNativeTurnId:
-          input.exposesNativeTurnId ?? FullProviderCapabilitiesV2.turns.exposesNativeTurnId,
         ...(input.nativeGoals === undefined ? {} : { supportsNativeGoals: input.nativeGoals }),
       },
     },
@@ -785,23 +604,19 @@ function makeLocalCommandHarness(input: {
     ensureThread: fallbackEnsureThread,
   };
   const startTurn = vi.fn((_turn: ProviderAdapter.ProviderAdapterV2TurnInput) => Effect.void);
-  const sideChatThread = {
+  const continuationThread = {
     ...providerThread,
     nativeThreadRef: {
       driver: providerThread.driver,
-      nativeId: "side-chat-native",
+      nativeId: "continuation-native",
       strength: "strong" as const,
     },
   };
-  const forkThread = vi.fn<ProviderAdapter.ProviderAdapterV2SessionRuntime["forkThread"]>(() =>
-    Effect.succeed(sideChatThread),
-  );
-  const sideChatSession = {
+  const continuationSession = {
     driver: providerThread.driver,
     providerSession,
-    ensureThread: () => Effect.succeed(sideChatThread),
-    resumeThread: () => Effect.succeed(sideChatThread),
-    forkThread,
+    ensureThread: () => Effect.succeed(continuationThread),
+    resumeThread: () => Effect.succeed(continuationThread),
     startTurn,
     resumeTurn: input.nativeResumeUnsupported
       ? undefined
@@ -809,8 +624,8 @@ function makeLocalCommandHarness(input: {
           startTurn(ProviderAdapter.resumeTurnInput(input)),
   };
   const open = vi.fn(() =>
-    input.sideChat !== undefined
-      ? Effect.succeed(sideChatSession as never)
+    input.continuation !== undefined
+      ? Effect.succeed(continuationSession as never)
       : input.interruptOpen === true
         ? Effect.interrupt
         : "historyReadFailureAfterFallback" in input || "resumeFailure" in input
@@ -845,7 +660,7 @@ function makeLocalCommandHarness(input: {
       input: RunExecutionService.RunExecutionServiceV2StartRootRunInput,
     ) => Effect.Effect<void, RunExecutionService.RunExecutionServiceV2Error>
   >((runInput) =>
-    input.sideChat !== undefined
+    input.continuation !== undefined
       ? (runInput.resume
           ? runInput.session.resumeTurn!({
               ...runInput,
@@ -910,24 +725,12 @@ function makeLocalCommandHarness(input: {
         runtimeMode: thread.runtimeMode,
       } as never),
   );
-  const getThreadRecords = vi.fn<ProjectionStore.ProjectionStoreV2Shape["getThreadRecords"]>((id) =>
-    Effect.succeed(id === parentThreadId ? parentRecords : projection),
+  const getThreadRecords = vi.fn<ProjectionStore.ProjectionStoreV2Shape["getThreadRecords"]>(() =>
+    Effect.succeed(projection),
   );
   const prepareProviderHandoff = vi.fn<
     ContextHandoffService.ContextHandoffServiceV2["Service"]["prepareProviderHandoff"]
-  >((handoff) =>
-    input.sideChat?.nativeForkFrom === undefined
-      ? Effect.die("history read must fail first")
-      : Effect.succeed({
-          ...handoff,
-          id: ContextHandoffId.make("side-chat-fork-context"),
-          createdByProviderInstanceId: handoff.toProviderInstanceId,
-          status: "ready",
-          summaryMessageId: null,
-          summaryText: "PARENT_HISTORY",
-          updatedAt: handoff.createdAt,
-        }),
-  );
+  >(() => Effect.die("history read must fail first"));
   const getTurnStartContext = vi.fn(() =>
     Effect.succeed({
       ...projection,
@@ -993,14 +796,13 @@ function makeLocalCommandHarness(input: {
             } as never),
         }),
         Layer.mock(ProjectionStore.ProjectionStoreV2)({
-          getForkSourceRunIds: () => Effect.succeed(parentRecords.runs.map((run) => run.id)),
           getThreadRecords,
           getTurnStartContext,
           getTurnItem: () => Effect.succeed(null),
           getRuntimeRecoveryProjection,
           getRun,
           getTurnStartHistory: () =>
-            input.sideChat !== undefined || input.previousTurn !== undefined
+            input.continuation !== undefined || input.previousTurn !== undefined
               ? Effect.succeed([])
               : Effect.fail(
                   new ProjectionStore.ProjectionStoreReadError({
@@ -1055,7 +857,6 @@ function makeLocalCommandHarness(input: {
     writeIfRunCurrent,
     startRootRun,
     startTurn,
-    forkThread,
     prepareProviderHandoff,
     interruptTurn,
     tryHandlePromptCommand,
@@ -1736,7 +1537,7 @@ effectIt.effect("sends new steering text when restarting a manual continuation",
       manualContinuation: true,
       steeringRestart: true,
       nativeResumeUnsupported: true,
-      sideChat: { contextRun: "delivered" },
+      continuation: { earlierRun: "completed" },
     });
     yield* harness.start;
     expect(harness.startTurn.mock.calls[0]?.[0].message.text).toBe("New steering instruction");
@@ -1750,7 +1551,7 @@ effectIt.effect("refuses unsupported resume instead of manufacturing a user prom
       text: "",
       manualContinuation: true,
       nativeResumeUnsupported: true,
-      sideChat: { contextRun: "delivered" },
+      continuation: { earlierRun: "completed" },
     });
     yield* harness.start;
     expect(harness.startTurn).not.toHaveBeenCalled();
@@ -1768,251 +1569,6 @@ effectIt.effect("refuses unsupported resume instead of manufacturing a user prom
       ]),
     );
   }),
-);
-
-effectIt.effect.each([
-  { contextRun: "current" },
-  { contextRun: "failed", switchedProvider: true },
-] as const)(
-  "a resume that carries pending context asks a provider without native resume to continue: %j",
-  (sideChat) =>
-    Effect.gen(function* () {
-      const harness = makeLocalCommandHarness({
-        text: "",
-        manualContinuation: true,
-        nativeResumeUnsupported: true,
-        sideChat,
-      });
-      yield* harness.start;
-      expect(harness.settledRuns).toEqual([]);
-      expect(harness.startTurn.mock.calls.map(([turn]) => turn.message.text)).toEqual([
-        withInlineContext("SIDE_CHAT_CONTEXT", "Continue where you left off."),
-      ]);
-    }),
-);
-
-effectIt.effect.each([
-  { contextRun: "current", runtimeMode: "full-access", context: "SIDE_CHAT_CONTEXT" },
-  { contextRun: "failed", runtimeMode: "full-access", context: "SIDE_CHAT_CONTEXT" },
-  { contextRun: "cancelled", runtimeMode: "full-access", context: "SIDE_CHAT_CONTEXT" },
-  {
-    contextRun: "failed",
-    switchedProvider: true,
-    runtimeMode: "full-access",
-    context: "SIDE_CHAT_CONTEXT",
-  },
-  { contextRun: "delivered", runtimeMode: "full-access", context: "" },
-  { contextRun: "delivered", runtimeMode: "full-access", context: "", unsentResume: true },
-  {
-    contextRun: "delivered",
-    runtimeMode: "full-access",
-    context: "",
-    unsentResume: true,
-    repeatedResume: true,
-  },
-  {
-    contextRun: "delivered",
-    runtimeMode: "full-access",
-    context: "",
-    unsentResume: true,
-    acceptedResume: true,
-  },
-  {
-    contextRun: "delivered",
-    runtimeMode: "full-access",
-    context: "",
-    unsentResume: true,
-    acceptedResume: true,
-    restartedResume: true,
-  },
-  {
-    contextRun: "current",
-    threadRuntimeMode: "approval-required",
-    runtimeMode: "approval-required",
-    context: "SIDE_CHAT_CONTEXT",
-  },
-] as const)(
-  "sends side chat context inline once, for the first turn that reaches the provider: %j",
-  ({ runtimeMode, context, ...sideChat }) =>
-    Effect.gen(function* () {
-      const harness = makeLocalCommandHarness({
-        text: "",
-        manualContinuation: true,
-        sideChat,
-      });
-
-      yield* harness.start;
-
-      expect(harness.open).toHaveBeenCalledWith(
-        expect.objectContaining({ runtimePolicy: expect.objectContaining({ runtimeMode }) }),
-      );
-      const resendsOriginal =
-        "unsentResume" in sideChat &&
-        (!("acceptedResume" in sideChat) || "restartedResume" in sideChat);
-      const texts = harness.startTurn.mock.calls.map(([turn]) => turn.message.text);
-      expect(texts).toHaveLength(1);
-      if (resendsOriginal || context === "") {
-        expect(texts[0]).toBe(
-          withInlineContext(context, resendsOriginal ? "Original request" : ""),
-        );
-      } else {
-        // A resume that has to carry context still tells the agent to continue.
-        const contextPrefix = withInlineContext(context, "");
-        expect(texts[0]?.startsWith(contextPrefix)).toBe(true);
-        expect(texts[0]?.slice(contextPrefix.length).trim()).not.toBe("");
-      }
-      expect(harness.startTurn.mock.calls[0]?.[0].resume === true).toBe(
-        context === "" && !resendsOriginal,
-      );
-      expect(harness.projection().contextHandoffs).toMatchObject([
-        {
-          id: "side-chat-context",
-          toProviderThreadId: "new-provider-thread",
-          delivery: { nativeThreadId: "side-chat-native", status: "inline" },
-        },
-      ]);
-    }),
-);
-
-effectIt.effect.each([
-  { scheduled: false, status: "superseded" },
-  { scheduled: true, status: "ready" },
-] as const)(
-  "a fresh run starts without failed runs' side chat notes; an unscheduled one retires them: %j",
-  ({ scheduled, status }) =>
-    Effect.gen(function* () {
-      const harness = makeLocalCommandHarness({
-        text: "Start over",
-        sideChat: { contextRun: "failed" },
-      });
-      const projection = harness.projection();
-      const current = projection.runs.at(-1)!;
-      const [note] = projection.contextHandoffs;
-      harness.setProjection({
-        ...projection,
-        runs: projection.runs.map((run) =>
-          run.id === current.id ? { ...run, freshContext: true } : run,
-        ),
-        // Each send that fails before the side chat's fork resolves leaves its own note.
-        contextHandoffs: [
-          ...projection.contextHandoffs,
-          { ...note!, id: ContextHandoffId.make("side-chat-context-retry") },
-        ],
-        turnItems: scheduled
-          ? [
-              ...projection.turnItems,
-              {
-                type: "user_message",
-                id: TurnItemId.make("scheduled-fresh-message"),
-                threadId: projection.thread.id,
-                runId: current.id,
-                nodeId: null,
-                providerThreadId: current.providerThreadId,
-                providerTurnId: null,
-                nativeItemRef: null,
-                parentItemId: null,
-                ordinal: 0,
-                status: "completed",
-                title: null,
-                startedAt: projection.updatedAt,
-                completedAt: projection.updatedAt,
-                updatedAt: projection.updatedAt,
-                createdBy: "user",
-                creationSource: "server",
-                messageId: current.userMessageId,
-                text: "Start over",
-                inputIntent: "turn_start",
-                attachments: [],
-                scheduledTaskId: ScheduledTaskId.make("fresh-session-task"),
-              },
-            ]
-          : projection.turnItems,
-      });
-
-      yield* harness.start;
-
-      expect(harness.startTurn.mock.calls[0]?.[0].message.text).toBe("Start over");
-      expect(
-        harness.projection().contextHandoffs.map((handoff) => [handoff.status, handoff.delivery]),
-      ).toEqual([
-        [status, undefined],
-        [status, undefined],
-      ]);
-    }),
-);
-
-effectIt.effect.each([
-  {
-    nativeForkFrom: "idle",
-    canForkWhileSourceRunning: false,
-    sourceBoundary: "native",
-    forks: true,
-    transferStatus: "consumed",
-    handoffIds: [],
-  },
-  {
-    nativeForkFrom: "busy",
-    canForkWhileSourceRunning: true,
-    sourceBoundary: "native",
-    forks: true,
-    transferStatus: "consumed",
-    handoffIds: [],
-  },
-  {
-    nativeForkFrom: "busy",
-    canForkWhileSourceRunning: false,
-    sourceBoundary: "native",
-    forks: false,
-    transferStatus: "resolved_portable",
-    handoffIds: ["side-chat-fork-context"],
-  },
-  {
-    nativeForkFrom: "busy",
-    canForkWhileSourceRunning: true,
-    sourceBoundary: "synthetic",
-    forks: false,
-    transferStatus: "resolved_portable",
-    handoffIds: ["side-chat-fork-context"],
-  },
-  {
-    nativeForkFrom: "busy",
-    canForkWhileSourceRunning: true,
-    exposesNativeTurnId: false,
-    sourceBoundary: "synthetic",
-    forks: true,
-    transferStatus: "consumed",
-    handoffIds: [],
-  },
-] as const)(
-  "runs a planned native side chat fork when the parent is $nativeForkFrom with canForkWhileSourceRunning=$canForkWhileSourceRunning, sourceBoundary=$sourceBoundary and exposesNativeTurnId=$exposesNativeTurnId",
-  ({ nativeForkFrom, sourceBoundary, forks, transferStatus, handoffIds, ...capability }) =>
-    Effect.gen(function* () {
-      const harness = makeLocalCommandHarness({
-        text: "What is the main thread doing?",
-        sideChat: { contextRun: "current", nativeForkFrom, sourceBoundary },
-        ...capability,
-      });
-
-      yield* harness.start;
-
-      expect(harness.forkThread).toHaveBeenCalledTimes(forks ? 1 : 0);
-      // The parent's rolled-back turn is gone from its native conversation.
-      expect(
-        harness.forkThread.mock.calls[0]?.[0].sourceProviderTurns?.map((turn) => turn.id),
-      ).toEqual(forks ? ["side-chat-parent-turn-1"] : undefined);
-      if (forks) {
-        expect(harness.forkThread).toHaveBeenCalledWith(
-          expect.objectContaining({ providerTurnId: "side-chat-parent-turn-1" }),
-        );
-      }
-      expect(harness.projection().contextTransfers).toMatchObject([
-        { id: "side-chat-fork", status: transferStatus },
-      ]);
-      expect(harness.startTurn.mock.calls[0]?.[0].message.text.includes("PARENT_HISTORY")).toBe(
-        !forks,
-      );
-      expect(harness.projection().providerThreads[0]?.handoffIds).toEqual(handoffIds);
-    }),
 );
 
 effectIt.effect.each(
@@ -2036,7 +1592,7 @@ effectIt.effect.each(
         manualContinuation: resuming,
         goalDriver,
         nativeGoals,
-        sideChat: { contextRun: "failed", switchedProvider: true, unsentResume: resuming },
+        continuation: { earlierRun: "failed", switchedProvider: true, unsentResume: resuming },
       });
       if (resuming) {
         const projection = harness.projection();
@@ -2052,109 +1608,6 @@ effectIt.effect.each(
       harness.tryHandlePromptCommand.mockReturnValue(Effect.succeed(false));
       yield* harness.start;
       expect(harness.startTurn.mock.calls[0]?.[0].message.text).toBe("/goal all tests pass");
-    }),
-);
-
-effectIt.effect.each(["before-start", "during-fork"] as const)(
-  "recovers a planned native fork after the parent rolls back %s",
-  (rollback) =>
-    Effect.gen(function* () {
-      const harness = makeLocalCommandHarness({
-        text: "Continue from the selected turn",
-        sideChat: {
-          contextRun: "current",
-          nativeForkFrom: "idle",
-          sourceRolledBack: rollback === "before-start",
-        },
-      });
-      const parentThreadId = ThreadId.make("side-chat-parent");
-      let parent = {
-        ...harness.projection(),
-        ...(yield* harness.getThreadRecords(parentThreadId, [
-          "runs",
-          "attempts",
-          "providerThreads",
-          "providerTurns",
-          "turnItems",
-        ])),
-      };
-      const selectedRun = parent.runs[0]!;
-      const earlierRun = {
-        ...selectedRun,
-        id: RunId.make("side-chat-kept-run"),
-        ordinal: 1,
-        activeAttemptId: null,
-        status: "completed" as const,
-      };
-      const items = [earlierRun, selectedRun].map((sourceRun, ordinal) => ({
-        type: "user_message" as const,
-        id: TurnItemId.make(`parent-item-${ordinal}`),
-        threadId: parentThreadId,
-        runId: sourceRun.id,
-        nodeId: null,
-        providerThreadId: sourceRun.providerThreadId,
-        providerTurnId: null,
-        nativeItemRef: null,
-        parentItemId: null,
-        ordinal,
-        status: "completed" as const,
-        title: null,
-        startedAt: parent.updatedAt,
-        completedAt: parent.updatedAt,
-        updatedAt: parent.updatedAt,
-        createdBy: "user" as const,
-        creationSource: "server" as const,
-        messageId: MessageId.make(`parent-message-${ordinal}`),
-        text: ordinal === 0 ? "KEPT_HISTORY" : "ROLLED_BACK_HISTORY",
-        inputIntent: "turn_start" as const,
-        attachments: [],
-      }));
-      parent = {
-        ...parent,
-        runs: [
-          earlierRun,
-          ...parent.runs.map((sourceRun) => ({ ...sourceRun, ordinal: sourceRun.ordinal + 1 })),
-        ],
-        turnItems: items,
-      };
-      harness.getThreadRecords.mockImplementation((id) =>
-        Effect.succeed(id === parentThreadId ? parent : harness.projection()),
-      );
-      harness.forkThread.mockImplementation(() =>
-        Effect.sync(() => {
-          parent = {
-            ...parent,
-            runs: parent.runs.map((sourceRun) =>
-              sourceRun.id === selectedRun.id ? { ...sourceRun, status: "rolled_back" } : sourceRun,
-            ),
-          };
-        }).pipe(
-          Effect.andThen(
-            Effect.fail(
-              new ProviderAdapter.ProviderAdapterForkThreadError({
-                driver: ProviderDriverKind.make("codex"),
-                providerThreadId: ProviderThreadId.make("side-chat-parent-provider-thread"),
-                cause: "Selected native turn was removed by rollback",
-              }),
-            ),
-          ),
-        ),
-      );
-
-      yield* harness.start;
-
-      expect(harness.forkThread).toHaveBeenCalledTimes(rollback === "before-start" ? 0 : 1);
-      expect(harness.projection().contextTransfers).toMatchObject([
-        { id: "side-chat-fork", status: "resolved_portable" },
-      ]);
-      expect(harness.startTurn.mock.calls[0]?.[0].message.text).toContain("PARENT_HISTORY");
-      expect(harness.projection().providerThreads[0]?.handoffIds).toEqual([
-        "side-chat-fork-context",
-      ]);
-      expect(harness.settledRuns).toEqual([]);
-      expect(
-        harness.prepareProviderHandoff.mock.calls[0]?.[0].items.map((item) => item.id),
-      ).toEqual([items[0]!.id]);
     }),
 );
 
@@ -2410,14 +1863,12 @@ effectIt.effect.each([
     const providerThread = projection.providerThreads[0]!;
     const ensureThread = vi.fn(() => Effect.succeed(providerThread));
     const resumeThread = vi.fn(() => Effect.succeed(providerThread));
-    const forkThread = vi.fn(() => Effect.succeed(providerThread));
     harness.open.mockReturnValue(
       (boundary === "session opening" ? gate : Effect.void).pipe(
         Effect.as({
           driver: providerThread.driver,
           ensureThread,
           resumeThread,
-          forkThread,
         } as never),
       ),
     );
@@ -2450,7 +1901,6 @@ effectIt.effect.each([
     expect(harness.open).toHaveBeenCalledTimes(boundary === "session opening" ? 1 : 0);
     expect(ensureThread).not.toHaveBeenCalled();
     expect(resumeThread).not.toHaveBeenCalled();
-    expect(forkThread).not.toHaveBeenCalled();
     expect(harness.startRootRun).not.toHaveBeenCalled();
     expect(harness.writeIfRunCurrent).not.toHaveBeenCalled();
     expect(harness.events).toEqual([]);

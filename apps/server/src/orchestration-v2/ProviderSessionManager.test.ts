@@ -307,7 +307,6 @@ function makeThreadCreatedEvent(input: {
               relationshipToParent: "subagent",
               rootThreadId: input.delegatedBy,
             },
-      forkedFrom: null,
       createdAt: input.now,
       updatedAt: input.now,
       archivedAt: null,
@@ -354,7 +353,6 @@ function makeProviderThread(input: {
     firstRunOrdinal: null,
     lastRunOrdinal: null,
     handoffIds: [],
-    forkedFrom: null,
     createdAt: input.now,
     updatedAt: input.now,
   };
@@ -639,7 +637,6 @@ const makeProviderAdapter = Effect.fnUntraced(function* (
           respondToRuntimeRequest: () => Effect.void,
           readThreadSnapshot: () => unimplemented("readThreadSnapshot unused in test"),
           rollbackThread: () => unimplemented("rollbackThread unused in test"),
-          forkThread: () => unimplemented("forkThread unused in test"),
         } satisfies ProviderAdapter.ProviderAdapterV2SessionRuntime;
       }),
   });

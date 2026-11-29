@@ -14,7 +14,6 @@ const layer = it.layer(
 );
 
 const threadId = ThreadId.make("thread-context");
-const forkId = ThreadId.make("thread-context-fork");
 
 const insertAppItem = (itemId: string, runId: string, runStatus: string) =>
   Effect.gen(function* () {
@@ -32,7 +31,7 @@ const insertAppItem = (itemId: string, runId: string, runStatus: string) =>
   });
 
 layer("McpAppModelContext", (it) => {
-  it.effect("sends only apps still in the thread's history, including a fork's", () =>
+  it.effect("sends only apps still in the thread's history", () =>
     Effect.gen(function* () {
       yield* runMigrations();
       const store = yield* McpAppModelContext.McpAppModelContext;
@@ -50,13 +49,9 @@ layer("McpAppModelContext", (it) => {
       yield* set(threadId, "item-rolled-back", "from a rolled-back run");
       yield* set(threadId, "item-deleted", "from an item that is gone");
 
-      yield* set(forkId, "item-kept", "from the fork");
-      yield* set(forkId, "item-rolled-back", "inherited before the rollback");
-
       const texts = (thread: ThreadId) =>
         store.forThread(thread).pipe(Effect.map((entries) => entries.map((entry) => entry.text)));
       assert.deepEqual(yield* texts(threadId), ["kept"]);
-      assert.deepEqual(yield* texts(forkId), ["from the fork", "inherited before the rollback"]);
 
       yield* set(threadId, "item-kept", "");
       assert.deepEqual(yield* texts(threadId), []);

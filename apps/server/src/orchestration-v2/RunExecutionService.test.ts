@@ -2049,7 +2049,6 @@ it.effect("drains queued child output after the root loses provider-thread owner
             firstRunOrdinal: 1,
             lastRunOrdinal: 1,
             handoffIds: [],
-            forkedFrom: null,
             pendingBackgroundTasks: [],
             createdAt: DateTime.makeUnsafe(0),
             updatedAt: DateTime.makeUnsafe(0),

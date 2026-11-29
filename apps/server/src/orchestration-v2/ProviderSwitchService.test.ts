@@ -186,7 +186,6 @@ function deadNativeThreadProjection(
         firstRunOrdinal: null,
         lastRunOrdinal: null,
         handoffIds: [],
-        forkedFrom: null,
         createdAt: now,
         updatedAt: now,
       },

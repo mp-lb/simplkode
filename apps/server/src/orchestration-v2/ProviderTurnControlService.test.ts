@@ -67,7 +67,6 @@ function makeProjection(input: {
         relationshipToParent: null,
         rootThreadId: input.threadId,
       },
-      forkedFrom: null,
       createdAt: input.now,
       updatedAt: input.now,
       archivedAt: null,
@@ -120,7 +119,6 @@ function makeProjection(input: {
     checkpointScopes: [],
     checkpoints: [],
     contextHandoffs: [],
-    contextTransfers: [],
     visibleTurnItems: [],
     updatedAt: input.now,
   };
@@ -144,7 +142,6 @@ function layerProjectionStore(
       listOlderSettledThreads: () => Effect.die("unused listOlderSettledThreads"),
       readShellSnapshot: () => Effect.die("unused readShellSnapshot"),
       getThreadShell: () => Effect.die("unused getThreadShell"),
-      getForkSourceRunIds: () => Effect.die("unused getForkSourceRunIds"),
       getThreadTitles: () => Effect.die("unused getThreadTitles"),
       getThreadLinkMetadata: () => Effect.die("unused getThreadLinkMetadata"),
       getThread: () => Effect.die("unused getThread"),
@@ -251,7 +248,6 @@ it.effect(
         firstRunOrdinal: 1,
         lastRunOrdinal: 1,
         handoffIds: [],
-        forkedFrom: null,
         createdAt: now,
         updatedAt: now,
       };
@@ -299,7 +295,6 @@ it.effect(
         respondToRuntimeRequest: () => Effect.die("unused respondToRuntimeRequest"),
         readThreadSnapshot: () => Effect.die("unused readThreadSnapshot"),
         rollbackThread: () => Effect.die("unused rollbackThread"),
-        forkThread: () => Effect.die("unused forkThread"),
       };
       const layerProjection = layerProjectionStore((_threadId, target) =>
         Ref.get(projection).pipe(

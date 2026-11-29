@@ -606,7 +606,6 @@ it.effect.each([
         firstRunOrdinal: 1,
         lastRunOrdinal: 1,
         handoffIds: [],
-        forkedFrom: null,
         pendingBackgroundTasks: [{ taskId: "tests", kind: "command" }],
         contextUsage: null,
         nativeMetadata: null,

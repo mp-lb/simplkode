@@ -591,7 +591,6 @@ it.effect.each([
           ? DateTime.makeUnsafe("2099-07-25T09:00:00.000Z")
           : null,
       lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: threadId },
-      forkedFrom: null,
       ...(scenario === "running-resume"
         ? {
             limitRecovery: {

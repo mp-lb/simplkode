@@ -93,8 +93,8 @@ export const layer = Layer.effect(
     });
 
     const forThread = Effect.fn("McpAppModelContext.forThread")(function* (threadId: ThreadId) {
-      // Match by id across fork lineage; later source rollbacks leave the fork's copy intact,
-      // while a started non-scheduled /clear (freshContext) run on this thread clears older notes.
+      // A rolled-back run drops its notes, and a started non-scheduled /clear (freshContext) run
+      // on this thread clears older ones.
       return yield* sql<McpAppModelContextEntry>`
         WITH boundary AS (
           SELECT COALESCE(MAX(b.ordinal), 0) AS min_ordinal
@@ -130,11 +130,7 @@ export const layer = Layer.effect(
         LEFT JOIN orchestration_v2_projection_runs AS run
           ON run.run_id = item.run_id
         WHERE context.thread_id = ${threadId}
-          AND (
-            run.status IS NULL
-            OR run.status <> 'rolled_back'
-            OR run.thread_id <> context.thread_id
-          )
+          AND (run.status IS NULL OR run.status <> 'rolled_back')
           AND (
             boundary.min_ordinal = 0
             OR (run.thread_id = context.thread_id AND run.ordinal >= boundary.min_ordinal)

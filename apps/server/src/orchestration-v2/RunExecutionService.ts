@@ -1087,8 +1087,6 @@ export const layer: Layer.Layer<
     const captureRunBaseline = Effect.fn("RunExecutionService.captureBaseline")(function* (
       input: RunBaselineInput,
     ) {
-      // Side chats share the parent's worktree; a snapshot would capture the parent's edits.
-      if (input.appThread.lineage.sideChat === true) return;
       yield* checkpointService
         .captureBaseline({
           scope: input.checkpointScope,

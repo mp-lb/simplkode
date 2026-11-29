@@ -30,14 +30,12 @@ export const anchorsModelSwitch = (run: ModelSwitchRun, shownMessageIds: Readonl
 
 /**
  * The model or effort change a new run brings, measured from the latest run the timeline shows
- * through its message or its handoff row, so consecutive dividers always chain. `baseline` stands
- * in when there is none, such as a fork's source run. Callers skip starts with a context handoff;
- * the handoff item already shows those.
+ * through its message or its handoff row, so consecutive dividers always chain. Callers skip
+ * starts with a context handoff; the handoff item already shows those.
  */
 export function modelSwitchSince(
   projection: Pick<OrchestrationV2ThreadProjection, "runs" | "turnItems">,
   to: ModelSelection,
-  baseline?: ModelSelection,
 ): Pick<Extract<OrchestrationV2TurnItem, { type: "user_message" }>, "modelSwitch"> {
   const shown = new Set(
     projection.turnItems.flatMap((item) =>
@@ -50,6 +48,6 @@ export function modelSwitchSince(
     if (!anchorsModelSwitch(run, shown)) continue;
     if (previous === undefined || runRanAfter(run, previous)) previous = run;
   }
-  const from = previous?.modelSelection ?? baseline;
+  const from = previous?.modelSelection;
   return from === undefined || modelSelectionsEqual(from, to) ? {} : { modelSwitch: { from, to } };
 }

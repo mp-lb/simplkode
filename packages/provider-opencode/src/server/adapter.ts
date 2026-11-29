@@ -127,9 +127,6 @@ const OpenCodeProviderCapabilitiesV2 = {
     canCreateEmptyThread: true,
     canReadThreadSnapshot: true,
     canRollbackThread: true,
-    canForkThread: true,
-    canForkFromTurn: true,
-    canForkFromSubagentThread: true,
     exposesNativeThreadId: true,
   },
   turns: {
@@ -179,7 +176,6 @@ const OpenCodeProviderCapabilitiesV2 = {
     emitsSubagentLifecycle: true,
     canWaitForSubagents: true,
     canCloseSubagents: false,
-    canForkSubagentThread: true,
   },
   context: {
     acceptsSystemContext: false,
@@ -885,7 +881,6 @@ function makeProviderThread(input: {
   readonly appThreadId: OrchestrationV2ProviderThread["appThreadId"];
   readonly ownerNodeId?: OrchestrationV2ProviderThread["ownerNodeId"];
   readonly nativeSession: OpenCodeSession;
-  readonly forkedFrom?: OrchestrationV2ProviderThread["forkedFrom"];
   readonly now: DateTime.Utc;
 }): OrchestrationV2ProviderThread {
   const createdAt = dateTimeFromEpoch(input.nativeSession.time.created, input.now);
@@ -909,7 +904,6 @@ function makeProviderThread(input: {
     firstRunOrdinal: null,
     lastRunOrdinal: null,
     handoffIds: [],
-    forkedFrom: input.forkedFrom ?? null,
     createdAt,
     updatedAt: dateTimeFromEpoch(input.nativeSession.time.updated, input.now),
   };
@@ -1522,7 +1516,6 @@ export const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function
             const childThread = makeSubagentChildThread({
               parentThread: turn.appThread,
               childThreadId: context.childThreadId,
-              parentNodeId: nodeId,
               activeProviderThreadId: context.childProviderThreadId,
               providerInstanceId: options.instanceId,
               modelSelection: childModelSelection,
@@ -1549,7 +1542,6 @@ export const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function
               firstRunOrdinal: null,
               lastRunOrdinal: null,
               handoffIds: [],
-              forkedFrom: null,
               createdAt: now,
               updatedAt: now,
             };
@@ -4430,72 +4422,6 @@ export const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function
                       driver: OPENCODE_PROVIDER,
                       providerThreadId: rollbackInput.providerThread.id,
                       checkpointId: rollbackInput.target.checkpointId,
-                      cause,
-                    }),
-                ),
-              ),
-          ),
-          forkThread: Effect.fn("OpencodeAdapter.forkThread")(
-            function* (forkInput) {
-              const sourceSessionId = nativeThreadId(forkInput.sourceProviderThread);
-              const sourceState = threads.get(sourceSessionId);
-              if (sourceState?.activeTurn !== null && sourceState?.activeTurn !== undefined) {
-                return yield* protocolError(
-                  `Cannot fork OpenCode thread ${forkInput.sourceProviderThread.id} while a turn is active`,
-                );
-              }
-              let boundaryMessageId: string | undefined;
-              if (forkInput.providerTurnId !== undefined) {
-                const sourceTurns = forkInput.sourceProviderTurns ?? [];
-                const selected = sourceTurns.find((turn) => turn.id === forkInput.providerTurnId);
-                if (selected === undefined) {
-                  return yield* protocolError(
-                    `OpenCode fork boundary turn ${forkInput.providerTurnId} was not found`,
-                  );
-                }
-                boundaryMessageId = openCodeBoundaryAfterProviderTurn(sourceTurns, selected.id);
-              }
-              const response = yield* sdkCall(
-                "session.fork",
-                {
-                  sessionID: sourceSessionId,
-                  ...(boundaryMessageId === undefined ? {} : { messageID: boundaryMessageId }),
-                },
-                () =>
-                  client.session.fork({
-                    sessionID: sourceSessionId,
-                    ...(boundaryMessageId === undefined ? {} : { messageID: boundaryMessageId }),
-                  }),
-              );
-              const nativeSession = unwrapData("session.fork", response);
-              const forkedAt = yield* DateTime.now;
-              const providerThread = makeProviderThread({
-                idAllocator,
-                providerInstanceId: options.instanceId,
-                providerSessionId: input.providerSessionId,
-                appThreadId: forkInput.targetThreadId,
-                ...(forkInput.ownerNodeId === undefined
-                  ? {}
-                  : { ownerNodeId: forkInput.ownerNodeId }),
-                nativeSession,
-                forkedFrom: {
-                  providerThreadId: forkInput.sourceProviderThread.id,
-                  ...(forkInput.providerTurnId === undefined
-                    ? {}
-                    : { providerTurnId: forkInput.providerTurnId }),
-                },
-                now: forkedAt,
-              });
-              registerThread(nativeSession, providerThread, null);
-              return providerThread;
-            },
-            (effect, forkInput) =>
-              effect.pipe(
-                Effect.mapError(
-                  (cause) =>
-                    new ProviderAdapter.ProviderAdapterForkThreadError({
-                      driver: OPENCODE_PROVIDER,
-                      providerThreadId: forkInput.sourceProviderThread.id,
                       cause,
                     }),
                 ),

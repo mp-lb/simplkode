@@ -806,7 +806,6 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
                   relationshipToParent: null,
                   rootThreadId: threadId,
                 },
-                forkedFrom: null,
                 createdAt: now,
                 updatedAt: now,
                 archivedAt: null,

@@ -385,19 +385,6 @@ export class ProviderAdapterRollbackThreadError extends Schema.TaggedError<Provi
   }
 }
 
-export class ProviderAdapterForkThreadError extends Schema.TaggedError<ProviderAdapterForkThreadError>()(
-  "ProviderAdapterForkThreadError",
-  {
-    driver: ProviderDriverKind,
-    providerThreadId: ProviderThreadId,
-    cause: Schema.optional(Schema.Defect()),
-  },
-) {
-  override get message(): string {
-    return `Failed to fork ${this.driver} provider thread ${this.providerThreadId}.`;
-  }
-}
-
 export class ProviderAdapterTurnStartError extends Schema.TaggedError<ProviderAdapterTurnStartError>()(
   "ProviderAdapterTurnStartError",
   {
@@ -549,7 +536,6 @@ export const ProviderAdapterV2Error = Schema.Union([
   ProviderAdapterEnsureThreadError,
   ProviderAdapterReadThreadSnapshotError,
   ProviderAdapterRollbackThreadError,
-  ProviderAdapterForkThreadError,
   ProviderAdapterTurnStartError,
   ProviderResumeUnsupportedError,
   ProviderAdapterSteerRunUnsupportedError,
@@ -686,16 +672,6 @@ export interface ProviderAdapterV2RollbackThreadInput {
   readonly providerThread: OrchestrationV2ProviderThread;
   readonly target: ProviderAdapterV2RollbackTarget;
   readonly providerThreadTurns: ReadonlyArray<OrchestrationV2ProviderTurn>;
-}
-
-export interface ProviderAdapterV2ForkThreadInput {
-  readonly sourceProviderThread: OrchestrationV2ProviderThread;
-  readonly sourceProviderTurns?: ReadonlyArray<OrchestrationV2ProviderTurn>;
-  readonly providerTurnId?: ProviderTurnId;
-  readonly targetThreadId: ThreadId;
-  readonly ownerNodeId?: NodeId;
-  readonly modelSelection?: ModelSelection;
-  readonly runtimePolicy?: ProviderAdapterV2RuntimePolicy;
 }
 
 export interface ProviderAdapterV2EventSubscription {
@@ -889,9 +865,6 @@ export interface ProviderAdapterV2SessionRuntime {
   readonly rollbackThread: (
     input: ProviderAdapterV2RollbackThreadInput,
   ) => Effect.Effect<ProviderAdapterV2ThreadSnapshot, ProviderAdapterV2Error>;
-  readonly forkThread: (
-    input: ProviderAdapterV2ForkThreadInput,
-  ) => Effect.Effect<OrchestrationV2ProviderThread, ProviderAdapterV2Error>;
 }
 
 export class ProviderAdapterV2 extends Context.Service<

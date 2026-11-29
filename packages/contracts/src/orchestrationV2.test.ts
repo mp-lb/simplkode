@@ -141,7 +141,6 @@ describe("orchestration V2 contracts", () => {
         worktreePath: null,
         activeProviderThreadId: null,
         lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: "thread-1" },
-        forkedFrom: null,
         createdAt: DateTime.formatIso(now),
         updatedAt: DateTime.formatIso(now),
         archivedAt: null,
@@ -161,7 +160,6 @@ describe("orchestration V2 contracts", () => {
       checkpointScopes: [],
       checkpoints: [],
       contextHandoffs: [],
-      contextTransfers: [],
       visibleTurnItems: [projected(0, future), projected(1, known)],
       updatedAt: DateTime.formatIso(now),
     };
@@ -249,9 +247,6 @@ describe("orchestration V2 contracts", () => {
         canCreateEmptyThread: true,
         canReadThreadSnapshot: false,
         canRollbackThread: true,
-        canForkThread: false,
-        canForkFromTurn: false,
-        canForkFromSubagentThread: false,
         exposesNativeThreadId: true,
       },
       turns: {
@@ -300,7 +295,6 @@ describe("orchestration V2 contracts", () => {
         emitsSubagentLifecycle: false,
         canWaitForSubagents: false,
         canCloseSubagents: false,
-        canForkSubagentThread: false,
       },
       context: {
         acceptsSystemContext: false,
@@ -435,7 +429,6 @@ describe("orchestration V2 contracts", () => {
       firstRunOrdinal: 1,
       lastRunOrdinal: 1,
       handoffIds: [],
-      forkedFrom: null,
       createdAt: "2026-04-20T00:00:00.000Z",
       updatedAt: "2026-04-20T00:00:00.000Z",
     });
@@ -457,7 +450,6 @@ describe("orchestration V2 contracts", () => {
       firstRunOrdinal: null,
       lastRunOrdinal: null,
       handoffIds: [],
-      forkedFrom: null,
       createdAt: now,
       updatedAt: now,
     });
@@ -481,7 +473,6 @@ describe("thread open stats", () => {
       worktreePath: null,
       activeProviderThreadId: null,
       lineage: { rootThreadId: "thread-test", parentThreadId: null, relationshipToParent: null },
-      forkedFrom: null,
       createdBy: "user",
       creationSource: "mobile",
       latestRunId: null,
@@ -594,7 +585,6 @@ describe("background work kinds from older or newer servers", () => {
       firstRunOrdinal: 1,
       lastRunOrdinal: 1,
       handoffIds: [],
-      forkedFrom: null,
       createdAt: "2026-04-20T00:00:00.000Z",
       updatedAt: "2026-04-20T00:00:00.000Z",
       pendingBackgroundTasks: [

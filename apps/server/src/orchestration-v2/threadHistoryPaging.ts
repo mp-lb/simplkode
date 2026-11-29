@@ -114,16 +114,9 @@ export function projectedRowEncodedBytes(row: HistoryRow): number {
   return bytesOfJson(row);
 }
 
-/** Charge local items twice because bounded snapshots also include projection.turnItems; inherited rows appear only once. */
-export function projectedRowBoundedSnapshotEncodedBytes(
-  row: OrchestrationV2ProjectedTurnItem,
-  threadId: ThreadId | string,
-): number {
-  const rowBytes = projectedRowEncodedBytes(row);
-  if (row.visibility === "local" || String(row.sourceThreadId) === String(threadId)) {
-    return rowBytes + bytesOfJson(row.item);
-  }
-  return rowBytes;
+/** Charge items twice because bounded snapshots also include projection.turnItems. */
+export function projectedRowBoundedSnapshotEncodedBytes(row: OrchestrationV2ProjectedTurnItem): number {
+  return projectedRowEncodedBytes(row) + bytesOfJson(row.item);
 }
 
 function renumberPositions<Row extends HistoryRow>(items: ReadonlyArray<Row>): Row[] {
@@ -528,13 +521,6 @@ export function missingInterruptRequests<Row extends HistoryRow>(
   );
 }
 
-function isLocalProjectedRow(
-  projection: OrchestrationV2ThreadProjection,
-  row: OrchestrationV2ProjectedTurnItem,
-): boolean {
-  return row.visibility === "local" || String(row.sourceThreadId) === String(projection.thread.id);
-}
-
 function pendingRequestIdsOf(
   projection: Pick<OrchestrationV2ThreadProjection, "runtimeRequests">,
 ): ReadonlySet<string> {
@@ -563,12 +549,7 @@ function retainedInterruptRequestTurnItems(
   projection: OrchestrationV2ThreadProjection,
   visible: ReadonlyArray<OrchestrationV2ProjectedTurnItem>,
 ): OrchestrationV2TurnItem[] {
-  const visibleLocalIds = new Set<string>();
-  for (const row of visible) {
-    if (isLocalProjectedRow(projection, row)) {
-      visibleLocalIds.add(String(row.sourceItemId));
-    }
-  }
+  const visibleLocalIds = new Set(visible.map((row) => String(row.sourceItemId)));
 
   const pendingRequestIds = pendingRequestIdsOf(projection);
   const retained: OrchestrationV2TurnItem[] = [];
@@ -585,10 +566,9 @@ function retainedInterruptRequestTurnItems(
 }
 
 function localTurnItemsForVisibleWindow(
-  projection: OrchestrationV2ThreadProjection,
   visible: ReadonlyArray<OrchestrationV2ProjectedTurnItem>,
 ): OrchestrationV2TurnItem[] {
-  return visible.filter((row) => isLocalProjectedRow(projection, row)).map((row) => row.item);
+  return visible.map((row) => row.item);
 }
 
 function messagesForBoundedProjection(
@@ -663,7 +643,6 @@ export function buildBoundedThreadProjection(input: {
   readonly policy?: ThreadHistoryPagePolicy | undefined;
 }): BoundedProjectionResult {
   const policy = input.policy ?? THREAD_HISTORY_PAGE_POLICY;
-  const threadId = input.projection.thread.id;
   const runOrdinals = new Map(input.projection.runs.map((run) => [run.id, run.ordinal]));
   let latestTodoList: (typeof input.projection.plans)[number] | undefined;
   let latestTodoListOrdinal = -1;
@@ -717,10 +696,10 @@ export function buildBoundedThreadProjection(input: {
     items: controlProjection.visibleTurnItems,
     snapshotSequence: input.snapshotSequence,
     policy: windowPolicy,
-    rowEncodedBytes: (row) => projectedRowBoundedSnapshotEncodedBytes(row, threadId),
+    rowEncodedBytes: (row) => projectedRowBoundedSnapshotEncodedBytes(row),
   });
   const visibleTurnItems = renumberPositions(window.items);
-  const windowTurnItems = localTurnItemsForVisibleWindow(controlProjection, visibleTurnItems);
+  const windowTurnItems = localTurnItemsForVisibleWindow(visibleTurnItems);
   const dependencyTurnItems = retainedInterruptRequestTurnItems(
     controlProjection,
     visibleTurnItems,

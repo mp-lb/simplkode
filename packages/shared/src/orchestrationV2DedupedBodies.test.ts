@@ -22,13 +22,12 @@ import {
 } from "./orchestrationV2DedupedBodies.ts";
 
 const THREAD = ThreadId.make("thread:bodies");
-const PARENT = ThreadId.make("thread:bodies-parent");
 const at = "2026-10-01T00:00:00.000Z";
 
-function item(id: string, fields: Record<string, unknown>, threadId = THREAD) {
+function item(id: string, fields: Record<string, unknown>) {
   return {
     id: TurnItemId.make(id),
-    threadId,
+    threadId: THREAD,
     runId: null,
     nodeId: null,
     providerThreadId: null,
@@ -76,12 +75,13 @@ const userMessage = (id: string, messageId: string, text: string) =>
     createdBy: "user",
     creationSource: "web",
   });
-const assistantMessage = (id: string, messageId: string, text: string, threadId = THREAD) =>
-  item(
-    id,
-    { type: "assistant_message", messageId: MessageId.make(messageId), text, streaming: false },
-    threadId,
-  );
+const assistantMessage = (id: string, messageId: string, text: string) =>
+  item(id, {
+    type: "assistant_message",
+    messageId: MessageId.make(messageId),
+    text,
+    streaming: false,
+  });
 const checkpoint = (id: string, checkpointId: string, itemFiles: typeof files) =>
   item(id, {
     type: "checkpoint",
@@ -109,8 +109,6 @@ const local: OrchestrationV2TurnItem[] = [
     result: "partial result",
   }),
 ];
-// A fork's inherited row may name a message id this thread also has; its record lives elsewhere.
-const inherited = assistantMessage("inherited", "m-assistant", "hi there", PARENT);
 
 const projection = {
   thread: { id: THREAD },
@@ -126,22 +124,13 @@ const projection = {
   ],
   subagents: [subagent],
   turnItems: local,
-  visibleTurnItems: [
-    {
-      position: 0,
-      visibility: "inherited",
-      sourceThreadId: PARENT,
-      sourceItemId: inherited.id,
-      item: inherited,
-    },
-    ...local.map((value, index) => ({
-      position: index + 1,
-      visibility: "local",
-      sourceThreadId: THREAD,
-      sourceItemId: value.id,
-      item: value,
-    })),
-  ],
+  visibleTurnItems: local.map((value, index) => ({
+    position: index,
+    visibility: "local",
+    sourceThreadId: THREAD,
+    sourceItemId: value.id,
+    item: value,
+  })),
 } as unknown as OrchestrationV2ThreadProjection;
 
 function markers(value: OrchestrationV2ThreadProjection) {

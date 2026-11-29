@@ -14,10 +14,6 @@ export const FullProviderCapabilitiesV2 = {
     canCreateEmptyThread: true,
     canReadThreadSnapshot: true,
     canRollbackThread: true,
-    canForkThread: true,
-    canForkFromTurn: true,
-    canForkWhileSourceRunning: true,
-    canForkFromSubagentThread: true,
     exposesNativeThreadId: true,
   },
   turns: {
@@ -68,7 +64,6 @@ export const FullProviderCapabilitiesV2 = {
     emitsSubagentLifecycle: true,
     canWaitForSubagents: true,
     canCloseSubagents: true,
-    canForkSubagentThread: true,
   },
   context: {
     acceptsSystemContext: true,

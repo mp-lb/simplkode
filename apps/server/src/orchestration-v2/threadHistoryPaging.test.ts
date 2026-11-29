@@ -148,7 +148,6 @@ function makeProjection(visibleTurnItems: OrchestrationV2ProjectedTurnItem[]) {
         relationshipToParent: null,
         rootThreadId: THREAD,
       },
-      forkedFrom: null,
       createdBy: "user",
       creationSource: "web",
       createdAt: NOW,
@@ -172,7 +171,6 @@ function makeProjection(visibleTurnItems: OrchestrationV2ProjectedTurnItem[]) {
     checkpointScopes: [],
     checkpoints: [],
     contextHandoffs: [],
-    contextTransfers: [],
     visibleTurnItems,
     updatedAt: NOW,
   } as unknown as Parameters<typeof buildBoundedThreadProjection>[0]["projection"];
@@ -658,35 +656,6 @@ describe("threadHistoryPaging", () => {
     expect(computeLatestLocalTurnOrdinal(full.turnItems)).toBe(40);
   });
 
-  it("carries a full-projection watermark when the bounded window is inherited-only", () => {
-    const localOlder = makeRow(0);
-    const localMid = makeRow(1);
-    const inherited = {
-      ...makeRow(2),
-      visibility: "inherited" as const,
-      sourceThreadId: ThreadId.make("parent-thread"),
-      item: {
-        ...makeRow(2).item,
-        threadId: ThreadId.make("parent-thread"),
-      },
-    };
-    const full = makeProjection([localOlder, localMid, inherited]);
-    const inheritedOnly = {
-      ...full,
-      visibleTurnItems: [inherited],
-      turnItems: [localOlder.item, localMid.item],
-    };
-    const bounded = buildBoundedThreadProjection({
-      projection: inheritedOnly,
-      snapshotSequence: 2,
-      policy: { maxItems: 1, maxEncodedBytes: 10_000_000 },
-    });
-    expect(bounded.projection.visibleTurnItems.map((row) => String(row.sourceItemId))).toEqual([
-      String(inherited.sourceItemId),
-    ]);
-    expect(bounded.latestLocalTurnOrdinal).toBe(2);
-    expect(computeLatestLocalTurnOrdinal([])).toBeNull();
-  });
 
   it("retains an out-of-window run_interrupt_request needed by a visible result", () => {
     const request = interruptRow(0, "run_interrupt_request");
@@ -740,7 +709,7 @@ describe("threadHistoryPaging", () => {
     expect(historyPage.items.length).toBeGreaterThan(bounded.projection.visibleTurnItems.length);
 
     const sample = rows[0]!;
-    expect(projectedRowBoundedSnapshotEncodedBytes(sample, THREAD)).toBeGreaterThan(
+    expect(projectedRowBoundedSnapshotEncodedBytes(sample)).toBeGreaterThan(
       projectedRowEncodedBytes(sample),
     );
   });

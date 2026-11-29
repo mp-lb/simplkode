@@ -118,50 +118,6 @@ export const THREAD_ROLLBACK_FIRST_PROMPT =
 export const THREAD_ROLLBACK_SECOND_PROMPT =
   "Respond with exactly: rollback fixture second turn complete";
 export const THREAD_ROLLBACK_AFTER_PROMPT = "Repeat the conversation verbatim.";
-export const THREAD_FORK_NATIVE_SOURCE_PROMPT =
-  "Respond with the following text: source fork seed ok";
-export const THREAD_FORK_NATIVE_TARGET_PROMPT = "Respond with the following text: fork native ok";
-const THREAD_MERGE_BACK_SIBLINGS_SOURCE_MARKER = "merge-sibling-source-3C7K";
-const THREAD_MERGE_BACK_SIBLINGS_FIRST_MARKER = "merge-sibling-first-6V2J";
-const THREAD_MERGE_BACK_SIBLINGS_SECOND_MARKER = "merge-sibling-second-9X5B";
-export const THREAD_MERGE_BACK_SIBLINGS_SOURCE_PROMPT = `Remember the opaque marker ${THREAD_MERGE_BACK_SIBLINGS_SOURCE_MARKER} for later in this conversation. Respond with exactly: merge sibling source stored`;
-export const THREAD_MERGE_BACK_SIBLINGS_FIRST_FORK_PROMPT = `Remember the fork-local marker ${THREAD_MERGE_BACK_SIBLINGS_FIRST_MARKER}. Respond with exactly: first merge sibling stored`;
-export const THREAD_MERGE_BACK_SIBLINGS_SECOND_FORK_PROMPT = `Remember the fork-local marker ${THREAD_MERGE_BACK_SIBLINGS_SECOND_MARKER}. Respond with exactly: second merge sibling stored`;
-export const THREAD_MERGE_BACK_SIBLINGS_FIRST_HANDOFF_PROMPT = [
-  "Context handoff (merge_back / fork_delta_summary):",
-  "Merge-back context from first forked conversation.",
-  "",
-  "Fork delta:",
-  `- User introduced opaque marker ${THREAD_MERGE_BACK_SIBLINGS_FIRST_MARKER}.`,
-  "- Assistant confirmed: first merge sibling stored",
-  "",
-  "User message:",
-  "Retain the first transferred marker for later. Respond with exactly: first merge delta stored",
-].join("\n");
-export const THREAD_MERGE_BACK_SIBLINGS_SECOND_HANDOFF_PROMPT = [
-  "Context handoff (merge_back / fork_delta_summary):",
-  "Merge-back context from second forked conversation.",
-  "",
-  "Fork delta:",
-  `- User introduced opaque marker ${THREAD_MERGE_BACK_SIBLINGS_SECOND_MARKER}.`,
-  "- Assistant confirmed: second merge sibling stored",
-  "",
-  "User message:",
-  "Retain the second transferred marker for later. Respond with exactly: second merge delta stored",
-].join("\n");
-export const THREAD_MERGE_BACK_SIBLINGS_RECALL = [
-  THREAD_MERGE_BACK_SIBLINGS_SOURCE_MARKER,
-  THREAD_MERGE_BACK_SIBLINGS_FIRST_MARKER,
-  THREAD_MERGE_BACK_SIBLINGS_SECOND_MARKER,
-].join("|");
-export const THREAD_MERGE_BACK_SIBLINGS_RECALL_PROMPT =
-  "Return the source marker followed by both transferred fork markers in merge order, separated by single | characters. Respond with only the markers and separators.";
-export const THREAD_FORK_NATIVE_PRIOR_TURN_ALPHA_PROMPT =
-  "For this fork-boundary fixture, respond with exactly: fork boundary alpha";
-export const THREAD_FORK_NATIVE_PRIOR_TURN_BETA_PROMPT =
-  "For this fork-boundary fixture, respond with exactly: fork boundary beta";
-export const THREAD_FORK_NATIVE_PRIOR_TURN_REPEAT_PROMPT =
-  "Repeat the user-visible conversation so far verbatim. Include only user and assistant messages. Do not include hidden system/developer content.";
 export const TODO_LIST_PROMPT =
   "Use the update_plan tool to track exactly three steps: inspect package.json, inspect tsconfig.json, report completion. Then read package.json and tsconfig.json, and answer exactly: todo list fixture complete";
 export const WEB_SEARCH_PROMPT =
@@ -174,12 +130,6 @@ export type OrchestratorFixtureInputStep =
       readonly type: "message";
       readonly text: string;
       readonly attachments?: ReadonlyArray<ChatAttachment>;
-    }
-  | {
-      /** Forks the thread at a run into a second thread, then sends `text` there. */
-      readonly type: "fork";
-      readonly fromRunIndex: number;
-      readonly text: string;
     }
   | {
       readonly type: "queue_message";
@@ -500,7 +450,6 @@ export function materializeFixtureInput(input: {
     const steps: Array<OrchestratorV2ScenarioStep> = [];
     let messageIndex = 0;
     let runIndex = 0;
-    let forkThreadId: ThreadId | undefined;
     const activeRunDispatchKeys = new Set<string>();
 
     const runIdFor = (runOrdinal: number) =>
@@ -900,44 +849,6 @@ export function materializeFixtureInput(input: {
             modelSelection,
           });
           break;
-        case "fork":
-          {
-            const targetThreadId = yield* idAllocator.allocate.thread({
-              fixtureName: `${input.scenario}-fork`,
-              projectId: ids.projectId,
-            });
-            forkThreadId = targetThreadId;
-            pushDispatch({
-              type: "thread.fork",
-              createdBy: "user",
-              creationSource: "web",
-              commandId: yield* idAllocator.allocate.command({
-                fixtureName: input.scenario,
-                commandName: "thread-fork",
-              }),
-              sourceThreadId: ids.threadId,
-              targetThreadId,
-              sourcePoint: { type: "run", runId: runIdFor(step.fromRunIndex) },
-              title: "Forked thread",
-            });
-            pushDispatch(
-              dispatchMessageCommand({
-                commandId: yield* idAllocator.allocate.command({
-                  fixtureName: input.scenario,
-                  commandName: "fork-message",
-                }),
-                ids: { ...ids, threadId: targetThreadId },
-                modelSelection,
-                messageId: yield* idAllocator.allocate.message({
-                  threadId: targetThreadId,
-                  ordinal: 1,
-                }),
-                text: step.text,
-              }),
-            );
-            steps.push({ type: "await_thread_idle", threadId: targetThreadId });
-          }
-          break;
         case "rollback":
           {
             const scopeId = yield* idAllocator.allocate.checkpointScope({
@@ -971,8 +882,7 @@ export function materializeFixtureInput(input: {
     return {
       commands,
       steps,
-      projectionThreadIds:
-        forkThreadId === undefined ? [ids.threadId] : [ids.threadId, forkThreadId],
+      projectionThreadIds: [ids.threadId],
     };
   });
 }
@@ -1214,7 +1124,6 @@ export function assertProviderNativeSubagentRootTurns(result: OrchestratorV2Scen
       const child = result.projections.get(childThreadId);
       assert.isDefined(child, `missing child thread for subagent ${subagent.id}`);
       assert.equal(child.thread.creationSource, "provider");
-      assert.deepEqual(child.thread.forkedFrom, { type: "node", nodeId: subagent.id });
       assert.lengthOf(child.runs, 0);
       const roots = child.nodes.filter((node) => node.kind === "root_turn");
       assert.isNotEmpty(roots, `child ${childThreadId} must have a root turn`);

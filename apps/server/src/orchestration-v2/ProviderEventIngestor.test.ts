@@ -187,7 +187,6 @@ function threadCreatedEvent(
         relationshipToParent: null,
         rootThreadId: threadId,
       },
-      forkedFrom: null,
       createdAt: now,
       updatedAt: now,
       archivedAt: null,
@@ -525,7 +524,6 @@ layer("ProviderEventIngestorV2", (it) => {
         firstRunOrdinal: null,
         lastRunOrdinal: null,
         handoffIds: [],
-        forkedFrom: null,
         createdAt: now,
         updatedAt: now,
       };
@@ -850,7 +848,6 @@ layer("ProviderEventIngestorV2", (it) => {
             firstRunOrdinal: 2,
             lastRunOrdinal: 5,
             handoffIds: [],
-            forkedFrom: null,
             createdAt: now,
             updatedAt: now,
           },
@@ -1882,10 +1879,6 @@ layer("ProviderEventIngestorV2", (it) => {
           parentThreadId: rootEvent.threadId,
           relationshipToParent: "subagent",
           rootThreadId: rootEvent.threadId,
-        },
-        forkedFrom: {
-          type: "node",
-          nodeId: NodeId.make("node:parent-subagent"),
         },
       };
       const providerSessionId = yield* idAllocator.allocate.providerSession({

@@ -51,7 +51,6 @@ function makeProjection() {
       archivedAt: null,
       deletedAt: null,
       lineage: { parentThreadId: null, relationshipToParent: null },
-      forkedFrom: null,
     },
     runs: [
       {

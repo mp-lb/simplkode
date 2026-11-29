@@ -247,7 +247,11 @@
     "apps/server/src/textGeneration/ThreadTitleLinks.test.ts": "Tests pull requests, issues or guest sharing; Simplcode doesn't have them.",
     "packages/contracts/src/guestShare.test.ts": "Tests pull requests, issues or guest sharing; Simplcode doesn't have them.",
     "packages/contracts/src/pullRequest.test.ts": "Tests pull requests, issues or guest sharing; Simplcode doesn't have them.",
-    "packages/contracts/src/threadPullRequest.test.ts": "Tests pull requests, issues or guest sharing; Simplcode doesn't have them."
+    "packages/contracts/src/threadPullRequest.test.ts": "Tests pull requests, issues or guest sharing; Simplcode doesn't have them.",
+    "apps/server/src/orchestration-v2/EventSink.test.ts": "Tests forks or merge-back; Simplcode doesn't have them.",
+    "apps/server/src/orchestration-v2/testkit/ThreadFork.integration.test.ts": "Tests forks or merge-back; Simplcode doesn't have them.",
+    "apps/server/src/orchestration-v2/testkit/ThreadMergeBack.integration.test.ts": "Tests forks or merge-back; Simplcode doesn't have them.",
+    "apps/server/src/orchestration-v2/ThreadForkService.test.ts": "Tests forks or merge-back; Simplcode doesn't have them."
   },
   "files": {
     "apps/server/scripts/acp-mock-agent.ts": {
@@ -318,7 +322,7 @@
     "apps/server/src/attachmentStore.ts": {
       "source": "apps/server/src/attachmentStore.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/auth/dpop.test.ts": {
       "source": "apps/server/src/auth/dpop.test.ts",
@@ -608,12 +612,12 @@
     "apps/server/src/mcpApps/McpAppModelContext.test.ts": {
       "source": "apps/server/src/mcpApps/McpAppModelContext.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/mcpApps/McpAppModelContext.ts": {
       "source": "apps/server/src/mcpApps/McpAppModelContext.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/mcpApps/McpAppSnapshot.ts": {
       "source": "apps/server/src/mcpApps/McpAppSnapshot.ts",
@@ -733,7 +737,7 @@
     "apps/server/src/orchestration-v2/CommandPolicy.ts": {
       "source": "apps/server/src/orchestration-v2/CommandPolicy.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/CommandReceiptStore.ts": {
       "source": "apps/server/src/orchestration-v2/CommandReceiptStore.ts",
@@ -743,22 +747,22 @@
     "apps/server/src/orchestration-v2/contextBoundary.ts": {
       "source": "apps/server/src/orchestration-v2/contextBoundary.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/ContextHandoffDelivery.ts": {
       "source": "apps/server/src/orchestration-v2/ContextHandoffDelivery.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/ContextHandoffService.test.ts": {
       "source": "apps/server/src/orchestration-v2/ContextHandoffService.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/ContextHandoffService.ts": {
       "source": "apps/server/src/orchestration-v2/ContextHandoffService.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/deferredCommandMessage.ts": {
       "source": "apps/server/src/orchestration-v2/deferredCommandMessage.ts",
@@ -790,11 +794,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
-    "apps/server/src/orchestration-v2/EventSink.test.ts": {
-      "source": "apps/server/src/orchestration-v2/EventSink.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "apps/server/src/orchestration-v2/EventSink.ts": {
       "source": "apps/server/src/orchestration-v2/EventSink.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -818,12 +817,12 @@
     "apps/server/src/orchestration-v2/modelSwitch.test.ts": {
       "source": "apps/server/src/orchestration-v2/modelSwitch.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/modelSwitch.ts": {
       "source": "apps/server/src/orchestration-v2/modelSwitch.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/NotificationMailbox.ts": {
       "source": "apps/server/src/orchestration-v2/NotificationMailbox.ts",
@@ -1493,7 +1492,7 @@
     "apps/server/src/orchestration-v2/testkit/fixtures/grok_subagent_lineage/output.ts": {
       "source": "apps/server/src/orchestration-v2/testkit/fixtures/grok_subagent_lineage/output.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/testkit/fixtures/index.ts": {
       "source": "apps/server/src/orchestration-v2/testkit/fixtures/index.ts",
@@ -1517,16 +1516,6 @@
     },
     "apps/server/src/orchestration-v2/testkit/fixtures/kiro_effort/output.ts": {
       "source": "apps/server/src/orchestration-v2/testkit/fixtures/kiro_effort/output.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/testkit/fixtures/kiro_fork_from_turn/input.ts": {
-      "source": "apps/server/src/orchestration-v2/testkit/fixtures/kiro_fork_from_turn/input.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/testkit/fixtures/kiro_fork_from_turn/output.ts": {
-      "source": "apps/server/src/orchestration-v2/testkit/fixtures/kiro_fork_from_turn/output.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -1990,31 +1979,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/orchestration-v2/testkit/fixtures/thread_fork_native_fork_local_rollback/claude_transcript.ndjson": {
-      "source": "apps/server/src/orchestration-v2/testkit/fixtures/thread_fork_native_fork_local_rollback/claude_transcript.ndjson",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/testkit/fixtures/thread_fork_native_prior_turn/claude_transcript.ndjson": {
-      "source": "apps/server/src/orchestration-v2/testkit/fixtures/thread_fork_native_prior_turn/claude_transcript.ndjson",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/testkit/fixtures/thread_fork_native/claude_transcript.ndjson": {
-      "source": "apps/server/src/orchestration-v2/testkit/fixtures/thread_fork_native/claude_transcript.ndjson",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/testkit/fixtures/thread_merge_back_siblings/claude_transcript.ndjson": {
-      "source": "apps/server/src/orchestration-v2/testkit/fixtures/thread_merge_back_siblings/claude_transcript.ndjson",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/testkit/fixtures/thread_merge_back_siblings/README.md": {
-      "source": "apps/server/src/orchestration-v2/testkit/fixtures/thread_merge_back_siblings/README.md",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "apps/server/src/orchestration-v2/testkit/fixtures/thread_rollback_after_stop/input.ts": {
       "source": "apps/server/src/orchestration-v2/testkit/fixtures/thread_rollback_after_stop/input.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -2268,7 +2232,7 @@
     "apps/server/src/orchestration-v2/testkit/ProjectionReplay.ts": {
       "source": "apps/server/src/orchestration-v2/testkit/ProjectionReplay.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/testkit/ProviderReplayFixtures.ts": {
       "source": "apps/server/src/orchestration-v2/testkit/ProviderReplayFixtures.ts",
@@ -2290,20 +2254,10 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/orchestration-v2/testkit/ThreadFork.integration.test.ts": {
-      "source": "apps/server/src/orchestration-v2/testkit/ThreadFork.integration.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/orchestration-v2/testkit/ThreadMergeBack.integration.test.ts": {
-      "source": "apps/server/src/orchestration-v2/testkit/ThreadMergeBack.integration.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
     "apps/server/src/orchestration-v2/ThreadCommandExecutor.ts": {
       "source": "apps/server/src/orchestration-v2/ThreadCommandExecutor.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/ThreadDeletion.test.ts": {
       "source": "apps/server/src/orchestration-v2/ThreadDeletion.test.ts",
@@ -2322,16 +2276,6 @@
     },
     "apps/server/src/orchestration-v2/ThreadFind.ts": {
       "source": "apps/server/src/orchestration-v2/ThreadFind.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/orchestration-v2/ThreadForkService.test.ts": {
-      "source": "apps/server/src/orchestration-v2/ThreadForkService.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/orchestration-v2/ThreadForkService.ts": {
-      "source": "apps/server/src/orchestration-v2/ThreadForkService.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
@@ -2378,7 +2322,7 @@
     "apps/server/src/orchestration-v2/ThreadTitleRegenerationService.ts": {
       "source": "apps/server/src/orchestration-v2/ThreadTitleRegenerationService.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/ThreadViewers.ts": {
       "source": "apps/server/src/orchestration-v2/ThreadViewers.ts",
@@ -2418,7 +2362,7 @@
     "apps/server/src/orchestration-v2/UserFacingErrors.ts": {
       "source": "apps/server/src/orchestration-v2/UserFacingErrors.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/WireProjection.test.ts": {
       "source": "apps/server/src/orchestration-v2/WireProjection.test.ts",
@@ -2873,7 +2817,7 @@
     "apps/server/src/provider/Drivers/AntigravityDriver.test.ts": {
       "source": "apps/server/src/provider/Drivers/AntigravityDriver.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/provider/Drivers/AntigravityDriver.ts": {
       "source": "apps/server/src/provider/Drivers/AntigravityDriver.ts",
@@ -4218,7 +4162,7 @@
     "packages/provider-core/src/server/ProviderAdapter.ts": {
       "source": "packages/provider-core/src/server/ProviderAdapter.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-core/src/server/providerAuthFlow.test.ts": {
       "source": "packages/provider-core/src/server/providerAuthFlow.test.ts",
@@ -4543,7 +4487,7 @@
     "packages/shared/src/agentAwareness.test.ts": {
       "source": "packages/shared/src/agentAwareness.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/shared/src/agentAwareness.ts": {
       "source": "packages/shared/src/agentAwareness.ts",
@@ -5008,7 +4952,7 @@
     "packages/shared/src/orchestrationV2BoundedSnapshot.ts": {
       "source": "packages/shared/src/orchestrationV2BoundedSnapshot.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/shared/src/orchestrationV2DedupedBodies.test.ts": {
       "source": "packages/shared/src/orchestrationV2DedupedBodies.test.ts",
@@ -5018,7 +4962,7 @@
     "packages/shared/src/orchestrationV2DedupedBodies.ts": {
       "source": "packages/shared/src/orchestrationV2DedupedBodies.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/shared/src/orchestrationV2ManualContinuation.test.ts": {
       "source": "packages/shared/src/orchestrationV2ManualContinuation.test.ts",
@@ -5213,12 +5157,12 @@
     "packages/shared/src/t3McpToolPresentation.test.ts": {
       "source": "packages/shared/src/t3McpToolPresentation.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/shared/src/t3McpToolPresentation.ts": {
       "source": "packages/shared/src/t3McpToolPresentation.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/shared/src/t3ProjectFile.test.ts": {
       "source": "packages/shared/src/t3ProjectFile.test.ts",

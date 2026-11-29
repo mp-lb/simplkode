@@ -163,8 +163,7 @@ const statements = [
       archived_at TEXT,
       deleted_at TEXT,
       payload_json TEXT NOT NULL,
-      provider_instance_id TEXT,
-      fork_run_ids_json TEXT
+      provider_instance_id TEXT
     )
   `,
   `
@@ -181,7 +180,7 @@ const statements = [
   `,
   `
     CREATE INDEX orchestration_v2_projection_threads_active_shell_idx
-      ON orchestration_v2_projection_threads(updated_at, thread_id, project_id, CASE WHEN json_valid(payload_json) THEN json_extract(payload_json, '$.lineage.relationshipToParent') END, CASE WHEN json_valid(payload_json) THEN json_extract(payload_json, '$.lineage.parentThreadId') END, CASE WHEN json_valid(payload_json) THEN json_extract(payload_json, '$.lineage.rootThreadId') END, CASE WHEN json_valid(payload_json) THEN json_extract(payload_json, '$.lineage.sideChat') END, CASE WHEN json_valid(payload_json) THEN json_extract(payload_json, '$.settledOverride') END, CASE WHEN json_valid(payload_json) THEN json_extract(payload_json, '$.settledAt') END, CASE WHEN json_valid(payload_json) THEN json_extract(payload_json, '$.pinnedAt') END, CASE WHEN json_valid(payload_json) THEN json_extract(payload_json, '$.pinOrderKey') END, CASE WHEN json_valid(payload_json) THEN json_extract(payload_json, '$.snoozedUntil') END)
+      ON orchestration_v2_projection_threads(updated_at, thread_id, project_id, CASE WHEN json_valid(payload_json) THEN json_extract(payload_json, '$.lineage.relationshipToParent') END, CASE WHEN json_valid(payload_json) THEN json_extract(payload_json, '$.lineage.parentThreadId') END, CASE WHEN json_valid(payload_json) THEN json_extract(payload_json, '$.lineage.rootThreadId') END, CASE WHEN json_valid(payload_json) THEN json_extract(payload_json, '$.settledOverride') END, CASE WHEN json_valid(payload_json) THEN json_extract(payload_json, '$.settledAt') END, CASE WHEN json_valid(payload_json) THEN json_extract(payload_json, '$.pinnedAt') END, CASE WHEN json_valid(payload_json) THEN json_extract(payload_json, '$.pinOrderKey') END, CASE WHEN json_valid(payload_json) THEN json_extract(payload_json, '$.snoozedUntil') END)
       WHERE deleted_at IS NULL AND archived_at IS NULL
   `,
   `
@@ -634,35 +633,6 @@ const statements = [
   `
     CREATE INDEX orchestration_v2_projection_context_handoffs_target_run_idx
       ON orchestration_v2_projection_context_handoffs(target_run_id)
-  `,
-  `
-    CREATE TABLE orchestration_v2_projection_context_transfers (
-      context_transfer_id TEXT PRIMARY KEY,
-      source_thread_id TEXT NOT NULL,
-      target_thread_id TEXT NOT NULL,
-      target_run_id TEXT,
-      type TEXT NOT NULL,
-      status TEXT NOT NULL,
-      updated_at TEXT NOT NULL,
-      payload_json TEXT NOT NULL
-    )
-  `,
-  `
-    CREATE INDEX orchestration_v2_projection_context_transfers_target_thread_idx
-      ON orchestration_v2_projection_context_transfers(target_thread_id, status)
-  `,
-  `
-    CREATE INDEX orchestration_v2_projection_context_transfers_target_run_idx
-      ON orchestration_v2_projection_context_transfers(target_run_id)
-  `,
-  `
-    CREATE INDEX orchestration_v2_projection_context_transfers_source_thread_status_idx
-      ON orchestration_v2_projection_context_transfers(source_thread_id, status)
-  `,
-  `
-    CREATE INDEX orchestration_v2_projection_context_transfers_fork_idx
-      ON orchestration_v2_projection_context_transfers(target_thread_id)
-      WHERE type = 'fork'
   `,
   `
     CREATE TABLE orchestration_v2_projection_subagents (

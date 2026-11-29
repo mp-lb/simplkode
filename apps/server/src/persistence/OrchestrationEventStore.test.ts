@@ -354,7 +354,6 @@ layer("OrchestrationEventStore", (it) => {
                 parentThreadId: null,
                 relationshipToParent: null,
               },
-              forkedFrom: null,
               createdBy: "user",
               creationSource: "web",
               createdAt: occurredAt,

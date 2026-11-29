@@ -37,8 +37,7 @@ export interface ProjectionMaintenanceV2Shape {
     ProjectionMaintenanceError
   >;
   /**
-   * Removes a deleted thread's conversation, and that of deleted run-fork sources it alone kept.
-   * Returns the number of rows removed.
+   * Removes a deleted thread's conversation. Returns the number of rows removed.
    */
   readonly purgeDeletedThread: (
     threadId: ThreadId,
@@ -63,7 +62,7 @@ export const DELETED_THREAD_TITLE = "Deleted thread";
 
 // Every thread_id table that holds conversation text. The thread row stays as the tombstone, and
 // the metadata that storage cleanup and usage history still read (checkpoints, provider sessions,
-// provider turns, run attempts, context transfers) stays with it.
+// provider turns, run attempts) stays with it.
 export const DELETED_THREAD_CONTENT_TABLES = [
   "orchestration_v2_turn_item_positions",
   "orchestration_v2_projection_turn_items",
@@ -215,47 +214,15 @@ export const layer: Layer.Layer<ProjectionMaintenanceV2, never, SqlClient.SqlCli
       return deleted;
     });
 
-    // A run fork shows its source's history without copying it, through any chain of forks, and a
-    // pending merge-back still reads its source. Such a deleted thread keeps its content until
-    // every live thread that shows it is deleted too.
     const purgeableThreads = (deletedThreadId: ThreadId | undefined) =>
       sql<{
         readonly thread_id: string;
       }>`
-      WITH RECURSIVE shown(thread_id) AS (
-        SELECT thread_id FROM orchestration_v2_projection_threads WHERE deleted_at IS NULL
-        UNION
-        SELECT transfer.source_thread_id
-        FROM orchestration_v2_projection_context_transfers AS transfer
-        JOIN orchestration_v2_projection_threads AS target
-          ON target.thread_id = transfer.target_thread_id
-        WHERE transfer.type = 'merge_back' AND transfer.status = 'pending'
-          AND target.deleted_at IS NULL
-        UNION
-        SELECT json_extract(fork.payload_json, '$.forkedFrom.threadId')
-        FROM shown
-        JOIN orchestration_v2_projection_threads AS fork ON fork.thread_id = shown.thread_id
-        WHERE json_extract(fork.payload_json, '$.forkedFrom.type') = 'run'
-      ),
-      candidate(thread_id) AS (${
-        deletedThreadId === undefined
-          ? sql`SELECT thread_id FROM orchestration_v2_projection_threads WHERE deleted_at IS NOT NULL`
-          : // Deleting a fork can release the deleted sources it was the last to show.
-            sql`
-              SELECT ${deletedThreadId}
-              UNION
-              SELECT json_extract(fork.payload_json, '$.forkedFrom.threadId')
-              FROM candidate
-              JOIN orchestration_v2_projection_threads AS fork
-                ON fork.thread_id = candidate.thread_id
-              WHERE json_extract(fork.payload_json, '$.forkedFrom.type') = 'run'
-            `
-      })
       SELECT thread.thread_id
-      FROM candidate
-      JOIN orchestration_v2_projection_threads AS thread ON thread.thread_id = candidate.thread_id
-      WHERE thread.deleted_at IS NOT NULL
-        AND thread.thread_id NOT IN (SELECT thread_id FROM shown WHERE thread_id IS NOT NULL)
+      FROM orchestration_v2_projection_threads AS thread
+      WHERE thread.deleted_at IS NOT NULL${
+        deletedThreadId === undefined ? sql`` : sql` AND thread.thread_id = ${deletedThreadId}`
+      }
         -- Earlier effects still read the thread; a later purge or sweep takes it.
         AND NOT EXISTS (
           SELECT 1 FROM orchestration_v2_effect_outbox AS effect

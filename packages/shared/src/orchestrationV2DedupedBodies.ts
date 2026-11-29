@@ -160,7 +160,6 @@ function mapLocalTurnItems(
     return next;
   };
   const visibleTurnItems = projection.visibleTurnItems.map((row) => {
-    if (row.visibility !== "local" && row.sourceThreadId !== projection.thread.id) return row;
     const item = once(row.item);
     return item === row.item ? row : { ...row, item };
   });

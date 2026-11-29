@@ -660,9 +660,7 @@ export const layerExecutor: Layer.Layer<
               // Another message or answer may share the file, or a stale queued edit may restore it.
               const referenced = new Set(
                 request.skipReferenced
-                  ? yield* projectionStore.getThreadAttachmentIds(effect.threadId, {
-                      includeShownByLiveFork: true,
-                    })
+                  ? yield* projectionStore.getThreadAttachmentIds(effect.threadId)
                   : [],
               );
               yield* resourceCleanup.cleanupAttachments(
