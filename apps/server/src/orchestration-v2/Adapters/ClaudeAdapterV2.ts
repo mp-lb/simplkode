@@ -178,8 +178,6 @@ import {
   type CompiledClaudeModelSelection,
 } from "../../claudeModelOptions.ts";
 import * as ServerConfig from "../../config.ts";
-import { NativeTelemetryClient } from "../../resourceTelemetry/NativeTelemetryClient.ts";
-import * as PortScanner from "../../preview/PortScanner.ts";
 import * as ProcessRunner from "../../processRunner.ts";
 import * as ServerSettings from "../../serverSettings.ts";
 import { expandHomePath } from "@mp-lb/simplcode-provider-core/server/pathExpansion";
@@ -1392,7 +1390,6 @@ export const layerQueryRunner: Layer.Layer<
   | ChildProcessSpawner.ChildProcessSpawner
   | SecureRandom.SecureRandom
   | Path.Path
-  | PortScanner.PortDiscovery
   | ProviderEventLoggers.ProviderEventLoggers
 > = Layer.effect(
   ClaudeAgentSdkQueryRunner,
@@ -1406,7 +1403,6 @@ export const layerQueryRunner: Layer.Layer<
     const platform = yield* HostProcess.Platform;
     const runFork = Effect.runForkWith(yield* Effect.context<never>());
     const hostEnvironment = yield* HostProcess.Environment;
-    const portDiscovery = yield* PortScanner.PortDiscovery;
     const processRunner = yield* ProcessRunner.make();
     const psProcessTable = processRunner
       .run({
@@ -1419,29 +1415,7 @@ export const layerQueryRunner: Layer.Layer<
         Effect.map((result) => (result.code === 0 ? parseClaudeProcessTable(result.stdout) : [])),
         Effect.orElseSucceed(() => []),
       );
-    const monitor = Option.getOrUndefined(yield* Effect.serviceOption(NativeTelemetryClient));
-    const nativeTable = platform === "darwin" ? monitor?.processIdentities : undefined;
-    // Both readers use epoch seconds so a sidecar restart preserves tracked orphans.
-    const readProcessTable =
-      nativeTable === undefined
-        ? psProcessTable
-        : nativeTable.pipe(
-            Effect.flatMap((rows) => {
-              const table: ClaudeProcessRow[] = [];
-              for (const { pid, ppid, pgid, startTimeMicros } of rows) {
-                if (pgid === undefined || startTimeMicros === undefined) return psProcessTable;
-                table.push({
-                  pid,
-                  ppid,
-                  pgid,
-                  startTimeSeconds: Math.floor(startTimeMicros / 1_000_000),
-                  startTimeMicros,
-                });
-              }
-              return table.length === 0 ? psProcessTable : Effect.succeed(table);
-            }),
-            Effect.catch(() => psProcessTable),
-          );
+    const readProcessTable = psProcessTable;
     // Without an agent scope, a job that left the CLI's group escapes the group kill and is
     // re-parented once the CLI exits. So the CLI's tree is recorded while it runs, and what is
     // still the same process (pid and start time) is stopped after it exits.
@@ -1531,7 +1505,6 @@ export const layerQueryRunner: Layer.Layer<
                 CLAUDE_CODE_RESUME_REASON: "user_resume",
               }
             : {}),
-          [PortScanner.AGENT_THREAD_ENV]: input.threadId,
         },
       };
       // The SDK can prepend a scope wrapper to native binaries; script entries run through node.
@@ -1604,10 +1577,6 @@ export const layerQueryRunner: Layer.Layer<
       const spawnClaudeCodeProcess = (spawnOptions: ClaudeSpawnOptions) => {
         const child = spawnProcess(spawnOptions);
         spawnedProcess = child;
-        // A spawn that fails emits only "error".
-        const releaseAgent = portDiscovery.trackAgent();
-        child.once("exit", releaseAgent);
-        child.on("error", releaseAgent);
         processExited = child.exitCode !== null || child.signalCode != null;
         processExit = new Promise<void>((resolve) => {
           if (processExited) resolve();

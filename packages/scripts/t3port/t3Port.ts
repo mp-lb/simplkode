@@ -5,7 +5,6 @@ import { findPortFrontier } from "./findPortFrontier";
 import { markPortedFile } from "./markPortedFile";
 import { planPort } from "./planPort";
 import type { PortStatus } from "./PortManifest";
-import { stubCuts } from "./stubCuts";
 
 const usage = `Port code from T3 Code (see docs/internals/t3-port.md).
 
@@ -24,9 +23,6 @@ const usage = `Port code from T3 Code (see docs/internals/t3-port.md).
       --verbose lists the tests still waiting and what they need.
   deps
       List npm packages that ported files import, with T3's versions.
-  stub-cuts
-      Generate a placeholder stub for every cut module ported code imports
-      and that has no local file, exporting just the names it uses.
   frontier
       List upstream files that ported code imports but isn't ported yet.
   mark <simplcode-path> <copied|modified|stub> [upstream-path]
@@ -131,16 +127,6 @@ if (command === "copy" && positional.length > 0) {
       console.log(
         `  ${dependency.name} ${dependency.version ?? "(not declared upstream)"}`,
       );
-  }
-} else if (command === "stub-cuts") {
-  const result = stubCuts();
-
-  console.log(`Generated ${result.written.length} stub(s).`);
-  for (const path of result.written) console.log(`  ${path}`);
-
-  if (result.unmapped.length > 0) {
-    console.log(`Not stubbed (no mapping for their area):`);
-    for (const path of result.unmapped) console.log(`  ${path}`);
   }
 } else if (command === "frontier") {
   const frontier = findPortFrontier();

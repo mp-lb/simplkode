@@ -330,7 +330,9 @@
     "packages/contracts/src/git.test.ts": "Git, worktrees and source control were removed from the engine",
     "packages/contracts/src/secretRequest.test.ts": "Git, worktrees and source control were removed from the engine",
     "packages/shared/src/git.test.ts": "Git, worktrees and source control were removed from the engine",
-    "packages/shared/src/sourceControl.test.ts": "Git, worktrees and source control were removed from the engine"
+    "packages/shared/src/sourceControl.test.ts": "Git, worktrees and source control were removed from the engine",
+    "packages/contracts/src/environment.test.ts": "Removed with T3's socket contract and the stubbed features (step 10)",
+    "packages/contracts/src/rpc.test.ts": "Removed with T3's socket contract and the stubbed features (step 10)"
   },
   "files": {
     "apps/server/scripts/acp-mock-agent.ts": {
@@ -367,11 +369,6 @@
       "source": "apps/server/src/assets/MediaFile.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
-    },
-    "apps/server/src/assets/NativeAppIconResolver.ts": {
-      "source": "apps/server/src/assets/NativeAppIconResolver.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
     },
     "apps/server/src/attachmentPaths.ts": {
       "source": "apps/server/src/attachmentPaths.ts",
@@ -436,7 +433,7 @@
     "apps/server/src/background/HostPowerMonitor.ts": {
       "source": "apps/server/src/background/HostPowerMonitor.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/bin.ts": {
       "source": "apps/server/src/bin.ts",
@@ -468,41 +465,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
-    "apps/server/src/cli/invocation.ts": {
-      "source": "apps/server/src/cli/invocation.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/cloud/bootService.ts": {
-      "source": "apps/server/src/cloud/bootService.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/cloud/config.ts": {
-      "source": "apps/server/src/cloud/config.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/cloud/pinnedRuntime.ts": {
-      "source": "apps/server/src/cloud/pinnedRuntime.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/cloud/selfUpdate.ts": {
-      "source": "apps/server/src/cloud/selfUpdate.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/cloud/serviceLauncherClient.ts": {
-      "source": "apps/server/src/cloud/serviceLauncherClient.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/cloud/serviceProtocol.ts": {
-      "source": "apps/server/src/cloud/serviceProtocol.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/compileCache.ts": {
       "source": "apps/server/src/compileCache.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -512,11 +474,6 @@
       "source": "apps/server/src/config.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
-    },
-    "apps/server/src/device/DeviceService.ts": {
-      "source": "apps/server/src/device/DeviceService.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
     },
     "apps/server/src/environment/ServerEnvironment.ts": {
       "source": "apps/server/src/environment/ServerEnvironment.ts",
@@ -537,11 +494,6 @@
       "source": "apps/server/src/environment/ServerEnvironmentMachine.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
-    },
-    "apps/server/src/environmentTheme.ts": {
-      "source": "apps/server/src/environmentTheme.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
     },
     "apps/server/src/http.ts": {
       "source": "apps/server/src/http.ts",
@@ -582,11 +534,6 @@
       "source": "apps/server/src/observability/Attributes.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
-    },
-    "apps/server/src/observability/BrowserTraceCollector.ts": {
-      "source": "apps/server/src/observability/BrowserTraceCollector.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
     },
     "apps/server/src/observability/Metrics.test.ts": {
       "source": "apps/server/src/observability/Metrics.test.ts",
@@ -906,7 +853,7 @@
     "apps/server/src/orchestration-v2/ResourceCleanupService.ts": {
       "source": "apps/server/src/orchestration-v2/ResourceCleanupService.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/RestartBackgroundNote.test.ts": {
       "source": "apps/server/src/orchestration-v2/RestartBackgroundNote.test.ts",
@@ -2368,21 +2315,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
-    "apps/server/src/preview/Manager.ts": {
-      "source": "apps/server/src/preview/Manager.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/preview/PortScanner.ts": {
-      "source": "apps/server/src/preview/PortScanner.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/preview/PreviewAgentActivity.ts": {
-      "source": "apps/server/src/preview/PreviewAgentActivity.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "apps/server/src/process-launcher.ts": {
       "source": "apps/server/src/process-launcher.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -2726,7 +2658,7 @@
     "apps/server/src/provider/EventNdjsonLogger.ts": {
       "source": "apps/server/src/provider/EventNdjsonLogger.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/provider/managedRelease.ts": {
       "source": "apps/server/src/provider/managedRelease.ts",
@@ -2776,7 +2708,7 @@
     "apps/server/src/provider/ProviderHostLive.ts": {
       "source": "apps/server/src/provider/ProviderHostLive.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/provider/ProviderInstallationGate.test.ts": {
       "source": "apps/server/src/provider/ProviderInstallationGate.test.ts",
@@ -2841,7 +2773,7 @@
     "apps/server/src/provider/userInputAttachments.test.ts": {
       "source": "apps/server/src/provider/userInputAttachments.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/provider/userInputAttachments.ts": {
       "source": "apps/server/src/provider/userInputAttachments.ts",
@@ -2853,35 +2785,10 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/resourceTelemetry/DesktopTelemetryReceiver.ts": {
-      "source": "apps/server/src/resourceTelemetry/DesktopTelemetryReceiver.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/resourceTelemetry/NativeTelemetryClient.ts": {
-      "source": "apps/server/src/resourceTelemetry/NativeTelemetryClient.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/resourceTelemetry/ResourceAttribution.ts": {
-      "source": "apps/server/src/resourceTelemetry/ResourceAttribution.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/scheduledTasks/ScheduledTaskService.ts": {
-      "source": "apps/server/src/scheduledTasks/ScheduledTaskService.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/secrets/secretProviderDefinitions.ts": {
-      "source": "apps/server/src/secrets/secretProviderDefinitions.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/secrets/SecretResolver.ts": {
       "source": "apps/server/src/secrets/SecretResolver.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/secrets/settingsSecretValue.ts": {
       "source": "apps/server/src/secrets/settingsSecretValue.ts",
@@ -2928,11 +2835,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
-    "apps/server/src/speech/platform.ts": {
-      "source": "apps/server/src/speech/platform.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
     "apps/server/src/startupAccess.test.ts": {
       "source": "apps/server/src/startupAccess.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -2942,26 +2844,6 @@
       "source": "apps/server/src/startupAccess.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
-    },
-    "apps/server/src/telemetry/AnalyticsService.ts": {
-      "source": "apps/server/src/telemetry/AnalyticsService.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/telemetry/Identify.ts": {
-      "source": "apps/server/src/telemetry/Identify.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/telemetry/ProviderUsageAnalytics.ts": {
-      "source": "apps/server/src/telemetry/ProviderUsageAnalytics.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
-    },
-    "apps/server/src/terminal/Manager.ts": {
-      "source": "apps/server/src/terminal/Manager.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
     },
     "apps/server/src/textGeneration/AntigravityTextGeneration.ts": {
       "source": "apps/server/src/textGeneration/AntigravityTextGeneration.ts",
@@ -2992,11 +2874,6 @@
       "source": "apps/server/src/textGeneration/TextGenerators.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
-    },
-    "apps/server/src/usage/UsageLimitSources.ts": {
-      "source": "apps/server/src/usage/UsageLimitSources.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "stub"
     },
     "apps/server/src/watchDirectoryReplacements.ts": {
       "source": "apps/server/src/watchDirectoryReplacements.ts",
@@ -3117,11 +2994,6 @@
       "source": "packages/contracts/src/editor.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
-    },
-    "packages/contracts/src/environment.test.ts": {
-      "source": "packages/contracts/src/environment.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
     },
     "packages/contracts/src/environment.ts": {
       "source": "packages/contracts/src/environment.ts",
@@ -3287,16 +3159,6 @@
       "source": "packages/contracts/src/resourceTelemetry.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
-    },
-    "packages/contracts/src/rpc.test.ts": {
-      "source": "packages/contracts/src/rpc.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "packages/contracts/src/rpc.ts": {
-      "source": "packages/contracts/src/rpc.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
     },
     "packages/contracts/src/scheduledTask.test.ts": {
       "source": "packages/contracts/src/scheduledTask.test.ts",
@@ -3741,7 +3603,7 @@
     "packages/provider-core/src/server/ProviderHost.ts": {
       "source": "packages/provider-core/src/server/ProviderHost.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-core/src/server/ProviderLatestVersions.test.ts": {
       "source": "packages/provider-core/src/server/ProviderLatestVersions.test.ts",

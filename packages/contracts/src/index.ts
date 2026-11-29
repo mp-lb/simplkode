@@ -46,6 +46,5 @@ export * from "./scheduledTask.ts";
 export * from "./milestones.ts";
 export * from "./workflow.ts";
 export * from "./resourceTelemetry.ts";
-export * from "./rpc.ts";
 export * from "./secretReference.ts";
 export * from "./settingsSecretValue.ts";

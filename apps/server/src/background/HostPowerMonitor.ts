@@ -8,8 +8,6 @@ import * as PubSub from "effect/PubSub";
 import * as Ref from "effect/Ref";
 import * as Stream from "effect/Stream";
 
-import * as DesktopTelemetryReceiver from "../resourceTelemetry/DesktopTelemetryReceiver.ts";
-
 export class HostPowerMonitor extends Context.Service<
   HostPowerMonitor,
   {
@@ -81,21 +79,5 @@ export const make = Effect.fn("background.hostPower.make")(function* (
   });
 });
 
-export const layer = Layer.effect(
-  HostPowerMonitor,
-  Effect.gen(function* () {
-    const desktopTelemetry = yield* DesktopTelemetryReceiver.DesktopTelemetryReceiver;
-    const desktopSubscription = yield* desktopTelemetry.subscribe;
-    const initial = desktopSubscription.latest;
-    const monitor = yield* Option.match(initial, {
-      onNone: () => make(),
-      onSome: (snapshot) => make(snapshot.power),
-    });
-    yield* desktopSubscription.changes.pipe(
-      Stream.map((snapshot) => snapshot.power),
-      Stream.runForEach(monitor.report),
-      Effect.forkScoped,
-    );
-    return monitor;
-  }),
-);
+// Simplcode: the desktop app doesn't report host power, so the state stays unknown.
+export const layer = Layer.effect(HostPowerMonitor, make());

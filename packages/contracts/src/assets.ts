@@ -6,18 +6,8 @@ import {
   PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
   PROVIDER_SEND_TURN_SUPPORTED_IMAGE_MIME_TYPES,
 } from "./chatAttachment.ts";
-import { ToolActivityNativeAppReference } from "./providerRuntime.ts";
-import { EnvironmentThemeId } from "./server.ts";
 
 const ASSET_PATH_MAX_LENGTH = 1024;
-
-export const NativeAppIconReference = Schema.Union([
-  ToolActivityNativeAppReference,
-  Schema.TaggedStruct("app-path", {
-    path: TrimmedNonEmptyString.check(Schema.isMaxLength(ASSET_PATH_MAX_LENGTH)),
-  }),
-]);
-export type NativeAppIconReference = typeof NativeAppIconReference.Type;
 
 export const AssetResource = Schema.Union([
   Schema.TaggedStruct("attachment", {
@@ -26,18 +16,11 @@ export const AssetResource = Schema.Union([
     mimeType: Schema.optionalKey(TrimmedNonEmptyString.check(Schema.isMaxLength(100))),
     /** Defaults to download; viewers may request inline after checking the type is safe. */
     disposition: Schema.optionalKey(Schema.Literals(["inline", "attachment"])),
-    renderIntent: Schema.optionalKey(Schema.Literal("mcp-app")),
   }),
   Schema.TaggedStruct("tool-output-image", {
     threadId: ThreadId,
     itemId: TurnItemId,
     index: NonNegativeInt,
-  }),
-  Schema.TaggedStruct("native-app-icon", {
-    app: NativeAppIconReference,
-  }),
-  Schema.TaggedStruct("environment-theme-background", {
-    themeId: EnvironmentThemeId,
   }),
 ]);
 export type AssetResource = typeof AssetResource.Type;

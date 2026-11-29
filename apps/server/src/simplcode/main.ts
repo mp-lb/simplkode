@@ -52,12 +52,10 @@ const program = Effect.gen(function* () {
   );
 });
 
-// Stubbed modules are typed loosely, so the server's requirements can't be
-// checked statically; a missing service fails at startup instead.
 NodeRuntime.runMain(
   program.pipe(
     Effect.provide(
       Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer),
     ),
-  ) as Effect.Effect<never, unknown, never>,
+  ),
 );

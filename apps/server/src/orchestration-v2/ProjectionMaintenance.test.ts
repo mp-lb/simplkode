@@ -511,8 +511,8 @@ it.effect("the maintenance pass purges threads deleted before purging existed", 
         effect_id, command_id, thread_id, effect_type, payload_json, status,
         available_at, created_at, updated_at
       ) VALUES (
-        'effect:purge-backfill', 'command:purge-backfill', ${deleted.id}, 'terminal.cleanup',
-        '{"type":"terminal.cleanup"}', 'pending', '2026-11-01T00:00:00.000Z',
+        'effect:purge-backfill', 'command:purge-backfill', ${deleted.id}, 'attachment.cleanup',
+        '{"type":"attachment.cleanup","attachmentIds":[]}', 'pending', '2026-11-01T00:00:00.000Z',
         '2026-11-01T00:00:00.000Z', '2026-11-01T00:00:00.000Z'
       )
     `;

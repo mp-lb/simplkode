@@ -42,7 +42,6 @@ import {
   isModelSelectionProviderEnabled,
 } from "@mp-lb/simplcode-shared/serverSettings";
 import * as ServerSecretStore from "./auth/ServerSecretStore.ts";
-import { secretProviderDefinitions } from "./secrets/secretProviderDefinitions.ts";
 import { watchDirectoryReplacements } from "./watchDirectoryReplacements.ts";
 
 import {
@@ -164,13 +163,12 @@ function withEchoedSecretReferences(current: ServerSettings, next: ServerSetting
   );
 }
 
-// A newer kind's config may hold credentials this build cannot recognize, so it never leaves the server.
+// No kind is known here, and a config may hold credentials, so none leaves the server.
 function withoutUnknownSecretProviderConfigs(
   settings: ServerSettings,
 ): ServerSettings["secretProviders"] {
   return Object.fromEntries(
     Object.entries(settings.secretProviders).map(([id, entry]) => {
-      if (secretProviderConfigGuards.has(entry.kind)) return [id, entry];
       const { config: _config, ...envelope } = entry;
       return [id, envelope];
     }),
@@ -190,36 +188,20 @@ export function applyProviderInstanceMutation(
   return { ...settings, providerInstances };
 }
 
-const secretProviderConfigGuards = new Map(
-  secretProviderDefinitions.definitions.map((definition) => [
-    definition.kind as string,
-    Schema.is(definition.configSchema),
-  ]),
-);
-
-// Rejects a kind this server has not loaded rather than storing a config it cannot check.
+// Simplcode ships no external secret providers, so settings can't name one.
 function ensureSecretProviderWritesAllowed(
   patch: ServerSettingsPatch,
   settingsPath: string,
 ): Effect.Effect<void, ServerSettingsError> {
-  for (const [id, entry] of Object.entries(patch.secretProviders ?? {})) {
+  for (const entry of Object.values(patch.secretProviders ?? {})) {
     if (entry === null) continue;
-    const isConfig = secretProviderConfigGuards.get(entry.kind);
-    const problem =
-      isConfig === undefined
-        ? `Unsupported secret provider kind: ${entry.kind}.`
-        : isConfig(entry.config)
-          ? undefined
-          : `Invalid ${entry.kind} config for secret provider ${id}.`;
-    if (problem !== undefined) {
-      return Effect.fail(
-        new ServerSettingsError({
-          settingsPath,
-          operation: "write-secret-provider",
-          cause: new Error(problem),
-        }),
-      );
-    }
+    return Effect.fail(
+      new ServerSettingsError({
+        settingsPath,
+        operation: "write-secret-provider",
+        cause: new Error(`Unsupported secret provider kind: ${entry.kind}.`),
+      }),
+    );
   }
   return Effect.void;
 }

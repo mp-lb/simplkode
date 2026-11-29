@@ -5,9 +5,7 @@ import {
   AssetWorkspaceAssetInspectionError,
   AssetWorkspaceAssetNotFoundError,
   ThreadId,
-  NativeAppIconReference,
   TurnItemId,
-  EnvironmentThemeId,
 } from "@mp-lb/simplcode-contracts";
 import {
   hostPreviewMimeTypeFromExtension,
@@ -17,7 +15,6 @@ import {
   readImageDimensions,
   type ImageDimensions,
 } from "@mp-lb/simplcode-shared/imageDimensions";
-import { MCP_APP_MAX_HTML_BYTES } from "@mp-lb/simplcode-shared/mcpApp";
 import { MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH, toolOutputImages } from "@mp-lb/simplcode-shared/toolOutput";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
@@ -25,15 +22,12 @@ import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
-import * as Stream from "effect/Stream";
 
 import { base64UrlDecodeUtf8, base64UrlEncode } from "../auth/utils.ts";
 import * as AssetSigner from "./AssetSigner.ts";
 import { parseAttachmentFileExtension, resolveAttachmentPathById } from "../attachmentStore.ts";
 import * as ServerConfig from "../config.ts";
-import { findThemeBackground } from "../environmentTheme.ts";
 import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
-import * as NativeAppIconResolver from "./NativeAppIconResolver.ts";
 import {
   openMediaFile,
   readMediaFileHeader,
@@ -64,19 +58,6 @@ const AssetClaimsSchema = Schema.Union([
     download: Schema.optionalKey(Schema.Boolean),
     fileName: Schema.optionalKey(Schema.String),
     mimeType: Schema.optionalKey(Schema.String),
-    renderIntent: Schema.optionalKey(Schema.Literal("mcp-app")),
-    expiresAt: Schema.Number,
-  }),
-  Schema.Struct({
-    version: Schema.Literal(1),
-    kind: Schema.Literal("native-app-icon"),
-    app: NativeAppIconReference,
-    expiresAt: Schema.Number,
-  }),
-  Schema.Struct({
-    version: Schema.Literal(1),
-    kind: Schema.Literal("environment-theme-background"),
-    themeId: EnvironmentThemeId,
     expiresAt: Schema.Number,
   }),
   Schema.Struct({
@@ -102,7 +83,6 @@ export type ResolvedAsset =
       readonly fileName?: string;
       readonly mimeType?: string;
       readonly file?: OpenMediaFile;
-      readonly renderIntent?: "mcp-app";
     }
   | {
       readonly kind: "bytes";
@@ -117,22 +97,6 @@ function decodeClaims(encodedPayload: string): AssetClaims | null {
     return null;
   }
 }
-
-export const readMcpAppHtml = Effect.fn("AssetAccess.readMcpAppHtml")(function* (filePath: string) {
-  const fileSystem = yield* FileSystem.FileSystem;
-  // Allow space for stored CSP tags, but bound reads if the attachment grows after minting.
-  const limit = MCP_APP_MAX_HTML_BYTES + 128 * 1024;
-  const chunks = yield* Stream.runCollect(fileSystem.stream(filePath, { bytesToRead: limit + 1 }));
-  const size = chunks.reduce((total, chunk) => total + chunk.byteLength, 0);
-  if (size > limit) return null;
-  const bytes = new Uint8Array(size);
-  let position = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, position);
-    position += chunk.byteLength;
-  }
-  return bytes;
-});
 
 const readToolOutputImage = Effect.fn("AssetAccess.readToolOutputImage")(function* (input: {
   readonly threadId: ThreadId;
@@ -212,9 +176,6 @@ export const issueAssetUrl = Effect.fn("AssetAccess.issueAssetUrl")(function* (i
         ...(download ? { download: true } : {}),
         ...(input.resource.fileName !== undefined ? { fileName: input.resource.fileName } : {}),
         ...(mimeType !== undefined ? { mimeType } : {}),
-        ...(input.resource.renderIntent === "mcp-app" && inlinePreviewMimeType === "text/html"
-          ? { renderIntent: "mcp-app" as const }
-          : {}),
         expiresAt,
       };
       fileName = input.resource.fileName ?? path.basename(attachmentPath);
@@ -239,27 +200,6 @@ export const issueAssetUrl = Effect.fn("AssetAccess.issueAssetUrl")(function* (i
       };
       fileName = `image-${input.resource.index + 1}.${image.mimeType.slice("image/".length)}`;
       imageDimensions = readImageDimensions(image.bytes);
-      break;
-    }
-    case "environment-theme-background": {
-      // Published themes go to every client, so any client may read their backgrounds.
-      claims = {
-        version: 1,
-        kind: "environment-theme-background",
-        themeId: input.resource.themeId,
-        expiresAt,
-      };
-      fileName = `${input.resource.themeId}-background`;
-      break;
-    }
-    case "native-app-icon": {
-      claims = {
-        version: 1,
-        kind: "native-app-icon",
-        app: input.resource.app,
-        expiresAt,
-      };
-      fileName = "native-app-icon.png";
       break;
     }
   }
@@ -324,7 +264,6 @@ export const resolveAsset = Effect.fn("AssetAccess.resolveAsset")(function* (tok
           ...(claims.download ? { download: true } : {}),
           ...(claims.fileName !== undefined ? { fileName: claims.fileName } : {}),
           ...(claims.mimeType !== undefined ? { mimeType: claims.mimeType } : {}),
-          ...(claims.renderIntent === "mcp-app" ? { renderIntent: "mcp-app" as const } : {}),
         } satisfies ResolvedAsset)
       : null;
   }
@@ -341,30 +280,6 @@ export const resolveAsset = Effect.fn("AssetAccess.resolveAsset")(function* (tok
       Effect.orElseSucceed(() => null),
     );
     return image ? ({ kind: "bytes", ...image } satisfies ResolvedAsset) : null;
-  }
-
-  if (claims.kind === "environment-theme-background") {
-    const config = yield* ServerConfig.ServerConfig;
-    const fileSystem = yield* FileSystem.FileSystem;
-    // The themes directory may be a symlink; openMediaFile refuses any path that is not canonical.
-    const themesDir = yield* fileSystem
-      .realPath(config.environmentThemesDir)
-      .pipe(Effect.orElseSucceed(() => null));
-    const background = themesDir === null ? null : findThemeBackground(themesDir, claims.themeId);
-    if (background === null) return null;
-    const file = yield* openMediaFile(background.path).pipe(
-      Effect.tapError((cause) =>
-        Effect.logError("Failed to open theme background.", { path: background.path, cause }),
-      ),
-      Effect.orElseSucceed(() => null),
-    );
-    return file ? ({ kind: "file", path: background.path, file } satisfies ResolvedAsset) : null;
-  }
-
-  if (claims.kind === "native-app-icon") {
-    const nativeAppIconResolver = yield* NativeAppIconResolver.NativeAppIconResolver;
-    const iconPath = yield* nativeAppIconResolver.resolve(claims.app);
-    return iconPath ? ({ kind: "file", path: iconPath } satisfies ResolvedAsset) : null;
   }
 
   return null;
