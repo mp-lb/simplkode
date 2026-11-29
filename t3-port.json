@@ -2624,6 +2624,176 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
+    "packages/provider-opencode/src/server/v2/adapter/adapterContext.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/approvals.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/capabilities.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/connection.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/constants.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/errors.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/fields.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/models.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/permissions.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/schemas.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/session/approvals.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/session/background.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/session/connection.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/session/events.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/session/finishTurn.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/session/goals.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/session/history.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/session/models.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/session/permissions.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/session/prompts.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/session/requests.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/session/runtime.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/session/settling.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/session/shells.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/session/startTurn.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/session/state.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/session/subagents.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/session/threads.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/session/tools.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/session/turnItems.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/session/turns.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/session/wakes.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/sessionState.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-opencode/src/server/v2/adapter/turns.ts": {
+      "source": "packages/provider-opencode/src/server/v2/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
     "packages/provider-opencode/src/server/v2/textGeneration.ts": {
       "source": "packages/provider-opencode/src/server/v2/textGeneration.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
