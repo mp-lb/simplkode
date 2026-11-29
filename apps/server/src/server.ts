@@ -65,7 +65,6 @@ import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
 import * as RuntimeLayer from "./orchestration-v2/runtimeLayer.ts";
 import * as ThreadViewers from "./orchestration-v2/ThreadViewers.ts";
 import { makePersistedServerRuntimeState } from "./serverRuntimeState.ts";
-import { closeNonPrivateNetworkConnections } from "./startupAccess.ts";
 import * as NetService from "@mp-lb/simplcode-shared/Net";
 import * as ServerActivation from "./serverActivation.ts";
 
@@ -116,20 +115,13 @@ const layerSpawner = SpawnWorker.layerServer.pipe(Layer.provide(NodeServices.lay
 const layerHttpServer = Layer.unwrap(
   Effect.gen(function* () {
     const config = yield* ServerConfig.ServerConfig;
-    const bindHost = config.host ?? "127.0.0.1";
-    const runSync = Effect.runSyncWith(yield* Effect.context<never>());
     return NodeHttpServer.layer(
-      () => {
-        const server = rejectRequestsUntilServing(
+      () =>
+        rejectRequestsUntilServing(
           keepIdleConnections(guardHttpResponseWriteErrors(NodeHttp.createServer())),
-        );
-        if (config.privateNetworkOnly) {
-          runSync(closeNonPrivateNetworkConnections(server));
-        }
-        return server;
-      },
+        ),
       {
-        host: bindHost,
+        host: ServerConfig.LISTEN_HOST,
         port: config.port,
         gracefulShutdownTimeout: HTTP_PREEMPTIVE_SHUTDOWN_GRACE_MS,
         // Context takeover stays enabled (ws default) so the compression
@@ -236,7 +228,6 @@ const layerMakeRoutes = Layer.mergeAll(
       Layer.provide(AuthHttp.layerAuthenticatedAuth),
       Layer.provide(ServerHttp.layerApiBodyLimit),
     ),
-    ServerHttp.layerDesktopReadinessProofRoute,
     ServerHttp.layerAssetRoute,
     ServerHttp.layerAttachmentUploadRoute,
     // Simplcode: clients use only the sessions interface (src/sessions), which

@@ -1,5 +1,4 @@
 import * as NetService from "@mp-lb/simplcode-shared/Net";
-import { isWildcardHost, normalizeHostname } from "@mp-lb/simplcode-shared/hostClassification";
 import {
   OtlpHeadersFromString,
   OtlpProtocol,
@@ -66,7 +65,6 @@ const EnvServerConfig = Config.all({
     Config.map(Option.getOrUndefined),
   ),
   port: Config.Port("T3CODE_PORT").pipe(Config.option, Config.map(Option.getOrUndefined)),
-  host: Config.String("T3CODE_HOST").pipe(Config.option, Config.map(Option.getOrUndefined)),
   t3Home: Config.String("T3CODE_HOME").pipe(Config.option, Config.map(Option.getOrUndefined)),
   devUrl: Config.URL("VITE_DEV_SERVER_URL").pipe(Config.option, Config.map(Option.getOrUndefined)),
   devAllowedOrigins: Config.String("T3CODE_DEV_ALLOWED_ORIGINS").pipe(
@@ -90,7 +88,6 @@ const EnvServerConfig = Config.all({
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
-  lan: Config.Boolean("T3CODE_LAN").pipe(Config.option, Config.map(Option.getOrUndefined)),
 });
 
 const DevAuthTokenConfig = Config.Redacted("T3CODE_DEV_AUTH_TOKEN").pipe(
@@ -116,14 +113,12 @@ const DevAuthTokenConfig = Config.Redacted("T3CODE_DEV_AUTH_TOKEN").pipe(
 export interface CliServerFlags {
   readonly mode: Option.Option<ServerConfig.RuntimeMode>;
   readonly port: Option.Option<number>;
-  readonly host: Option.Option<string>;
   readonly baseDir: Option.Option<string>;
   readonly cwd: Option.Option<string>;
   readonly devUrl: Option.Option<URL>;
   readonly noBrowser: Option.Option<boolean>;
   readonly bootstrapFd: Option.Option<number>;
   readonly logWebSocketEvents: Option.Option<boolean>;
-  readonly lan: Option.Option<boolean>;
 }
 
 const resolveOptionPrecedence = <Value>(
@@ -161,14 +156,12 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
   const normalizedFlags = {
     mode: flags.mode ?? Option.none(),
     port: flags.port ?? Option.none(),
-    host: flags.host ?? Option.none(),
     baseDir: flags.baseDir ?? Option.none(),
     cwd: flags.cwd ?? Option.none(),
     devUrl: flags.devUrl ?? Option.none(),
     noBrowser: flags.noBrowser ?? Option.none(),
     bootstrapFd: flags.bootstrapFd ?? Option.none(),
     logWebSocketEvents: flags.logWebSocketEvents ?? Option.none(),
-    lan: flags.lan ?? Option.none(),
   } satisfies CliServerFlags;
   const bootstrapFd = Option.getOrUndefined(normalizedFlags.bootstrapFd) ?? env.bootstrapFd;
   const bootstrapEnvelope =
@@ -227,7 +220,6 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
     () => mode === "desktop",
   );
   const desktopBootstrapToken = bootstrap?.desktopBootstrapToken;
-  const desktopReadinessSecret = bootstrap?.desktopReadinessSecret;
   const shellEnvironmentPrepared = bootstrap?.shellEnvironmentPrepared;
 
   const logWebSocketEvents = Option.getOrElse(
@@ -238,23 +230,6 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
     () => Boolean(devUrl),
   );
   const staticDir = devUrl ? undefined : yield* ServerConfig.resolveStaticDir();
-  const explicitHost = resolveOptionPrecedence(
-    normalizedFlags.host,
-    Option.fromUndefinedOr(env.host),
-    Option.fromUndefinedOr(bootstrap?.host),
-  ).pipe(Option.map((host) => (isWildcardHost(host) ? normalizeHostname(host) : host)));
-  // Private networks only, so clients learn a LAN address and prefer it over
-  // T3 Connect. `t3 service install` writes T3CODE_LAN=false for a new
-  // service; one installed before T3CODE_LAN existed keeps listening.
-  const lan = resolveOptionPrecedence(normalizedFlags.lan, Option.fromUndefinedOr(env.lan));
-  const privateNetworkOnly =
-    Option.isNone(explicitHost) &&
-    mode === "web" &&
-    Option.isSome(lan) &&
-    lan.value;
-  const host = Option.getOrElse(explicitHost, () =>
-    privateNetworkOnly ? "0.0.0.0" : mode === "desktop" ? "127.0.0.1" : undefined,
-  );
   const port = yield* Option.match(
     resolveOptionPrecedence(
       normalizedFlags.port,
@@ -267,7 +242,7 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
         if (mode === "desktop") {
           return Effect.succeed(ServerConfig.DEFAULT_PORT);
         }
-        return selectAutomaticPort(ServerConfig.DEFAULT_PORT, host);
+        return selectAutomaticPort(ServerConfig.DEFAULT_PORT, ServerConfig.LISTEN_HOST);
       },
     },
   );
@@ -334,8 +309,6 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
     baseDir,
     ...derivedPaths,
     serverTracePath,
-    host,
-    ...(privateNetworkOnly ? { privateNetworkOnly } : {}),
     staticDir,
     devUrl,
     ...(devAuthToken === undefined ? {} : { devAuthToken }),
@@ -343,7 +316,6 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
     noBrowser,
     startupPresentation,
     desktopBootstrapToken,
-    ...(desktopReadinessSecret === undefined ? {} : { desktopReadinessSecret }),
     ...(shellEnvironmentPrepared === undefined ? {} : { shellEnvironmentPrepared }),
     logWebSocketEvents,
   };

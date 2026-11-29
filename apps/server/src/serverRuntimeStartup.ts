@@ -25,7 +25,6 @@ class ServerRuntimeStartupError extends Schema.TaggedError<ServerRuntimeStartupE
   "ServerRuntimeStartupError",
   {
     mode: ServerConfig.RuntimeMode,
-    host: Schema.NullOr(Schema.String),
     port: Schema.Number,
     cause: Schema.Defect(),
   },
@@ -136,29 +135,13 @@ interface StartupOptions {
   readonly abort?: (error: ServerRuntimeStartupError) => Effect.Effect<void>;
 }
 
-const startEffectWorkerWithRelay = Effect.fn(
-  "ServerRuntimeStartup.startEffectWorkerWithRelay",
-)(function* <WorkerContext, RelayContext>(input: {
+const startEffectWorker = Effect.fn("ServerRuntimeStartup.startEffectWorker")(function* <
+  WorkerContext,
+>(input: {
   readonly runWorker: Effect.Effect<void, never, WorkerContext>;
-  readonly startRelay: Effect.Effect<void, never, RelayContext>;
   readonly workerFiberRef: Ref.Ref<Fiber.Fiber<void, never> | null>;
 }) {
-  const workerFiber = yield* forkParkedFiber(input.runWorker);
-  yield* Ref.set(input.workerFiberRef, workerFiber);
-  yield* input.startRelay.pipe(
-    Effect.onExit((exit) => {
-      if (Exit.isSuccess(exit)) {
-        return Effect.void;
-      }
-      return Ref.getAndSet(input.workerFiberRef, null).pipe(
-        Effect.flatMap((ownedWorkerFiber) =>
-          ownedWorkerFiber === null
-            ? Effect.void
-            : Fiber.interrupt(ownedWorkerFiber).pipe(Effect.asVoid),
-        ),
-      );
-    }),
-  );
+  yield* Ref.set(input.workerFiberRef, yield* forkParkedFiber(input.runWorker));
 });
 
 const runOrderedV2StartupPhases = Effect.fn("serverRuntimeStartup.runOrderedV2StartupPhases")(
@@ -200,7 +183,6 @@ const make = Effect.fn("serverRuntimeStartup.make")(function* (options?: Startup
       yield* commandGate.failCommandReady(
         new ServerRuntimeStartupError({
           mode: serverConfig.mode,
-          host: serverConfig.host ?? null,
           port: serverConfig.port,
           cause: "Server runtime is shutting down.",
         }),
@@ -251,9 +233,8 @@ const make = Effect.fn("serverRuntimeStartup.make")(function* (options?: Startup
       ),
       startEffectWorker: runStartupPhase(
         "orchestration-v2.effect-worker.start",
-        startEffectWorkerWithRelay({
+        startEffectWorker({
           runWorker: EffectWorker.runDaemon,
-          startRelay: Effect.void, // Simplcode: there's no T3 Connect relay.
           workerFiberRef: effectWorkerFiber,
         }),
       ),
@@ -306,7 +287,6 @@ const make = Effect.fn("serverRuntimeStartup.make")(function* (options?: Startup
       attributes: {
         "server.mode": serverConfig.mode,
         "server.port": serverConfig.port,
-        "server.host": serverConfig.host ?? "default",
       },
     }),
   );
@@ -317,7 +297,6 @@ const make = Effect.fn("serverRuntimeStartup.make")(function* (options?: Startup
         if (Exit.isSuccess(startupExit)) return Effect.void;
         const error = new ServerRuntimeStartupError({
           mode: serverConfig.mode,
-          host: serverConfig.host ?? null,
           port: serverConfig.port,
           cause: startupExit.cause,
         });

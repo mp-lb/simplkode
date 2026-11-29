@@ -355,7 +355,8 @@
     "packages/shared/src/markdownLinks.test.ts": "Removed in the dead-code sweep: it tested only code nothing else used (step 10)",
     "packages/shared/src/orchestrationV2DedupedBodies.test.ts": "Removed in the dead-code sweep: it tested only code nothing else used (step 10)",
     "packages/shared/src/path.test.ts": "Removed in the dead-code sweep: it tested only code nothing else used (step 10)",
-    "packages/shared/src/releaseResource.test.ts": "Removed in the dead-code sweep: it tested only code nothing else used (step 10)"
+    "packages/shared/src/releaseResource.test.ts": "Removed in the dead-code sweep: it tested only code nothing else used (step 10)",
+    "apps/server/src/startupAccess.test.ts": "Tests remote access, which Simplcode removed: its server only listens locally."
   },
   "files": {
     "apps/server/scripts/acp-mock-agent.ts": {
@@ -2883,16 +2884,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
-    "apps/server/src/startupAccess.test.ts": {
-      "source": "apps/server/src/startupAccess.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/startupAccess.ts": {
-      "source": "apps/server/src/startupAccess.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
     "apps/server/src/textGeneration/AntigravityTextGeneration.ts": {
       "source": "apps/server/src/textGeneration/AntigravityTextGeneration.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -3890,11 +3881,6 @@
     },
     "packages/shared/src/composerTrigger.ts": {
       "source": "packages/shared/src/composerTrigger.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "packages/shared/src/desktopReadinessProof.ts": {
-      "source": "packages/shared/src/desktopReadinessProof.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },

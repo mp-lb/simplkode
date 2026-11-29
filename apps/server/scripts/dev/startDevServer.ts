@@ -41,7 +41,6 @@ export async function startDevServer(port = 3795, existingHome?: string) {
       mode: "desktop",
       noBrowser: true,
       port,
-      host: "127.0.0.1",
       t3Home: home,
       desktopBootstrapToken: token,
       shellEnvironmentPrepared: true,

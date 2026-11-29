@@ -3,7 +3,9 @@
 // and runs the ported server:
 //
 //   node apps/server/src/simplcode/main.ts [--mode desktop|web] [--port N]
-//     [--host H] [--base-dir DIR] [--bootstrap-fd N]
+//     [--base-dir DIR] [--bootstrap-fd N]
+//
+// It only listens on 127.0.0.1.
 //
 // The desktop app passes --mode desktop --bootstrap-fd 3 and writes T3's
 // bootstrap JSON (port, bootstrap token, …) to that file descriptor.
@@ -34,14 +36,12 @@ const flags: CliServerFlags = {
     (mode) => mode as ServerConfig.RuntimeMode,
   ),
   port: readNumberFlag("port"),
-  host: readFlag("host"),
   baseDir: readFlag("base-dir"),
   cwd: Option.none(),
   devUrl: Option.none(),
   noBrowser: Option.some(true),
   bootstrapFd: readNumberFlag("bootstrap-fd"),
   logWebSocketEvents: Option.none(),
-  lan: Option.some(false),
 };
 
 const program = Effect.gen(function* () {

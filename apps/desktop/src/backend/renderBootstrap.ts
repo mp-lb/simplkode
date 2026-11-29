@@ -11,7 +11,6 @@ export const renderBootstrap = (input: {
     mode: "desktop",
     noBrowser: true,
     port: input.port,
-    host: "127.0.0.1",
     t3Home: input.home,
     desktopBootstrapToken: input.token,
     // Electron inherits the person's shell environment on every platform

@@ -20,6 +20,8 @@ import { type ReleaseChannel } from "@mp-lb/simplcode-shared/releaseResource";
 declare const __T3CODE_TELEMETRY_CHANNEL__: ReleaseChannel | undefined;
 
 export const DEFAULT_PORT = 3773;
+/** Simplcode's server only listens locally. */
+export const LISTEN_HOST = "127.0.0.1";
 
 export const RuntimeMode = Schema.Literals(["web", "desktop"]);
 export type RuntimeMode = typeof RuntimeMode.Type;
@@ -75,9 +77,6 @@ export class ServerConfig extends Context.Service<
     readonly otelEnvironment: OtelEnvironment.OtelEnvironment;
     readonly mode: RuntimeMode;
     readonly port: number;
-    readonly host: string | undefined;
-    /** Set when the host was defaulted to a private-network listener for the service. */
-    readonly privateNetworkOnly?: boolean | undefined;
     readonly cwd: string;
     readonly baseDir: string;
     readonly staticDir: string | undefined;
@@ -87,7 +86,6 @@ export class ServerConfig extends Context.Service<
     readonly noBrowser: boolean;
     readonly startupPresentation: StartupPresentation;
     readonly desktopBootstrapToken: string | undefined;
-    readonly desktopReadinessSecret?: string | undefined;
     readonly shellEnvironmentPrepared?: boolean | undefined;
     readonly logWebSocketEvents: boolean;
   }
@@ -211,7 +209,6 @@ const makeTest = Effect.fn("ServerConfig.makeTest")(function* (
     mode: "web",
     logWebSocketEvents: false,
     port: 0,
-    host: undefined,
     desktopBootstrapToken: undefined,
     staticDir: undefined,
     devUrl,
