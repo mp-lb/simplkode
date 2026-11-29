@@ -1,0 +1,63 @@
+# The engine
+
+The engine is the chat engine ported from T3 Code, in `apps/server/src/orchestration-v2`. It takes commands, runs agents' turns through the providers, and keeps every thread's state as events and projections in SQLite. Clients never see it: the sessions interface (`apps/server/src/sessions`, see [sessions-interface.md](sessions-interface.md)) is the only code that talks to it. What it keeps from T3 and what it dropped is in [engine-inventory.md](engine-inventory.md).
+
+The engine still uses T3's names (`OrchestratorV2`, `ProjectionStoreV2`, `orchestration-v2`). They're renamed in a later cleanup.
+
+## Layout
+
+Each folder but `testkit/` has a README saying what its files own.
+
+| Folder              | What it owns                                                                                                                                                                                                                        |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `commands/`         | The front door: the `OrchestratorV2` service, the dispatcher that routes each command to its handler, receipts and commits, the reactions to the engine's own events, the command policy, and the per-thread command lock.          |
+| `threads/`          | Launching threads, the thread operations the sessions interface uses (send, wait, interrupt, read), message intake and attachments, thread commands (create, metadata, delete, stop), titles and viewers.                           |
+| `runs/`             | Runs and turns: `message.dispatch`, queuing and steering, interrupts, starting provider turns, running them (routing provider events into the run), finishing them.                                                                 |
+| `providerSessions/` | The engine's side of a provider: the adapter registry, the session manager that opens, resumes and releases provider sessions, runtime policy, which provider thread a run continues, switching provider or model, context handoff. |
+| `recovery/`         | Recovering runs and provider sessions after a crash or restart.                                                                                                                                                                     |
+| `subagents/`        | Delegated tasks and a harness's own subagents: their commands, delivering a finished task's result to its parent, finalising and recovering tasks, stopping subagents.                                                              |
+| `runtimeRequests/`  | Approvals and questions: answering them and delivering answers to the provider.                                                                                                                                                     |
+| `checkpoints/`      | Checkpoint records and rewinding.                                                                                                                                                                                                   |
+| `storage/`          | The event store and event sink, command receipts, turn item positions and projection maintenance. `storage/projections/` holds the projection store, split by read model.                                                           |
+| `effects/`          | The effect outbox and the worker that runs durable side effects (start a provider turn, interrupt, release a session, capture a checkpoint, generate a title).                                                                      |
+| `readModels/`       | What clients read: the wire shape of projections and events, history paging, live stream budgets and live command output.                                                                                                           |
+| `testkit/`          | Replay fixtures and harnesses: recorded provider transcripts run through the real engine.                                                                                                                                           |
+
+`runtimeLayer.ts` wires every service into the production layer.
+
+### How the big services are built
+
+The large services are each one Effect layer whose state lives in a closure. To keep the files small, the closure is split the same way everywhere:
+
+- a **context** module yields the services and creates the shared state (`commands/orchestratorContext.ts`, `storage/projections/projectionSql.ts`, `providerSessions/sessionManagerContext.ts`, `runs/runExecutionContext.ts`, `runs/turnStartContext.ts`);
+- each **concern** is a module exporting one factory, `makeX(ctx)`, that takes the context plus the modules it calls and returns its functions;
+- the service file builds the context, then each module in dependency order, and returns the service from their functions.
+
+The Orchestrator's handlers can dispatch follow-up commands, but the receipt dispatch is built from every handler, so it comes last. The context holds forwarders (`dispatchWithReceiptEffect`, `dispatchWithReceipt`) that `commands/receiptDispatch.ts` binds once it's built.
+
+The projection store's interface (`ProjectionStoreV2Shape`) is itself composed of one interface per read model (`ProjectionWriterShape`, `ThreadShellReadsShape`, `ThreadRecordReadsShape`, `RecordReadsShape`, `ControlContextReadsShape`, `RecoveryReadsShape`, `TimelineReadsShape`), each implemented by the module of the same name.
+
+## The life of a command
+
+A command is a request to change a thread: send a message, stop, answer an approval, rename. The sessions interface sends them through `ThreadMessageIntake.dispatchCommand` (which claims uploaded attachments first) to `OrchestratorV2.dispatch`.
+
+1. **Locks** (`commands/receiptDispatch.ts`, `dispatchWithReceipt`). The command takes its thread's lock (`ThreadCommandExecutor`), so one thread handles one command at a time. Messages also take a message-intake lock first, so they keep their order, and commands that can start a subagent's follow-up take the parent's lock too.
+2. **Receipt** (`dispatchWithReceiptEffect`). A command id that already has a receipt is replayed: the caller gets the original result, or the original rejection.
+3. **Routing** (`commands/routeCommand.ts`). One `switch` sends the command to its handler, such as `dispatchMessage` in `runs/messageDispatch.ts` or `dispatchThreadStop` in `threads/threadStop.ts`.
+4. **Handling.** The handler reads the projections it needs, checks the command against them, and collects domain events (`run.created`, `turn-item.updated` and so on) and pending effects (`provider-turn.start`). It doesn't write anything: `ctx.emit` appends to the command's event list, and `getProjectionWithPendingEvents` lets later steps see earlier ones.
+5. **Commit.** The receipt dispatch commits the events, the effects and the receipt in one transaction (`EventSink.commitCommand`). The sink appends the events to the event store and applies each to the projections (`storage/projections/projectionWriter.ts`). A command that fails, or produces nothing, records a rejected receipt instead.
+6. **After the commit**, some commands start the queue (`startNextQueuedRun`) or offer delegated results to their parents.
+7. **Effects** run outside the lock. `EffectWorker` takes committed effects from the outbox, runs them (starting a provider turn, interrupting, releasing a session), and retries them across restarts.
+8. **Reactions** (`commands/eventReactions.ts`) follow the event stream: when a run ends they start the next queued run, release holds and requeue unread steers (`runs/runUpdateReactions.ts`), and they deliver deferred steers once a turn is running and finish delegated tasks when their children's work settles.
+
+## The life of a turn
+
+1. **A message arrives.** `message.dispatch` reaches `dispatchMessage` (`runs/messageDispatch.ts`). The command policy (`commands/CommandPolicy.ts`) decides whether it starts a run now, queues behind the active run, or steers it (`runs/steering.ts`).
+2. **The run is created.** Starting now, the handler picks the provider thread the run continues (`providerSessions/providerThreadSelection.ts`), plans a provider switch or a context handoff if needed, and emits the run, its attempt, its root node, the user message and its turn item. It queues a `provider-turn.start` effect. A queued message becomes a queued run instead, which `runs/queuedRunStart.ts` starts once the thread is idle.
+3. **The turn starts.** The effect worker calls `ProviderTurnStartService`, whose `startProviderTurn.ts` opens or resumes the provider session (`ProviderSessionManager`), delivers any context handoff, starts the provider turn through the adapter, and hands it to run execution.
+4. **The turn runs.** `RunExecutionService` reads the adapter's event stream. `runs/providerEventRouting.ts` routes each event to the run or a subagent, `ProviderEventIngestor` turns it into domain events, and the event sink commits them in batches (`ProviderCommitBatch`). Approvals and questions become runtime requests, answered with `runtime-request.respond` (`runtimeRequests/`).
+5. **The turn ends.** On the provider's terminal event, `runs/finalRunEvents.ts` writes the run's final state, ends what the run left open (`runs/runOwnedSubagents.ts`), and queues a checkpoint capture, which the effect worker runs through `RunFinalizationService`.
+6. **The engine reacts.** The run update reaches `handleRunUpdate`: it settles a delegated task's delivery, releases held runs, requeues unread steers and starts the next queued run. A delegated task's result is delivered to its parent (`subagents/delegatedCompletionDelivery.ts`), which wakes it with a new run.
+7. **The session idles.** With nothing running, the session manager releases the provider session after its idle timeout (`providerSessions/sessionRelease.ts`). The next message resumes it.
+
+Stop works the same way: `thread.stop` (`threads/threadStop.ts`) interrupts the run (`runs/runInterruptCommands.ts`), ends native subagents and holds the queue; the interrupt effect reaches the provider, and the run settles (`runs/runSettlement.ts`).
