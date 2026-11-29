@@ -6,9 +6,11 @@ import { attachmentUrl } from "./attachmentUrl.ts";
 import { dispatchCommand } from "./dispatchCommand.ts";
 import { launchThread } from "./launchThread.ts";
 import { nativeSubagent } from "./nativeSubagent.ts";
+import { nativeSubagentTask } from "./nativeSubagentTask.ts";
 import { providerChanges } from "./providerChanges.ts";
 import { providers } from "./providers.ts";
 import { readThread } from "./readThread.ts";
+import { subagentChanges } from "./subagentChanges.ts";
 import { threadChanges } from "./threadChanges.ts";
 import { threadListChanges } from "./threadListChanges.ts";
 import { uploadUrl } from "./uploadUrl.ts";
@@ -18,11 +20,13 @@ type EngineServices =
   | Effect.Services<ReturnType<typeof dispatchCommand>>
   | Effect.Services<ReturnType<typeof readThread>>
   | Effect.Services<ReturnType<typeof nativeSubagent>>
+  | Effect.Services<ReturnType<typeof nativeSubagentTask>>
   | Effect.Services<ReturnType<typeof attachmentUrl>>
   | Effect.Services<ReturnType<typeof uploadUrl>>
   | Effect.Services<typeof activeThreads>
   | Effect.Services<typeof providers>
   | Stream.Services<ReturnType<typeof threadChanges>>
+  | Stream.Services<ReturnType<typeof subagentChanges>>
   | Stream.Services<typeof threadListChanges>
   | Stream.Services<typeof providerChanges>;
 
@@ -44,8 +48,15 @@ export const makeEngine = Effect.gen(function* () {
       run(dispatchCommand(command)),
     readThread: (threadId: ThreadId) => run(readThread(threadId)),
     nativeSubagent: (threadId: ThreadId) => run(nativeSubagent(threadId)),
+    nativeSubagentTask: (parentThreadId: ThreadId, childThreadId: ThreadId) =>
+      run(nativeSubagentTask(parentThreadId, childThreadId)),
     threadChanges: (threadId: ThreadId, afterSequence: number) =>
       follow(threadChanges(threadId, afterSequence)),
+    subagentChanges: (
+      parentThreadId: ThreadId,
+      childThreadId: ThreadId,
+      afterSequence: number,
+    ) => follow(subagentChanges(parentThreadId, childThreadId, afterSequence)),
     activeThreads: run(activeThreads),
     threadListChanges: follow(threadListChanges),
     providers: run(providers),

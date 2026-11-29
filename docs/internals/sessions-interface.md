@@ -112,7 +112,7 @@ The protocol is an Effect RPC group, `SessionsRpcs`, so the server and every cli
 Subagent sessions use the same calls as any session, with these differences:
 
 - `list` leaves them out. Clients find them through the parent's transcript.
-- `watch` works on them like any session.
+- `watch` works on them like any session. A harness's own subagent has no runs of its own, so its status comes from its parent's record of the task: `running` while the task runs, `idle` once it completes, fails or is stopped.
 - `send` and `update` work on a delegated subagent. On a harness's own subagent they fail with a `rejected` `SessionError`, because only its provider drives it.
 - `stop` on a delegated subagent stops its session's work, as for any session. On a harness's own subagent it stops that subagent through its parent. Stopping a parent also stops the subagents it delegated.
 - `respond` answers requests where they are: a delegated subagent asks in its own session, and a harness's own subagent asks through its parent.
@@ -131,7 +131,7 @@ The server implements the interface over the chat engine ported from T3 Code (se
 - `calls/` holds one file per call. They send the engine's commands (launch, dispatch, stop, respond, set model, set runtime mode).
 - `translate/` turns the engine's threads, projections and provider instances into sessions, transcripts and providers, and back. It's pure, and tested.
 - Subagent sessions are the engine's child threads (`lineage.relationshipToParent === "subagent"`). A harness's own subagents are created by their provider (`creationSource === "provider"`); delegated ones by T3's `delegated_task.request` command, which the tool server (`apps/server/src/mcp`, served at `/mcp`) sends when an agent calls `delegate_task`. The provider session manager gives each thread's provider session a credential for that server, and the Claude and OpenCode adapters register it as the `simplcode` MCP server.
-- `watch` re-reads the thread whenever its stored events move on (at most every 50 ms) and sends only the entries that changed, so a transcript is always exactly the translation of the engine's current state.
+- `watch` re-reads the thread whenever its stored events move on (at most every 50 ms) and sends only the entries that changed, so a transcript is always exactly the translation of the engine's current state. For a harness's own subagent it also re-reads when the parent's `subagent.updated` events for that task move on, since its status lives there.
 
 Nothing from the engine (projects, threads, runs, environments, provider instances, runtime modes) crosses the interface. The engine's concepts stay inside the server, where it can be shrunk or replaced without touching clients.
 

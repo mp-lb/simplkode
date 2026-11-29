@@ -8,6 +8,8 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { toEntry } from "./toEntry.ts";
 import { toSessionLineage } from "./toSessionLineage.ts";
+import { toSubagentSessionStatus } from "./toSubagentSessionStatus.ts";
+import { nativeSubagentParent } from "../engine/nativeSubagentParent.ts";
 
 const parentThreadId = ThreadId.make("thread:parent");
 const subagentLineage = {
@@ -83,5 +85,31 @@ describe("subagent sessions", () => {
         () => "",
       ),
     ).not.toHaveProperty("childSessionId");
+  });
+
+  it("runs a harness's own subagent while its task does, and idles it after", () => {
+    for (const status of ["pending", "running", "waiting"] as const)
+      expect(toSubagentSessionStatus(status, false)).toBe("running");
+    for (const status of [
+      "idle",
+      "completed",
+      "failed",
+      "cancelled",
+      "interrupted",
+    ] as const)
+      expect(toSubagentSessionStatus(status, false)).toBe("idle");
+    expect(toSubagentSessionStatus("running", true)).toBe("waiting");
+  });
+
+  it("finds the parent of a harness's own subagent only", () => {
+    expect(
+      nativeSubagentParent({
+        creationSource: "provider",
+        lineage: subagentLineage,
+      }),
+    ).toBe(parentThreadId);
+    expect(
+      nativeSubagentParent({ creationSource: "mcp", lineage: subagentLineage }),
+    ).toBeNull();
   });
 });

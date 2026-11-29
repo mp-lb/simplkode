@@ -11,10 +11,13 @@ import {
 } from "@mp-lb/simplcode-contracts";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
+import { nativeSubagentParent } from "../engine/nativeSubagentParent.ts";
 import type { SessionsDeps } from "../SessionsDeps.ts";
 import { diffTranscript } from "../translate/diffTranscript.ts";
 import { toTranscript } from "../translate/toTranscript.ts";
 import { batchWithin } from "./batchWithin.ts";
+import { readSubagentStatus } from "./readSubagentStatus.ts";
+import { sessionChanges } from "./sessionChanges.ts";
 
 // Asset URLs expire after an hour; mint a new one when less than this is left.
 const URL_REFRESH_MARGIN_MS = 5 * 60_000;
@@ -27,7 +30,8 @@ const attachmentsIn = (projection: OrchestrationV2ThreadProjection) =>
 /**
  * A session's transcript: a snapshot, then what changed. Each burst of engine
  * events re-reads the thread and sends the difference, so the transcript is
- * always exactly the translation of the engine's current state.
+ * always exactly the translation of the engine's current state. A harness's
+ * own subagent also follows its parent's record of the task, for its status.
  */
 export const watchSession = (
   deps: SessionsDeps,
@@ -41,6 +45,7 @@ export const watchSession = (
     >();
     let previous: Transcript | null = null;
     let sequence = 0;
+    let parentThreadId: ThreadId | null = null;
 
     const mintUrls = (projection: OrchestrationV2ThreadProjection) =>
       Effect.forEach(
@@ -77,11 +82,19 @@ export const watchSession = (
           }),
       ),
       Effect.tap((thread) => mintUrls(thread.projection)),
-      Effect.map(({ projection, sequence: readThrough }) => {
+      // Read the task after the thread, so changes after `sequence` cover it.
+      Effect.flatMap((thread) => {
+        parentThreadId = nativeSubagentParent(thread.projection.thread);
+        return readSubagentStatus(deps, parentThreadId, threadId).pipe(
+          Effect.map((subagentStatus) => ({ ...thread, subagentStatus })),
+        );
+      }),
+      Effect.map(({ projection, sequence: readThrough, subagentStatus }) => {
         sequence = readThrough;
         const next = toTranscript(
           projection,
           (attachment: ChatAttachment) => urls.get(attachment.id)?.url ?? "",
+          subagentStatus,
         );
         const events = diffTranscript(previous, next);
         previous = next;
@@ -93,7 +106,7 @@ export const watchSession = (
     return Stream.fromEffect(read).pipe(
       Stream.concat(
         Stream.suspend(() =>
-          deps.engine.threadChanges(threadId, sequence),
+          sessionChanges(deps, threadId, parentThreadId, sequence),
         ).pipe(
           Stream.orDie,
           batchWithin,

@@ -1,11 +1,11 @@
 // Simplcode dev tool (not from T3 Code): runs real sessions through the
 // sessions interface covering an image attachment, an approval, a question,
-// stopping, a harness's own subagent and a delegated subagent, and exits
-// non-zero if any of them misbehaves.
+// stopping, a harness's own subagent (and stopping one) and a delegated
+// subagent, and exits non-zero if any of them misbehaves.
 //
 //   pnpm --filter @mp-lb/simplcode-server e2e [provider] [model]
 //
-// E2E_SCENARIOS=subagent,delegatedSubagent runs only the named scenarios.
+// E2E_SCENARIOS=subagent,subagentStop runs only the named scenarios.
 import {
   makeSessionsClient,
   sessionsSocketUrl,
@@ -210,20 +210,53 @@ const sendRefused = (client: SessionsClient, id: SessionId) =>
     ),
   );
 
+/** The id of the first subagent session the transcript links, if any. */
+const linkedChild = (transcript: Transcript) =>
+  agentEntries(transcript).find((entry) => entry.childSessionId !== undefined)
+    ?.childSessionId;
+
+/**
+ * Watches a session until it has been seen running and then idle, and returns
+ * every status the watch showed.
+ */
+const watchRunThenIdle = (client: SessionsClient, id: SessionId) =>
+  Effect.gen(function* () {
+    const seen: Array<string> = [];
+    const transcript = yield* followSession(client, id, (t) => {
+      if (seen.at(-1) !== t.session.status) seen.push(t.session.status);
+      return seen.includes("running") && t.session.status === "idle";
+    });
+    return { seen, transcript };
+  });
+
 // The harness's own subagents stay inside the session: they show in its
-// transcript, never as sessions of their own.
+// transcript, never as sessions of their own. Its session runs while it does.
 const subagent = (client: SessionsClient, model: ModelChoice) =>
   Effect.gen(function* () {
     console.log("\n# subagent");
     const before = yield* sessionCount(client);
     const id = yield* client.start({
       prompt: {
-        text: "Use your Agent tool to start one subagent, and have it work out 17 times 23. When it reports back, reply with only the number.",
+        text: "Use your Agent tool to start one subagent, and have it first run this shell command and wait for it: sleep 8. Then have it work out 17 times 23. When it reports back, reply with only the number.",
         attachments: [],
       },
       model,
     });
-    const transcript = yield* followSession(client, id, isFinished);
+    const linked = yield* followSession(
+      client,
+      id,
+      (t) => linkedChild(t) !== undefined || isFinished(t),
+    );
+    const linkedId = linkedChild(linked);
+    const [childRun, transcript] = yield* Effect.all(
+      [
+        linkedId === undefined
+          ? Effect.succeed(null)
+          : watchRunThenIdle(client, linkedId),
+        followSession(client, id, isFinished),
+      ],
+      { concurrency: "unbounded" },
+    );
     yield* check(
       "subagent ran",
       transcript.entries.some(
@@ -242,20 +275,30 @@ const subagent = (client: SessionsClient, model: ModelChoice) =>
       after === before + 1,
       `${after - before} new sessions`,
     );
-    const childId = agentEntries(transcript).find(
-      (entry) => entry.childSessionId !== undefined,
-    )?.childSessionId;
+    const childId = linkedChild(transcript);
     yield* check(
       "subagent entry links its session",
-      childId !== undefined,
+      childId !== undefined && childId === linkedId,
       JSON.stringify(agentEntries(transcript)),
     );
     if (childId === undefined) return;
+    yield* check(
+      "subagent session's watched status ran, then idled",
+      childRun !== null &&
+        childRun.seen.includes("running") &&
+        childRun.transcript.session.status === "idle",
+      JSON.stringify(childRun?.seen),
+    );
     const child = yield* followSession(client, childId, () => true);
     yield* check(
       "subagent session can be watched",
       child.session.id === childId && child.session.parentId === id,
       JSON.stringify(child.session),
+    );
+    yield* check(
+      "finished subagent session reads idle",
+      child.session.status === "idle",
+      child.session.status,
     );
     yield* check(
       "subagent session takes no messages",
@@ -266,6 +309,77 @@ const subagent = (client: SessionsClient, model: ModelChoice) =>
       "send to the subagent is refused",
       yield* sendRefused(client, childId),
       "send was accepted",
+    );
+  });
+
+// Stopping a harness's own subagent stops it through its parent, which then
+// carries on rather than getting stuck.
+const subagentStop = (client: SessionsClient, model: ModelChoice) =>
+  Effect.gen(function* () {
+    console.log("\n# subagent stop");
+    const id = yield* client.start({
+      prompt: {
+        text: "Use your Agent tool to start one subagent, and have it run this shell command and wait for it: sleep 150. When it reports back, whatever happened, reply with exactly: finished",
+        attachments: [],
+      },
+      model,
+    });
+    const linked = yield* followSession(
+      client,
+      id,
+      (t) => linkedChild(t) !== undefined || isFinished(t),
+    );
+    const childId = linkedChild(linked);
+    yield* check(
+      "subagent entry links its session",
+      childId !== undefined,
+      JSON.stringify(agentEntries(linked)),
+    );
+    if (childId === undefined) return;
+    const running = yield* followSession(
+      client,
+      childId,
+      (t) =>
+        t.session.status === "running" &&
+        t.entries.some(
+          (entry) => entry.type === "tool" && entry.status === "running",
+        ),
+    );
+    yield* check(
+      "subagent session runs its command",
+      running.session.status === "running",
+      running.session.status,
+    );
+    const stoppedAt = Date.now();
+    yield* client.stop({ id: childId });
+    const stopped = yield* followSession(
+      client,
+      childId,
+      (t) => t.session.status === "idle",
+    );
+    const seconds = (Date.now() - stoppedAt) / 1000;
+    yield* check(
+      "stopped subagent session idles promptly",
+      stopped.session.status === "idle" && seconds < 60,
+      `${stopped.session.status} after ${seconds}s`,
+    );
+    // Claude wakes the parent with the stopped task's notification, so it
+    // can idle for a moment before replying.
+    const parent = yield* followSession(
+      client,
+      id,
+      (t) => t.session.status === "idle" && /finished/i.test(replies(t)),
+    );
+    yield* check(
+      "parent carries on and finishes",
+      parent.session.status === "idle" &&
+        agentEntries(parent).every((entry) => entry.status !== "running"),
+      `${parent.session.status} ${JSON.stringify(agentEntries(parent))}`,
+    );
+    yield* check(
+      "parent replied after the stop",
+      /finished/i.test(replies(parent)),
+      replies(parent),
     );
   });
 
@@ -358,6 +472,7 @@ const program = Effect.gen(function* () {
     question,
     stop,
     subagent,
+    subagentStop,
     delegatedSubagent,
   ].filter((candidate) => only === undefined || only.includes(candidate.name)))
     yield* scenario(client, model).pipe(
