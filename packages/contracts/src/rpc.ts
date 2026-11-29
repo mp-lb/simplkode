@@ -1,10 +1,3 @@
-import {
-  OrchestrationV2SearchThreadError,
-  OrchestrationV2SearchThreadInput,
-  OrchestrationV2SearchThreadResult,
-  OrchestrationV2SearchThreadsInput,
-  OrchestrationV2SearchThreadsResult,
-} from "./orchestrationV2.ts";
 import { OrchestrationDispatchCommandError } from "./orchestrationDispatch.ts";
 import {
   McpAppCallToolInput,
@@ -181,7 +174,6 @@ import {
   ReviewDiffPreviewResult,
 } from "./review.ts";
 import { KeybindingsConfigError } from "./keybindings.ts";
-import { OrchestrationSearchThreadsError } from "./threadSearch.ts";
 import {
   ProviderMcpSignInCompleteInput,
   ProviderMcpSignInCompleteResult,
@@ -1680,28 +1672,6 @@ const WsOrchestrationV2GetFullThreadDiffRpc = Rpc.make(
   },
 );
 
-const WsOrchestrationV2SearchThreadRpc = Rpc.make(ORCHESTRATION_V2_WS_METHODS.searchThread, {
-  payload: OrchestrationV2SearchThreadInput,
-  success: OrchestrationV2SearchThreadResult,
-  error: Schema.Union([OrchestrationV2SearchThreadError, EnvironmentAuthorizationError]),
-});
-
-const WsOrchestrationV2SearchThreadStreamRpc = Rpc.make(
-  ORCHESTRATION_V2_WS_METHODS.searchThreadStream,
-  {
-    payload: OrchestrationV2SearchThreadInput,
-    success: OrchestrationV2SearchThreadResult,
-    error: Schema.Union([OrchestrationV2SearchThreadError, EnvironmentAuthorizationError]),
-    stream: true,
-  },
-);
-
-const WsOrchestrationV2SearchThreadsRpc = Rpc.make(ORCHESTRATION_V2_WS_METHODS.searchThreads, {
-  payload: OrchestrationV2SearchThreadsInput,
-  success: OrchestrationV2SearchThreadsResult,
-  error: Schema.Union([OrchestrationSearchThreadsError, EnvironmentAuthorizationError]),
-});
-
 const WsOrchestrationV2GetArchivedShellSnapshotRpc = Rpc.make(
   ORCHESTRATION_V2_WS_METHODS.getArchivedShellSnapshot,
   {
@@ -1737,15 +1707,6 @@ const WsOrchestrationV2GetWorktreeThreadIdsRpc = Rpc.make(
   {
     payload: OrchestrationV2RpcSchemas.getWorktreeThreadIds.input,
     success: OrchestrationV2RpcSchemas.getWorktreeThreadIds.output,
-    error: Schema.Union([OrchestrationV2GetShellSnapshotError, EnvironmentAuthorizationError]),
-  },
-);
-
-const WsOrchestrationV2GetOlderSettledThreadsRpc = Rpc.make(
-  ORCHESTRATION_V2_WS_METHODS.getOlderSettledThreads,
-  {
-    payload: OrchestrationV2RpcSchemas.getOlderSettledThreads.input,
-    success: OrchestrationV2RpcSchemas.getOlderSettledThreads.output,
     error: Schema.Union([OrchestrationV2GetShellSnapshotError, EnvironmentAuthorizationError]),
   },
 );
@@ -2214,15 +2175,11 @@ export const WsRpcGroup = RpcGroup.make(
   WsOrchestrationV2GetTurnItemRpc,
   WsOrchestrationV2GetTurnDiffRpc,
   WsOrchestrationV2GetFullThreadDiffRpc,
-  WsOrchestrationV2SearchThreadsRpc,
-  WsOrchestrationV2SearchThreadRpc,
-  WsOrchestrationV2SearchThreadStreamRpc,
   WsOrchestrationV2GetArchivedShellSnapshotRpc,
   WsOrchestrationV2GetThreadFamilyRpc,
   WsOrchestrationV2GetThreadTitlesRpc,
   WsOrchestrationV2GetThreadLinkMetadataRpc,
   WsOrchestrationV2GetWorktreeThreadIdsRpc,
-  WsOrchestrationV2GetOlderSettledThreadsRpc,
   WsOrchestrationV2GetThreadProjectionRpc,
   WsOrchestrationV2LaunchThreadRpc,
   WsOrchestrationV2SubscribeShellRpc,

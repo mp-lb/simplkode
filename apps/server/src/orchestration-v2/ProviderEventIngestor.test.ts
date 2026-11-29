@@ -180,7 +180,6 @@ function threadCreatedEvent(
       interactionMode: "default",
       branch: null,
       worktreePath: null,
-      activeOrderKey: null,
       activeProviderThreadId: providerThreadId,
       lineage: {
         parentThreadId: null,
@@ -190,9 +189,6 @@ function threadCreatedEvent(
       createdAt: now,
       updatedAt: now,
       archivedAt: null,
-      settledOverride: null,
-      settledAt: null,
-      lastVisitedAt: null,
       deletedAt: null,
     };
 

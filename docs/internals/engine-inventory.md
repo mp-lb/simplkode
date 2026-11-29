@@ -136,7 +136,7 @@ Each step is checked by the replay tests and the end-to-end run, and lands as it
 4. Delegated tasks and agent-created threads, with their notification sources (done).
 5. Pull requests, issues and guest sharing (done).
 6. Forks and merge-back (done).
-7. Thread search, inbox triage and sidebar state.
+7. Thread search, inbox triage and sidebar state (done).
 8. Auth extras, managed policy, Tailscale and T3's agent tools.
 9. Projects down to the one hidden project, and a plain-folder launch without preparation.
 10. Then reshape: the engine into Simplcode's own structure, and the whole into a library (the interface package plus the server that implements it).

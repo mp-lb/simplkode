@@ -1,6 +1,5 @@
 import { OrchestrationMessageContext } from "./composerContext.ts";
 import { withRecordIdTable } from "./orchestrationV2IdTable.ts";
-import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SchemaAST from "effect/SchemaAST";
@@ -46,12 +45,7 @@ import {
 } from "./baseSchemas.ts";
 import { AuthMcpClientAccess } from "./auth.ts";
 import { ChatAttachment } from "./chatAttachment.ts";
-import { StoredThreadTags, ThreadTag } from "./threadTags.ts";
 import { ThreadTitleRegenerationOutcome } from "./threadTitle.ts";
-import {
-  OrchestrationSearchThreadsInput,
-  OrchestrationSearchThreadsResult,
-} from "./threadSearch.ts";
 import {
   OrchestrationGetFullThreadDiffInput,
   OrchestrationGetFullThreadDiffResult,
@@ -337,44 +331,15 @@ export const OrchestrationV2LimitRecovery = Schema.Struct({
   runId: RunId,
   resetAt: IsoDateTime,
   autoResume: Schema.Boolean,
-  snooze: Schema.optional(Schema.Boolean),
 });
 export type OrchestrationV2LimitRecovery = typeof OrchestrationV2LimitRecovery.Type;
 
 export const OrchestrationV2LimitRecoveryUpdate = Schema.Struct({
   runId: RunId,
   resetAt: IsoDateTime,
-  autoResume: Schema.optional(Schema.Boolean),
-  snooze: Schema.optional(Schema.Boolean),
-}).check(
-  Schema.makeFilter(
-    (update) =>
-      update.autoResume !== undefined ||
-      update.snooze !== undefined ||
-      "A recovery update must include autoResume or snooze.",
-  ),
-);
-export type OrchestrationV2LimitRecoveryUpdate = typeof OrchestrationV2LimitRecoveryUpdate.Type;
-
-/**
- * `score` is an open count that halves every two weeks, as of `openedAt`.
- * `picks` stores lowercase palette queries, newest first.
- * Times are epoch milliseconds for ranking arithmetic.
- */
-export const OrchestrationV2ThreadOpens = Schema.Struct({
-  openedAt: Schema.Finite,
-  score: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
-  picks: Schema.Array(
-    Schema.Struct({ query: Schema.String.check(Schema.isMaxLength(32)), at: Schema.Finite }),
-  ).check(Schema.isMaxLength(3)),
+  autoResume: Schema.Boolean,
 });
-export type OrchestrationV2ThreadOpens = typeof OrchestrationV2ThreadOpens.Type;
-
-// Open stats only rank search results, so a value this build cannot read (an
-// older or newer shape) becomes null instead of failing the whole thread.
-const LenientThreadOpens = Schema.NullOr(OrchestrationV2ThreadOpens).pipe(
-  Schema.catchDecoding(() => Effect.succeedSome(null)),
-);
+export type OrchestrationV2LimitRecoveryUpdate = typeof OrchestrationV2LimitRecoveryUpdate.Type;
 
 const OrchestrationV2LastTitleRegeneration = Schema.Struct({
   ...ThreadTitleRegenerationOutcome.fields,
@@ -401,27 +366,7 @@ export const OrchestrationV2AppThread = Schema.Struct({
   createdAt: Schema.DateTimeUtc,
   updatedAt: Schema.DateTimeUtc,
   archivedAt: Schema.NullOr(Schema.DateTimeUtc),
-  settledOverride: Schema.NullOr(Schema.Literals(["settled", "active"])).pipe(
-    Schema.withDecodingDefault(Effect.succeed(null)),
-  ),
-  settledAt: Schema.NullOr(Schema.DateTimeUtc).pipe(
-    Schema.withDecodingDefault(Effect.succeed(null)),
-  ),
-  unsettledAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
-  snoozedUntil: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
-  snoozedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
-  lastSnoozeWakeAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
   limitRecovery: Schema.optional(Schema.NullOr(OrchestrationV2LimitRecovery)),
-  pinnedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
-  autoSettleDisabledAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
-  pinOrderKey: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
-  activeOrderKey: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
-  /** Absent on threads written before tags existed; read as empty. */
-  tags: Schema.optional(StoredThreadTags),
-  lastVisitedAt: Schema.NullOr(Schema.DateTimeUtc).pipe(
-    Schema.withDecodingDefault(Effect.succeed(null)),
-  ),
-  opens: Schema.optional(LenientThreadOpens),
   titleRegeneration: Schema.optional(
     Schema.NullOr(
       Schema.Struct({
@@ -454,24 +399,6 @@ export const OrchestrationV2AppThread = Schema.Struct({
   deletedAt: Schema.NullOr(Schema.DateTimeUtc),
 });
 export type OrchestrationV2AppThread = typeof OrchestrationV2AppThread.Type;
-
-/** A visit changes read state only, so its event leaves the rest of the thread out. */
-export const OrchestrationV2ThreadVisit = Schema.Struct({
-  lastVisitedAt: OrchestrationV2AppThread.fields.lastVisitedAt,
-  opens: OrchestrationV2AppThread.fields.opens,
-});
-export type OrchestrationV2ThreadVisit = typeof OrchestrationV2ThreadVisit.Type;
-
-export function applyOrchestrationV2ThreadVisit<Thread extends OrchestrationV2AppThread>(
-  thread: Thread,
-  visit: OrchestrationV2ThreadVisit,
-): Thread {
-  return {
-    ...thread,
-    lastVisitedAt: visit.lastVisitedAt,
-    ...(visit.opens === undefined ? {} : { opens: visit.opens }),
-  };
-}
 
 /** A thread another agent drives: a harness's subagent. */
 export const isSubagentAppThread = (thread: Pick<OrchestrationV2AppThread, "lineage">): boolean =>
@@ -1897,29 +1824,12 @@ export const OrchestrationV2DomainEvent = Schema.Union([
       "thread.archived",
       "thread.unarchived",
       "thread.deleted",
-      "thread.settled",
-      "thread.unsettled",
-      "thread.snoozed",
-      "thread.unsnoozed",
-      "thread.pinned",
-      "thread.auto-settle-set",
-      "thread.unpinned",
-      "thread.pin-reordered",
-      "thread.active-reordered",
-      "thread.tags-updated",
-      "thread.visited",
-      "thread.marked-unread",
       "thread.metadata-updated",
       "thread.runtime-mode-updated",
       "thread.model-selection-updated",
       "thread.provider-switched",
     ]),
     payload: OrchestrationV2AppThread,
-  }),
-  Schema.Struct({
-    ...OrchestrationV2EventBase.fields,
-    type: Schema.Literal("thread.visit-recorded"),
-    payload: OrchestrationV2ThreadVisit,
   }),
   Schema.Struct({
     ...OrchestrationV2EventBase.fields,
@@ -2137,20 +2047,7 @@ export const OrchestrationV2ThreadShell = Schema.Struct({
   createdAt: Schema.DateTimeUtc,
   updatedAt: Schema.DateTimeUtc,
   archivedAt: Schema.NullOr(Schema.DateTimeUtc),
-  settledOverride: Schema.NullOr(Schema.Literals(["settled", "active"])),
-  settledAt: Schema.NullOr(Schema.DateTimeUtc),
-  unsettledAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
-  snoozedUntil: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
-  snoozedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
   limitRecovery: Schema.optional(Schema.NullOr(OrchestrationV2LimitRecovery)),
-  pinnedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
-  autoSettleDisabledAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
-  pinOrderKey: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
-  activeOrderKey: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
-  /** Absent on threads written before tags existed; read as empty. */
-  tags: Schema.optional(StoredThreadTags),
-  lastVisitedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
-  opens: Schema.optional(LenientThreadOpens),
   titleRegeneration: Schema.optional(
     Schema.NullOr(
       Schema.Struct({
@@ -2164,67 +2061,6 @@ export const OrchestrationV2ThreadShell = Schema.Struct({
 });
 export type OrchestrationV2ThreadShell = typeof OrchestrationV2ThreadShell.Type;
 
-const LIVE_SHELL_STATUSES: ReadonlySet<OrchestrationV2ShellThreadStatus> = new Set([
-  "queued",
-  "preparing",
-  "starting",
-  "running",
-  "waiting",
-]);
-
-/**
- * A subagent child that can still need the user or hold its parent. Shells that omit idle children
- * keep these, so every reader of live child rows (pending requests, working parents, background
- * work) still finds them.
- */
-export function isLiveSubagentShell(
-  thread: Pick<
-    OrchestrationV2ThreadShell,
-    "activityRunStatus" | "status" | "pendingRuntimeRequest" | "pendingBackgroundTasks"
-  >,
-): boolean {
-  return (
-    (thread.activityRunStatus ?? null) !== null ||
-    LIVE_SHELL_STATUSES.has(thread.status) ||
-    thread.pendingRuntimeRequest !== null ||
-    (thread.pendingBackgroundTasks?.length ?? 0) > 0
-  );
-}
-
-/**
- * A settled top-level thread settled before `beforeMs`. Shells that omit older settled threads
- * count every such thread, so the server and clients share this one rule.
- */
-export function isOlderSettledThreadShell(
-  thread: Pick<OrchestrationV2ThreadShell, "lineage" | "settledOverride" | "settledAt">,
-  beforeMs: number,
-): boolean {
-  return (
-    isListedThreadLineage(thread.lineage) &&
-    thread.settledOverride === "settled" &&
-    thread.settledAt !== null &&
-    DateTime.toEpochMillis(thread.settledAt) < beforeMs
-  );
-}
-
-export const OrchestrationV2OlderSettledCount = Schema.Struct({
-  projectId: ProjectId,
-  count: NonNegativeInt,
-});
-export type OrchestrationV2OlderSettledCount = typeof OrchestrationV2OlderSettledCount.Type;
-
-/**
- * Snapshots that leave out older settled threads (`omitOlderSettled`) name the cut and count, per
- * project, every thread `isOlderSettledThreadShell` matches, sent or not. `asOfSequence` is the
- * snapshot's own sequence: the counts are exact until a later change.
- */
-export const OrchestrationV2OlderSettledThreads = Schema.Struct({
-  before: IsoDateTime,
-  asOfSequence: NonNegativeInt,
-  counts: Schema.Array(OrchestrationV2OlderSettledCount),
-});
-export type OrchestrationV2OlderSettledThreads = typeof OrchestrationV2OlderSettledThreads.Type;
-
 export const OrchestrationV2ThreadShellSnapshot = Schema.Struct({
   schemaVersion: PositiveInt,
   snapshotSequence: NonNegativeInt,
@@ -2236,7 +2072,6 @@ export type OrchestrationV2ThreadShellSnapshot = typeof OrchestrationV2ThreadShe
 export const OrchestrationV2ShellSnapshot = Schema.Struct({
   ...OrchestrationV2ThreadShellSnapshot.fields,
   projects: Schema.Array(OrchestrationProjectShell),
-  olderSettled: Schema.optionalKey(OrchestrationV2OlderSettledThreads),
 });
 export type OrchestrationV2ShellSnapshot = typeof OrchestrationV2ShellSnapshot.Type;
 
@@ -2309,18 +2144,6 @@ export const OrchestrationV2AppThreadJson = OrchestrationV2AppThread.mapFields((
   createdAt: Schema.DateTimeUtcFromString,
   updatedAt: Schema.DateTimeUtcFromString,
   archivedAt: Schema.NullOr(Schema.DateTimeUtcFromString),
-  settledAt: Schema.NullOr(Schema.DateTimeUtcFromString).pipe(
-    Schema.withDecodingDefault(Effect.succeed(null)),
-  ),
-  unsettledAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
-  snoozedUntil: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
-  snoozedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
-  lastSnoozeWakeAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
-  pinnedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
-  autoSettleDisabledAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
-  lastVisitedAt: Schema.NullOr(Schema.DateTimeUtcFromString).pipe(
-    Schema.withDecodingDefault(Effect.succeed(null)),
-  ),
   titleRegeneration: Schema.optional(
     Schema.NullOr(
       Schema.Struct({
@@ -2340,11 +2163,6 @@ export const OrchestrationV2AppThreadJson = OrchestrationV2AppThread.mapFields((
   deletedAt: Schema.NullOr(Schema.DateTimeUtcFromString),
 }));
 export type OrchestrationV2AppThreadJson = typeof OrchestrationV2AppThreadJson.Type;
-
-export const OrchestrationV2ThreadVisitJson = Schema.Struct({
-  lastVisitedAt: OrchestrationV2AppThreadJson.fields.lastVisitedAt,
-  opens: OrchestrationV2AppThreadJson.fields.opens,
-});
 
 export const OrchestrationV2RunJson = OrchestrationV2Run.mapFields((fields) => ({
   ...fields,
@@ -2732,13 +2550,6 @@ export const OrchestrationV2ThreadShellJson = OrchestrationV2ThreadShell.mapFiel
   createdAt: Schema.DateTimeUtcFromString,
   updatedAt: Schema.DateTimeUtcFromString,
   archivedAt: Schema.NullOr(Schema.DateTimeUtcFromString),
-  settledAt: Schema.NullOr(Schema.DateTimeUtcFromString),
-  unsettledAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
-  snoozedUntil: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
-  snoozedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
-  pinnedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
-  autoSettleDisabledAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
-  lastVisitedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtcFromString)),
   titleRegeneration: Schema.optional(
     Schema.NullOr(
       Schema.Struct({
@@ -2785,29 +2596,12 @@ export const OrchestrationV2DomainEventJson = Schema.Union([
       "thread.archived",
       "thread.unarchived",
       "thread.deleted",
-      "thread.settled",
-      "thread.unsettled",
-      "thread.snoozed",
-      "thread.unsnoozed",
-      "thread.pinned",
-      "thread.auto-settle-set",
-      "thread.unpinned",
-      "thread.pin-reordered",
-      "thread.active-reordered",
-      "thread.tags-updated",
-      "thread.visited",
-      "thread.marked-unread",
       "thread.metadata-updated",
       "thread.runtime-mode-updated",
       "thread.model-selection-updated",
       "thread.provider-switched",
     ]),
     payload: OrchestrationV2AppThreadJson,
-  }),
-  Schema.Struct({
-    ...OrchestrationV2JsonEventBaseFields,
-    type: Schema.Literal("thread.visit-recorded"),
-    payload: OrchestrationV2ThreadVisitJson,
   }),
   Schema.Struct({
     ...OrchestrationV2JsonEventBaseFields,
@@ -2980,92 +2774,6 @@ export const OrchestrationV2Command = Schema.Union([
     threadId: ThreadId,
     /** Delete only a thread with no runs and no messages; otherwise succeed without a change. */
     onlyIfUnused: Schema.optional(Schema.Boolean),
-  }),
-  Schema.Struct({
-    type: Schema.Literal("thread.settle"),
-    commandId: CommandId,
-    threadId: ThreadId,
-    expectedLatestRunId: Schema.optional(RunId),
-    settledAt: Schema.optional(Schema.DateTimeUtc),
-  }),
-  /** Rejects changes since snapshotAt or any explicit settled override to preserve user actions. */
-  Schema.Struct({
-    type: Schema.Literal("thread.auto-settle"),
-    commandId: CommandId,
-    threadId: ThreadId,
-    snapshotAt: Schema.DateTimeUtc,
-    settledAt: Schema.optional(Schema.DateTimeUtc),
-  }),
-  Schema.Struct({
-    type: Schema.Literal("thread.unsettle"),
-    commandId: CommandId,
-    threadId: ThreadId,
-    reason: Schema.Literal("user"),
-    // Undo of a settle restores the Active anchor it cleared instead of moving the thread to the top.
-    restoreUnsettledAt: Schema.optional(Schema.NullOr(IsoDateTime)),
-  }),
-  Schema.Struct({
-    type: Schema.Literal("thread.snooze"),
-    commandId: CommandId,
-    threadId: ThreadId,
-    snoozedUntil: IsoDateTime,
-  }),
-  Schema.Struct({
-    type: Schema.Literal("thread.unsnooze"),
-    commandId: CommandId,
-    threadId: ThreadId,
-    reason: Schema.Literal("user"),
-  }),
-  Schema.Struct({
-    type: Schema.Literal("thread.auto-settle.set"),
-    commandId: CommandId,
-    threadId: ThreadId,
-    enabled: Schema.Boolean,
-  }),
-  Schema.Struct({
-    type: Schema.Literal("thread.pin"),
-    commandId: CommandId,
-    threadId: ThreadId,
-    orderKey: Schema.optional(TrimmedNonEmptyString),
-  }),
-  Schema.Struct({
-    type: Schema.Literal("thread.unpin"),
-    commandId: CommandId,
-    threadId: ThreadId,
-  }),
-  Schema.Struct({
-    type: Schema.Literal("thread.tag.set"),
-    commandId: CommandId,
-    threadId: ThreadId,
-    tag: ThreadTag,
-    tagged: Schema.Boolean,
-  }),
-  Schema.Struct({
-    type: Schema.Literal("thread.pin.reorder"),
-    commandId: CommandId,
-    threadId: ThreadId,
-    orderKey: TrimmedNonEmptyString,
-  }),
-  Schema.Struct({
-    type: Schema.Literal("thread.active.reorder"),
-    commandId: CommandId,
-    threadId: ThreadId,
-    orderKey: TrimmedNonEmptyString,
-  }),
-  Schema.Struct({
-    type: Schema.Literal("thread.visit"),
-    commandId: CommandId,
-    threadId: ThreadId,
-    visitedAt: IsoDateTime,
-    // The user opened the thread, as opposed to new activity on an open one.
-    // Older servers ignore both fields and only move the read watermark.
-    opened: Schema.optional(Schema.Boolean),
-    searchQuery: Schema.optional(Schema.String.check(Schema.isMaxLength(200))),
-  }),
-  Schema.Struct({
-    type: Schema.Literal("thread.mark-unread"),
-    commandId: CommandId,
-    threadId: ThreadId,
   }),
   Schema.Struct({
     type: Schema.Literal("thread.metadata.update"),
@@ -3400,15 +3108,11 @@ export const ORCHESTRATION_V2_WS_METHODS = {
   dispatchCommand: "orchestration.dispatchCommand",
   getTurnDiff: "orchestration.getTurnDiff",
   getFullThreadDiff: "orchestration.getFullThreadDiff",
-  searchThreads: "orchestration.searchThreads",
-  searchThread: "orchestration.searchThread",
-  searchThreadStream: "orchestration.searchThreadStream",
   getArchivedShellSnapshot: "orchestration.getArchivedShellSnapshot",
   getThreadFamily: "orchestration.getThreadFamily",
   getThreadTitles: "orchestration.getThreadTitles",
   getThreadLinkMetadata: "orchestration.getThreadLinkMetadata",
   getWorktreeThreadIds: "orchestration.getWorktreeThreadIds",
-  getOlderSettledThreads: "orchestration.getOlderSettledThreads",
   getThreadProjection: "orchestration.getThreadProjection",
   getWorkflowScript: "orchestration.getWorkflowScript",
   getNativeChildWork: "orchestration.getNativeChildWork",
@@ -3528,11 +3232,6 @@ export const OrchestrationV2SubscribeShellInput = Schema.Struct({
    * servers that advertise `shellThreadFamilies`.
    */
   omitIdleSubagents: Schema.optionalKey(Schema.Boolean),
-  /**
-   * Snapshots leave out older settled threads and count them in `olderSettled`; read them with
-   * `getOlderSettledThreads`. Send only to servers that advertise `shellOlderSettled`.
-   */
-  omitOlderSettled: Schema.optionalKey(Schema.Boolean),
 });
 export type OrchestrationV2SubscribeShellInput = typeof OrchestrationV2SubscribeShellInput.Type;
 
@@ -3570,60 +3269,6 @@ export const OrchestrationV2GetWorktreeThreadIdsInput = Schema.Struct({
 });
 export type OrchestrationV2GetWorktreeThreadIdsInput =
   typeof OrchestrationV2GetWorktreeThreadIdsInput.Type;
-
-/**
- * The client's thread search. With `olderSettledBefore`, the result also carries the rows of the
- * best matching threads settled before it, which shells that omit older settled threads leave out:
- * title, branch, pull request and project matches (in `projectIds` when given), then message hits.
- * Send the extra keys only to servers that advertise `shellOlderSettled`.
- */
-export const OrchestrationV2SearchThreadsInput = Schema.Struct({
-  ...OrchestrationSearchThreadsInput.fields,
-  olderSettledBefore: Schema.optionalKey(IsoDateTime),
-  projectIds: Schema.optionalKey(Schema.Array(ProjectId)),
-  /** The client's name for this environment, which its own ranking also matches. */
-  environmentLabel: Schema.optionalKey(Schema.String),
-  /** Skips message search, for pickers that match titles only. */
-  titlesOnly: Schema.optionalKey(Schema.Boolean),
-});
-export type OrchestrationV2SearchThreadsInput = typeof OrchestrationV2SearchThreadsInput.Type;
-
-export const OrchestrationV2SearchThreadsResult = Schema.Struct({
-  ...OrchestrationSearchThreadsResult.fields,
-  snapshotSequence: Schema.optionalKey(NonNegativeInt),
-  threads: Schema.optionalKey(Schema.Array(OrchestrationV2ThreadShell)),
-});
-export type OrchestrationV2SearchThreadsResult = typeof OrchestrationV2SearchThreadsResult.Type;
-
-/** Where a page of older settled threads starts: below this settle time, then after this id. */
-export const OrchestrationV2OlderSettledCursor = Schema.Struct({
-  settledAt: IsoDateTime,
-  threadId: Schema.optionalKey(ThreadId),
-});
-export type OrchestrationV2OlderSettledCursor = typeof OrchestrationV2OlderSettledCursor.Type;
-
-export const OrchestrationV2GetOlderSettledThreadsInput = Schema.Struct({
-  before: OrchestrationV2OlderSettledCursor,
-  /** Every project when absent. */
-  projectIds: Schema.optionalKey(Schema.Array(ProjectId)),
-  /** 0 reads only the counts. */
-  limit: Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 50 })),
-});
-export type OrchestrationV2GetOlderSettledThreadsInput =
-  typeof OrchestrationV2GetOlderSettledThreadsInput.Type;
-
-/**
- * Older settled threads below the cursor, newest settle first (`settledAt` desc, then id asc). A
- * `limit: 0` read fills `counts` instead: the older settled threads below the cursor per project,
- * as `OrchestrationV2OlderSettledThreads.counts` count them. A cursor without an id is strict.
- */
-export const OrchestrationV2OlderSettledThreadsPage = Schema.Struct({
-  snapshotSequence: NonNegativeInt,
-  threads: Schema.Array(OrchestrationV2ThreadShell),
-  counts: Schema.Array(OrchestrationV2OlderSettledCount),
-});
-export type OrchestrationV2OlderSettledThreadsPage =
-  typeof OrchestrationV2OlderSettledThreadsPage.Type;
 
 /** Active threads on a worktree path, including subagent children a shell may leave out. */
 export const OrchestrationV2WorktreeThreadIds = Schema.Struct({
@@ -4012,64 +3657,7 @@ export class OrchestrationGetWorkflowScriptError extends Schema.TaggedError<Orch
   }
 }
 
-export const OrchestrationV2SearchThreadInput = Schema.Struct({
-  threadId: ThreadId,
-  theme: Schema.optionalKey(Schema.Literals(["dark", "light"])),
-  skills: Schema.optionalKey(
-    Schema.Array(
-      Schema.Struct({
-        name: Schema.String.check(Schema.isMaxLength(200)),
-        displayName: Schema.optional(Schema.String.check(Schema.isMaxLength(200))),
-      }),
-    ).check(Schema.isMaxLength(1_000)),
-  ),
-  query: TrimmedNonEmptyString.check(Schema.isMaxLength(200)),
-  index: Schema.optionalKey(NonNegativeInt),
-  offset: Schema.optionalKey(Schema.Int),
-  start: Schema.optionalKey(
-    Schema.Struct({ entryId: TrimmedNonEmptyString, occurrence: NonNegativeInt }),
-  ),
-});
-export type OrchestrationV2SearchThreadInput = typeof OrchestrationV2SearchThreadInput.Type;
-
-export const OrchestrationV2ThreadFindMatch = Schema.Struct({
-  entryId: TrimmedNonEmptyString,
-  runId: Schema.NullOr(RunId),
-  occurrence: NonNegativeInt,
-});
-export const OrchestrationV2SearchThreadResult = Schema.Struct({
-  complete: Schema.optionalKey(Schema.Boolean),
-  snapshotSequence: NonNegativeInt,
-  totalMatches: NonNegativeInt,
-  activeIndex: NonNegativeInt,
-  match: Schema.NullOr(OrchestrationV2ThreadFindMatch),
-  navigation: Schema.optionalKey(
-    Schema.Array(
-      Schema.Struct({
-        entryId: TrimmedNonEmptyString,
-        runId: Schema.NullOr(RunId),
-        startIndex: NonNegativeInt,
-        count: NonNegativeInt,
-      }),
-    ).check(Schema.isMaxLength(17)),
-  ),
-});
-export type OrchestrationV2SearchThreadResult = typeof OrchestrationV2SearchThreadResult.Type;
-
-export class OrchestrationV2SearchThreadError extends Schema.TaggedError<OrchestrationV2SearchThreadError>()(
-  "OrchestrationV2SearchThreadError",
-  { cause: Schema.Defect() },
-) {
-  override get message(): string {
-    return "Could not search this thread. Please retry.";
-  }
-}
-
 export const OrchestrationV2RpcSchemas = {
-  searchThread: {
-    input: OrchestrationV2SearchThreadInput,
-    output: OrchestrationV2SearchThreadResult,
-  },
   dispatchCommand: {
     input: OrchestrationV2Command,
     output: OrchestrationV2DispatchCommandResult,
@@ -4101,10 +3689,6 @@ export const OrchestrationV2RpcSchemas = {
   getWorktreeThreadIds: {
     input: OrchestrationV2GetWorktreeThreadIdsInput,
     output: OrchestrationV2WorktreeThreadIds,
-  },
-  getOlderSettledThreads: {
-    input: OrchestrationV2GetOlderSettledThreadsInput,
-    output: OrchestrationV2OlderSettledThreadsPage,
   },
   getThreadProjection: {
     input: OrchestrationV2GetThreadProjectionInput,

@@ -251,7 +251,15 @@
     "apps/server/src/orchestration-v2/EventSink.test.ts": "Tests forks or merge-back; Simplcode doesn't have them.",
     "apps/server/src/orchestration-v2/testkit/ThreadFork.integration.test.ts": "Tests forks or merge-back; Simplcode doesn't have them.",
     "apps/server/src/orchestration-v2/testkit/ThreadMergeBack.integration.test.ts": "Tests forks or merge-back; Simplcode doesn't have them.",
-    "apps/server/src/orchestration-v2/ThreadForkService.test.ts": "Tests forks or merge-back; Simplcode doesn't have them."
+    "apps/server/src/orchestration-v2/ThreadForkService.test.ts": "Tests forks or merge-back; Simplcode doesn't have them.",
+    "apps/server/src/orchestration-v2/ThreadFind.test.ts": "removed with thread search, inbox triage and sidebar state",
+    "packages/shared/src/generatedImageMarkdown.test.ts": "removed with thread search, inbox triage and sidebar state",
+    "packages/shared/src/inlineSkills.test.ts": "removed with thread search, inbox triage and sidebar state",
+    "packages/shared/src/markdownWindowsPaths.test.ts": "removed with thread search, inbox triage and sidebar state",
+    "packages/shared/src/paletteSearch.test.ts": "removed with thread search, inbox triage and sidebar state",
+    "packages/shared/src/proposedPlanText.test.ts": "removed with thread search, inbox triage and sidebar state",
+    "packages/shared/src/threadFindText.test.ts": "removed with thread search, inbox triage and sidebar state",
+    "packages/shared/src/threadSearch.test.ts": "removed with thread search, inbox triage and sidebar state"
   },
   "files": {
     "apps/server/scripts/acp-mock-agent.ts": {
@@ -2269,16 +2277,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
-    "apps/server/src/orchestration-v2/ThreadFind.test.ts": {
-      "source": "apps/server/src/orchestration-v2/ThreadFind.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/orchestration-v2/ThreadFind.ts": {
-      "source": "apps/server/src/orchestration-v2/ThreadFind.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
     "apps/server/src/orchestration-v2/threadHistoryPaging.test.ts": {
       "source": "apps/server/src/orchestration-v2/threadHistoryPaging.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -3397,7 +3395,7 @@
     "packages/contracts/src/editor.ts": {
       "source": "packages/contracts/src/editor.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/contracts/src/environment.test.ts": {
       "source": "packages/contracts/src/environment.test.ts",
@@ -3682,7 +3680,7 @@
     "packages/contracts/src/settings.test.ts": {
       "source": "packages/contracts/src/settings.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/contracts/src/settings.ts": {
       "source": "packages/contracts/src/settings.ts",
@@ -3733,16 +3731,6 @@
       "source": "packages/contracts/src/threadMetadataMcp.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
-    },
-    "packages/contracts/src/threadSearch.ts": {
-      "source": "packages/contracts/src/threadSearch.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "packages/contracts/src/threadTags.ts": {
-      "source": "packages/contracts/src/threadTags.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
     },
     "packages/contracts/src/threadTitle.ts": {
       "source": "packages/contracts/src/threadTitle.ts",
@@ -4492,7 +4480,7 @@
     "packages/shared/src/agentAwareness.ts": {
       "source": "packages/shared/src/agentAwareness.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/shared/src/AgentScope.test.ts": {
       "source": "packages/shared/src/AgentScope.test.ts",
@@ -4521,11 +4509,6 @@
     },
     "packages/shared/src/assistantCitations.ts": {
       "source": "packages/shared/src/assistantCitations.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "packages/shared/src/assistantInsights.ts": {
-      "source": "packages/shared/src/assistantInsights.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -4677,12 +4660,12 @@
     "packages/shared/src/fileLinks.test.ts": {
       "source": "packages/shared/src/fileLinks.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/shared/src/fileLinks.ts": {
       "source": "packages/shared/src/fileLinks.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/shared/src/filePreview.test.ts": {
       "source": "packages/shared/src/filePreview.test.ts",
@@ -4691,16 +4674,6 @@
     },
     "packages/shared/src/filePreview.ts": {
       "source": "packages/shared/src/filePreview.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "packages/shared/src/generatedImageMarkdown.test.ts": {
-      "source": "packages/shared/src/generatedImageMarkdown.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "packages/shared/src/generatedImageMarkdown.ts": {
-      "source": "packages/shared/src/generatedImageMarkdown.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -4759,16 +4732,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "packages/shared/src/inlineSkills.test.ts": {
-      "source": "packages/shared/src/inlineSkills.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "packages/shared/src/inlineSkills.ts": {
-      "source": "packages/shared/src/inlineSkills.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "packages/shared/src/keybindingMatching.test.ts": {
       "source": "packages/shared/src/keybindingMatching.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -4814,58 +4777,18 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "packages/shared/src/markdownGithubAlerts.ts": {
-      "source": "packages/shared/src/markdownGithubAlerts.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "packages/shared/src/markdownHast.ts": {
-      "source": "packages/shared/src/markdownHast.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "packages/shared/src/markdownLeadingWhitespace.ts": {
-      "source": "packages/shared/src/markdownLeadingWhitespace.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "packages/shared/src/markdownLinks.test.ts": {
       "source": "packages/shared/src/markdownLinks.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/shared/src/markdownLinks.ts": {
       "source": "packages/shared/src/markdownLinks.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "packages/shared/src/markdownListIndentation.ts": {
-      "source": "packages/shared/src/markdownListIndentation.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/shared/src/markdownMath.ts": {
       "source": "packages/shared/src/markdownMath.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "packages/shared/src/markdownOrderedListNumbers.ts": {
-      "source": "packages/shared/src/markdownOrderedListNumbers.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "packages/shared/src/markdownPipeline.ts": {
-      "source": "packages/shared/src/markdownPipeline.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "packages/shared/src/markdownWindowsPaths.test.ts": {
-      "source": "packages/shared/src/markdownWindowsPaths.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "packages/shared/src/markdownWindowsPaths.ts": {
-      "source": "packages/shared/src/markdownWindowsPaths.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -5009,16 +4932,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "packages/shared/src/paletteSearch.test.ts": {
-      "source": "packages/shared/src/paletteSearch.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "packages/shared/src/paletteSearch.ts": {
-      "source": "packages/shared/src/paletteSearch.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "packages/shared/src/path.test.ts": {
       "source": "packages/shared/src/path.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -5027,7 +4940,7 @@
     "packages/shared/src/path.ts": {
       "source": "packages/shared/src/path.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/shared/src/projectFavicon.ts": {
       "source": "packages/shared/src/projectFavicon.ts",
@@ -5046,16 +4959,6 @@
     },
     "packages/shared/src/projectSettings.ts": {
       "source": "packages/shared/src/projectSettings.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "packages/shared/src/proposedPlanText.test.ts": {
-      "source": "packages/shared/src/proposedPlanText.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "packages/shared/src/proposedPlanText.ts": {
-      "source": "packages/shared/src/proposedPlanText.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
@@ -5214,35 +5117,10 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "packages/shared/src/threadFindBlockTags.ts": {
-      "source": "packages/shared/src/threadFindBlockTags.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "packages/shared/src/threadFindText.test.ts": {
-      "source": "packages/shared/src/threadFindText.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "packages/shared/src/threadFindText.ts": {
-      "source": "packages/shared/src/threadFindText.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
     "packages/shared/src/threadLinks.ts": {
       "source": "packages/shared/src/threadLinks.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "packages/shared/src/threadSearch.test.ts": {
-      "source": "packages/shared/src/threadSearch.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "packages/shared/src/threadSearch.ts": {
-      "source": "packages/shared/src/threadSearch.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/shared/src/threadTranscript.ts": {
       "source": "packages/shared/src/threadTranscript.ts",

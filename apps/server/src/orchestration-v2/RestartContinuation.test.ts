@@ -99,7 +99,7 @@ function makeProjection() {
 
 it("requires matching saved native state for an unfinished root run", () => {
   const projection = makeProjection();
-  assert.equal(restartContinuationRun(projection, now)?.id, runId);
+  assert.equal(restartContinuationRun(projection)?.id, runId);
   for (const invalid of [
     { ...projection, thread: { ...projection.thread, archivedAt: {} } },
     { ...projection, thread: { ...projection.thread, deletedAt: {} } },
@@ -132,7 +132,7 @@ it("requires matching saved native state for an unfinished root run", () => {
       "interrupted",
     ].map((status) => ({ ...projection, runs: [{ ...projection.runs[0]!, status }] })),
   ])
-    assert.isUndefined(restartContinuationRun(invalid as OrchestrationV2ThreadProjection, now));
+    assert.isUndefined(restartContinuationRun(invalid as OrchestrationV2ThreadProjection));
 });
 
 it("continues a live turn whose session the adapter never marked running", () => {
@@ -143,9 +143,9 @@ it("continues a live turn whose session the adapter never marked running", () =>
       providerSessions: [{ ...projection.providerSessions[0]!, status }],
     }) as OrchestrationV2ThreadProjection;
   for (const status of ["starting", "ready", "running", "waiting"])
-    assert.equal(restartContinuationRun(withSessionStatus(status), now)?.id, runId, status);
+    assert.equal(restartContinuationRun(withSessionStatus(status))?.id, runId, status);
   for (const status of ["stopped", "error"])
-    assert.isUndefined(restartContinuationRun(withSessionStatus(status), now), status);
+    assert.isUndefined(restartContinuationRun(withSessionStatus(status)), status);
 });
 
 it.effect("recovers an admitted continuation after another crash before provider start", () =>
@@ -164,7 +164,7 @@ it.effect("recovers an admitted continuation after another crash before provider
       providerSessions: [{ ...projection.providerSessions[0]!, status: "stopped" as const }],
       providerTurns: [],
     };
-    assert.equal(restartContinuationRun(starting, now)?.id, runId);
+    assert.equal(restartContinuationRun(starting)?.id, runId);
 
     // Marked running, but the provider never accepted its prompt.
     const running = {
@@ -231,9 +231,7 @@ it("does not continue settled root runs with restart-cancelled background work",
             ...settled,
             thread: { ...settled.thread, projectId },
             runs: [{ ...settled.runs[0]!, status }],
-          },
-          now,
-        ),
+          }),
       );
 });
 
@@ -719,16 +717,14 @@ it("does not wake a settled run for work left by a session that already stopped"
     providerThreads: [{ ...base.providerThreads[0]!, status: "idle" }],
     turnItems: [backgroundSubagent.turnItem],
   } as unknown as OrchestrationV2ThreadProjection;
-  assert.equal(restartContinuationRun(projection, now)?.id, runId);
+  assert.equal(restartContinuationRun(projection)?.id, runId);
   for (const status of ["stopped", "error"])
     assert.isUndefined(
       restartContinuationRun(
         {
           ...projection,
           providerSessions: [{ ...projection.providerSessions[0]!, status }],
-        } as OrchestrationV2ThreadProjection,
-        now,
-      ),
+        } as OrchestrationV2ThreadProjection),
       status,
     );
 });
@@ -763,8 +759,8 @@ it.effect("wakes a run whose subagent's own shell the restart cut, past a wake i
         ],
         providerTurns: [{ ...base.providerTurns[0]!, status: "completed" }],
       }) as unknown as OrchestrationV2ThreadProjection;
-    assert.equal(restartContinuationRun(withShell("agent:1"), now)?.id, runId);
-    assert.isUndefined(restartContinuationRun(withShell(), now));
+    assert.equal(restartContinuationRun(withShell("agent:1"))?.id, runId);
+    assert.isUndefined(restartContinuationRun(withShell()));
 
     const texts = yield* continuationTexts({
       ...base,
@@ -999,9 +995,7 @@ it.effect("continues a cut run past queued follow-ups, which stay held", () =>
         {
           ...live,
           runs: [...live.runs, queuedFollowUp],
-        } as unknown as OrchestrationV2ThreadProjection,
-        now,
-      )?.id,
+        } as unknown as OrchestrationV2ThreadProjection)?.id,
       runId,
     );
     const cut = cutMidTurn();
@@ -1031,9 +1025,7 @@ it.effect("continues a resumed queued run that ran after an earlier continuation
         {
           ...live,
           runs: [...live.runs, finishedContinuation],
-        } as unknown as OrchestrationV2ThreadProjection,
-        now,
-      )?.id,
+        } as unknown as OrchestrationV2ThreadProjection)?.id,
       runId,
     );
     const cut = cutMidTurn({ completedAt: DateTime.makeUnsafe("2026-10-03T10:05:00.000Z") });
@@ -1248,7 +1240,7 @@ it.effect.each([
         },
       ];
       const live = { ...base, runtimeRequests } as unknown as OrchestrationV2ThreadProjection;
-      assert.equal(restartContinuationRun(live, now) !== undefined, shouldContinue);
+      assert.equal(restartContinuationRun(live) !== undefined, shouldContinue);
       const cut = {
         ...cutMidTurn(),
         runtimeRequests,
@@ -1257,21 +1249,6 @@ it.effect.each([
     }),
 );
 
-it.effect("does not wake a snoozed or settled thread, but continues once a snooze elapsed", () =>
-  Effect.gen(function* () {
-    const live = makeProjection();
-    for (const held of [
-      { snoozedUntil: DateTime.add(now, { days: 1 }) },
-      { settledOverride: "settled" as const },
-    ]) {
-      const thread = { ...live.thread, ...held };
-      assert.isUndefined(restartContinuationRun({ ...live, thread }, now));
-      assert.deepEqual(yield* continuationTexts({ ...cutMidTurn(), thread }), []);
-    }
-    const thread = { ...live.thread, snoozedUntil: DateTime.subtract(now, { minutes: 1 }) };
-    assert.equal(restartContinuationRun({ ...live, thread }, now)?.id, runId);
-  }),
-);
 
 it.effect("does not continue a run waiting on a secret the restart closed", () =>
   Effect.gen(function* () {
@@ -1279,7 +1256,7 @@ it.effect("does not continue a run waiting on a secret the restart closed", () =
     const secret = (secretStatus: string, at: DateTime.Utc | null) =>
       ({ type: "secret_request", runId, secretStatus, completedAt: at }) as never;
     assert.isUndefined(
-      restartContinuationRun({ ...makeProjection(), turnItems: [secret("pending", null)] }, now),
+      restartContinuationRun({ ...makeProjection(), turnItems: [secret("pending", null)] }),
     );
     const cut = cutMidTurn({ completedAt });
     assert.deepEqual(

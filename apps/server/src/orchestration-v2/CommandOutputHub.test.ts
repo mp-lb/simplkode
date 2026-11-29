@@ -78,15 +78,11 @@ const seedThread = Effect.gen(function* () {
     interactionMode: "default",
     branch: null,
     worktreePath: null,
-    activeOrderKey: null,
     activeProviderThreadId: null,
     lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: threadId },
     createdAt: now,
     updatedAt: now,
     archivedAt: null,
-    settledOverride: null,
-    settledAt: null,
-    lastVisitedAt: null,
     deletedAt: null,
   };
   yield* eventSink.write({
