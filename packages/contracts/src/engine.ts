@@ -212,8 +212,6 @@ const ToolCapabilities = Schema.Struct({
   emitsToolOutput: Schema.Boolean,
   supportsMcpTools: Schema.Boolean,
   supportsDynamicToolCallbacks: Schema.Boolean,
-  /** The agent can mark background work it resumes from, so the thread holds as waiting. */
-  supportsBackgroundWait: Schema.optional(Schema.Boolean),
 });
 type ToolCapabilities = typeof ToolCapabilities.Type;
 

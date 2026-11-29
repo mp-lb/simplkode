@@ -101,34 +101,6 @@ export const makeThreadRecordReads = (ctx: ProjectionSql & CanonicalProjection) 
       sql.withTransaction(effect).pipe(Effect.mapError(controlReadError(threadId))),
   );
 
-  const getThreadSnapshot: ProjectionStoreShape["getThreadSnapshot"] = (threadId) =>
-    sql
-      .withTransaction(
-        Effect.gen(function* () {
-          const projection = yield* getThreadProjection(threadId);
-          // Deletion keeps a tombstone; a client reads the thread as gone.
-          if (projection.thread.deletedAt !== null)
-            return yield* new ProjectionStoreThreadNotFoundError({ threadId });
-          const rows = yield* sql<{ readonly snapshot_sequence: number | null }>`
-            SELECT MAX(sequence) AS snapshot_sequence
-            FROM orchestration_events
-            WHERE stream_id = ${threadId}
-          `;
-          return {
-            schemaVersion: PROJECTION_SCHEMA_VERSION,
-            snapshotSequence: rows[0]?.snapshot_sequence ?? 0,
-            projection,
-          };
-        }),
-      )
-      .pipe(
-        Effect.mapError((cause) =>
-          isProjectionStoreThreadNotFoundError(cause) || isProjectionStoreReadError(cause)
-            ? cause
-            : new ProjectionStoreReadError({ threadId, cause }),
-        ),
-      );
-
   const getThreadSnapshotWindow: ProjectionStoreShape["getThreadSnapshotWindow"] = (
     threadId,
     options,
@@ -195,7 +167,6 @@ export const makeThreadRecordReads = (ctx: ProjectionSql & CanonicalProjection) 
     getThreadProjection,
     getThreadRecords,
     getRunProviderRecords,
-    getThreadSnapshot,
     getThreadSnapshotWindow,
   };
 };

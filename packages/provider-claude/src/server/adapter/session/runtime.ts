@@ -42,17 +42,13 @@ export const makeClaudeSessionRuntime = Effect.fnUntraced(function* (
   const {
     activeTurn,
     adapterOptions,
-    addTaskIdsToNativeThreadSet,
     appliedSessionTitles,
     applySelectionLive,
     applySessionTitle,
-    awaitedBackgroundTasksByNativeThread,
     claudeContextWindow,
     claudeTranscriptState,
-    clearTaskIdFromNativeThreadSet,
     closeLiveQueryForNativeThread,
     closeSession,
-    emitRosterUpdate,
     events,
     heldTurnNotificationsByNativeThread,
     idAllocator,
@@ -69,7 +65,6 @@ export const makeClaudeSessionRuntime = Effect.fnUntraced(function* (
     rosterForNativeThread,
     routedCatalogFor,
     scheduledWakeupsByNativeThread,
-    sdkMessageLock,
     session,
     sessionSubagentsByTaskId,
     startTurn,
@@ -336,40 +331,6 @@ export const makeClaudeSessionRuntime = Effect.fnUntraced(function* (
         Effect.onError(() => Effect.sync(() => workflowStopRequestedAt.delete(taskId))),
       );
     }),
-    awaitBackgroundTasks: Effect.fn("ClaudeAdapter.awaitBackgroundTasks")(
-      function* ({ providerThread, taskIds, awaited }) {
-        const nativeThreadId = providerThread.nativeThreadRef?.nativeId;
-        if (nativeThreadId == null) return { matched: [] };
-        const roster = rosterForNativeThread(
-          yield* Ref.get(pendingBackgroundTasksByNativeThread),
-          nativeThreadId,
-        );
-        const matched = [...new Set(taskIds)].filter((taskId) => roster.has(taskId));
-        if (matched.length === 0) return { matched };
-        if (awaited) {
-          yield* addTaskIdsToNativeThreadSet(
-            awaitedBackgroundTasksByNativeThread,
-            nativeThreadId,
-            matched,
-          );
-        } else {
-          for (const taskId of matched) {
-            yield* clearTaskIdFromNativeThreadSet(
-              awaitedBackgroundTasksByNativeThread,
-              nativeThreadId,
-              taskId,
-            );
-          }
-        }
-        const active = yield* Ref.get(activeTurn);
-        yield* emitRosterUpdate(
-          nativeThreadId,
-          active?.nativeThreadId === nativeThreadId ? active : null,
-        );
-        return { matched };
-      },
-      (effect) => sdkMessageLock.withPermits(1)(effect),
-    ),
     interruptTurn,
     stopSubagent: Effect.fn("ClaudeAdapter.stopSubagent")(function* (input) {
       const existing = yield* Ref.get(queryContext);
@@ -556,5 +517,3 @@ export const makeClaudeSessionRuntime = Effect.fnUntraced(function* (
   };
   return { runtime };
 });
-
-export type ClaudeSessionRuntime = Effect.Success<ReturnType<typeof makeClaudeSessionRuntime>>;

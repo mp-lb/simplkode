@@ -164,7 +164,6 @@ const OpenCode2ProviderCapabilities = {
     emitsToolOutput: true,
     supportsMcpTools: false,
     supportsDynamicToolCallbacks: false,
-    supportsBackgroundWait: true,
   },
   approvals: {
     supportsCommandApproval: true,
@@ -5230,34 +5229,6 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
                   }),
             ),
           ),
-      ),
-      awaitBackgroundTasks: Effect.fn("OpenCode2Adapter.awaitBackgroundTasks")(
-        function* ({ providerThread, taskIds, awaited }) {
-          const nativeThreadId = providerThread.nativeThreadRef?.nativeId;
-          const state = nativeThreadId == null ? undefined : threads.get(nativeThreadId);
-          if (state === undefined) return { matched: [] };
-          const sessions = sessionsOf(state);
-          const matched = [...new Set(taskIds)].filter((taskId) => {
-            const shell = shells.get(taskId);
-            return shell === undefined
-              ? wakeLaunchingShell(state, taskId) !== undefined
-              : shell.running && sessions.includes(shell.state);
-          });
-          if (matched.length === 0) return { matched };
-          for (const taskId of matched) {
-            const shell = shells.get(taskId);
-            if (shell === undefined) {
-              const held = wakeLaunchingShell(state, taskId)!.awaited;
-              if (awaited) held.add(taskId);
-              else held.delete(taskId);
-              continue;
-            }
-            shell.awaited = awaited;
-            yield* syncRosterAncestors(shell.state);
-          }
-          return { matched };
-        },
-        (effect) => effect.pipe(lock.withPermit),
       ),
       stopTask: Effect.fn("OpenCode2Adapter.stopTask")(function* ({ providerThread, taskId }) {
         const shell = shells.get(taskId);

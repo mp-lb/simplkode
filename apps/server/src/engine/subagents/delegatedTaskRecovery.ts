@@ -314,5 +314,3 @@ export const makeDelegatedTaskRecovery = (
     cancelDelegatedTask,
   };
 };
-
-export type DelegatedTaskRecovery = ReturnType<typeof makeDelegatedTaskRecovery>;

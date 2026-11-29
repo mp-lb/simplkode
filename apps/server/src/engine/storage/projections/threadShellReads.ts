@@ -2,7 +2,6 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import {
   type ThreadProjection,
-  type ThreadShell,
   type TurnItem,
   ProviderInstanceId,
   RunId,
@@ -13,7 +12,7 @@ import {
   derivePendingBackgroundWork,
 } from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
 import { ProjectionStoreReadError } from "./projectionErrors.ts";
-import type { ActiveThreadListEntry, ShellSnapshotOptions } from "./projectionTypes.ts";
+import type { ShellSnapshotOptions } from "./projectionTypes.ts";
 import {
   decodeProviderThreadPayload,
   decodeRuntimeRequestPayload,
@@ -36,16 +35,6 @@ import {
 } from "./threadShell.ts";
 import type { ProjectionSql } from "./projectionSql.ts";
 import type { ProjectionStoreShape } from "./ProjectionStore.ts";
-
-const shellIndexLineage = (row: {
-  readonly relationship_to_parent: string | null;
-  readonly parent_thread_id: string | null;
-  readonly root_thread_id: string;
-}): ThreadShell["lineage"] => ({
-  parentThreadId: row.parent_thread_id === null ? null : ThreadId.make(row.parent_thread_id),
-  relationshipToParent: row.relationship_to_parent === "subagent" ? "subagent" : null,
-  rootThreadId: ThreadId.make(row.root_thread_id),
-});
 
 /** Thread shells and lists: the summaries the session list shows. */
 export const makeThreadShellReads = (ctx: ProjectionSql) => {
@@ -585,94 +574,10 @@ export const makeThreadShellReads = (ctx: ProjectionSql) => {
     };
   }, Effect.mapError(shellSnapshotReadError));
 
-  const readShellSnapshot: ProjectionStoreShape["readShellSnapshot"] = (options) =>
-    readShellSnapshotRows(options).pipe(
-      Effect.mapError(shellSnapshotReadError),
-      Effect.map(decodeShellSnapshot),
-    );
-
   const getShellSnapshot: ProjectionStoreShape["getShellSnapshot"] = (options) =>
     sql
       .withTransaction(readShellSnapshotRows(options))
       .pipe(Effect.mapError(shellSnapshotReadError), Effect.flatMap(decodeShellSnapshot));
-
-  const listActiveSubagentThreadIds = Effect.fn("ProjectionStore.listActiveSubagentThreadIds")(
-    function* () {
-      const rows = yield* sql<{ readonly thread_id: string }>`
-        SELECT thread_id
-        FROM projection_threads
-        WHERE deleted_at IS NULL
-          AND archived_at IS NULL
-          AND json_extract(payload_json, '$.lineage.relationshipToParent') = 'subagent'
-      `;
-      return rows.map((row) => ThreadId.make(row.thread_id));
-    },
-    Effect.mapError(shellSnapshotReadError),
-  );
-
-  const countThreads = Effect.fn("ProjectionStore.countThreads")(function* () {
-    const rows = yield* sql<{ readonly count: number }>`
-        SELECT COUNT(*) AS count FROM projection_threads WHERE deleted_at IS NULL
-      `;
-    return rows[0]?.count ?? 0;
-  }, Effect.mapError(shellSnapshotReadError));
-
-  const listActiveThreads = Effect.fn("ProjectionStore.listActiveThreads")(function* () {
-    const rows = yield* sql<{
-      readonly thread_id: string;
-      readonly title: string;
-      readonly updated_at: string;
-      readonly relationship_to_parent: string | null;
-      readonly parent_thread_id: string | null;
-      readonly root_thread_id: string;
-    }>`
-        SELECT
-          t.thread_id,
-          t.title,
-          t.updated_at,
-          json_extract(t.payload_json, '$.lineage.relationshipToParent') AS relationship_to_parent,
-          json_extract(t.payload_json, '$.lineage.parentThreadId') AS parent_thread_id,
-          json_extract(t.payload_json, '$.lineage.rootThreadId') AS root_thread_id
-        FROM projection_threads t
-        WHERE t.deleted_at IS NULL
-          AND t.archived_at IS NULL
-      `;
-    return rows.map((row): ActiveThreadListEntry => ({
-      id: ThreadId.make(row.thread_id),
-      title: row.title,
-      lineage: shellIndexLineage(row),
-      updatedAt: DateTime.makeUnsafe(row.updated_at),
-    }));
-  }, Effect.mapError(shellSnapshotReadError));
-
-  const getThreadLinkMetadata = Effect.fn("ProjectionStore.getThreadLinkMetadata")(function* (
-    threadIds: ReadonlyArray<ThreadId>,
-  ) {
-    if (threadIds.length === 0) return {};
-    const rows = yield* sql<{
-      readonly thread_id: ThreadId;
-      readonly title: string;
-    }>`
-        SELECT thread_id, title
-        FROM projection_threads
-        WHERE deleted_at IS NULL AND thread_id IN ${sql.in(threadIds)}
-      `;
-    return Object.fromEntries(
-      rows.map((row) => [row.thread_id, { title: row.title }]),
-    );
-  }, Effect.mapError(shellSnapshotReadError));
-
-  const getThreadTitles = Effect.fn("ProjectionStore.getThreadTitles")(function* (
-    threadIds: ReadonlyArray<ThreadId>,
-  ) {
-    if (threadIds.length === 0) return {};
-    const rows = yield* sql<{ readonly thread_id: ThreadId; readonly title: string }>`
-        SELECT thread_id, title
-        FROM projection_threads
-        WHERE deleted_at IS NULL AND thread_id IN ${sql.in(threadIds)}
-      `;
-    return Object.fromEntries(rows.map((row) => [row.thread_id, row.title]));
-  }, Effect.mapError(shellSnapshotReadError));
 
   const getThreadShell: ProjectionStoreShape["getThreadShell"] = (threadId) =>
     sql
@@ -719,15 +624,7 @@ export const makeThreadShellReads = (ctx: ProjectionSql) => {
     shellSnapshotReadError,
     readShellSnapshotRows,
     decodeShellSnapshot,
-    readShellSnapshot,
     getShellSnapshot,
-    listActiveSubagentThreadIds,
-    countThreads,
-    listActiveThreads,
-    getThreadLinkMetadata,
-    getThreadTitles,
     getThreadShell,
   };
 };
-
-export type ThreadShellReads = ReturnType<typeof makeThreadShellReads>;

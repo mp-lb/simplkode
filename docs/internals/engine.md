@@ -22,7 +22,7 @@ Each folder but `testkit/` has a README saying what its files own.
 | Folder              | What it owns                                                                                                                                                                                                                        |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `commands/`         | The front door: the `Orchestrator` service, the dispatcher that routes each command to its handler, receipts and commits, the reactions to the engine's own events, the command policy, and the per-thread command lock.            |
-| `threads/`          | Launching threads, the thread operations the sessions interface uses (send, wait, interrupt, read), message intake and attachments, thread commands (create, metadata, delete, stop), titles and viewers.                           |
+| `threads/`          | Launching threads, the thread service the sessions interface and the tool server go through (dispatch, reads, stopping delegated tasks), message intake and attachments, thread commands (create, metadata, delete, stop), titles and viewers.                           |
 | `runs/`             | Runs and turns: `message.dispatch`, queuing and steering, interrupts, starting provider turns, running them (routing provider events into the run), finishing them.                                                                 |
 | `providerSessions/` | The engine's side of a provider: the adapter registry, the session manager that opens, resumes and releases provider sessions, runtime policy, which provider thread a run continues, switching provider or model, context handoff. |
 | `recovery/`         | Recovering runs and provider sessions after a crash or restart.                                                                                                                                                                     |
@@ -46,7 +46,7 @@ The large services are each one Effect layer whose state lives in a closure. To 
 
 The Orchestrator's handlers can dispatch follow-up commands, but the receipt dispatch is built from every handler, so it comes last. The context holds forwarders (`dispatchWithReceiptEffect`, `dispatchWithReceipt`) that `commands/receiptDispatch.ts` binds once it's built.
 
-The projection store's interface (`ProjectionStoreShape`) is itself composed of one interface per read model (`ProjectionWriterShape`, `ThreadShellReadsShape`, `ThreadRecordReadsShape`, `RecordReadsShape`, `ControlContextReadsShape`, `RecoveryReadsShape`, `TimelineReadsShape`), each implemented by the module of the same name.
+The projection store's interface (`ProjectionStoreShape`) is itself composed of one interface per read model (`ProjectionWriterShape`, `ThreadShellReadsShape`, `ThreadRecordReadsShape`, `RecordReadsShape`, `ControlContextReadsShape`, `RecoveryReadsShape`), each implemented by the module of the same name.
 
 ## The life of a command
 

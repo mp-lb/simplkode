@@ -385,5 +385,3 @@ export const makeFinalRunEvents = (ctx: RunExecutionContext) => {
   );
   return { writeFinalRunEvents };
 };
-
-export type FinalRunEvents = ReturnType<typeof makeFinalRunEvents>;

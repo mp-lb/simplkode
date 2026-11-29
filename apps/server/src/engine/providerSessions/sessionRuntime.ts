@@ -282,5 +282,3 @@ export const makeSessionRuntime = (
   };
   return { decorateRuntime };
 };
-
-export type SessionRuntime = ReturnType<typeof makeSessionRuntime>;

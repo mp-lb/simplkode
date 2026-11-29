@@ -51,6 +51,8 @@ Run `zap up` to start the renderer dev server and the Electron window (default p
 
 On Linux hosts that restrict unprivileged user namespaces (Ubuntu 24+), the unpackaged Electron binary cannot start its Chromium sandbox. Set `ELECTRON_DISABLE_SANDBOX=1` in your local, uncommitted `.env` for development only. Never disable sandboxing in code or packaged builds.
 
+Run `pnpm deadcode` before finishing a change that removes code: it runs knip (`knip.json`: unused files, exports, types and dependencies) and then the typecheck with `--noUnusedLocals --noUnusedParameters`. Both should come back clean. `pnpm knip` runs knip alone. knip can't see unused members of a service's interface, so check callers by hand when you remove one.
+
 To audit this project against the FSS Stack reference, follow [audit.md](../audit.md).
 
 ## Based on T3 Code

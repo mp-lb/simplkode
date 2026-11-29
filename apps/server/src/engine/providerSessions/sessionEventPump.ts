@@ -496,5 +496,3 @@ export const makeSessionEventPump = (
   };
   return { persistProviderSessionUpdate, makeRetryStallWatch, startEventPump };
 };
-
-export type SessionEventPump = ReturnType<typeof makeSessionEventPump>;

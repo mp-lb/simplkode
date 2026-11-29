@@ -144,8 +144,6 @@ import {
 } from "@mp-lb/simplcode-provider-core/server/subagentProjection";
 import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
 
-const ACP_PROTOCOL = "acp.ndjson-jsonrpc" as const;
-
 // Grok summaries can trail hydrated tools by over two seconds; shorter waits split the wake.
 const ACP_DEFERRED_FINALIZE_DEBOUNCE: Duration.Input = "3000 millis";
 // A model can stay silent this long before the first token of a reply the agent started itself.
@@ -10431,27 +10429,6 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (
           ),
           // The held turn already waits on these commands; their tool calls carry no task id,
           // so any id matches while one runs on this thread.
-          ...(flavor.toolOutlivesPrompt === undefined
-            ? {}
-            : {
-                awaitBackgroundTasks: Effect.fn("AcpAdapter.awaitBackgroundTasks")(function* ({
-                  providerThread,
-                  taskIds,
-                }) {
-                  const outlives = flavor.toolOutlivesPrompt;
-                  const context = yield* Ref.get(activeTurn);
-                  const holdsCommand =
-                    outlives !== undefined &&
-                    defersFinalizeForBackgroundWork &&
-                    context !== null &&
-                    !context.finalized &&
-                    context.nativeThreadId === providerThread.nativeThreadRef?.nativeId &&
-                    [...context.tools.values()].some(
-                      (tool) => toolStatus(tool.status) === "running" && outlives(tool),
-                    );
-                  return { matched: holdsCommand ? [...new Set(taskIds)] : [] };
-                }),
-              }),
           interruptTurn: Effect.fn("AcpAdapter.interruptTurn")(
             function* (turnInput: ProviderAdapter.ProviderAdapterInterruptInput) {
               return yield* Effect.uninterruptibleMask((restore) =>

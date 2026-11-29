@@ -60,7 +60,6 @@ import { makeClaudeSessionRuntime } from "./adapter/session/runtime.ts";
 export {
   CLAUDE_DEFAULT_INSTANCE_ID,
   CLAUDE_PROVIDER,
-  CLAUDE_QUERY_ENDED_BEFORE_TURN_DETAIL,
 } from "./adapter/constants.ts";
 export { ClaudeProviderCapabilities } from "./adapter/capabilities.ts";
 export {

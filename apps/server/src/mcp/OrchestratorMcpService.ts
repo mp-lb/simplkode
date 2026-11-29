@@ -142,22 +142,6 @@ function failure(code: OrchestratorMcpFailure["code"], message: string): Orchest
 export function threadManagementFailure(error: unknown): OrchestratorMcpFailure {
   if (!isThreadManagementError(error)) return failure("orchestration_error", errorMessage(error));
   switch (error._tag) {
-    case "ThreadManagementThreadNotFoundError":
-      return failure("thread_not_found", error.message);
-    case "ThreadManagementRunNotFoundError":
-      return failure("run_not_found", error.message);
-    case "ThreadManagementThreadArchivedError":
-      return failure("thread_not_sendable", error.message);
-    case "ThreadManagementNoSteerableRunError":
-      return failure(
-        "thread_not_sendable",
-        `${error.message} Send with mode: "auto" or "queue" to start a new turn there.`,
-      );
-    case "ThreadManagementThreadNotInterruptibleError":
-      return failure("thread_not_interruptible", error.message);
-    case "ThreadManagementProjectionLoadError":
-    case "ThreadManagementDurableRunProjectionError":
-      return failure("orchestration_error", error.message);
     case "ThreadManagementProviderInstanceDisabledError":
       return failure("invalid_request", error.message);
   }

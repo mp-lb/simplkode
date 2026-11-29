@@ -667,5 +667,3 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
     getCheckpointRollbackContext,
   };
 };
-
-export type ControlContextReads = ReturnType<typeof makeControlContextReads>;

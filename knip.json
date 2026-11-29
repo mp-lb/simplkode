@@ -1,0 +1,50 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "includeEntryExports": true,
+  "ignoreExportsUsedInFile": true,
+  "ignoreBinaries": ["mkfifo", "zap"],
+  "ignoreDependencies": ["vite-plus"],
+  "ignore": ["packages/effect-acp/src/_generated/**"],
+  "workspaces": {
+    ".": {
+      "entry": [],
+      "project": [],
+      "ignoreDependencies": ["prettier-plugin-tailwindcss", "tsx"]
+    },
+    "apps/server": {
+      "entry": [
+        "src/**/bin.ts",
+        "src/**/*Worker*.ts",
+        "scripts/*.ts",
+        "src/**/*.test.ts"
+      ],
+      "project": ["src/**/*.ts", "scripts/**/*.ts"]
+    },
+    "apps/desktop": {
+      "entry": ["src/**/*.test.ts"],
+      "project": ["src/**/*.ts"],
+      "ignoreDependencies": ["@mp-lb/simplcode-renderer"]
+    },
+    "apps/renderer": {
+      "entry": ["src/main.tsx", "src/**/*.test.{ts,tsx}"],
+      "project": ["src/**/*.{ts,tsx,css}"],
+      "ignore": ["src/components/ui/**"]
+    },
+    "apps/landing-page": {
+      "ignore": ["**"]
+    },
+    "packages/*": {
+      "entry": ["src/**/*.test.ts"],
+      "project": ["src/**/*.ts"]
+    },
+    "packages/sessions": {
+      "entry": ["src/**/*.test.ts"],
+      "project": ["src/**/*.ts"],
+      "includeEntryExports": false
+    },
+    "packages/scripts": {
+      "entry": ["*.ts", "t3port/*.ts"],
+      "project": ["**/*.ts"]
+    }
+  }
+}

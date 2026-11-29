@@ -8,7 +8,6 @@ import {
   type CheckpointScope,
   type ConversationMessage,
   type ExecutionNode,
-  type ProjectedTurnItem,
   type ProviderThread,
   type ProviderTurn,
   type Run,
@@ -23,7 +22,6 @@ import {
   RunId,
   RuntimeRequestId,
   ThreadId,
-  TurnItemId,
 } from "@mp-lb/simplcode-contracts";
 
 export type ProjectionRecoveryKind =
@@ -212,28 +210,6 @@ export type ProjectionRecords<K extends ProjectionRecordField> = Pick<
   "thread" | K
 >;
 
-/**
- * A page holds the oldest matches after `afterPosition`, or with `beforePosition`,
- * the newest matches before it. `itemId` ignores both bounds.
- */
-export interface ProjectionTimelinePageOptions {
-  readonly afterPosition?: number;
-  readonly beforePosition?: number;
-  readonly itemId?: TurnItemId;
-  readonly attachmentId?: string;
-  readonly view?: "messages" | "activity";
-  readonly limit: number;
-}
-
-export interface ProjectionTimelinePage {
-  readonly items: ReadonlyArray<ProjectedTurnItem>;
-  readonly totalItems: number;
-  /** Matches exist after the page. */
-  readonly hasMore: boolean;
-  /** Matches exist before the page. */
-  readonly hasEarlier: boolean;
-}
-
 export interface ShellSnapshotOptions {
   readonly location?: "active" | "archive";
   /**
@@ -244,11 +220,3 @@ export interface ShellSnapshotOptions {
   readonly threadIds?: ReadonlyArray<ThreadId>;
 }
 
-/** What thread listings filter and order an active thread by, without building its shell. */
-export type ActiveThreadListEntry = Pick<
-  ThreadShell,
-  | "id"
-  | "title"
-  | "lineage"
-  | "updatedAt"
->;

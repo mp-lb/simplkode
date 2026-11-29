@@ -40,7 +40,6 @@ export const ClaudeProviderCapabilities = {
     emitsToolOutput: true,
     supportsMcpTools: true,
     supportsDynamicToolCallbacks: true,
-    supportsBackgroundWait: true,
   },
   approvals: {
     supportsCommandApproval: true,

@@ -8,6 +8,5 @@ The read models the engine keeps in SQLite, updated from events and read by ever
 - `recordReads.ts` (`RecordReadsShape`): point reads of a thread, run, message or turn item, queue state, counts and attachments.
 - `controlContextReads.ts` (`ControlContextReadsShape`): what starting, steering and stopping a turn reads.
 - `recoveryReads.ts` (`RecoveryReadsShape`): what recovery reads after a restart or a usage limit.
-- `timelineReads.ts` (`TimelineReadsShape`): transcript windows, over a cached index of each thread's timeline.
 
 Shared pieces: `projectionSql.ts` (the SQL client and shared query fragments), `projectionCodecs.ts` (row shapes and JSON codecs), `projectionTypes.ts` and `projectionErrors.ts` (what the interface returns and fails with), `inMemoryProjection.ts` (applying events to a projection in memory, for command handlers), `threadShell.ts` and `turnItemVisibility.ts` (shell and visibility rules), `providerBatchProjection.ts` (batched provider writes), and `deferredCommandMessage.ts` and `delegatedTaskMessage.ts` (SQL conditions).

@@ -15,8 +15,6 @@ import {
   type ExecutionNode,
   type PlanArtifact,
   type Run,
-  type ThreadHistoryPage,
-  type ThreadLinkMetadata,
   type ThreadProjection,
   type ThreadShell,
   type ThreadShellSnapshot,
@@ -32,7 +30,6 @@ import {
 } from "@mp-lb/simplcode-contracts";
 import { type ProjectionStoreError } from "./projectionErrors.ts";
 import {
-  type ActiveThreadListEntry,
   type ProjectionCheckpointCaptureContext,
   type ProjectionCheckpointRollbackContext,
   type ProjectionLimitRecoveryCandidate,
@@ -46,8 +43,6 @@ import {
   type ProjectionRuntimeRecoveryState,
   type ProjectionRuntimeResponseContext,
   type ProjectionThreadProviderContext,
-  type ProjectionTimelinePage,
-  type ProjectionTimelinePageOptions,
   type ShellSnapshotOptions,
 } from "./projectionTypes.ts";
 import { makeProjectionSql } from "./projectionSql.ts";
@@ -57,7 +52,6 @@ import { makeThreadRecordReads } from "./threadRecordReads.ts";
 import { makeRecordReads } from "./recordReads.ts";
 import { makeControlContextReads } from "./controlContextReads.ts";
 import { makeRecoveryReads } from "./recoveryReads.ts";
-import { makeTimelineReads } from "./timelineReads.ts";
 import { makeThreadShellReads } from "./threadShellReads.ts";
 import { makeProjectionWriter } from "./projectionWriter.ts";
 export {
@@ -66,7 +60,6 @@ export {
   ProjectionStoreError,
 } from "./projectionErrors.ts";
 export {
-  type ActiveThreadListEntry,
   type ProjectionCheckpointCaptureContext,
   type ProjectionCheckpointRollbackContext,
   type ProjectionLimitRecoveryCandidate,
@@ -80,8 +73,6 @@ export {
   type ProjectionRuntimeRecoveryState,
   type ProjectionRuntimeResponseContext,
   type ProjectionThreadProviderContext,
-  type ProjectionTimelinePage,
-  type ProjectionTimelinePageOptions,
   type ShellSnapshotOptions,
 } from "./projectionTypes.ts";
 export {
@@ -110,35 +101,9 @@ export interface ThreadShellReadsShape {
   readonly getShellSnapshot: (
     options?: ShellSnapshotOptions,
   ) => Effect.Effect<ThreadShellSnapshot, ProjectionStoreError>;
-  readonly listActiveSubagentThreadIds: () => Effect.Effect<
-    ReadonlyArray<ThreadId>,
-    ProjectionStoreError
-  >;
-  /** Threads that are not deleted, archived ones included. */
-  readonly countThreads: () => Effect.Effect<number, ProjectionStoreError>;
-  /** Every active thread. */
-  readonly listActiveThreads: () => Effect.Effect<ReadonlyArray<ActiveThreadListEntry>, ProjectionStoreError>;
-  /**
-   * Callers that combine the shell with other reads run this inside their own
-   * transaction and the returned decode after it commits, so the shared
-   * connection is not held while thousands of rows are converted.
-   */
-  readonly readShellSnapshot: (
-    options?: ShellSnapshotOptions,
-  ) => Effect.Effect<
-    Effect.Effect<ThreadShellSnapshot, ProjectionStoreError>,
-    ProjectionStoreError
-  >;
   readonly getThreadShell: (
     threadId: ThreadId,
   ) => Effect.Effect<ThreadShell | null, ProjectionStoreError>;
-  /** Titles of the given threads that exist, archived ones included. */
-  readonly getThreadLinkMetadata: (
-    threadIds: ReadonlyArray<ThreadId>,
-  ) => Effect.Effect<Record<ThreadId, ThreadLinkMetadata>, ProjectionStoreError>;
-  readonly getThreadTitles: (
-    threadIds: ReadonlyArray<ThreadId>,
-  ) => Effect.Effect<Record<ThreadId, string>, ProjectionStoreError>;
 }
 
 /** Whole-thread reads: projections, records, snapshots and windows. */
@@ -158,14 +123,6 @@ export interface ThreadRecordReadsShape {
     nodeId: NodeId,
   ) => Effect.Effect<
     ProjectionRecords<"runs" | "nodes" | "providerThreads" | "providerTurns" | "attempts">,
-    ProjectionStoreError
-  >;
-  readonly getThreadSnapshot: (threadId: ThreadId) => Effect.Effect<
-    {
-      readonly schemaVersion: number;
-      readonly snapshotSequence: number;
-      readonly projection: ThreadProjection;
-    },
     ProjectionStoreError
   >;
   /** Context handoffs come without `history` and `delivery`; no window reader uses them. */
@@ -225,13 +182,7 @@ export interface RecordReadsShape {
     threadId: ThreadId,
   ) => Effect.Effect<ReadonlyArray<Run>, ProjectionStoreError>;
   readonly getMessageCount: (threadId: ThreadId) => Effect.Effect<number, ProjectionStoreError>;
-  /** Bytes of tool output a transcript export is sure to hold, or 0 when it can fit in `limit`. */
-  readonly getTranscriptByteFloor: (
-    threadId: ThreadId,
-    limit: number,
-  ) => Effect.Effect<number, ProjectionStoreError>;
   readonly getSubagentCount: (threadId: ThreadId) => Effect.Effect<number, ProjectionStoreError>;
-  readonly getRunCount: (threadId: ThreadId) => Effect.Effect<number, ProjectionStoreError>;
   /** Child threads of the thread's app-owned tasks, in task order, without decoding the tasks. */
   readonly listAppOwnedChildThreadIds: (
     threadId: ThreadId,
@@ -371,29 +322,13 @@ export interface RecoveryReadsShape {
   ) => Effect.Effect<ProjectionRuntimeRecoveryState, ProjectionStoreError>;
 }
 
-/** Transcript windows: history pages and timeline pages. */
-export interface TimelineReadsShape {
-  readonly getThreadHistoryPage: (
-    threadId: ThreadId,
-    cursor: string,
-    throughEntryId?: string,
-    conversationOnly?: boolean,
-    workMode?: "deferred" | "work",
-  ) => Effect.Effect<ThreadHistoryPage, ProjectionStoreError>;
-  readonly getTimelinePage: (
-    threadId: ThreadId,
-    options: ProjectionTimelinePageOptions,
-  ) => Effect.Effect<ProjectionTimelinePage, ProjectionStoreError>;
-}
-
 export interface ProjectionStoreShape
   extends ProjectionWriterShape,
     ThreadShellReadsShape,
     ThreadRecordReadsShape,
     RecordReadsShape,
     ControlContextReadsShape,
-    RecoveryReadsShape,
-    TimelineReadsShape {}
+    RecoveryReadsShape {}
 
 export type ProjectionWindow = Parameters<ProjectionStoreShape["getThreadSnapshotWindow"]>[1];
 
@@ -411,14 +346,12 @@ export const layer: Layer.Layer<ProjectionStore, never, SqlClient.SqlClient> = L
     const recordReads = makeRecordReads({ ...projectionSql, ...threadRecordReads });
     const controlContextReads = makeControlContextReads({ ...projectionSql, ...recordReads });
     const recoveryReads = makeRecoveryReads(projectionSql);
-    const timelineReads = makeTimelineReads({ ...projectionSql, ...threadRecordReads });
     const threadShellReads = makeThreadShellReads(projectionSql);
-    const projectionWriter = makeProjectionWriter({ ...projectionSql, ...timelineReads });
+    const projectionWriter = makeProjectionWriter(projectionSql);
     const {
       getRunProviderRecords,
       getThreadProjection,
       getThreadRecords,
-      getThreadSnapshot,
       getThreadSnapshotWindow,
     } = threadRecordReads;
     const {
@@ -430,12 +363,10 @@ export const layer: Layer.Layer<ProjectionStore, never, SqlClient.SqlClient> = L
       getMessagesById,
       getNextTurnItemOrdinal,
       getRun,
-      getRunCount,
       getRunMessage,
       getSubagentCount,
       getThread,
       getThreadAttachmentIds,
-      getTranscriptByteFloor,
       getTurnItem,
       hasPendingDelegatedCompletion,
       listAppOwnedChildThreadIds,
@@ -463,16 +394,9 @@ export const layer: Layer.Layer<ProjectionStore, never, SqlClient.SqlClient> = L
       getRuntimeRecoveryProjection,
       getUnreadableThreadIds,
     } = recoveryReads;
-    const { getThreadHistoryPage, getTimelinePage } = timelineReads;
     const {
-      countThreads,
       getShellSnapshot,
-      getThreadLinkMetadata,
       getThreadShell,
-      getThreadTitles,
-      listActiveSubagentThreadIds,
-      listActiveThreads,
-      readShellSnapshot,
     } = threadShellReads;
     const { apply } = projectionWriter;
 
@@ -486,15 +410,9 @@ export const layer: Layer.Layer<ProjectionStore, never, SqlClient.SqlClient> = L
     return {
       apply,
       getShellSnapshot: readOnReader(getShellSnapshot),
-      listActiveSubagentThreadIds: readOnReader(listActiveSubagentThreadIds),
-      countThreads: readOnReader(countThreads),
-      listActiveThreads: readOnReader(listActiveThreads),
-      readShellSnapshot: readOnReader(readShellSnapshot),
       getThreadShell: readOnReader(getThreadShell),
       getThread: readOnReader(getThread),
       findThread: readOnReader(findThread),
-      getThreadTitles: readOnReader(getThreadTitles),
-      getThreadLinkMetadata: readOnReader(getThreadLinkMetadata),
       getThreadProjection: readOnReader(getThreadProjection),
       getTurnStartContext: readOnReader(getTurnStartContext),
       getTurnStartHistory: readOnReader(getTurnStartHistory),
@@ -515,9 +433,7 @@ export const layer: Layer.Layer<ProjectionStore, never, SqlClient.SqlClient> = L
       getRunProviderRecords: readOnReader(getRunProviderRecords),
       isNodeStored: readOnReader(isNodeStored),
       getMessageCount: readOnReader(getMessageCount),
-      getTranscriptByteFloor: readOnReader(getTranscriptByteFloor),
       getSubagentCount: readOnReader(getSubagentCount),
-      getRunCount: readOnReader(getRunCount),
       listAppOwnedChildThreadIds: readOnReader(listAppOwnedChildThreadIds),
       hasPendingDelegatedCompletion: readOnReader(hasPendingDelegatedCompletion),
       getNextTurnItemOrdinal: readOnReader(getNextTurnItemOrdinal),
@@ -532,10 +448,7 @@ export const layer: Layer.Layer<ProjectionStore, never, SqlClient.SqlClient> = L
       getLimitRecoveryWakeAt: readOnReader(getLimitRecoveryWakeAt),
       getRecoveryThreadIds: readOnReader(getRecoveryThreadIds),
       getUnreadableThreadIds: readOnReader(getUnreadableThreadIds),
-      getThreadSnapshot: readOnReader(getThreadSnapshot),
       getThreadSnapshotWindow: readOnReader(getThreadSnapshotWindow),
-      getTimelinePage: readOnReader(getTimelinePage),
-      getThreadHistoryPage: readOnReader(getThreadHistoryPage),
       getThreadAttachmentIds: readOnReader(getThreadAttachmentIds),
     } satisfies ProjectionStoreShape;
   }),

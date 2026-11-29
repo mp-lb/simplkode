@@ -1,7 +1,5 @@
 import * as Schema from "effect/Schema";
 
-export { ProviderDriverError } from "@mp-lb/simplcode-provider-core/server/errors";
-
 export class ProviderWorkspaceMissingError extends Schema.TaggedError<ProviderWorkspaceMissingError>()(
   "ProviderWorkspaceMissingError",
   {

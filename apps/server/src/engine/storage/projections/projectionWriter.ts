@@ -35,7 +35,6 @@ import {
 } from "./projectionCodecs.ts";
 import { attributePendingBackgroundTasks, upsertProviderTurn } from "./inMemoryProjection.ts";
 import type { ProjectionSql } from "./projectionSql.ts";
-import type { TimelineReads } from "./timelineReads.ts";
 import type { ProjectionStoreShape } from "./ProjectionStore.ts";
 
 // Dynamic tool output the client renders inline (HTML, MCP apps, viewed images, delegated
@@ -61,8 +60,8 @@ const isInlineWorkOutput = (payloadJson: string) => {
 };
 
 /** The write side: applies each committed event to the projection tables. */
-export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
-  const { sql, timelineIndexes } = ctx;
+export const makeProjectionWriter = (ctx: ProjectionSql) => {
+  const { sql } = ctx;
   const keepRecordedRunField = (payload: Statement.Fragment, path: string) => sql`
       CASE
         WHEN json_type(excluded.payload_json, ${path}) IS NULL
@@ -80,9 +79,6 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
     /* This helper runs for individual orchestration events; the enclosing operation owns the span. */
     Effect.fnUntraced(
       function* (event) {
-        for (const [key, cached] of timelineIndexes) {
-          if (cached.index.threadIds.includes(event.threadId)) timelineIndexes.delete(key);
-        }
         const batch = yield* ProviderBatchProjectionState;
         // These rewrite the thread row from what they read, so a deferred bump must land first.
         const rewrittenThreadId = event.type.startsWith("thread.")
@@ -949,5 +945,3 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
     );
   return { keepRecordedRunField, apply };
 };
-
-export type ProjectionWriter = ReturnType<typeof makeProjectionWriter>;

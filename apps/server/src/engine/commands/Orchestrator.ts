@@ -8,17 +8,12 @@ import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator"
 import * as ThreadCommandExecutor from "./ThreadCommandExecutor.ts";
 import * as ServerSettings from "../../serverSettings.ts";
 import {
-  CommandId,
   MessageId,
   type NodeId,
   type ConversationMessage,
   type DomainEvent,
-  type LimitRecoveryUpdate,
-  type Run,
   type ServerCommand,
   type StoredEvent,
-  type ThreadHistoryPage,
-  type ThreadLinkMetadata,
   type ThreadProjection,
   type ThreadShell,
   type ThreadShellSnapshot,
@@ -37,13 +32,10 @@ import type {
   PendingOrchestrationEffect,
 } from "../effects/EffectOutbox.ts";
 import {
-  type ActiveThreadListEntry,
   type ProjectionRecordField,
   type ProjectionRecordFilter,
   type ProjectionRecords,
   ProjectionStore,
-  type ProjectionTimelinePage,
-  type ProjectionTimelinePageOptions,
   type ShellSnapshotOptions,
 } from "../storage/projections/ProjectionStore.ts";
 import { ProviderAdapterRegistry } from "../providerSessions/ProviderAdapterRegistry.ts";
@@ -110,30 +102,10 @@ export interface OrchestratorShape {
     childThreadId: ThreadId,
     taskId?: NodeId,
   ) => Effect.Effect<boolean, OrchestratorProjectionError>;
-  readonly restartContinuationPending: (run: Run) => Effect.Effect<boolean>;
-  /** Declined continuations emit no thread event; this still wakes waiters. */
-  readonly awaitRestartContinuation: (run: Run) => Effect.Effect<void>;
   readonly dispatch: (
     command: ServerCommand,
   ) => Effect.Effect<OrchestratorDispatchResult, OrchestratorError>;
-  readonly autoArmLimitRecovery: (input: {
-    readonly commandId: CommandId;
-    readonly threadId: ThreadId;
-    readonly limitRecovery: LimitRecoveryUpdate;
-  }) => Effect.Effect<void, OrchestratorError>;
-  readonly getThreadHistoryPage: (
-    threadId: ThreadId,
-    cursor: string,
-    throughEntryId?: string,
-    conversationOnly?: boolean,
-    workMode?: "deferred" | "work",
-  ) => Effect.Effect<ThreadHistoryPage, OrchestratorError>;
-  readonly getTimelinePage: (
-    threadId: ThreadId,
-    options: ProjectionTimelinePageOptions,
-  ) => Effect.Effect<ProjectionTimelinePage, OrchestratorProjectionError>;
   readonly getMessageCount: (threadId: ThreadId) => Effect.Effect<number, OrchestratorError>;
-  readonly getRunCount: (threadId: ThreadId) => Effect.Effect<number, OrchestratorError>;
   readonly getMessagesById: (
     threadId: ThreadId,
     messageIds: ReadonlyArray<MessageId>,
@@ -141,10 +113,6 @@ export interface OrchestratorShape {
     ReadonlyMap<MessageId, ConversationMessage>,
     OrchestratorError
   >;
-  readonly getTranscriptByteFloor: (
-    threadId: ThreadId,
-    limit: number,
-  ) => Effect.Effect<number, OrchestratorError>;
   readonly getTurnItem: (input: {
     readonly threadId: ThreadId;
     readonly itemId: TurnItemId;
@@ -160,14 +128,6 @@ export interface OrchestratorShape {
   readonly getThreadProjection: (
     threadId: ThreadId,
   ) => Effect.Effect<ThreadProjection, OrchestratorError>;
-  readonly getThreadSnapshot: (threadId: ThreadId) => Effect.Effect<
-    {
-      readonly schemaVersion: number;
-      readonly snapshotSequence: number;
-      readonly projection: ThreadProjection;
-    },
-    OrchestratorError
-  >;
   readonly getThreadSnapshotWindow: (
     threadId: ThreadId,
     options: Parameters<ProjectionStore["Service"]["getThreadSnapshotWindow"]>[1],
@@ -182,28 +142,9 @@ export interface OrchestratorShape {
   readonly getShellSnapshot: (
     options?: ShellSnapshotOptions,
   ) => Effect.Effect<ThreadShellSnapshot, OrchestratorError>;
-  readonly listActiveSubagentThreadIds: () => Effect.Effect<
-    ReadonlyArray<ThreadId>,
-    OrchestratorError
-  >;
-  readonly countThreads: () => Effect.Effect<number, OrchestratorError>;
-  readonly listActiveThreads: () => Effect.Effect<ReadonlyArray<ActiveThreadListEntry>, OrchestratorError>;
-  readonly readShellSnapshot: (
-    options?: ShellSnapshotOptions,
-  ) => Effect.Effect<
-    Effect.Effect<ThreadShellSnapshot, OrchestratorError>,
-    OrchestratorError
-  >;
   readonly getThreadShell: (
     threadId: ThreadId,
   ) => Effect.Effect<ThreadShell | null, OrchestratorError>;
-  /** Titles of the given threads that exist, archived ones included. */
-  readonly getThreadLinkMetadata: (
-    threadIds: ReadonlyArray<ThreadId>,
-  ) => Effect.Effect<Record<ThreadId, ThreadLinkMetadata>, OrchestratorError>;
-  readonly getThreadTitles: (
-    threadIds: ReadonlyArray<ThreadId>,
-  ) => Effect.Effect<Record<ThreadId, string>, OrchestratorError>;
   readonly getThreadEventSequence: (
     threadId: ThreadId,
   ) => Effect.Effect<number, OrchestratorError>;
@@ -214,7 +155,6 @@ export interface OrchestratorShape {
     readonly afterSequence?: number;
     readonly eventType?: DomainEvent["type"];
   }) => Stream.Stream<StoredEvent, OrchestratorError>;
-  readonly streamDomainEvents: Stream.Stream<DomainEvent, OrchestratorError>;
 }
 
 export class Orchestrator extends Context.Service<Orchestrator, OrchestratorShape>()(
@@ -331,16 +271,7 @@ const makeOrchestrator = Effect.fn("engine.Orchestrator.layer")(function* () {
     ...orchestratorContext,
     ...runUpdateReactions,
   });
-  const {
-    awaitsRestartContinuation,
-    dispatchWithReceipt,
-    dispatchWithReceiptEffect,
-    effectOutbox,
-    eventSink,
-    projectionStore,
-    stopReachedRun,
-    threadDispatch,
-  } = orchestratorContext;
+  const { dispatchWithReceipt, eventSink, projectionStore } = orchestratorContext;
   const { resumeQueuedRuns } = queueRecovery;
   const {
     cancelDelegatedTask,
@@ -358,66 +289,10 @@ const makeOrchestrator = Effect.fn("engine.Orchestrator.layer")(function* () {
     recoverDelegatedTask,
     cancelDelegatedTask,
     delegatedTaskResultPending,
-    restartContinuationPending: Effect.fn("Orchestrator.restartContinuationPending")(
-      function (run) {
-        return awaitsRestartContinuation(run).pipe(Effect.orElseSucceed(() => false));
-      },
-    ),
-    awaitRestartContinuation: Effect.fn("Orchestrator.awaitRestartContinuation")(function (run) {
-      return effectOutbox.awaitSettled(`effect:restart-continuation:${run.id}`).pipe(Effect.ignore);
-    }),
     dispatch: dispatchWithReceipt,
-    autoArmLimitRecovery: Effect.fn("Orchestrator.autoArmLimitRecovery")(function (input) {
-      return threadDispatch.withLock(
-        input.threadId,
-        Effect.gen(function* () {
-          const thread = yield* projectionStore
-            .getThread(input.threadId)
-            .pipe(
-              Effect.mapError(
-                (cause) => new OrchestratorProjectionError({ threadId: input.threadId, cause }),
-              ),
-            );
-          // Stop or an explicit recovery choice can commit after the sweep reads its candidate.
-          if (
-            thread.limitRecovery?.runId === input.limitRecovery.runId &&
-            thread.limitRecovery.resetAt === input.limitRecovery.resetAt
-          )
-            return;
-          const command = { type: "thread.metadata.update", ...input } as const;
-          // A Stop that reached the run before its limit failure landed had nothing to disarm.
-          const stopped = yield* stopReachedRun(command, input.threadId, input.limitRecovery.runId);
-          yield* dispatchWithReceiptEffect(
-            stopped
-              ? {
-                  ...command,
-                  limitRecovery: { ...input.limitRecovery, autoResume: false },
-                }
-              : command,
-          );
-        }),
-      );
-    }),
-    getThreadHistoryPage: Effect.fn("Orchestrator.getThreadHistoryPage")(
-      function (threadId, cursor, throughEntryId, conversationOnly, workMode) {
-        return projectionStore
-          .getThreadHistoryPage(threadId, cursor, throughEntryId, conversationOnly, workMode)
-          .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
-      },
-    ),
-    getTimelinePage: Effect.fn("Orchestrator.getTimelinePage")(function (threadId, options) {
-      return projectionStore
-        .getTimelinePage(threadId, options)
-        .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
-    }),
     getMessageCount: Effect.fn("Orchestrator.getMessageCount")(function (threadId) {
       return projectionStore
         .getMessageCount(threadId)
-        .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
-    }),
-    getRunCount: Effect.fn("Orchestrator.getRunCount")(function (threadId) {
-      return projectionStore
-        .getRunCount(threadId)
         .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
     }),
     getMessagesById: Effect.fn("Orchestrator.getMessagesById")(function (threadId, messageIds) {
@@ -425,13 +300,6 @@ const makeOrchestrator = Effect.fn("engine.Orchestrator.layer")(function* () {
         .getMessagesById(threadId, messageIds)
         .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
     }),
-    getTranscriptByteFloor: Effect.fn("Orchestrator.getTranscriptByteFloor")(
-      function (threadId, limit) {
-        return projectionStore
-          .getTranscriptByteFloor(threadId, limit)
-          .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
-      },
-    ),
     getTurnItem: Effect.fn("Orchestrator.getTurnItem")(function (input) {
       return projectionStore
         .getTurnItem(input)
@@ -460,11 +328,6 @@ const makeOrchestrator = Effect.fn("engine.Orchestrator.layer")(function* () {
         .getThreadProjection(threadId)
         .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
     }),
-    getThreadSnapshot: Effect.fn("Orchestrator.getThreadSnapshot")(function (threadId) {
-      return projectionStore
-        .getThreadSnapshot(threadId)
-        .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
-    }),
     getThreadSnapshotWindow: Effect.fn("Orchestrator.getThreadSnapshotWindow")(
       function (threadId, options) {
         return projectionStore
@@ -475,39 +338,10 @@ const makeOrchestrator = Effect.fn("engine.Orchestrator.layer")(function* () {
     getShellSnapshot: Effect.fn("Orchestrator.getShellSnapshot")(function (options) {
       return projectionStore.getShellSnapshot(options).pipe(Effect.mapError(shellProjectionError));
     }),
-    listActiveSubagentThreadIds: Effect.fn("Orchestrator.listActiveSubagentThreadIds")(
-      function () {
-        return projectionStore
-          .listActiveSubagentThreadIds()
-          .pipe(Effect.mapError(shellProjectionError));
-      },
-    ),
-    countThreads: Effect.fn("Orchestrator.countThreads")(function () {
-      return projectionStore.countThreads().pipe(Effect.mapError(shellProjectionError));
-    }),
-    listActiveThreads: Effect.fn("Orchestrator.listActiveThreads")(function () {
-      return projectionStore.listActiveThreads().pipe(Effect.mapError(shellProjectionError));
-    }),
-    readShellSnapshot: Effect.fn("Orchestrator.readShellSnapshot")(function (options) {
-      return projectionStore
-        .readShellSnapshot(options)
-        .pipe(
-          Effect.mapError(shellProjectionError),
-          Effect.map(Effect.mapError(shellProjectionError)),
-        );
-    }),
     getThreadShell: Effect.fn("Orchestrator.getThreadShell")(function (threadId) {
       return projectionStore
         .getThreadShell(threadId)
         .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
-    }),
-    getThreadLinkMetadata: Effect.fn("Orchestrator.getThreadLinkMetadata")(function (threadIds) {
-      return projectionStore
-        .getThreadLinkMetadata(threadIds)
-        .pipe(Effect.mapError(shellProjectionError));
-    }),
-    getThreadTitles: Effect.fn("Orchestrator.getThreadTitles")(function (threadIds) {
-      return projectionStore.getThreadTitles(threadIds).pipe(Effect.mapError(shellProjectionError));
     }),
     getThreadEventSequence: Effect.fn("Orchestrator.getThreadEventSequence")(function (threadId) {
       return eventSink
@@ -531,20 +365,6 @@ const makeOrchestrator = Effect.fn("engine.Orchestrator.layer")(function* () {
             }),
         ),
       ),
-    // Start at the latest sequence; awareness needs no historical replay.
-    streamDomainEvents: Stream.unwrap(
-      eventSink
-        .latestSequence()
-        .pipe(Effect.map((latest) => eventSink.stream({ afterSequence: latest }))),
-    ).pipe(
-      Stream.map((stored) => stored.event),
-      Stream.mapError(
-        (cause) =>
-          new OrchestratorDomainEventStreamError({
-            cause,
-          }),
-      ),
-    ),
   });
 });
 

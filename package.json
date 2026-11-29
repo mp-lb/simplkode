@@ -8,8 +8,10 @@
   },
   "scripts": {
     "build": "pnpm -r --if-present build",
+    "deadcode": "knip && pnpm -r --if-present --filter '!@mp-lb/simplcode-landing-page' typecheck --noUnusedLocals --noUnusedParameters",
     "dev": "zap up",
     "lint": "eslint . && monolith-mapper check",
+    "knip": "knip",
     "modules:map": "monolith-mapper map --output module-map.json",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test"
@@ -22,6 +24,7 @@
     "@mp-lb/monolith-mapper": "0.1.2",
     "@types/node": "20.19.39",
     "eslint": "9.39.4",
+    "knip": "6.45.1",
     "prettier": "3.8.3",
     "prettier-plugin-tailwindcss": "0.8.1",
     "tsx": "4.20.6",

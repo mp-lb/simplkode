@@ -860,5 +860,3 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
     getRuntimeRecoveryProjection,
   };
 };
-
-export type RecoveryReads = ReturnType<typeof makeRecoveryReads>;

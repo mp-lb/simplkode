@@ -1556,5 +1556,3 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
   );
   return { start, startTurn };
 };
-
-export type StartProviderTurn = ReturnType<typeof makeStartProviderTurn>;

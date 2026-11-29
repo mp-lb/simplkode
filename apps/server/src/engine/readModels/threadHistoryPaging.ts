@@ -24,9 +24,6 @@ export const THREAD_HISTORY_INLINE_WORK_ITEM_LIMIT = 150;
 
 const OLDER_THREAD_USER_TURN_LIMIT = 20;
 
-export function isConversationHistoryItem(item: Pick<TurnItem, "type">): boolean {
-  return !["command_execution", "reasoning", "file_change", "dynamic_tool"].includes(item.type);
-}
 export const THREAD_HISTORY_MAX_RAW_TURNS = 150;
 
 export const THREAD_HISTORY_SNAPSHOT_ROW_LIMIT = THREAD_HISTORY_PAGE_POLICY.maxItems + 2;
@@ -492,33 +489,6 @@ export function selectHistoryPageFromCursor<Row extends HistoryRow>(input: {
     policy: olderHistoryPagePolicy(input),
     prefix: input.prefix,
   });
-}
-
-/**
- * Row and byte budgets can split a turn between an interrupt result and its
- * older request. Clients read a superseded result without a request as a
- * legacy steer and hide it, so a page carries the requests its results need.
- */
-export function missingInterruptRequests<Row extends HistoryRow>(
-  items: ReadonlyArray<Row>,
-  page: ReadonlyArray<Pick<HistoryRow, "item" | "sourceThreadId" | "sourceItemId" | "position">>,
-): Row[] {
-  const runs = new Set<string>();
-  for (const row of page) {
-    if (row.item.type === "run_interrupt_result" && row.item.runId != null)
-      runs.add(row.item.runId);
-  }
-  for (const row of page) {
-    if (row.item.type === "run_interrupt_request" && row.item.runId != null)
-      runs.delete(row.item.runId);
-  }
-  if (runs.size === 0) return [];
-  return items.filter(
-    (row) =>
-      row.item.type === "run_interrupt_request" &&
-      row.item.runId != null &&
-      runs.has(row.item.runId),
-  );
 }
 
 function pendingRequestIdsOf(
