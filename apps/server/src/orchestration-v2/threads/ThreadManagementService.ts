@@ -1,3 +1,20 @@
+import * as Clock from "effect/Clock";
+import * as Context from "effect/Context";
+import * as Duration from "effect/Duration";
+import * as Effect from "effect/Effect";
+import * as Fiber from "effect/Fiber";
+import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
+import * as Result from "effect/Result";
+import * as Schema from "effect/Schema";
+import * as Semaphore from "effect/Semaphore";
+import * as Stream from "effect/Stream";
+import * as CommandReceiptStore from "../storage/CommandReceiptStore.ts";
+import * as Orchestrator from "../commands/Orchestrator.ts";
+import * as ServerEnvironment from "../../environment/ServerEnvironment.ts";
+import * as ProviderSessionManager from "../providerSessions/ProviderSessionManager.ts";
+import * as ThreadCommandExecutor from "../commands/ThreadCommandExecutor.ts";
+import * as ServerSettings from "../../serverSettings.ts";
 import type {
   ProjectionRecordField,
   ProjectionRecordFilter,
@@ -9,21 +26,21 @@ import {
   CommandId,
   isOrchestrationV2WorkActive,
   MessageId,
-  OrchestrationV2StopWorkflowError,
-  type OrchestrationV2StopWorkflowInput,
-  OrchestrationV2ForceStopThreadError,
-  type OrchestrationV2ForceStopThreadInput,
-  type OrchestrationV2ForceStopThreadResult,
   type ModelSelection,
   type OrchestrationV2Actor,
   type OrchestrationV2Command,
-  type OrchestrationV2GetTurnItemResult,
-  type OrchestrationV2ServerCommand,
   type OrchestrationV2ConversationMessage,
   type OrchestrationV2CreationSource,
+  OrchestrationV2ForceStopThreadError,
+  type OrchestrationV2ForceStopThreadInput,
+  type OrchestrationV2ForceStopThreadResult,
+  type OrchestrationV2GetTurnItemResult,
   type OrchestrationV2Run,
-  type OrchestrationV2ThreadShellSnapshot,
+  type OrchestrationV2ServerCommand,
+  OrchestrationV2StopWorkflowError,
+  type OrchestrationV2StopWorkflowInput,
   type OrchestrationV2ThreadProjection,
+  type OrchestrationV2ThreadShellSnapshot,
   type OrchestrationV2ThreadTranscript,
   type OrchestrationV2TurnItem,
   PROVIDER_SEND_TURN_MAX_FILE_BYTES,
@@ -36,32 +53,48 @@ import {
   type TurnItemId,
 } from "@mp-lb/simplcode-contracts";
 import { delegatedTaskProgress } from "@mp-lb/simplcode-provider-core/server/subagentProjection";
-import { derivePendingBackgroundWork } from "@mp-lb/simplcode-shared/orchestrationV2PendingBackgroundWork";
+import {
+  derivePendingBackgroundWork,
+} from "@mp-lb/simplcode-shared/orchestrationV2PendingBackgroundWork";
 import { threadTranscriptHeader } from "@mp-lb/simplcode-shared/threadTranscript";
 import { AgentScope } from "@mp-lb/simplcode-shared/AgentScope";
-import * as Clock from "effect/Clock";
-import * as Context from "effect/Context";
-import * as Duration from "effect/Duration";
-import * as Effect from "effect/Effect";
-import * as Fiber from "effect/Fiber";
-import * as Layer from "effect/Layer";
-import * as Option from "effect/Option";
-import * as Result from "effect/Result";
-import * as Schema from "effect/Schema";
-import * as Semaphore from "effect/Semaphore";
-import * as Stream from "effect/Stream";
-
-import * as CommandReceiptStore from "../storage/CommandReceiptStore.ts";
-import * as Orchestrator from "../commands/Orchestrator.ts";
-import * as ServerEnvironment from "../../environment/ServerEnvironment.ts";
 import { projectedRowEncodedBytes } from "../readModels/threadHistoryPaging.ts";
-import * as ProviderSessionManager from "../providerSessions/ProviderSessionManager.ts";
-import * as ThreadCommandExecutor from "../commands/ThreadCommandExecutor.ts";
 import { projectTurnItemForDetail } from "../readModels/WireProjection.ts";
 import { cancelledBeforeStart } from "../recovery/RestartBackgroundNote.ts";
 import { contextBoundaryOrdinal } from "../providerSessions/contextBoundary.ts";
-import * as ServerSettings from "../../serverSettings.ts";
 import { checkOutput, outputRequestProblem } from "../runs/runOutput.ts";
+import {
+  isActiveRun,
+  isTerminalRunStatus,
+  latestActiveRun,
+  latestRestartContinuation,
+  latestRun,
+  latestSteerableRun,
+  type ThreadManagementTerminalRunStatus,
+} from "./threadRunSelection.ts";
+import {
+  ThreadManagementBackgroundWaitError,
+  ThreadManagementDurableRunProjectionError,
+  type ThreadManagementError,
+  ThreadManagementNoSteerableRunError,
+  ThreadManagementProjectionLoadError,
+  ThreadManagementProviderInstanceDisabledError,
+  ThreadManagementRunNotFoundError,
+  ThreadManagementRunOutputRejectedError,
+  ThreadManagementThreadArchivedError,
+  ThreadManagementThreadNotFoundError,
+  ThreadManagementThreadNotInterruptibleError,
+  ThreadTranscriptTooLargeError,
+} from "./threadManagementErrors.ts";
+export {
+  ThreadManagementBackgroundWaitError,
+  ThreadManagementError,
+  ThreadManagementProjectionLoadError,
+  ThreadManagementProviderInstanceDisabledError,
+  ThreadManagementThreadNotFoundError,
+  ThreadTranscriptTooLargeError,
+} from "./threadManagementErrors.ts";
+export { ACTIVE_RUN_STATUSES, isTerminalRunStatus, latestActiveRun } from "./threadRunSelection.ts";
 
 type ThreadManagementSendMode = "auto" | "queue" | "steer" | "restart";
 
@@ -87,11 +120,6 @@ export function withCreationProvenance(
       return command;
   }
 }
-
-type ThreadManagementTerminalRunStatus = Extract<
-  OrchestrationV2Run["status"],
-  "completed" | "failed" | "cancelled" | "interrupted" | "rolled_back"
->;
 
 export interface ThreadManagementSendInput {
   readonly commandId: CommandId;
@@ -166,157 +194,6 @@ export type ThreadManagementInterruptResult =
       readonly type: "already_terminal";
       readonly run: OrchestrationV2Run & { readonly status: ThreadManagementTerminalRunStatus };
     };
-
-export class ThreadManagementThreadNotFoundError extends Schema.TaggedError<ThreadManagementThreadNotFoundError>()(
-  "ThreadManagementThreadNotFoundError",
-  {
-    threadId: ThreadId,
-  },
-) {
-  override get message(): string {
-    return `Thread ${this.threadId} was not found.`;
-  }
-}
-
-export class ThreadTranscriptTooLargeError extends Schema.TaggedError<ThreadTranscriptTooLargeError>()(
-  "ThreadTranscriptTooLargeError",
-  { threadId: ThreadId },
-) {
-  override get message(): string {
-    return "The thread transcript exceeds the file attachment limit.";
-  }
-}
-
-class ThreadManagementRunNotFoundError extends Schema.TaggedError<ThreadManagementRunNotFoundError>()(
-  "ThreadManagementRunNotFoundError",
-  {
-    threadId: ThreadId,
-    runId: RunId,
-  },
-) {
-  override get message(): string {
-    return `Run ${this.runId} does not belong to thread ${this.threadId}.`;
-  }
-}
-
-class ThreadManagementThreadArchivedError extends Schema.TaggedError<ThreadManagementThreadArchivedError>()(
-  "ThreadManagementThreadArchivedError",
-  {
-    threadId: ThreadId,
-  },
-) {
-  override get message(): string {
-    return `Thread ${this.threadId} is archived and cannot receive messages.`;
-  }
-}
-
-class ThreadManagementNoSteerableRunError extends Schema.TaggedError<ThreadManagementNoSteerableRunError>()(
-  "ThreadManagementNoSteerableRunError",
-  {
-    threadId: ThreadId,
-    mode: Schema.Literals(["steer", "restart"]),
-  },
-) {
-  override get message(): string {
-    return `Thread ${this.threadId} has no running turn that can be ${this.mode === "steer" ? "steered" : "restarted"}.`;
-  }
-}
-
-class ThreadManagementRunOutputRejectedError extends Schema.TaggedError<ThreadManagementRunOutputRejectedError>()(
-  "ThreadManagementRunOutputRejectedError",
-  {
-    threadId: ThreadId,
-    /** One of a few fixed sentences. What a submission got wrong is in `cause`. */
-    problem: Schema.String,
-    cause: Schema.optional(Schema.Defect()),
-  },
-) {
-  override get message(): string {
-    return this.problem;
-  }
-}
-
-class ThreadManagementThreadNotInterruptibleError extends Schema.TaggedError<ThreadManagementThreadNotInterruptibleError>()(
-  "ThreadManagementThreadNotInterruptibleError",
-  {
-    threadId: ThreadId,
-    runId: RunId,
-  },
-) {
-  override get message(): string {
-    return `Run ${this.runId} is not currently interruptible.`;
-  }
-}
-
-export class ThreadManagementProjectionLoadError extends Schema.TaggedError<ThreadManagementProjectionLoadError>()(
-  "ThreadManagementProjectionLoadError",
-  {
-    threadId: ThreadId,
-    cause: Schema.Defect(),
-  },
-) {
-  override get message(): string {
-    return `Unable to load thread ${this.threadId}.`;
-  }
-}
-
-class ThreadManagementDurableRunProjectionError extends Schema.TaggedError<ThreadManagementDurableRunProjectionError>()(
-  "ThreadManagementDurableRunProjectionError",
-  {
-    threadId: ThreadId,
-    messageId: MessageId,
-  },
-) {
-  override get message(): string {
-    return `Message ${this.messageId} was accepted on thread ${this.threadId} without a durable run projection.`;
-  }
-}
-
-export class ThreadManagementProviderInstanceDisabledError extends Schema.TaggedError<ThreadManagementProviderInstanceDisabledError>()(
-  "ThreadManagementProviderInstanceDisabledError",
-  {
-    instanceId: ProviderInstanceId,
-  },
-) {
-  override get message(): string {
-    return `Provider instance "${this.instanceId}" is disabled.`;
-  }
-}
-
-export class ThreadManagementBackgroundWaitError extends Schema.TaggedError<ThreadManagementBackgroundWaitError>()(
-  "ThreadManagementBackgroundWaitError",
-  {
-    threadId: ThreadId,
-    reason: Schema.Literals(["unsupported", "unavailable", "failed", "unmatched"]),
-    cause: Schema.optional(Schema.Defect()),
-  },
-) {
-  override get message(): string {
-    switch (this.reason) {
-      case "unsupported":
-        return "This provider cannot mark background work as awaited.";
-      case "unavailable":
-        return "This thread has no live provider session.";
-      case "failed":
-        return "Failed to update the awaited background work.";
-      case "unmatched":
-        return "None of these IDs is running background work on this thread, so this request registers no wait for them. If the task already finished, read its output now. Otherwise pass the task ID of a background command or Monitor you started. Subagent, Agent tool, and Workflow runs already keep the thread working until they finish, and delegate_task IDs don't go here either.";
-    }
-  }
-}
-
-export const ThreadManagementError = Schema.Union([
-  ThreadManagementThreadNotFoundError,
-  ThreadManagementRunNotFoundError,
-  ThreadManagementThreadArchivedError,
-  ThreadManagementNoSteerableRunError,
-  ThreadManagementRunOutputRejectedError,
-  ThreadManagementThreadNotInterruptibleError,
-  ThreadManagementProjectionLoadError,
-  ThreadManagementDurableRunProjectionError,
-  ThreadManagementProviderInstanceDisabledError,
-]);
-export type ThreadManagementError = typeof ThreadManagementError.Type;
 
 type ThreadManagementFailure = ThreadManagementError | Orchestrator.OrchestratorV2Error;
 
@@ -436,72 +313,10 @@ export class ThreadManagementService extends Context.Service<
   ThreadManagementServiceShape
 >()("t3/orchestration-v2/ThreadManagementService") {}
 
-export const ACTIVE_RUN_STATUSES = [
-  "starting",
-  "running",
-  "waiting",
-] as const satisfies ReadonlyArray<OrchestrationV2Run["status"]>;
-
-function isActiveRun(run: OrchestrationV2Run): boolean {
-  return (ACTIVE_RUN_STATUSES as ReadonlyArray<OrchestrationV2Run["status"]>).includes(run.status);
-}
-
-export function isTerminalRunStatus(
-  status: OrchestrationV2Run["status"],
-): status is ThreadManagementTerminalRunStatus {
-  return (
-    status === "completed" ||
-    status === "failed" ||
-    status === "cancelled" ||
-    status === "interrupted" ||
-    status === "rolled_back"
-  );
-}
-
-function latestRun(
-  projection: Pick<OrchestrationV2ThreadProjection, "runs">,
-): OrchestrationV2Run | undefined {
-  return projection.runs.toSorted((left, right) => right.ordinal - left.ordinal)[0];
-}
-
-function latestRestartContinuation(
-  runs: ReadonlyArray<OrchestrationV2Run>,
-  run: OrchestrationV2Run,
-): OrchestrationV2Run {
-  let current = run;
-  for (let hops = 0; hops < runs.length; hops++) {
-    const next = runs.find((candidate) => candidate.restartContinuationOfRunId === current.id);
-    if (next === undefined) break;
-    current = next;
-  }
-  return current;
-}
-
-export function latestActiveRun(
-  projection: Pick<OrchestrationV2ThreadProjection, "runs">,
-): OrchestrationV2Run | undefined {
-  return projection.runs
-    .filter(isActiveRun)
-    .toSorted((left, right) => right.ordinal - left.ordinal)[0];
-}
-
-function latestSteerableRun(
-  projection: Pick<OrchestrationV2ThreadProjection, "runs" | "providerTurns">,
-): OrchestrationV2Run | undefined {
-  return projection.runs
-    .filter(
-      (run) =>
-        run.status === "running" &&
-        run.activeAttemptId !== null &&
-        projection.providerTurns.some(
-          (turn) => turn.runAttemptId === run.activeAttemptId && turn.status === "running",
-        ),
-    )
-    .toSorted((left, right) => right.ordinal - left.ordinal)[0];
-}
-
 const FORCE_STOP_REASON = "Force stopped by user";
+
 const FORCE_STOP_RELEASE_WAIT = "10 seconds";
+
 const isForceStopThreadError = Schema.is(OrchestrationV2ForceStopThreadError);
 
 const make = Effect.gen(function* () {

@@ -2555,6 +2555,16 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
+    "apps/server/src/orchestration-v2/threads/threadManagementErrors.ts": {
+      "source": "apps/server/src/orchestration-v2/ThreadManagementService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/orchestration-v2/threads/threadRunSelection.ts": {
+      "source": "apps/server/src/orchestration-v2/ThreadManagementService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
     "apps/server/src/orchestration-v2/threads/threadStop.ts": {
       "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
