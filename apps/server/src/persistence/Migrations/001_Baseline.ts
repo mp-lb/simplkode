@@ -175,7 +175,7 @@ const statements = [
   `
     CREATE INDEX orchestration_v2_projection_runs_recovery_idx
       ON orchestration_v2_projection_runs(status, thread_id)
-      WHERE status IN ('queued', 'preparing', 'starting', 'running', 'waiting')
+      WHERE status IN ('queued', 'starting', 'running', 'waiting')
   `,
   `
     CREATE INDEX orchestration_v2_projection_runs_last_executed_idx

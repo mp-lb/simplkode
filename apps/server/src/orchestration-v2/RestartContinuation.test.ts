@@ -123,7 +123,6 @@ it("requires matching saved native state for an unfinished root run", () => {
     { ...projection, providerTurns: [] },
     ...[
       "queued",
-      "preparing",
       "starting",
       "waiting",
       "completed",

@@ -106,7 +106,6 @@ type ProviderRetryItem = ProviderErrorItem & {
 /** Suggestions outlive their sessions, so keep only the most recently updated threads. */
 const MAX_PROMPT_SUGGESTIONS = 256;
 const WORKING_RUN_STATUSES: ReadonlySet<string> = new Set([
-  "preparing",
   "starting",
   "running",
   "waiting",

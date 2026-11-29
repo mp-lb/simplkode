@@ -226,11 +226,6 @@ export const launchThread = Effect.fn("ThreadMessageIntake.launchThread")(functi
   if (!input.initialMessage?.attachments.some(AttachmentClaims.attachmentIsPendingUpload)) {
     return yield* launches.launch(input);
   }
-  if (input.threadId === undefined) {
-    return yield* new AttachmentClaims.AttachmentClaimError({
-      message: "Uploaded attachments need a thread id at launch.",
-    });
-  }
   const claimed = yield* AttachmentClaims.claimPendingAttachments({
     threadId: input.threadId,
     attachments: input.initialMessage.attachments,
@@ -263,15 +258,13 @@ export const launchThread = Effect.fn("ThreadMessageIntake.launchThread")(functi
         if (error._tag === "ThreadManagementProviderInstanceDisabledError") {
           return AttachmentClaims.releaseClaimedAttachments(claimed.claimedPaths);
         }
-        // Project/receipt reads precede dispatch; create-thread errors can wrap post-message reads and prove nothing alone.
+        // The project read precedes dispatch; create-thread errors can wrap post-message reads and prove nothing alone.
         const notAccepted =
           error.operation === "resolve-project" ||
-          error.operation === "read-receipt" ||
-          ((error.operation === "create-thread" || error.operation === "dispatch-message") &&
+          (error.operation === "create-thread" &&
             (isOrchestratorError(error.cause) || isThreadManagementError(error.cause)) &&
             // Projection errors under create-thread can occur after the message commit.
-            (error.operation !== "create-thread" ||
-              error.cause._tag !== "OrchestratorProjectionError") &&
+            error.cause._tag !== "OrchestratorProjectionError" &&
             dispatchWasNotAccepted(error.cause));
         return notAccepted
           ? AttachmentClaims.releaseClaimedAttachments(claimed.claimedPaths)

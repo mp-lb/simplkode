@@ -51,7 +51,7 @@ export const planThreadDeletion = Effect.fn("ThreadDeletion.planThreadDeletion")
   });
 
   const activeRuns = projection.runs.filter((run) =>
-    ["preparing", "queued", "starting", "running", "waiting"].includes(run.status),
+    ["queued", "starting", "running", "waiting"].includes(run.status),
   );
   const activeRunById = new Map(activeRuns.map((run) => [run.id, run]));
   for (const run of activeRuns) {

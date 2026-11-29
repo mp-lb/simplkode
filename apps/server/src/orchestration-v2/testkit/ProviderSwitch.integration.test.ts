@@ -3343,7 +3343,7 @@ describe("orchestration v2 provider switching", () => {
             yield* harness.markClaudeTurnRunning;
           } else {
             const beforeSession = yield* orchestrator.getThreadProjection(harness.threadId);
-            assert.include(["preparing", "starting"], beforeSession.runs[0]?.status);
+            assert.include(["starting"], beforeSession.runs[0]?.status);
             assert.lengthOf(beforeSession.providerSessions, 0);
           }
           // Claude cannot restart its turn for new input, so the switch waits for the turn.

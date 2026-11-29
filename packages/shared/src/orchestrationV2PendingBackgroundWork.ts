@@ -201,7 +201,7 @@ export function derivePendingBackgroundWork(input: {
   const hasActiveRun =
     input.hasActiveRun ??
     input.runs?.some(
-      (run) => run.status === "preparing" || run.status === "starting" || run.status === "running",
+      (run) => run.status === "starting" || run.status === "running",
     ) ??
     false;
   if (hasActiveRun) {

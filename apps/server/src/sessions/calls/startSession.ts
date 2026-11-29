@@ -60,7 +60,7 @@ export const startSession = (
         modelSelection: toModelSelection(input.model),
         runtimeMode: accessToRuntimeMode(input.access ?? "full"),
         interactionMode: "default",
-        workspaceStrategy: { type: "existing_worktree", worktreePath: folder },
+        folder,
         initialMessage: {
           messageId: newIds.message(),
           text: input.prompt.text,

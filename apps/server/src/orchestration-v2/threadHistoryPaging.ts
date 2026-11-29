@@ -590,7 +590,6 @@ function messagesForBoundedProjection(
   for (const run of projection.runs) {
     if (
       run.id === latestRun?.id ||
-      run.status === "preparing" ||
       run.status === "starting" ||
       run.status === "running" ||
       run.status === "waiting" ||

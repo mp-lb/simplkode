@@ -6,7 +6,6 @@ import type {
 import * as DateTime from "effect/DateTime";
 import { describeValue } from "./describeValue.ts";
 import { firstLine } from "./firstLine.ts";
-import { isHiddenEngineStep } from "./isHiddenEngineStep.ts";
 import { toAttachment } from "./toAttachment.ts";
 import { toToolStatus } from "./toToolStatus.ts";
 
@@ -18,7 +17,6 @@ export const toEntry = (
   item: OrchestrationV2TurnItem,
   attachmentUrl: (attachment: ChatAttachment) => string,
 ): Entry | null => {
-  if (isHiddenEngineStep(item)) return null;
   const base = {
     id: item.id,
     at: DateTime.formatIso(item.startedAt ?? item.updatedAt),

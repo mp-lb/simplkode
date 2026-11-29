@@ -470,7 +470,6 @@ export class ThreadManagementService extends Context.Service<
 >()("t3/orchestration-v2/ThreadManagementService") {}
 
 export const ACTIVE_RUN_STATUSES = [
-  "preparing",
   "starting",
   "running",
   "waiting",
@@ -658,22 +657,6 @@ const make = Effect.gen(function* () {
             }),
           ),
         );
-      case "prepared-run.release":
-      case "prepared-run.retry":
-        return orchestrator
-          .getThreadRecords(command.threadId, ["runs"], { runIds: [command.runId] })
-          .pipe(
-            Effect.flatMap((projection) => {
-              const run = projection.runs.find((candidate) => candidate.id === command.runId);
-              return run === undefined
-                ? Effect.void
-                : assertProviderInstanceEnabled({
-                    projectId: projection.thread.projectId,
-                    commandId: command.commandId,
-                    instanceId: run.providerInstanceId,
-                  });
-            }),
-          );
       default:
         return Effect.void;
     }

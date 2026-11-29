@@ -64,7 +64,7 @@ function makeProjection(): OrchestrationV2ThreadProjection {
     },
   });
   const runs: Array<OrchestrationV2Run> = (
-    ["preparing", "queued", "starting", "running", "waiting", "completed"] as const
+    ["queued", "starting", "running", "waiting", "completed"] as const
   ).map((status, index) => ({
     id: RunId.make(`run:delete-plan:${status}`),
     threadId,

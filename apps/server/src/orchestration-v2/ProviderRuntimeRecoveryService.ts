@@ -88,9 +88,7 @@ export class ProviderRuntimeRecoveryService extends Context.Service<
 
 function nonterminalRuns(projection: ProjectionStore.ProjectionRuntimeRecoveryState) {
   return projection.runs.filter((run) => {
-    const status: string = run.status;
     return (
-      status === "preparing" ||
       run.status === "starting" ||
       run.status === "running" ||
       run.status === "waiting"

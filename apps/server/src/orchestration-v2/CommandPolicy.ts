@@ -130,7 +130,6 @@ export function resolveMessageDispatchIntent(
 /** A run that still owns the thread's provider turn. */
 export function isActiveRun(run: OrchestrationV2Run): boolean {
   return (
-    run.status === "preparing" ||
     run.status === "starting" ||
     run.status === "running" ||
     run.status === "waiting"
@@ -181,7 +180,6 @@ function resolveDeliveryIntent(
   // A run can be active before its provider turn starts or after it finishes.
   // Queue automatic input in those gaps so steering cannot reject the message.
   if (
-    activeRun.status === "preparing" ||
     activeRun.status === "starting" ||
     !projection.providerTurns.some(
       (turn) => turn.runAttemptId === activeRun.activeAttemptId && turn.status === "running",

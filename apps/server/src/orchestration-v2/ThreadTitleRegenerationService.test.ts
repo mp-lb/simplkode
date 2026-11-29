@@ -162,7 +162,7 @@ function dispatchUserMessage(input: {
       text: input.text,
       attachments: input.attachments ?? [],
       modelSelection,
-      dispatchMode: { type: "defer_start" },
+      dispatchMode: { type: "start_immediately" },
       createdBy: "user",
       creationSource: "web",
     });
@@ -245,7 +245,7 @@ describe("ThreadTitleRegenerationService", () => {
               titleSeed: "/compact",
               attachments: [],
               modelSelection,
-              dispatchMode: { type: "defer_start" },
+              dispatchMode: { type: "start_immediately" },
               createdBy: "user",
               creationSource: "web",
             });
@@ -260,7 +260,7 @@ describe("ThreadTitleRegenerationService", () => {
             titleSeed: seed,
             attachments: [],
             modelSelection,
-            dispatchMode: { type: "defer_start" },
+            dispatchMode: { type: "start_immediately" },
             createdBy: "user",
             creationSource: "web",
           });

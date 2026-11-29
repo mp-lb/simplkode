@@ -529,7 +529,6 @@ it.effect(
 
 it.effect.each([
   "queued",
-  "preparing",
   "starting",
   "starting-other-request",
   "starting-own-request",
@@ -548,7 +547,6 @@ it.effect.each([
       : scenario;
   const resent = scenario === "starting-scheduled" || scenario === "running-delegated";
   const terminalized =
-    status === "preparing" ||
     scenario === "starting-own-request" ||
     scenario === "starting-steered" ||
     scenario === "running-delegated-capped" ||
@@ -618,14 +616,6 @@ it.effect.each([
         providerInstanceId: ProviderInstanceId.make("codex"),
         ...(scenario === "running-resume"
           ? { usageLimitContinuationOfRunId: RunId.make("run_queued_restart_limited") }
-          : {}),
-        ...(status === "preparing"
-          ? {
-              workspacePreparation: {
-                type: "existing_worktree",
-                worktreePath: "/tmp/queued-restart-session",
-              },
-            }
           : {}),
       },
     ],

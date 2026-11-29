@@ -148,10 +148,6 @@ function commandThreadIds(command: OrchestrationV2Command): ReadonlyArray<Thread
     case "thread.model-selection.set":
     case "provider-session.detach":
     case "message.dispatch":
-    case "prepared-run.release":
-    case "prepared-run.progress":
-    case "prepared-run.fail":
-    case "prepared-run.retry":
     case "subagent.stop":
     case "run.interrupt":
     case "queued-message.promote-to-steer":
@@ -194,7 +190,7 @@ const findPendingRuntimeRequest = (projection: OrchestrationV2ThreadProjection) 
 const hasActiveRun = (projection: OrchestrationV2ThreadProjection) =>
   projection.runs.some(
     (run) =>
-      ["preparing", "queued", "starting", "running", "waiting"].includes(run.status) ||
+      ["queued", "starting", "running", "waiting"].includes(run.status) ||
       (run.status === "completed" && run.checkpointId === null),
   );
 
@@ -327,7 +323,7 @@ export function runOrchestratorV2Scenario(
           if (scenarioWaitExhausted(attemptsRemaining, deadlineAt)) {
             const activeRuns = projection.runs
               .filter((run) =>
-                ["preparing", "queued", "starting", "running", "waiting"].includes(run.status),
+                ["queued", "starting", "running", "waiting"].includes(run.status),
               )
               .map((run) => `${run.id}:${run.status}`)
               .join(",");

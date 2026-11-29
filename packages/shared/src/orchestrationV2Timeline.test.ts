@@ -14,7 +14,6 @@ const otherNodeId = NodeId.make("node:timeline-visibility:other");
 type VisibilityInput = Parameters<typeof createOrchestrationV2TurnItemVisibility>[0];
 
 const ordinaryStatuses = [
-  "preparing",
   "starting",
   "running",
   "waiting",

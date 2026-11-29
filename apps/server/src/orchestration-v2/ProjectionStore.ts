@@ -1482,10 +1482,10 @@ function isBackgroundWakeRunForShell(
 }
 
 function isInterruptibleRunForShell(run: OrchestrationV2ThreadProjection["runs"][number]): boolean {
-  return run.status === "preparing" || run.status === "starting" || run.status === "running";
+  return run.status === "starting" || run.status === "running";
 }
 
-type ShellActivityRunStatus = "preparing" | "running" | "starting" | "waiting";
+type ShellActivityRunStatus = "running" | "starting" | "waiting";
 
 function isActivityRunForShell(
   run: OrchestrationV2ThreadProjection["runs"][number],
@@ -1525,7 +1525,6 @@ function shellStatusFromStoredRunStatus(status: string | null): OrchestrationV2S
   switch (status) {
     case null:
       return "idle";
-    case "preparing":
     case "queued":
     case "starting":
     case "running":
@@ -1640,7 +1639,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
         SELECT 1 FROM orchestration_v2_projection_runs AS todo_run
           INDEXED BY orchestration_v2_projection_runs_run_status_idx
         WHERE todo_run.run_id = ${row}.run_id
-          AND todo_run.status IN ('queued','preparing','starting','running','waiting')
+          AND todo_run.status IN ('queued','starting','running','waiting')
       ))`;
 
     // Start from the few owned provider threads; a thread can have a large settled node history.
@@ -2704,7 +2703,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
                   -- The oldest live run is the one at work; queued runs follow it.
                   SELECT live.run_id FROM orchestration_v2_projection_runs AS live
                   WHERE live.thread_id = ${threadId}
-                    AND live.status IN ('queued','preparing','starting','running','waiting')
+                    AND live.status IN ('queued','starting','running','waiting')
                     AND NOT EXISTS (
                       SELECT 1 FROM orchestration_v2_projection_run_attempts
                       WHERE run_id = live.run_id AND status = 'superseded'
@@ -2947,7 +2946,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
           WHERE run.ordinal >= compaction.ordinal
             OR run.completed_at IS NULL
             OR run.completed_at >= compaction.requested_at
-            OR run.status IN ('queued', 'preparing', 'starting', 'running', 'waiting')
+            OR run.status IN ('queued', 'starting', 'running', 'waiting')
           UNION
           SELECT message.run_id
           FROM compaction
@@ -3169,7 +3168,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
               UNION
               SELECT json_extract(payload_json, '$.rootNodeId') FROM orchestration_v2_projection_runs
               WHERE thread_id = ${threadId} AND (
-                status IN ('queued','preparing','starting','running','waiting')
+                status IN ('queued','starting','running','waiting')
                 OR run_id IN (SELECT value FROM json_each(${cohortRunIds})))
               UNION
               SELECT node_id FROM orchestration_v2_projection_runtime_requests
@@ -3346,7 +3345,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
               : sql<PayloadRow>`
             SELECT payload_json FROM orchestration_v2_projection_runs
             WHERE thread_id = ${threadId}
-              AND (status IN ('queued','preparing','starting','running','waiting')
+              AND (status IN ('queued','starting','running','waiting')
                 OR run_id IN (SELECT value FROM json_each(${cohortRunIds}))
                 ${
                   // Keep the shell's latest run even when its items are outside the newest window.
@@ -3412,7 +3411,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
                       AND run_id IN (
                         SELECT run_id FROM orchestration_v2_projection_runs
                         WHERE thread_id = ${threadId}
-                          AND status IN ('preparing', 'queued', 'starting', 'running', 'waiting')
+                          AND status IN ('queued', 'starting', 'running', 'waiting')
                       )
                       AND kind IN ('tool_call', 'assistant_message', 'reasoning')
                       AND status IN ('completed', 'interrupted', 'failed', 'cancelled', 'rolled_back')
@@ -3602,7 +3601,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
                   CROSS JOIN orchestration_v2_projection_messages AS message
                     ON message.run_id = run.run_id
                   WHERE run.thread_id = ${threadId}
-                    AND run.status IN ('queued', 'preparing', 'starting', 'running', 'waiting')
+                    AND run.status IN ('queued', 'starting', 'running', 'waiting')
                     AND message.thread_id = ${threadId}
                 )
                 ORDER BY created_at ASC, message_id ASC
@@ -3985,7 +3984,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
                   AND NOT EXISTS (
                     SELECT 1 FROM orchestration_v2_projection_runs AS active
                     WHERE active.thread_id = orchestration_v2_projection_runs.thread_id
-                      AND active.status IN ('preparing', 'starting', 'running', 'waiting')
+                      AND active.status IN ('starting', 'running', 'waiting')
                   )
               `;
             case "unread-steers":
@@ -4045,7 +4044,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
                       ELSE 0 END
                 )
                 SELECT thread_id FROM orchestration_v2_projection_runs
-                WHERE status IN ('preparing', 'starting', 'running', 'waiting')
+                WHERE status IN ('starting', 'running', 'waiting')
                 UNION
                 -- A held queue already went through recovery; rereading it on
                 -- every boot costs a projection read per held thread.
@@ -4413,7 +4412,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
               SELECT payload_json FROM orchestration_v2_projection_runs AS run
               WHERE run.thread_id = ${threadId}
                 AND (
-                  run.status IN ('queued', 'preparing', 'starting', 'running', 'waiting')
+                  run.status IN ('queued', 'starting', 'running', 'waiting')
                   OR run.run_id = (
                     SELECT latest.run_id FROM orchestration_v2_projection_runs AS latest
                     WHERE latest.thread_id = ${threadId}
@@ -4428,7 +4427,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
                       WHERE ended.thread_id = ${threadId}
                         AND ended.provider_thread_id = roster.provider_thread_id
                         AND ended.status NOT IN (
-                          'queued', 'preparing', 'starting', 'running', 'waiting', 'rolled_back'
+                          'queued', 'starting', 'running', 'waiting', 'rolled_back'
                         )
                         -- A run that never started (see neverStarted) owns no work.
                         AND NOT (
@@ -4462,7 +4461,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
                 AND attempt.run_id IN (
                   SELECT run_id FROM orchestration_v2_projection_runs
                   WHERE thread_id = ${threadId}
-                    AND status IN ('queued', 'preparing', 'starting', 'running', 'waiting')
+                    AND status IN ('queued', 'starting', 'running', 'waiting')
                 )
               ORDER BY attempt.run_id ASC, attempt.attempt_ordinal ASC
             `,
@@ -4480,7 +4479,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
                   OR node.run_id IN (
                     SELECT run_id FROM orchestration_v2_projection_runs
                     WHERE thread_id = ${threadId}
-                      AND status IN ('queued', 'preparing', 'starting', 'running', 'waiting')
+                      AND status IN ('queued', 'starting', 'running', 'waiting')
                   )
                   OR node.node_id IN (
                     SELECT item.node_id FROM orchestration_v2_projection_turn_items AS item
@@ -4511,7 +4510,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
                   OR subagent.run_id IN (
                     SELECT run_id FROM orchestration_v2_projection_runs
                     WHERE thread_id = ${threadId}
-                      AND status IN ('queued', 'preparing', 'starting', 'running', 'waiting')
+                      AND status IN ('queued', 'starting', 'running', 'waiting')
                   )
                   OR subagent.subagent_id IN (
                     SELECT json_extract(item.payload_json, '$.subagentId')
@@ -4543,7 +4542,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
                         SELECT run.provider_thread_id
                         FROM orchestration_v2_projection_runs AS run
                         WHERE run.thread_id = ${threadId}
-                          AND run.status IN ('queued', 'preparing', 'starting', 'running', 'waiting')
+                          AND run.status IN ('queued', 'starting', 'running', 'waiting')
                       )
                     )
                   )
@@ -4587,7 +4586,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
                   OR provider_thread.provider_thread_id IN (
                     SELECT run.provider_thread_id FROM orchestration_v2_projection_runs AS run
                     WHERE run.thread_id = ${threadId}
-                      AND run.status IN ('queued', 'preparing', 'starting', 'running', 'waiting')
+                      AND run.status IN ('queued', 'starting', 'running', 'waiting')
                   )
                   OR provider_thread.provider_thread_id IN (
                     SELECT item.provider_thread_id
@@ -4619,7 +4618,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
                       AND run_id IN (
                         SELECT run_id FROM orchestration_v2_projection_runs
                         WHERE thread_id = ${threadId}
-                          AND status IN ('queued', 'preparing', 'starting', 'running', 'waiting')
+                          AND status IN ('queued', 'starting', 'running', 'waiting')
                       )
                   )
                   OR (
@@ -4646,7 +4645,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
               CROSS JOIN orchestration_v2_projection_messages AS message
                 INDEXED BY orchestration_v2_projection_messages_run_idx ON message.run_id = message_run.run_id
               WHERE message_run.thread_id = ${threadId}
-                AND message_run.status IN ('queued', 'preparing', 'starting', 'running', 'waiting')
+                AND message_run.status IN ('queued', 'starting', 'running', 'waiting')
                 AND message.thread_id = ${threadId} AND message.streaming = 1
               ORDER BY message.created_at ASC, message.message_id ASC
             `,
@@ -4658,7 +4657,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
                   item.run_id IN (
                     SELECT run_id FROM orchestration_v2_projection_runs
                     WHERE thread_id = ${threadId}
-                      AND status IN ('queued', 'preparing', 'starting', 'running', 'waiting')
+                      AND status IN ('queued', 'starting', 'running', 'waiting')
                   )
                   OR item.type IN ('command_execution', 'dynamic_tool', 'subagent')
                   OR (
@@ -5377,7 +5376,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
                 AND json_extract(payload_json, '$.queueHeld') IS NOT 1)
             AND NOT EXISTS (SELECT 1 FROM orchestration_v2_projection_runs
               WHERE thread_id = ${threadId}
-                AND status IN ('preparing', 'starting', 'running', 'waiting'))`;
+                AND status IN ('starting', 'running', 'waiting'))`;
             return rows.length > 0;
           }),
         )
@@ -6848,7 +6847,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
                 FROM orchestration_v2_projection_runs r
                   INDEXED BY orchestration_v2_projection_runs_thread_status_idx
                 WHERE r.thread_id = t.thread_id
-                  AND r.status IN ('preparing', 'starting', 'running', 'waiting')
+                  AND r.status IN ('starting', 'running', 'waiting')
                   AND NOT ${isSilentShellRun("r")}
                 ORDER BY r.ordinal DESC, r.run_id DESC
                 LIMIT 1
@@ -6863,7 +6862,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
                 FROM orchestration_v2_projection_runs r
                   INDEXED BY orchestration_v2_projection_runs_thread_status_idx
                 WHERE r.thread_id = t.thread_id
-                  AND r.status IN ('preparing', 'starting', 'running', 'waiting')
+                  AND r.status IN ('starting', 'running', 'waiting')
                   AND NOT ${isSilentShellRun("r")}
                 ORDER BY r.ordinal DESC, r.run_id DESC
                 LIMIT 1
@@ -6927,7 +6926,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
                 CROSS JOIN orchestration_v2_projection_turn_items secret
                   INDEXED BY orchestration_v2_projection_turn_items_thread_run_idx
                 WHERE r.thread_id = t.thread_id
-                  AND r.status IN ('preparing', 'starting', 'running', 'waiting')
+                  AND r.status IN ('starting', 'running', 'waiting')
                   AND secret.thread_id = t.thread_id AND secret.run_id = r.run_id
                   AND secret.type = 'secret_request' AND secret.status = 'waiting'
                 ORDER BY secret.updated_at DESC, secret.turn_item_id DESC
@@ -6958,7 +6957,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
               FROM orchestration_v2_projection_runs r
                 INDEXED BY orchestration_v2_projection_runs_thread_status_idx
               WHERE r.thread_id = t.thread_id
-                AND r.status IN ('preparing', 'starting', 'running')
+                AND r.status IN ('starting', 'running')
                 AND NOT ${isSilentShellRun("r")}
               ORDER BY r.ordinal DESC, r.run_id DESC
               LIMIT 1
@@ -7292,7 +7291,6 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, SqlClient.SqlClient> =
               ? null
               : DateTime.makeUnsafe(row.activity_run_started_at),
           activityRunStatus:
-            row.activity_run_status === "preparing" ||
             row.activity_run_status === "starting" ||
             row.activity_run_status === "running" ||
             row.activity_run_status === "waiting"

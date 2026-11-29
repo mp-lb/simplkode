@@ -771,7 +771,7 @@ export const layer: Layer.Layer<EffectOutboxV2, never, SqlClient.SqlClient> = La
                 AND EXISTS (
                   SELECT 1 FROM orchestration_v2_projection_runs AS recovery_run
                   WHERE recovery_run.thread_id = orchestration_v2_effect_outbox.thread_id
-                    AND recovery_run.status IN ('queued', 'preparing', 'starting', 'running', 'waiting')
+                    AND recovery_run.status IN ('queued', 'starting', 'running', 'waiting')
                     AND json_extract(recovery_run.payload_json, '$.restartContinuationOfRunId') =
                       json_extract(orchestration_v2_effect_outbox.payload_json, '$.sourceRunId')
                 )

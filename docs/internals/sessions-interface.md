@@ -101,7 +101,7 @@ The protocol is an Effect RPC group, `SessionsRpcs`, so the server and every cli
 
 ## Folders
 
-Every agent CLI needs a working folder, so the server gives each session its own hidden scratch folder. Until scope and folders are built, users mention projects in the prompt and the agent finds them.
+Every agent CLI needs a working folder, so the server gives each session its own hidden scratch folder (`sessions/<id>` in the server's home). `start` creates it, then launches the session's thread straight into it: the thread and its first run are created in one engine command, with no preparation step. Until scope and folders are built, users mention projects in the prompt and the agent finds them.
 
 ## What sits behind it
 

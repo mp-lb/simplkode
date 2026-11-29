@@ -468,7 +468,6 @@ export function idleCompactionOf(
 }
 
 export const OrchestrationV2RunStatus = Schema.Literals([
-  "preparing",
   "queued",
   "starting",
   "running",
@@ -497,15 +496,6 @@ export const OrchestrationV2RunBackgroundWorkCancelled = Schema.Struct({
 });
 export type OrchestrationV2RunBackgroundWorkCancelled =
   typeof OrchestrationV2RunBackgroundWorkCancelled.Type;
-
-export const OrchestrationV2ThreadLaunchWorkspaceStrategy = Schema.Struct({
-  type: Schema.Literal("existing_worktree"),
-  worktreePath: TrimmedNonEmptyString,
-});
-export type OrchestrationV2ThreadLaunchWorkspaceStrategy =
-  typeof OrchestrationV2ThreadLaunchWorkspaceStrategy.Type;
-
-export const ORCHESTRATION_V2_WORKSPACE_PREPARATION_FAILURE_CODE = "workspace_preparation_failed";
 
 /** What a run returned as data: a value the server accepted against the run's `outputSchema`. */
 export const OrchestrationV2RunOutput = Schema.Struct({
@@ -543,7 +533,6 @@ export const OrchestrationV2Run = Schema.Struct({
   restartCancelledBackgroundWork: Schema.optional(
     Schema.Array(OrchestrationV2RestartCancelledBackgroundWork),
   ),
-  workspacePreparation: Schema.optional(OrchestrationV2ThreadLaunchWorkspaceStrategy),
   /** Starts a new provider conversation; earlier runs stay visible but never reach the provider. */
   freshContext: Schema.optional(Schema.Boolean),
   /** The JSON Schema of the result this run was asked to return as data. */
@@ -1933,7 +1922,7 @@ export const OrchestrationV2ThreadShell = Schema.Struct({
   activeRunId: Schema.NullOr(RunId),
   activityRunStartedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
   activityRunStatus: Schema.optional(
-    Schema.NullOr(Schema.Literals(["preparing", "starting", "running", "waiting"])),
+    Schema.NullOr(Schema.Literals(["starting", "running", "waiting"])),
   ),
   status: OrchestrationV2ShellThreadStatus,
   lastError: Schema.optional(Schema.NullOr(Schema.String)),
@@ -2645,7 +2634,7 @@ export const OrchestrationV2Command = Schema.Union([
     ),
     /**
      * Only the server sets this. The thread and its first run commit together, so no client sees
-     * the thread idle before its run exists. The run waits for `workspaceStrategy` when given one.
+     * the thread idle before its run exists.
      */
     initialMessage: Schema.optional(
       Schema.Struct({
@@ -2657,7 +2646,6 @@ export const OrchestrationV2Command = Schema.Union([
         scheduledTaskId: Schema.optional(ScheduledTaskId),
         senderThreadId: Schema.optional(ThreadId),
         outputSchema: Schema.optional(Schema.Record(Schema.String, Schema.Json)),
-        workspaceStrategy: Schema.optional(OrchestrationV2ThreadLaunchWorkspaceStrategy),
       }),
     ),
   }),
@@ -2749,41 +2737,11 @@ export const OrchestrationV2Command = Schema.Union([
     deliveryIntent: Schema.optional(Schema.Literals(["auto", "steer", "restart"])),
     explicitQueue: Schema.optional(Schema.Literal(true)),
     dispatchMode: Schema.Union([
-      Schema.Struct({
-        type: Schema.Literal("defer_start"),
-        workspaceStrategy: Schema.optional(OrchestrationV2ThreadLaunchWorkspaceStrategy),
-      }),
       Schema.Struct({ type: Schema.Literal("steer_active"), targetRunId: RunId }),
       Schema.Struct({ type: Schema.Literal("restart_active"), targetRunId: RunId }),
       Schema.Struct({ type: Schema.Literal("queue_after_active") }),
       Schema.Struct({ type: Schema.Literal("start_immediately") }),
     ]),
-  }),
-  Schema.Struct({
-    type: Schema.Literal("prepared-run.release"),
-    commandId: CommandId,
-    threadId: ThreadId,
-    runId: RunId,
-  }),
-  Schema.Struct({
-    type: Schema.Literal("prepared-run.progress"),
-    commandId: CommandId,
-    threadId: ThreadId,
-    runId: RunId,
-    phase: Schema.Literals(["worktree", "setup"]),
-  }),
-  Schema.Struct({
-    type: Schema.Literal("prepared-run.fail"),
-    commandId: CommandId,
-    threadId: ThreadId,
-    runId: RunId,
-    failure: OrchestrationV2ProviderFailure,
-  }),
-  Schema.Struct({
-    type: Schema.Literal("prepared-run.retry"),
-    commandId: CommandId,
-    threadId: ThreadId,
-    runId: RunId,
   }),
   Schema.Struct({
     type: Schema.Literal("subagent.stop"),
@@ -3048,7 +3006,6 @@ export const OrchestrationV2ThreadLaunchInput = Schema.Struct({
   modelSelection: ModelSelection,
   runtimeMode: RuntimeMode,
   interactionMode: ProviderInteractionMode,
-  workspaceStrategy: OrchestrationV2ThreadLaunchWorkspaceStrategy,
   initialMessage: Schema.optional(
     Schema.Struct({
       messageId: Schema.optional(MessageId),

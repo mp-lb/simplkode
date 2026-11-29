@@ -156,7 +156,6 @@ function resolveThreadAwarenessPhaseV2(
     return subagentRequest.waitsForInput === true ? "waiting_for_input" : "waiting_for_approval";
   }
   switch (thread.activityRunStatus ?? thread.status) {
-    case "preparing":
     case "starting":
       return "starting";
     case "running":
