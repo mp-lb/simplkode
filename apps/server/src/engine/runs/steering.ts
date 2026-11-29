@@ -23,7 +23,6 @@ import {
   type ProviderSessionId,
 } from "@mp-lb/simplcode-contracts";
 import { modelSelectionsEqual } from "@mp-lb/simplcode-shared/model";
-import { expandAssistantCitationsForProvider } from "@mp-lb/simplcode-shared/assistantCitations";
 import { modelSwitchSince } from "../providerSessions/modelSwitch.ts";
 import { contextBoundaryOrdinal } from "../providerSessions/contextBoundary.ts";
 import { isSlashCommand } from "@mp-lb/simplcode-shared/composerTrigger";
@@ -78,15 +77,13 @@ export const makeSteering = (
       EngineCommand,
       { readonly type: "message.dispatch" | "queued-message.promote-to-steer" }
     >,
-    message: Pick<ConversationMessage, "text" | "attachments" | "context">,
+    message: Pick<ConversationMessage, "text" | "attachments">,
   ) {
-    if (
-      expandAssistantCitationsForProvider(message.text).length > PROVIDER_SEND_TURN_MAX_INPUT_CHARS
-    ) {
+    if (message.text.length > PROVIDER_SEND_TURN_MAX_INPUT_CHARS) {
       return yield* new OrchestratorCommandRejectedError({
         commandId: command.commandId,
         commandType: command.type,
-        cause: `Message exceeds ${PROVIDER_SEND_TURN_MAX_INPUT_CHARS.toLocaleString("en-US")} characters after expanding quotes. Shorten it and try again.`,
+        cause: `Message exceeds ${PROVIDER_SEND_TURN_MAX_INPUT_CHARS.toLocaleString("en-US")} characters. Shorten it and try again.`,
       });
     }
     if (isNativeMaintenanceCommand(message)) {
@@ -134,7 +131,6 @@ export const makeSteering = (
     readonly messageId: ConversationMessage["id"];
     readonly text: string;
     readonly attachments: ReadonlyArray<ChatAttachment>;
-    readonly context?: import("@mp-lb/simplcode-contracts").OrchestrationMessageContext | undefined;
     readonly createdBy: ConversationMessage["createdBy"];
     readonly creationSource: ConversationMessage["creationSource"];
     readonly scheduledTaskId?: ConversationMessage["scheduledTaskId"];
@@ -301,7 +297,6 @@ export const makeSteering = (
           role: "user",
           text: input.text,
           attachments: input.attachments,
-          ...(input.context ? { context: input.context } : {}),
           streaming: false,
           createdAt: now,
           updatedAt: now,
@@ -336,7 +331,6 @@ export const makeSteering = (
               : "steer",
           text: input.text,
           attachments: input.attachments,
-          ...(input.context ? { context: input.context } : {}),
           ...(messageInput.modelSwitch === undefined
             ? {}
             : { modelSwitch: messageInput.modelSwitch }),
@@ -1116,7 +1110,6 @@ export const makeSteering = (
       messageId: queuedMessage.id,
       text: queuedMessage.text,
       attachments: queuedMessage.attachments,
-      ...(queuedMessage.context ? { context: queuedMessage.context } : {}),
       createdBy: queuedMessage.createdBy,
       creationSource: queuedMessage.creationSource,
       ...(queuedMessage.scheduledTaskId === undefined

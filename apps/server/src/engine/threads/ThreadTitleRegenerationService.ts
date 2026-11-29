@@ -1,5 +1,4 @@
 import * as OS from "node:os";
-import { isAttachmentOnlyBootstrapPrompt } from "@mp-lb/simplcode-shared/composerContextReferences";
 import {
   CommandId,
   type ChatAttachment,
@@ -130,7 +129,7 @@ const make = Effect.gen(function* () {
           message === undefined
             ? { message: "", attachments: [] }
             : {
-                message: isAttachmentOnlyBootstrapPrompt(message.text) ? "" : message.text,
+                message: message.text,
                 attachments: message.attachments,
               };
       } else {

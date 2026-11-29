@@ -8,10 +8,6 @@ import type * as ProjectionStore from "../storage/projections/ProjectionStore.ts
 import * as RunExecutionService from "./RunExecutionService.ts";
 import { modelSelectionsEqual } from "@mp-lb/simplcode-shared/model";
 import {
-  projectComposerContextForProvider,
-} from "@mp-lb/simplcode-shared/composerContextReferences";
-import { expandAssistantCitationsForProvider } from "@mp-lb/simplcode-shared/assistantCitations";
-import {
   CommandId,
   isDeliveredProviderTurn,
   type ContextHandoff,
@@ -201,16 +197,13 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
         });
       },
     );
-    if (
-      expandAssistantCitationsForProvider(providerMessage.text).length >
-      PROVIDER_SEND_TURN_MAX_INPUT_CHARS
-    ) {
+    if (providerMessage.text.length > PROVIDER_SEND_TURN_MAX_INPUT_CHARS) {
       yield* settleRunBeforeStart({
         run,
         rootNode,
         attempt,
         turnItems: projection.turnItems,
-        signal: "expanded-input-too-long",
+        signal: "input-too-long",
         status: "failed",
         now: yield* DateTime.now,
         providerInstanceId: run.providerInstanceId,
@@ -220,7 +213,7 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
           title: "Message is too long",
           failure: makeProviderFailure({
             class: "validation_error",
-            message: `Message exceeds ${PROVIDER_SEND_TURN_MAX_INPUT_CHARS.toLocaleString("en-US")} characters after expanding quotes. Shorten it and try again.`,
+            message: `Message exceeds ${PROVIDER_SEND_TURN_MAX_INPUT_CHARS.toLocaleString("en-US")} characters. Shorten it and try again.`,
           }),
         },
       });
@@ -261,10 +254,7 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
         : yield* Effect.result(
             providerAuth.tryHandlePromptCommand({
               instanceId: authInstanceId,
-              text: projectComposerContextForProvider({
-                text: providerMessage.text,
-                records: providerMessage.context?.records ?? [],
-              }),
+              text: providerMessage.text,
               hasAttachments: false,
               // A scheduled delivery keeps its task author's createdBy.
               sentByPerson:
@@ -553,13 +543,7 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
     });
     let effectiveHandoffs = handoffs;
     let resumeFellBack = false;
-    const userText = withMessageSenderNote(
-      providerMessage,
-      projectComposerContextForProvider({
-        text: providerMessage.text,
-        records: providerMessage.context?.records ?? [],
-      }),
-    );
+    const userText = withMessageSenderNote(providerMessage, providerMessage.text);
     const slashCommand = isSlashCommandMessage(providerMessage);
     // The provider turn marks cancellation work delivered; restart continuations use their own text or resume natively.
     const noteContinuation = isRestartNoteContinuation(

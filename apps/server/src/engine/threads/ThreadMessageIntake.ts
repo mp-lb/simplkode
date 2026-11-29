@@ -1,4 +1,3 @@
-import { remapComposerContextAttachments } from "@mp-lb/simplcode-shared/composerContextReferences";
 import { appendUserInputAttachmentPaths } from "../../provider/userInputAttachments.ts";
 import {
   type ChatAttachment,
@@ -175,15 +174,6 @@ export const dispatchCommand = Effect.fn("ThreadMessageIntake.dispatchCommand")(
     .dispatch({
       ...command,
       attachments: claimed.attachments,
-      ...(command.context
-        ? {
-            context: remapComposerContextAttachments(
-              command.context,
-              command.attachments ?? [],
-              claimed.attachments,
-            ),
-          }
-        : {}),
     })
     .pipe(
       Effect.tap((result) =>
@@ -220,15 +210,6 @@ export const launchThread = Effect.fn("ThreadMessageIntake.launchThread")(functi
       initialMessage: {
         ...input.initialMessage,
         attachments: claimed.attachments,
-        ...(input.initialMessage.context
-          ? {
-              context: remapComposerContextAttachments(
-                input.initialMessage.context,
-                input.initialMessage.attachments,
-                claimed.attachments,
-              ),
-            }
-          : {}),
       },
     })
     .pipe(

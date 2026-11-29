@@ -1,4 +1,3 @@
-import { expandAssistantCitationsForProvider } from "@mp-lb/simplcode-shared/assistantCitations";
 import { expect, it, vi } from "vite-plus/test";
 import { it as effectIt } from "@effect/vitest";
 import {
@@ -2003,23 +2002,9 @@ for (const previousMessages of [[], ["/compact", " /COMPACT "]]) {
   );
 }
 
-/** A T3 assistant quote link, as `expandAssistantCitationsForProvider` reads it. */
-const assistantQuoteMarker = (text: string) =>
-  `[Assistant quote](simplcode-citation://v1/env/thread/assistant?${new URLSearchParams({
-    text,
-    start: "0",
-    end: String(text.length),
-    prefix: "",
-    suffix: "",
-  }).toString()})`;
-
-effectIt.effect("rejects citation expansion before opening a provider session", () =>
+effectIt.effect("rejects an over-long message before opening a provider session", () =>
   Effect.gen(function* () {
-    const text = "x".repeat(80_000) + assistantQuoteMarker("\u0001".repeat(8_000));
-    expect(text.length).toBeLessThan(PROVIDER_SEND_TURN_MAX_INPUT_CHARS);
-    expect(expandAssistantCitationsForProvider(text).length).toBeGreaterThan(
-      PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
-    );
+    const text = "x".repeat(PROVIDER_SEND_TURN_MAX_INPUT_CHARS + 1);
     const harness = makeLocalCommandHarness({ text });
     yield* harness.start;
     expect(harness.open).not.toHaveBeenCalled();

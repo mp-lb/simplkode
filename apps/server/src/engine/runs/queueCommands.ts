@@ -251,7 +251,6 @@ export const makeQueueCommands = (ctx: OrchestratorContext & DelegatedCompletion
         ...(command.modelSelection === undefined ? queuedMessage : pinnedMessage),
         text: command.text,
         ...editedAttachments,
-        ...(command.context ? { context: command.context } : {}),
         updatedAt: now,
       },
     });
@@ -267,7 +266,6 @@ export const makeQueueCommands = (ctx: OrchestratorContext & DelegatedCompletion
           ...queuedTurnItem,
           text: command.text,
           ...editedAttachments,
-          ...(command.context ? { context: command.context } : {}),
           updatedAt: now,
         },
       });

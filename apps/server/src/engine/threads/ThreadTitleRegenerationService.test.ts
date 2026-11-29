@@ -3,7 +3,6 @@ import * as OS from "node:os";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import {
   CommandId,
-  ChatAttachmentId,
   type ChatAttachment,
   MessageId,
   ProviderDriverKind,
@@ -16,7 +15,6 @@ import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as TestClock from "effect/testing/TestClock";
-import { ATTACHMENT_ONLY_BOOTSTRAP_PROMPT } from "@mp-lb/simplcode-shared/composerContextReferences";
 
 import * as SqlitePersistence from "../../persistence/Sqlite.ts";
 import * as ServerSettings from "../../serverSettings.ts";
@@ -247,44 +245,6 @@ describe("ThreadTitleRegenerationService", () => {
     }),
   );
 
-
-  it.effect(
-    "titles an image-only first message without sending bootstrap text to the title model",
-    () =>
-      Effect.gen(function* () {
-        for (const prefix of ["", "Ultrathink:\n"]) {
-          const harness = makeHarness();
-          yield* Effect.gen(function* () {
-            const threads = yield* ThreadManagement.ThreadManagementService;
-            const service = yield* ThreadTitleRegeneration.ThreadTitleRegenerationService;
-            const threadId = yield* createThread({
-              command: "image:create",
-              thread: "image:thread",
-            });
-            const text = prefix + ATTACHMENT_ONLY_BOOTSTRAP_PROMPT;
-            const attachments = [
-              {
-                type: "image" as const,
-                id: ChatAttachmentId.make("diagram"),
-                name: "diagram.png",
-                mimeType: "image/png",
-                sizeBytes: 10,
-              },
-            ];
-            yield* dispatchUserMessage({ command: "image:message", threadId, text, attachments });
-            const requestId = yield* armRegeneration({ command: "image:title", threadId });
-            const messageId = MessageId.make("image:message:message");
-            yield* service.execute({ threadId, requestId, kind: { type: "initial", messageId } });
-            const call = harness.generateThreadTitle.mock.calls[0]?.[0];
-            assert.equal(call?.message, "");
-            assert.deepEqual(call?.attachments, attachments);
-            const projection = yield* threads.getThreadProjection(threadId);
-            assert.equal(projection.messages[0]?.text, text);
-            assert.equal(projection.thread.title, "Generated title");
-          }).pipe(Effect.provide(harness.layer));
-        }
-      }),
-  );
 
   it.effect("arms and clears the regeneration marker through metadata commands", () =>
     Effect.gen(function* () {

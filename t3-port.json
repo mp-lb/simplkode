@@ -359,7 +359,9 @@
     "packages/shared/src/releaseResource.test.ts": "Removed in the dead-code sweep: it tested only code nothing else used (step 10)",
     "apps/server/src/startupAccess.test.ts": "Tests remote access, which Simplcode removed: its server only listens locally.",
     "packages/contracts/src/device.test.ts": "Tests devices, which Simplcode removed.",
-    "apps/server/src/engine/runs/runOutput.test.ts": "Tests structured output, which Simplcode removed."
+    "apps/server/src/engine/runs/runOutput.test.ts": "Tests structured output, which Simplcode removed.",
+    "packages/contracts/src/composerContext.test.ts": "Tests T3's quote feature and composer context, which only T3's client produced.",
+    "packages/shared/src/composerContextReferences.test.ts": "Tests T3's quote feature and composer context, which only T3's client produced."
   },
   "files": {
     "apps/server/scripts/acp-mock-agent.ts": {
@@ -942,11 +944,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
-    "packages/contracts/src/assistantCitations.ts": {
-      "source": "packages/contracts/src/assistantCitations.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "packages/contracts/src/auth.ts": {
       "source": "packages/contracts/src/auth.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -974,16 +971,6 @@
     },
     "packages/contracts/src/chatAttachment.ts": {
       "source": "packages/contracts/src/chatAttachment.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "packages/contracts/src/composerContext.test.ts": {
-      "source": "packages/contracts/src/composerContext.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "packages/contracts/src/composerContext.ts": {
-      "source": "packages/contracts/src/composerContext.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
@@ -2265,7 +2252,7 @@
     "packages/provider-core/src/server/threadTitleContext.test.ts": {
       "source": "packages/provider-core/src/server/threadTitleContext.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/provider-core/src/server/threadTitleContext.ts": {
       "source": "packages/provider-core/src/server/threadTitleContext.ts",
@@ -2507,11 +2494,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "packages/shared/src/assistantCitations.ts": {
-      "source": "packages/shared/src/assistantCitations.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
     "packages/shared/src/atomicWrite.test.ts": {
       "source": "packages/shared/src/atomicWrite.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -2559,16 +2541,6 @@
     },
     "packages/shared/src/commandOutput.ts": {
       "source": "packages/shared/src/commandOutput.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "packages/shared/src/composerContextReferences.test.ts": {
-      "source": "packages/shared/src/composerContextReferences.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "packages/shared/src/composerContextReferences.ts": {
-      "source": "packages/shared/src/composerContextReferences.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },

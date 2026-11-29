@@ -1,4 +1,3 @@
-import { projectComposerContextForProvider } from "@mp-lb/simplcode-shared/composerContextReferences";
 import {
   MessageId,
   type ModelSelection,
@@ -456,13 +455,7 @@ export const layer: Layer.Layer<
                 : { modelSelection: input.modelSelection }),
               message: {
                 messageId: message.id,
-                text: withMessageSenderNote(
-                  message,
-                  projectComposerContextForProvider({
-                    text: message.text,
-                    records: message.context?.records ?? [],
-                  }),
-                ),
+                text: withMessageSenderNote(message, message.text),
                 attachments: message.attachments,
                 createdBy: message.createdBy,
                 creationSource: message.creationSource,

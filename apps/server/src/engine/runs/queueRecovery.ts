@@ -228,7 +228,6 @@ export const makeQueueRecovery = (ctx: OrchestratorContext & QueuedRunStart) => 
           ? {}
           : { modelSelection: steer?.modelSelection ?? run.modelSelection }),
         text: message.text,
-        ...(message.context ? { context: message.context } : {}),
         attachments: message.attachments,
         ...(message.delegatedCompletion === undefined
           ? {}

@@ -1,4 +1,3 @@
-import { OrchestrationMessageContext } from "./composerContext.ts";
 import { withRecordIdTable } from "./engineIdTable.ts";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
@@ -1177,7 +1176,6 @@ export const ConversationMessage = Schema.Struct({
   nodeId: Schema.NullOr(NodeId),
   role: Schema.Literals(["user", "assistant", "system"]),
   text: Schema.String,
-  context: Schema.optional(OrchestrationMessageContext),
   attachments: Schema.Array(ChatAttachment),
   streaming: Schema.Boolean,
   createdAt: Schema.DateTimeUtc,
@@ -1412,7 +1410,6 @@ export const TurnItem = Schema.Union([
     text: Schema.String,
     /** Same as the text of message `messageId`. */
     textOmitted: DedupedBodyMarker,
-    context: Schema.optional(OrchestrationMessageContext),
     attachments: Schema.Array(ChatAttachment),
     modelSwitch: Schema.optional(ModelSwitch),
   }),
@@ -2051,7 +2048,6 @@ export const TurnItemJson = Schema.Union([
     freshContext: Run.fields.freshContext,
     inputIntent: UserMessageInputIntent,
     text: Schema.String,
-    context: Schema.optional(OrchestrationMessageContext),
     attachments: Schema.Array(ChatAttachment),
     modelSwitch: Schema.optional(ModelSwitch),
   }),
@@ -2375,7 +2371,6 @@ export const EngineCommand = Schema.Union([
         messageId: MessageId,
         text: Schema.String,
         attachments: Schema.Array(ChatAttachment),
-        context: Schema.optional(OrchestrationMessageContext),
         titleSeed: Schema.optional(TrimmedNonEmptyString),
         scheduledTaskId: Schema.optional(ScheduledTaskId),
         senderThreadId: Schema.optional(ThreadId),
@@ -2449,7 +2444,6 @@ export const EngineCommand = Schema.Union([
     threadId: ThreadId,
     messageId: MessageId,
     text: Schema.String,
-    context: Schema.optional(OrchestrationMessageContext),
     attachments: Schema.Array(ChatAttachment),
     titleSeed: Schema.optional(TrimmedNonEmptyString),
     modelSelection: Schema.optional(ModelSelection),
@@ -2530,7 +2524,6 @@ export const EngineCommand = Schema.Union([
   Schema.Struct({
     type: Schema.Literal("queued-run.edit"),
     modelSelection: Schema.optional(ModelSelection),
-    context: Schema.optional(OrchestrationMessageContext),
     commandId: CommandId,
     threadId: ThreadId,
     runId: RunId,

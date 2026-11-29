@@ -6,7 +6,6 @@ import {
   type ChatAttachment,
   type MessageId,
   type ModelSelection,
-  type OrchestrationMessageContext,
   type Actor,
   type CreationSource,
   type ThreadProjection,
@@ -25,7 +24,6 @@ export interface ThreadLaunchInitialMessage {
   readonly messageId: MessageId;
   readonly text: string;
   readonly attachments: ReadonlyArray<ChatAttachment>;
-  readonly context?: OrchestrationMessageContext | undefined;
 }
 
 export interface ThreadLaunchInput {
@@ -116,7 +114,6 @@ const make = Effect.gen(function* () {
                   messageId: initialMessage.messageId,
                   text: initialMessage.text,
                   attachments: initialMessage.attachments,
-                  ...(initialMessage.context ? { context: initialMessage.context } : {}),
                   ...(input.generateTitle === true ? { titleSeed: input.title } : {}),
                 },
               }),

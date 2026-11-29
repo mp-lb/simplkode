@@ -1,6 +1,4 @@
 import type { ChatAttachment } from "@mp-lb/simplcode-contracts";
-import { assistantCitationsToPlainText } from "@mp-lb/simplcode-shared/assistantCitations";
-import { isAttachmentOnlyBootstrapPrompt } from "@mp-lb/simplcode-shared/composerContextReferences";
 
 type ThreadTitleMessage = {
   readonly role: "user" | "assistant" | "system" | "reasoning";
@@ -28,8 +26,7 @@ export function limitTitleMessage(text: string, budget: number): string {
 }
 
 export function formatThreadTitleContext(messages: ReadonlyArray<ThreadTitleMessage>) {
-  const sections = messages.flatMap((source, index) => {
-    const message = isAttachmentOnlyBootstrapPrompt(source.text) ? { ...source, text: "" } : source;
+  const sections = messages.flatMap((message, index) => {
     // Thinking traces dwarf answers without identifying the thread subject.
     if (
       message.role === "system" ||
@@ -43,7 +40,7 @@ export function formatThreadTitleContext(messages: ReadonlyArray<ThreadTitleMess
   const contentsFor = (section: (typeof sections)[number]) => {
     const cached = formatted.get(section.index);
     if (cached !== undefined) return cached;
-    const text = assistantCitationsToPlainText(section.message.text).trim();
+    const text = section.message.text.trim();
     const names = section.message.attachments?.map((attachment) => attachment.name).join(", ");
     const contents = [text, ...(names ? [`[Attachments: ${names}]`] : [])]
       .filter(Boolean)

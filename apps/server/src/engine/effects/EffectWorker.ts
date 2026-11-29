@@ -434,7 +434,6 @@ export const layerExecutor: Layer.Layer<
                             }
                           : {}),
                         text: message.text,
-                        ...(message.context ? { context: message.context } : {}),
                         attachments: message.attachments,
                         ...(error.steerDeclined && effect.request.modelSelection !== undefined
                           ? { modelSelection: effect.request.modelSelection }
