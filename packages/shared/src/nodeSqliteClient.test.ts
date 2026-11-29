@@ -996,7 +996,7 @@ it.effect("keeps writes moving while an outside reader pins the WAL, then trims 
     const path = yield* Path.Path;
     const directory = yield* fs.makeTempDirectoryScoped({ prefix: "t3-sqlite-pinned-wal-" });
     const filename = path.join(directory, "state.sqlite");
-    // Stands in for `sqlite3 statev2.sqlite` or a backup script reading the database.
+    // Stands in for `sqlite3 state.sqlite` or a backup script reading the database.
     const outside = yield* Effect.acquireRelease(
       Effect.sync(() => new NodeSqlite.DatabaseSync(filename)),
       (db) =>

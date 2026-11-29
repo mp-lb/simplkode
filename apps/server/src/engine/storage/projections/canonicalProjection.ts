@@ -131,10 +131,10 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
     if (!runIds.includes(null)) return sql`AND ${inRuns}`;
     if (ids.length === 0) return sql`AND run_id IS NULL`;
     return sql`AND rowid IN (
-        SELECT rowid FROM orchestration_v2_projection_turn_items
+        SELECT rowid FROM projection_turn_items
         WHERE thread_id = ${threadId} AND ${inRuns}
         UNION ALL
-        SELECT rowid FROM orchestration_v2_projection_turn_items
+        SELECT rowid FROM projection_turn_items
         WHERE thread_id = ${threadId} AND run_id IS NULL
       )`;
   };
@@ -156,9 +156,9 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
       const recent = yield* sql<{ readonly run_id: RunId }>`
           WITH compaction AS (
             SELECT run.ordinal, run.requested_at
-            FROM orchestration_v2_projection_turn_items AS item
-              INDEXED BY orchestration_v2_projection_turn_items_conversation_idx
-            INNER JOIN orchestration_v2_projection_runs AS run ON run.run_id = item.run_id
+            FROM projection_turn_items AS item
+              INDEXED BY projection_turn_items_conversation_idx
+            INNER JOIN projection_runs AS run ON run.run_id = item.run_id
             WHERE item.thread_id = ${threadId}
               AND item.type = 'compaction' AND item.status = 'completed'
               AND item.type NOT IN ${CONVERSATION_INDEX_EXCLUDED_TYPES}
@@ -168,7 +168,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
           )
           SELECT run.run_id
           FROM compaction
-          INNER JOIN orchestration_v2_projection_runs AS run ON run.thread_id = ${threadId}
+          INNER JOIN projection_runs AS run ON run.thread_id = ${threadId}
           WHERE run.ordinal >= compaction.ordinal
             OR run.completed_at IS NULL
             OR run.completed_at >= compaction.requested_at
@@ -176,7 +176,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
           UNION
           SELECT message.run_id
           FROM compaction
-          INNER JOIN orchestration_v2_projection_messages AS message
+          INNER JOIN projection_messages AS message
             ON message.message_id = ${keep.keepMessageId}
           WHERE message.thread_id = ${threadId} AND message.run_id IS NOT NULL
         `;
@@ -199,15 +199,15 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
   ) {
     const errors = yield* sql<PayloadRow>`
         SELECT payload_json
-        FROM orchestration_v2_projection_turn_items
-          INDEXED BY orchestration_v2_projection_turn_items_failed_error_idx
+        FROM projection_turn_items
+          INDEXED BY projection_turn_items_failed_error_idx
         WHERE thread_id = ${threadId} AND type = 'error' AND status = 'failed'
       `.pipe(Effect.flatMap(decodeRows(decodeTurnItemPayload, threadId)));
     const readPrompts = (runIds: ReadonlyArray<string>) =>
       sql<PayloadRow>`
           SELECT payload_json
-          FROM orchestration_v2_projection_turn_items
-            INDEXED BY orchestration_v2_projection_turn_items_thread_run_idx
+          FROM projection_turn_items
+            INDEXED BY projection_turn_items_thread_run_idx
           WHERE thread_id = ${threadId} AND type = 'user_message'
             AND run_id IN (SELECT value FROM json_each(${encodeIdList(runIds)}))
         `.pipe(Effect.flatMap(decodeRows(decodeTurnItemPayload, threadId)));
@@ -253,7 +253,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
     ) {
       const threadRows = yield* sql<PayloadRow>`
           SELECT payload_json
-          FROM orchestration_v2_projection_threads
+          FROM projection_threads
           WHERE thread_id = ${threadId}
           LIMIT 1
         `;
@@ -278,7 +278,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
       const recentRunIndex = (index: string) =>
         recentRunIds === null
           ? sql``
-          : sql`INDEXED BY ${sql.literal(`orchestration_v2_projection_${index}`)}`;
+          : sql`INDEXED BY ${sql.literal(`projection_${index}`)}`;
 
       type WindowPayloadRow = PayloadRow & {
         readonly work_last_id?: string | null;
@@ -301,7 +301,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
           : window === undefined
             ? yield* sql<PayloadRow>`
                 SELECT payload_json
-                FROM orchestration_v2_projection_turn_items
+                FROM projection_turn_items
                 ${
                 filter?.turnItemTypes === undefined &&
                 filter?.turnItemStatuses === undefined &&
@@ -310,7 +310,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
                   ? sql`WHERE ${turnItemMatch(threadId, filter)}`
                   : // Matches on the type/status or run index and fetches only those payloads. Sorted, SQLite would walk the thread by ordinal instead.
                     sql`WHERE rowid IN (
-                    SELECT rowid FROM orchestration_v2_projection_turn_items
+                    SELECT rowid FROM projection_turn_items
                     WHERE ${turnItemMatch(threadId, filter)}
                   )`
               }
@@ -324,13 +324,13 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
                 SELECT item.payload_json, tail.turn_item_id AS work_last_id,
                   deferred.last_ordinal AS work_last_ordinal, deferred.item_count AS work_item_count
                 FROM retained
-                CROSS JOIN orchestration_v2_projection_turn_items AS item
+                CROSS JOIN projection_turn_items AS item
                   ON item.rowid = retained.item_rowid
                 LEFT JOIN deferred_work deferred ON deferred.run_id = item.run_id
                   AND deferred.first_ordinal = item.ordinal
-                LEFT JOIN orchestration_v2_projection_turn_items tail
+                LEFT JOIN projection_turn_items tail
                   ON tail.turn_item_id = (
-                    SELECT turn_item_id FROM orchestration_v2_projection_turn_items
+                    SELECT turn_item_id FROM projection_turn_items
                     WHERE thread_id = item.thread_id AND ordinal = deferred.last_ordinal
                     ORDER BY turn_item_id DESC LIMIT 1
                   )
@@ -382,31 +382,31 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
             WITH RECURSIVE retained(node_id) AS (
               SELECT value FROM json_each(${cohortJson("nodeId")})
               UNION
-              SELECT node_id FROM orchestration_v2_projection_nodes AS live
+              SELECT node_id FROM projection_nodes AS live
                 ${LIVE_NODES_INDEX}
               WHERE thread_id = ${threadId} AND status IN ('pending','starting','running','waiting')
                 AND NOT ${todoListOfSettledRun(sql`live`)}
               UNION
-              SELECT root_node_id FROM orchestration_v2_projection_run_attempts
+              SELECT root_node_id FROM projection_run_attempts
               WHERE thread_id = ${threadId} AND (
                 status IN ('pending','starting','running','waiting')
                 OR run_id IN (SELECT value FROM json_each(${cohortRunIds})))
               UNION
-              SELECT json_extract(payload_json, '$.rootNodeId') FROM orchestration_v2_projection_runs
+              SELECT json_extract(payload_json, '$.rootNodeId') FROM projection_runs
               WHERE thread_id = ${threadId} AND (
                 status IN ('queued','starting','running','waiting')
                 OR run_id IN (SELECT value FROM json_each(${cohortRunIds})))
               UNION
-              SELECT node_id FROM orchestration_v2_projection_runtime_requests
+              SELECT node_id FROM projection_runtime_requests
               WHERE thread_id = ${threadId} AND status IN ('pending','waiting')
               UNION
-              SELECT parent_node_id FROM orchestration_v2_projection_subagents
+              SELECT parent_node_id FROM projection_subagents
               WHERE thread_id = ${threadId} AND status IN ('pending','starting','running','waiting')
               UNION
-              SELECT node_id FROM orchestration_v2_projection_provider_turns
+              SELECT node_id FROM projection_provider_turns
               WHERE thread_id = ${threadId} AND status IN ('starting','running','waiting')
               UNION
-              SELECT parent.parent_node_id FROM orchestration_v2_projection_nodes AS parent
+              SELECT parent.parent_node_id FROM projection_nodes AS parent
               INNER JOIN retained ON parent.node_id = retained.node_id
               WHERE parent.thread_id = ${threadId} AND parent.parent_node_id IS NOT NULL
             )
@@ -414,7 +414,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
             -- SQLite's temporary sort. The node read restores this order by key.
             SELECT retained.node_id
             FROM retained
-            LEFT JOIN orchestration_v2_projection_nodes AS node
+            LEFT JOIN projection_nodes AS node
               ON node.node_id = retained.node_id AND node.thread_id = ${threadId}
             WHERE retained.node_id IS NOT NULL
             ORDER BY COALESCE(node.started_at, ''), retained.node_id ASC
@@ -442,8 +442,8 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
             }>`
                 WITH latest_owner AS MATERIALIZED (
                   SELECT plan.plan_id, owner.run_id, owner.provider_thread_id
-                  FROM orchestration_v2_projection_plans AS plan
-                  INNER JOIN orchestration_v2_projection_runs AS owner
+                  FROM projection_plans AS plan
+                  INNER JOIN projection_runs AS owner
                     ON owner.thread_id = plan.thread_id AND owner.run_id = plan.run_id
                   WHERE plan.thread_id = ${threadId}
                     AND plan.kind = 'todo_list' AND plan.status <> 'superseded'
@@ -451,15 +451,15 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
                   LIMIT 1
                 )
                 SELECT COALESCE(CASE WHEN EXISTS (
-                  SELECT 1 FROM orchestration_v2_projection_plans
+                  SELECT 1 FROM projection_plans
                   WHERE thread_id = ${threadId} AND run_id = owner.run_id
                     AND kind = 'todo_list' AND status <> 'superseded'
                     AND plan_id <> owner.plan_id
                 ) THEN (
                   -- Plan UUIDs cannot order replacements within a run.
                   SELECT plan.plan_id
-                  FROM orchestration_v2_projection_turn_items AS item
-                  CROSS JOIN orchestration_v2_projection_plans AS plan
+                  FROM projection_turn_items AS item
+                  CROSS JOIN projection_plans AS plan
                     ON plan.plan_id = json_extract(item.payload_json, '$.planId')
                   WHERE item.run_id = owner.run_id AND item.thread_id = ${threadId}
                     AND item.type = 'todo_list'
@@ -469,7 +469,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
                   LIMIT 1
                 ) END, owner.plan_id) AS plan_id, owner.run_id, owner.provider_thread_id,
                 (
-                  SELECT MAX(plan_id) FROM orchestration_v2_projection_plans
+                  SELECT MAX(plan_id) FROM projection_plans
                   WHERE thread_id = ${threadId} AND run_id = owner.run_id
                 ) AS last_plan_id
                 FROM latest_owner AS owner
@@ -504,7 +504,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
           : window === undefined
             ? sql<PayloadRow>`
             SELECT payload_json
-            FROM orchestration_v2_projection_runs
+            FROM projection_runs
             WHERE ${threadColumn(
             filter?.latestRunLimit === undefined && filter?.includeLatestExecutedRun !== true
               ? filter?.runIds
@@ -515,7 +515,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
               filter?.latestRunLimit !== undefined
                 ? sql`AND run_id IN (
                       SELECT run_id FROM (
-                        SELECT run_id FROM orchestration_v2_projection_runs
+                        SELECT run_id FROM projection_runs
                         WHERE thread_id = ${threadId}
                         ORDER BY ordinal DESC
                         LIMIT ${filter.latestRunLimit}
@@ -524,7 +524,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
                       filter.runStatuses === undefined
                         ? sql``
                         : sql`UNION
-                      SELECT run_id FROM orchestration_v2_projection_runs
+                      SELECT run_id FROM projection_runs
                       WHERE thread_id = ${threadId}
                         AND status IN (SELECT value FROM json_each(${encodeIdList(filter.runStatuses)}))`
                     }
@@ -539,12 +539,12 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
                     ORDER BY +ordinal ASC`
                     : filter.includeLatestExecutedRun === true
                       ? sql`AND run_id IN (
-                      SELECT run_id FROM orchestration_v2_projection_runs
+                      SELECT run_id FROM projection_runs
                       WHERE thread_id = ${threadId}
                         AND status IN (SELECT value FROM json_each(${encodeIdList(filter.runStatuses)}))
                       UNION
                       SELECT run_id FROM (
-                        SELECT run_id FROM orchestration_v2_projection_runs
+                        SELECT run_id FROM projection_runs
                         WHERE thread_id = ${threadId}
                           AND status <> 'queued'
                           AND NOT (
@@ -560,7 +560,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
                     ORDER BY ordinal ASC`
                       : sql`AND (status IN (SELECT value FROM json_each(${encodeIdList(filter.runStatuses)}))
                     OR run_id = (
-                      SELECT run_id FROM orchestration_v2_projection_runs
+                      SELECT run_id FROM projection_runs
                       WHERE thread_id = ${threadId}
                         AND (status <> 'cancelled' OR json_extract(payload_json, '$.startedAt') IS NOT NULL)
                       ORDER BY ordinal DESC
@@ -570,7 +570,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
             }
           `
             : sql<PayloadRow>`
-            SELECT payload_json FROM orchestration_v2_projection_runs
+            SELECT payload_json FROM projection_runs
             WHERE thread_id = ${threadId}
               AND (status IN ('queued','starting','running','waiting')
                 OR run_id IN (SELECT value FROM json_each(${cohortRunIds}))
@@ -583,7 +583,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
                 -- Queued or cancelled turns must not hide the latest actual session.
                 OR run_id = ${latestTodoList?.run_id ?? null}
                 OR run_id = (
-                  SELECT run_id FROM orchestration_v2_projection_runs
+                  SELECT run_id FROM projection_runs
                   WHERE thread_id = ${threadId}
                     AND provider_thread_id IS NOT NULL
                     AND json_extract(payload_json, '$.startedAt') IS NOT NULL
@@ -599,14 +599,14 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
           : window === undefined
             ? sql<PayloadRow>`
             SELECT payload_json
-            FROM orchestration_v2_projection_run_attempts
+            FROM projection_run_attempts
             WHERE ${threadColumn(filter?.attemptIds)} = ${threadId}
               ${filter?.attemptIds === undefined ? sql`` : sql`AND attempt_id IN (SELECT value FROM json_each(${encodeIdList(filter.attemptIds)}))`}
               ${inRecentRuns("run_id")}
             ORDER BY run_id ASC, attempt_ordinal ASC
           `
             : sql<PayloadRow>`
-            SELECT payload_json FROM orchestration_v2_projection_run_attempts
+            SELECT payload_json FROM projection_run_attempts
             WHERE thread_id = ${threadId}
               AND (status IN ('pending','starting','running','waiting')
                 OR run_id IN (SELECT value FROM json_each(${cohortRunIds})))
@@ -618,14 +618,14 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
           : window === undefined
             ? sql<PayloadRow>`
             SELECT payload_json
-            FROM orchestration_v2_projection_nodes AS node
+            FROM projection_nodes AS node
             WHERE ${
             filter?.omitSettledLeafNodes === true
               ? // Seeks the kept nodes. One filter over the thread reads every settled leaf to
                 // drop it. The first predicate must match migration 083's index expression. A
                 // node's run is always a run of its own thread, and an active run is recent.
                 sql`node.rowid IN (
-                    SELECT rowid FROM orchestration_v2_projection_nodes
+                    SELECT rowid FROM projection_nodes
                       ${recentRunIndex("nodes_thread_run_idx")}
                     WHERE thread_id = ${threadId}
                       AND (kind IN ('tool_call', 'assistant_message', 'reasoning')
@@ -638,19 +638,19 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
                         // read here, so no settled subagent or node row is fetched.
                         sql`EXCEPT
                     SELECT settled_node.rowid
-                    FROM orchestration_v2_projection_subagents AS settled
-                      INDEXED BY orchestration_v2_projection_subagents_thread_idx
-                    CROSS JOIN orchestration_v2_projection_nodes AS settled_node
+                    FROM projection_subagents AS settled
+                      INDEXED BY projection_subagents_thread_idx
+                    CROSS JOIN projection_nodes AS settled_node
                       ON settled_node.node_id = settled.subagent_id
                     WHERE settled.thread_id = ${threadId}
                       AND settled.rowid NOT IN (${unsettledSubagentRowids(threadId)})`
                       : sql``
                   }
                     UNION ALL
-                    SELECT rowid FROM orchestration_v2_projection_nodes
+                    SELECT rowid FROM projection_nodes
                     WHERE thread_id = ${threadId}
                       AND run_id IN (
-                        SELECT run_id FROM orchestration_v2_projection_runs
+                        SELECT run_id FROM projection_runs
                         WHERE thread_id = ${threadId}
                           AND status IN ('queued', 'starting', 'running', 'waiting')
                       )
@@ -668,7 +668,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
             -- primary key instead of scanning every historical node in the thread.
             SELECT node.payload_json, retained.key AS position
             FROM json_each(${cohortNodeIds}) AS retained
-            CROSS JOIN orchestration_v2_projection_nodes AS node
+            CROSS JOIN projection_nodes AS node
               ON node.node_id = retained.value
             WHERE node.thread_id = ${threadId}
           `.pipe(
@@ -687,7 +687,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
           : window === undefined
             ? sql<PayloadRow>`
             SELECT payload_json
-            FROM orchestration_v2_projection_subagents AS subagent
+            FROM projection_subagents AS subagent
             WHERE ${threadColumn(filter?.subagentIds ?? filter?.subagentChildThreadIds)} = ${threadId}
               ${filter?.subagentIds === undefined ? sql`` : sql`AND subagent_id IN (SELECT value FROM json_each(${encodeIdList(filter.subagentIds)}))`}
               ${filter?.subagentChildThreadIds === undefined ? sql`` : sql`AND child_thread_id IN (SELECT value FROM json_each(${encodeIdList(filter.subagentChildThreadIds)}))`}
@@ -705,7 +705,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
             ORDER BY COALESCE(started_at, ''), subagent_id ASC
           `
             : sql<PayloadRow>`
-            SELECT payload_json FROM orchestration_v2_projection_subagents
+            SELECT payload_json FROM projection_subagents
             WHERE thread_id = ${threadId}
               AND (status IN ('pending','starting','running','waiting')
                 OR run_id IN (SELECT value FROM json_each(${cohortRunIds}))
@@ -717,18 +717,18 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
           : window === undefined
             ? sql<PayloadRow>`
             SELECT sessions.payload_json
-            FROM orchestration_v2_projection_provider_sessions AS sessions
-            INNER JOIN orchestration_v2_projection_provider_session_bindings AS bindings
+            FROM projection_provider_sessions AS sessions
+            INNER JOIN projection_provider_session_bindings AS bindings
               ON bindings.provider_session_id = sessions.provider_session_id
             WHERE bindings.thread_id = ${threadId}
             ORDER BY sessions.updated_at ASC, sessions.provider_session_id ASC
           `
             : sql<PayloadRow>`
             SELECT DISTINCT sessions.payload_json
-            FROM orchestration_v2_projection_provider_sessions AS sessions
-            INNER JOIN orchestration_v2_projection_provider_session_bindings AS bindings
+            FROM projection_provider_sessions AS sessions
+            INNER JOIN projection_provider_session_bindings AS bindings
               ON bindings.provider_session_id = sessions.provider_session_id
-            LEFT JOIN orchestration_v2_projection_provider_threads AS threads
+            LEFT JOIN projection_provider_threads AS threads
               ON threads.provider_session_id = sessions.provider_session_id
             WHERE bindings.thread_id = ${threadId}
               AND (sessions.status IN ('starting','running','waiting')
@@ -741,7 +741,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
           : window === undefined
             ? sql<PayloadRow>`
             SELECT payload_json
-            FROM orchestration_v2_projection_provider_threads
+            FROM projection_provider_threads
             WHERE ${
             filter?.omitSettledSubagentRecords === true
               ? // A dispatcher's settled tasks' provider threads belong to the child threads;
@@ -749,30 +749,30 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
                 // lack an owner or session, so ANALYZE rates those indexes as matching every
                 // row and SQLite scans for an OR of them; each union branch seeks instead.
                 sql`rowid IN (
-              SELECT rowid FROM orchestration_v2_projection_provider_threads
+              SELECT rowid FROM projection_provider_threads
               WHERE thread_id = ${threadId}
               UNION
-              SELECT rowid FROM orchestration_v2_projection_provider_threads
-                INDEXED BY orchestration_v2_projection_provider_threads_owner_idx
+              SELECT rowid FROM projection_provider_threads
+                INDEXED BY projection_provider_threads_owner_idx
               WHERE owner_node_id IN (${nodesOwningProviderThreads(threadId)})
               UNION
-              SELECT rowid FROM orchestration_v2_projection_provider_threads
+              SELECT rowid FROM projection_provider_threads
               WHERE provider_thread_id IN (
                 SELECT provider_thread_id
-                FROM orchestration_v2_projection_subagents
+                FROM projection_subagents
                 WHERE rowid IN (${unsettledSubagentRowids(threadId)})
                   AND provider_thread_id IS NOT NULL
               )
               UNION
-              SELECT rowid FROM orchestration_v2_projection_provider_threads AS shared
-                INDEXED BY orchestration_v2_projection_provider_threads_session_idx
+              SELECT rowid FROM projection_provider_threads AS shared
+                INDEXED BY projection_provider_threads_session_idx
               WHERE provider_session_id IN (
                   SELECT provider_session_id
-                  FROM orchestration_v2_projection_provider_session_bindings
+                  FROM projection_provider_session_bindings
                   WHERE thread_id = ${threadId}
                 )
                 AND EXISTS (
-                  SELECT 1 FROM orchestration_v2_projection_subagents AS owner
+                  SELECT 1 FROM projection_subagents AS owner
                   WHERE owner.provider_thread_id = shared.provider_thread_id
                     AND owner.thread_id = ${threadId}
                 )
@@ -781,7 +781,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
                OR owner_node_id IN (${nodesOwningProviderThreads(threadId)})
                OR provider_thread_id IN (
                  SELECT provider_thread_id
-                 FROM orchestration_v2_projection_subagents
+                 FROM projection_subagents
                  WHERE thread_id = ${threadId}
                    AND provider_thread_id IS NOT NULL
                ))`
@@ -790,7 +790,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
             ORDER BY COALESCE(first_run_ordinal, 0), provider_thread_id ASC
           `
             : sql<PayloadRow>`
-            SELECT payload_json FROM orchestration_v2_projection_provider_threads
+            SELECT payload_json FROM projection_provider_threads
             WHERE (thread_id = ${threadId} AND status = 'active')
               OR provider_thread_id IN (SELECT value FROM json_each(${cohortProviderThreadIds}))
               OR owner_node_id IN (SELECT value FROM json_each(${cohortNodeIds}))
@@ -809,14 +809,14 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
           : window === undefined
             ? sql<PayloadRow>`
             SELECT payload_json
-            FROM orchestration_v2_projection_provider_turns
+            FROM projection_provider_turns
             WHERE ${threadColumn(filter?.providerTurnIds ?? filter?.providerTurnAttemptIds)} = ${threadId}
               ${filter?.providerTurnIds === undefined ? sql`` : sql`AND provider_turn_id IN (SELECT value FROM json_each(${encodeIdList(filter.providerTurnIds)}))`}
               ${
               recentRunIds === null
                 ? sql``
                 : sql`AND run_attempt_id IN (
-                      SELECT attempt_id FROM orchestration_v2_projection_run_attempts
+                      SELECT attempt_id FROM projection_run_attempts
                       WHERE thread_id = ${threadId} ${inRecentRuns("run_id")})`
             }
               ${filter?.providerTurnAttemptIds === undefined ? sql`` : sql`AND run_attempt_id IN (SELECT value FROM json_each(${encodeIdList(filter.providerTurnAttemptIds)}))`}
@@ -831,7 +831,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
             }
           `
             : sql<PayloadRow>`
-            SELECT payload_json FROM orchestration_v2_projection_provider_turns
+            SELECT payload_json FROM projection_provider_turns
             WHERE thread_id = ${threadId}
               AND (status IN ('starting','running','waiting')
                 OR provider_turn_id IN (SELECT value FROM json_each(${cohortProviderTurnIds}))
@@ -844,13 +844,13 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
           : window === undefined
             ? sql<PayloadRow>`
             SELECT payload_json
-            FROM orchestration_v2_projection_runtime_requests
+            FROM projection_runtime_requests
             WHERE thread_id = ${threadId}
               ${filter?.runtimeRequestStatuses === undefined ? sql`` : sql`AND status IN (SELECT value FROM json_each(${encodeIdList(filter.runtimeRequestStatuses)}))`}
             ORDER BY created_at ASC, runtime_request_id ASC
           `
             : sql<PayloadRow>`
-            SELECT payload_json FROM orchestration_v2_projection_runtime_requests
+            SELECT payload_json FROM projection_runtime_requests
             WHERE thread_id = ${threadId}
               AND (status IN ('pending','waiting')
                 OR node_id IN (SELECT value FROM json_each(${cohortNodeIds}))
@@ -863,7 +863,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
           ? Effect.succeed([])
           : window === undefined
             ? sql<PayloadRow>`
-                SELECT payload_json FROM orchestration_v2_projection_messages
+                SELECT payload_json FROM projection_messages
                 ${recentRunIndex("messages_run_idx")}
                 WHERE ${recentRunIds === null ? threadColumn(filter?.messageIds) : sql.literal("thread_id")} = ${threadId}
                   ${inRecentRuns("run_id")}
@@ -880,13 +880,13 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
                 SELECT payload_json FROM (
                   SELECT message.payload_json, message.created_at, message.message_id
                   FROM json_each(${cohortMessageIds}) AS wanted
-                  CROSS JOIN orchestration_v2_projection_messages AS message
+                  CROSS JOIN projection_messages AS message
                     ON message.message_id = wanted.value
                   WHERE message.thread_id = ${threadId}
                   UNION
                   SELECT message.payload_json, message.created_at, message.message_id
-                  FROM orchestration_v2_projection_runs AS run
-                  CROSS JOIN orchestration_v2_projection_messages AS message
+                  FROM projection_runs AS run
+                  CROSS JOIN projection_messages AS message
                     ON message.run_id = run.run_id
                   WHERE run.thread_id = ${threadId}
                     AND run.status IN ('queued', 'starting', 'running', 'waiting')
@@ -898,11 +898,11 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
           ? Effect.succeed([])
           : window === undefined
             ? sql<PayloadRow>`
-                SELECT payload_json FROM orchestration_v2_projection_plans
+                SELECT payload_json FROM projection_plans
                 WHERE thread_id = ${threadId} ORDER BY plan_id ASC
               `
             : sql<PayloadRow>`
-                SELECT payload_json FROM orchestration_v2_projection_plans AS plan
+                SELECT payload_json FROM projection_plans AS plan
                 WHERE plan.thread_id = ${threadId}
                   AND (
                     (plan.status = 'active' AND NOT ${todoListOfSettledRun(sql`plan`)})
@@ -921,12 +921,12 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
           : window === undefined
             ? sql<PayloadRow>`
             SELECT payload_json
-            FROM orchestration_v2_projection_checkpoint_scopes
+            FROM projection_checkpoint_scopes
             WHERE thread_id = ${threadId}
             ORDER BY ordinal_within_parent ASC, scope_id ASC
           `
             : sql<PayloadRow>`
-            SELECT payload_json FROM orchestration_v2_projection_checkpoint_scopes
+            SELECT payload_json FROM projection_checkpoint_scopes
             WHERE thread_id = ${threadId}
               AND (run_id IN (SELECT value FROM json_each(${cohortRunIds}))
                 OR node_id IN (SELECT value FROM json_each(${cohortNodeIds}))
@@ -941,19 +941,19 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
           : window === undefined
             ? sql<PayloadRow>`
             SELECT payload_json
-            FROM orchestration_v2_projection_checkpoints
+            FROM projection_checkpoints
             WHERE ${threadColumn(filter?.checkpointIds)} = ${threadId}
               ${filter?.checkpointIds === undefined ? sql`` : sql`AND checkpoint_id IN (SELECT value FROM json_each(${encodeIdList(filter.checkpointIds)}))`}
             ORDER BY scope_id ASC, ordinal_within_scope ASC
           `
             : sql<PayloadRow>`
-            SELECT payload_json FROM orchestration_v2_projection_checkpoints
+            SELECT payload_json FROM projection_checkpoints
             WHERE thread_id = ${threadId}
               AND (status IN ('pending','capturing')
                 OR (run_id IS NULL AND ordinal_within_scope = 0 AND status = 'ready')
                 -- The diff of the last finished turn stays in reach while a long run is at work.
                 OR checkpoint_id = (
-                  SELECT checkpoint_id FROM orchestration_v2_projection_checkpoints
+                  SELECT checkpoint_id FROM projection_checkpoints
                   WHERE thread_id = ${threadId} AND status = 'ready'
                     AND app_run_ordinal IS NOT NULL
                   ORDER BY app_run_ordinal DESC LIMIT 1
@@ -967,13 +967,13 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
           ? Effect.succeed([])
           : window === undefined
             ? sql<PayloadRow>`
-                SELECT payload_json FROM orchestration_v2_projection_context_handoffs
+                SELECT payload_json FROM projection_context_handoffs
                 WHERE thread_id = ${threadId} ORDER BY rowid ASC
               `
             : sql<PayloadRow>`
                 -- Megabytes on a long thread, and projectContextHandoffForWire drops both.
                 SELECT json_remove(payload_json, '$.history', '$.delivery') AS payload_json
-                FROM orchestration_v2_projection_context_handoffs AS handoff
+                FROM projection_context_handoffs AS handoff
                 WHERE handoff.thread_id = ${threadId}
                   AND (
                     handoff.status IN ('pending', 'ready')
@@ -988,12 +988,12 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
           : window === undefined
             ? sql<PayloadRow>`
             SELECT payload_json
-            FROM orchestration_v2_projection_context_transfers
+            FROM projection_context_transfers
             WHERE source_thread_id = ${threadId} OR target_thread_id = ${threadId}
             ORDER BY rowid ASC
           `
             : sql<PayloadRow>`
-            SELECT payload_json FROM orchestration_v2_projection_context_transfers
+            SELECT payload_json FROM projection_context_transfers
             WHERE (source_thread_id = ${threadId} OR target_thread_id = ${threadId})
               AND (status IN ('pending','running','waiting')
                 OR target_run_id IN (SELECT value FROM json_each(${cohortRunIds})))
@@ -1068,7 +1068,7 @@ export const makeCanonicalProjection = (ctx: ProjectionSql & RetainedWindow) => 
         // any, even the IN order, silently drops the index. ProjectionStore.test.ts asserts the plan.
         const rows = yield* sql<{ message_id: string; ordinal: number }>`
             SELECT json_extract(payload_json, '$.messageId') AS message_id, MIN(ordinal) AS ordinal
-            FROM orchestration_v2_projection_turn_items
+            FROM projection_turn_items
             WHERE thread_id = ${threadId} AND type IN ('user_message', 'assistant_message')
               AND json_valid(payload_json)
               ${loadedMessageIds === undefined ? sql`` : sql`AND json_extract(payload_json, '$.messageId') IN (SELECT value FROM json_each(${encodeIdList(loadedMessageIds)}))`}

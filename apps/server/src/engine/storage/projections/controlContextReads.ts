@@ -53,49 +53,49 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
         Effect.gen(function* () {
           const thread = yield* getThread(threadId);
           const runs = yield* sql<PayloadRow>`
-              SELECT payload_json FROM orchestration_v2_projection_runs
+              SELECT payload_json FROM projection_runs
               WHERE thread_id = ${threadId} ORDER BY ordinal ASC
             `.pipe(Effect.flatMap(decodeRows(decodeRunPayload, threadId)));
           const attempts = yield* sql<PayloadRow>`
-              SELECT payload_json FROM orchestration_v2_projection_run_attempts
+              SELECT payload_json FROM projection_run_attempts
               WHERE thread_id = ${threadId} ORDER BY run_id ASC, attempt_ordinal ASC
             `.pipe(Effect.flatMap(decodeRows(decodeRunAttemptPayload, threadId)));
           const nodes = yield* sql<PayloadRow>`
-              SELECT payload_json FROM orchestration_v2_projection_nodes
+              SELECT payload_json FROM projection_nodes
               -- Look up the root node by key, not every node in the thread.
-              INDEXED BY sqlite_autoindex_orchestration_v2_projection_nodes_1
-              WHERE thread_id = ${threadId} AND node_id IN (SELECT json_extract(payload_json, '$.rootNodeId') FROM orchestration_v2_projection_runs WHERE thread_id = ${threadId} AND run_id = ${runId}) ORDER BY node_id ASC
+              INDEXED BY sqlite_autoindex_projection_nodes_1
+              WHERE thread_id = ${threadId} AND node_id IN (SELECT json_extract(payload_json, '$.rootNodeId') FROM projection_runs WHERE thread_id = ${threadId} AND run_id = ${runId}) ORDER BY node_id ASC
             `.pipe(Effect.flatMap(decodeRows(decodeNodePayload, threadId)));
           // Only the completed provider-native ones are routed. A long thread holds thousands of delegated ones.
           const subagents = yield* sql<PayloadRow>`
-              SELECT payload_json FROM orchestration_v2_projection_subagents
+              SELECT payload_json FROM projection_subagents
               WHERE thread_id = ${threadId} AND origin = 'provider_native' AND status = 'completed' ORDER BY subagent_id ASC
             `.pipe(Effect.flatMap(decodeRows(decodeSubagentPayload, threadId)));
           const providerThreads = yield* sql<PayloadRow>`
-              SELECT payload_json FROM orchestration_v2_projection_provider_threads
+              SELECT payload_json FROM projection_provider_threads
               WHERE thread_id = ${threadId} ORDER BY COALESCE(first_run_ordinal, 0), provider_thread_id ASC
             `.pipe(Effect.flatMap(decodeRows(decodeProviderThreadPayload, threadId)));
           const providerTurns = yield* sql<PayloadRow>`
-              SELECT payload_json FROM orchestration_v2_projection_provider_turns
+              SELECT payload_json FROM projection_provider_turns
               WHERE thread_id = ${threadId} ORDER BY provider_thread_id ASC, ordinal ASC
             `.pipe(Effect.flatMap(decodeRows(decodeProviderTurnPayload, threadId)));
           const checkpointScopes = yield* sql<PayloadRow>`
-              SELECT payload_json FROM orchestration_v2_projection_checkpoint_scopes
+              SELECT payload_json FROM projection_checkpoint_scopes
               WHERE thread_id = ${threadId} AND scope_id IN ${sql.in(nodes.flatMap((node) => (node.checkpointScopeId === null ? [] : [node.checkpointScopeId])))} ORDER BY ordinal_within_parent ASC, scope_id ASC
             `.pipe(Effect.flatMap(decodeRows(decodeCheckpointScopePayload, threadId)));
           const contextHandoffs = yield* sql<PayloadRow>`
-              SELECT payload_json FROM orchestration_v2_projection_context_handoffs
+              SELECT payload_json FROM projection_context_handoffs
               WHERE thread_id = ${threadId} ORDER BY rowid ASC
             `.pipe(Effect.flatMap(decodeRows(decodeContextHandoffPayload, threadId)));
           const turnItems = yield* sql<PayloadRow>`
-              SELECT payload_json FROM orchestration_v2_projection_turn_items
+              SELECT payload_json FROM projection_turn_items
               -- Look up one run's items by key, not by walking the thread's whole history in ordinal order.
-              INDEXED BY orchestration_v2_projection_turn_items_run_ordinal_idx
+              INDEXED BY projection_turn_items_run_ordinal_idx
               WHERE thread_id = ${threadId} AND run_id = ${runId} ORDER BY ordinal ASC, turn_item_id ASC
             `.pipe(Effect.flatMap(decodeRows(decodeTurnItemPayload, threadId)));
           const providerSessions = yield* sql<PayloadRow>`
-              SELECT sessions.payload_json FROM orchestration_v2_projection_provider_sessions AS sessions
-              INNER JOIN orchestration_v2_projection_provider_session_bindings AS bindings
+              SELECT sessions.payload_json FROM projection_provider_sessions AS sessions
+              INNER JOIN projection_provider_session_bindings AS bindings
                 ON bindings.provider_session_id = sessions.provider_session_id
               WHERE bindings.thread_id = ${threadId}
               ORDER BY sessions.updated_at ASC, sessions.provider_session_id ASC
@@ -112,16 +112,16 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
           // Earlier slash command turns defer context too; isSlashCommandMessage narrows the match.
           const messages = yield* sql<PayloadRow>`
               SELECT payload_json FROM (
-                SELECT payload_json, created_at, message_id FROM orchestration_v2_projection_messages
+                SELECT payload_json, created_at, message_id FROM projection_messages
                 WHERE thread_id = ${threadId} AND message_id IN ${sql.in(messageIds)}
                 UNION
-                SELECT payload_json, created_at, message_id FROM orchestration_v2_projection_messages
+                SELECT payload_json, created_at, message_id FROM projection_messages
                 WHERE thread_id = ${threadId} AND ${sql.literal(DEFERRED_COMMAND_MESSAGE_CONDITION)}
               ) ORDER BY created_at ASC, message_id ASC
             `.pipe(Effect.flatMap(decodeRows(decodeMessagePayload, threadId)));
           const conversation = yield* sql<{ present: number }>`
               SELECT EXISTS(
-                SELECT 1 FROM orchestration_v2_projection_messages
+                SELECT 1 FROM projection_messages
                 WHERE thread_id = ${threadId} AND role = 'user'
                     AND (lower(trim(json_extract(payload_json, '$.text'), ${JAVASCRIPT_TRIM_WHITESPACE})) <> '/compact'
                       OR json_array_length(payload_json, '$.attachments') > 0)
@@ -157,7 +157,7 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
   )(
     function* (threadId, runIds) {
       const rows = yield* sql<PayloadRow>`
-          SELECT payload_json FROM orchestration_v2_projection_turn_items
+          SELECT payload_json FROM projection_turn_items
           WHERE thread_id = ${threadId}
             AND type IN ('user_message','assistant_message','command_execution','error',
               'run_interrupt_result','file_change','proposed_plan')
@@ -178,7 +178,7 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
       .withTransaction(
         Effect.gen(function* () {
           const rows = yield* sql<PayloadRow>`
-          SELECT payload_json FROM orchestration_v2_projection_runtime_requests
+          SELECT payload_json FROM projection_runtime_requests
           WHERE thread_id = ${threadId} AND provider_turn_id = ${providerTurnId}
             AND kind = 'user_input' AND status = 'pending'
         `;
@@ -188,14 +188,14 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
           )(rows)).filter((request) => request.responseCapability.type !== "message");
           if (runtimeRequests.length === 0) return { runtimeRequests, nodes: [], turnItems: [] };
           const nodeRows = yield* sql<PayloadRow>`
-          SELECT payload_json FROM orchestration_v2_projection_nodes
+          SELECT payload_json FROM projection_nodes
           WHERE thread_id = ${threadId} AND ${sql.in(
           "node_id",
           runtimeRequests.map((request) => request.nodeId),
         )}
         `;
           const itemRows = yield* sql<PayloadRow>`
-          SELECT payload_json FROM orchestration_v2_projection_turn_items
+          SELECT payload_json FROM projection_turn_items
           WHERE thread_id = ${threadId} AND provider_turn_id = ${providerTurnId}
             AND type = 'user_input_request'
         `;
@@ -217,7 +217,7 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
         Effect.gen(function* () {
           yield* requireThread(threadId);
           const rows =
-            yield* sql<PayloadRow>`SELECT payload_json FROM orchestration_v2_projection_plans
+            yield* sql<PayloadRow>`SELECT payload_json FROM projection_plans
           WHERE thread_id = ${threadId} AND plan_id = ${planId}`;
           return rows[0] === undefined ? undefined : yield* decodePlanJson(rows[0].payload_json);
         }),
@@ -229,10 +229,10 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
       function* (threadId, requestId, resultId) {
         const rows = yield* sql<{ pending: number }>`
         SELECT EXISTS (
-          SELECT 1 FROM orchestration_v2_projection_turn_items
+          SELECT 1 FROM projection_turn_items
           WHERE thread_id = ${threadId} AND turn_item_id = ${requestId}
         ) AND NOT EXISTS (
-          SELECT 1 FROM orchestration_v2_projection_turn_items
+          SELECT 1 FROM projection_turn_items
           WHERE thread_id = ${threadId} AND turn_item_id = ${resultId}
         ) AS pending
       `;
@@ -249,7 +249,7 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
       yield* requireThread(threadId);
       // The literal type lets SQLite use the partial stop-request index.
       const rows = yield* sql<{ readonly found: number }>`
-          SELECT 1 AS found FROM orchestration_v2_projection_turn_items
+          SELECT 1 AS found FROM projection_turn_items
           WHERE thread_id = ${threadId} AND run_id = ${runId} AND type = 'run_interrupt_request'
           LIMIT 1`;
       return rows.length > 0;
@@ -267,7 +267,7 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
       const cache = (yield* ProviderBatchProjectionState)?.nodeReads;
       if (cache?.has(node.id)) return cache.get(node.id) === payloadJson;
       const rows = yield* sql<PayloadRow>`
-          SELECT payload_json FROM orchestration_v2_projection_nodes WHERE node_id = ${node.id}
+          SELECT payload_json FROM projection_nodes WHERE node_id = ${node.id}
         `;
       cache?.set(node.id, rows[0]?.payload_json);
       return rows[0]?.payload_json === payloadJson;
@@ -281,7 +281,7 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
         Effect.gen(function* () {
           yield* requireThread(threadId);
           const rows = yield* sql<PayloadRow>`
-          SELECT payload_json FROM orchestration_v2_projection_runtime_requests
+          SELECT payload_json FROM projection_runtime_requests
           WHERE thread_id = ${threadId} AND runtime_request_id = ${requestId}
         `;
           return rows[0] === undefined
@@ -300,21 +300,21 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
         Effect.gen(function* () {
           yield* requireThread(threadId);
           const [threadRows, turnRows, attemptRows, messageRows] = yield* Effect.all([
-            sql<PayloadRow>`SELECT payload_json FROM orchestration_v2_projection_provider_threads
+            sql<PayloadRow>`SELECT payload_json FROM projection_provider_threads
             WHERE provider_thread_id = ${target.providerThreadId} AND (
               thread_id = ${threadId}
               OR owner_node_id IN (${nodesOwningProviderThreads(threadId)})
-              OR provider_thread_id IN (SELECT provider_thread_id FROM orchestration_v2_projection_subagents WHERE thread_id = ${threadId})
+              OR provider_thread_id IN (SELECT provider_thread_id FROM projection_subagents WHERE thread_id = ${threadId})
             )`,
-            sql<PayloadRow>`SELECT payload_json FROM orchestration_v2_projection_provider_turns
+            sql<PayloadRow>`SELECT payload_json FROM projection_provider_turns
             WHERE thread_id = ${threadId} AND provider_turn_id = ${target.providerTurnId}`,
             target.attemptId === undefined
               ? Effect.succeed([] as ReadonlyArray<PayloadRow>)
-              : sql<PayloadRow>`SELECT payload_json FROM orchestration_v2_projection_run_attempts
+              : sql<PayloadRow>`SELECT payload_json FROM projection_run_attempts
               WHERE thread_id = ${threadId} AND attempt_id = ${target.attemptId}`,
             target.messageId === undefined
               ? Effect.succeed([] as ReadonlyArray<PayloadRow>)
-              : sql<PayloadRow>`SELECT payload_json FROM orchestration_v2_projection_messages
+              : sql<PayloadRow>`SELECT payload_json FROM projection_messages
               WHERE thread_id = ${threadId} AND message_id = ${target.messageId}`,
           ]);
           const providerThread =
@@ -336,7 +336,7 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
           let run: Run | undefined;
           if (target.messageId !== undefined && providerTurn !== undefined) {
             const rows =
-              yield* sql<PayloadRow>`SELECT payload_json FROM orchestration_v2_projection_runs
+              yield* sql<PayloadRow>`SELECT payload_json FROM projection_runs
             WHERE thread_id = ${threadId} AND json_extract(payload_json, '$.activeAttemptId') IS ${providerTurn.runAttemptId}
             ORDER BY ordinal ASC LIMIT 1`;
             if (rows[0] !== undefined) run = yield* decodeRunPayload(rows[0].payload_json);
@@ -352,16 +352,16 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
         Effect.gen(function* () {
           yield* requireThread(threadId);
           const rows =
-            yield* sql<PayloadRow>`SELECT payload_json FROM orchestration_v2_projection_runs
+            yield* sql<PayloadRow>`SELECT payload_json FROM projection_runs
           WHERE thread_id = ${threadId} AND status = 'running' ORDER BY ordinal ASC LIMIT 1`;
           const run =
             rows[0] === undefined ? undefined : yield* decodeRunPayload(rows[0].payload_json);
           if (run === undefined)
             return { run, providerThread: undefined, providerTurn: undefined };
           const threadRows =
-            yield* sql<PayloadRow>`SELECT payload_json FROM orchestration_v2_projection_provider_threads WHERE provider_thread_id = ${run.providerThreadId}`;
+            yield* sql<PayloadRow>`SELECT payload_json FROM projection_provider_threads WHERE provider_thread_id = ${run.providerThreadId}`;
           const turnRows =
-            yield* sql<PayloadRow>`SELECT payload_json FROM orchestration_v2_projection_provider_turns
+            yield* sql<PayloadRow>`SELECT payload_json FROM projection_provider_turns
           WHERE provider_thread_id = ${run.providerThreadId}
             AND run_attempt_id = ${run.activeAttemptId}
             AND node_id = ${run.rootNodeId}
@@ -390,8 +390,8 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
         Effect.gen(function* () {
           const thread = yield* getThread(threadId);
           const sessionRows = yield* sql<PayloadRow>`
-          SELECT session.payload_json FROM orchestration_v2_projection_provider_sessions AS session
-          JOIN orchestration_v2_projection_provider_session_bindings AS binding
+          SELECT session.payload_json FROM projection_provider_sessions AS session
+          JOIN projection_provider_session_bindings AS binding
             ON binding.provider_session_id = session.provider_session_id
           WHERE binding.thread_id = ${threadId}
           ORDER BY session.updated_at ASC, session.provider_session_id ASC
@@ -400,10 +400,10 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
             targetInstanceId === undefined
               ? []
               : yield* sql<PayloadRow>`
-          SELECT payload_json FROM orchestration_v2_projection_provider_threads
+          SELECT payload_json FROM projection_provider_threads
           WHERE provider_thread_id = ${thread.activeProviderThreadId}
              OR provider_thread_id = (
-               SELECT provider_thread_id FROM orchestration_v2_projection_provider_threads
+               SELECT provider_thread_id FROM projection_provider_threads
                WHERE thread_id = ${threadId} AND owner_node_id IS NULL
                  AND provider_instance_id = ${targetInstanceId}
                ORDER BY updated_at DESC, provider_thread_id ASC LIMIT 1
@@ -434,10 +434,10 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
           if (request === undefined)
             return { request, node: undefined, item: undefined, session: undefined };
           const nodeRows =
-            yield* sql<PayloadRow>`SELECT payload_json FROM orchestration_v2_projection_nodes
+            yield* sql<PayloadRow>`SELECT payload_json FROM projection_nodes
           WHERE thread_id = ${threadId} AND node_id = ${request.nodeId}`;
           const itemRows =
-            yield* sql<PayloadRow>`SELECT payload_json FROM orchestration_v2_projection_turn_items
+            yield* sql<PayloadRow>`SELECT payload_json FROM projection_turn_items
           WHERE thread_id = ${threadId} AND node_id = ${request.nodeId} AND type IN ('approval_request', 'user_input_request')
             AND json_extract(payload_json, '$.requestId') = ${requestId}
           ORDER BY ordinal ASC LIMIT 1`;
@@ -445,8 +445,8 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
             request.responseCapability.type !== "live"
               ? []
               : yield* sql<PayloadRow>`
-          SELECT session.payload_json FROM orchestration_v2_projection_provider_sessions AS session
-          JOIN orchestration_v2_projection_provider_session_bindings AS binding
+          SELECT session.payload_json FROM projection_provider_sessions AS session
+          JOIN projection_provider_session_bindings AS binding
             ON binding.provider_session_id = session.provider_session_id
           WHERE binding.thread_id = ${threadId} AND session.provider_session_id = ${request.responseCapability.providerSessionId}`;
           return {
@@ -476,13 +476,13 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
       .withTransaction(
         Effect.gen(function* () {
           const threadRows = yield* sql<{ readonly thread_id: string }>`
-          SELECT thread_id FROM orchestration_v2_projection_threads
+          SELECT thread_id FROM projection_threads
           WHERE thread_id = ${threadId} LIMIT 1`;
           if (threadRows[0] === undefined) {
             return yield* new ProjectionStoreThreadNotFoundError({ threadId });
           }
           const runRows = yield* sql<PayloadRow>`
-          SELECT payload_json FROM orchestration_v2_projection_runs
+          SELECT payload_json FROM projection_runs
           WHERE thread_id = ${threadId} AND run_id = ${target.runId}`;
           const run =
             runRows[0] === undefined
@@ -495,17 +495,17 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
             providerRows,
             preservedRows,
           ] = yield* Effect.all([
-            sql<PayloadRow>`SELECT payload_json FROM orchestration_v2_projection_nodes
+            sql<PayloadRow>`SELECT payload_json FROM projection_nodes
             WHERE thread_id = ${threadId} AND node_id = ${run?.rootNodeId ?? null}`,
-            sql<PayloadRow>`SELECT payload_json FROM orchestration_v2_projection_checkpoint_scopes
+            sql<PayloadRow>`SELECT payload_json FROM projection_checkpoint_scopes
             WHERE thread_id = ${threadId} AND scope_id = ${target.scopeId}`,
-            sql<PayloadRow>`SELECT payload_json FROM orchestration_v2_projection_provider_threads
+            sql<PayloadRow>`SELECT payload_json FROM projection_provider_threads
             WHERE provider_thread_id = ${run?.providerThreadId ?? null}
               AND (thread_id = ${threadId}
                 OR owner_node_id IN (${nodesOwningProviderThreads(threadId)})
-                OR provider_thread_id IN (SELECT provider_thread_id FROM orchestration_v2_projection_subagents WHERE thread_id = ${threadId}))`,
+                OR provider_thread_id IN (SELECT provider_thread_id FROM projection_subagents WHERE thread_id = ${threadId}))`,
             sql<{ readonly ordinal: number }>`SELECT ordinal_within_scope AS ordinal
-            FROM orchestration_v2_projection_checkpoints
+            FROM projection_checkpoints
             WHERE thread_id = ${threadId} AND scope_id = ${target.scopeId}
               AND ${preservedCheckpoint}`,
           ]);
@@ -538,14 +538,14 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
         Effect.gen(function* () {
           const thread = yield* getThread(threadId);
           const [providerRows, checkpointRows, scopeRows] = yield* Effect.all([
-            sql<PayloadRow>`SELECT payload_json FROM orchestration_v2_projection_provider_threads
+            sql<PayloadRow>`SELECT payload_json FROM projection_provider_threads
             WHERE provider_thread_id = ${target.providerThreadId}
               AND (thread_id = ${threadId}
                 OR owner_node_id IN (${nodesOwningProviderThreads(threadId)})
-                OR provider_thread_id IN (SELECT provider_thread_id FROM orchestration_v2_projection_subagents WHERE thread_id = ${threadId}))`,
-            sql<PayloadRow>`SELECT payload_json FROM orchestration_v2_projection_checkpoints
+                OR provider_thread_id IN (SELECT provider_thread_id FROM projection_subagents WHERE thread_id = ${threadId}))`,
+            sql<PayloadRow>`SELECT payload_json FROM projection_checkpoints
             WHERE thread_id = ${threadId} AND checkpoint_id = ${target.checkpointId}`,
-            sql<PayloadRow>`SELECT payload_json FROM orchestration_v2_projection_checkpoint_scopes
+            sql<PayloadRow>`SELECT payload_json FROM projection_checkpoint_scopes
             WHERE thread_id = ${threadId} AND scope_id = ${target.scopeId}`,
           ]);
           const providerThread =
@@ -589,45 +589,45 @@ export const makeControlContextReads = (ctx: ProjectionSql & RecordReads) => {
           const [attemptRows, runRows, sessionRows, rolledBackAttempts, staleRows] =
             yield* Effect.all([
               sql`SELECT attempt.attempt_id AS id, attempt.provider_turn_id AS "providerTurnId"
-            FROM orchestration_v2_projection_run_attempts AS attempt
-            JOIN orchestration_v2_projection_runs AS run
+            FROM projection_run_attempts AS attempt
+            JOIN projection_runs AS run
               ON attempt.attempt_id = json_extract(run.payload_json, '$.activeAttemptId')
             WHERE run.thread_id = ${threadId} AND run.ordinal = ${targetOrdinal}
               AND run.status != 'rolled_back' AND attempt.thread_id = ${threadId}`,
-              sql<PayloadRow>`SELECT payload_json FROM orchestration_v2_projection_runs
+              sql<PayloadRow>`SELECT payload_json FROM projection_runs
             WHERE thread_id = ${threadId} AND ordinal > ${targetOrdinal}
               AND status IN ('completed', 'interrupted', 'failed', 'cancelled')
             ORDER BY ordinal ASC`,
               sql<PayloadRow>`SELECT session.payload_json
-            FROM orchestration_v2_projection_provider_sessions AS session
-            JOIN orchestration_v2_projection_provider_session_bindings AS binding
+            FROM projection_provider_sessions AS session
+            JOIN projection_provider_session_bindings AS binding
               ON binding.provider_session_id = session.provider_session_id
             WHERE binding.thread_id = ${threadId}
               AND session.provider_session_id = ${providerThread.providerSessionId}`,
               sql<{ readonly id: RunAttemptId }>`SELECT attempt.attempt_id AS id
-            FROM orchestration_v2_projection_run_attempts AS attempt
-            JOIN orchestration_v2_projection_runs AS run ON run.run_id = attempt.run_id
+            FROM projection_run_attempts AS attempt
+            JOIN projection_runs AS run ON run.run_id = attempt.run_id
             WHERE run.thread_id = ${threadId} AND run.status = 'rolled_back'
               AND attempt.thread_id = ${threadId}`,
-              sql<PayloadRow>`SELECT payload_json FROM orchestration_v2_projection_checkpoints
+              sql<PayloadRow>`SELECT payload_json FROM projection_checkpoints
             WHERE thread_id = ${threadId} AND status = 'ready'
               AND ((scope_id = ${scope.id} AND app_run_ordinal > ${targetOrdinal})
                 -- Repository checkpoints carry no app run ordinal; theirs is the run's ordinal.
                 OR (ordinal_within_scope > ${targetOrdinal} AND scope_id IN (
-                  SELECT scope_id FROM orchestration_v2_projection_checkpoint_scopes
+                  SELECT scope_id FROM projection_checkpoint_scopes
                   WHERE thread_id = ${threadId} AND kind = 'manual')))
             ORDER BY scope_id = ${scope.id} DESC, scope_id ASC, ordinal_within_scope ASC`,
             ]);
           const targetAttempt = (yield* decodeRollbackTargetAttempts(attemptRows))[0];
           const runsToRollback = yield* decodeRows(decodeRunPayload, threadId)(runRows);
           const [nodeRows, turnRows] = yield* Effect.all([
-            sql<PayloadRow>`SELECT payload_json FROM orchestration_v2_projection_nodes
+            sql<PayloadRow>`SELECT payload_json FROM projection_nodes
             WHERE thread_id = ${threadId} AND ${sql.in(
             "node_id",
             runsToRollback.map((run) => run.rootNodeId),
           )}
             ORDER BY node_id ASC`,
-            sql<PayloadRow>`SELECT payload_json FROM orchestration_v2_projection_provider_turns
+            sql<PayloadRow>`SELECT payload_json FROM projection_provider_turns
             WHERE thread_id = ${threadId} AND (
               provider_thread_id = ${providerThread.id}
               OR provider_turn_id = ${targetAttempt?.providerTurnId ?? null}

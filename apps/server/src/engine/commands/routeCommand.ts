@@ -105,9 +105,9 @@ export const makeCommandRouter = (
     command: ServerCommand,
   ): Effect.fn.Return<CommandOutcome, OrchestratorError> {
     yield* Effect.annotateCurrentSpan({
-      "orchestration_v2.command_id": command.commandId,
-      "orchestration_v2.command_type": command.type,
-      "orchestration_v2.thread_id": commandThreadId(command),
+      "engine.command_id": command.commandId,
+      "engine.command_type": command.type,
+      "engine.thread_id": commandThreadId(command),
     });
 
     const events = yield* Ref.make<Array<DomainEvent>>([]);

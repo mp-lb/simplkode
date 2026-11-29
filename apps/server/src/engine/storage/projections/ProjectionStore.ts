@@ -90,7 +90,7 @@ export {
   writeThreadTouches,
 } from "./providerBatchProjection.ts";
 export {
-  ORCHESTRATION_V2_PROJECTION_SCHEMA_VERSION,
+  PROJECTION_SCHEMA_VERSION,
   encodeProviderThreadPayload,
   encodeSubagentPayload,
   encodeTurnItemPayload,

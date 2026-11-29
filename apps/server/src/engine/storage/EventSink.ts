@@ -405,7 +405,7 @@ const layerBase: Layer.Layer<
     const recordProjectedSequence = Effect.fnUntraced(function* (sequence: number) {
       const now = DateTime.formatIso(yield* DateTime.now);
       yield* sql`
-        INSERT INTO orchestration_v2_projection_metadata (
+        INSERT INTO projection_metadata (
           projection_name,
           schema_version,
           last_sequence,
@@ -413,7 +413,7 @@ const layerBase: Layer.Layer<
         )
         VALUES (
           'thread-projections',
-          ${ProjectionStore.ORCHESTRATION_V2_PROJECTION_SCHEMA_VERSION},
+          ${ProjectionStore.PROJECTION_SCHEMA_VERSION},
           ${sequence},
           ${now}
         )
@@ -467,9 +467,9 @@ const layerBase: Layer.Layer<
       input: Parameters<EventSinkShape["writeWithEffects"]>[0],
     ) {
       yield* Effect.annotateCurrentSpan({
-        "orchestration_v2.command_id": input.commandId ?? null,
-        "orchestration_v2.event_count": input.events.length,
-        "orchestration_v2.thread_id": input.events[0]?.threadId ?? null,
+        "engine.command_id": input.commandId ?? null,
+        "engine.event_count": input.events.length,
+        "engine.thread_id": input.events[0]?.threadId ?? null,
       });
 
       const batch = yield* CurrentProviderBatch;
@@ -482,7 +482,7 @@ const layerBase: Layer.Layer<
           if (imported?.nativeThreadRef != null) {
             const owners = yield* sql`
               SELECT provider_thread_id
-              FROM orchestration_v2_projection_provider_threads
+              FROM projection_provider_threads
               WHERE driver = ${imported.driver}
                 AND provider_instance_id = ${imported.providerInstanceId}
                 AND thread_id IS NOT ${imported.appThreadId}
@@ -523,10 +523,10 @@ const layerBase: Layer.Layer<
     const writeIfRunCurrentEffect = Effect.fn("engine.EventSink.writeIfRunCurrent")(
       function* (input: Parameters<EventSinkShape["writeIfRunCurrent"]>[0]) {
         yield* Effect.annotateCurrentSpan({
-          "orchestration_v2.command_id": input.commandId ?? null,
-          "orchestration_v2.event_count": input.events.length,
-          "orchestration_v2.run_id": input.runId,
-          "orchestration_v2.thread_id": input.threadId,
+          "engine.command_id": input.commandId ?? null,
+          "engine.event_count": input.events.length,
+          "engine.run_id": input.runId,
+          "engine.thread_id": input.threadId,
         });
 
         return yield* commitThenPublish(
@@ -539,7 +539,7 @@ const layerBase: Layer.Layer<
             SELECT
               status,
               json_extract(payload_json, '$.activeAttemptId') AS active_attempt_id
-            FROM orchestration_v2_projection_runs
+            FROM projection_runs
             WHERE run_id = ${input.runId}
               AND thread_id = ${input.threadId}
             LIMIT 1
@@ -559,10 +559,10 @@ const layerBase: Layer.Layer<
               const { requestId, resultId } = input.unlessInterruptRequested;
               const pending = yield* sql<{ readonly pending: number }>`
                 SELECT EXISTS (
-                  SELECT 1 FROM orchestration_v2_projection_turn_items
+                  SELECT 1 FROM projection_turn_items
                   WHERE thread_id = ${input.threadId} AND turn_item_id = ${requestId}
                 ) AND NOT EXISTS (
-                  SELECT 1 FROM orchestration_v2_projection_turn_items
+                  SELECT 1 FROM projection_turn_items
                   WHERE thread_id = ${input.threadId} AND turn_item_id = ${resultId}
                 ) AS pending
               `;
@@ -603,12 +603,12 @@ const layerBase: Layer.Layer<
       "engine.EventSink.writeIfProviderThreadOwner",
     )(function* (input: Parameters<EventSinkShape["writeIfProviderThreadOwner"]>[0]) {
       yield* Effect.annotateCurrentSpan({
-        "orchestration_v2.command_id": input.commandId ?? null,
-        "orchestration_v2.event_count": input.events.length,
-        "orchestration_v2.provider_thread_id": input.providerThreadId,
-        "orchestration_v2.run_id": input.runId,
-        "orchestration_v2.active_attempt_id": input.activeAttemptId,
-        "orchestration_v2.expected_last_run_ordinal": input.expectedLastRunOrdinal,
+        "engine.command_id": input.commandId ?? null,
+        "engine.event_count": input.events.length,
+        "engine.provider_thread_id": input.providerThreadId,
+        "engine.run_id": input.runId,
+        "engine.active_attempt_id": input.activeAttemptId,
+        "engine.expected_last_run_ordinal": input.expectedLastRunOrdinal,
       });
 
       return yield* commitThenPublish(
@@ -621,8 +621,8 @@ const layerBase: Layer.Layer<
             SELECT
               json_extract(r.payload_json, '$.activeAttemptId') AS active_attempt_id,
               p.last_run_ordinal
-            FROM orchestration_v2_projection_provider_threads p
-            JOIN orchestration_v2_projection_runs r
+            FROM projection_provider_threads p
+            JOIN projection_runs r
               ON r.run_id = ${input.runId}
              AND r.thread_id = p.thread_id
             WHERE p.provider_thread_id = ${input.providerThreadId}
@@ -691,14 +691,14 @@ const layerBase: Layer.Layer<
       "engine.EventSink.writeIfProviderThreadUnchanged",
     )(function* (input: Parameters<EventSinkShape["writeIfProviderThreadUnchanged"]>[0]) {
       yield* Effect.annotateCurrentSpan({
-        "orchestration_v2.event_count": input.events.length,
-        "orchestration_v2.provider_thread_id": input.expected.id,
+        "engine.event_count": input.events.length,
+        "engine.provider_thread_id": input.expected.id,
       });
       const expectedJson = yield* ProjectionStore.encodeProviderThreadPayload(input.expected);
       return yield* writeIfStoredPayloadMatches(
         sql<{ readonly payload_json: string }>`
           SELECT payload_json
-          FROM orchestration_v2_projection_provider_threads
+          FROM projection_provider_threads
           WHERE provider_thread_id = ${input.expected.id}
           LIMIT 1
         `,
@@ -711,14 +711,14 @@ const layerBase: Layer.Layer<
       "engine.EventSink.writeIfTurnItemUnchanged",
     )(function* (input: Parameters<EventSinkShape["writeIfTurnItemUnchanged"]>[0]) {
       yield* Effect.annotateCurrentSpan({
-        "orchestration_v2.event_count": input.events.length,
-        "orchestration_v2.turn_item_id": input.expected.id,
+        "engine.event_count": input.events.length,
+        "engine.turn_item_id": input.expected.id,
       });
       const expectedJson = yield* ProjectionStore.encodeTurnItemPayload(input.expected);
       return yield* writeIfStoredPayloadMatches(
         sql<{ readonly payload_json: string }>`
           SELECT payload_json
-          FROM orchestration_v2_projection_turn_items
+          FROM projection_turn_items
           WHERE turn_item_id = ${input.expected.id}
           LIMIT 1
         `,
@@ -731,14 +731,14 @@ const layerBase: Layer.Layer<
       "engine.EventSink.writeIfSubagentUnchanged",
     )(function* (input: Parameters<EventSinkShape["writeIfSubagentUnchanged"]>[0]) {
       yield* Effect.annotateCurrentSpan({
-        "orchestration_v2.event_count": input.events.length,
-        "orchestration_v2.subagent_id": input.expected.id,
+        "engine.event_count": input.events.length,
+        "engine.subagent_id": input.expected.id,
       });
       const expectedJson = yield* ProjectionStore.encodeSubagentPayload(input.expected);
       return yield* writeIfStoredPayloadMatches(
         sql<{ readonly payload_json: string }>`
           SELECT payload_json
-          FROM orchestration_v2_projection_subagents
+          FROM projection_subagents
           WHERE subagent_id = ${input.expected.id}
           LIMIT 1
         `,
@@ -1016,8 +1016,8 @@ const layerBase: Layer.Layer<
         ),
       );
       yield* Effect.annotateCurrentSpan({
-        "orchestration_v2.event_count": batch.eventCount,
-        "orchestration_v2.batch_writes": batch.publish.length,
+        "engine.event_count": batch.eventCount,
+        "engine.batch_writes": batch.publish.length,
       });
       return result;
     });

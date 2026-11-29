@@ -127,12 +127,12 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
           CASE WHEN item.type = 'user_message' THEN json_extract(item.payload_json, '$.inputIntent') END AS input_intent,
           CASE WHEN item.type = 'user_message' THEN json_extract(item.payload_json, '$.createdBy') END AS created_by,
           CASE WHEN item.type IN ('user_message', 'assistant_message') THEN json_extract(item.payload_json, '$.messageId') END AS message_id
-        FROM orchestration_v2_projection_turn_items AS item
+        FROM projection_turn_items AS item
         ${
         includeAttempts
-          ? sql`LEFT JOIN orchestration_v2_projection_nodes AS node ON node.node_id = item.node_id
-        LEFT JOIN orchestration_v2_projection_run_attempts AS attempt ON attempt.attempt_id = (
-          SELECT attempt_id FROM orchestration_v2_projection_run_attempts
+          ? sql`LEFT JOIN projection_nodes AS node ON node.node_id = item.node_id
+        LEFT JOIN projection_run_attempts AS attempt ON attempt.attempt_id = (
+          SELECT attempt_id FROM projection_run_attempts
           WHERE run_id = item.run_id AND root_node_id = COALESCE(node.root_node_id, item.node_id)
           ORDER BY attempt_ordinal DESC LIMIT 1
         )`
@@ -246,13 +246,13 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
           CASE WHEN item.type = 'user_message' THEN json_extract(item.payload_json, '$.inputIntent') END AS input_intent,
           CASE WHEN item.type = 'user_message' THEN json_extract(item.payload_json, '$.createdBy') END AS created_by,
           CASE WHEN item.type IN ('user_message', 'assistant_message') THEN json_extract(item.payload_json, '$.messageId') END AS message_id
-        FROM orchestration_v2_projection_turn_items AS item
-        LEFT JOIN orchestration_v2_projection_runs AS run ON run.run_id = item.run_id
+        FROM projection_turn_items AS item
+        LEFT JOIN projection_runs AS run ON run.run_id = item.run_id
         ${
         includePersistentOutput
-          ? sql`LEFT JOIN orchestration_v2_projection_nodes AS node ON node.node_id = item.node_id
-        LEFT JOIN orchestration_v2_projection_run_attempts AS attempt ON attempt.attempt_id = (
-          SELECT attempt_id FROM orchestration_v2_projection_run_attempts
+          ? sql`LEFT JOIN projection_nodes AS node ON node.node_id = item.node_id
+        LEFT JOIN projection_run_attempts AS attempt ON attempt.attempt_id = (
+          SELECT attempt_id FROM projection_run_attempts
           WHERE run_id = item.run_id AND root_node_id = COALESCE(node.root_node_id, item.node_id)
           ORDER BY attempt_ordinal DESC LIMIT 1
         )`
@@ -305,26 +305,26 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
       return null;
     // A missing thread is left to the full index, which reports it.
     const exists = yield* sql`
-        SELECT 1 FROM orchestration_v2_projection_threads WHERE thread_id = ${threadId}`;
+        SELECT 1 FROM projection_threads WHERE thread_id = ${threadId}`;
     if (exists.length === 0) return null;
     const records = yield* getThreadRecords(threadId, []);
     // Only these runs and attempts can hide rows, and their columns are all visibility reads.
     const [hidingRuns, superseded] = yield* Effect.all([
       sql<{ id: RunId; status: Run["status"] }>`
-          SELECT run_id AS id, status FROM orchestration_v2_projection_runs
+          SELECT run_id AS id, status FROM projection_runs
           WHERE thread_id = ${threadId}
             AND (status IN ('rolled_back', 'queued')
               OR (status = 'cancelled' AND json_extract(payload_json, '$.startedAt') IS NULL))`,
       sql<{ runId: RunId; rootNodeId: NodeId; status: "superseded" }>`
           SELECT run_id AS runId, root_node_id AS rootNodeId, status
-          FROM orchestration_v2_projection_run_attempts
+          FROM projection_run_attempts
           WHERE thread_id = ${threadId} AND status = 'superseded'`,
     ]);
     const stopRequests =
       superseded.length === 0
         ? []
         : yield* sql<{ run_id: string | null }>`
-              SELECT DISTINCT run_id FROM orchestration_v2_projection_turn_items
+              SELECT DISTINCT run_id FROM projection_turn_items
               WHERE thread_id = ${threadId} AND type = 'run_interrupt_request'`;
     const isVisible = createTurnItemVisibility({
       runs: hidingRuns,
@@ -363,8 +363,8 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
         : sql<HiddenCandidate>`
               SELECT ${candidateColumns}
               FROM json_each(${encodeIdList(rolledBack)}) AS wanted
-              CROSS JOIN orchestration_v2_projection_turn_items AS item
-                INDEXED BY orchestration_v2_projection_turn_items_thread_run_idx
+              CROSS JOIN projection_turn_items AS item
+                INDEXED BY projection_turn_items_thread_run_idx
                 ON item.thread_id = ${threadId} AND item.run_id = wanted.value`,
       // The conversation index holds the type and run of these rows, so only the matches are
       // fetched. Through the run index, every row of each such run would be.
@@ -372,8 +372,8 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
         ? Effect.succeed([])
         : sql<HiddenCandidate>`
               SELECT ${candidateColumns}
-              FROM orchestration_v2_projection_turn_items AS item
-                INDEXED BY orchestration_v2_projection_turn_items_conversation_idx
+              FROM projection_turn_items AS item
+                INDEXED BY projection_turn_items_conversation_idx
               WHERE item.thread_id = ${threadId}
                 AND item.type NOT IN ${CONVERSATION_INDEX_EXCLUDED_TYPES}
                 AND ((item.type = 'user_message'
@@ -396,7 +396,7 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
       itemId = "",
     ) {
       const rows = yield* sql<{ count: number }>`
-          SELECT COUNT(*) AS count FROM orchestration_v2_projection_turn_items
+          SELECT COUNT(*) AS count FROM projection_turn_items
           WHERE thread_id = ${threadId} AND (ordinal, turn_item_id) < (${ordinal}, ${itemId})`;
       const hiddenBefore = hidden.filter(
         (row) =>
@@ -430,8 +430,8 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
     }>`
         SELECT item.run_id, item.node_id,
           json_extract(item.payload_json, '$.inputIntent') AS input_intent
-        FROM orchestration_v2_projection_turn_items AS item
-          INDEXED BY orchestration_v2_projection_turn_items_user_message_idx
+        FROM projection_turn_items AS item
+          INDEXED BY projection_turn_items_user_message_idx
         WHERE item.thread_id = ${local.records.thread.id} AND item.type = 'user_message'
           AND item.ordinal < ${ordinal}
           AND json_extract(item.payload_json, '$.inputIntent') IN ('turn_start', 'queued_turn')
@@ -470,11 +470,11 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
     if (unknown.size === 0) return new Set<string>();
     const counts = yield* sql<{ run_id: string; inputs: number }>`
         SELECT wanted.value AS run_id, (
-          SELECT COUNT(*) FROM orchestration_v2_projection_turn_items AS input
-            INDEXED BY orchestration_v2_projection_turn_items_conversation_idx
+          SELECT COUNT(*) FROM projection_turn_items AS input
+            INDEXED BY projection_turn_items_conversation_idx
           WHERE input.thread_id = ${local.records.thread.id}
             AND input.ordinal >= (
-              SELECT MIN(ordinal) FROM orchestration_v2_projection_turn_items
+              SELECT MIN(ordinal) FROM projection_turn_items
               WHERE run_id = wanted.value
             )
             AND input.ordinal < ${ordinal}
@@ -525,7 +525,7 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
       const cursor = decoded.success;
       // Looked up by key alone: with the thread in the query, SQLite scans the thread's index.
       const ends = (yield* sql<{ turn_item_id: string; thread_id: string; ordinal: number }>`
-          SELECT turn_item_id, thread_id, ordinal FROM orchestration_v2_projection_turn_items
+          SELECT turn_item_id, thread_id, ordinal FROM projection_turn_items
           WHERE turn_item_id IN (${cursor.si}, ${input.throughEntryId ?? cursor.si})`).filter(
         (row) => row.thread_id === threadId,
       );
@@ -548,8 +548,8 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
       const interruptRequests = local
         .read(
           sql`AND item.type = 'run_interrupt_request' AND item.ordinal IN (
-              SELECT ordinal FROM orchestration_v2_projection_turn_items
-                INDEXED BY orchestration_v2_projection_turn_items_stop_request_idx
+              SELECT ordinal FROM projection_turn_items
+                INDEXED BY projection_turn_items_stop_request_idx
               WHERE thread_id = ${threadId} AND type = 'run_interrupt_request')`,
         )
         .pipe(Effect.flatMap((items) => indexFrom(items, null)));
@@ -574,7 +574,7 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
 
       const rowsBelow = (ordinal: number, count: number) =>
         sql<{ ordinal: number }>`
-            SELECT ordinal FROM orchestration_v2_projection_turn_items
+            SELECT ordinal FROM projection_turn_items
             WHERE thread_id = ${threadId} AND ordinal < ${ordinal}
             ORDER BY ordinal DESC LIMIT 1 OFFSET ${count - 1}`.pipe(
           Effect.map((rows) => rows[0]?.ordinal ?? null),
@@ -605,9 +605,9 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
             const [extent] = yield* sql<{ lower: number; higher: number }>`
                 SELECT MIN(run.lower) AS lower, MAX(run.higher) AS higher FROM (
                   SELECT
-                    (SELECT MIN(ordinal) FROM orchestration_v2_projection_turn_items
+                    (SELECT MIN(ordinal) FROM projection_turn_items
                       WHERE run_id = wanted.value) AS lower,
-                    (SELECT MAX(ordinal) FROM orchestration_v2_projection_turn_items
+                    (SELECT MAX(ordinal) FROM projection_turn_items
                       WHERE run_id = wanted.value) AS higher
                   FROM json_each(${runs}) AS wanted
                 ) AS run`;
@@ -798,7 +798,7 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
               const found = yield* sql<{ thread_id: string; turn_item_id: string }>`
           SELECT item.thread_id, item.turn_item_id
           FROM json_each(${yield* encodeTimelineSources([...runs.values()])}) AS wanted
-          CROSS JOIN orchestration_v2_projection_turn_items AS item
+          CROSS JOIN projection_turn_items AS item
             ON item.thread_id = json_extract(wanted.value, '$.threadId')
             AND item.run_id IS json_extract(wanted.value, '$.id')
           WHERE item.status = 'completed' AND item.inline_work_output = 1`;
@@ -844,7 +844,7 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
               payload_json: string;
             }>`
           SELECT item.thread_id, item.turn_item_id, item.payload_json
-          FROM orchestration_v2_projection_turn_items item JOIN json_each(${sources}) wanted
+          FROM projection_turn_items item JOIN json_each(${sources}) wanted
           ON item.thread_id = json_extract(wanted.value, '$.threadId')
             AND item.turn_item_id = json_extract(wanted.value, '$.id')`;
             const byIdentity = new Map(
@@ -903,7 +903,7 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
             subagentIds.length === 0
               ? []
               : yield* sql<PayloadRow>`
-            SELECT payload_json FROM orchestration_v2_projection_subagents
+            SELECT payload_json FROM projection_subagents
             WHERE thread_id = ${threadId}
               AND subagent_id IN (SELECT value FROM json_each(${encodeIdList(subagentIds)}))
             ORDER BY COALESCE(started_at, ''), subagent_id ASC
@@ -945,7 +945,7 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
     // The row at this raw offset sorts at or before the first wanted row: hidden rows only
     // push visible rows to later offsets.
     const starts = yield* sql<{ ordinal: number }>`
-        SELECT ordinal FROM orchestration_v2_projection_turn_items
+        SELECT ordinal FROM projection_turn_items
         WHERE thread_id = ${threadId}
         ORDER BY ordinal ASC, turn_item_id ASC LIMIT 1 OFFSET ${firstPosition}`;
     const start = starts[0]?.ordinal;
@@ -965,7 +965,7 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
     if (messagesOnly && last !== undefined) {
       const hiddenIds = new Set(local.hidden.map((row) => row.turn_item_id));
       const span = yield* sql<{ turn_item_id: string }>`
-          SELECT turn_item_id FROM orchestration_v2_projection_turn_items
+          SELECT turn_item_id FROM projection_turn_items
           WHERE thread_id = ${threadId} AND ordinal >= ${start} AND ordinal <= ${last.ordinal}
           ORDER BY ordinal ASC, turn_item_id ASC`;
       for (const row of span) {
@@ -1000,7 +1000,7 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
     options: ProjectionTimelinePageOptions,
   ) {
     const totals = yield* sql<{ count: number }>`
-        SELECT COUNT(*) AS count FROM orchestration_v2_projection_turn_items
+        SELECT COUNT(*) AS count FROM projection_turn_items
         WHERE thread_id = ${local.records.thread.id}`;
     const totalItems = (totals[0]?.count ?? 0) - local.hidden.length;
     if (options.beforePosition === undefined || options.itemId !== undefined) {
@@ -1060,7 +1060,7 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
                 : new Set(
                     (yield* sql<{ thread_id: string; turn_item_id: string }>`
           SELECT item.thread_id, item.turn_item_id
-          FROM orchestration_v2_projection_turn_items AS item,
+          FROM projection_turn_items AS item,
             json_each(item.payload_json, '$.attachments') AS attachment
           WHERE item.thread_id IN ${sql.in([...new Set(index.visible.map((row) => row.sourceThreadId))])}
             AND item.type = 'user_message'
@@ -1114,7 +1114,7 @@ export const makeTimelineReads = (ctx: ProjectionSql & ThreadRecordReads) => {
             payload_json: string;
           }>`
           SELECT item.thread_id, item.turn_item_id, item.payload_json
-          FROM orchestration_v2_projection_turn_items item JOIN json_each(${sources}) wanted
+          FROM projection_turn_items item JOIN json_each(${sources}) wanted
           ON item.thread_id = json_extract(wanted.value, '$.threadId')
             AND item.turn_item_id = json_extract(wanted.value, '$.id')`;
           const byIdentity = new Map(

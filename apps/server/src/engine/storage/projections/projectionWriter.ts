@@ -67,11 +67,11 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
   const keepRecordedRunField = (payload: Statement.Fragment, path: string) => sql`
       CASE
         WHEN json_type(excluded.payload_json, ${path}) IS NULL
-          AND json_type(orchestration_v2_projection_runs.payload_json, ${path}) IS NOT NULL
+          AND json_type(projection_runs.payload_json, ${path}) IS NOT NULL
         THEN json_set(
           ${payload},
           ${path},
-          orchestration_v2_projection_runs.payload_json -> ${path}
+          projection_runs.payload_json -> ${path}
         )
         ELSE ${payload}
       END
@@ -79,11 +79,11 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
   // Only a submission sets the output; a lifecycle write carries it as it was when read.
   const keepRecordedRunOutput = (payload: Statement.Fragment) => sql`
       CASE
-        WHEN json_type(orchestration_v2_projection_runs.payload_json, '$.output') IS NOT NULL
+        WHEN json_type(projection_runs.payload_json, '$.output') IS NOT NULL
         THEN json_set(
           ${payload},
           '$.output',
-          json_extract(orchestration_v2_projection_runs.payload_json, '$.output')
+          json_extract(projection_runs.payload_json, '$.output')
         )
         ELSE ${payload}
       END
@@ -125,7 +125,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
             const payloadJson = yield* encodeThreadPayload(event.payload);
             const payload = parseEncodedPayload(payloadJson);
             yield* sql`
-              INSERT INTO orchestration_v2_projection_threads (
+              INSERT INTO projection_threads (
                 thread_id,
                 title,
                 default_provider,
@@ -174,7 +174,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
             const payloadJson = yield* encodeRunPayload(event.payload);
             const payload = parseEncodedPayload(payloadJson);
             yield* sql`
-              INSERT INTO orchestration_v2_projection_runs (
+              INSERT INTO projection_runs (
                 run_id,
                 thread_id,
                 ordinal,
@@ -226,7 +226,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
               event.payload.restartCancelledBackgroundWork,
             );
             yield* sql`
-              UPDATE orchestration_v2_projection_runs
+              UPDATE projection_runs
               SET payload_json = json_set(
                 payload_json,
                 '$.restartCancelledBackgroundWork',
@@ -240,7 +240,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
             // Only this field changes, so a concurrent lifecycle write is never regressed.
             const outputJson = yield* encodeRunOutput(event.payload.output);
             yield* sql`
-              UPDATE orchestration_v2_projection_runs
+              UPDATE projection_runs
               SET payload_json = json_set(payload_json, '$.output', json(${outputJson}))
               WHERE run_id = ${event.payload.runId} AND thread_id = ${event.threadId}
             `;
@@ -250,7 +250,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
           case "run-attempt.updated": {
             const payloadJson = yield* encodeRunAttemptPayload(event.payload);
             yield* sql`
-              INSERT INTO orchestration_v2_projection_run_attempts (
+              INSERT INTO projection_run_attempts (
                 attempt_id,
                 thread_id,
                 run_id,
@@ -295,7 +295,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
             const payloadJson = yield* encodeNodePayload(event.payload);
             const payload = parseEncodedPayload(payloadJson);
             yield* sql`
-              INSERT INTO orchestration_v2_projection_nodes (
+              INSERT INTO projection_nodes (
                 node_id,
                 thread_id,
                 run_id,
@@ -344,7 +344,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
             const payloadJson = yield* encodeSubagentPayload(event.payload);
             const payload = parseEncodedPayload(payloadJson);
             yield* sql`
-              INSERT INTO orchestration_v2_projection_subagents (
+              INSERT INTO projection_subagents (
                 subagent_id,
                 thread_id,
                 run_id,
@@ -397,16 +397,16 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
                 updated_at = excluded.updated_at,
                 completion_delivery_state = COALESCE(
                   excluded.completion_delivery_state,
-                  orchestration_v2_projection_subagents.completion_delivery_state
+                  projection_subagents.completion_delivery_state
                 ),
                 payload_json = CASE
                   WHEN json_type(excluded.payload_json, '$.completionDelivery') IS NULL
-                    AND json_type(orchestration_v2_projection_subagents.payload_json, '$.completionDelivery') IS NOT NULL
+                    AND json_type(projection_subagents.payload_json, '$.completionDelivery') IS NOT NULL
                   THEN json_set(
                     excluded.payload_json,
                     '$.completionDelivery',
                     json_extract(
-                      orchestration_v2_projection_subagents.payload_json,
+                      projection_subagents.payload_json,
                       '$.completionDelivery'
                     )
                   )
@@ -420,7 +420,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
             const payloadJson = yield* encodeProviderSessionPayload(event.payload);
             const payload = parseEncodedPayload(payloadJson);
             yield* sql`
-              INSERT INTO orchestration_v2_projection_provider_sessions (
+              INSERT INTO projection_provider_sessions (
                 provider_session_id,
                 thread_id,
                 provider,
@@ -452,7 +452,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
             `;
             if (event.type === "provider-session.attached") {
               yield* sql`
-                INSERT OR IGNORE INTO orchestration_v2_projection_provider_session_bindings (
+                INSERT OR IGNORE INTO projection_provider_session_bindings (
                   provider_session_id,
                   thread_id
                 )
@@ -463,7 +463,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
           }
           case "provider-session.detached": {
             yield* sql`
-              DELETE FROM orchestration_v2_projection_provider_session_bindings
+              DELETE FROM projection_provider_session_bindings
               WHERE provider_session_id = ${event.payload.providerSessionId}
                 AND thread_id = ${event.threadId}
             `;
@@ -475,7 +475,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
             )
               ? yield* sql<PayloadRow>`
                     SELECT payload_json
-                    FROM orchestration_v2_projection_provider_threads
+                    FROM projection_provider_threads
                     WHERE provider_thread_id = ${event.payload.id}
                     LIMIT 1
                   `
@@ -492,7 +492,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
             );
             const payload = parseEncodedPayload(payloadJson);
             yield* sql`
-              INSERT INTO orchestration_v2_projection_provider_threads (
+              INSERT INTO projection_provider_threads (
                 provider_thread_id,
                 thread_id,
                 owner_node_id,
@@ -540,7 +540,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
             ) {
               const threadRows = yield* sql<PayloadRow>`
                 SELECT payload_json
-                FROM orchestration_v2_projection_threads
+                FROM projection_threads
                 WHERE thread_id = ${event.payload.appThreadId}
                 LIMIT 1
               `;
@@ -554,7 +554,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
                 };
                 const updatedThreadPayloadJson = yield* encodeThreadPayload(updatedThread);
                 yield* sql`
-                  UPDATE orchestration_v2_projection_threads
+                  UPDATE projection_threads
                   SET
                     active_provider_thread_id = ${event.payload.id},
                     updated_at = ${stringField(parseEncodedPayload(updatedThreadPayloadJson), "updatedAt")},
@@ -570,7 +570,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
               event.payload.tokenUsage === undefined
                 ? yield* sql<PayloadRow>`
                     SELECT payload_json
-                    FROM orchestration_v2_projection_provider_turns
+                    FROM projection_provider_turns
                     WHERE provider_turn_id = ${event.payload.id}
                     LIMIT 1
                   `
@@ -586,7 +586,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
             const payloadJson = yield* encodeProviderTurnPayload(providerTurn);
             const payload = parseEncodedPayload(payloadJson);
             yield* sql`
-              INSERT INTO orchestration_v2_projection_provider_turns (
+              INSERT INTO projection_provider_turns (
                 provider_turn_id,
                 thread_id,
                 provider_thread_id,
@@ -628,7 +628,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
             const payloadJson = yield* encodeRuntimeRequestPayload(event.payload);
             const payload = parseEncodedPayload(payloadJson);
             yield* sql`
-              INSERT INTO orchestration_v2_projection_runtime_requests (
+              INSERT INTO projection_runtime_requests (
                 runtime_request_id,
                 thread_id,
                 node_id,
@@ -668,7 +668,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
             const createdAt = yield* encodePayloadTimestamp(event.payload.createdAt);
             const updatedAt = yield* encodePayloadTimestamp(event.payload.updatedAt);
             yield* sql`
-              INSERT INTO orchestration_v2_projection_messages (
+              INSERT INTO projection_messages (
                 message_id,
                 thread_id,
                 run_id,
@@ -706,7 +706,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
           case "plan.updated": {
             const payloadJson = yield* encodePlanPayload(event.payload);
             yield* sql`
-              INSERT INTO orchestration_v2_projection_plans (
+              INSERT INTO projection_plans (
                 plan_id,
                 thread_id,
                 run_id,
@@ -739,7 +739,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
             const payloadJson = yield* encodeTurnItemPayload(event.payload);
             const updatedAt = yield* encodePayloadTimestamp(event.payload.updatedAt);
             yield* sql`
-              INSERT INTO orchestration_v2_projection_turn_items (
+              INSERT INTO projection_turn_items (
                 turn_item_id,
                 thread_id,
                 run_id,
@@ -790,7 +790,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
             const payloadJson = yield* encodeCheckpointScopePayload(event.payload);
             const payload = parseEncodedPayload(payloadJson);
             yield* sql`
-              INSERT INTO orchestration_v2_projection_checkpoint_scopes (
+              INSERT INTO projection_checkpoint_scopes (
                 scope_id,
                 thread_id,
                 run_id,
@@ -832,7 +832,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
             const payloadJson = yield* encodeCheckpointPayload(event.payload);
             const payload = parseEncodedPayload(payloadJson);
             yield* sql`
-              INSERT INTO orchestration_v2_projection_checkpoints (
+              INSERT INTO projection_checkpoints (
                 checkpoint_id,
                 thread_id,
                 scope_id,
@@ -876,7 +876,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
             const payloadJson = yield* encodeContextHandoffPayload(event.payload);
             const payload = parseEncodedPayload(payloadJson);
             yield* sql`
-              INSERT INTO orchestration_v2_projection_context_handoffs (
+              INSERT INTO projection_context_handoffs (
                 context_handoff_id,
                 thread_id,
                 target_run_id,
@@ -912,7 +912,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
             const payloadJson = yield* encodeContextTransferPayload(event.payload);
             const payload = parseEncodedPayload(payloadJson);
             yield* sql`
-              INSERT INTO orchestration_v2_projection_context_transfers (
+              INSERT INTO projection_context_transfers (
                 context_transfer_id,
                 source_thread_id,
                 target_thread_id,

@@ -53,17 +53,17 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
             (
               SELECT json_extract(session.payload_json, '$.lastError')
               -- Keep bindings outermost: one provider instance can hold every session.
-              FROM orchestration_v2_projection_provider_session_bindings binding
-              CROSS JOIN orchestration_v2_projection_provider_sessions session
+              FROM projection_provider_session_bindings binding
+              CROSS JOIN projection_provider_sessions session
                 ON session.provider_session_id = binding.provider_session_id
               WHERE binding.thread_id = t.thread_id
                 AND session.provider_instance_id = t.provider_instance_id
               ORDER BY session.updated_at DESC, session.provider_session_id DESC
               LIMIT 1
             ) AS last_error
-          FROM orchestration_v2_projection_threads t
-          INNER JOIN orchestration_v2_projection_runs r ON r.run_id = (
-            SELECT latest.run_id FROM orchestration_v2_projection_runs latest
+          FROM projection_threads t
+          INNER JOIN projection_runs r ON r.run_id = (
+            SELECT latest.run_id FROM projection_runs latest
             WHERE latest.thread_id = t.thread_id
               AND latest.status <> 'queued'
               AND NOT (
@@ -75,8 +75,8 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
               latest.ordinal DESC, latest.run_id DESC
             LIMIT 1
           ) AND r.status = 'failed'
-          INNER JOIN orchestration_v2_projection_turn_items item ON item.turn_item_id = (
-            SELECT error.turn_item_id FROM orchestration_v2_projection_turn_items error
+          INNER JOIN projection_turn_items item ON item.turn_item_id = (
+            SELECT error.turn_item_id FROM projection_turn_items error
             WHERE error.thread_id = t.thread_id AND error.run_id = r.run_id
               AND error.type = 'error' AND error.status = 'failed'
               AND error.node_id IS json_extract(r.payload_json, '$.rootNodeId')
@@ -88,7 +88,7 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
             -- lookup above sorts every run of every thread, tens of milliseconds
             -- for one long thread; only threads with a usage-limit failure qualify.
             AND t.thread_id IN (
-              SELECT failure.thread_id FROM orchestration_v2_projection_turn_items failure
+              SELECT failure.thread_id FROM projection_turn_items failure
               -- Spelled as in 099_BackgroundRecoveryIndexes so the partial index serves it.
               WHERE failure.type = 'error' AND failure.status = 'failed'
                 AND CASE WHEN json_valid(failure.payload_json) THEN
@@ -115,7 +115,7 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
                 AND ${booleanInt(options.autoResume)}
                 -- A subagent of an archived or deleted parent is abandoned work.
                 AND NOT EXISTS (
-                  SELECT 1 FROM orchestration_v2_projection_threads parent
+                  SELECT 1 FROM projection_threads parent
                   WHERE json_extract(t.payload_json, '$.lineage.relationshipToParent') = 'subagent'
                     AND parent.thread_id = json_extract(t.payload_json, '$.lineage.parentThreadId')
                     AND (
@@ -126,7 +126,7 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
               )
             )
             AND NOT EXISTS (
-              SELECT 1 FROM orchestration_v2_projection_runtime_requests request
+              SELECT 1 FROM projection_runtime_requests request
               WHERE request.thread_id = t.thread_id AND request.status = 'pending'
             )
           ORDER BY t.thread_id
@@ -170,7 +170,7 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
               THEN (julianday(reset_at) - 2440587.5) * 86400000 END) AS reset_ms
           FROM (
             SELECT json_extract(payload_json, '$.limitRecovery.resetAt') AS reset_at
-            FROM orchestration_v2_projection_threads
+            FROM projection_threads
             WHERE deleted_at IS NULL
               AND json_extract(payload_json, '$.limitRecovery.autoResume') = 1
           )
@@ -189,18 +189,18 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
         switch (kind) {
           case "queued-runs":
             return sql`
-                SELECT thread_id FROM orchestration_v2_projection_runs
+                SELECT thread_id FROM projection_runs
                 WHERE status = 'queued'
                   AND NOT EXISTS (
-                    SELECT 1 FROM orchestration_v2_projection_runs AS active
-                    WHERE active.thread_id = orchestration_v2_projection_runs.thread_id
+                    SELECT 1 FROM projection_runs AS active
+                    WHERE active.thread_id = projection_runs.thread_id
                       AND active.status IN ('starting', 'running', 'waiting')
                   )
               `;
           case "unread-steers":
             return sql`
-                SELECT item.thread_id FROM orchestration_v2_projection_turn_items AS item
-                JOIN orchestration_v2_projection_runs AS run ON run.run_id = item.run_id
+                SELECT item.thread_id FROM projection_turn_items AS item
+                JOIN projection_runs AS run ON run.run_id = item.run_id
                 WHERE item.type = 'user_message' AND item.status = 'pending'
                   AND run.status IN ('completed', 'interrupted', 'failed', 'cancelled')
                   AND CASE WHEN json_valid(item.payload_json)
@@ -209,22 +209,22 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
               `;
           case "delegated-completions":
             return sql`
-                SELECT thread_id FROM orchestration_v2_projection_runs
+                SELECT thread_id FROM projection_runs
                 WHERE CASE WHEN json_valid(payload_json)
                   THEN json_type(payload_json, '$.delegatedCompletion.delivery') = 'object'
                   ELSE 0 END
               `;
           case "subagent-results":
             return sql`
-                SELECT child.thread_id FROM orchestration_v2_projection_threads AS child
+                SELECT child.thread_id FROM projection_threads AS child
                 WHERE CASE WHEN json_valid(child.payload_json) THEN
                   json_extract(child.payload_json, '$.lineage.relationshipToParent') = 'subagent'
                   AND json_extract(child.payload_json, '$.lineage.parentThreadId') IS NOT NULL
                   AND json_extract(child.payload_json, '$.forkedFrom.type') = 'node'
                   ELSE 0 END
                   AND (EXISTS (
-                    SELECT 1 FROM orchestration_v2_projection_runs AS requested
-                    JOIN orchestration_v2_projection_subagents AS task
+                    SELECT 1 FROM projection_runs AS requested
+                    JOIN projection_subagents AS task
                       ON task.subagent_id = json_extract(requested.payload_json, '$.delegatedTaskId')
                     WHERE requested.thread_id = child.thread_id
                       AND requested.status IN ('completed', 'interrupted', 'failed', 'cancelled', 'rolled_back')
@@ -233,13 +233,13 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
                       AND json_extract(task.payload_json, '$.result') IS NULL
                   ) OR (
                     -- The original task still waits for the latest unheld work.
-                    (SELECT status FROM orchestration_v2_projection_runs
+                    (SELECT status FROM projection_runs
                      WHERE thread_id = child.thread_id
                        AND NOT (status = 'queued' AND json_extract(payload_json, '$.queueHeld') IS 1)
                      ORDER BY ordinal DESC LIMIT 1
                     ) IN ('completed', 'interrupted', 'failed', 'cancelled', 'rolled_back')
                     AND NOT EXISTS (
-                    SELECT 1 FROM orchestration_v2_projection_context_transfers
+                    SELECT 1 FROM projection_context_transfers
                     WHERE source_thread_id = child.thread_id
                       AND target_thread_id = json_extract(child.payload_json, '$.lineage.parentThreadId')
                       AND type = 'subagent_result'
@@ -249,33 +249,33 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
             return sql`
                 SELECT thread_id FROM (
                   SELECT bindings.thread_id
-                  FROM orchestration_v2_projection_provider_sessions AS sessions
-                  JOIN orchestration_v2_projection_provider_session_bindings AS bindings
+                  FROM projection_provider_sessions AS sessions
+                  JOIN projection_provider_session_bindings AS bindings
                     ON bindings.provider_session_id = sessions.provider_session_id
                   WHERE sessions.status NOT IN ('stopped', 'error')
                   UNION
-                  SELECT thread_id FROM orchestration_v2_projection_provider_sessions AS sessions
+                  SELECT thread_id FROM projection_provider_sessions AS sessions
                   WHERE status NOT IN ('stopped', 'error') AND thread_id IS NOT NULL
                     AND NOT EXISTS (
-                      SELECT 1 FROM orchestration_v2_projection_provider_session_bindings AS bindings
+                      SELECT 1 FROM projection_provider_session_bindings AS bindings
                       WHERE bindings.provider_session_id = sessions.provider_session_id
                     )
                 )
                 -- A live session alone continues nothing: restartContinuationRun
                 -- also needs an active provider thread or open background work.
                 WHERE thread_id IN (
-                  SELECT thread_id FROM orchestration_v2_projection_provider_threads
+                  SELECT thread_id FROM projection_provider_threads
                   WHERE status = 'active'
                     OR CASE WHEN json_valid(payload_json)
                       THEN json_array_length(payload_json, '$.pendingBackgroundTasks') > 0
                       ELSE 0 END
                   UNION
-                  SELECT thread_id FROM orchestration_v2_projection_turn_items
+                  SELECT thread_id FROM projection_turn_items
                   WHERE type IN ('command_execution', 'dynamic_tool', 'subagent')
                     AND status IN ('pending', 'running', 'waiting')
                 )
                 UNION
-                SELECT thread_id FROM orchestration_v2_projection_runs
+                SELECT thread_id FROM projection_runs
                 WHERE status = 'starting'
                   AND CASE WHEN json_valid(payload_json)
                     THEN json_extract(payload_json, '$.restartContinuationOfRunId') IS NOT NULL
@@ -285,38 +285,38 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
             return sql`
                 WITH pending_provider_threads AS MATERIALIZED (
                   SELECT provider_thread_id, thread_id, owner_node_id
-                  FROM orchestration_v2_projection_provider_threads
+                  FROM projection_provider_threads
                   WHERE status = 'active'
                     OR CASE WHEN json_valid(payload_json)
                       THEN json_array_length(payload_json, '$.pendingBackgroundTasks') > 0
                       ELSE 0 END
                 )
-                SELECT thread_id FROM orchestration_v2_projection_runs
+                SELECT thread_id FROM projection_runs
                 WHERE status IN ('starting', 'running', 'waiting')
                 UNION
                 -- A held queue already went through recovery; rereading it on
                 -- every boot costs a projection read per held thread.
-                SELECT thread_id FROM orchestration_v2_projection_runs
+                SELECT thread_id FROM projection_runs
                 WHERE status = 'queued'
                   AND CASE WHEN json_valid(payload_json)
                     THEN json_extract(payload_json, '$.queueHeld') IS NOT 1
                     ELSE 1 END
                 UNION
-                SELECT thread_id FROM orchestration_v2_projection_runtime_requests
+                SELECT thread_id FROM projection_runtime_requests
                 WHERE status = 'pending'
                 UNION
                 -- One bound thread stops a session; the other arms select the
                 -- bound threads with work, so idle threads on a shared session stay out.
                 SELECT (
                   SELECT bindings.thread_id
-                  FROM orchestration_v2_projection_provider_session_bindings AS bindings
-                  JOIN orchestration_v2_projection_threads AS threads
+                  FROM projection_provider_session_bindings AS bindings
+                  JOIN projection_threads AS threads
                     ON threads.thread_id = bindings.thread_id
                   WHERE bindings.provider_session_id = sessions.provider_session_id
                     AND threads.deleted_at IS NULL
                   ORDER BY bindings.thread_id LIMIT 1
                 )
-                FROM orchestration_v2_projection_provider_sessions AS sessions
+                FROM projection_provider_sessions AS sessions
                 WHERE sessions.status NOT IN ('stopped', 'error')
                   OR (sessions.status = 'error' AND CASE WHEN json_valid(sessions.payload_json)
                     THEN json_array_length(sessions.payload_json, '$.extensionStatuses') > 0
@@ -324,30 +324,30 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
                 UNION
                 -- A detach drops the binding but keeps the session's status.
                 SELECT sessions.thread_id
-                FROM orchestration_v2_projection_provider_sessions AS sessions
+                FROM projection_provider_sessions AS sessions
                 WHERE sessions.status NOT IN ('stopped', 'error')
                   AND sessions.thread_id IS NOT NULL
                   AND NOT EXISTS (
-                    SELECT 1 FROM orchestration_v2_projection_provider_session_bindings AS bindings
+                    SELECT 1 FROM projection_provider_session_bindings AS bindings
                     WHERE bindings.provider_session_id = sessions.provider_session_id
                   )
                 UNION
                 SELECT thread_id FROM pending_provider_threads
                 UNION
                 SELECT nodes.thread_id FROM pending_provider_threads
-                CROSS JOIN orchestration_v2_projection_nodes AS nodes
+                CROSS JOIN projection_nodes AS nodes
                   ON nodes.node_id = pending_provider_threads.owner_node_id
                 UNION
                 SELECT subagents.thread_id FROM pending_provider_threads
-                CROSS JOIN orchestration_v2_projection_subagents AS subagents
+                CROSS JOIN projection_subagents AS subagents
                   ON subagents.provider_thread_id = pending_provider_threads.provider_thread_id
                 -- A delegated task's provider thread belongs to its child thread.
                 WHERE subagents.origin = 'provider_native'
                 UNION
-                SELECT subagents.child_thread_id FROM orchestration_v2_projection_subagents AS subagents
+                SELECT subagents.child_thread_id FROM projection_subagents AS subagents
                 WHERE subagents.child_thread_id IS NOT NULL
                   AND EXISTS (
-                    SELECT 1 FROM orchestration_v2_projection_nodes AS node
+                    SELECT 1 FROM projection_nodes AS node
                       ${LIVE_NODES_INDEX}
                     WHERE node.thread_id = subagents.child_thread_id
                       AND node.status IN ('pending', 'starting', 'running', 'waiting')
@@ -356,25 +356,25 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
                   )
                 UNION
                 -- No native subagent outlives the provider process that ran it.
-                SELECT thread_id FROM orchestration_v2_projection_subagents
+                SELECT thread_id FROM projection_subagents
                 WHERE origin = 'provider_native'
                   AND status IN ('pending', 'running', 'waiting')
                 UNION
-                SELECT item.thread_id FROM orchestration_v2_projection_turn_items AS item
+                SELECT item.thread_id FROM projection_turn_items AS item
                 WHERE NOT EXISTS (
-                    SELECT 1 FROM orchestration_v2_projection_runs AS run
+                    SELECT 1 FROM projection_runs AS run
                     WHERE run.run_id = item.run_id AND run.status = 'rolled_back'
                   )
                   AND type IN ('command_execution', 'dynamic_tool', 'subagent')
                   AND status IN ('pending', 'running', 'waiting')
                 UNION
-                SELECT thread_id FROM orchestration_v2_effect_outbox
+                SELECT thread_id FROM effect_outbox
                 WHERE status IN ('pending', 'running')
               `;
         }
       })();
       const rows = yield* sql<{ readonly thread_id: string }>`
-          SELECT thread_id FROM orchestration_v2_projection_threads
+          SELECT thread_id FROM projection_threads
           WHERE deleted_at IS NULL
             AND thread_id IN (${candidates})
             ${kind === "queued-runs" ? sql`AND archived_at IS NULL` : sql``}
@@ -465,7 +465,7 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
             readonly payload_json: string;
           }>`
               SELECT rowid AS row_id, ${sql(table.id)} AS entity_id, thread_id, payload_json
-              FROM ${sql(`orchestration_v2_projection_${table.name}`)}
+              FROM ${sql(`projection_${table.name}`)}
               WHERE rowid > ${afterRowId}
               ORDER BY rowid ASC LIMIT ${pageSize}
             `;
@@ -477,7 +477,7 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
             if (decoded._tag === "Success") continue;
             if (table.name === "provider_sessions") {
               const bindings = yield* sql<{ readonly thread_id: string }>`
-                  SELECT thread_id FROM orchestration_v2_projection_provider_session_bindings
+                  SELECT thread_id FROM projection_provider_session_bindings
                   WHERE provider_session_id = ${row.entity_id}
                 `;
               for (const binding of bindings) unreadable.add(ThreadId.make(binding.thread_id));
@@ -486,13 +486,13 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
             }
             if (table.name === "provider_threads") {
               const owners = yield* sql<{ readonly thread_id: string }>`
-                  SELECT thread_id FROM orchestration_v2_projection_nodes
+                  SELECT thread_id FROM projection_nodes
                   WHERE node_id = (
-                    SELECT owner_node_id FROM orchestration_v2_projection_provider_threads
+                    SELECT owner_node_id FROM projection_provider_threads
                     WHERE provider_thread_id = ${row.entity_id}
                   )
                   UNION
-                  SELECT thread_id FROM orchestration_v2_projection_subagents
+                  SELECT thread_id FROM projection_subagents
                   WHERE provider_thread_id = ${row.entity_id}
                 `;
               for (const owner of owners) unreadable.add(ThreadId.make(owner.thread_id));
@@ -512,7 +512,7 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
     Effect.fn("ProjectionStore.getRuntimeRecoveryProjection")(
       function* (threadId) {
         const threadRows = yield* sql<PayloadRow>`
-            SELECT payload_json FROM orchestration_v2_projection_threads
+            SELECT payload_json FROM projection_threads
             WHERE thread_id = ${threadId}
           `;
         if (threadRows[0] === undefined) {
@@ -522,12 +522,12 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
         // One worker round trip and one SQLite snapshot; decisions still read after the prior commit.
         const queries = {
           runs: sql<PayloadRow>`
-              SELECT payload_json FROM orchestration_v2_projection_runs AS run
+              SELECT payload_json FROM projection_runs AS run
               WHERE run.thread_id = ${threadId}
                 AND (
                   run.status IN ('queued', 'starting', 'running', 'waiting')
                   OR run.run_id = (
-                    SELECT latest.run_id FROM orchestration_v2_projection_runs AS latest
+                    SELECT latest.run_id FROM projection_runs AS latest
                     WHERE latest.thread_id = ${threadId}
                     ORDER BY latest.ordinal DESC LIMIT 1
                   )
@@ -536,7 +536,7 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
                   -- unfinished run is read above and may prove never started.
                   OR run.run_id IN (
                     SELECT (
-                      SELECT ended.run_id FROM orchestration_v2_projection_runs AS ended
+                      SELECT ended.run_id FROM projection_runs AS ended
                       WHERE ended.thread_id = ${threadId}
                         AND ended.provider_thread_id = roster.provider_thread_id
                         AND ended.status NOT IN (
@@ -551,14 +551,14 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
                         ended.ordinal DESC
                       LIMIT 1
                     )
-                    FROM orchestration_v2_projection_provider_threads AS roster
+                    FROM projection_provider_threads AS roster
                     WHERE roster.thread_id = ${threadId}
                       AND CASE WHEN json_valid(roster.payload_json)
                         THEN json_array_length(roster.payload_json, '$.pendingBackgroundTasks') > 0
                         ELSE 0 END
                   )
                   OR run.run_id IN (
-                    SELECT item.run_id FROM orchestration_v2_projection_turn_items AS item
+                    SELECT item.run_id FROM projection_turn_items AS item
                     WHERE item.thread_id = ${threadId}
                       AND item.type IN ('command_execution', 'dynamic_tool', 'subagent')
                       AND item.status IN ('pending', 'running', 'waiting')
@@ -569,45 +569,45 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
             `,
           attempts: sql<PayloadRow>`
               SELECT attempt.payload_json
-              FROM orchestration_v2_projection_run_attempts AS attempt
+              FROM projection_run_attempts AS attempt
               WHERE attempt.thread_id = ${threadId}
                 AND attempt.run_id IN (
-                  SELECT run_id FROM orchestration_v2_projection_runs
+                  SELECT run_id FROM projection_runs
                   WHERE thread_id = ${threadId}
                     AND status IN ('queued', 'starting', 'running', 'waiting')
                 )
               ORDER BY attempt.run_id ASC, attempt.attempt_ordinal ASC
             `,
           nodes: sql<PayloadRow>`
-              SELECT node.payload_json FROM orchestration_v2_projection_nodes AS node
+              SELECT node.payload_json FROM projection_nodes AS node
                 ${LIVE_NODES_INDEX}
               WHERE node.thread_id = ${threadId}
                 AND node.status IN ('pending', 'starting', 'running', 'waiting')
                 AND (
                   (node.run_id IS NULL AND node.kind = 'root_turn')
                   OR node.node_id IN (
-                    SELECT node_id FROM orchestration_v2_projection_runtime_requests
+                    SELECT node_id FROM projection_runtime_requests
                     WHERE thread_id = ${threadId} AND status = 'pending' AND kind = 'user_input'
                   )
                   OR node.run_id IN (
-                    SELECT run_id FROM orchestration_v2_projection_runs
+                    SELECT run_id FROM projection_runs
                     WHERE thread_id = ${threadId}
                       AND status IN ('queued', 'starting', 'running', 'waiting')
                   )
                   OR node.node_id IN (
-                    SELECT item.node_id FROM orchestration_v2_projection_turn_items AS item
+                    SELECT item.node_id FROM projection_turn_items AS item
                     WHERE item.thread_id = ${threadId}
                       AND item.type IN ('command_execution', 'dynamic_tool', 'subagent')
                       AND item.status IN ('pending', 'running', 'waiting')
                   )
                   OR node.node_id IN (
                     SELECT json_extract(item.payload_json, '$.subagentId')
-                    FROM orchestration_v2_projection_turn_items AS item
+                    FROM projection_turn_items AS item
                     WHERE item.thread_id = ${threadId} AND item.type = 'subagent'
                       AND item.status IN ('pending', 'running', 'waiting')
                   )
                   OR node.node_id IN (
-                    SELECT subagent_id FROM orchestration_v2_projection_subagents
+                    SELECT subagent_id FROM projection_subagents
                     WHERE thread_id = ${threadId} AND origin = 'provider_native'
                       AND status IN ('pending', 'running', 'waiting')
                   )
@@ -615,19 +615,19 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
               ORDER BY COALESCE(node.started_at, ''), node.node_id ASC
             `,
           subagents: sql<PayloadRow>`
-              SELECT subagent.payload_json FROM orchestration_v2_projection_subagents AS subagent
+              SELECT subagent.payload_json FROM projection_subagents AS subagent
               WHERE subagent.thread_id = ${threadId}
                 AND subagent.status IN ('pending', 'starting', 'running', 'waiting')
                 AND (
                   subagent.origin = 'provider_native'
                   OR subagent.run_id IN (
-                    SELECT run_id FROM orchestration_v2_projection_runs
+                    SELECT run_id FROM projection_runs
                     WHERE thread_id = ${threadId}
                       AND status IN ('queued', 'starting', 'running', 'waiting')
                   )
                   OR subagent.subagent_id IN (
                     SELECT json_extract(item.payload_json, '$.subagentId')
-                    FROM orchestration_v2_projection_turn_items AS item
+                    FROM projection_turn_items AS item
                     WHERE item.thread_id = ${threadId} AND item.type = 'subagent'
                       AND item.status IN ('pending', 'running', 'waiting')
                   )
@@ -636,11 +636,11 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
             `,
           providerSessions: sql<PayloadRow>`
               SELECT session.payload_json
-              FROM orchestration_v2_projection_provider_sessions AS session
+              FROM projection_provider_sessions AS session
               WHERE (
                   session.provider_session_id IN (
                     SELECT binding.provider_session_id
-                    FROM orchestration_v2_projection_provider_session_bindings AS binding
+                    FROM projection_provider_session_bindings AS binding
                     WHERE binding.thread_id = ${threadId}
                   )
                   AND (
@@ -650,10 +650,10 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
                       ELSE 0 END)
                     OR session.provider_session_id IN (
                       SELECT provider_thread.provider_session_id
-                      FROM orchestration_v2_projection_provider_threads AS provider_thread
+                      FROM projection_provider_threads AS provider_thread
                       WHERE provider_thread.provider_thread_id IN (
                         SELECT run.provider_thread_id
-                        FROM orchestration_v2_projection_runs AS run
+                        FROM projection_runs AS run
                         WHERE run.thread_id = ${threadId}
                           AND run.status IN ('queued', 'starting', 'running', 'waiting')
                       )
@@ -666,7 +666,7 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
                   session.thread_id = ${threadId}
                   AND session.status NOT IN ('stopped', 'error')
                   AND NOT EXISTS (
-                    SELECT 1 FROM orchestration_v2_projection_provider_session_bindings AS binding
+                    SELECT 1 FROM projection_provider_session_bindings AS binding
                     WHERE binding.provider_session_id = session.provider_session_id
                   )
                 )
@@ -674,20 +674,20 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
             `,
           providerThreads: sql<PayloadRow>`
               SELECT provider_thread.payload_json
-              FROM orchestration_v2_projection_provider_threads AS provider_thread
+              FROM projection_provider_threads AS provider_thread
               WHERE provider_thread.provider_thread_id IN (
-                  SELECT provider_thread_id FROM orchestration_v2_projection_provider_threads
+                  SELECT provider_thread_id FROM projection_provider_threads
                   WHERE thread_id = ${threadId}
                   UNION
                   -- Start with non-null owners; a thread can have a large settled node history.
                   SELECT owned.provider_thread_id
-                  FROM orchestration_v2_projection_provider_threads AS owned
-                    INDEXED BY orchestration_v2_projection_provider_threads_owner_idx
-                  CROSS JOIN orchestration_v2_projection_nodes AS owner
+                  FROM projection_provider_threads AS owned
+                    INDEXED BY projection_provider_threads_owner_idx
+                  CROSS JOIN projection_nodes AS owner
                     ON owner.node_id = owned.owner_node_id
                   WHERE owned.owner_node_id IS NOT NULL AND owner.thread_id = ${threadId}
                   UNION
-                  SELECT provider_thread_id FROM orchestration_v2_projection_subagents
+                  SELECT provider_thread_id FROM projection_subagents
                   WHERE thread_id = ${threadId} AND provider_thread_id IS NOT NULL
                     AND origin = 'provider_native'
                 )
@@ -697,13 +697,13 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
                     THEN json_array_length(provider_thread.payload_json, '$.pendingBackgroundTasks') > 0
                     ELSE 0 END
                   OR provider_thread.provider_thread_id IN (
-                    SELECT run.provider_thread_id FROM orchestration_v2_projection_runs AS run
+                    SELECT run.provider_thread_id FROM projection_runs AS run
                     WHERE run.thread_id = ${threadId}
                       AND run.status IN ('queued', 'starting', 'running', 'waiting')
                   )
                   OR provider_thread.provider_thread_id IN (
                     SELECT item.provider_thread_id
-                    FROM orchestration_v2_projection_turn_items AS item
+                    FROM projection_turn_items AS item
                     WHERE item.thread_id = ${threadId}
                       AND item.status IN ('pending', 'running', 'waiting')
                   )
@@ -711,8 +711,8 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
                   -- run that waits on it (see awaitingProviderThreadId) is woken.
                   OR provider_thread.provider_thread_id IN (
                     SELECT run.provider_thread_id
-                    FROM orchestration_v2_projection_turn_items AS item
-                    JOIN orchestration_v2_projection_runs AS run ON run.run_id = item.run_id
+                    FROM projection_turn_items AS item
+                    JOIN projection_runs AS run ON run.run_id = item.run_id
                     WHERE item.thread_id = ${threadId}
                       AND item.status IN ('pending', 'running', 'waiting')
                   )
@@ -721,15 +721,15 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
             `,
           providerTurns: sql<PayloadRow>`
               SELECT provider_turn.payload_json
-              FROM orchestration_v2_projection_provider_turns AS provider_turn
+              FROM projection_provider_turns AS provider_turn
               WHERE provider_turn.thread_id = ${threadId}
                 AND provider_turn.status IN ('pending', 'starting', 'running', 'waiting')
                 AND (
                   provider_turn.run_attempt_id IN (
-                    SELECT attempt_id FROM orchestration_v2_projection_run_attempts
+                    SELECT attempt_id FROM projection_run_attempts
                     WHERE thread_id = ${threadId}
                       AND run_id IN (
-                        SELECT run_id FROM orchestration_v2_projection_runs
+                        SELECT run_id FROM projection_runs
                         WHERE thread_id = ${threadId}
                           AND status IN ('queued', 'starting', 'running', 'waiting')
                       )
@@ -737,7 +737,7 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
                   OR (
                     provider_turn.run_attempt_id IS NULL
                     AND provider_turn.node_id IN (
-                      SELECT node_id FROM orchestration_v2_projection_nodes
+                      SELECT node_id FROM projection_nodes
                       WHERE thread_id = ${threadId}
                         AND run_id IS NULL
                         AND kind = 'root_turn'
@@ -748,27 +748,27 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
               ORDER BY provider_turn.provider_thread_id ASC, provider_turn.ordinal ASC
             `,
           runtimeRequests: sql<PayloadRow>`
-              SELECT payload_json FROM orchestration_v2_projection_runtime_requests
+              SELECT payload_json FROM projection_runtime_requests
               WHERE thread_id = ${threadId} AND status = 'pending'
               ORDER BY created_at ASC, runtime_request_id ASC
             `,
           // CROSS JOIN keeps empty run cohorts out of message history; the run index bounds each lookup.
           messages: sql<PayloadRow>`
-              SELECT message.payload_json FROM orchestration_v2_projection_runs AS message_run
-              CROSS JOIN orchestration_v2_projection_messages AS message
-                INDEXED BY orchestration_v2_projection_messages_run_idx ON message.run_id = message_run.run_id
+              SELECT message.payload_json FROM projection_runs AS message_run
+              CROSS JOIN projection_messages AS message
+                INDEXED BY projection_messages_run_idx ON message.run_id = message_run.run_id
               WHERE message_run.thread_id = ${threadId}
                 AND message_run.status IN ('queued', 'starting', 'running', 'waiting')
                 AND message.thread_id = ${threadId} AND message.streaming = 1
               ORDER BY message.created_at ASC, message.message_id ASC
             `,
           turnItems: sql<PayloadRow>`
-              SELECT item.payload_json FROM orchestration_v2_projection_turn_items AS item
+              SELECT item.payload_json FROM projection_turn_items AS item
               WHERE item.thread_id = ${threadId}
                 AND item.status IN ('pending', 'running', 'waiting')
                 AND (
                   item.run_id IN (
-                    SELECT run_id FROM orchestration_v2_projection_runs
+                    SELECT run_id FROM projection_runs
                     WHERE thread_id = ${threadId}
                       AND status IN ('queued', 'starting', 'running', 'waiting')
                   )
@@ -776,14 +776,14 @@ export const makeRecoveryReads = (ctx: ProjectionSql) => {
                   OR (
                     item.type = 'user_input_request'
                     AND json_extract(item.payload_json, '$.requestId') IN (
-                      SELECT runtime_request_id FROM orchestration_v2_projection_runtime_requests
+                      SELECT runtime_request_id FROM projection_runtime_requests
                       WHERE thread_id = ${threadId} AND status = 'pending' AND kind = 'user_input'
                     )
                   )
                   OR (
                     item.run_id IS NULL
                     AND item.node_id IN (
-                      SELECT node_id FROM orchestration_v2_projection_nodes
+                      SELECT node_id FROM projection_nodes
                       WHERE thread_id = ${threadId}
                         AND run_id IS NULL
                         AND kind = 'root_turn'

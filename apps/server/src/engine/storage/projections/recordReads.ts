@@ -27,7 +27,7 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
   const { controlReadError, getThreadRecords, requireThread, sql } = ctx;
   const selectThread = (threadId: ThreadId) =>
     sql<PayloadRow>`
-        SELECT payload_json FROM orchestration_v2_projection_threads
+        SELECT payload_json FROM projection_threads
         WHERE thread_id = ${threadId}
       `.pipe(
       Effect.flatMap((rows) =>
@@ -54,8 +54,8 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
         Effect.gen(function* () {
           yield* requireThread(threadId);
           const rows = yield* sql<PayloadRow>`
-          SELECT message.payload_json FROM orchestration_v2_projection_messages AS message
-          JOIN orchestration_v2_projection_runs AS run
+          SELECT message.payload_json FROM projection_messages AS message
+          JOIN projection_runs AS run
             ON message.message_id = json_extract(run.payload_json, '$.userMessageId')
           WHERE run.thread_id = ${threadId} AND run.run_id = ${runId}
             AND message.thread_id = ${threadId}`;
@@ -80,7 +80,7 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
           );
           // Spells migration 84's order and predicate so the window walks that index.
           const windowRows = yield* sql<PayloadRow & { readonly completed_at: string | null }>`
-              SELECT payload_json, completed_at FROM orchestration_v2_projection_runs
+              SELECT payload_json, completed_at FROM projection_runs
               WHERE thread_id = ${threadId}
                 AND status <> 'queued'
                 AND NOT (status = 'cancelled' AND json_extract(payload_json, '$.startedAt') IS NULL)
@@ -95,21 +95,21 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
           const rest = yield* (
             last !== undefined && floor === undefined
               ? sql<PayloadRow>`
-              SELECT payload_json FROM orchestration_v2_projection_runs
+              SELECT payload_json FROM projection_runs
               WHERE thread_id = ${threadId}`
               : sql<PayloadRow>`
-              SELECT payload_json FROM orchestration_v2_projection_runs
+              SELECT payload_json FROM projection_runs
               WHERE thread_id = ${threadId}
                 AND status IN ('preparing', 'queued', 'starting', 'running', 'waiting')
               UNION
-              SELECT payload_json FROM orchestration_v2_projection_runs
+              SELECT payload_json FROM projection_runs
               WHERE thread_id = ${threadId} AND json_valid(payload_json)
                 AND json_extract(payload_json, '$.delegatedTaskId') IS NOT NULL
                 AND json_extract(payload_json, '$.delegatedTaskId')
                   IN (SELECT value FROM json_each(${encodeIdList(taskIds)}))
               UNION
               -- Unstarted cancelled runs are outside the window's index.
-              SELECT payload_json FROM orchestration_v2_projection_runs
+              SELECT payload_json FROM projection_runs
               WHERE thread_id = ${threadId} AND status = 'cancelled'
                 ${floor === undefined ? sql`` : sql`AND (completed_at IS NULL OR completed_at >= ${floorCompletedAt})`}`
           ).pipe(Effect.flatMap(decodeRows(decodeRunPayload, threadId)));
@@ -149,7 +149,7 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
         Effect.gen(function* () {
           yield* requireThread(threadId);
           const rows = yield* sql<PayloadRow>`
-          SELECT payload_json FROM orchestration_v2_projection_runs
+          SELECT payload_json FROM projection_runs
           WHERE run_id = ${runId} AND thread_id = ${threadId}`;
           return rows[0] === undefined
             ? undefined
@@ -164,12 +164,12 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
         Effect.gen(function* () {
           yield* requireThread(threadId);
           const rows = yield* sql<{ readonly ready: number }>`
-          SELECT 1 AS ready FROM orchestration_v2_projection_threads AS thread
+          SELECT 1 AS ready FROM projection_threads AS thread
           WHERE thread.thread_id = ${threadId} AND thread.archived_at IS NULL AND thread.deleted_at IS NULL
-            AND EXISTS (SELECT 1 FROM orchestration_v2_projection_runs
+            AND EXISTS (SELECT 1 FROM projection_runs
               WHERE thread_id = ${threadId} AND status = 'queued'
                 AND json_extract(payload_json, '$.queueHeld') IS NOT 1)
-            AND NOT EXISTS (SELECT 1 FROM orchestration_v2_projection_runs
+            AND NOT EXISTS (SELECT 1 FROM projection_runs
               WHERE thread_id = ${threadId}
                 AND status IN ('starting', 'running', 'waiting'))`;
           return rows.length > 0;
@@ -179,7 +179,7 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
 
   const getHeldQueuedRuns: ProjectionStoreShape["getHeldQueuedRuns"] = (threadId) =>
     sql<PayloadRow>`
-        SELECT payload_json FROM orchestration_v2_projection_runs
+        SELECT payload_json FROM projection_runs
         WHERE thread_id = ${threadId} AND status = 'queued'
           AND json_extract(payload_json, '$.queueHeld') IS 1
         ORDER BY ordinal ASC
@@ -191,7 +191,7 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
   const getMessageCount: ProjectionStoreShape["getMessageCount"] = (threadId) =>
     sql<{
       count: number;
-    }>`SELECT COUNT(*) AS count FROM orchestration_v2_projection_messages WHERE thread_id = ${threadId}`.pipe(
+    }>`SELECT COUNT(*) AS count FROM projection_messages WHERE thread_id = ${threadId}`.pipe(
       Effect.map((rows) => rows[0]?.count ?? 0),
       Effect.mapError(controlReadError(threadId)),
     );
@@ -205,11 +205,11 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
   ) =>
     sql<{ bytes: number }>`
         WITH tool_rows AS (
-          SELECT payload_json FROM orchestration_v2_projection_turn_items
+          SELECT payload_json FROM projection_turn_items
           WHERE thread_id = ${threadId}
             AND type IN ('command_execution', 'dynamic_tool')
             AND (run_id IS NULL OR run_id NOT IN (
-              SELECT run_id FROM orchestration_v2_projection_runs
+              SELECT run_id FROM projection_runs
               WHERE thread_id = ${threadId} AND status = 'rolled_back'
             ))
         )
@@ -233,14 +233,14 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
   const getRunCount: ProjectionStoreShape["getRunCount"] = (threadId) =>
     sql<{
       count: number;
-    }>`SELECT COUNT(*) AS count FROM orchestration_v2_projection_runs WHERE thread_id = ${threadId}`.pipe(
+    }>`SELECT COUNT(*) AS count FROM projection_runs WHERE thread_id = ${threadId}`.pipe(
       Effect.map((rows) => rows[0]?.count ?? 0),
       Effect.mapError(controlReadError(threadId)),
     );
   const getSubagentCount: ProjectionStoreShape["getSubagentCount"] = (threadId) =>
     sql<{
       count: number;
-    }>`SELECT COUNT(*) AS count FROM orchestration_v2_projection_subagents WHERE thread_id = ${threadId}`.pipe(
+    }>`SELECT COUNT(*) AS count FROM projection_subagents WHERE thread_id = ${threadId}`.pipe(
       Effect.map((rows) => rows[0]?.count ?? 0),
       Effect.mapError(controlReadError(threadId)),
     );
@@ -248,7 +248,7 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
     threadId,
   ) =>
     sql<{ readonly child_thread_id: string }>`SELECT child_thread_id
-        FROM orchestration_v2_projection_subagents
+        FROM projection_subagents
         WHERE thread_id = ${threadId} AND origin = 'app_owned' AND child_thread_id IS NOT NULL
         ORDER BY COALESCE(started_at, ''), subagent_id ASC`.pipe(
       Effect.map((rows) => [...new Set(rows.map((row) => ThreadId.make(row.child_thread_id)))]),
@@ -256,8 +256,8 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
     );
   const hasPendingDelegatedCompletion: ProjectionStoreShape["hasPendingDelegatedCompletion"] =
     Effect.fn("ProjectionStore.hasPendingDelegatedCompletion")((childThreadId) =>
-      sql`SELECT 1 FROM orchestration_v2_projection_subagents AS task
-        LEFT JOIN orchestration_v2_projection_runs AS owner ON owner.run_id = task.run_id
+      sql`SELECT 1 FROM projection_subagents AS task
+        LEFT JOIN projection_runs AS owner ON owner.run_id = task.run_id
         WHERE task.child_thread_id = ${childThreadId} AND task.origin = 'app_owned'
           AND (json_extract(task.payload_json, '$.result') IS NULL
             OR (task.completion_delivery_state = 'claimed'
@@ -270,14 +270,14 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
     );
   const getNextTurnItemOrdinal: ProjectionStoreShape["getNextTurnItemOrdinal"] = (threadId) =>
     sql<{ ordinal: number | null }>`SELECT MAX(ordinal) AS ordinal
-        FROM orchestration_v2_projection_turn_items WHERE thread_id = ${threadId}`.pipe(
+        FROM projection_turn_items WHERE thread_id = ${threadId}`.pipe(
       Effect.map((rows) => (rows[0]?.ordinal ?? 0) + 1),
       Effect.mapError(controlReadError(threadId)),
     );
 
   const getTurnItem: ProjectionStoreShape["getTurnItem"] = ({ threadId, itemId }) =>
     sql<{ payload_json: string }>`SELECT payload_json
-        FROM orchestration_v2_projection_turn_items
+        FROM projection_turn_items
         WHERE turn_item_id = ${itemId} AND thread_id = ${threadId}`.pipe(
       Effect.flatMap((rows) =>
         rows[0] === undefined
@@ -293,13 +293,13 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
     const [messages, answerFiles] = yield* Effect.all([
       sql<{ id: string }>`
       SELECT DISTINCT json_extract(attachment.value, '$.id') AS id
-      FROM orchestration_v2_projection_messages AS message,
+      FROM projection_messages AS message,
         json_each(message.payload_json, '$.attachments') AS attachment
       WHERE message.thread_id = ${threadId}
     `,
       sql<{ id: string }>`
       SELECT DISTINCT json_extract(attachment.value, '$.id') AS id
-      FROM orchestration_v2_projection_turn_items AS item,
+      FROM projection_turn_items AS item,
         json_each(item.payload_json, '$.questionAnswer.attachmentsByQuestionId') AS question,
         json_each(question.value) AS attachment
       WHERE item.thread_id = ${threadId}
@@ -329,7 +329,7 @@ export const makeRecordReads = (ctx: ProjectionSql & ThreadRecordReads) => {
       const rows = yield* sql<PayloadRow>`
           SELECT message.payload_json
           FROM json_each(${encodeIdList([...new Set(messageIds)])}) AS requested
-          CROSS JOIN orchestration_v2_projection_messages AS message
+          CROSS JOIN projection_messages AS message
             ON message.message_id = requested.value
           WHERE message.thread_id = ${threadId}
         `;

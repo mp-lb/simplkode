@@ -21,7 +21,7 @@ import {
 } from "@mp-lb/simplcode-contracts";
 import { ProjectionStoreReadError } from "./projectionErrors.ts";
 
-export const ORCHESTRATION_V2_PROJECTION_SCHEMA_VERSION = 2;
+export const PROJECTION_SCHEMA_VERSION = 2;
 
 export type PayloadRow = {
   readonly payload_json: string;

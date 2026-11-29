@@ -349,7 +349,7 @@ export const layer: Layer.Layer<EffectOutbox, never, SqlClient.SqlClient> = Laye
         AND candidate.status = 'pending'
         AND NOT EXISTS (
           SELECT 1
-          FROM orchestration_v2_effect_outbox AS active
+          FROM effect_outbox AS active
           WHERE active.thread_id = candidate.thread_id
             AND (
               active.status = 'running'
@@ -382,7 +382,7 @@ export const layer: Layer.Layer<EffectOutbox, never, SqlClient.SqlClient> = Laye
                 candidate.effect_type != 'thread-title.generate'
                 OR (
                   SELECT COUNT(*)
-                  FROM orchestration_v2_effect_outbox AS running_title
+                  FROM effect_outbox AS running_title
                   WHERE running_title.status = 'running'
                     AND running_title.effect_type = 'thread-title.generate'
                 ) < ${maxRunningTitleGenerations}
@@ -411,7 +411,7 @@ export const layer: Layer.Layer<EffectOutbox, never, SqlClient.SqlClient> = Laye
           yield* Effect.forEach(
             effects,
             (effect) => sql`
-              INSERT INTO orchestration_v2_effect_outbox (
+              INSERT INTO effect_outbox (
                 effect_id,
                 command_id,
                 thread_id,
@@ -446,7 +446,7 @@ export const layer: Layer.Layer<EffectOutbox, never, SqlClient.SqlClient> = Laye
       get: (effectId) =>
         sql<EffectRow>`
           SELECT *
-          FROM orchestration_v2_effect_outbox
+          FROM effect_outbox
           WHERE effect_id = ${effectId}
           LIMIT 1
         `.pipe(
@@ -462,7 +462,7 @@ export const layer: Layer.Layer<EffectOutbox, never, SqlClient.SqlClient> = Laye
       listByCommandId: (commandId) =>
         sql<EffectRow>`
           SELECT *
-          FROM orchestration_v2_effect_outbox
+          FROM effect_outbox
           WHERE command_id = ${commandId}
           ORDER BY created_at ASC, effect_id ASC
         `.pipe(
@@ -477,7 +477,7 @@ export const layer: Layer.Layer<EffectOutbox, never, SqlClient.SqlClient> = Laye
       firstSteer: (threadId, messageId) =>
         sql<EffectRow>`
           SELECT *
-          FROM orchestration_v2_effect_outbox
+          FROM effect_outbox
           WHERE thread_id = ${threadId}
             AND effect_type = 'provider-turn.steer'
             AND json_extract(payload_json, '$.messageId') = ${messageId}
@@ -498,7 +498,7 @@ export const layer: Layer.Layer<EffectOutbox, never, SqlClient.SqlClient> = Laye
           if (effectTypes.length === 0) return [];
           const now = DateTime.formatIso(yield* DateTime.now);
           const rows = yield* sql<{ readonly effect_id: string }>`
-            UPDATE orchestration_v2_effect_outbox
+            UPDATE effect_outbox
             SET
               status = 'cancelled',
               lease_owner = NULL,
@@ -544,7 +544,7 @@ export const layer: Layer.Layer<EffectOutbox, never, SqlClient.SqlClient> = Laye
       reconcileAfterProcessLoss: Effect.gen(function* () {
         const now = DateTime.formatIso(yield* DateTime.now);
         const cancelledRows = yield* sql<{ readonly effect_id: string }>`
-          UPDATE orchestration_v2_effect_outbox
+          UPDATE effect_outbox
           SET
             status = 'cancelled',
             lease_owner = NULL,
@@ -556,7 +556,7 @@ export const layer: Layer.Layer<EffectOutbox, never, SqlClient.SqlClient> = Laye
           RETURNING effect_id
         `;
         const requeuedRows = yield* sql<{ readonly effect_id: string }>`
-          UPDATE orchestration_v2_effect_outbox
+          UPDATE effect_outbox
           SET
             status = 'pending',
             lease_owner = NULL,
@@ -581,7 +581,7 @@ export const layer: Layer.Layer<EffectOutbox, never, SqlClient.SqlClient> = Laye
           const nowIso = DateTime.formatIso(now);
           // Idle claims return empty; tracing their full SQL on every poll overwhelms useful traces.
           const claimStatement = sql<EffectRow>`
-            UPDATE orchestration_v2_effect_outbox
+            UPDATE effect_outbox
             SET
               status = 'running',
               attempt_count = attempt_count + 1,
@@ -590,7 +590,7 @@ export const layer: Layer.Layer<EffectOutbox, never, SqlClient.SqlClient> = Laye
               last_error = NULL
             WHERE effect_id = (
               SELECT candidate.effect_id
-              FROM orchestration_v2_effect_outbox AS candidate
+              FROM effect_outbox AS candidate
               WHERE ${claimableCandidatePredicate(
                 nowIso,
                 excludeRestartContinuations,
@@ -634,7 +634,7 @@ export const layer: Layer.Layer<EffectOutbox, never, SqlClient.SqlClient> = Laye
         }: { readonly maxRunningTitleGenerations?: number } = {}) {
           const rows = yield* sql<{ readonly available_at: string | null }>`
             SELECT MIN(candidate.available_at) AS available_at
-            FROM orchestration_v2_effect_outbox AS candidate
+            FROM effect_outbox AS candidate
             WHERE ${claimableCandidatePredicate(undefined, false, maxRunningTitleGenerations)}
           `.pipe(NodeSqliteClient.readOnly, Effect.withTracerEnabled(false));
           const availableAt = rows[0]?.available_at;
@@ -658,7 +658,7 @@ export const layer: Layer.Layer<EffectOutbox, never, SqlClient.SqlClient> = Laye
         function* ({ effectId, workerId }) {
           const now = DateTime.formatIso(yield* DateTime.now);
           const rows = yield* sql<{ readonly effect_id: string }>`
-            UPDATE orchestration_v2_effect_outbox
+            UPDATE effect_outbox
             SET
               status = 'succeeded',
               lease_owner = NULL,
@@ -692,7 +692,7 @@ export const layer: Layer.Layer<EffectOutbox, never, SqlClient.SqlClient> = Laye
             DateTime.add(now, { milliseconds: Math.max(0, delayMs) }),
           );
           const rows = yield* sql<{ readonly effect_id: string }>`
-            UPDATE orchestration_v2_effect_outbox
+            UPDATE effect_outbox
             SET
               status = 'pending',
               available_at = ${availableAt},
@@ -721,7 +721,7 @@ export const layer: Layer.Layer<EffectOutbox, never, SqlClient.SqlClient> = Laye
         function* ({ effectId, workerId, error }) {
           const now = DateTime.formatIso(yield* DateTime.now);
           const rows = yield* sql<{ readonly effect_id: string }>`
-            UPDATE orchestration_v2_effect_outbox
+            UPDATE effect_outbox
             SET
               status = 'failed',
               lease_owner = NULL,
@@ -754,20 +754,20 @@ export const layer: Layer.Layer<EffectOutbox, never, SqlClient.SqlClient> = Laye
         // Live continuations retain their preceding intent's cumulative crash budget.
         // Separate batch statements release the write lock between batches.
         const deleteBatch = sql<{ readonly effect_id: string }>`
-          DELETE FROM orchestration_v2_effect_outbox
+          DELETE FROM effect_outbox
           WHERE rowid IN (
             SELECT rowid
-            FROM orchestration_v2_effect_outbox
+            FROM effect_outbox
             WHERE status IN ('succeeded', 'cancelled')
               AND completed_at < ${cutoff}
               AND NOT (
                 effect_type = 'provider-runtime.continue'
                 AND EXISTS (
-                  SELECT 1 FROM orchestration_v2_projection_runs AS recovery_run
-                  WHERE recovery_run.thread_id = orchestration_v2_effect_outbox.thread_id
+                  SELECT 1 FROM projection_runs AS recovery_run
+                  WHERE recovery_run.thread_id = effect_outbox.thread_id
                     AND recovery_run.status IN ('queued', 'starting', 'running', 'waiting')
                     AND json_extract(recovery_run.payload_json, '$.restartContinuationOfRunId') =
-                      json_extract(orchestration_v2_effect_outbox.payload_json, '$.sourceRunId')
+                      json_extract(effect_outbox.payload_json, '$.sourceRunId')
                 )
               )
             LIMIT ${PRUNE_BATCH_SIZE}

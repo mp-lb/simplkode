@@ -62,10 +62,10 @@ export const makeThreadCommands = (ctx: OrchestratorContext & DelegatedCompletio
     events: Ref.Ref<Array<DomainEvent>>,
   ) {
     yield* Effect.annotateCurrentSpan({
-      "orchestration_v2.command_id": command.commandId,
-      "orchestration_v2.command_type": command.type,
-      "orchestration_v2.thread_id": command.threadId,
-      "orchestration_v2.driver": command.modelSelection.instanceId,
+      "engine.command_id": command.commandId,
+      "engine.command_type": command.type,
+      "engine.thread_id": command.threadId,
+      "engine.driver": command.modelSelection.instanceId,
     });
 
     // Tombstones reserve their ids too; recreating one would overwrite its history.

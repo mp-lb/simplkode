@@ -24,15 +24,15 @@ export const makeProjectionSql = Effect.fnUntraced(function* () {
   // Other node indexes also start with thread_id. Without this hint SQLite reads a thread's live
   // nodes through one of them and fetches every node of the thread to check its status. The
   // query must filter on the same status list as the index of migration 060.
-  const LIVE_NODES_INDEX = sql.literal("INDEXED BY orchestration_v2_projection_nodes_live_idx");
+  const LIVE_NODES_INDEX = sql.literal("INDEXED BY projection_nodes_live_idx");
 
   // An ended task whose completion was acknowledged, delivered or disposed, outside an active run.
   const settledSubagent = (row: Statement.Fragment) => sql`(
       ${row}.status IN ('completed', 'failed', 'cancelled', 'interrupted')
       AND COALESCE(${row}.completion_delivery_state, '') IN ('acknowledged', 'delivered', 'disposed')
       AND NOT EXISTS (
-        SELECT 1 FROM orchestration_v2_projection_runs AS run
-          INDEXED BY orchestration_v2_projection_runs_run_status_idx
+        SELECT 1 FROM projection_runs AS run
+          INDEXED BY projection_runs_run_status_idx
         WHERE run.run_id = ${row}.run_id
           AND run.status IN ('preparing', 'queued', 'starting', 'running', 'waiting')
       )
@@ -42,8 +42,8 @@ export const makeProjectionSql = Effect.fnUntraced(function* () {
   // there and their rows, each with a full prompt, stay unread.
   const unsettledSubagentRowids = (threadId: ThreadId) => sql`
       SELECT candidate.rowid
-      FROM orchestration_v2_projection_subagents AS candidate
-        INDEXED BY orchestration_v2_projection_subagents_settled_idx
+      FROM projection_subagents AS candidate
+        INDEXED BY projection_subagents_settled_idx
       WHERE candidate.thread_id = ${threadId}
         AND NOT ${settledSubagent(sql`candidate`)}
     `;
@@ -52,8 +52,8 @@ export const makeProjectionSql = Effect.fnUntraced(function* () {
   // old run. Counting those as live work drags each run's nodes and subagents into every window.
   const todoListOfSettledRun = (row: Statement.Fragment) => sql`(
       ${row}.kind = 'todo_list' AND ${row}.run_id IS NOT NULL AND NOT EXISTS (
-        SELECT 1 FROM orchestration_v2_projection_runs AS todo_run
-          INDEXED BY orchestration_v2_projection_runs_run_status_idx
+        SELECT 1 FROM projection_runs AS todo_run
+          INDEXED BY projection_runs_run_status_idx
         WHERE todo_run.run_id = ${row}.run_id
           AND todo_run.status IN ('queued','starting','running','waiting')
       ))`;
@@ -61,9 +61,9 @@ export const makeProjectionSql = Effect.fnUntraced(function* () {
   // Start from the few owned provider threads; a thread can have a large settled node history.
   const nodesOwningProviderThreads = (threadId: ThreadId) => sql`
       SELECT owner.node_id
-      FROM orchestration_v2_projection_provider_threads AS owned
-        INDEXED BY orchestration_v2_projection_provider_threads_owner_idx
-      CROSS JOIN orchestration_v2_projection_nodes AS owner
+      FROM projection_provider_threads AS owned
+        INDEXED BY projection_provider_threads_owner_idx
+      CROSS JOIN projection_nodes AS owner
         ON owner.node_id = owned.owner_node_id
       WHERE owned.owner_node_id IS NOT NULL AND owner.thread_id = ${threadId}
     `;
@@ -72,7 +72,7 @@ export const makeProjectionSql = Effect.fnUntraced(function* () {
     threadId: ThreadId,
   ) {
     const rows = yield* sql<{ readonly thread_id: string }>`
-        SELECT thread_id FROM orchestration_v2_projection_threads WHERE thread_id = ${threadId} LIMIT 1
+        SELECT thread_id FROM projection_threads WHERE thread_id = ${threadId} LIMIT 1
       `;
     if (rows.length === 0) return yield* new ProjectionStoreThreadNotFoundError({ threadId });
   });
@@ -106,11 +106,11 @@ export const makeProjectionSql = Effect.fnUntraced(function* () {
     return sql`(
         ${run}.status <> 'failed'
         AND EXISTS (
-          SELECT 1 FROM orchestration_v2_projection_messages prompt
+          SELECT 1 FROM projection_messages prompt
           WHERE prompt.message_id = json_extract(${run}.payload_json, '$.userMessageId')
             AND ${isIdleCompactionMessage("prompt")}
         ) AND NOT EXISTS (
-          SELECT 1 FROM orchestration_v2_projection_turn_items compaction
+          SELECT 1 FROM projection_turn_items compaction
           WHERE compaction.thread_id = ${run}.thread_id AND compaction.run_id = ${run}.run_id
             AND compaction.type = 'compaction'
             AND compaction.status = 'failed'
@@ -120,7 +120,7 @@ export const makeProjectionSql = Effect.fnUntraced(function* () {
   // The newest run not held or outlived before it started, matching latestUnheldRun.
   const presentedShellRunId = (threadId: Statement.Fragment) => sql`(
       SELECT candidate.run_id
-      FROM orchestration_v2_projection_runs candidate
+      FROM projection_runs candidate
       WHERE candidate.thread_id = ${threadId}
         AND NOT (
           candidate.status = 'queued'
@@ -131,7 +131,7 @@ export const makeProjectionSql = Effect.fnUntraced(function* () {
           AND json_extract(candidate.payload_json, '$.startedAt') IS NULL
           AND candidate.completed_at IS NOT NULL
           AND EXISTS (
-            SELECT 1 FROM orchestration_v2_projection_runs earlier
+            SELECT 1 FROM projection_runs earlier
             WHERE earlier.thread_id = candidate.thread_id
               AND earlier.ordinal < candidate.ordinal
               AND earlier.status <> 'queued'

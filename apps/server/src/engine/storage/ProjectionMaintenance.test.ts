@@ -461,7 +461,7 @@ it.effect("a deleted thread keeps only its tombstone", () =>
     const tombstone = yield* Effect.flatMap(
       SqlClient.SqlClient,
       (sql) => sql<{ readonly deleted_at: string | null; readonly title: string }>`
-        SELECT deleted_at, title FROM orchestration_v2_projection_threads
+        SELECT deleted_at, title FROM projection_threads
         WHERE thread_id = ${deleted.id}
       `,
     );
@@ -473,7 +473,7 @@ it.effect("a deleted thread keeps only its tombstone", () =>
         SELECT
           (SELECT COUNT(*) FROM orchestration_events
             WHERE stream_id = ${deleted.id} AND payload_json LIKE ${`%${deleted.title}%`})
-          + (SELECT COUNT(*) FROM orchestration_v2_projection_threads
+          + (SELECT COUNT(*) FROM projection_threads
             WHERE thread_id = ${deleted.id} AND payload_json LIKE ${`%${deleted.title}%`})
           AS count
       `,
@@ -507,7 +507,7 @@ it.effect("the maintenance pass purges threads deleted before purging existed", 
     });
     const sql = yield* SqlClient.SqlClient;
     yield* sql`
-      INSERT INTO orchestration_v2_effect_outbox (
+      INSERT INTO effect_outbox (
         effect_id, command_id, thread_id, effect_type, payload_json, status,
         available_at, created_at, updated_at
       ) VALUES (
@@ -520,11 +520,11 @@ it.effect("the maintenance pass purges threads deleted before purging existed", 
     // An earlier effect still reads the thread, so the pass waits for it.
     yield* maintenance.pruneEventStore();
     assert.isAbove(yield* contentRowCount(deleted.id), 0);
-    yield* sql`UPDATE orchestration_v2_effect_outbox SET status = 'succeeded'`;
+    yield* sql`UPDATE effect_outbox SET status = 'succeeded'`;
 
     assert.isAbove((yield* maintenance.pruneEventStore()).purgedRowCount, 0);
     assert.equal(yield* contentRowCount(deleted.id), 0);
-    assert.deepEqual(yield* sql`SELECT effect_id FROM orchestration_v2_effect_outbox`, []);
+    assert.deepEqual(yield* sql`SELECT effect_id FROM effect_outbox`, []);
     const stream = yield* EventStore.EventStore.pipe(
       Effect.flatMap((store) => store.read({ threadId: deleted.id }).pipe(Stream.runCollect)),
     );
@@ -563,7 +563,7 @@ it.effect("a deleted thread's leftover settled request is purged", () =>
     );
     // A rename in between left its private title in a settled request.
     yield* sql`
-      INSERT INTO orchestration_v2_effect_outbox (
+      INSERT INTO effect_outbox (
         effect_id, command_id, thread_id, effect_type, payload_json, status,
         available_at, created_at, updated_at
       ) VALUES (
@@ -577,14 +577,14 @@ it.effect("a deleted thread's leftover settled request is purged", () =>
 
     // The sweep alone finds the leftover request too.
     yield* maintenance.pruneEventStore();
-    assert.deepEqual(yield* sql`SELECT effect_id FROM orchestration_v2_effect_outbox`, []);
+    assert.deepEqual(yield* sql`SELECT effect_id FROM effect_outbox`, []);
 
     // A pass interrupted after the content rows went still leaves a content event.
     yield* Effect.flatMap(EventSink.EventSink, (sink) =>
       sink.write({ events: [itemEvent(thread.id, now, itemSpecs[0], 0, "event:purge:stray")] }),
     );
-    yield* sql`DELETE FROM orchestration_v2_projection_turn_items WHERE thread_id = ${thread.id}`;
-    yield* sql`DELETE FROM orchestration_v2_turn_item_positions WHERE thread_id = ${thread.id}`;
+    yield* sql`DELETE FROM projection_turn_items WHERE thread_id = ${thread.id}`;
+    yield* sql`DELETE FROM turn_item_positions WHERE thread_id = ${thread.id}`;
     yield* maintenance.pruneEventStore();
     // It is the stream head, so its row stays as the tombstone.
     assert.deepEqual(
@@ -608,7 +608,7 @@ it.effect("an interrupted purge leaves a stream that still decodes", () =>
     yield* sink.write({ events: subagentEvents(thread.id, now, 0, "borrower") });
 
     const failAfterEvents: Statement.Transformer = (statement) =>
-      statement.compile()[0].includes("DELETE FROM orchestration_v2_effect_outbox")
+      statement.compile()[0].includes("DELETE FROM effect_outbox")
         ? Effect.die("interrupted")
         : Effect.succeed(statement);
     const exit = yield* maintenance

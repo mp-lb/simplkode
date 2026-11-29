@@ -24,14 +24,14 @@ export const makeRetainedWindow = (ctx: ProjectionSql) => {
                     item.run_id, item.node_id, item.type, item.status, item.inline_work_output,
                     run.status AS run_status,
                     attempt.attempt_id, attempt.status AS attempt_status
-                  FROM orchestration_v2_projection_turn_items AS item
-                  LEFT JOIN orchestration_v2_projection_runs AS run
+                  FROM projection_turn_items AS item
+                  LEFT JOIN projection_runs AS run
                     ON run.run_id = item.run_id
-                  LEFT JOIN orchestration_v2_projection_nodes AS node
+                  LEFT JOIN projection_nodes AS node
                     ON ${window.deferWork ? 1 : 0} = 1 AND node.node_id = item.node_id
-                  LEFT JOIN orchestration_v2_projection_run_attempts AS attempt
+                  LEFT JOIN projection_run_attempts AS attempt
                     ON ${window.deferWork ? 1 : 0} = 1 AND attempt.attempt_id = (
-                      SELECT attempt_id FROM orchestration_v2_projection_run_attempts
+                      SELECT attempt_id FROM projection_run_attempts
                       WHERE run_id = item.run_id AND root_node_id = COALESCE(node.root_node_id, item.node_id)
                       ORDER BY attempt_ordinal DESC LIMIT 1
                     )
@@ -39,7 +39,7 @@ export const makeRetainedWindow = (ctx: ProjectionSql) => {
                     AND item.ordinal <= COALESCE(
                       (
                         SELECT ordinal
-                        FROM orchestration_v2_projection_turn_items
+                        FROM projection_turn_items
                         WHERE thread_id = ${threadId}
                           AND turn_item_id = ${window.anchorItemId ?? null}
                         LIMIT 1
@@ -56,7 +56,7 @@ export const makeRetainedWindow = (ctx: ProjectionSql) => {
                           run.status = 'rolled_back'
                           AND EXISTS (
                             SELECT 1
-                            FROM orchestration_v2_projection_run_attempts AS attempt
+                            FROM projection_run_attempts AS attempt
                             WHERE attempt.run_id = run.run_id
                               AND attempt.status = 'cancelled'
                           )
@@ -69,14 +69,14 @@ export const makeRetainedWindow = (ctx: ProjectionSql) => {
                       item.type = 'run_interrupt_result'
                       AND EXISTS (
                         SELECT 1
-                        FROM orchestration_v2_projection_run_attempts AS attempt
+                        FROM projection_run_attempts AS attempt
                         WHERE attempt.run_id = item.run_id
                           AND attempt.root_node_id = item.node_id
                           AND attempt.status = 'superseded'
                       )
                       AND NOT EXISTS (
                         SELECT 1
-                        FROM orchestration_v2_projection_turn_items AS request
+                        FROM projection_turn_items AS request
                         WHERE request.thread_id = item.thread_id
                           AND request.run_id = item.run_id
                           AND request.type = 'run_interrupt_request'
@@ -95,10 +95,10 @@ export const makeRetainedWindow = (ctx: ProjectionSql) => {
                   -- the runs as the outer loop, and each probe reads only the
                   -- first rows of a run.
                   SELECT start.ordinal, start.type
-                  FROM orchestration_v2_projection_runs AS recent_run
+                  FROM projection_runs AS recent_run
                   CROSS JOIN eligible AS start ON start.item_rowid = (
                     SELECT first_input.rowid
-                    FROM orchestration_v2_projection_turn_items AS first_input
+                    FROM projection_turn_items AS first_input
                     WHERE first_input.run_id = recent_run.run_id
                       AND first_input.type IN ('user_message', 'notification')
                     ORDER BY first_input.ordinal
@@ -108,8 +108,8 @@ export const makeRetainedWindow = (ctx: ProjectionSql) => {
                     AND recent_run.ordinal <= COALESCE(
                       (
                         SELECT anchor_run.ordinal
-                        FROM orchestration_v2_projection_turn_items AS anchor_item
-                        JOIN orchestration_v2_projection_runs AS anchor_run
+                        FROM projection_turn_items AS anchor_item
+                        JOIN projection_runs AS anchor_run
                           ON anchor_run.run_id = anchor_item.run_id
                         WHERE anchor_item.thread_id = ${threadId}
                           AND anchor_item.turn_item_id = ${window.anchorItemId ?? null}
@@ -168,11 +168,11 @@ export const makeRetainedWindow = (ctx: ProjectionSql) => {
     }>`
                 ${eligible}, live_run AS (
                   -- The oldest live run is the one at work; queued runs follow it.
-                  SELECT live.run_id FROM orchestration_v2_projection_runs AS live
+                  SELECT live.run_id FROM projection_runs AS live
                   WHERE live.thread_id = ${threadId}
                     AND live.status IN ('queued','starting','running','waiting')
                     AND NOT EXISTS (
-                      SELECT 1 FROM orchestration_v2_projection_run_attempts
+                      SELECT 1 FROM projection_run_attempts
                       WHERE run_id = live.run_id AND status = 'superseded'
                     )
                   ORDER BY +live.ordinal ASC LIMIT 1
@@ -187,7 +187,7 @@ export const makeRetainedWindow = (ctx: ProjectionSql) => {
                   UNION
                   SELECT ordinal FROM (
                     SELECT live_item.ordinal
-                    FROM orchestration_v2_projection_turn_items AS live_item
+                    FROM projection_turn_items AS live_item
                     -- The unary plus keeps this on the run index, whose ordinal order ends
                     -- the walk at the limit.
                     WHERE live_item.run_id = (SELECT run_id FROM live_run)
@@ -195,7 +195,7 @@ export const makeRetainedWindow = (ctx: ProjectionSql) => {
                       AND live_item.ordinal >= ${boundary.ordinal}
                       AND live_item.ordinal <= COALESCE(
                         (
-                          SELECT ordinal FROM orchestration_v2_projection_turn_items
+                          SELECT ordinal FROM projection_turn_items
                           WHERE thread_id = ${threadId}
                             AND turn_item_id = ${window.anchorItemId ?? null}
                           LIMIT 1
@@ -227,10 +227,10 @@ export const makeRetainedWindow = (ctx: ProjectionSql) => {
                   -- Only a completed run or a superseded attempt folds work, and folding is
                   -- what needs the whole segment. Any other run keeps every row.
                   WHEN (
-                    SELECT status FROM orchestration_v2_projection_runs
+                    SELECT status FROM projection_runs
                     WHERE run_id = tail_runs.run_id
                   ) IS NOT 'completed' AND NOT EXISTS (
-                    SELECT 1 FROM orchestration_v2_projection_run_attempts
+                    SELECT 1 FROM projection_run_attempts
                     WHERE run_id = tail_runs.run_id AND status = 'superseded'
                   ) THEN tail.ordinal
                   ELSE COALESCE(
@@ -241,7 +241,7 @@ export const makeRetainedWindow = (ctx: ProjectionSql) => {
                       ORDER BY start.ordinal DESC LIMIT 1
                     ),
                     (
-                      SELECT MIN(first.ordinal) FROM orchestration_v2_projection_turn_items AS first
+                      SELECT MIN(first.ordinal) FROM projection_turn_items AS first
                       WHERE first.thread_id = ${threadId} AND first.run_id = tail_runs.run_id
                     ),
                     tail.ordinal
@@ -261,7 +261,7 @@ export const makeRetainedWindow = (ctx: ProjectionSql) => {
     const workStart = Math.max(boundary.ordinal, tail?.ordinal ?? 0);
     return sql`
                 ${eligible}, blocked_runs AS MATERIALIZED (
-                  SELECT DISTINCT run_id FROM orchestration_v2_projection_turn_items
+                  SELECT DISTINCT run_id FROM projection_turn_items
                   WHERE thread_id = ${threadId} AND run_id IS NOT NULL
                     AND ${window.deferWork ? 1 : 0} = 1
                     -- Only a run that can fold asks whether it is blocked. A live run cannot,
@@ -333,7 +333,7 @@ export const makeRetainedWindow = (ctx: ProjectionSql) => {
                   SELECT item_rowid, ordinal, turn_item_id FROM selected
                   UNION
                   SELECT request.rowid AS item_rowid, request.ordinal, request.turn_item_id
-                  FROM orchestration_v2_projection_turn_items AS request
+                  FROM projection_turn_items AS request
                   WHERE request.run_id IN (
                       SELECT run_id FROM selected
                       WHERE type = 'run_interrupt_result' AND run_id IS NOT NULL
@@ -343,7 +343,7 @@ export const makeRetainedWindow = (ctx: ProjectionSql) => {
                   SELECT latest.item_rowid, latest.ordinal, latest.turn_item_id
                   FROM (
                     SELECT rowid AS item_rowid, ordinal, turn_item_id
-                    FROM orchestration_v2_projection_turn_items
+                    FROM projection_turn_items
                     WHERE thread_id = ${threadId}
                       AND ${window.anchorItemId ?? null} IS NULL
                     ORDER BY ordinal DESC, turn_item_id DESC

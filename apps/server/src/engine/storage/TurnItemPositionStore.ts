@@ -56,7 +56,7 @@ export const layer: Layer.Layer<TurnItemPositionStore, never, SqlClient.SqlClien
         }) {
           const existing = yield* sql<{ readonly ordinal: number }>`
           SELECT ordinal
-          FROM orchestration_v2_turn_item_positions
+          FROM turn_item_positions
           WHERE thread_id = ${threadId} AND turn_item_id = ${turnItemId}
           LIMIT 1
         `;
@@ -65,7 +65,7 @@ export const layer: Layer.Layer<TurnItemPositionStore, never, SqlClient.SqlClien
               ? []
               : yield* sql<{ readonly ordinal: number }>`
                 SELECT ordinal
-                FROM orchestration_v2_projection_runs
+                FROM projection_runs
                 WHERE thread_id = ${threadId} AND run_id = ${runId}
                 LIMIT 1
               `;
@@ -83,10 +83,10 @@ export const layer: Layer.Layer<TurnItemPositionStore, never, SqlClient.SqlClien
               return current;
             }
             yield* sql`
-            UPDATE orchestration_v2_turn_item_positions
+            UPDATE turn_item_positions
             SET ordinal = (
               SELECT COALESCE(MAX(ordinal), ${lowerBound}) + 1
-              FROM orchestration_v2_turn_item_positions
+              FROM turn_item_positions
               WHERE thread_id = ${threadId}
                 AND ordinal >= ${lowerBound}
                 AND ordinal <= ${upperBound}
@@ -95,7 +95,7 @@ export const layer: Layer.Layer<TurnItemPositionStore, never, SqlClient.SqlClien
           `;
           } else {
             yield* sql`
-            INSERT INTO orchestration_v2_turn_item_positions (thread_id, turn_item_id, ordinal)
+            INSERT INTO turn_item_positions (thread_id, turn_item_id, ordinal)
             SELECT
               ${threadId},
               ${turnItemId},
@@ -104,7 +104,7 @@ export const layer: Layer.Layer<TurnItemPositionStore, never, SqlClient.SqlClien
                   ? sql`CASE WHEN COALESCE(MIN(ordinal), ${upperBound}) > ${lowerBound} THEN ${lowerBound} ELSE MAX(ordinal) + 1 END`
                   : sql`COALESCE(MAX(ordinal), ${lowerBound}) + 1`
               }
-            FROM orchestration_v2_turn_item_positions
+            FROM turn_item_positions
             WHERE thread_id = ${threadId}
               AND ordinal >= ${lowerBound}
               AND ordinal <= ${upperBound}
@@ -113,7 +113,7 @@ export const layer: Layer.Layer<TurnItemPositionStore, never, SqlClient.SqlClien
           }
           const rows = yield* sql<{ readonly ordinal: number }>`
           SELECT ordinal
-          FROM orchestration_v2_turn_item_positions
+          FROM turn_item_positions
           WHERE thread_id = ${threadId} AND turn_item_id = ${turnItemId}
           LIMIT 1
         `;

@@ -26,9 +26,9 @@ it.effect("reuses an item's position without attempting another allocation inser
     // BEFORE INSERT runs even when ON CONFLICT would discard the allocation.
     yield* sql`
       CREATE TEMP TRIGGER reject_redundant_position_insert
-      BEFORE INSERT ON orchestration_v2_turn_item_positions
+      BEFORE INSERT ON turn_item_positions
       WHEN EXISTS (
-        SELECT 1 FROM orchestration_v2_turn_item_positions
+        SELECT 1 FROM turn_item_positions
         WHERE thread_id = NEW.thread_id AND turn_item_id = NEW.turn_item_id
       )
       BEGIN

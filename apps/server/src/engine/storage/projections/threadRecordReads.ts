@@ -11,7 +11,7 @@ import type { ProjectionRecords } from "./projectionTypes.ts";
 import {
   decodeRows,
   decodeTurnItemPayload,
-  ORCHESTRATION_V2_PROJECTION_SCHEMA_VERSION,
+  PROJECTION_SCHEMA_VERSION,
   type PayloadRow,
 } from "./projectionCodecs.ts";
 import { withLocalVisibleTurnItems } from "./turnItemVisibility.ts";
@@ -115,7 +115,7 @@ export const makeThreadRecordReads = (ctx: ProjectionSql & CanonicalProjection) 
             WHERE stream_id = ${threadId}
           `;
           return {
-            schemaVersion: ORCHESTRATION_V2_PROJECTION_SCHEMA_VERSION,
+            schemaVersion: PROJECTION_SCHEMA_VERSION,
             snapshotSequence: rows[0]?.snapshot_sequence ?? 0,
             projection,
           };
@@ -152,8 +152,8 @@ export const makeThreadRecordReads = (ctx: ProjectionSql & CanonicalProjection) 
           )(
             yield* sql<PayloadRow>`
                 SELECT item.payload_json
-                FROM orchestration_v2_projection_runtime_requests AS request
-                CROSS JOIN orchestration_v2_projection_turn_items AS item
+                FROM projection_runtime_requests AS request
+                CROSS JOIN projection_turn_items AS item
                   ON item.node_id = request.node_id
                   AND item.type IN ('approval_request', 'user_input_request')
                   AND json_extract(item.payload_json, '$.requestId') = request.runtime_request_id
@@ -177,7 +177,7 @@ export const makeThreadRecordReads = (ctx: ProjectionSql & CanonicalProjection) 
               WHERE stream_id = ${threadId}
             `;
           return {
-            schemaVersion: ORCHESTRATION_V2_PROJECTION_SCHEMA_VERSION,
+            schemaVersion: PROJECTION_SCHEMA_VERSION,
             snapshotSequence: rows[0]?.snapshot_sequence ?? 0,
             projection: windowProjection,
           };

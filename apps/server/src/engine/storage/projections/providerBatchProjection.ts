@@ -23,7 +23,7 @@ export const writeThreadTouches = Effect.fnUntraced(function* (
 ) {
   for (const [threadId, updatedAt] of touches) {
     yield* sql`
-      UPDATE orchestration_v2_projection_threads
+      UPDATE projection_threads
       SET
         updated_at = ${updatedAt},
         payload_json = json_set(payload_json, '$.updatedAt', ${updatedAt})

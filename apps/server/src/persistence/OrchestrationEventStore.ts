@@ -476,7 +476,7 @@ const makeEventStore = Effect.gen(function* () {
   );
 
   const prunedThroughSequence = sql<{ readonly last_sequence: number }>`
-    SELECT last_sequence FROM orchestration_v2_projection_metadata
+    SELECT last_sequence FROM projection_metadata
     WHERE projection_name = ${EVENT_LOG_PRUNED_THROUGH}
   `.pipe(
     NodeSqliteClient.readOnly,

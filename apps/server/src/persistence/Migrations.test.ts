@@ -33,8 +33,8 @@ describe("runMigrations", () => {
       for (const table of [
         "orchestration_events",
         "orchestration_command_receipts",
-        "orchestration_v2_projection_threads",
-        "orchestration_v2_effect_outbox",
+        "projection_threads",
+        "effect_outbox",
         "auth_sessions",
       ]) {
         assert.include(names, table);
@@ -43,7 +43,7 @@ describe("runMigrations", () => {
         readonly projection_name: string;
         readonly last_sequence: number;
       }>`
-        SELECT projection_name, last_sequence FROM orchestration_v2_projection_metadata
+        SELECT projection_name, last_sequence FROM projection_metadata
       `;
       assert.deepStrictEqual(
         metadata.map((row) => [row.projection_name, row.last_sequence]),

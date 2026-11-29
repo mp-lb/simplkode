@@ -355,14 +355,14 @@ export const make = Effect.fn("ProviderCommitBatch.make")(function* (
         const committed = taken === 0 ? units : units.slice(0, taken);
         const jobs = committed.flatMap((unit) => [unit.job, ...unit.superseded]);
         yield* Effect.annotateCurrentSpan({
-          "orchestration_v2.work_item_count": committed.length,
-          "orchestration_v2.coalesced_work_item_count": jobs.length - committed.length,
-          "orchestration_v2.deferred_work_item_count": units.length - committed.length,
-          "orchestration_v2.consumer_count": new Set(jobs.map((job) => job.stream)).size,
-          "orchestration_v2.raw_json_bytes": jobs.reduce((bytes, job) => bytes + job.bytes, 0),
-          "orchestration_v2.batch_flush_reason": reason,
-          "orchestration_v2.backlog_batching": true,
-          "orchestration_v2.batch_wait_ms":
+          "engine.work_item_count": committed.length,
+          "engine.coalesced_work_item_count": jobs.length - committed.length,
+          "engine.deferred_work_item_count": units.length - committed.length,
+          "engine.consumer_count": new Set(jobs.map((job) => job.stream)).size,
+          "engine.raw_json_bytes": jobs.reduce((bytes, job) => bytes + job.bytes, 0),
+          "engine.batch_flush_reason": reason,
+          "engine.backlog_batching": true,
+          "engine.batch_wait_ms":
             (yield* Clock.currentTimeMillis) - Math.min(...jobs.map((job) => job.queuedAt)),
         });
         for (const { job, superseded } of committed) {

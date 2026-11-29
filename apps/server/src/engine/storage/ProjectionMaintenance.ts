@@ -64,15 +64,15 @@ export const DELETED_THREAD_TITLE = "Deleted thread";
 // the metadata that storage cleanup and usage history still read (checkpoints, provider sessions,
 // provider turns, run attempts) stays with it.
 export const DELETED_THREAD_CONTENT_TABLES = [
-  "orchestration_v2_turn_item_positions",
-  "orchestration_v2_projection_turn_items",
-  "orchestration_v2_projection_messages",
-  "orchestration_v2_projection_nodes",
-  "orchestration_v2_projection_runs",
-  "orchestration_v2_projection_subagents",
-  "orchestration_v2_projection_context_handoffs",
-  "orchestration_v2_projection_runtime_requests",
-  "orchestration_v2_projection_plans",
+  "turn_item_positions",
+  "projection_turn_items",
+  "projection_messages",
+  "projection_nodes",
+  "projection_runs",
+  "projection_subagents",
+  "projection_context_handoffs",
+  "projection_runtime_requests",
+  "projection_plans",
 ] as const;
 
 type MetadataRow = {
@@ -87,12 +87,12 @@ export const layer: Layer.Layer<ProjectionMaintenance, never, SqlClient.SqlClien
     const sql = yield* SqlClient.SqlClient;
 
     const writeMetadata = (name: string, sequence: number, at: DateTime.Utc) => sql`
-      INSERT INTO orchestration_v2_projection_metadata (
+      INSERT INTO projection_metadata (
         projection_name, schema_version, last_sequence, updated_at
       )
       VALUES (
         ${name},
-        ${ProjectionStore.ORCHESTRATION_V2_PROJECTION_SCHEMA_VERSION},
+        ${ProjectionStore.PROJECTION_SCHEMA_VERSION},
         ${sequence},
         ${DateTime.formatIso(at)}
       )
@@ -216,13 +216,13 @@ export const layer: Layer.Layer<ProjectionMaintenance, never, SqlClient.SqlClien
         readonly thread_id: string;
       }>`
       SELECT thread.thread_id
-      FROM orchestration_v2_projection_threads AS thread
+      FROM projection_threads AS thread
       WHERE thread.deleted_at IS NOT NULL${
         deletedThreadId === undefined ? sql`` : sql` AND thread.thread_id = ${deletedThreadId}`
       }
         -- Earlier effects still read the thread; a later purge or sweep takes it.
         AND NOT EXISTS (
-          SELECT 1 FROM orchestration_v2_effect_outbox AS effect
+          SELECT 1 FROM effect_outbox AS effect
           WHERE effect.thread_id = thread.thread_id
             AND effect.status IN ('pending', 'running')
             -- Title generation has its own lane and needs nothing the purge removes.
@@ -230,8 +230,8 @@ export const layer: Layer.Layer<ProjectionMaintenance, never, SqlClient.SqlClien
         )
         -- A live parent settles its delegated task from this child's runs.
         AND NOT EXISTS (
-          SELECT 1 FROM orchestration_v2_projection_subagents AS task
-          JOIN orchestration_v2_projection_threads AS parent ON parent.thread_id = task.thread_id
+          SELECT 1 FROM projection_subagents AS task
+          JOIN projection_threads AS parent ON parent.thread_id = task.thread_id
           WHERE task.child_thread_id = thread.thread_id
             AND task.status IN ('idle', 'pending', 'running', 'waiting')
             AND parent.deleted_at IS NULL
@@ -263,7 +263,7 @@ export const layer: Layer.Layer<ProjectionMaintenance, never, SqlClient.SqlClien
                 )`,
                 // The purge deletes settled requests and clears a failed one's error.
                 sql`EXISTS (
-                  SELECT 1 FROM orchestration_v2_effect_outbox AS effect
+                  SELECT 1 FROM effect_outbox AS effect
                   WHERE effect.thread_id = thread.thread_id
                     AND effect.effect_type <> 'thread-content.purge'
                     AND (
@@ -300,7 +300,7 @@ export const layer: Layer.Layer<ProjectionMaintenance, never, SqlClient.SqlClien
       for (const { thread_id: threadId } of threads) {
         const tombstone = sql`(
           SELECT json_set(payload_json, '$.title', ${DELETED_THREAD_TITLE})
-          FROM orchestration_v2_projection_threads WHERE thread_id = ${threadId}
+          FROM projection_threads WHERE thread_id = ${threadId}
         )`;
         yield* sql`
           UPDATE orchestration_events
@@ -355,11 +355,11 @@ export const layer: Layer.Layer<ProjectionMaintenance, never, SqlClient.SqlClien
         // Settled requests can hold answers, feedback, and titles. A failed one stays as the
         // marker that keeps a deleted thread's worktree, so only its text goes.
         yield* sql`
-          DELETE FROM orchestration_v2_effect_outbox
+          DELETE FROM effect_outbox
           WHERE thread_id = ${threadId} AND status IN ('succeeded', 'cancelled')
         `;
         yield* sql`
-          UPDATE orchestration_v2_effect_outbox
+          UPDATE effect_outbox
           SET payload_json = CASE
             WHEN json_type(payload_json, '$.title') = 'text'
               THEN json_set(payload_json, '$.title', ${DELETED_THREAD_TITLE})
@@ -370,7 +370,7 @@ export const layer: Layer.Layer<ProjectionMaintenance, never, SqlClient.SqlClien
         `;
         // Last, because the new title is what marks the purge as done.
         yield* sql`
-          UPDATE orchestration_v2_projection_threads
+          UPDATE projection_threads
           SET title = ${DELETED_THREAD_TITLE}, payload_json = ${tombstone}
           WHERE thread_id = ${threadId}
         `;
@@ -393,7 +393,7 @@ export const layer: Layer.Layer<ProjectionMaintenance, never, SqlClient.SqlClien
         const now = yield* DateTime.now;
         const metadata = yield* sql<MetadataRow>`
           SELECT projection_name, last_sequence, updated_at
-          FROM orchestration_v2_projection_metadata
+          FROM projection_metadata
           WHERE projection_name IN (
             'thread-projections', ${EVENT_LOG_PRUNE_MARK}, ${EVENT_LOG_PRUNED_THROUGH}
           )
