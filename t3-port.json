@@ -5508,6 +5508,121 @@
       "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.testkit.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
+    },
+    "apps/server/src/engine/runs/messageDispatch/continuedDelegatedTaskId.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/messageDispatch/currentProviderStart.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/messageDispatch/dispatchModeAdjustments.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/messageDispatch/dispatchModeResolution.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/messageDispatch/dispatchPlan.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/messageDispatch/dispatchProjection.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/messageDispatch/ensureNotificationIsQueued.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/messageDispatch/immediateStart.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/messageDispatch/providerSwitchHandoff.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/messageDispatch/providerSwitchStart.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/messageDispatch/queuedRun.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/messageDispatch/queuedRunEvents.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/messageDispatch/queuedRunRecords.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/messageDispatch/resolveDelegatedCompletion.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/messageDispatch/runPlacement.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/messageDispatch/staleDispatch.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/messageDispatch/startedRunEvents.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/messageDispatch/startedRunRecords.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/messageDispatch/steerIntoActiveRun.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/messageDispatch/switchedRunEvents.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/messageDispatch/switchedRunRecords.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/messageDispatch/titleSeeding.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/messageDispatch/types.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
     }
   }
 }
