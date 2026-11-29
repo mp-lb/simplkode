@@ -46,8 +46,10 @@ import * as ModelManifest from "./provider/ModelManifest.ts";
 import * as ResetCreditCoordinator from "@mp-lb/simplcode-provider-core/server/resetCreditCoordinator";
 import * as EventNdjsonLogger from "./provider/EventNdjsonLogger.ts";
 import * as ProviderLatestVersions from "@mp-lb/simplcode-provider-core/server/ProviderLatestVersions";
-import * as OpenCodeRuntime from "@mp-lb/simplcode-provider-opencode/server/OpenCodeRuntime";
-import * as OpenCodeServerLedger from "@mp-lb/simplcode-provider-opencode/server/OpenCodeServerLedger";
+import {
+  OpenCodeRuntime,
+  OpenCodeServerLedger,
+} from "@mp-lb/simplcode-provider-opencode/server";
 import * as DocumentText from "./provider/DocumentText.ts";
 import * as SecretResolver from "./secrets/SecretResolver.ts";
 import * as ProviderInstanceRegistryHydration from "./provider/ProviderInstanceRegistryHydration.ts";
