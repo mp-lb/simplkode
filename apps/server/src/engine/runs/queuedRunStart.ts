@@ -4,79 +4,35 @@ import * as Ref from "effect/Ref";
 import {
   CommandId,
   type MessageId,
-  type ContextHandoff,
   type DomainEvent,
-  type ProviderThread,
-  type Run,
   type ThreadProjection,
-  type TurnItem,
-  type ProviderSessionId,
-  resolveProviderInstanceEnabled,
   type RunId,
   type ThreadId,
 } from "@mp-lb/simplcode-contracts";
-import {
-  latestExecutedRun,
-  latestRootProviderFailure,
-} from "@mp-lb/simplcode-shared/engineThreadError";
-import { modelSelectionsEqual } from "@mp-lb/simplcode-shared/model";
-import { modelSwitchSince } from "../providerSessions/modelSwitch.ts";
-import { contextBoundaryOrdinal } from "../providerSessions/contextBoundary.ts";
-import { isActiveRun } from "../commands/CommandPolicy.ts";
-import { notificationTurnItem } from "@mp-lb/simplcode-provider-core/server/notification";
-import { isBufferedProviderNotification } from "../subagents/NotificationMailbox.ts";
 import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
-import { queuedRunsInDeliveryOrder } from "./QueuedRunOrder.ts";
-import {
-  OrchestratorDispatchError,
-  OrchestratorProjectionError,
-} from "../commands/OrchestratorErrors.ts";
-import { nextRunOrdinal, wakeWorkStartedAt } from "./runHelpers.ts";
-import {
-  followsCurrentConversation,
-  nextQueuedRun,
-  queuedRunModelSelection,
-  usageLimitHoldsQueue,
-} from "./queueHelpers.ts";
-import {
-  dispatchProviderThread,
-  FRESH_CONTEXT_DETACH_REASON,
-  isHandoffSourceRun,
-  lastDeliveredRunForProviderThread,
-  providerThreadPredatesBoundary,
-  rootProviderThreadsForProvider,
-  sessionsReleasedByFreshContext,
-  uniqueSessions,
-} from "../providerSessions/providerThreadSelection.ts";
+import { OrchestratorProjectionError } from "../commands/OrchestratorErrors.ts";
+import { nextQueuedRun } from "./queueHelpers.ts";
 import type { OrchestratorContext } from "../commands/orchestratorContext.ts";
-
-function appendContextHandoffId(
-  handoffIds: ProviderThread["handoffIds"],
-  handoffId: ContextHandoff["id"] | null,
-): ProviderThread["handoffIds"] {
-  return handoffId === null ? handoffIds : Array.from(new Set([...handoffIds, handoffId]));
-}
+import { makeBuildQueuedTurnItems } from "./queuedRunStart/buildQueuedTurnItems.ts";
+import { buildStartingRun } from "./queuedRunStart/buildStartingRun.ts";
+import { executionIdentityEvents } from "./queuedRunStart/executionIdentityEvents.ts";
+import { makeHoldQueueAfterProviderFailure } from "./queuedRunStart/holdQueueAfterProviderFailure.ts";
+import { makePlanQueuedProviderThread } from "./queuedRunStart/planQueuedProviderThread.ts";
+import { makePrepareQueuedExecution } from "./queuedRunStart/prepareQueuedExecution.ts";
+import { makePrepareQueuedHandoff } from "./queuedRunStart/prepareQueuedHandoff.ts";
+import type { QueuedRunStartTarget } from "./queuedRunStart/queuedRunStartTypes.ts";
+import { makeReleaseSwitchedSessions } from "./queuedRunStart/releaseSwitchedSessions.ts";
+import { makeResolveQueuedRunIdentity } from "./queuedRunStart/resolveQueuedRunIdentity.ts";
+import { makeSelectQueuedRun } from "./queuedRunStart/selectQueuedRun.ts";
+import { makeWriteQueuedRunStart } from "./queuedRunStart/writeQueuedRunStart.ts";
 
 /** Starting the next queued run on a thread once it's idle. */
 export const makeQueuedRunStart = (ctx: OrchestratorContext) => {
   const {
-    checkpointService,
-    commandPolicy,
-    contextHandoffService,
     emitQueuedRunCancellation,
-    ensureGoalCommandSupported,
     idAllocator,
     nextTurnItemOrdinal,
-    notificationTasks,
     projectionStore,
-    providerAdapters,
-    providerSessionIdFor,
-    providerSwitchService,
-    readCommandProjection,
-    readHandoffItems,
-    runtimePolicy,
-    serverSettings,
-    sessionHasBackgroundWork,
     writeSystemEvents,
   } = ctx;
   const failQueuedRunStart = Effect.fn("Orchestrator.failQueuedRunStart")(function* (
@@ -284,6 +240,15 @@ export const makeQueuedRunStart = (ctx: OrchestratorContext) => {
     return true;
   });
 
+  const { selectQueuedRun } = makeSelectQueuedRun(ctx, { cancelStaleQuestionWakes });
+  const { holdQueueAfterProviderFailure } = makeHoldQueueAfterProviderFailure(ctx);
+  const { resolveQueuedRunIdentity } = makeResolveQueuedRunIdentity(ctx);
+  const { planQueuedProviderThread } = makePlanQueuedProviderThread(ctx);
+  const { releaseSwitchedSessions } = makeReleaseSwitchedSessions(ctx);
+  const { prepareQueuedHandoff } = makePrepareQueuedHandoff(ctx);
+  const { prepareQueuedExecution } = makePrepareQueuedExecution(ctx);
+  const { buildQueuedTurnItems } = makeBuildQueuedTurnItems(ctx);
+  const { writeQueuedRunStart } = makeWriteQueuedRunStart(ctx);
   const startNextQueuedRunOnce = Effect.fn("Orchestrator.startNextQueuedRun")(
     function* (
       threadId: ThreadId,
@@ -296,736 +261,38 @@ export const makeQueuedRunStart = (ctx: OrchestratorContext) => {
         readonly userStarted?: boolean;
       },
     ) {
-      if (!(yield* projectionStore.canStartQueuedRun(threadId))) return;
-      let projection = yield* readCommandProjection(threadId);
-      if (
-        projection.thread.archivedAt !== null ||
-        projection.thread.deletedAt !== null ||
-        projection.runs.some(isActiveRun)
-      ) {
-        return;
-      }
-
-      if (yield* cancelStaleQuestionWakes(projection)) {
-        projection = yield* readCommandProjection(threadId);
-      }
-      const storedQueuedRun =
-        options?.queuedRunId === undefined
-          ? nextQueuedRun(projection)
-          : projection.runs.find(
-              (run) => run.id === options.queuedRunId && run.status === "queued",
-            );
-      if (storedQueuedRun === undefined) {
-        return;
-      }
-      const queuedMessage = projection.messages.find(
-        (candidate) => candidate.id === storedQueuedRun.userMessageId,
-      );
-      const modelSelection = queuedRunModelSelection(projection, storedQueuedRun);
-      const queuedRun = {
-        ...storedQueuedRun,
-        modelSelection,
-        providerInstanceId: modelSelection.instanceId,
-      };
-      // A limited provider would fail and consume every waiting message.
-      if (
-        usageLimitHoldsQueue(
-          projection,
-          queuedRun.providerInstanceId,
-          options?.userStarted === true ? undefined : yield* DateTime.now,
-        )
-      ) {
-        return;
-      }
-      const failedRun = latestExecutedRun(projection.runs);
-      const endedRunId = options?.latestRunEnded === true ? failedRun?.id : options?.endedRunId;
-      const failedRunId =
-        options?.latestRunEnded === true && failedRun?.status === "failed"
-          ? failedRun.id
-          : options?.failedRunId;
-      const failureClass =
-        failedRun && failedRunId !== undefined && failedRun.id === failedRunId
-          ? latestRootProviderFailure(failedRun, projection.turnItems)?.class
-          : undefined;
-      const settings = yield* serverSettings.getSettings.pipe(Effect.orDie);
-      const machineInstance = Object.hasOwn(
-        settings.providerInstances,
-        queuedRun.providerInstanceId,
-      )
-        ? settings.providerInstances[queuedRun.providerInstanceId]
-        : undefined;
-      const instanceDisabled =
-        machineInstance !== undefined && !resolveProviderInstanceEnabled(machineInstance);
-      const providerFailed =
-        failureClass !== undefined &&
-        failureClass !== "validation_error" &&
-        failedRun?.providerInstanceId === queuedRun.providerInstanceId;
-      if (instanceDisabled || providerFailed) {
-        // A buffered wake prompts nothing: it replays output the CLI already produced.
-        const wakes =
-          instanceDisabled
-            ? []
-            : queuedRunsInDeliveryOrder(projection).filter((run) => {
-                const message = projection.messages.find(
-                  (candidate) => candidate.id === run.userMessageId,
-                );
-                return (
-                  run.queueHeld !== true &&
-                  message !== undefined &&
-                  isBufferedProviderNotification(message)
-                );
-              });
-        const now = yield* DateTime.now;
-        yield* writeSystemEvents(
-          projection.runs
-            .filter((run) => run.status === "queued" && !wakes.some((wake) => wake.id === run.id))
-            .map((run) => ({
-              type: "run.updated" as const,
-              threadId,
-              runId: run.id,
-              providerInstanceId: run.providerInstanceId,
-              occurredAt: now,
-              payload: { ...run, queueHeld: true },
-            })),
-        );
-        return wakes.length > 0;
-      }
-      // Move queued ordinals after runs that started while they waited to preserve transcript and checkpoint order.
-      // Started runs have prompts; cancelled queued messages do not.
-      const newerRunIds = projection.runs
-        .filter((run) => run.status !== "queued" && run.ordinal > queuedRun.ordinal)
-        .map((run) => run.id);
-      const startedAhead =
-        newerRunIds.length > 0 &&
-        (yield* projectionStore.getThreadRecords(threadId, ["turnItems"], {
-          turnItemTypes: ["user_message", "notification"],
-          turnItemRunIds: newerRunIds,
-        })).turnItems.length > 0;
-      const ordinal = startedAhead ? nextRunOrdinal(projection) : queuedRun.ordinal;
-      const commandId = CommandId.make(`command:system:start-queued:${queuedRun.id}`);
-      const rootNodeId = queuedRun.rootNodeId;
-      const attemptId = queuedRun.activeAttemptId;
-      const providerThreadId = queuedRun.providerThreadId;
-      if (rootNodeId === null || attemptId === null || providerThreadId === null) {
-        return yield* new OrchestratorDispatchError({
-          commandId,
-          commandType: "message.dispatch",
-          cause: `Queued run ${queuedRun.id} is missing execution identity.`,
-        });
-      }
-
-      const rootNode = projection.nodes.find((candidate) => candidate.id === rootNodeId);
-      const attempt = projection.attempts.find((candidate) => candidate.id === attemptId);
-      const legacyQueuedTurnItem = projection.turnItems.find(
-        (
-          candidate,
-        ): candidate is Extract<TurnItem, { readonly type: "user_message" }> =>
-          candidate.type === "user_message" &&
-          candidate.runId === queuedRun.id &&
-          candidate.messageId === queuedRun.userMessageId,
-      );
-      const storedProviderThread = projection.providerThreads.find(
-        (candidate) => candidate.id === providerThreadId,
-      );
-      const storedCheckpointScope = projection.checkpointScopes.find(
-        (scope) => scope.id === rootNode?.checkpointScopeId,
-      );
-      if (
-        rootNode === undefined ||
-        attempt === undefined ||
-        queuedMessage === undefined ||
-        storedProviderThread === undefined ||
-        (rootNode.checkpointScopeId !== null && storedCheckpointScope === undefined)
-      ) {
-        return yield* new OrchestratorDispatchError({
-          commandId,
-          commandType: "message.dispatch",
-          cause: `Queued run ${queuedRun.id} is missing projection state.`,
-        });
-      }
-      // A scheduled delivery starts on the thread's current pick, so /goal must suit that provider.
-      yield* ensureGoalCommandSupported(
-        { commandId, type: "message.dispatch" },
-        queuedMessage,
-        queuedRun.providerInstanceId,
-      );
+      const candidate = yield* selectQueuedRun(threadId, options);
+      if (candidate === undefined) return;
+      const failureHold = yield* holdQueueAfterProviderFailure(threadId, candidate, options);
+      if (failureHold.type === "done") return failureHold.value;
+      const identity = yield* resolveQueuedRunIdentity(threadId, candidate);
 
       const now = yield* DateTime.now;
-      const targetAdapter = yield* providerAdapters.get(queuedRun.providerInstanceId).pipe(
-        Effect.mapError(
-          (cause) =>
-            new OrchestratorDispatchError({
-              commandId,
-              commandType: "message.dispatch",
-              cause,
-            }),
-        ),
+      const target: QueuedRunStartTarget = { ...identity, now };
+      const providerPlan = yield* planQueuedProviderThread(target);
+      const sessionsToDetach = yield* releaseSwitchedSessions(target, providerPlan);
+      if (sessionsToDetach === undefined) return;
+      const handoffPlan = yield* prepareQueuedHandoff(target, providerPlan);
+      const execution = yield* prepareQueuedExecution(
+        target,
+        providerPlan,
+        handoffPlan,
+        failureHold.endedRunId,
       );
-      const followsCurrent = followsCurrentConversation(queuedMessage);
-      const freshContext = queuedRun.freshContext === true;
-      const activeProviderThread = dispatchProviderThread(projection, queuedMessage, freshContext);
-      const contextBoundary = freshContext ? ordinal : contextBoundaryOrdinal(projection);
-      // A run queued before a fresh run started is bound to the conversation that run left behind.
-      const followsLatestContext =
-        !freshContext &&
-        (followsCurrent ||
-          storedProviderThread.providerInstanceId !== queuedRun.providerInstanceId ||
-          providerThreadPredatesBoundary(storedProviderThread, contextBoundary));
-      const targetProviderThread = followsLatestContext
-        ? activeProviderThread?.providerInstanceId === queuedRun.providerInstanceId &&
-          !providerThreadPredatesBoundary(activeProviderThread, contextBoundary)
-          ? activeProviderThread
-          : rootProviderThreadsForProvider(projection, queuedRun.providerInstanceId)[0]
-        : freshContext &&
-            // The reserved row belongs to the instance the run queued on, which may have changed.
-            (storedProviderThread.providerInstanceId !== queuedRun.providerInstanceId ||
-              storedProviderThread.firstRunOrdinal !== null ||
-              storedProviderThread.nativeThreadRef !== null)
-          ? undefined
-          : storedProviderThread;
-      const queuedProviderThread: ProviderThread = targetProviderThread ?? {
-        id: idAllocator.derive.providerThread({
-          driver: targetAdapter.driver,
-          // The queue reserved `pending:<run>` for this run; another run may have taken it. An edit
-          // that moved the run to another instance of the same driver must not replace that row.
-          nativeThreadId: freshContext
-            ? `pending:${queuedRun.id}:fresh`
-            : storedProviderThread.providerInstanceId === queuedRun.providerInstanceId
-              ? `pending:${queuedRun.id}`
-              : `pending:${queuedRun.id}:${queuedRun.providerInstanceId}`,
-        }),
-        driver: targetAdapter.driver,
-        providerInstanceId: queuedRun.providerInstanceId,
-        providerSessionId: null,
-        appThreadId: threadId,
-        ownerNodeId: null,
-        nativeThreadRef: null,
-        nativeConversationHeadRef: null,
-        status: "not_loaded",
-        firstRunOrdinal: null,
-        lastRunOrdinal: null,
-        handoffIds: [],
-        createdAt: now,
-        updatedAt: now,
-      };
-      const selectionChanged = !modelSelectionsEqual(
-        projection.thread.modelSelection,
-        queuedRun.modelSelection,
+      const startingRun = buildStartingRun(target, providerPlan, handoffPlan, execution);
+      const { userTurnItem, handoffTurnItem } = buildQueuedTurnItems(
+        target,
+        providerPlan,
+        handoffPlan,
       );
-      // The picker may already have moved ahead of the native conversation.
-      const switchFromActiveProvider =
-        followsCurrent &&
-        activeProviderThread !== undefined &&
-        activeProviderThread.providerInstanceId !== queuedRun.providerInstanceId;
-      const switchPlan =
-        selectionChanged || switchFromActiveProvider
-          ? yield* providerSwitchService
-              .plan({
-                projection: switchFromActiveProvider
-                  ? {
-                      ...projection,
-                      thread: {
-                        ...projection.thread,
-                        modelSelection: {
-                          ...projection.thread.modelSelection,
-                          instanceId: activeProviderThread.providerInstanceId,
-                        },
-                      },
-                    }
-                  : projection,
-                targetModelSelection: queuedRun.modelSelection,
-              })
-              .pipe(
-                Effect.mapError(
-                  (cause) =>
-                    new OrchestratorDispatchError({
-                      commandId,
-                      commandType: "message.dispatch",
-                      cause,
-                    }),
-                ),
-              )
-          : null;
-      const releasableSessions = uniqueSessions([
-        ...projection.providerSessions.filter(
-          (session) =>
-            switchPlan?.releaseProviderSessionIds.includes(session.id) &&
-            session.status !== "stopped" &&
-            session.status !== "error",
-        ),
-        ...(freshContext ? sessionsReleasedByFreshContext(projection, activeProviderThread) : []),
-      ]);
-      const busySessionIds = new Set<ProviderSessionId>();
-      for (const session of releasableSessions) {
-        if (yield* sessionHasBackgroundWork(session, projection.providerThreads)) {
-          busySessionIds.add(session.id);
-        }
-      }
-      // Nobody waits on a queued start to refuse it. A handoff runs in its own session, so a
-      // busy one stays up; a restart resumes the busy session's native thread, so wait instead.
-      // A fresh run resumes nothing, so it never waits.
-      if (
-        busySessionIds.size > 0 &&
-        !freshContext &&
-        switchPlan?.transition.type === "restart_and_resume"
-      ) {
-        yield* Effect.logInfo(
-          "Holding the queue: the replaced provider session still runs background work",
-          { threadId, runId: queuedRun.id, providerSessionIds: Array.from(busySessionIds) },
-        );
-        yield* writeSystemEvents(
-          projection.runs
-            .filter((run) => run.status === "queued")
-            .map((run) => ({
-              type: "run.updated" as const,
-              threadId,
-              runId: run.id,
-              providerInstanceId: run.providerInstanceId,
-              occurredAt: now,
-              payload: { ...run, queueHeld: true },
-            })),
-        );
-        return;
-      }
-      const sessionsToDetach = releasableSessions.filter(
-        (session) => !busySessionIds.has(session.id),
-      );
-      const canResumeAcrossInstances =
-        !freshContext &&
-        switchPlan?.instanceChanged === true &&
-        switchPlan.transition.type === "restart_and_resume" &&
-        activeProviderThread !== undefined &&
-        activeProviderThread.nativeThreadRef !== null;
-      const deliveryProviderThread = canResumeAcrossInstances
-        ? {
-            ...queuedProviderThread,
-            status: activeProviderThread.status,
-            nativeThreadRef: activeProviderThread.nativeThreadRef,
-            nativeConversationHeadRef: activeProviderThread.nativeConversationHeadRef,
-            nativeMetadata: activeProviderThread.nativeMetadata,
-          }
-        : queuedProviderThread;
-      const targetCapabilities = yield* targetAdapter.getCapabilities().pipe(
-        Effect.mapError(
-          (cause) =>
-            new OrchestratorDispatchError({
-              commandId,
-              commandType: "message.dispatch",
-              cause,
-            }),
-        ),
-      );
-      const latestHandoffRun = projection.runs.findLast(isHandoffSourceRun);
-      const targetLastCompletedRun = lastDeliveredRunForProviderThread(
-        projection,
-        queuedProviderThread.id,
-      );
-      const coveredRuns =
-        freshContext ||
-        canResumeAcrossInstances ||
-        latestHandoffRun === undefined ||
-        latestHandoffRun.providerInstanceId === queuedRun.providerInstanceId
-          ? []
-          : projection.runs.filter(
-              (run) =>
-                isHandoffSourceRun(run) &&
-                run.ordinal >= contextBoundary &&
-                run.ordinal > (targetLastCompletedRun?.ordinal ?? 0) &&
-                run.ordinal <= latestHandoffRun.ordinal,
-            );
-      const needsFullContext = deliveryProviderThread.nativeThreadRef === null;
-      const handoffStrategy = needsFullContext
-        ? ("full_thread_summary" as const)
-        : ("delta_since_target_last_seen" as const);
-      if (coveredRuns.length > 0) {
-        yield* commandPolicy.ensureContextHandoff({
-          commandId,
-          threadId,
-          providerInstanceId: queuedRun.providerInstanceId,
-          capabilities: targetCapabilities,
-          strategy: needsFullContext ? "full_thread_summary" : "delta_context",
-        });
-      }
-      const handoff =
-        coveredRuns.length === 0 || latestHandoffRun === undefined
-          ? null
-          : yield* contextHandoffService
-              .prepareProviderHandoff({
-                threadId,
-                targetRunId: queuedRun.id,
-                fromProviderThreadIds: Array.from(
-                  new Set(
-                    coveredRuns.flatMap((run) =>
-                      run.providerThreadId === null ? [] : [run.providerThreadId],
-                    ),
-                  ),
-                ),
-                toProviderThreadId: queuedProviderThread.id,
-                fromProviderInstanceId: latestHandoffRun.providerInstanceId,
-                toProviderInstanceId: queuedRun.providerInstanceId,
-                coveredRunOrdinals: {
-                  from: coveredRuns[0]!.ordinal,
-                  to: coveredRuns.at(-1)!.ordinal,
-                },
-                runs: projection.runs,
-                strategy: handoffStrategy,
-                items: yield* readHandoffItems(
-                  threadId,
-                  coveredRuns.map((run) => run.id),
-                ),
-                createdAt: now,
-              })
-              .pipe(
-                Effect.mapError(
-                  (cause) =>
-                    new OrchestratorDispatchError({
-                      commandId,
-                      commandType: "message.dispatch",
-                      cause,
-                    }),
-                ),
-              );
-      const activeHandoff = handoff;
-      const mapQueuedStartError = Effect.mapError(
-        (cause: unknown) =>
-          new OrchestratorDispatchError({
-            commandId,
-            commandType: "message.dispatch",
-            cause,
-          }),
-      );
-      const executionCwd =
-        storedCheckpointScope !== undefined &&
-        storedCheckpointScope.cwd === projection.thread.cwd
-          ? storedCheckpointScope.cwd
-          : yield* runtimePolicy
-              .resolve({ thread: projection.thread, modelSelection: queuedRun.modelSelection })
-              .pipe(
-                Effect.map(
-                  (resolvedRuntimePolicy) =>
-                    resolvedRuntimePolicy.cwd ?? projection.thread.cwd ?? process.cwd(),
-                ),
-                mapQueuedStartError,
-              );
-      // The thread may have moved between worktree and checkout while this message waited.
-      const reusableCheckpointScope =
-        storedCheckpointScope?.cwd === executionCwd ? storedCheckpointScope : undefined;
-      const checkpointScope =
-        reusableCheckpointScope ??
-        (yield* checkpointService
-          .prepareRootRunScope({
-            threadId,
-            runId: queuedRun.id,
-            rootNodeId: rootNode.id,
-            providerThreadId: queuedProviderThread.id,
-            cwd: executionCwd,
-            createdAt: now,
-          })
-          .pipe(mapQueuedStartError));
-      const providerSessionId =
-        (!canResumeAcrossInstances &&
-        queuedProviderThread.providerSessionId !== null &&
-        !switchPlan?.releaseProviderSessionIds.includes(queuedProviderThread.providerSessionId)
-          ? queuedProviderThread.providerSessionId
-          : null) ??
-        (yield* providerAdapters.get(queuedRun.providerInstanceId).pipe(
-          Effect.flatMap((adapter) =>
-            providerSessionIdFor({
-              adapter,
-              providerInstanceId: queuedRun.providerInstanceId,
-              threadId,
-            }),
-          ),
-          Effect.mapError(
-            (cause) =>
-              new OrchestratorDispatchError({
-                commandId,
-                commandType: "message.dispatch",
-                cause,
-              }),
-          ),
-        ));
-      const providerThread: ProviderThread = {
-        ...deliveryProviderThread,
-        providerSessionId,
-        status: deliveryProviderThread.status === "error" ? "error" : "not_loaded",
-        firstRunOrdinal: queuedProviderThread.firstRunOrdinal ?? ordinal,
-        lastRunOrdinal: ordinal,
-        handoffIds: appendContextHandoffId(queuedProviderThread.handoffIds, handoff?.id ?? null),
-        updatedAt: now,
-      };
-      // Resume can clear the hold before the stopped run ends; its Stop marker still makes the drain explicit.
-      const queueDelivery =
-        endedRunId === undefined ||
-        queuedRun.queueHeld === true ||
-        (yield* projectionStore
-          .getThreadRecords(threadId, ["turnItems"], {
-            turnItemTypes: ["run_interrupt_request"],
-            turnItemRunIds: [endedRunId],
-          })
-          .pipe(
-            Effect.map(({ turnItems }) => turnItems.length > 0),
-            Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })),
-          ))
-          ? "explicit-queue"
-          : "automatic-queue";
-      const startingRun: Run = {
-        ...queuedRun,
-        providerThreadId: queuedProviderThread.id,
-        ordinal,
-        status: "starting",
-        queuePosition: null,
-        startedAt: null,
-        contextHandoffId: activeHandoff?.id ?? null,
-        ...wakeWorkStartedAt(
-          projection,
-          {
-            createdBy: queuedMessage.createdBy,
-            creationSource: queuedMessage.creationSource,
-            senderThreadId: queuedMessage.senderThreadId,
-            notification: queuedMessage.notification,
-            delegatedCompletion: queuedMessage.delegatedCompletion,
-            restartContinuationOfRunId: queuedRun.restartContinuationOfRunId,
-          },
-          queueDelivery,
-        ),
-      };
-      const userTurnItem: TurnItem = {
-        ...(legacyQueuedTurnItem ?? {
-          id: idAllocator.derive.userTurnItem({ messageId: queuedMessage.id }),
-          threadId,
-          runId: queuedRun.id,
-          nodeId: rootNodeId,
-          providerThreadId: queuedProviderThread.id,
-          providerTurnId: null,
-          nativeItemRef: null,
-          parentItemId: null,
-          ordinal: ordinal * 100,
-          status: "completed",
-          title: null,
-          type: "user_message",
-          messageId: queuedMessage.id,
-          text: queuedMessage.text,
-          attachments: queuedMessage.attachments,
-          createdBy: queuedMessage.createdBy,
-          creationSource: queuedMessage.creationSource,
-          ...(queuedMessage.scheduledTaskId === undefined
-            ? {}
-            : { scheduledTaskId: queuedMessage.scheduledTaskId }),
-          ...(queuedMessage.senderThreadId === undefined
-            ? {}
-            : { senderThreadId: queuedMessage.senderThreadId }),
-          ...(queuedMessage.idleCompaction === undefined
-            ? {}
-            : { idleCompaction: queuedMessage.idleCompaction }),
-        }),
-        ...(freshContext ? { freshContext: true } : {}),
-        providerThreadId: queuedProviderThread.id,
-        inputIntent: "queued_turn",
-        status: "completed",
-        startedAt: now,
-        completedAt: now,
-        updatedAt: now,
-        ...(activeHandoff === null ? modelSwitchSince(projection, queuedRun.modelSelection) : {}),
-      };
-      const handoffTurnItem: TurnItem | null =
-        activeHandoff === null
-          ? null
-          : {
-              id: idAllocator.derive.runSignalTurnItem({
-                runId: queuedRun.id,
-                signal: `context-handoff:${activeHandoff.id}`,
-              }),
-              threadId,
-              runId: queuedRun.id,
-              nodeId: rootNodeId,
-              providerThreadId: queuedProviderThread.id,
-              providerTurnId: null,
-              nativeItemRef: null,
-              parentItemId: null,
-              ordinal: ordinal * 100 - 1,
-              status: "completed",
-              title: handoff === null ? "Imported context" : "Provider handoff",
-              startedAt: now,
-              completedAt: now,
-              updatedAt: now,
-              type: "handoff",
-              contextHandoffId: activeHandoff.id,
-              fromProviderThreadIds: activeHandoff.fromProviderThreadIds,
-              toProviderThreadId: activeHandoff.toProviderThreadId,
-              fromProviderInstanceIds: Array.from(
-                new Set(coveredRuns.map((run) => run.providerInstanceId)),
-              ),
-              toProviderInstanceId: queuedRun.providerInstanceId,
-              fromModelSelections: Array.from(
-                new Map(
-                  coveredRuns.map((run) => [
-                    `${run.modelSelection.instanceId}\0${run.modelSelection.model}`,
-                    run.modelSelection,
-                  ]),
-                ).values(),
-              ),
-              toModel: queuedRun.modelSelection.model,
-              strategy: activeHandoff.strategy,
-              summary: activeHandoff.summaryText,
-            };
-      const executionIdentityEvents: ReadonlyArray<Omit<DomainEvent, "id">> =
-        reusableCheckpointScope === undefined ||
-        storedProviderThread.id !== queuedProviderThread.id ||
-        attempt.providerInstanceId !== queuedRun.providerInstanceId
-          ? [
-              {
-                type: "checkpoint-scope.created",
-                threadId,
-                runId: queuedRun.id,
-                nodeId: rootNodeId,
-                providerInstanceId: queuedRun.providerInstanceId,
-                occurredAt: now,
-                payload: { ...checkpointScope, providerThreadId: queuedProviderThread.id },
-              },
-              {
-                type: "node.updated",
-                threadId,
-                runId: queuedRun.id,
-                nodeId: rootNodeId,
-                providerInstanceId: queuedRun.providerInstanceId,
-                occurredAt: now,
-                payload: {
-                  ...rootNode,
-                  providerThreadId: queuedProviderThread.id,
-                  checkpointScopeId: checkpointScope.id,
-                },
-              },
-              {
-                type: "run-attempt.updated",
-                threadId,
-                runId: queuedRun.id,
-                nodeId: rootNodeId,
-                providerInstanceId: queuedRun.providerInstanceId,
-                occurredAt: now,
-                payload: {
-                  ...attempt,
-                  providerInstanceId: queuedRun.providerInstanceId,
-                  providerThreadId: queuedProviderThread.id,
-                },
-              },
-            ]
-          : [];
-      const detachReason = freshContext
-        ? FRESH_CONTEXT_DETACH_REASON
-        : "Provider or model selection changed.";
-      yield* writeSystemEvents(
-        [
-          ...(selectionChanged
-            ? [
-                {
-                  type:
-                    queuedRun.providerInstanceId === projection.thread.providerInstanceId
-                      ? ("thread.model-selection-updated" as const)
-                      : ("thread.provider-switched" as const),
-                  threadId,
-                  providerInstanceId: queuedRun.providerInstanceId,
-                  occurredAt: now,
-                  payload: {
-                    ...projection.thread,
-                    providerInstanceId: queuedRun.providerInstanceId,
-                    modelSelection: queuedRun.modelSelection,
-                    updatedAt: now,
-                  },
-                },
-              ]
-            : []),
-          ...(handoff === null
-            ? []
-            : [
-                {
-                  type: "context-handoff.updated" as const,
-                  threadId,
-                  runId: queuedRun.id,
-                  providerInstanceId: queuedRun.providerInstanceId,
-                  occurredAt: now,
-                  payload: handoff,
-                },
-              ]),
-          ...(handoffTurnItem === null
-            ? []
-            : [
-                {
-                  type: "turn-item.updated" as const,
-                  threadId,
-                  runId: queuedRun.id,
-                  nodeId: rootNodeId,
-                  providerInstanceId: queuedRun.providerInstanceId,
-                  occurredAt: now,
-                  payload: handoffTurnItem,
-                },
-              ]),
-          ...sessionsToDetach.map((session) => ({
-            type: "provider-session.detached" as const,
-            threadId,
-            driver: session.driver,
-            providerInstanceId: session.providerInstanceId,
-            occurredAt: now,
-            payload: {
-              providerSessionId: session.id,
-              detachedAt: now,
-              reason: detachReason,
-            },
-          })),
-          ...executionIdentityEvents,
-          {
-            type: "provider-thread.updated",
-            threadId,
-            providerInstanceId: queuedRun.providerInstanceId,
-            occurredAt: now,
-            payload: providerThread,
-          },
-          {
-            type: "turn-item.updated",
-            threadId,
-            runId: queuedRun.id,
-            nodeId: rootNodeId,
-            providerInstanceId: queuedRun.providerInstanceId,
-            occurredAt: now,
-            payload: notificationTurnItem(
-              userTurnItem,
-              queuedMessage,
-              yield* notificationTasks(threadId, queuedMessage, projection.subagents),
-            ),
-          },
-          {
-            type: "run.updated",
-            threadId,
-            runId: queuedRun.id,
-            nodeId: rootNodeId,
-            providerInstanceId: queuedRun.providerInstanceId,
-            occurredAt: now,
-            payload: startingRun,
-          },
-        ],
-        [
-          ...sessionsToDetach.map((session) => ({
-            id: `effect:${commandId}:provider-session.detach:${session.id}`,
-            commandId,
-            threadId,
-            request: {
-              type: "provider-session.detach" as const,
-              providerSessionId: session.id,
-              detail: detachReason,
-              ...(canResumeAcrossInstances && activeProviderThread.providerSessionId === session.id
-                ? { handoffProviderThread: activeProviderThread, handoffRunId: queuedRun.id }
-                : {}),
-            },
-          })),
-          {
-            // A restart can return this run to the queue after its previous start effect was cancelled.
-            id: `effect:${commandId}:provider-turn.start:${queuedRun.id}:${yield* idAllocator.allocate.event({ threadId, commandId })}`,
-            commandId,
-            threadId,
-            request: { type: "provider-turn.start", runId: queuedRun.id },
-          },
-        ],
-      );
+      yield* writeQueuedRunStart(target, providerPlan, handoffPlan, {
+        sessionsToDetach,
+        providerThread: execution.providerThread,
+        startingRun,
+        userTurnItem,
+        handoffTurnItem,
+        executionIdentityEvents: executionIdentityEvents(target, providerPlan, execution),
+      });
     },
     (effect, threadId, options?) =>
       effect.pipe(

@@ -5798,6 +5798,66 @@
       "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
+    },
+    "apps/server/src/engine/runs/queuedRunStart/buildQueuedTurnItems.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/queuedRunStart/buildStartingRun.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/queuedRunStart/executionIdentityEvents.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/queuedRunStart/holdQueueAfterProviderFailure.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/queuedRunStart/planQueuedProviderThread.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/queuedRunStart/prepareQueuedExecution.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/queuedRunStart/prepareQueuedHandoff.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/queuedRunStart/queuedRunStartTypes.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/queuedRunStart/releaseSwitchedSessions.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/queuedRunStart/resolveQueuedRunIdentity.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/queuedRunStart/selectQueuedRun.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/queuedRunStart/writeQueuedRunStart.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
     }
   }
 }
