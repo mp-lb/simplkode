@@ -303,9 +303,6 @@ function decodeSettingsFile(raw: string) {
         {
           ...DEFAULT_SERVER_SETTINGS,
           continueThreadsAfterServerUpdate: false,
-          usageHistoryRetentionDays: "unlimited",
-          enablePreviewTunnel: false,
-          enableAgentBrowserAccess: false,
           defaultRuntimeMode: "approval-required",
         };
   return { settings, failure };

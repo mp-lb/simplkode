@@ -57,23 +57,6 @@ export const UsageSource = Schema.Struct({
 });
 export type UsageSource = typeof UsageSource.Type;
 
-/**
- * Matches a provider's original model ID, before usage model aliases apply. Omit provider to
- * match any; a string provider lets older clients carry selectors for providers they lack.
- */
-const UsageModelSelector = Schema.Struct({
-  provider: Schema.optional(TrimmedNonEmptyString),
-  model: TrimmedNonEmptyString,
-});
-type UsageModelSelector = typeof UsageModelSelector.Type;
-
-/** Keeps records matching `include` (all when omitted) and not matching `exclude`. */
-export const UsageModelFilter = Schema.Struct({
-  include: Schema.optional(Schema.Array(UsageModelSelector)),
-  exclude: Schema.optional(Schema.Array(UsageModelSelector)),
-});
-export type UsageModelFilter = typeof UsageModelFilter.Type;
-
 export class UsageReadError extends Schema.TaggedError<UsageReadError>()("UsageReadError", {
   reason: Schema.Literals(["scanFailed", "invalidWindow"]),
   detail: TrimmedNonEmptyString,

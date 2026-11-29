@@ -19,21 +19,7 @@ export interface ThreadTitleGenerationResult {
   needsRefinement?: boolean | undefined;
 }
 
-export interface TranscriptionPostProcessingInput {
-  cwd: string;
-  prompt: string;
-  modelSelection: ModelSelection;
-}
-
-export interface TranscriptionPostProcessingResult {
-  transcription: string;
-}
-
 export interface ProviderTextGeneration {
-  readonly generateTranscriptionPostProcessing: (
-    input: TranscriptionPostProcessingInput,
-  ) => Effect.Effect<TranscriptionPostProcessingResult, TextGenerationError>;
-
   readonly generateThreadTitle: (
     input: ThreadTitleGenerationInput,
   ) => Effect.Effect<ThreadTitleGenerationResult, TextGenerationError>;

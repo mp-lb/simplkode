@@ -24,9 +24,7 @@ export class TextGeneration extends Context.Service<TextGeneration, ProviderText
   "t3/textGeneration/TextGeneration",
 ) {}
 
-type TextGenerationOp =
-  | "generateThreadTitle"
-  | "generateTranscriptionPostProcessing";
+type TextGenerationOp = "generateThreadTitle";
 
 const resolveInstance = (
   registry: ProviderInstanceRegistry.ProviderInstanceRegistry["Service"],
@@ -135,16 +133,6 @@ export const make = Effect.gen(function* () {
     );
   });
   return TextGeneration.of({
-    generateTranscriptionPostProcessing: Effect.fn(
-      "TextGeneration.generateTranscriptionPostProcessing",
-    )(function (input) {
-      return generate(
-        "generateTranscriptionPostProcessing",
-        input.modelSelection,
-        (service, modelSelection) =>
-          service.generateTranscriptionPostProcessing({ ...input, modelSelection }),
-      );
-    }),
     generateThreadTitle: Effect.fn("TextGeneration.generateThreadTitle")(function (input) {
       return generate(
         "generateThreadTitle",

@@ -206,11 +206,6 @@ export function applyServerSettingsPatch(
 ): ServerSettings {
   const selectionPatch = patch.textGenerationModelSelection;
   const {
-    migrateModelPreferences,
-    setModelFavorites,
-    setModelsHidden,
-    setProviderModelOrder,
-    providerModelPreferences,
     providerHealthRefreshInterval,
     backgroundActivityProfile,
     backgroundActivity,
@@ -218,8 +213,6 @@ export function applyServerSettingsPatch(
     usageLimitSources: usageLimitSourcesPatch,
     textGenerators: textGeneratorsPatch,
     secretProviders: secretProvidersPatch,
-    usagePriceOverrides: usagePriceOverridesPatch,
-    usageModelAliases: usageModelAliasesPatch,
     ...patchForMerge
   } = patch;
   const currentBackgroundActivity = normalizeServerBackgroundActivitySettings(current);
@@ -255,63 +248,9 @@ export function applyServerSettingsPatch(
             },
           }
         : undefined;
-  const initialFavorites =
-    patch.favorites ?? current.favorites ?? migrateModelPreferences?.favorites ?? null;
-  const favorites =
-    setModelFavorites?.reduce(
-      (current, change) => {
-        const exists = current.some(
-          (favorite) => favorite.provider === change.provider && favorite.model === change.model,
-        );
-        if (change.favorite) {
-          if (!exists) current.push({ provider: change.provider, model: change.model });
-          return current;
-        }
-        return current.filter(
-          (favorite) => favorite.provider !== change.provider || favorite.model !== change.model,
-        );
-      },
-      [...(initialFavorites ?? [])],
-    ) ?? initialFavorites;
-  const initialModelPreferences =
-    providerModelPreferences ??
-    current.providerModelPreferences ??
-    migrateModelPreferences?.providerModelPreferences ??
-    null;
-  let nextModelPreferences = initialModelPreferences;
-  if (setModelsHidden?.length) {
-    const updated = { ...initialModelPreferences };
-    for (const change of setModelsHidden) {
-      const preferences = (Object.hasOwn(updated, change.provider)
-        ? updated[change.provider]
-        : undefined) ?? {
-        hiddenModels: [],
-        modelOrder: [],
-      };
-      const hiddenModels = preferences.hiddenModels.filter((model) => model !== change.model);
-      if (change.hidden) hiddenModels.push(change.model);
-      updated[change.provider] = { ...preferences, hiddenModels };
-    }
-    nextModelPreferences = updated;
-  }
-  if (setProviderModelOrder) {
-    const preferences = nextModelPreferences?.[setProviderModelOrder.provider] ?? {
-      hiddenModels: [],
-      modelOrder: [],
-    };
-    nextModelPreferences = {
-      ...nextModelPreferences,
-      [setProviderModelOrder.provider]: {
-        ...preferences,
-        modelOrder: [...setProviderModelOrder.modelOrder],
-      },
-    };
-  }
   const next = deepMerge(current, patchForMerge);
   const nextWithReplacementsBase = {
     ...next,
-    favorites,
-    providerModelPreferences: nextModelPreferences,
     ...(backgroundActivity !== undefined
       ? {
           backgroundActivity: {
@@ -334,9 +273,6 @@ export function applyServerSettingsPatch(
     ...(patch.fallbackModelSelection !== undefined
       ? { fallbackModelSelection: patch.fallbackModelSelection }
       : {}),
-    ...(patch.speechPostProcessingModelSelection !== undefined
-      ? { speechPostProcessingModelSelection: patch.speechPostProcessingModelSelection }
-      : {}),
     ...(usageLimitSourcesPatch !== undefined
       ? {
           usageLimitSources: mergeSettingsEntries(
@@ -350,22 +286,6 @@ export function applyServerSettingsPatch(
       : {}),
     ...(secretProvidersPatch !== undefined
       ? { secretProviders: mergeSettingsEntries(current.secretProviders, secretProvidersPatch) }
-      : {}),
-    ...(usagePriceOverridesPatch !== undefined
-      ? {
-          usagePriceOverrides: mergeSettingsEntries(
-            current.usagePriceOverrides,
-            usagePriceOverridesPatch,
-          ),
-        }
-      : {}),
-    ...(usageModelAliasesPatch !== undefined
-      ? {
-          usageModelAliases: mergeSettingsEntries(
-            current.usageModelAliases,
-            usageModelAliasesPatch,
-          ),
-        }
       : {}),
     ...(providerHealthRefreshInterval !== undefined ? { providerHealthRefreshInterval } : {}),
   };

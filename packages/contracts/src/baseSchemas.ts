@@ -52,19 +52,6 @@ export const ForwardCompatibleOptional = <Value extends Schema.Top>(value: Value
   );
 };
 
-export const ForwardCompatibleNullable = <Value extends Schema.Top>(value: Value) => {
-  const decodeValue = Schema.decodeUnknownOption(value as never);
-  return Schema.Unknown.pipe(
-    Schema.decodeTo(
-      Schema.NullOr(value),
-      SchemaTransformation.transform<Value["Encoded"] | null, unknown>({
-        decode: (raw) => (Option.isSome(decodeValue(raw)) ? (raw as Value["Encoded"]) : null),
-        encode: (raw) => raw,
-      }),
-    ),
-  );
-};
-
 const UnknownArrayElement = Schema.Unknown.pipe(
   Schema.decodeTo(Schema.Undefined, {
     decode: SchemaGetter.succeed(undefined),

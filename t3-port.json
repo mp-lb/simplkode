@@ -356,7 +356,8 @@
     "packages/shared/src/orchestrationV2DedupedBodies.test.ts": "Removed in the dead-code sweep: it tested only code nothing else used (step 10)",
     "packages/shared/src/path.test.ts": "Removed in the dead-code sweep: it tested only code nothing else used (step 10)",
     "packages/shared/src/releaseResource.test.ts": "Removed in the dead-code sweep: it tested only code nothing else used (step 10)",
-    "apps/server/src/startupAccess.test.ts": "Tests remote access, which Simplcode removed: its server only listens locally."
+    "apps/server/src/startupAccess.test.ts": "Tests remote access, which Simplcode removed: its server only listens locally.",
+    "packages/contracts/src/device.test.ts": "Tests devices, which Simplcode removed."
   },
   "files": {
     "apps/server/scripts/acp-mock-agent.ts": {
@@ -2984,16 +2985,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
-    "packages/contracts/src/device.test.ts": {
-      "source": "packages/contracts/src/device.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "packages/contracts/src/device.ts": {
-      "source": "packages/contracts/src/device.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
     "packages/contracts/src/environment.ts": {
       "source": "packages/contracts/src/environment.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -3116,11 +3107,6 @@
     },
     "packages/contracts/src/settingsSecretValue.ts": {
       "source": "packages/contracts/src/settingsSecretValue.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "packages/contracts/src/speech.ts": {
-      "source": "packages/contracts/src/speech.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
