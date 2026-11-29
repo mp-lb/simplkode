@@ -940,20 +940,6 @@ function providerTurnForRun(
     : projection.providerTurns.find((turn) => turn.id === namedTurnId);
 }
 
-function shouldPrepareLegacyImportHandoff(input: {
-  readonly hasNativeHistory?: boolean;
-  readonly hasCompletedRun: boolean;
-  readonly historyOrigin: OrchestrationV2AppThread["historyOrigin"];
-  readonly legacyImportItemCount: number;
-}): boolean {
-  return (
-    input.historyOrigin === "v1_import" &&
-    !input.hasNativeHistory &&
-    !input.hasCompletedRun &&
-    input.legacyImportItemCount > 0
-  );
-}
-
 function appendContextHandoffId(
   handoffIds: OrchestrationV2ProviderThread["handoffIds"],
   handoffId: OrchestrationV2ContextHandoff["id"] | null,
@@ -2285,7 +2271,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
             }),
         ),
       );
-      const latestCompletedRun = projection.runs.findLast((run) => run.status === "completed");
       const latestHandoffRun = projection.runs.findLast(isHandoffSourceRun);
       const targetLastCompletedRun = lastDeliveredRunForProviderThread(
         projection,
@@ -2305,10 +2290,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                 run.ordinal <= latestHandoffRun.ordinal,
             );
       const needsFullContext = deliveryProviderThread.nativeThreadRef === null;
-      const legacyImportItems =
-        projection.thread.historyOrigin === "v1_import" && contextBoundary === 0
-          ? yield* readHandoffItems(threadId, [null])
-          : [];
       const handoffStrategy = needsFullContext
         ? ("full_thread_summary" as const)
         : ("delta_since_target_last_seen" as const);
@@ -2344,15 +2325,10 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                 },
                 runs: projection.runs,
                 strategy: handoffStrategy,
-                items: [
-                  ...(needsFullContext && latestCompletedRun !== undefined
-                    ? legacyImportItems
-                    : []),
-                  ...(yield* readHandoffItems(
-                    threadId,
-                    coveredRuns.map((run) => run.id),
-                  )),
-                ],
+                items: yield* readHandoffItems(
+                  threadId,
+                  coveredRuns.map((run) => run.id),
+                ),
                 createdAt: now,
               })
               .pipe(
@@ -2365,29 +2341,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                     }),
                 ),
               );
-      const legacyImportRecoveryHandoff =
-        latestCompletedRun === undefined && needsFullContext && legacyImportItems.length > 0
-          ? yield* contextHandoffService
-              .prepareLegacyImport({
-                threadId,
-                targetRunId: queuedRun.id,
-                toProviderThreadId: queuedProviderThread.id,
-                toProviderInstanceId: queuedRun.providerInstanceId,
-                items: legacyImportItems,
-                createdAt: now,
-              })
-              .pipe(
-                Effect.mapError(
-                  (cause) =>
-                    new OrchestratorDispatchError({
-                      commandId,
-                      commandType: "message.dispatch",
-                      cause,
-                    }),
-                ),
-              )
-          : null;
-      const activeHandoff = handoff ?? legacyImportRecoveryHandoff;
+      const activeHandoff = handoff;
       const mapQueuedStartError = Effect.mapError(
         (cause: unknown) =>
           new OrchestratorDispatchError({
@@ -2453,10 +2407,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         status: deliveryProviderThread.status === "error" ? "error" : "not_loaded",
         firstRunOrdinal: queuedProviderThread.firstRunOrdinal ?? ordinal,
         lastRunOrdinal: ordinal,
-        handoffIds: appendContextHandoffId(
-          appendContextHandoffId(queuedProviderThread.handoffIds, handoff?.id ?? null),
-          legacyImportRecoveryHandoff?.id ?? null,
-        ),
+        handoffIds: appendContextHandoffId(queuedProviderThread.handoffIds, handoff?.id ?? null),
         updatedAt: now,
       };
       // Resume can clear the hold before the stopped run ends; its Stop marker still makes the drain explicit.
@@ -2651,18 +2602,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                   providerInstanceId: queuedRun.providerInstanceId,
                   occurredAt: now,
                   payload: handoff,
-                },
-              ]),
-          ...(legacyImportRecoveryHandoff === null
-            ? []
-            : [
-                {
-                  type: "context-handoff.updated" as const,
-                  threadId,
-                  runId: queuedRun.id,
-                  providerInstanceId: queuedRun.providerInstanceId,
-                  occurredAt: now,
-                  payload: legacyImportRecoveryHandoff,
                 },
               ]),
           ...(handoffTurnItem === null
@@ -5857,12 +5796,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     const ordinal = nextRunOrdinal(projection);
     const runId = idAllocator.derive.run({ threadId: command.threadId, ordinal });
     const contextBoundary = freshContext ? ordinal : contextBoundaryOrdinal(projection);
-    const latestCompletedRun = projection.runs.findLast((run) => run.status === "completed");
     const latestHandoffRun = projection.runs.findLast(isHandoffSourceRun);
-    const legacyImportItems =
-      projection.thread.historyOrigin === "v1_import" && contextBoundary === 0
-        ? yield* readHandoffItems(command.threadId, [null])
-        : [];
     const isProviderSwitch =
       activeProviderThread !== undefined &&
       activeProviderThread.providerInstanceId !== modelSelection.instanceId;
@@ -5942,24 +5876,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           driver: adapter.driver,
           nativeThreadId: `pending:${runId}`,
         });
-      const legacyImportHandoff = shouldPrepareLegacyImportHandoff({
-        hasNativeHistory:
-          activeProviderThread !== undefined && activeProviderThread.nativeThreadRef !== null,
-        historyOrigin: projection.thread.historyOrigin,
-        hasCompletedRun: latestCompletedRun !== undefined,
-        legacyImportItemCount: legacyImportItems.length,
-      })
-        ? yield* contextHandoffService
-            .prepareLegacyImport({
-              threadId: command.threadId,
-              targetRunId: runId,
-              toProviderThreadId: providerThreadId,
-              toProviderInstanceId: modelSelection.instanceId,
-              items: legacyImportItems,
-              createdAt: now,
-            })
-            .pipe(mapDispatchError(command))
-        : null;
       const providerThread: OrchestrationV2ProviderThread =
         reusableProviderThread === undefined
           ? {
@@ -5974,7 +5890,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
               status: "not_loaded",
               firstRunOrdinal: ordinal,
               lastRunOrdinal: ordinal,
-              handoffIds: legacyImportHandoff === null ? [] : [legacyImportHandoff.id],
+              handoffIds: [],
               createdAt: now,
               updatedAt: now,
             }
@@ -5982,10 +5898,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
               ...reusableProviderThread,
               providerSessionId,
               lastRunOrdinal: ordinal,
-              handoffIds: appendContextHandoffId(
-                reusableProviderThread.handoffIds,
-                legacyImportHandoff?.id ?? null,
-              ),
+              handoffIds: reusableProviderThread.handoffIds,
               updatedAt: now,
             };
       const attemptId = idAllocator.derive.runAttempt({ runId, attemptOrdinal: 1 });
@@ -6025,7 +5938,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         startedAt: null,
         completedAt: null,
         checkpointId: null,
-        contextHandoffId: legacyImportHandoff?.id ?? null,
+        contextHandoffId: null,
         ...(command.restartContinuationOfRunId === undefined
           ? {}
           : { restartContinuationOfRunId: command.restartContinuationOfRunId }),
@@ -6133,16 +6046,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         occurredAt: now,
         payload: providerThread,
       });
-      if (legacyImportHandoff !== null) {
-        yield* emitEvent({
-          type: "context-handoff.updated",
-          threadId: command.threadId,
-          runId,
-          providerInstanceId: modelSelection.instanceId,
-          occurredAt: now,
-          payload: legacyImportHandoff,
-        });
-      }
       yield* emitEvent({
         type: "run.created",
         threadId: command.threadId,
@@ -6336,9 +6239,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       providerSwitchCoveredRuns.length === 0
         ? []
         : [
-            ...(latestCompletedRun !== undefined && providerSwitchNeedsFullContext
-              ? legacyImportItems
-              : []),
             ...(yield* readHandoffItems(
               command.threadId,
               providerSwitchCoveredRuns.map((run) => run.id),
@@ -6395,23 +6295,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                   }),
               ),
             );
-    const legacyImportRecoveryHandoff =
-      isProviderSwitch &&
-      !canResumeAcrossInstances &&
-      ensuredProviderThread.nativeThreadRef === null &&
-      latestCompletedRun === undefined &&
-      legacyImportItems.length > 0
-        ? yield* contextHandoffService
-            .prepareLegacyImport({
-              threadId: command.threadId,
-              targetRunId: runId,
-              toProviderThreadId: ensuredProviderThread.id,
-              toProviderInstanceId: modelSelection.instanceId,
-              items: legacyImportItems,
-              createdAt: now,
-            })
-            .pipe(mapDispatchError(command))
-        : null;
     const providerThread: OrchestrationV2ProviderThread = {
       ...ensuredProviderThread,
       status: ensuredProviderThread.status === "error" ? "error" : "active",
@@ -6419,9 +6302,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       lastRunOrdinal: ordinal,
       handoffIds: [
         ...ensuredProviderThread.handoffIds,
-        ...[providerSwitchHandoff, legacyImportRecoveryHandoff].flatMap((handoff) =>
-          handoff === null ? [] : [handoff.id],
-        ),
+        ...(providerSwitchHandoff === null ? [] : [providerSwitchHandoff.id]),
       ],
       updatedAt: now,
     };
@@ -6468,7 +6349,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       startedAt: null,
       completedAt: null,
       checkpointId: null,
-      contextHandoffId: providerSwitchHandoff?.id ?? legacyImportRecoveryHandoff?.id ?? null,
+      contextHandoffId: providerSwitchHandoff?.id ?? null,
       ...(command.restartContinuationOfRunId === undefined
         ? {}
         : { restartContinuationOfRunId: command.restartContinuationOfRunId }),
@@ -6615,16 +6496,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       occurredAt: now,
       payload: providerThread,
     });
-    if (legacyImportRecoveryHandoff !== null) {
-      yield* emitEvent({
-        type: "context-handoff.updated",
-        threadId: command.threadId,
-        runId,
-        providerInstanceId: modelSelection.instanceId,
-        occurredAt: now,
-        payload: legacyImportRecoveryHandoff,
-      });
-    }
     if (providerSwitchHandoff !== null) {
       yield* emitEvent({
         type: "context-handoff.updated",

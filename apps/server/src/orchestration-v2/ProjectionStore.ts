@@ -1309,9 +1309,6 @@ export function threadShellFromProjection(
     cwd: projection.thread.cwd,
     lineage: projection.thread.lineage,
     activeProviderThreadId: projection.thread.activeProviderThreadId,
-    ...(projection.thread.historyOrigin === undefined
-      ? {}
-      : { historyOrigin: projection.thread.historyOrigin }),
     latestRunId: latestRun?.id ?? null,
     latestRunRequestedAt: latestRun?.requestedAt ?? null,
     latestRunStartedAt: latestRun?.startedAt ?? null,
@@ -1496,9 +1493,6 @@ function shellFromState(input: {
     cwd: input.state.thread.cwd,
     lineage: input.state.thread.lineage,
     activeProviderThreadId: input.state.thread.activeProviderThreadId,
-    ...(input.state.thread.historyOrigin === undefined
-      ? {}
-      : { historyOrigin: input.state.thread.historyOrigin }),
     latestRunId: input.state.latestRunId,
     latestRunRequestedAt: input.state.latestRunRequestedAt,
     latestRunStartedAt: input.state.latestRunStartedAt,

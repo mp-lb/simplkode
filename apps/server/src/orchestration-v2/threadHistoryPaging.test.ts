@@ -693,7 +693,7 @@ describe("threadHistoryPaging", () => {
         fromProviderThreadIds: [],
         toProviderThreadId: "provider-thread-1",
         coveredRunOrdinals: { from: 1, to: 1 },
-        strategy: "manual_context",
+        strategy: "full_thread_summary",
         status: "superseded",
         summaryMessageId: null,
         summaryText: "h".repeat(2_097_152),

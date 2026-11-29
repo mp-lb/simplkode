@@ -43,14 +43,6 @@ const ContextHandoffServiceV2Error = Schema.Union([ContextHandoffPrepareError]);
 type ContextHandoffServiceV2Error = typeof ContextHandoffServiceV2Error.Type;
 
 interface ContextHandoffServiceV2Shape {
-  readonly prepareLegacyImport: (input: {
-    readonly threadId: ThreadId;
-    readonly targetRunId: RunId;
-    readonly toProviderThreadId: ProviderThreadId;
-    readonly toProviderInstanceId: ProviderInstanceId;
-    readonly items: ReadonlyArray<OrchestrationV2TurnItem>;
-    readonly createdAt: DateTime.Utc;
-  }) => Effect.Effect<OrchestrationV2ContextHandoff, ContextHandoffServiceV2Error>;
   readonly prepareProviderHandoff: (input: {
     readonly threadId: ThreadId;
     readonly targetRunId: RunId;
@@ -74,132 +66,11 @@ export class ContextHandoffServiceV2 extends Context.Service<
   ContextHandoffServiceV2Shape
 >()("t3/orchestration-v2/ContextHandoffService/ContextHandoffServiceV2") {}
 
-function makeLegacyImportSummary(items: ReadonlyArray<OrchestrationV2TurnItem>): string {
-  const sections = items.flatMap((item) => {
-    switch (item.type) {
-      case "user_message":
-        return [{ label: "User", body: item.text }];
-      case "assistant_message":
-        return [{ label: "Assistant", body: item.text }];
-      default:
-        return [];
-    }
-  });
-  const header =
-    "Imported conversation history from the previous T3 Code orchestrator. Use it as context; do not repeat it unless the user asks.";
-  const maxChars = 32_000;
-  const selected: Array<string> = [];
-  let remaining = maxChars - header.length - 2;
-  for (const section of sections.toReversed()) {
-    if (remaining <= 0) break;
-    const fullSection = `${section.label}:\n${section.body}`;
-    if (fullSection.length <= remaining) {
-      selected.unshift(fullSection);
-      remaining -= fullSection.length + 2;
-      continue;
-    }
-
-    const prefix = `${section.label}:\n... `;
-    const bodyBudget = remaining - prefix.length;
-    if (bodyBudget <= 0) continue;
-
-    const initialStart = section.body.length - bodyBudget;
-    let bodyStart = Math.max(0, initialStart);
-    if (
-      bodyStart > 0 &&
-      !/\s/.test(section.body[bodyStart - 1] ?? "") &&
-      !/\s/.test(section.body[bodyStart] ?? "")
-    ) {
-      const nextWhitespace = section.body.slice(bodyStart).search(/\s/);
-      if (nextWhitespace !== -1) {
-        bodyStart += nextWhitespace;
-      }
-    }
-    const codeUnitAtStart = section.body.charCodeAt(bodyStart);
-    const codeUnitBeforeStart = section.body.charCodeAt(bodyStart - 1);
-    if (
-      codeUnitAtStart >= 0xdc00 &&
-      codeUnitAtStart <= 0xdfff &&
-      codeUnitBeforeStart >= 0xd800 &&
-      codeUnitBeforeStart <= 0xdbff
-    ) {
-      bodyStart += 1;
-    }
-    const bodySuffix = section.body.slice(bodyStart).trimStart();
-    if (bodySuffix.length === 0) continue;
-
-    const suffix = `${prefix}${bodySuffix}`;
-    selected.unshift(suffix);
-    remaining -= suffix.length + 2;
-  }
-  return [header, ...selected].join("\n\n");
-}
-
 const makeContextHandoffService = Effect.fn("orchestrationV2.ContextHandoffService.layer")(
   function* () {
     const idAllocator = yield* IdAllocator.IdAllocatorV2;
     const historyBudget = handoffByteCap(
       yield* handoffTokenCapConfig.pipe(Effect.orElseSucceed(() => DEFAULT_HANDOFF_TOKEN_CAP)),
-    );
-
-    const prepareLegacyImport = Effect.fn("orchestrationV2.contextHandoff.prepareLegacyImport")(
-      function* (input: {
-        readonly threadId: ThreadId;
-        readonly targetRunId: RunId;
-        readonly toProviderThreadId: ProviderThreadId;
-        readonly toProviderInstanceId: ProviderInstanceId;
-        readonly items: ReadonlyArray<OrchestrationV2TurnItem>;
-        readonly createdAt: DateTime.Utc;
-      }) {
-        const handoffId = yield* idAllocator.allocate
-          .contextHandoff({
-            threadId: input.threadId,
-            fromProviderInstanceId: ProviderInstanceId.make("legacy"),
-            toProviderInstanceId: input.toProviderInstanceId,
-          })
-          .pipe(
-            Effect.mapError(
-              (cause) =>
-                new ContextHandoffPrepareError({
-                  threadId: input.threadId,
-                  targetRunId: input.targetRunId,
-                  fromProviderThreadIds: [],
-                  toProviderThreadId: input.toProviderThreadId,
-                  cause,
-                }),
-            ),
-          );
-        const coverage = handoffCoverage({ ...input, coveredRunOrdinals: { from: 1, to: 1 } });
-        const selected = selectHistory({
-          messages: input.items.flatMap((item) => {
-            const message = historicalMessage(item);
-            return message === null ? [] : [message];
-          }),
-          coverage,
-          budget: historyBudget,
-        });
-        return {
-          id: handoffId,
-          threadId: input.threadId,
-          targetRunId: input.targetRunId,
-          fromProviderThreadIds: [],
-          toProviderThreadId: input.toProviderThreadId,
-          coveredRunOrdinals: { from: 1, to: 1 },
-          strategy: "manual_context",
-          status: "ready",
-          summaryMessageId: null,
-          summaryText: makeLegacyImportSummary(input.items),
-          history: {
-            messages: selected.messages,
-            coverage,
-            omittedItems: selected.omittedItems,
-            omittedItemIds: selected.omittedItemIds,
-          },
-          createdByProviderInstanceId: null,
-          createdAt: input.createdAt,
-          updatedAt: input.createdAt,
-        } satisfies OrchestrationV2ContextHandoff;
-      },
     );
 
     const prepareProviderHandoff = Effect.fn(
@@ -279,7 +150,6 @@ const makeContextHandoffService = Effect.fn("orchestrationV2.ContextHandoffServi
     });
 
     return ContextHandoffServiceV2.of({
-      prepareLegacyImport,
       prepareProviderHandoff,
     });
   },

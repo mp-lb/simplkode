@@ -70,9 +70,6 @@ export const OrchestrationV2CreationSource = Schema.Literals([
 ]);
 export type OrchestrationV2CreationSource = typeof OrchestrationV2CreationSource.Type;
 
-const OrchestrationV2ThreadHistoryOrigin = Schema.Literals(["native", "v1_import"]);
-type OrchestrationV2ThreadHistoryOrigin = typeof OrchestrationV2ThreadHistoryOrigin.Type;
-
 const OrchestrationV2CreationFields = {
   createdBy: OrchestrationV2Actor,
   creationSource: OrchestrationV2CreationSource,
@@ -335,7 +332,6 @@ export const OrchestrationV2AppThread = Schema.Struct({
   interactionMode: ProviderInteractionMode,
   cwd: Schema.NullOr(TrimmedNonEmptyString),
   activeProviderThreadId: Schema.NullOr(ProviderThreadId),
-  historyOrigin: Schema.optional(OrchestrationV2ThreadHistoryOrigin),
   lineage: OrchestrationV2AppThreadLineage,
   /** A subagent's child thread names the parent's task node it runs; Simplcode has no forks. */
   forkedFrom: Schema.optional(
@@ -1002,7 +998,6 @@ export const OrchestrationV2ContextHandoff = Schema.Struct({
     "delta_since_target_last_seen",
     "full_thread_summary",
     "checkpoint_summary",
-    "manual_context",
   ]),
   status: Schema.Literals(["pending", "ready", "failed", "superseded"]),
   summaryMessageId: Schema.NullOr(MessageId),
@@ -1577,7 +1572,6 @@ export const OrchestrationV2TurnItem = Schema.Union([
       "delta_since_target_last_seen",
       "full_thread_summary",
       "checkpoint_summary",
-      "manual_context",
     ]),
     summary: Schema.optional(Schema.String),
   }),
@@ -1849,7 +1843,6 @@ export const OrchestrationV2ThreadShell = Schema.Struct({
   cwd: Schema.NullOr(TrimmedNonEmptyString),
   lineage: OrchestrationV2AppThreadLineage,
   activeProviderThreadId: Schema.NullOr(ProviderThreadId),
-  historyOrigin: Schema.optional(OrchestrationV2ThreadHistoryOrigin),
   latestRunId: Schema.NullOr(RunId),
   latestRunRequestedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
   latestRunStartedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
@@ -2221,7 +2214,6 @@ export const OrchestrationV2TurnItemJson = Schema.Union([
       "delta_since_target_last_seen",
       "full_thread_summary",
       "checkpoint_summary",
-      "manual_context",
     ]),
     summary: Schema.optional(Schema.String),
   }),
