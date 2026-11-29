@@ -71,7 +71,7 @@ Events follow their commands: `thread.pull-request-link-updated` and `thread.vis
 
 ## Engine services
 
-`apps/server/src/orchestration-v2`, largest first, with sizes as of cleanup phase 3 (2026-11-30). The engine is grouped into folders by concern ([engine.md](engine.md)); unlisted small helpers follow the feature they serve.
+`apps/server/src/engine`, largest first, with sizes as of cleanup phase 3 (2026-11-30). The engine is grouped into folders by concern ([engine.md](engine.md)); unlisted small helpers follow the feature they serve.
 
 | Files                                                                                                                                                                                                     | Lines  | Verdict   | Notes                                                                                                                                                                 |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

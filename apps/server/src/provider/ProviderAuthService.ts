@@ -15,8 +15,8 @@ import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";
 import * as Semaphore from "effect/Semaphore";
 
-import * as ProviderSessionManager from "../orchestration-v2/providerSessions/ProviderSessionManager.ts";
-import * as ProjectionStore from "../orchestration-v2/storage/projections/ProjectionStore.ts";
+import * as ProviderSessionManager from "../engine/providerSessions/ProviderSessionManager.ts";
+import * as ProjectionStore from "../engine/storage/projections/ProjectionStore.ts";
 import * as ProviderInstanceRegistry from "./ProviderInstanceRegistry.ts";
 import type { ProviderAuthController } from "@mp-lb/simplcode-provider-core/server/auth";
 

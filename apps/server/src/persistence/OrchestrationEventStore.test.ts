@@ -23,7 +23,7 @@ import * as Statement from "effect/sql/Statement";
 import {
   LIVE_STREAM_MAX_ITEMS,
   LiveStreamBufferError,
-} from "../orchestration-v2/readModels/LiveStreamBudget.ts";
+} from "../engine/readModels/LiveStreamBudget.ts";
 import { PersistenceDecodeError } from "./Errors.ts";
 import * as OrchestrationEventStore from "./OrchestrationEventStore.ts";
 import * as SqlitePersistence from "./Sqlite.ts";

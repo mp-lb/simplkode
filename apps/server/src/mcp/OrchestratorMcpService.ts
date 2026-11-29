@@ -42,7 +42,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 
-import * as ProviderAdapterRegistry from "../orchestration-v2/providerSessions/ProviderAdapterRegistry.ts";
+import * as ProviderAdapterRegistry from "../engine/providerSessions/ProviderAdapterRegistry.ts";
 import {
   SUBAGENT_RESULT_TURN_ITEM_TYPES,
   subagentResultForRun,
@@ -53,15 +53,15 @@ import {
 import type {
   ProjectionRecordField,
   ProjectionRecordFilter,
-} from "../orchestration-v2/storage/projections/ProjectionStore.ts";
+} from "../engine/storage/projections/ProjectionStore.ts";
 import {
   delegatedTaskAwaitsWork,
   delegatedTaskResultRun,
   delegatedTaskRuns,
   runOutcome,
-} from "../orchestration-v2/recovery/RestartBackgroundNote.ts";
-import * as ThreadManagementService from "../orchestration-v2/threads/ThreadManagementService.ts";
-import { userFacingDispatchErrorMessage } from "../orchestration-v2/commands/UserFacingErrors.ts";
+} from "../engine/recovery/RestartBackgroundNote.ts";
+import * as ThreadManagementService from "../engine/threads/ThreadManagementService.ts";
+import { userFacingDispatchErrorMessage } from "../engine/commands/UserFacingErrors.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import {
   type McpInvocationScope,

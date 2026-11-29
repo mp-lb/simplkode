@@ -1,8 +1,8 @@
 # The engine
 
-The engine is the chat engine ported from T3 Code, in `apps/server/src/orchestration-v2`. It takes commands, runs agents' turns through the providers, and keeps every thread's state as events and projections in SQLite. Clients never see it: the sessions interface (`apps/server/src/sessions`, see [sessions-interface.md](sessions-interface.md)) is the only code that talks to it. What it keeps from T3 and what it dropped is in [engine-inventory.md](engine-inventory.md).
+The engine is the chat engine ported from T3 Code, in `apps/server/src/engine`. It takes commands, runs agents' turns through the providers, and keeps every thread's state as events and projections in SQLite. Clients never see it: the sessions interface (`apps/server/src/sessions`, see [sessions-interface.md](sessions-interface.md)) is the only code that talks to it. What it keeps from T3 and what it dropped is in [engine-inventory.md](engine-inventory.md).
 
-The engine still uses T3's names (`OrchestratorV2`, `ProjectionStoreV2`, `orchestration-v2`). They're renamed in a later cleanup.
+The engine still uses some of T3's names (`OrchestratorV2`, `ProjectionStoreV2`). They're renamed in a later cleanup.
 
 ## Layout
 

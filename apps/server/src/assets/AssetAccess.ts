@@ -27,7 +27,7 @@ import { base64UrlDecodeUtf8, base64UrlEncode } from "../auth/utils.ts";
 import * as AssetSigner from "./AssetSigner.ts";
 import { parseAttachmentFileExtension, resolveAttachmentPathById } from "../attachmentStore.ts";
 import * as ServerConfig from "../config.ts";
-import * as Orchestrator from "../orchestration-v2/commands/Orchestrator.ts";
+import * as Orchestrator from "../engine/commands/Orchestrator.ts";
 import {
   openMediaFile,
   readMediaFileHeader,

@@ -3,9 +3,9 @@ import * as Effect from "effect/Effect";
 import {
   buildBoundedThreadProjection,
   THREAD_HISTORY_SNAPSHOT_ROW_LIMIT,
-} from "../../orchestration-v2/readModels/threadHistoryPaging.ts";
-import * as ThreadManagementService from "../../orchestration-v2/threads/ThreadManagementService.ts";
-import { projectThreadProjectionForWire } from "../../orchestration-v2/readModels/WireProjection.ts";
+} from "../../engine/readModels/threadHistoryPaging.ts";
+import * as ThreadManagementService from "../../engine/threads/ThreadManagementService.ts";
+import { projectThreadProjectionForWire } from "../../engine/readModels/WireProjection.ts";
 
 /** A thread's current projection, with its most recent history window. */
 export const readThread = (threadId: ThreadId) =>

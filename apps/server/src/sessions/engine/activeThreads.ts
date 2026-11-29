@@ -1,6 +1,6 @@
 import { isListedThreadLineage } from "@mp-lb/simplcode-contracts";
 import * as Effect from "effect/Effect";
-import * as ThreadManagementService from "../../orchestration-v2/threads/ThreadManagementService.ts";
+import * as ThreadManagementService from "../../engine/threads/ThreadManagementService.ts";
 
 /**
  * Every thread that isn't archived or deleted, leaving out a harness's own

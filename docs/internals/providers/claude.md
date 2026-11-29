@@ -115,6 +115,6 @@ The system prompt is Claude Code's preset plus an appended part: Simplcode's run
 
 ## Tests
 
-- `apps/server/src/orchestration-v2/testkit/ClaudeReplayFixtures.integration.test.ts` runs every Claude replay fixture through the real engine: 20 `claude_*` fixtures plus Claude variants of the shared ones (turns, steering, rollback, usage limits, web search, interruption, tool calls). One fixture is skipped; see `SKIPPED_FIXTURES` in `ProviderReplayFixtures.ts`.
-- Unit tests cover the executable lookup, home folder, maintenance, skills, usage limits, reset credits, the model catalog and model options. The adapter itself has no unit test file; the replay fixtures cover it through the engine (`orchestration-v2/testkit/ClaudeAdapterV2.testkit.ts`).
+- `apps/server/src/engine/testkit/ClaudeReplayFixtures.integration.test.ts` runs every Claude replay fixture through the real engine: 20 `claude_*` fixtures plus Claude variants of the shared ones (turns, steering, rollback, usage limits, web search, interruption, tool calls). One fixture is skipped; see `SKIPPED_FIXTURES` in `ProviderReplayFixtures.ts`.
+- Unit tests cover the executable lookup, home folder, maintenance, skills, usage limits, reset credits, the model catalog and model options. The adapter itself has no unit test file; the replay fixtures cover it through the engine (`engine/testkit/ClaudeAdapterV2.testkit.ts`).
 - `pnpm --filter @mp-lb/simplcode-server e2e` runs real sessions against the installed CLI.

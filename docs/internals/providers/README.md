@@ -68,10 +68,10 @@ Claude's adapter was one 15,000-line file in T3 Code. Here `src/server/adapter.t
 - `ProviderHostLive.ts` implements `ProviderHost`. `DocumentText.ts` and `documentTextWorker.ts` extract document text, which providers read through the host.
 - `EventNdjsonLogger.ts` writes provider event logs; `providerStatusCache.ts` caches snapshots between runs.
 
-The engine (`apps/server/src/orchestration-v2`) reaches an instance's adapter through `ProviderAdapterRegistry.ts` and nothing else.
+The engine (`apps/server/src/engine`) reaches an instance's adapter through `ProviderAdapterRegistry.ts` and nothing else.
 
 A few places still know about one provider, by name rather than by import: the engine lists the Claude error tags that mean a turn was refused before its prompt, and the delegation tools and provider process tracking use the shared ACP packages directly.
 
 ## Tests
 
-Each package's tests run with `pnpm --filter @mp-lb/simplcode-provider-<name> test`. Tests that need the server's real host, registry or engine stay in the server: Claude's replay testkit (`orchestration-v2/testkit/ClaudeAdapterV2.testkit.ts`), which replays recorded transcripts through the real engine, and Antigravity's driver, status and installation tests in `apps/server/src/provider/`.
+Each package's tests run with `pnpm --filter @mp-lb/simplcode-provider-<name> test`. Tests that need the server's real host, registry or engine stay in the server: Claude's replay testkit (`engine/testkit/ClaudeAdapterV2.testkit.ts`), which replays recorded transcripts through the real engine, and Antigravity's driver, status and installation tests in `apps/server/src/provider/`.

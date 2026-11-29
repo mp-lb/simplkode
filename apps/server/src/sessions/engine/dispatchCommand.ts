@@ -1,8 +1,8 @@
 import type { OrchestrationV2Command } from "@mp-lb/simplcode-contracts";
 import * as Effect from "effect/Effect";
-import * as ThreadManagementService from "../../orchestration-v2/threads/ThreadManagementService.ts";
-import * as ThreadMessageIntake from "../../orchestration-v2/threads/ThreadMessageIntake.ts";
-import { userFacingDispatchErrorMessage } from "../../orchestration-v2/commands/UserFacingErrors.ts";
+import * as ThreadManagementService from "../../engine/threads/ThreadManagementService.ts";
+import * as ThreadMessageIntake from "../../engine/threads/ThreadMessageIntake.ts";
+import { userFacingDispatchErrorMessage } from "../../engine/commands/UserFacingErrors.ts";
 import * as ServerRuntimeStartup from "../../serverRuntimeStartup.ts";
 import type { IntakeServices } from "./IntakeServices.ts";
 

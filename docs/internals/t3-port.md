@@ -29,6 +29,7 @@ The tool mirrors paths within each mapping in `t3-port.json`:
 | `packages/provider-core/src`             | `packages/provider-core/src`                                        | What the adapters need                                                               |
 | `packages/provider-acp/src`              | `packages/provider-acp/src`                                         | What the Antigravity driver needs                                                    |
 | `apps/server/src`                        | `apps/server/src`                                                   | Engine, drivers, persistence and transport                                           |
+| `apps/server/src/orchestration-v2`       | `apps/server/src/engine`                                            | The engine, renamed in cleanup phase 4                                               |
 | `packages/provider-opencode/src`         | same                                                                | The OpenCode driver                                                                  |
 | `packages/{provider-acp,effect-acp}/src` | same                                                                | The Agent Client Protocol, for Antigravity                                           |
 | `apps/server/src` (moved)                | `packages/provider-claude/src`, `packages/provider-antigravity/src` | The Claude and Antigravity providers, moved out of the server; no mapping, see below |

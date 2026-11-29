@@ -1,6 +1,6 @@
 import type { ThreadId } from "@mp-lb/simplcode-contracts";
 import * as Effect from "effect/Effect";
-import * as ThreadManagementService from "../../orchestration-v2/threads/ThreadManagementService.ts";
+import * as ThreadManagementService from "../../engine/threads/ThreadManagementService.ts";
 
 /**
  * The parent's record of a harness's own subagent's task, which carries its

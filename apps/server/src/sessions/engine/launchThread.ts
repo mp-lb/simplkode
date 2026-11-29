@@ -1,6 +1,6 @@
 import * as Effect from "effect/Effect";
-import type * as ThreadLaunchService from "../../orchestration-v2/threads/ThreadLaunchService.ts";
-import * as ThreadMessageIntake from "../../orchestration-v2/threads/ThreadMessageIntake.ts";
+import type * as ThreadLaunchService from "../../engine/threads/ThreadLaunchService.ts";
+import * as ThreadMessageIntake from "../../engine/threads/ThreadMessageIntake.ts";
 import * as ServerRuntimeStartup from "../../serverRuntimeStartup.ts";
 import type { IntakeServices } from "./IntakeServices.ts";
 
