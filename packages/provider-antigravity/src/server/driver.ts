@@ -32,11 +32,11 @@ import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHos
 import {
   isAntigravityTextGenerationAvailable,
   makeAntigravityTextGeneration,
-} from "../../textGeneration/AntigravityTextGeneration.ts";
-import { makeAntigravityAuth, type AntigravityAuth } from "../AntigravityAuth.ts";
-import * as AntigravityInstallation from "../AntigravityInstallation.ts";
-import { brokenRuntimeError } from "../providerCompatibility.ts";
-import * as AntigravityUsage from "./AntigravityUsage.ts";
+} from "./textGeneration.ts";
+import { makeAntigravityAuth, type AntigravityAuth } from "./auth.ts";
+import * as AntigravityInstallation from "./AntigravityInstallation.ts";
+import { brokenRuntimeError } from "@mp-lb/simplcode-provider-core/server/providerCompatibility";
+import * as AntigravityUsage from "./usage.ts";
 import {
   antigravityAuthConfigIssue,
   antigravityAuthLabel,
@@ -46,7 +46,7 @@ import {
   prepareAntigravityProfile,
   resolveAntigravityInstanceDirectories,
   type AntigravityAuthConfig,
-} from "../antigravityAuthSupport.ts";
+} from "./antigravityAuthSupport.ts";
 import {
   antigravityModelOptions,
   antigravityServesT3Code,
@@ -55,25 +55,25 @@ import {
   makeAntigravityAcpRuntime,
   OPEN_MODEL_ACCESS_RELEASE,
   type AntigravityAcpRuntimeInput,
-} from "../acp/AntigravityAcpSupport.ts";
+} from "./acp/AntigravityAcpSupport.ts";
 import type * as AcpSessionRuntime from "@mp-lb/simplcode-provider-acp/server/AcpSessionRuntime";
 import type { ServerProviderDraft } from "@mp-lb/simplcode-provider-core/server/snapshotProbe";
 import {
   removeAntigravitySessionFiles,
   retireAntigravityRuntimeTempDirs,
-} from "../acp/AntigravitySessionFiles.ts";
+} from "./acp/AntigravitySessionFiles.ts";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
 import * as ProviderContinuationRequests from "@mp-lb/simplcode-provider-core/server/ProviderContinuationRequests";
 import {
   makeAntigravityAdapterV2,
   type AntigravityAdapterV2RuntimeInput,
-} from "../../orchestration-v2/Adapters/AntigravityAdapterV2.ts";
+} from "./adapter.ts";
 import { makeAcpNativeLoggerFactory } from "@mp-lb/simplcode-provider-acp/server/nativeLogging";
-import { ProviderDriverError } from "../Errors.ts";
+import { ProviderDriverError } from "@mp-lb/simplcode-provider-core/server/errors";
 import {
   AntigravityProbeIncompatibility,
   makeAntigravityProvider,
-} from "../AntigravityProvider.ts";
+} from "./status.ts";
 import * as ProviderEventLoggers from "@mp-lb/simplcode-provider-core/server/ProviderEventLoggers";
 import * as ModelCatalog from "@mp-lb/simplcode-provider-core/server/ModelCatalog";
 import {
@@ -83,7 +83,7 @@ import {
 } from "@mp-lb/simplcode-provider-core/server/driver";
 import { mergeProviderInstanceEnvironment } from "@mp-lb/simplcode-provider-core/server/instanceEnvironment";
 import { withInstanceIdentity } from "@mp-lb/simplcode-provider-core/server/instanceIdentity";
-import { discoverAntigravitySkills, resolveAntigravityUserHome } from "./AntigravitySkills.ts";
+import { discoverAntigravitySkills, resolveAntigravityUserHome } from "./skills.ts";
 
 const DRIVER = ProviderDriverKind.make("antigravity");
 const decodeSettings = Schema.decodeSync(AntigravitySettings);
@@ -382,6 +382,7 @@ export const AntigravityDriver: ProviderDriver<
         authMethod: auth.authMethod,
         childProcessSpawner: spawner,
         spawn,
+        clientVersion: host.appVersion,
       }).pipe(Effect.provideService(SecureRandom.SecureRandom, random));
       const startCompatible = Effect.fn("AntigravityDriver.startCompatible")(function* () {
         // A launcher can select a different runtime based on the thread's environment.

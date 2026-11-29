@@ -55,7 +55,8 @@ import * as ProcessRunner from "@mp-lb/simplcode-provider-core/server/processRun
 import * as ServerRuntimeStartup from "./serverRuntimeStartup.ts";
 import * as ServerOwnership from "./serverOwnership.ts";
 import * as ServerSettings from "./serverSettings.ts";
-import * as AntigravityInstallation from "./provider/AntigravityInstallation.ts";
+import * as ProviderHostLive from "./provider/ProviderHostLive.ts";
+import { AntigravityInstallation } from "@mp-lb/simplcode-provider-antigravity/server";
 import * as ProviderInstallationGate from "@mp-lb/simplcode-provider-core/server/ProviderInstallationGate";
 import * as ProviderRegistry from "./provider/ProviderRegistry.ts";
 import * as ServerEnvironment from "./environment/ServerEnvironment.ts";
@@ -169,7 +170,10 @@ const layerRuntimeCoreDependenciesBase = layerOrchestrationApplication.pipe(
   Layer.provideMerge(ProviderInstallationGate.layer),
   // Simplcode: Antigravity's installation is restored with its driver.
   Layer.provideMerge(
-    AntigravityInstallation.AntigravityInstallation.layer.pipe(Layer.provide(layerServerSettings)),
+    AntigravityInstallation.layer.pipe(
+      Layer.provide(ProviderHostLive.layer),
+      Layer.provide(layerServerSettings),
+    ),
   ),
 );
 

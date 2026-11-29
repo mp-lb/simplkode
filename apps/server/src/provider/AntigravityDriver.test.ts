@@ -25,23 +25,23 @@ import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import * as BackgroundPolicy from "../../background/BackgroundPolicy.ts";
-import * as ServerConfig from "../../config.ts";
-import * as ServerSettings from "../../serverSettings.ts";
-import * as AntigravityInstallation from "../AntigravityInstallation.ts";
+import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
+import * as ServerConfig from "../config.ts";
+import * as ServerSettings from "../serverSettings.ts";
+import * as AntigravityInstallation from "@mp-lb/simplcode-provider-antigravity/server/AntigravityInstallation";
 import {
   ANTIGRAVITY_AUTH_STDOUT_PREFIX,
   resolveAntigravityInstanceDirectories,
-} from "../antigravityAuthSupport.ts";
+} from "@mp-lb/simplcode-provider-antigravity/server/antigravityAuthSupport";
 import * as ProviderEventLoggers from "@mp-lb/simplcode-provider-core/server/ProviderEventLoggers";
-import * as ModelManifest from "../ModelManifest.ts";
+import * as ModelManifest from "./ModelManifest.ts";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
 import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
 import { knownProviderFailureMessage } from "@mp-lb/simplcode-provider-core/server/failure";
-import { resolveProviderCompatibility } from "../providerCompatibility.ts";
-import { AntigravityDriver } from "./AntigravityDriver.ts";
-import * as ProviderHostLive from "../ProviderHostLive.ts";
-import * as ServerSecretStore from "../../auth/ServerSecretStore.ts";
+import { resolveProviderCompatibility } from "./providerCompatibility.ts";
+import { AntigravityDriver } from "@mp-lb/simplcode-provider-antigravity/server/driver";
+import * as ProviderHostLive from "./ProviderHostLive.ts";
+import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 
 const hostPlatform = HostProcess.Platform.defaultValue();
 const windowsHost = hostPlatform === "win32";
@@ -81,7 +81,7 @@ const makeHarness = Effect.fn("makeAntigravityDriverHarness")(function* (
   const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-antigravity-driver-" });
   const instanceId = ProviderInstanceId.make(path.basename(root));
   const mockAgentPath = yield* path.fromFileUrl(
-    new URL("../../../scripts/acp-mock-agent.ts", import.meta.url),
+    new URL("../../scripts/acp-mock-agent.ts", import.meta.url),
   );
   const requestLog = path.join(root, "requests.jsonl");
   const directories = yield* resolveAntigravityInstanceDirectories(config.stateDir, instanceId);

@@ -29,7 +29,6 @@ import {
   type AcpRuntimePolicy,
 } from "@mp-lb/simplcode-provider-acp/server/clientPolicy";
 import type { AcpSessionModeState } from "@mp-lb/simplcode-provider-acp/server/runtimeModel";
-import packageJson from "../../../package.json" with { type: "json" };
 import { normalizeAntigravitySessionUpdate } from "./AntigravityProtocol.ts";
 
 export interface AntigravityAcpRuntimeInput extends Omit<
@@ -53,6 +52,8 @@ export interface AntigravityAcpRuntimeInput extends Omit<
   /** Conversational sessions only; helpers and probes leave the system prompt untouched. */
   readonly sessionSystemPromptAppend?: string;
   readonly authMethod?: AntigravityAuthMethod;
+  /** The app's version, sent to the agent as its client's (ProviderHost's appVersion). */
+  readonly clientVersion: string;
 }
 
 function parseAntigravityVersion(version: string | null | undefined) {
@@ -120,7 +121,7 @@ export const makeAntigravityAcpRuntime = Effect.fn("makeAntigravityAcpRuntime")(
       authenticateEagerly: true,
       resumeMethod: "resume",
       cancelBehavior: "wait-for-prompt",
-      clientInfo: { name: "t3-code", title: "T3 Code", version: packageJson.version },
+      clientInfo: { name: "t3-code", title: "T3 Code", version: input.clientVersion },
       sessionMeta: (initializeResult) =>
         antigravitySessionMeta(initializeResult, input.sessionSystemPromptAppend),
       clientCapabilities: {

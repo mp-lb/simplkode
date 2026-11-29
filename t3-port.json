@@ -600,11 +600,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
-    "apps/server/src/orchestration-v2/Adapters/AntigravityAdapterV2.ts": {
-      "source": "apps/server/src/orchestration-v2/Adapters/AntigravityAdapterV2.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
     "apps/server/src/orchestration-v2/AttachmentClaims.test.ts": {
       "source": "apps/server/src/orchestration-v2/AttachmentClaims.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -2350,33 +2345,13 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
-    "apps/server/src/provider/AntigravityAuth.test.ts": {
-      "source": "apps/server/src/provider/AntigravityAuth.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/AntigravityAuth.ts": {
-      "source": "apps/server/src/provider/AntigravityAuth.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
     "apps/server/src/provider/AntigravityInstallation.test.ts": {
       "source": "apps/server/src/provider/AntigravityInstallation.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/AntigravityInstallation.ts": {
-      "source": "apps/server/src/provider/AntigravityInstallation.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/provider/AntigravityProvider.test.ts": {
       "source": "apps/server/src/provider/AntigravityProvider.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/AntigravityProvider.ts": {
-      "source": "apps/server/src/provider/AntigravityProvider.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
@@ -2384,31 +2359,6 @@
       "source": "apps/server/src/provider/DocumentText.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
-    },
-    "apps/server/src/provider/Drivers/AntigravityDriver.test.ts": {
-      "source": "apps/server/src/provider/Drivers/AntigravityDriver.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/provider/Drivers/AntigravityDriver.ts": {
-      "source": "apps/server/src/provider/Drivers/AntigravityDriver.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/provider/Drivers/AntigravitySkills.ts": {
-      "source": "apps/server/src/provider/Drivers/AntigravitySkills.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/provider/Drivers/AntigravityUsage.ts": {
-      "source": "apps/server/src/provider/Drivers/AntigravityUsage.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/provider/Drivers/antigravityUsageReader.ts": {
-      "source": "apps/server/src/provider/Drivers/antigravityUsageReader.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
     },
     "apps/server/src/provider/Errors.ts": {
       "source": "apps/server/src/provider/Errors.ts",
@@ -2484,81 +2434,6 @@
       "source": "apps/server/src/provider/ProviderRegistry.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
-    },
-    "apps/server/src/provider/acp/AntigravityAcpSupport.test.ts": {
-      "source": "apps/server/src/provider/acp/AntigravityAcpSupport.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/provider/acp/AntigravityAcpSupport.ts": {
-      "source": "apps/server/src/provider/acp/AntigravityAcpSupport.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/provider/acp/AntigravityChildWork.ts": {
-      "source": "apps/server/src/provider/acp/AntigravityChildWork.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/provider/acp/AntigravityClientFiles.ts": {
-      "source": "apps/server/src/provider/acp/AntigravityClientFiles.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/acp/AntigravityEditLocation.test.ts": {
-      "source": "apps/server/src/provider/acp/AntigravityEditLocation.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/acp/AntigravityEditLocation.ts": {
-      "source": "apps/server/src/provider/acp/AntigravityEditLocation.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/acp/AntigravityProfilePaths.ts": {
-      "source": "apps/server/src/provider/acp/AntigravityProfilePaths.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/acp/AntigravityProtocol.test.ts": {
-      "source": "apps/server/src/provider/acp/AntigravityProtocol.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/provider/acp/AntigravityProtocol.ts": {
-      "source": "apps/server/src/provider/acp/AntigravityProtocol.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/provider/acp/AntigravitySessionFiles.ts": {
-      "source": "apps/server/src/provider/acp/AntigravitySessionFiles.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/acp/AntigravityTurnOutcome.test.ts": {
-      "source": "apps/server/src/provider/acp/AntigravityTurnOutcome.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/acp/AntigravityTurnOutcome.ts": {
-      "source": "apps/server/src/provider/acp/AntigravityTurnOutcome.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/antigravityAuthSupport.ts": {
-      "source": "apps/server/src/provider/antigravityAuthSupport.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/provider/antigravityCallback.ts": {
-      "source": "apps/server/src/provider/antigravityCallback.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/provider/antigravityCliRelease.ts": {
-      "source": "apps/server/src/provider/antigravityCliRelease.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
     },
     "apps/server/src/provider/builtInDrivers.ts": {
       "source": "apps/server/src/provider/builtInDrivers.ts",
@@ -2657,11 +2532,6 @@
     },
     "apps/server/src/settingsSecrets.ts": {
       "source": "apps/server/src/settingsSecrets.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/textGeneration/AntigravityTextGeneration.ts": {
-      "source": "apps/server/src/textGeneration/AntigravityTextGeneration.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
@@ -4212,6 +4082,136 @@
     },
     "packages/provider-claude/src/server/usageLimits.ts": {
       "source": "apps/server/src/provider/claudeUsageLimits.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/provider/AntigravityDriver.test.ts": {
+      "source": "apps/server/src/provider/Drivers/AntigravityDriver.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/AntigravityInstallation.ts": {
+      "source": "apps/server/src/provider/AntigravityInstallation.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/acp/AntigravityAcpSupport.test.ts": {
+      "source": "apps/server/src/provider/acp/AntigravityAcpSupport.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/acp/AntigravityAcpSupport.ts": {
+      "source": "apps/server/src/provider/acp/AntigravityAcpSupport.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/acp/AntigravityChildWork.ts": {
+      "source": "apps/server/src/provider/acp/AntigravityChildWork.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/acp/AntigravityClientFiles.ts": {
+      "source": "apps/server/src/provider/acp/AntigravityClientFiles.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/acp/AntigravityEditLocation.test.ts": {
+      "source": "apps/server/src/provider/acp/AntigravityEditLocation.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/acp/AntigravityEditLocation.ts": {
+      "source": "apps/server/src/provider/acp/AntigravityEditLocation.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/acp/AntigravityProfilePaths.ts": {
+      "source": "apps/server/src/provider/acp/AntigravityProfilePaths.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/acp/AntigravityProtocol.test.ts": {
+      "source": "apps/server/src/provider/acp/AntigravityProtocol.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/acp/AntigravityProtocol.ts": {
+      "source": "apps/server/src/provider/acp/AntigravityProtocol.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/acp/AntigravitySessionFiles.ts": {
+      "source": "apps/server/src/provider/acp/AntigravitySessionFiles.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/acp/AntigravityTurnOutcome.test.ts": {
+      "source": "apps/server/src/provider/acp/AntigravityTurnOutcome.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/acp/AntigravityTurnOutcome.ts": {
+      "source": "apps/server/src/provider/acp/AntigravityTurnOutcome.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/adapter.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/AntigravityAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/antigravityAuthSupport.ts": {
+      "source": "apps/server/src/provider/antigravityAuthSupport.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/antigravityCallback.ts": {
+      "source": "apps/server/src/provider/antigravityCallback.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/antigravityCliRelease.ts": {
+      "source": "apps/server/src/provider/antigravityCliRelease.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/antigravityUsageReader.ts": {
+      "source": "apps/server/src/provider/Drivers/antigravityUsageReader.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/auth.test.ts": {
+      "source": "apps/server/src/provider/AntigravityAuth.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/auth.ts": {
+      "source": "apps/server/src/provider/AntigravityAuth.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/driver.ts": {
+      "source": "apps/server/src/provider/Drivers/AntigravityDriver.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/skills.ts": {
+      "source": "apps/server/src/provider/Drivers/AntigravitySkills.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/status.ts": {
+      "source": "apps/server/src/provider/AntigravityProvider.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/textGeneration.ts": {
+      "source": "apps/server/src/textGeneration/AntigravityTextGeneration.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-antigravity/src/server/usage.ts": {
+      "source": "apps/server/src/provider/Drivers/AntigravityUsage.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     }

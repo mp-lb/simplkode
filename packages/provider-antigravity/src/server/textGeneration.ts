@@ -14,12 +14,12 @@ import { type AcpError, AcpRequestError } from "@mp-lb/simplcode-effect-acp/erro
 import {
   antigravityThinkingConfig,
   applyAntigravityAcpModelSelection,
-} from "../provider/acp/AntigravityAcpSupport.ts";
-import { removeAntigravitySessionFiles } from "../provider/acp/AntigravitySessionFiles.ts";
+} from "./acp/AntigravityAcpSupport.ts";
+import { removeAntigravitySessionFiles } from "./acp/AntigravitySessionFiles.ts";
 import {
   ANTIGRAVITY_SIGN_IN_REQUIRED_MESSAGE,
   isAntigravitySignInRequiredError,
-} from "../provider/antigravityAuthSupport.ts";
+} from "./antigravityAuthSupport.ts";
 import type * as AcpSessionRuntime from "@mp-lb/simplcode-provider-acp/server/AcpSessionRuntime";
 import { collectSessionConfigOptionValues } from "@mp-lb/simplcode-provider-acp/server/runtimeModel";
 import * as TextGenerationOperations from "@mp-lb/simplcode-provider-core/server/textGenerationOperations";

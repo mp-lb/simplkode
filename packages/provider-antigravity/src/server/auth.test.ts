@@ -18,7 +18,7 @@ import {
   makeAntigravityAuth,
   type AntigravityAuth,
   type AntigravityAuthRuntime,
-} from "./AntigravityAuth.ts";
+} from "./auth.ts";
 import type * as AcpSessionRuntime from "@mp-lb/simplcode-provider-acp/server/AcpSessionRuntime";
 
 const instanceId = ProviderInstanceId.make("antigravity-auth-test");

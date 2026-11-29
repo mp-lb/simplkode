@@ -22,9 +22,10 @@ import { HttpClient, HttpClientError, HttpClientResponse } from "effect/http";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import * as AntigravityInstallation from "./AntigravityInstallation.ts";
+import * as AntigravityInstallation from "@mp-lb/simplcode-provider-antigravity/server/AntigravityInstallation";
 import * as ModelManifest from "./ModelManifest.ts";
-import { type AntigravityCliReleaseAsset } from "./antigravityCliRelease.ts";
+import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
+import { type AntigravityCliReleaseAsset } from "@mp-lb/simplcode-provider-antigravity/server/antigravityCliRelease";
 
 const serverContents = "antigravity runtime\n";
 const previousReleaseId = "1".repeat(64);
@@ -185,13 +186,27 @@ const makeHarness = Effect.fn("test.makeAntigravityInstallation")(function* (
     Effect.provideService(HostProcess.Platform, platform),
     Effect.provideService(HostProcess.Architecture, arch),
     Effect.provideService(HostProcess.Environment, { PATH: options.path ?? "" }),
-    Effect.provideService(ModelManifest.ModelManifest, {
-      current: options.manifest ?? Effect.succeed(ModelManifest.BUNDLED_MODEL_MANIFEST),
-      refresh: Effect.succeed(ModelManifest.BUNDLED_MODEL_MANIFEST),
-      forceRefresh: Effect.succeed(ModelManifest.BUNDLED_MODEL_MANIFEST),
-      refreshOnDemand: Effect.succeed(ModelManifest.BUNDLED_MODEL_MANIFEST),
-      refreshInBackground: Effect.void,
-    }),
+    // Simplcode: the installation reads compatibility from its ProviderHost, which rates
+    // versions against the model manifest as ProviderHostLive does.
+    Effect.provide(
+      Layer.mock(ProviderHost.ProviderHost)({
+        appVersion: "0.0.0-test",
+        paths: {
+          cwd: baseDir,
+          baseDir,
+          stateDir: baseDir,
+          providerStatusCacheDir: baseDir,
+          attachmentsDir: baseDir,
+        },
+        // Only the installation's layer reads settings; the harness passes its options directly.
+        settings: {} as ProviderHost.ProviderHost["Service"]["settings"],
+        resolveAttachmentPath: () => null,
+        compatibility: (driver, version) =>
+          (options.manifest ?? Effect.succeed(ModelManifest.BUNDLED_MODEL_MANIFEST)).pipe(
+            Effect.map((manifest) => ModelManifest.providerCompatibility(manifest, driver, version)),
+          ),
+      }),
+    ),
     Effect.provideService(
       HttpClient.HttpClient,
       HttpClient.make((request) =>

@@ -22,6 +22,7 @@
     "@mp-lb/simplcode-contracts": "workspace:*",
     "@mp-lb/simplcode-effect-acp": "workspace:*",
     "@mp-lb/simplcode-provider-acp": "workspace:*",
+    "@mp-lb/simplcode-provider-antigravity": "workspace:*",
     "@mp-lb/simplcode-provider-claude": "workspace:*",
     "@mp-lb/simplcode-provider-core": "workspace:*",
     "@mp-lb/simplcode-provider-opencode": "workspace:*",
@@ -29,11 +30,8 @@
     "@mp-lb/simplcode-sessions": "workspace:*",
     "@mp-lb/simplcode-shared": "workspace:*",
     "character-entities": "2.0.2",
-    "diff": "8.0.3",
     "effect": "4.1.5",
-    "proper-lockfile": "4.1.2",
     "saxes": "6.0.0",
-    "yaml": "2.9.0",
     "yauzl": "^3.4.0"
   },
   "devDependencies": {
@@ -42,7 +40,6 @@
     "@effect/vitest": "4.1.5",
     "@mp-lb/simplcode-provider-testing": "workspace:*",
     "@types/node": "24.12.4",
-    "@types/proper-lockfile": "4.1.4",
     "@types/yauzl": "^3.4.0",
     "vitest": "5.1.1"
   }

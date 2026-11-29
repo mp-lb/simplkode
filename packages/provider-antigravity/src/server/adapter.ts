@@ -15,7 +15,7 @@ import * as Scope from "effect/Scope";
 import * as EffectAcpErrors from "@mp-lb/simplcode-effect-acp/errors";
 
 import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
-import type { AntigravityAuth } from "../../provider/AntigravityAuth.ts";
+import type { AntigravityAuth } from "./auth.ts";
 import type * as AcpSessionRuntime from "@mp-lb/simplcode-provider-acp/server/AcpSessionRuntime";
 import {
   antigravityPermissionDisposition,
@@ -25,7 +25,7 @@ import {
   applyAntigravityAcpModelSelection,
   buildAntigravityPrompt,
   type AntigravityAcpRuntimeInput,
-} from "../../provider/acp/AntigravityAcpSupport.ts";
+} from "./acp/AntigravityAcpSupport.ts";
 import {
   ANTIGRAVITY_SUBAGENT_BATCH_TITLE,
   antigravitySubagentLaunches,
@@ -33,9 +33,9 @@ import {
   readAntigravityChildrenAtWork,
   readAntigravityPendingReply,
   readAntigravitySubagentTranscript,
-} from "../../provider/acp/AntigravityChildWork.ts";
-import { readAntigravityClientTextFile } from "../../provider/acp/AntigravityClientFiles.ts";
-import { watchAntigravityPromptOutcome } from "../../provider/acp/AntigravityTurnOutcome.ts";
+} from "./acp/AntigravityChildWork.ts";
+import { readAntigravityClientTextFile } from "./acp/AntigravityClientFiles.ts";
+import { watchAntigravityPromptOutcome } from "./acp/AntigravityTurnOutcome.ts";
 import {
   antigravityApprovalOptions,
   antigravitySwarmAddChildSessionId,
@@ -50,8 +50,8 @@ import {
   makeAntigravityUpdateStepsPlans,
   makeAntigravityUserInputResponse,
   normalizeAntigravityToolCall,
-} from "../../provider/acp/AntigravityProtocol.ts";
-import { isAntigravitySignInRequiredError } from "../../provider/antigravityAuthSupport.ts";
+} from "./acp/AntigravityProtocol.ts";
+import { isAntigravitySignInRequiredError } from "./antigravityAuthSupport.ts";
 import {
   AcpProviderCapabilitiesV2,
   makeAcpAdapterV2,
@@ -81,7 +81,7 @@ const AntigravityProviderCapabilitiesV2 = {
 /** Thread variables reach the driver here; `makeAntigravityAcpRuntime` never reads them. */
 export type AntigravityAdapterV2RuntimeInput = Omit<
   AntigravityAcpRuntimeInput,
-  "spawn" | "childProcessSpawner"
+  "spawn" | "childProcessSpawner" | "clientVersion"
 > & { readonly processEnvironment?: NodeJS.ProcessEnv };
 
 interface AntigravityAdapterV2Options {

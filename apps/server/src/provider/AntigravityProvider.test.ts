@@ -31,7 +31,7 @@ import type { ServerProvider } from "@mp-lb/simplcode-contracts";
 import {
   buildAntigravityModelsFromSession,
   makeAntigravityProvider,
-} from "./AntigravityProvider.ts";
+} from "@mp-lb/simplcode-provider-antigravity/server/status";
 import { mergeProviderSnapshot } from "./ProviderRegistry.ts";
 
 const decodeSettings = Schema.decodeSync(AntigravitySettings);

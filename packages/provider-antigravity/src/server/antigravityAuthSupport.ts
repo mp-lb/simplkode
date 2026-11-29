@@ -22,7 +22,7 @@ import type * as AcpSessionRuntime from "@mp-lb/simplcode-provider-acp/server/Ac
 import {
   antigravityUserSkillDirectories,
   resolveAntigravityUserHome,
-} from "./Drivers/AntigravitySkills.ts";
+} from "./skills.ts";
 
 export const ANTIGRAVITY_AUTH_STDOUT_PREFIX =
   "Open the following link to authenticate the ACP server: ";

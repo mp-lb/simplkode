@@ -12,7 +12,6 @@ import * as Stream from "effect/Stream";
 import * as EffectAcpErrors from "@mp-lb/simplcode-effect-acp/errors";
 import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
 
-import { resolveAttachmentPath } from "../../attachmentStore.ts";
 import {
   applyAntigravityAcpModelSelection,
   antigravityPermissionDisposition,
@@ -289,6 +288,12 @@ const makeAttachmentFixture = Effect.fn("AntigravityAcpSupportTest.makeAttachmen
     const attachmentsDir = yield* fs.makeTempDirectoryScoped({
       prefix: "t3-antigravity-attachments-",
     });
+    // Simplcode: the server's attachment store is out of reach here; any stable path will do.
+    const resolveAttachmentPath = (input: {
+      readonly attachmentsDir: string;
+      readonly attachment: ChatAttachment;
+    }): string | null =>
+      path.join(input.attachmentsDir, `${input.attachment.id}${path.extname(input.attachment.name)}`);
     const write = Effect.fn("AntigravityAcpSupportTest.writeAttachment")(function* (
       attachment: ChatAttachment,
       content: string | Uint8Array,

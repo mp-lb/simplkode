@@ -1,6 +1,5 @@
 // @effect-diagnostics nodeBuiltinImport:off - Effect has no incremental digest or free-space query.
 import { expandHomePath } from "@mp-lb/simplcode-provider-core/server/pathExpansion";
-import * as ModelManifest from "./ModelManifest.ts";
 import { cliArchiveTarCommand } from "@mp-lb/simplcode-shared/cliRelease";
 import { compareSemverVersions } from "@mp-lb/simplcode-shared/semver";
 import {
@@ -38,8 +37,7 @@ import * as NodeFSP from "node:fs/promises";
 import * as EffectAcpErrors from "@mp-lb/simplcode-effect-acp/errors";
 import { lock } from "proper-lockfile";
 
-import * as ServerConfig from "../config.ts";
-import * as ServerSettings from "../serverSettings.ts";
+import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
 import {
   ANTIGRAVITY_CLI_MANIFEST_BASE,
   antigravityCliTarget,
@@ -131,11 +129,10 @@ export class AntigravityInstallation extends Context.Service<
   static readonly layer = Layer.effect(
     AntigravityInstallation,
     Effect.gen(function* () {
-      const config = yield* ServerConfig.ServerConfig;
-      const settings = yield* ServerSettings.ServerSettingsService;
+      const host = yield* ProviderHost.ProviderHost;
       return yield* makeAntigravityInstallation({
-        baseDir: config.baseDir,
-        updateChecksEnabled: settings.getSettings.pipe(
+        baseDir: host.paths.baseDir,
+        updateChecksEnabled: host.settings.get.pipe(
           Effect.map((value) => value.enableProviderUpdateChecks),
           Effect.orElseSucceed(() => false),
         ),
@@ -179,7 +176,7 @@ function isRunning(state: ProviderInstallState) {
 export const makeAntigravityInstallation = Effect.fn("AntigravityInstallation.make")(function* (
   options: AntigravityInstallationOptions,
 ) {
-  const manifestService = yield* ModelManifest.ModelManifest;
+  const host = yield* ProviderHost.ProviderHost;
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const random = yield* SecureRandom.SecureRandom;
@@ -233,7 +230,7 @@ export const makeAntigravityInstallation = Effect.fn("AntigravityInstallation.ma
   const compatibility = Effect.fn("AntigravityInstallation.compatibility")(function* (
     version: string,
   ) {
-    return ModelManifest.providerCompatibility(yield* manifestService.current, DRIVER, version);
+    return yield* host.compatibility(DRIVER, version);
   });
   const isWithdrawn = Effect.fn("AntigravityInstallation.isWithdrawn")(function* (version: string) {
     const status = (yield* compatibility(version))?.status;
@@ -761,6 +758,7 @@ export const makeAntigravityInstallation = Effect.fn("AntigravityInstallation.ma
           tempDirectory: profileDirectory,
         });
         const runtime = yield* makeAntigravityAcpRuntime({
+          clientVersion: host.appVersion,
           spawn: buildAntigravityAcpSpawnInput({
             installation: executable,
             profile,
