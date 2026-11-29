@@ -19,17 +19,21 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 
+import { resolveAttachmentPath } from "../../attachmentStore.ts";
 import * as ServerConfig from "../../config.ts";
-import * as ClaudeAdapterV2 from "./ClaudeAdapterV2.ts";
-import { claudeTaskOutputRoot } from "./ClaudeTaskOutputTail.ts";
+import * as DocumentText from "../../provider/DocumentText.ts";
+import * as ServerSettings from "../../serverSettings.ts";
+import * as ClaudeAdapterV2 from "@mp-lb/simplcode-provider-claude/server/adapter";
+import { claudeTaskOutputRoot } from "@mp-lb/simplcode-provider-claude/server/adapter/ClaudeTaskOutputTail";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
 import * as ProviderInstallationGate from "@mp-lb/simplcode-provider-core/server/ProviderInstallationGate";
 import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
 import * as ProviderAdapterRegistry from "../ProviderAdapterRegistry.ts";
 import {
   makeReplayServerConfig,
   type OrchestratorV2ProviderReplayHarness,
-} from "../testkit/ProviderReplayHarness.ts";
+} from "./ProviderReplayHarness.ts";
 import type { ProviderReplayGate } from "@mp-lb/simplcode-provider-testing/replayGate";
 
 const CLAUDE_AGENT_SDK_REPLAY_PROTOCOL = "claude-agent-sdk.query" as const;
@@ -978,6 +982,41 @@ const writeReplayTaskOutputFiles = Effect.fn("ClaudeReplay.writeTaskOutputFiles"
   return tmpRoot;
 });
 
+/** What the server would give the adapter: the replay's folders and the harness's settings. */
+const layerReplayProviderHost = Layer.unwrap(
+  Effect.gen(function* () {
+    const config = yield* ServerConfig.ServerConfig;
+    const settings = yield* ServerSettings.ServerSettingsService;
+    const fileSystem = yield* FileSystem.FileSystem;
+    return Layer.mock(ProviderHost.ProviderHost)({
+      appVersion: "0.0.0-replay",
+      paths: {
+        cwd: config.cwd,
+        baseDir: config.baseDir,
+        stateDir: config.stateDir,
+        providerStatusCacheDir: config.providerStatusCacheDir,
+        attachmentsDir: config.attachmentsDir,
+      },
+      settings: {
+        get: settings.getSettings,
+        withSnapshot: settings.withSettingsSnapshot,
+        changes: settings.streamChanges,
+        subscribe: settings.subscribeChanges,
+      },
+      resolveAttachmentPath: (attachment) =>
+        resolveAttachmentPath({ attachmentsDir: config.attachmentsDir, attachment }),
+      resolveExtractedTextPath: (path) =>
+        DocumentText.resolveExtractedTextPath(path).pipe(
+          Effect.provideService(FileSystem.FileSystem, fileSystem),
+        ),
+    });
+  }),
+).pipe(
+  Layer.provide(
+    ServerSettings.layerTest({ responseStreamingMode: "turn" }).pipe(Layer.orDie),
+  ),
+);
+
 function layerClaudeProviderAdapterRegistryReplay(
   transcript: ClaudeAgentSdkReplayTranscript,
   options: {
@@ -1016,7 +1055,9 @@ function layerClaudeProviderAdapterRegistryReplay(
         ProviderInstallationGate.layer,
         NodeServices.layer,
         NodeCrypto.layer,
-        layerServerConfig,
+        layerReplayProviderHost.pipe(
+          Layer.provide(Layer.mergeAll(layerServerConfig, NodeServices.layer)),
+        ),
       ),
     ),
   );

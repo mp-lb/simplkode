@@ -47,24 +47,24 @@ import {
   spawnAndCollect,
   type ServerProviderDraft,
 } from "@mp-lb/simplcode-provider-core/server/snapshotProbe";
-import { resolveClaudeSdkExecutablePath } from "./Drivers/ClaudeExecutable.ts";
+import { resolveClaudeSdkExecutablePath } from "./ClaudeExecutable.ts";
 import {
   claudeSignedOutMessage,
   hasClaudeManagedMcpConfig,
   makeClaudeEnvironment,
-} from "./Drivers/ClaudeHome.ts";
+} from "./ClaudeHome.ts";
 import {
   customClaudeApiEndpointHost,
   discoverClaudeSkills,
   readClaudeSettingsEnv,
-} from "./Drivers/ClaudeSkills.ts";
+} from "./skills.ts";
 import type { ProviderWorkspaceSnapshot } from "@mp-lb/simplcode-provider-core/server/driver";
 import { makeUnavailableUsageLimits } from "@mp-lb/simplcode-provider-core/server/usageLimits";
 import {
   type ClaudeScopedLimitNames,
   claudeUsageResponseToLimits,
   recordClaudeUsageResponse,
-} from "./claudeUsageLimits.ts";
+} from "./usageLimits.ts";
 import {
   BUNDLED_CLAUDE_MODEL_CATALOG,
   CLAUDE_EFFORT_LEVELS,

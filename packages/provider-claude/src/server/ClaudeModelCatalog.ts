@@ -23,7 +23,7 @@ import {
   decodeClaudeProfileAdapter,
 } from "./ClaudeModelManifest.ts";
 import * as ModelCatalog from "@mp-lb/simplcode-provider-core/server/ModelCatalog";
-import { BUNDLED_MODEL_MANIFEST, resolveProviderCatalog } from "./ModelManifest.ts";
+import { BUNDLED_MODEL_MANIFEST, resolveProviderCatalog } from "@mp-lb/simplcode-provider-core/server/modelManifest";
 
 const CLAUDE = ProviderDriverKind.make("claudeAgent");
 const EMPTY_CAPABILITIES: ModelCapabilities = { optionDescriptors: [] };

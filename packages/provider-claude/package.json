@@ -1,0 +1,32 @@
+{
+  "name": "@mp-lb/simplcode-provider-claude",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "exports": {
+    "./*": {
+      "types": "./src/*.ts",
+      "import": "./src/*.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "effect-tsgo tsrs --noEmit -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "0.3.321",
+    "@anthropic-ai/sdk": "0.93.0",
+    "@mp-lb/simplcode-contracts": "workspace:*",
+    "@mp-lb/simplcode-provider-core": "workspace:*",
+    "@mp-lb/simplcode-shared": "workspace:*",
+    "diff": "8.0.3",
+    "effect": "4.1.5",
+    "yaml": "2.9.0"
+  },
+  "devDependencies": {
+    "@effect/platform-node": "4.1.5",
+    "@effect/vitest": "4.1.5",
+    "@types/node": "24.12.4",
+    "vitest": "5.1.1"
+  }
+}

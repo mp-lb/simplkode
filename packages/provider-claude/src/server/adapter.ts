@@ -1,28 +1,27 @@
-import * as DocumentText from "../../provider/DocumentText.ts";
 import {
   mcpToolResultOutput,
   toolOutputImages,
 } from "@mp-lb/simplcode-shared/toolOutput";
 import { makeProviderTextDeltaCoalescer } from "@mp-lb/simplcode-provider-core/server/ProviderTextDeltaCoalescer";
-import { claudeTaskOutputRoot, tailClaudeTaskOutput } from "./ClaudeTaskOutputTail.ts";
+import { claudeTaskOutputRoot, tailClaudeTaskOutput } from "./adapter/ClaudeTaskOutputTail.ts";
 import {
   dynamicToolTitle,
   formatReadToolLabel,
   formatSearchToolLabel,
 } from "@mp-lb/simplcode-shared/toolActivity";
-import { field, text } from "../unknownField.ts";
-import { mergeWorkflowAgentMetadata, type WorkflowAgentMetadata } from "../workflowAgentAnswers.ts";
+import { field, text } from "./adapter/unknownField.ts";
+import { mergeWorkflowAgentMetadata, type WorkflowAgentMetadata } from "./adapter/workflowAgentAnswers.ts";
 import {
   initialWorkflowAgentTranscriptCursor,
   readWorkflowAgentTranscript,
   type WorkflowAgentTranscriptCursor,
-} from "../workflowAgentTranscript.ts";
+} from "./adapter/workflowAgentTranscript.ts";
 import {
   CLAUDE_WORKFLOW_TASK_TYPE,
   hasClaudeWorkflowSnapshot,
   mergeClaudeWorkflowProgress,
   parseClaudeWorkflowRunHandles,
-} from "./claudeWorkflowProgress.ts";
+} from "./adapter/claudeWorkflowProgress.ts";
 
 import { isWorkspaceImagePreviewPath } from "@mp-lb/simplcode-shared/filePreview";
 import {
@@ -33,7 +32,7 @@ import {
   normalizeClaudeTurnTokenUsage,
   type ClaudeLedgerUsage,
   type ClaudeModelLedger,
-} from "../../provider/ClaudeTurnTokenUsage.ts";
+} from "./ClaudeTurnTokenUsage.ts";
 import { toMcpElicitationResponse } from "@mp-lb/simplcode-provider-core/server/McpElicitation";
 import {
   type CanUseTool,
@@ -153,17 +152,16 @@ import * as Stream from "effect/Stream";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import { resolveAttachmentPath } from "../../attachmentStore.ts";
 import {
   claudeProgramReader,
   claudeProgramWasReplaced,
   resolveClaudeSdkExecutablePath,
-} from "../../provider/Drivers/ClaudeExecutable.ts";
+} from "./ClaudeExecutable.ts";
 import * as ProviderInstallationGate from "@mp-lb/simplcode-provider-core/server/ProviderInstallationGate";
 import {
   planClaudeSkillDispatch,
   type ClaudeSkillTarget,
-} from "../../provider/Drivers/ClaudeSkillDispatch.ts";
+} from "./ClaudeSkillDispatch.ts";
 import {
   claudeLaunchArgDirectories,
   claudeLaunchArgParseOptions,
@@ -171,14 +169,13 @@ import {
   customClaudeApiEndpointHost,
   discoverClaudeSkills,
   readClaudeSettingsEnv,
-} from "../../provider/Drivers/ClaudeSkills.ts";
+} from "./skills.ts";
 import {
   compileClaudeModelSelection,
   type CompiledClaudeModelSelection,
-} from "../../claudeModelOptions.ts";
-import * as ServerConfig from "../../config.ts";
+} from "./claudeModelOptions.ts";
 import * as ProcessRunner from "@mp-lb/simplcode-provider-core/server/processRunner";
-import * as ServerSettings from "../../serverSettings.ts";
+import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
 import { expandHomePath } from "@mp-lb/simplcode-provider-core/server/pathExpansion";
 import { spawnAndCollect } from "@mp-lb/simplcode-provider-core/server/snapshotProbe";
 import { signalProcessGroup } from "@mp-lb/simplcode-provider-core/server/processGroup";
@@ -188,7 +185,7 @@ import {
   makeClaudeEnvironment,
   mergeClaudeProcessEnvironment,
   resolveClaudeHomePath,
-} from "../../provider/Drivers/ClaudeHome.ts";
+} from "./ClaudeHome.ts";
 import {
   BUNDLED_CLAUDE_MODEL_CATALOG,
   resolveClaudeCatalogContextWindowTokens,
@@ -197,7 +194,7 @@ import {
   resolveClaudeModelSlug,
   resolveClaudeReportedModelSlug,
   scopeClaudeModelCatalog,
-} from "../../provider/ClaudeModelCatalog.ts";
+} from "./ClaudeModelCatalog.ts";
 import {
   boundProviderEventForLogging,
   shouldPersistProviderEvent,
@@ -206,7 +203,7 @@ import * as ProviderEventLoggers from "@mp-lb/simplcode-provider-core/server/Pro
 import {
   claudeRateLimitEventToUpdate,
   type ClaudeScopedLimitNames,
-} from "../../provider/claudeUsageLimits.ts";
+} from "./usageLimits.ts";
 import type { ManagedServerProvider } from "@mp-lb/simplcode-provider-core/server/snapshot";
 import { buildRuntimeInstructions } from "@mp-lb/simplcode-provider-core/server/runtimeInstructions";
 import {
@@ -2943,7 +2940,8 @@ const makeClaudeUserMessageWithAttachments = Effect.fnUntraced(function* (input:
   readonly attachments: ReadonlyArray<ChatAttachment>;
   readonly priority?: SDKUserMessage["priority"];
   readonly uuid?: SDKUserMessage["uuid"];
-  readonly attachmentsDir: string;
+  readonly resolveAttachmentPath: ProviderHost.ProviderHost["Service"]["resolveAttachmentPath"];
+  readonly resolveExtractedTextPath: ProviderHost.ProviderHost["Service"]["resolveExtractedTextPath"];
   readonly fileSystem: FileSystem.FileSystem;
   readonly pdfReservation: Effect.Success<ReturnType<typeof reserveClaudePdfBudget>>;
   readonly skills?: ReadonlyMap<string, ClaudeSkillTarget>;
@@ -2968,12 +2966,8 @@ const makeClaudeUserMessageWithAttachments = Effect.fnUntraced(function* (input:
   const textWithAttachmentPaths = yield* providerMessageTextWithAttachmentPaths({
     text: input.text,
     attachments: input.attachments,
-    resolveExtractedTextPath: (path) =>
-      DocumentText.resolveExtractedTextPath(path).pipe(
-        Effect.provideService(FileSystem.FileSystem, input.fileSystem),
-      ),
-    resolveAttachmentPath: (attachment) =>
-      resolveAttachmentPath({ attachmentsDir: input.attachmentsDir, attachment }),
+    resolveExtractedTextPath: input.resolveExtractedTextPath,
+    resolveAttachmentPath: input.resolveAttachmentPath,
   });
 
   const dispatch =
@@ -3014,10 +3008,7 @@ const makeClaudeUserMessageWithAttachments = Effect.fnUntraced(function* (input:
         detail: `Unsupported Claude image attachment type '${attachment.mimeType}'`,
       });
     }
-    const attachmentPath = resolveAttachmentPath({
-      attachmentsDir: input.attachmentsDir,
-      attachment,
-    });
+    const attachmentPath = input.resolveAttachmentPath(attachment);
     if (attachmentPath === null) {
       return yield* new ProviderAdapter.ProviderAdapterProtocolError({
         driver: CLAUDE_PROVIDER,
@@ -3057,10 +3048,7 @@ const makeClaudeUserMessageWithAttachments = Effect.fnUntraced(function* (input:
         ("source" in attachment && attachment.source?._tag === "pasted-text")
       )
         continue;
-      const attachmentPath = resolveAttachmentPath({
-        attachmentsDir: input.attachmentsDir,
-        attachment,
-      });
+      const attachmentPath = input.resolveAttachmentPath(attachment);
       if (attachmentPath === null) continue;
       const remainingBytes = Math.min(
         PROVIDER_SEND_TURN_MAX_FILE_BYTES,
@@ -5608,6 +5596,10 @@ interface ClaudeAdapterV2Options {
   readonly modelCatalog?: Effect.Effect<ClaudeModelCatalog>;
   readonly environment: NodeJS.ProcessEnv;
   readonly attachmentsDir: string;
+  readonly resolveAttachmentPath: ProviderHost.ProviderHost["Service"]["resolveAttachmentPath"];
+  readonly resolveExtractedTextPath: ProviderHost.ProviderHost["Service"]["resolveExtractedTextPath"];
+  /** The server's settings, read when an idle session asks whether to compact on resume. */
+  readonly serverSettings?: ProviderHost.ProviderHost["Service"]["settings"];
   readonly fileSystem: FileSystem.FileSystem;
   readonly path: Path.Path;
   readonly random: SecureRandom.SecureRandom["Service"];
@@ -5642,7 +5634,7 @@ const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
 ) {
   const mcpSessions = yield* McpProviderSessions.McpProviderSessions;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-  const serverSettings = yield* Effect.serviceOption(ServerSettings.ServerSettingsService);
+  const serverSettings = Option.fromNullishOr(adapterOptions.serverSettings);
   const { attachmentsDir, fileSystem, path, random, idAllocator, queryRunner } = adapterOptions;
   const loadModelCatalog = (
     adapterOptions.modelCatalog ?? Effect.succeed(BUNDLED_CLAUDE_MODEL_CATALOG)
@@ -13021,7 +13013,7 @@ const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
                 return { behavior: "cancelled" as const };
               }
               const idleCompaction = Option.isSome(serverSettings)
-                ? yield* serverSettings.value.getSettings.pipe(
+                ? yield* serverSettings.value.get.pipe(
                     Effect.map((settings) =>
                       resolveIdleCompaction(settings, adapterOptions.instanceId),
                     ),
@@ -13803,7 +13795,8 @@ const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
                                 .length,
                           }),
                       attachments: turnInput.message.attachments,
-                      attachmentsDir,
+                      resolveAttachmentPath: adapterOptions.resolveAttachmentPath,
+                      resolveExtractedTextPath: adapterOptions.resolveExtractedTextPath,
                       fileSystem,
                       pdfReservation,
                       ...(skills === undefined ? {} : { skills }),
@@ -14356,7 +14349,8 @@ const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
               // "now" makes Claude Code cancel the tool calls in flight and report them as a user refusal.
               priority: "next",
               uuid: steerUuid,
-              attachmentsDir,
+              resolveAttachmentPath: adapterOptions.resolveAttachmentPath,
+              resolveExtractedTextPath: adapterOptions.resolveExtractedTextPath,
               fileSystem,
               pdfReservation,
               skills: yield* userInvocableSkills(currentTurn.input.runtimePolicy.cwd),
@@ -15026,7 +15020,7 @@ export type ClaudeAdapterV2DriverEnv =
   | McpProviderSessions.McpProviderSessions
   | Path.Path
   | ProviderInstallationGate.ProviderInstallationGate
-  | ServerConfig.ServerConfig;
+  | ProviderHost.ProviderHost;
 
 export const createClaudeAdapterV2 = Effect.fn("ClaudeAdapterV2Driver.create")(
   function* (
@@ -15041,7 +15035,7 @@ export const createClaudeAdapterV2 = Effect.fn("ClaudeAdapterV2Driver.create")(
     const hostEnvironment = yield* HostProcess.Environment;
     const idAllocator = yield* IdAllocator.IdAllocatorV2;
     const queryRunner = yield* ClaudeAgentSdkQueryRunner;
-    const serverConfig = yield* ServerConfig.ServerConfig;
+    const host = yield* ProviderHost.ProviderHost;
     const continuationRequests = yield* ProviderContinuationRequests.ProviderContinuationRequests;
     const installationGate = yield* ProviderInstallationGate.ProviderInstallationGate;
     const baseEnvironment = yield* mergeClaudeProcessEnvironment(
@@ -15060,7 +15054,10 @@ export const createClaudeAdapterV2 = Effect.fn("ClaudeAdapterV2Driver.create")(
       instanceId,
       settings: { ...config, enabled, binaryPath },
       environment: claudeEnvironment,
-      attachmentsDir: serverConfig.attachmentsDir,
+      attachmentsDir: host.paths.attachmentsDir,
+      resolveAttachmentPath: host.resolveAttachmentPath,
+      resolveExtractedTextPath: host.resolveExtractedTextPath,
+      serverSettings: host.settings,
       fileSystem,
       path,
       random,

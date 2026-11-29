@@ -1,7 +1,7 @@
 // Modified from T3 Code: Simplcode ships no Cursor or Codex provider, so their runners are gone.
 import * as Layer from "effect/Layer";
 
-import * as ClaudeAdapterV2 from "../orchestration-v2/Adapters/ClaudeAdapterV2.ts";
+import * as ClaudeAdapterV2 from "@mp-lb/simplcode-provider-claude/server";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
 import * as ProviderContinuationRequests from "@mp-lb/simplcode-provider-core/server/ProviderContinuationRequests";
 

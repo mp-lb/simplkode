@@ -13,7 +13,7 @@ import { HttpClient, HttpClientResponse } from "effect/http";
 import { writeFileStringAtomically } from "@mp-lb/simplcode-shared/atomicWrite";
 import { ServerConfig } from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
-import { hasValidClaudeManifestAdapters } from "./ClaudeModelManifest.ts";
+import { hasValidClaudeManifestAdapters } from "@mp-lb/simplcode-provider-claude/server";
 import { resolveProviderCompatibility } from "./providerCompatibility.ts";
 import {
   BUNDLED_MODEL_MANIFEST,

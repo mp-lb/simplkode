@@ -1,6 +1,6 @@
 // Modified from T3 Code: Simplcode ships the Claude, OpenCode and Antigravity drivers.
 import { AntigravityDriver, type AntigravityDriverEnv } from "./Drivers/AntigravityDriver.ts";
-import { ClaudeDriver, type ClaudeDriverEnv } from "./Drivers/ClaudeDriver.ts";
+import { ClaudeDriver, type ClaudeDriverEnv } from "@mp-lb/simplcode-provider-claude/server";
 import { OpenCodeDriver, type OpenCodeDriverEnv } from "@mp-lb/simplcode-provider-opencode/server";
 import type { AnyProviderDriver } from "@mp-lb/simplcode-provider-core/server/driver";
 

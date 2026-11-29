@@ -8,7 +8,7 @@ import { mergeProviderInstanceEnvironment } from "@mp-lb/simplcode-provider-core
 import { expandHomePath } from "@mp-lb/simplcode-provider-core/server/pathExpansion";
 import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
 
-import { readClaudeSettingsEnv } from "./ClaudeSkills.ts";
+import { readClaudeSettingsEnv } from "./skills.ts";
 
 const quotePath = Schema.encodeSync(Schema.fromJsonString(Schema.String));
 

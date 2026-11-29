@@ -14,21 +14,20 @@ import * as Stream from "effect/Stream";
 import { HttpClient } from "effect/http";
 import { ChildProcessSpawner } from "effect/process";
 
-import { makeClaudeTextGeneration } from "../../textGeneration/ClaudeTextGeneration.ts";
+import { makeClaudeTextGeneration } from "./textGeneration.ts";
 import * as ProviderLatestVersions from "@mp-lb/simplcode-provider-core/server/ProviderLatestVersions";
 import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
-import * as ServerConfig from "../../config.ts";
 import { expandHomePath } from "@mp-lb/simplcode-provider-core/server/pathExpansion";
 import * as ProviderEventLoggers from "@mp-lb/simplcode-provider-core/server/ProviderEventLoggers";
 import {
   createClaudeAdapterV2,
   resolveClaudeModeAvailability,
   type ClaudeAdapterV2DriverEnv,
-} from "../../orchestration-v2/Adapters/ClaudeAdapterV2.ts";
-import { ProviderDriverError } from "../Errors.ts";
-import { claudeUsageReader } from "./claudeUsage.ts";
-import { makeClaudeScopedLimitNames } from "../claudeUsageLimits.ts";
-import * as ClaudeResetCredits from "../claudeResetCredits.ts";
+} from "./adapter.ts";
+import { ProviderDriverError } from "@mp-lb/simplcode-provider-core/server/errors";
+import { claudeUsageReader } from "./usage.ts";
+import { makeClaudeScopedLimitNames } from "./usageLimits.ts";
+import * as ClaudeResetCredits from "./resetCredits.ts";
 import * as ResetCreditCoordinator from "@mp-lb/simplcode-provider-core/server/resetCreditCoordinator";
 import {
   checkClaudeProviderStatus,
@@ -36,17 +35,17 @@ import {
   probeClaudeCapabilities,
   probeClaudeWorkspaceSnapshot,
   type ClaudeCapabilitiesProbe,
-} from "../ClaudeProvider.ts";
+} from "./status.ts";
 import { makeManagedServerProvider } from "@mp-lb/simplcode-provider-core/server/managedProvider";
 import * as ModelCatalog from "@mp-lb/simplcode-provider-core/server/ModelCatalog";
 import {
   resolveClaudeModelCatalog,
   scopeClaudeUpgradeMessageToChannel,
-} from "../ClaudeModelCatalog.ts";
+} from "./ClaudeModelCatalog.ts";
 import {
   makeClaudeCodeModelRoutes,
   resolveClaudeModelSettingsKey,
-} from "../ClaudeCodeModelRoutes.ts";
+} from "./ClaudeCodeModelRoutes.ts";
 import {
   defaultProviderContinuationIdentity,
   type ProviderDriver,
@@ -89,8 +88,7 @@ export type ClaudeDriverEnv =
   | ProviderLatestVersions.ProviderLatestVersions
   | ModelCatalog.ModelCatalog
   | Path.Path
-  | ProviderEventLoggers.ProviderEventLoggers
-  | ServerConfig.ServerConfig;
+  | ProviderEventLoggers.ProviderEventLoggers;
 
 export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.Path> = {
   driverKind: DRIVER_KIND,
@@ -115,7 +113,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
     const host = yield* ProviderHost.ProviderHost;
     // The server cwd is $HOME in packaged desktop builds, and `claude`
     // wrappers that scope themselves to their cwd refuse to run there.
-    const { stateDir } = yield* ServerConfig.ServerConfig;
+    const { stateDir } = host.paths;
     const httpClient = yield* HttpClient.HttpClient;
     const latestVersions = yield* ProviderLatestVersions.ProviderLatestVersions;
     const resetCreditCoordinator = yield* ResetCreditCoordinator.ResetCreditCoordinator;

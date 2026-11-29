@@ -29,14 +29,13 @@ import {
   resolveClaudeCatalogEffort,
   resolveClaudeModelSlug,
   scopeClaudeModelCatalog,
-} from "../provider/ClaudeModelCatalog.ts";
+} from "./ClaudeModelCatalog.ts";
 import {
   hasClaudeManagedMcpConfig,
   makeClaudeEnvironment,
-} from "../provider/Drivers/ClaudeHome.ts";
-import { readClaudeLaunchArgSettings } from "../orchestration-v2/Adapters/ClaudeAdapterV2.ts";
-import { resolveAttachmentPath } from "../attachmentStore.ts";
-import * as ServerConfig from "../config.ts";
+} from "./ClaudeHome.ts";
+import { readClaudeLaunchArgSettings } from "./adapter.ts";
+import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
 
 const CLAUDE_TIMEOUT_MS = 180_000;
 const NO_SESSION_PERSISTENCE = "--no-session-persistence";
@@ -99,7 +98,7 @@ export const makeClaudeTextGeneration = Effect.fn("makeClaudeTextGeneration")(fu
   const commandSpawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const serverConfig = yield* ServerConfig.ServerConfig;
+  const host = yield* ProviderHost.ProviderHost;
   const claudeEnvironment = yield* makeClaudeEnvironment(claudeSettings, environment);
   const scopedModelCatalog = modelCatalog.pipe(
     Effect.map((catalog) => scopeClaudeModelCatalog(catalog, claudeSettings.customModels)),
@@ -147,10 +146,7 @@ export const makeClaudeTextGeneration = Effect.fn("makeClaudeTextGeneration")(fu
     }> = [];
     for (const attachment of attachments ?? []) {
       if (attachment.type !== "image") continue;
-      const attachmentPath = resolveAttachmentPath({
-        attachmentsDir: serverConfig.attachmentsDir,
-        attachment,
-      });
+      const attachmentPath = host.resolveAttachmentPath(attachment);
       if (!attachmentPath) continue;
       const bytes = yield* fileSystem
         .readFile(attachmentPath)

@@ -475,16 +475,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
-    "apps/server/src/claudeModelOptions.test.ts": {
-      "source": "apps/server/src/claudeModelOptions.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/claudeModelOptions.ts": {
-      "source": "apps/server/src/claudeModelOptions.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "apps/server/src/cli/config.ts": {
       "source": "apps/server/src/cli/config.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -614,36 +604,6 @@
       "source": "apps/server/src/orchestration-v2/Adapters/AntigravityAdapterV2.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
-    },
-    "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.testkit.ts": {
-      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.testkit.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts": {
-      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/orchestration-v2/Adapters/ClaudeTaskOutputTail.test.ts": {
-      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeTaskOutputTail.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/Adapters/ClaudeTaskOutputTail.ts": {
-      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeTaskOutputTail.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/Adapters/claudeWorkflowProgress.test.ts": {
-      "source": "apps/server/src/orchestration-v2/Adapters/claudeWorkflowProgress.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/Adapters/claudeWorkflowProgress.ts": {
-      "source": "apps/server/src/orchestration-v2/Adapters/claudeWorkflowProgress.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
     },
     "apps/server/src/orchestration-v2/AttachmentClaims.test.ts": {
       "source": "apps/server/src/orchestration-v2/AttachmentClaims.test.ts",
@@ -1108,7 +1068,7 @@
     "apps/server/src/orchestration-v2/testkit/OrchestratorReplayRestartBackgroundNote.integration.test.ts": {
       "source": "apps/server/src/orchestration-v2/testkit/OrchestratorReplayRestartBackgroundNote.integration.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/testkit/OrchestratorScenario.ts": {
       "source": "apps/server/src/orchestration-v2/testkit/OrchestratorScenario.ts",
@@ -1183,7 +1143,7 @@
     "apps/server/src/orchestration-v2/testkit/fixtures/claude_background_monitor_wake/input.ts": {
       "source": "apps/server/src/orchestration-v2/testkit/fixtures/claude_background_monitor_wake/input.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/testkit/fixtures/claude_background_monitor_wake/output.ts": {
       "source": "apps/server/src/orchestration-v2/testkit/fixtures/claude_background_monitor_wake/output.ts",
@@ -1198,7 +1158,7 @@
     "apps/server/src/orchestration-v2/testkit/fixtures/claude_background_subagent_after_root/input.ts": {
       "source": "apps/server/src/orchestration-v2/testkit/fixtures/claude_background_subagent_after_root/input.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/testkit/fixtures/claude_background_subagent_after_root/output.ts": {
       "source": "apps/server/src/orchestration-v2/testkit/fixtures/claude_background_subagent_after_root/output.ts",
@@ -1228,7 +1188,7 @@
     "apps/server/src/orchestration-v2/testkit/fixtures/claude_background_task_after_root/input.ts": {
       "source": "apps/server/src/orchestration-v2/testkit/fixtures/claude_background_task_after_root/input.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/testkit/fixtures/claude_background_task_after_root/output.ts": {
       "source": "apps/server/src/orchestration-v2/testkit/fixtures/claude_background_task_after_root/output.ts",
@@ -1258,7 +1218,7 @@
     "apps/server/src/orchestration-v2/testkit/fixtures/claude_background_task_wake/input.ts": {
       "source": "apps/server/src/orchestration-v2/testkit/fixtures/claude_background_task_wake/input.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/orchestration-v2/testkit/fixtures/claude_background_task_wake/output.ts": {
       "source": "apps/server/src/orchestration-v2/testkit/fixtures/claude_background_task_wake/output.ts",
@@ -2285,36 +2245,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/orchestration-v2/unknownField.ts": {
-      "source": "apps/server/src/orchestration-v2/unknownField.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/workflowAgentAnswers.test.ts": {
-      "source": "apps/server/src/orchestration-v2/workflowAgentAnswers.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/workflowAgentAnswers.ts": {
-      "source": "apps/server/src/orchestration-v2/workflowAgentAnswers.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/workflowAgentTranscript.test.ts": {
-      "source": "apps/server/src/orchestration-v2/workflowAgentTranscript.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/orchestration-v2/workflowAgentTranscript.ts": {
-      "source": "apps/server/src/orchestration-v2/workflowAgentTranscript.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/orchestration-v2/workflowFileRead.ts": {
-      "source": "apps/server/src/orchestration-v2/workflowFileRead.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
     "apps/server/src/os-jank.test.ts": {
       "source": "apps/server/src/os-jank.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -2450,41 +2380,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
-    "apps/server/src/provider/ClaudeCodeModelRoutes.test.ts": {
-      "source": "apps/server/src/provider/ClaudeCodeModelRoutes.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/ClaudeCodeModelRoutes.ts": {
-      "source": "apps/server/src/provider/ClaudeCodeModelRoutes.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/ClaudeModelCatalog.test.ts": {
-      "source": "apps/server/src/provider/ClaudeModelCatalog.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/ClaudeModelCatalog.ts": {
-      "source": "apps/server/src/provider/ClaudeModelCatalog.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/ClaudeModelManifest.ts": {
-      "source": "apps/server/src/provider/ClaudeModelManifest.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/provider/ClaudeProvider.ts": {
-      "source": "apps/server/src/provider/ClaudeProvider.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/provider/ClaudeTurnTokenUsage.ts": {
-      "source": "apps/server/src/provider/ClaudeTurnTokenUsage.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
     "apps/server/src/provider/DocumentText.ts": {
       "source": "apps/server/src/provider/DocumentText.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -2510,68 +2405,8 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
-    "apps/server/src/provider/Drivers/ClaudeDriver.ts": {
-      "source": "apps/server/src/provider/Drivers/ClaudeDriver.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/provider/Drivers/ClaudeExecutable.test.ts": {
-      "source": "apps/server/src/provider/Drivers/ClaudeExecutable.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/Drivers/ClaudeExecutable.ts": {
-      "source": "apps/server/src/provider/Drivers/ClaudeExecutable.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/provider/Drivers/ClaudeHome.test.ts": {
-      "source": "apps/server/src/provider/Drivers/ClaudeHome.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/Drivers/ClaudeHome.ts": {
-      "source": "apps/server/src/provider/Drivers/ClaudeHome.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/Drivers/ClaudeMaintenance.test.ts": {
-      "source": "apps/server/src/provider/Drivers/ClaudeMaintenance.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/provider/Drivers/ClaudeMaintenance.ts": {
-      "source": "apps/server/src/provider/Drivers/ClaudeMaintenance.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/Drivers/ClaudeSkillDispatch.test.ts": {
-      "source": "apps/server/src/provider/Drivers/ClaudeSkillDispatch.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/Drivers/ClaudeSkillDispatch.ts": {
-      "source": "apps/server/src/provider/Drivers/ClaudeSkillDispatch.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/provider/Drivers/ClaudeSkills.test.ts": {
-      "source": "apps/server/src/provider/Drivers/ClaudeSkills.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/Drivers/ClaudeSkills.ts": {
-      "source": "apps/server/src/provider/Drivers/ClaudeSkills.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
     "apps/server/src/provider/Drivers/antigravityUsageReader.ts": {
       "source": "apps/server/src/provider/Drivers/antigravityUsageReader.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/provider/Drivers/claudeUsage.ts": {
-      "source": "apps/server/src/provider/Drivers/claudeUsage.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
@@ -2735,26 +2570,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "apps/server/src/provider/claudeResetCredits.test.ts": {
-      "source": "apps/server/src/provider/claudeResetCredits.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/claudeResetCredits.ts": {
-      "source": "apps/server/src/provider/claudeResetCredits.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/claudeUsageLimits.test.ts": {
-      "source": "apps/server/src/provider/claudeUsageLimits.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
-    },
-    "apps/server/src/provider/claudeUsageLimits.ts": {
-      "source": "apps/server/src/provider/claudeUsageLimits.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
     "apps/server/src/provider/documentTextWorker.ts": {
       "source": "apps/server/src/provider/documentTextWorker.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -2847,11 +2662,6 @@
     },
     "apps/server/src/textGeneration/AntigravityTextGeneration.ts": {
       "source": "apps/server/src/textGeneration/AntigravityTextGeneration.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "apps/server/src/textGeneration/ClaudeTextGeneration.ts": {
-      "source": "apps/server/src/textGeneration/ClaudeTextGeneration.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
@@ -4212,6 +4022,196 @@
     },
     "packages/shared/src/windowsSystem.ts": {
       "source": "packages/shared/src/windowsSystem.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/orchestration-v2/testkit/ClaudeAdapterV2.testkit.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.testkit.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/ClaudeCodeModelRoutes.test.ts": {
+      "source": "apps/server/src/provider/ClaudeCodeModelRoutes.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/ClaudeCodeModelRoutes.ts": {
+      "source": "apps/server/src/provider/ClaudeCodeModelRoutes.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/ClaudeExecutable.test.ts": {
+      "source": "apps/server/src/provider/Drivers/ClaudeExecutable.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/ClaudeExecutable.ts": {
+      "source": "apps/server/src/provider/Drivers/ClaudeExecutable.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/ClaudeHome.test.ts": {
+      "source": "apps/server/src/provider/Drivers/ClaudeHome.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/ClaudeHome.ts": {
+      "source": "apps/server/src/provider/Drivers/ClaudeHome.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/ClaudeMaintenance.test.ts": {
+      "source": "apps/server/src/provider/Drivers/ClaudeMaintenance.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/ClaudeMaintenance.ts": {
+      "source": "apps/server/src/provider/Drivers/ClaudeMaintenance.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/ClaudeModelCatalog.test.ts": {
+      "source": "apps/server/src/provider/ClaudeModelCatalog.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/ClaudeModelCatalog.ts": {
+      "source": "apps/server/src/provider/ClaudeModelCatalog.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/ClaudeModelManifest.ts": {
+      "source": "apps/server/src/provider/ClaudeModelManifest.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/ClaudeSkillDispatch.test.ts": {
+      "source": "apps/server/src/provider/Drivers/ClaudeSkillDispatch.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/ClaudeSkillDispatch.ts": {
+      "source": "apps/server/src/provider/Drivers/ClaudeSkillDispatch.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/ClaudeTurnTokenUsage.ts": {
+      "source": "apps/server/src/provider/ClaudeTurnTokenUsage.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/ClaudeTaskOutputTail.test.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeTaskOutputTail.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/ClaudeTaskOutputTail.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeTaskOutputTail.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/claudeWorkflowProgress.test.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/claudeWorkflowProgress.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/claudeWorkflowProgress.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/claudeWorkflowProgress.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/unknownField.ts": {
+      "source": "apps/server/src/orchestration-v2/unknownField.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/workflowAgentAnswers.test.ts": {
+      "source": "apps/server/src/orchestration-v2/workflowAgentAnswers.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/workflowAgentAnswers.ts": {
+      "source": "apps/server/src/orchestration-v2/workflowAgentAnswers.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/workflowAgentTranscript.test.ts": {
+      "source": "apps/server/src/orchestration-v2/workflowAgentTranscript.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/workflowAgentTranscript.ts": {
+      "source": "apps/server/src/orchestration-v2/workflowAgentTranscript.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/workflowFileRead.ts": {
+      "source": "apps/server/src/orchestration-v2/workflowFileRead.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/claudeModelOptions.test.ts": {
+      "source": "apps/server/src/claudeModelOptions.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/claudeModelOptions.ts": {
+      "source": "apps/server/src/claudeModelOptions.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/driver.ts": {
+      "source": "apps/server/src/provider/Drivers/ClaudeDriver.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/resetCredits.test.ts": {
+      "source": "apps/server/src/provider/claudeResetCredits.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/resetCredits.ts": {
+      "source": "apps/server/src/provider/claudeResetCredits.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/skills.test.ts": {
+      "source": "apps/server/src/provider/Drivers/ClaudeSkills.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/skills.ts": {
+      "source": "apps/server/src/provider/Drivers/ClaudeSkills.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/status.ts": {
+      "source": "apps/server/src/provider/ClaudeProvider.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/textGeneration.ts": {
+      "source": "apps/server/src/textGeneration/ClaudeTextGeneration.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/usage.ts": {
+      "source": "apps/server/src/provider/Drivers/claudeUsage.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/usageLimits.test.ts": {
+      "source": "apps/server/src/provider/claudeUsageLimits.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/usageLimits.ts": {
+      "source": "apps/server/src/provider/claudeUsageLimits.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     }

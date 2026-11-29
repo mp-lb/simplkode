@@ -6,7 +6,7 @@ import { compileClaudeModelSelection } from "./claudeModelOptions.ts";
 import {
   BUNDLED_CLAUDE_MODEL_CATALOG,
   scopeClaudeModelCatalog,
-} from "./provider/ClaudeModelCatalog.ts";
+} from "./ClaudeModelCatalog.ts";
 
 const selection = (
   model: string,

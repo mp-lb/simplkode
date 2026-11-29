@@ -40,7 +40,7 @@ import {
   ClaudeAppendSystemPromptFileError,
   ClaudeBackgroundWorkBlocksQueryReplacementError,
   ClaudeProviderCapabilitiesV2,
-} from "../Adapters/ClaudeAdapterV2.ts";
+} from "@mp-lb/simplcode-provider-claude/server/adapter";
 import { FullProviderCapabilitiesV2 } from "./FullProviderCapabilities.ts";
 import { AcpProviderCapabilitiesV2 } from "@mp-lb/simplcode-provider-acp/server/adapter";
 import * as EventSink from "../EventSink.ts";
