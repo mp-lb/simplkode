@@ -4,5 +4,7 @@ A run is one turn of work on a thread.
 
 - Commands: `messageDispatch.ts` (`message.dispatch`: start, queue or steer a run), `steering.ts` (steering a running turn, promoting a queued message), `queueCommands.ts` (reorder, cancel, edit, start, resume), `runInterruptCommands.ts` (`run.interrupt` and friends) and `runSettlement.ts` (settling an interrupted or stopped run).
 - The queue: `queuedRunStart.ts` starts the next queued run, `queueRecovery.ts` keeps it moving after runs end or the server restarts, `runUpdateReactions.ts` reacts to run changes, and `QueuedRunOrder`, `queueHelpers.ts` and `runHelpers.ts` hold the shared rules.
-- Provider turns: `ProviderTurnStartService` starts them, `RunExecutionService` and `ProviderEventIngestor` route the provider's events into the run (with `assistantStreaming` and `toolOutputImageBytes`), `ProviderTurnControlService` steers and interrupts them, and `RunFinalizationService` and `RunMetrics` finish them.
+- Starting a provider turn: `ProviderTurnStartService` is the service; `startProviderTurn.ts` does the work (opening or resuming the provider session, delivering context and the prompt), with `turnStartRunControls.ts`, `turnStartFailures.ts` and `turnStartContext.ts`.
+- Running it: `RunExecutionService` executes a turn, routing the provider's events into the run (`providerEventRouting.ts`, `ProviderEventIngestor`, `assistantStreaming`, `toolOutputImageBytes`), ending its subagents (`runOwnedSubagents.ts`) and writing its final events (`finalRunEvents.ts`).
+- Controlling and finishing it: `ProviderTurnControlService` steers and interrupts, `RunFinalizationService` and `RunMetrics` finish.
 - `runOutput` checks structured output and `runInterruptResult` builds the interrupt marker.
