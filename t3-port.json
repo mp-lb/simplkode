@@ -332,7 +332,8 @@
     "packages/shared/src/git.test.ts": "Git, worktrees and source control were removed from the engine",
     "packages/shared/src/sourceControl.test.ts": "Git, worktrees and source control were removed from the engine",
     "packages/contracts/src/environment.test.ts": "Removed with T3's socket contract and the stubbed features (step 10)",
-    "packages/contracts/src/rpc.test.ts": "Removed with T3's socket contract and the stubbed features (step 10)"
+    "packages/contracts/src/rpc.test.ts": "Removed with T3's socket contract and the stubbed features (step 10)",
+    "packages/shared/src/agentAwareness.test.ts": "Removed with the no-op baseline capture and agent awareness (step 10)"
   },
   "files": {
     "apps/server/scripts/acp-mock-agent.ts": {
@@ -3895,16 +3896,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
-    "packages/shared/src/agentAwareness.test.ts": {
-      "source": "packages/shared/src/agentAwareness.test.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
-    "packages/shared/src/agentAwareness.ts": {
-      "source": "packages/shared/src/agentAwareness.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
     "packages/shared/src/AgentScope.test.ts": {
       "source": "packages/shared/src/AgentScope.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -3948,7 +3939,7 @@
     "packages/shared/src/backgroundActivitySettings.ts": {
       "source": "packages/shared/src/backgroundActivitySettings.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "packages/shared/src/claudeCompaction.ts": {
       "source": "packages/shared/src/claudeCompaction.ts",

@@ -7,7 +7,6 @@ import {
   NodeId,
   OrchestrationV2Checkpoint,
   OrchestrationV2CheckpointScope,
-  type OrchestrationV2AppThread,
   ProviderThreadId,
   RunId,
   ThreadId,
@@ -35,19 +34,6 @@ export class CheckpointRootScopePrepareError extends Schema.TaggedError<Checkpoi
   }
 }
 
-export class CheckpointBaselineCaptureError extends Schema.TaggedError<CheckpointBaselineCaptureError>()(
-  "CheckpointBaselineCaptureError",
-  {
-    scopeId: CheckpointScopeId,
-    ordinalWithinScope: Schema.Number,
-    cause: Schema.Defect(),
-  },
-) {
-  override get message(): string {
-    return `Failed to capture checkpoint baseline ${this.ordinalWithinScope} for scope ${this.scopeId}.`;
-  }
-}
-
 export class CheckpointCaptureError extends Schema.TaggedError<CheckpointCaptureError>()(
   "CheckpointCaptureError",
   {
@@ -63,7 +49,6 @@ export class CheckpointCaptureError extends Schema.TaggedError<CheckpointCapture
 
 export const CheckpointServiceV2Error = Schema.Union([
   CheckpointRootScopePrepareError,
-  CheckpointBaselineCaptureError,
   CheckpointCaptureError,
 ]);
 export type CheckpointServiceV2Error = typeof CheckpointServiceV2Error.Type;
@@ -77,13 +62,6 @@ export interface CheckpointServiceV2Shape {
     readonly cwd: string;
     readonly createdAt: DateTime.Utc;
   }) => Effect.Effect<OrchestrationV2CheckpointScope, CheckpointServiceV2Error>;
-  /** Snapshots the folder before a turn; no folder takes snapshots, so it does nothing. */
-  readonly captureBaseline: (input: {
-    readonly scope: OrchestrationV2CheckpointScope;
-    readonly ordinalWithinScope: number;
-    readonly sourceOrdinalWithinScope?: number | undefined;
-    readonly thread?: Pick<OrchestrationV2AppThread, "cwd">;
-  }) => Effect.Effect<void, CheckpointServiceV2Error>;
   readonly materializeBaselineCheckpoint: (input: {
     readonly scope: OrchestrationV2CheckpointScope;
     readonly ordinalWithinScope: number;
@@ -255,7 +233,6 @@ export const layer: Layer.Layer<
               }),
           ),
         ),
-      captureBaseline: () => Effect.void,
       materializeBaselineCheckpoint,
       capture,
     } satisfies CheckpointServiceV2Shape);

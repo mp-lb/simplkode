@@ -40,7 +40,6 @@ import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 
 import * as ServerSettings from "../serverSettings.ts";
-import * as CheckpointService from "./CheckpointService.ts";
 import * as EventSink from "./EventSink.ts";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
 import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
@@ -632,8 +631,6 @@ export interface RunExecutionServiceV2StartRootRunInput {
   readonly providerThread: OrchestrationV2ProviderThread;
   readonly attempt: OrchestrationV2RunAttempt;
   readonly attemptId: RunAttemptId;
-  /** Waits for a baseline started with `forkBaseline`; without it the run captures one itself. */
-  readonly baseline?: Effect.Effect<void>;
   readonly providerTurnOrdinal: number;
   readonly nativeThreadHasTurns?: boolean;
   readonly resume?: boolean;
@@ -647,7 +644,6 @@ export interface RunExecutionServiceV2StartRootRunInput {
   readonly shouldFinalizeRun?: () => Effect.Effect<boolean, ProjectionStoreV2Error>;
   readonly hasUnpairedRunInterruptRequest?: () => Effect.Effect<boolean, never>;
   readonly loadRunInterruptReason?: () => Effect.Effect<string | undefined, never>;
-  readonly hasWorkspaceMoved?: () => Effect.Effect<boolean, never>;
   /** Restores inline context handoffs if the provider drops this turn's prompt before persisting it. */
   readonly loadDroppedInlineHandoffs?: () => Effect.Effect<
     ReadonlyArray<OrchestrationV2ContextHandoff>,
@@ -666,20 +662,10 @@ export interface RunExecutionServiceV2StartRootRunInput {
   readonly runtimePolicy: ProviderAdapter.ProviderAdapterV2RuntimePolicy;
 }
 
-type RunBaselineInput = Pick<
-  RunExecutionServiceV2StartRootRunInput,
-  "appThread" | "run" | "checkpointScope"
-> & { readonly sourceOrdinalWithinScope?: number | undefined };
-
 export interface RunExecutionServiceV2Shape {
   readonly startRootRun: (
     input: RunExecutionServiceV2StartRootRunInput,
   ) => Effect.Effect<void, RunExecutionServiceV2Error>;
-  /**
-   * Starts the run's baseline capture on a child fiber so it overlaps provider session startup.
-   * Pass the returned effect to `startRootRun`, which awaits it before prompting the provider.
-   */
-  readonly forkBaseline: (input: RunBaselineInput) => Effect.Effect<Effect.Effect<void>>;
 }
 
 export class RunExecutionServiceV2 extends Context.Service<
@@ -690,7 +676,6 @@ export class RunExecutionServiceV2 extends Context.Service<
 export const layer: Layer.Layer<
   RunExecutionServiceV2,
   never,
-  | CheckpointService.CheckpointServiceV2
   | EventSink.EventSinkV2
   | IdAllocator.IdAllocatorV2
   | ProviderEventIngestor.ProviderEventIngestorV2
@@ -701,7 +686,6 @@ export const layer: Layer.Layer<
   RunExecutionServiceV2,
   Effect.gen(function* () {
     const scope = yield* Effect.scope;
-    const checkpointService = yield* CheckpointService.CheckpointServiceV2;
     const eventSink = yield* EventSink.EventSinkV2;
     const idAllocator = yield* IdAllocator.IdAllocatorV2;
     const providerEventIngestor = yield* ProviderEventIngestor.ProviderEventIngestorV2;
@@ -1054,34 +1038,7 @@ export const layer: Layer.Layer<
       },
     );
 
-    const captureRunBaseline = Effect.fn("RunExecutionService.captureBaseline")(function* (
-      input: RunBaselineInput,
-    ) {
-      yield* checkpointService
-        .captureBaseline({
-          scope: input.checkpointScope,
-          ordinalWithinScope: Math.max(0, input.run.ordinal - 1),
-          sourceOrdinalWithinScope: input.sourceOrdinalWithinScope,
-          thread: input.appThread,
-        })
-        .pipe(
-          Effect.catchCause((cause) =>
-            Cause.hasInterruptsOnly(cause)
-              ? Effect.interrupt
-              : Effect.logWarning(
-                  "orchestration V2 checkpoint baseline capture failed; starting provider without a baseline",
-                  { runId: input.run.id, cause },
-                ),
-          ),
-        );
-    });
-
     return RunExecutionServiceV2.of({
-      forkBaseline: (input) =>
-        captureRunBaseline(input).pipe(
-          Effect.forkChild({ startImmediately: true }),
-          Effect.map(Fiber.join),
-        ),
       startRootRun: Effect.fn("RunExecutionService.startRootRun")(function* (input) {
         const failedProviderTurnId =
           input.attempt.providerTurnId ??
@@ -1109,7 +1066,6 @@ export const layer: Layer.Layer<
               (settings) => settings.responseStreamingMode,
             ),
           );
-          yield* input.baseline ?? captureRunBaseline(input);
           if (
             input.shouldStartProviderTurn !== undefined &&
             !(yield* input.shouldStartProviderTurn())
@@ -1227,11 +1183,6 @@ export const layer: Layer.Layer<
         // Set when ingestion ends or finalization settles the run's open items, which a later
         // streaming snapshot must not reopen.
         let idleFlushClosed = false;
-        const workspaceHandedOff = Effect.suspend(() =>
-          input.shouldFinalizeRun === undefined || input.hasWorkspaceMoved === undefined
-            ? Effect.succeed(false)
-            : input.hasWorkspaceMoved(),
-        );
         const finalizeRootRun = Effect.fn("RunExecutionService.finalizeRootRun")(function* (
           terminal: ProviderTerminalEvent,
           abandonedProviderTurn?: OrchestrationV2ProviderTurn,
@@ -1289,14 +1240,7 @@ export const layer: Layer.Layer<
                 ),
               ),
           );
-          // A workspace handoff detaches the session and stops the turn that asked
-          // for it: the run completes, while its native subagents still settle
-          // as interrupted. The completed write refuses in the same transaction
-          // as a stored Stop request, so a racing Stop stays authoritative.
-          const handedOff = terminal.status === "interrupted" && (yield* workspaceHandedOff);
-          if (!handedOff || !(yield* writeTerminal({ ...terminal, status: "completed" }))) {
-            yield* writeTerminal(terminal);
-          }
+          yield* writeTerminal(terminal);
           if (isRunOwnedSubagentTerminalStatus(terminal.status) && !childTurnsContinue(terminal)) {
             yield* Ref.set(openRunOwnedSubagents, emptyOpenRunOwnedSubagentProjection());
             idleFlushClosed = true;
@@ -1974,46 +1918,6 @@ export const layer: Layer.Layer<
                   const routing = yield* Ref.get(eventRouting);
                   const rootProviderTurn = yield* Ref.get(latestRootProviderTurn);
                   const squashed = Cause.squash(cause);
-                  // An exclusive session closes when its thread detaches, and no terminal
-                  // follows. The process is gone, so a handoff settles here with no interrupt.
-                  if (
-                    isRunExecutionIngestError(squashed) &&
-                    isProviderEventStreamError(squashed.cause) &&
-                    squashed.cause.detachedThreadId === input.run.threadId &&
-                    (yield* workspaceHandedOff)
-                  ) {
-                    const handedOff = yield* finalizeRootRun(
-                      {
-                        type: "turn.terminal",
-                        driver: input.providerThread.driver,
-                        providerThreadId: input.providerThread.id,
-                        providerTurnId: routing.rootProviderTurnId ?? failedProviderTurnId,
-                        runOrdinal: input.run.ordinal,
-                        status: "interrupted",
-                        failure: null,
-                        threadDisposition: "reusable",
-                      },
-                      rootProviderTurn === null ||
-                        isTerminalProviderTurnStatus(rootProviderTurn.status)
-                        ? undefined
-                        : { ...rootProviderTurn, status: "interrupted", completedAt },
-                    ).pipe(
-                      Effect.as(true),
-                      Effect.catchCauseIf(
-                        (settleCause) => !Cause.hasInterruptsOnly(settleCause),
-                        (settleCause) =>
-                          Effect.logWarning(
-                            "orchestration V2 failed to settle a run after its workspace handoff",
-                            { runId: input.run.id, cause: settleCause },
-                          ).pipe(Effect.as(false)),
-                      ),
-                    );
-                    if (handedOff) {
-                      // Its tool calls, the handoff's own among them, died with that process.
-                      yield* endWorkLostAfterRootRun(completedAt);
-                      return;
-                    }
-                  }
                   yield* Effect.logWarning("orchestration V2 provider event ingestion failed", {
                     runId: input.run.id,
                     cause,

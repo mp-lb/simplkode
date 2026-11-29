@@ -343,7 +343,6 @@ describe("serverSettings helpers", () => {
       overrides: {},
     });
     expect(next.backgroundActivityProfile).toBe("battery-saver");
-    expect(Duration.toMillis(next.automaticGitFetchInterval)).toBe(0);
     expect(Duration.toMillis(next.providerHealthRefreshInterval)).toBe(
       Duration.toMillis(Duration.minutes(15)),
     );
@@ -351,7 +350,7 @@ describe("serverSettings helpers", () => {
 
   it("turns legacy interval patches into custom background activity overrides", () => {
     const next = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
-      automaticGitFetchInterval: Duration.seconds(15),
+      providerHealthRefreshInterval: Duration.minutes(3),
     });
 
     expect(next.backgroundActivity).toEqual({
@@ -359,20 +358,19 @@ describe("serverSettings helpers", () => {
       profile: "custom",
       baseProfile: "balanced",
       overrides: {
-        automaticGitFetchInterval: Duration.seconds(15),
+        providerHealthRefreshInterval: Duration.minutes(3),
       },
     });
     expect(resolveServerBackgroundActivitySettings(next).profile).toBe("balanced");
     expect(
-      Duration.toMillis(resolveServerBackgroundActivitySettings(next).automaticGitFetchInterval),
-    ).toBe(15_000);
+      Duration.toMillis(resolveServerBackgroundActivitySettings(next).providerHealthRefreshInterval),
+    ).toBe(180_000);
   });
 
   it("preserves legacy background activity settings when applying an unrelated patch", () => {
     const current = {
       ...DEFAULT_SERVER_SETTINGS,
       backgroundActivityProfile: "performance" as const,
-      automaticGitFetchInterval: Duration.seconds(7),
       providerHealthRefreshInterval: Duration.minutes(4),
     };
 
@@ -388,12 +386,10 @@ describe("serverSettings helpers", () => {
       profile: "custom",
       baseProfile: "performance",
       overrides: {
-        automaticGitFetchInterval: Duration.seconds(7),
         providerHealthRefreshInterval: Duration.minutes(4),
       },
     });
     expect(next.backgroundActivityProfile).toBe("performance");
-    expect(Duration.toMillis(next.automaticGitFetchInterval)).toBe(7_000);
     expect(Duration.toMillis(next.providerHealthRefreshInterval)).toBe(240_000);
   });
 
@@ -404,13 +400,13 @@ describe("serverSettings helpers", () => {
         schemaVersion: 1 as const,
         profile: "battery-saver" as const,
         overrides: {
-          providerHealthRefreshInterval: Duration.seconds(5),
+          hostPowerMonitorIdleInterval: Duration.seconds(5),
         },
       },
     };
 
     const next = applyServerSettingsPatch(current, {
-      automaticGitFetchInterval: Duration.seconds(15),
+      providerHealthRefreshInterval: Duration.minutes(3),
     });
 
     expect(next.backgroundActivity).toEqual({
@@ -418,7 +414,7 @@ describe("serverSettings helpers", () => {
       profile: "custom",
       baseProfile: "battery-saver",
       overrides: {
-        automaticGitFetchInterval: Duration.seconds(15),
+        providerHealthRefreshInterval: Duration.minutes(3),
       },
     });
   });
@@ -430,7 +426,7 @@ describe("serverSettings helpers", () => {
         profile: "battery-saver",
         overrides: {},
       },
-      automaticGitFetchInterval: Duration.seconds(5),
+      providerHealthRefreshInterval: Duration.minutes(3),
       backgroundActivityProfile: "performance",
     });
 
@@ -440,15 +436,15 @@ describe("serverSettings helpers", () => {
       overrides: {},
     });
     expect(next.backgroundActivityProfile).toBe("battery-saver");
-    expect(Duration.toMillis(next.automaticGitFetchInterval)).toBe(0);
+    expect(Duration.toMillis(next.providerHealthRefreshInterval)).toBe(900_000);
   });
 
   it("reconciles custom background activity back to a preset when overrides match the preset", () => {
     const custom = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
-      automaticGitFetchInterval: Duration.seconds(15),
+      providerHealthRefreshInterval: Duration.minutes(3),
     });
     const next = applyServerSettingsPatch(custom, {
-      automaticGitFetchInterval: Duration.seconds(30),
+      providerHealthRefreshInterval: Duration.minutes(5),
     });
 
     expect(next.backgroundActivity).toEqual({
@@ -457,7 +453,7 @@ describe("serverSettings helpers", () => {
       overrides: {},
     });
     expect(next.backgroundActivityProfile).toBe("balanced");
-    expect(Duration.toMillis(next.automaticGitFetchInterval)).toBe(30_000);
+    expect(Duration.toMillis(next.providerHealthRefreshInterval)).toBe(300_000);
   });
 
   it("replaces the complete background override record", () => {
@@ -467,7 +463,7 @@ describe("serverSettings helpers", () => {
         profile: "custom",
         baseProfile: "balanced",
         overrides: {
-          automaticGitFetchInterval: Duration.seconds(15),
+          hostPowerMonitorIdleInterval: Duration.minutes(1),
           providerHealthRefreshInterval: Duration.minutes(3),
         },
       },
@@ -476,7 +472,7 @@ describe("serverSettings helpers", () => {
     const next = applyServerSettingsPatch(current, {
       backgroundActivity: {
         overrides: {
-          automaticGitFetchInterval: Duration.seconds(10),
+          providerHealthRefreshInterval: Duration.minutes(2),
         },
       },
     });
@@ -486,7 +482,7 @@ describe("serverSettings helpers", () => {
       profile: "custom",
       baseProfile: "balanced",
       overrides: {
-        automaticGitFetchInterval: Duration.seconds(10),
+        providerHealthRefreshInterval: Duration.minutes(2),
       },
     });
   });
@@ -494,7 +490,6 @@ describe("serverSettings helpers", () => {
   it("keeps interval overrides supplied with a profile patch", () => {
     const next = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
       backgroundActivityProfile: "performance",
-      automaticGitFetchInterval: Duration.seconds(0),
       providerHealthRefreshInterval: Duration.minutes(4),
     });
 
@@ -503,7 +498,6 @@ describe("serverSettings helpers", () => {
       profile: "custom",
       baseProfile: "performance",
       overrides: {
-        automaticGitFetchInterval: Duration.seconds(0),
         providerHealthRefreshInterval: Duration.minutes(4),
       },
     });
