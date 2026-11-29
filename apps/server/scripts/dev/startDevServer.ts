@@ -47,6 +47,12 @@ export async function startDevServer(port = 3795, existingHome?: string) {
     })}\n`,
   );
   process.on("exit", () => server.kill("SIGTERM"));
+  const stop = () =>
+    new Promise<void>((resolve) => {
+      if (server.exitCode !== null) return resolve();
+      server.once("exit", () => resolve());
+      server.kill("SIGTERM");
+    });
 
   for (let attempt = 0; ; attempt++) {
     if (attempt === 120) throw new Error("Server never became ready");
@@ -70,5 +76,5 @@ export async function startDevServer(port = 3795, existingHome?: string) {
     .access_token;
   if (!bearerToken) throw new Error(`Sign-in failed: ${response.status}`);
 
-  return { httpBaseUrl, bearerToken, home };
+  return { httpBaseUrl, bearerToken, home, stop };
 }

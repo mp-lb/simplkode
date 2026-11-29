@@ -1,7 +1,9 @@
 // Simplcode dev tool (not from T3 Code): runs real sessions through the
 // sessions interface covering an image attachment, an approval, a question,
-// stopping, a harness's own subagent (and stopping one) and a delegated
-// subagent, and exits non-zero if any of them misbehaves.
+// stopping, a harness's own subagent (and stopping one), a delegated subagent
+// and resuming a session after a server restart, and exits non-zero if any of
+// them misbehaves. It also restarts the server mid-turn and checks the turn
+// carries on.
 //
 //   pnpm --filter @mp-lb/simplcode-server e2e [provider] [model]
 //
@@ -457,6 +459,120 @@ const delegatedSubagent = (client: SessionsClient, model: ModelChoice) =>
     );
   });
 
+// A second server in its own home, restarted between turns, so the follow-up
+// has to resume the provider's saved session.
+const resumeAfterRestart = (_client: SessionsClient, model: ModelChoice) =>
+  Effect.gen(function* () {
+    console.log("\n# resume after restart");
+    const port = 3796;
+    const connect = (server: { httpBaseUrl: string; bearerToken: string }) =>
+      makeSessionsClient(
+        sessionsSocketUrl({
+          httpBaseUrl: server.httpBaseUrl,
+          bearerToken: Effect.succeed(server.bearerToken),
+        }),
+      );
+    const first = yield* Effect.promise(() => startDevServer(port));
+    const id = yield* Effect.scoped(
+      Effect.gen(function* () {
+        const client = yield* connect(first);
+        const id = yield* client.start({
+          prompt: {
+            text: "Remember the code word 'pelican'. Reply with just OK.",
+            attachments: [],
+          },
+          model,
+        });
+        yield* followSession(client, id, isFinished);
+        return id;
+      }),
+    );
+    yield* Effect.promise(() => first.stop());
+    const second = yield* Effect.promise(() =>
+      startDevServer(port, first.home),
+    );
+    yield* Effect.scoped(
+      Effect.gen(function* () {
+        const client = yield* connect(second);
+        yield* client.send({
+          id,
+          prompt: {
+            text: "What was the code word? Reply with just the word.",
+            attachments: [],
+          },
+        });
+        const transcript = yield* followSession(
+          client,
+          id,
+          (transcript) =>
+            isFinished(transcript) &&
+            transcript.entries.findLastIndex(
+              (entry) => entry.type === "assistant",
+            ) >
+              transcript.entries.findLastIndex(
+                (entry) => entry.type === "user",
+              ),
+        );
+        yield* check(
+          "resumed session remembers earlier turns",
+          /pelican/i.test(replies(transcript)),
+          JSON.stringify(transcript.entries),
+        );
+      }),
+    );
+    yield* Effect.promise(() => second.stop());
+  });
+
+// The server stops while a turn runs; after the restart the turn carries on.
+const continueAfterRestart = (_client: SessionsClient, model: ModelChoice) =>
+  Effect.gen(function* () {
+    console.log("\n# continue after restart");
+    const port = 3797;
+    const connect = (server: { httpBaseUrl: string; bearerToken: string }) =>
+      makeSessionsClient(
+        sessionsSocketUrl({
+          httpBaseUrl: server.httpBaseUrl,
+          bearerToken: Effect.succeed(server.bearerToken),
+        }),
+      );
+    const first = yield* Effect.promise(() => startDevServer(port));
+    const id = yield* Effect.scoped(
+      Effect.gen(function* () {
+        const client = yield* connect(first);
+        const id = yield* client.start({
+          prompt: {
+            text: "Run `sleep 15` with the Bash tool. When it finishes, reply with just the word kingfisher.",
+            attachments: [],
+          },
+          model,
+          access: "full",
+        });
+        yield* followSession(client, id, (transcript) =>
+          transcript.entries.some((entry) => entry.type === "tool"),
+        );
+        return id;
+      }),
+    );
+    yield* Effect.promise(() => first.stop());
+    const second = yield* Effect.promise(() =>
+      startDevServer(port, first.home),
+    );
+    yield* Effect.scoped(
+      Effect.gen(function* () {
+        const client = yield* connect(second);
+        const transcript = yield* followSession(client, id, (transcript) =>
+          /kingfisher/i.test(replies(transcript)),
+        ).pipe(Effect.timeout("3 minutes"), Effect.option);
+        yield* check(
+          "interrupted turn carries on after restart",
+          transcript._tag === "Some",
+          "no reply after the restart",
+        );
+      }),
+    );
+    yield* Effect.promise(() => second.stop());
+  });
+
 const program = Effect.gen(function* () {
   const client = yield* makeSessionsClient(
     sessionsSocketUrl({
@@ -474,6 +590,8 @@ const program = Effect.gen(function* () {
     subagent,
     subagentStop,
     delegatedSubagent,
+    resumeAfterRestart,
+    continueAfterRestart,
   ].filter((candidate) => only === undefined || only.includes(candidate.name)))
     yield* scenario(client, model).pipe(
       Effect.catchCause((cause) => check(scenario.name, false, String(cause))),
