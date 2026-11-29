@@ -5738,6 +5738,66 @@
       "source": "apps/server/src/orchestration-v2/RunExecutionService.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
+    },
+    "apps/server/src/engine/runs/steering/appendSteeringMessage.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/steering/buildRestartRecords.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/steering/decideSteeringPolicy.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/steering/emitHandoffTurnItem.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/steering/emitRestartEvents.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/steering/planSteeringRestart.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/steering/planSteeringSelection.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/steering/prepareRestartHandoff.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/steering/queueRestartEffect.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/steering/resolveSteerTarget.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/steering/steerActiveTurn.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/steering/steerIntoRunTypes.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
     }
   }
 }
