@@ -80,7 +80,6 @@ export const makeCommandRouter = (
     dispatchQueuedRunEdit,
     dispatchQueuedRunReorder,
     dispatchRunInterrupt,
-    dispatchRunOutputSubmit,
     dispatchRuntimeRequestDeliveryFail,
     dispatchRuntimeRequestRespond,
     dispatchSubagentStop,
@@ -192,9 +191,6 @@ export const makeCommandRouter = (
         break;
       case "queued-run.edit":
         yield* dispatchQueuedRunEdit(command, events, effects);
-        break;
-      case "run.output.submit":
-        yield* dispatchRunOutputSubmit(command, events);
         break;
       case "checkpoint.rollback":
         yield* dispatchCheckpointRollback(command, events, effects);

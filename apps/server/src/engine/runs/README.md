@@ -7,4 +7,4 @@ A run is one turn of work on a thread.
 - Starting a provider turn: `ProviderTurnStartService` is the service; `startProviderTurn.ts` does the work (opening or resuming the provider session, delivering context and the prompt), with `turnStartRunControls.ts`, `turnStartFailures.ts` and `turnStartContext.ts`.
 - Running it: `RunExecutionService` executes a turn, routing the provider's events into the run (`providerEventRouting.ts`, `ProviderEventIngestor`, `assistantStreaming`, `toolOutputImageBytes`), ending its subagents (`runOwnedSubagents.ts`) and writing its final events (`finalRunEvents.ts`).
 - Controlling and finishing it: `ProviderTurnControlService` steers and interrupts, `RunFinalizationService` and `RunMetrics` finish.
-- `runOutput` checks structured output and `runInterruptResult` builds the interrupt marker.
+- `runInterruptResult` builds the interrupt marker.

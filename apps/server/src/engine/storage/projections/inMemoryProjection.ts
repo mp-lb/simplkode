@@ -70,8 +70,6 @@ function preserveRunRecordedFields(
     ...(next.explicitQueue === undefined && current.explicitQueue !== undefined
       ? { explicitQueue: current.explicitQueue }
       : {}),
-    // Only a submission sets the output; a lifecycle write carries it as it was when read.
-    ...(current.output !== undefined ? { output: current.output } : {}),
   };
 }
 
@@ -158,13 +156,6 @@ export function applyToProjection(
                 restartCancelledBackgroundWork: event.payload.restartCancelledBackgroundWork,
               }
             : run,
-        ),
-      };
-    case "run.output-submitted":
-      return {
-        ...base,
-        runs: base.runs.map((run) =>
-          run.id === event.payload.runId ? { ...run, output: event.payload.output } : run,
         ),
       };
     case "run-attempt.created":

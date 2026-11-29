@@ -15,7 +15,6 @@ export function commandThreadId(command: ServerCommand): ThreadId {
     case "notification.delivery.accept":
     case "subagent.stop":
     case "run.interrupt":
-    case "run.output.submit":
     case "queued-message.promote-to-steer":
     case "queued-run.start":
     case "queue.resume":

@@ -4,10 +4,8 @@ import * as Ref from "effect/Ref";
 import type {
   EngineCommand,
   DomainEvent,
-  InternalCommand,
   ServerCommand,
 } from "@mp-lb/simplcode-contracts";
-import { outputRequestProblem } from "./runOutput.ts";
 import { isSlashCommand } from "@mp-lb/simplcode-shared/composerTrigger";
 import { isActiveRun } from "../commands/CommandPolicy.ts";
 import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
@@ -17,7 +15,7 @@ import { queuedRunModelSelection, usageLimitHoldsQueue } from "./queueHelpers.ts
 import type { OrchestratorContext } from "../commands/orchestratorContext.ts";
 import type { DelegatedCompletionDelivery } from "../subagents/delegatedCompletionDelivery.ts";
 
-/** Queue commands (reorder, cancel, edit, start, resume) and structured output submission. */
+/** Queue commands: reorder, cancel, edit, start and resume. */
 export const makeQueueCommands = (ctx: OrchestratorContext & DelegatedCompletionDelivery) => {
   const {
     disposeDelegatedCompletionCohort,
@@ -25,9 +23,6 @@ export const makeQueueCommands = (ctx: OrchestratorContext & DelegatedCompletion
     emitQueuedRunCancellation,
     ensureGoalCommandSupported,
     loadProjectionForCommand,
-    mapDispatchError,
-    projectionStore,
-    stopReachedRun,
   } = ctx;
   const dispatchQueuedRunReorder = Effect.fn("Orchestrator.dispatchQueuedRunReorder")(function* (
     command: Extract<EngineCommand, { readonly type: "queued-run.reorder" }>,
@@ -161,57 +156,6 @@ export const makeQueueCommands = (ctx: OrchestratorContext & DelegatedCompletion
     yield* emitQueuedRunCancellation({ command, events, projection, run: queuedRun, now });
   });
 
-  const dispatchRunOutputSubmit = Effect.fn("Orchestrator.dispatchRunOutputSubmit")(function* (
-    command: Extract<InternalCommand, { readonly type: "run.output.submit" }>,
-    events: Ref.Ref<Array<DomainEvent>>,
-  ) {
-    const projection = yield* projectionStore
-      .getThreadRecords(command.threadId, ["runs"])
-      .pipe(mapDispatchError(command));
-    const run = projection.runs.find((candidate) => candidate.id === command.runId);
-    if (run?.outputSchema === undefined) {
-      return yield* new OrchestratorDispatchError({
-        commandId: command.commandId,
-        commandType: command.type,
-        cause: `Run ${command.runId} was not asked for a result.`,
-      });
-    }
-    // The service picks the active run, but the run can end before this command is its turn. A
-    // turn that completed without its result still owes it, and a later turn may give it.
-    const owes = run.status === "completed" && run.output === undefined;
-    if (!isActiveRun(run) && !owes) {
-      return yield* new OrchestratorDispatchError({
-        commandId: command.commandId,
-        commandType: command.type,
-        cause: `Run ${command.runId} is ${run.status} and takes no result.`,
-      });
-    }
-    // A stopped run stays active until its provider settles; what it submits then is not kept.
-    if (yield* stopReachedRun(command, command.threadId, run.id)) {
-      return yield* new OrchestratorDispatchError({
-        commandId: command.commandId,
-        commandType: command.type,
-        cause: `Run ${command.runId} was stopped and takes no result.`,
-      });
-    }
-    const now = yield* DateTime.now;
-    yield* emit(
-      events,
-      command,
-    )({
-      type: "run.output-submitted",
-      threadId: command.threadId,
-      runId: run.id,
-      ...(run.rootNodeId === null ? {} : { nodeId: run.rootNodeId }),
-      providerInstanceId: run.providerInstanceId,
-      occurredAt: now,
-      payload: {
-        runId: run.id,
-        output: { value: command.value, submittedAt: DateTime.formatIso(now) },
-      },
-    });
-  });
-
   const dispatchQueuedRunEdit = Effect.fn("Orchestrator.dispatchQueuedRunEdit")(function* (
     command: Extract<EngineCommand, { readonly type: "queued-run.edit" }>,
     events: Ref.Ref<Array<DomainEvent>>,
@@ -262,20 +206,6 @@ export const makeQueueCommands = (ctx: OrchestratorContext & DelegatedCompletion
       { text: command.text, attachments: command.attachments ?? queuedMessage.attachments },
       modelSelection.instanceId,
     );
-    const editProblem =
-      queuedRun.outputSchema === undefined
-        ? null
-        : outputRequestProblem(queuedRun.outputSchema, {
-            text: command.text,
-            attachments: command.attachments ?? queuedMessage.attachments,
-          });
-    if (editProblem !== null) {
-      return yield* new OrchestratorDispatchError({
-        commandId: command.commandId,
-        commandType: command.type,
-        cause: editProblem,
-      });
-    }
     const queuedTurnItem = projection.turnItems.find(
       (candidate) => candidate.type === "user_message" && candidate.messageId === queuedMessage.id,
     );
@@ -453,7 +383,6 @@ export const makeQueueCommands = (ctx: OrchestratorContext & DelegatedCompletion
   return {
     dispatchQueuedRunReorder,
     dispatchQueuedRunCancel,
-    dispatchRunOutputSubmit,
     dispatchQueuedRunEdit,
     dispatchQueueResume,
   };

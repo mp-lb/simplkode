@@ -22,7 +22,6 @@ import {
   encodeProviderTurnPayload,
   encodeRestartCancelledBackgroundWork,
   encodeRunAttemptPayload,
-  encodeRunOutput,
   encodeRunPayload,
   encodeRuntimeRequestPayload,
   encodeSubagentPayload,
@@ -72,18 +71,6 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
           ${payload},
           ${path},
           projection_runs.payload_json -> ${path}
-        )
-        ELSE ${payload}
-      END
-    `;
-  // Only a submission sets the output; a lifecycle write carries it as it was when read.
-  const keepRecordedRunOutput = (payload: Statement.Fragment) => sql`
-      CASE
-        WHEN json_type(projection_runs.payload_json, '$.output') IS NOT NULL
-        THEN json_set(
-          ${payload},
-          '$.output',
-          json_extract(projection_runs.payload_json, '$.output')
         )
         ELSE ${payload}
       END
@@ -208,14 +195,12 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
                 status = excluded.status,
                 requested_at = excluded.requested_at,
                 completed_at = excluded.completed_at,
-                payload_json = ${keepRecordedRunOutput(
+                payload_json = ${keepRecordedRunField(
                 keepRecordedRunField(
-                  keepRecordedRunField(
-                    keepRecordedRunField(sql`excluded.payload_json`, "$.delegatedCompletion"),
-                    "$.restartCancelledBackgroundWork",
-                  ),
-                  "$.explicitQueue",
+                  keepRecordedRunField(sql`excluded.payload_json`, "$.delegatedCompletion"),
+                  "$.restartCancelledBackgroundWork",
                 ),
+                "$.explicitQueue",
               )}
             `;
             break;
@@ -232,16 +217,6 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
                 '$.restartCancelledBackgroundWork',
                 json(${workJson})
               )
-              WHERE run_id = ${event.payload.runId} AND thread_id = ${event.threadId}
-            `;
-            break;
-          }
-          case "run.output-submitted": {
-            // Only this field changes, so a concurrent lifecycle write is never regressed.
-            const outputJson = yield* encodeRunOutput(event.payload.output);
-            yield* sql`
-              UPDATE projection_runs
-              SET payload_json = json_set(payload_json, '$.output', json(${outputJson}))
               WHERE run_id = ${event.payload.runId} AND thread_id = ${event.threadId}
             `;
             break;
@@ -972,7 +947,7 @@ export const makeProjectionWriter = (ctx: ProjectionSql & TimelineReads) => {
           ),
         ),
     );
-  return { keepRecordedRunField, keepRecordedRunOutput, apply };
+  return { keepRecordedRunField, apply };
 };
 
 export type ProjectionWriter = ReturnType<typeof makeProjectionWriter>;

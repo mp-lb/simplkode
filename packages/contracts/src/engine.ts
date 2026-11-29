@@ -542,14 +542,6 @@ const RunBackgroundWorkCancelled = Schema.Struct({
 type RunBackgroundWorkCancelled =
   typeof RunBackgroundWorkCancelled.Type;
 
-/** What a run returned as data: a value the server accepted against the run's `outputSchema`. */
-const RunOutput = Schema.Struct({
-  value: Schema.Json,
-  // A string, not a DateTime: the run's JSON form only converts its own top-level dates.
-  submittedAt: IsoDateTime,
-});
-type RunOutput = typeof RunOutput.Type;
-
 export const Run = Schema.Struct({
   id: RunId,
   threadId: ThreadId,
@@ -582,21 +574,8 @@ export const Run = Schema.Struct({
   delegatedCompletion: Schema.optional(DelegatedCompletionCohort),
   /** Starts a new provider conversation; earlier runs stay visible but never reach the provider. */
   freshContext: Schema.optional(Schema.Boolean),
-  /** The JSON Schema of the result this run was asked to return as data. */
-  outputSchema: Schema.optional(Schema.Record(Schema.String, Schema.Json)),
-  /**
-   * Its own field, written by its own event: lifecycle writers hold a copy of the run from when
-   * the turn started, and their updates must not put an unanswered run back.
-   */
-  output: Schema.optional(RunOutput),
 });
 export type Run = typeof Run.Type;
-
-const RunOutputSubmitted = Schema.Struct({
-  runId: RunId,
-  output: RunOutput,
-});
-type RunOutputSubmitted = typeof RunOutputSubmitted.Type;
 
 export function runWorkStartedAt(
   run: Pick<Run, "workStartedAt" | "startedAt" | "requestedAt">,
@@ -1680,11 +1659,6 @@ export const DomainEvent = Schema.Union([
   }),
   Schema.Struct({
     ...EventBase.fields,
-    type: Schema.Literal("run.output-submitted"),
-    payload: RunOutputSubmitted,
-  }),
-  Schema.Struct({
-    ...EventBase.fields,
     type: Schema.Literal("run-attempt.created"),
     payload: RunAttempt,
   }),
@@ -2283,11 +2257,6 @@ export const DomainEventJson = Schema.Union([
   }),
   Schema.Struct({
     ...JsonEventBaseFields,
-    type: Schema.Literal("run.output-submitted"),
-    payload: RunOutputSubmitted,
-  }),
-  Schema.Struct({
-    ...JsonEventBaseFields,
     type: Schema.Literal("run-attempt.created"),
     payload: RunAttemptJson,
   }),
@@ -2410,7 +2379,6 @@ export const EngineCommand = Schema.Union([
         titleSeed: Schema.optional(TrimmedNonEmptyString),
         scheduledTaskId: Schema.optional(ScheduledTaskId),
         senderThreadId: Schema.optional(ThreadId),
-        outputSchema: Schema.optional(Schema.Record(Schema.String, Schema.Json)),
       }),
     ),
   }),
@@ -2477,8 +2445,6 @@ export const EngineCommand = Schema.Union([
     idleCompaction: Schema.optional(IdleCompaction),
     /** Start a new provider session without the thread's earlier context. Never steers. */
     freshContext: Schema.optional(Schema.Boolean),
-    /** Asks the run for a result as data matching this JSON Schema. Never steers. */
-    outputSchema: Schema.optional(Schema.Record(Schema.String, Schema.Json)),
     commandId: CommandId,
     threadId: ThreadId,
     messageId: MessageId,
@@ -2643,14 +2609,6 @@ export type EngineCommand = typeof EngineCommand.Type;
 
 // Excluded from dispatchCommand so only the server can send these.
 const InternalCommand = Schema.Union([
-  // The server issues this after checking the value against the run's declared schema.
-  Schema.Struct({
-    type: Schema.Literal("run.output.submit"),
-    commandId: CommandId,
-    threadId: ThreadId,
-    runId: RunId,
-    value: Schema.Json,
-  }),
   Schema.Struct({
     type: Schema.Literal("checkpoint.rollback.fail"),
     commandId: CommandId,

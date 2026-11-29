@@ -21,7 +21,6 @@ import {
   type Run,
   type RunAttempt,
   type TurnItem,
-  parseGoalCommand,
   PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
   type RunId,
   type ThreadId,
@@ -43,7 +42,6 @@ import {
   isSlashCommandMessage,
   withInlineContext,
 } from "../providerSessions/ContextHandoffDelivery.ts";
-import { isProviderCommand, outputInstructions } from "./runOutput.ts";
 import {
   unsentManualContinuationSource,
 } from "@mp-lb/simplcode-shared/engineManualContinuation";
@@ -555,7 +553,7 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
     });
     let effectiveHandoffs = handoffs;
     let resumeFellBack = false;
-    const messageText = withMessageSenderNote(
+    const userText = withMessageSenderNote(
       providerMessage,
       projectComposerContextForProvider({
         text: providerMessage.text,
@@ -563,16 +561,6 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
       }),
     );
     const slashCommand = isSlashCommandMessage(providerMessage);
-    const goalDriver =
-      session.driver === "codex" ||
-      session.driver === "claudeAgent" ||
-      session.providerSession.capabilities.turns.supportsNativeGoals === true;
-    const goalCommand = goalDriver && parseGoalCommand(providerMessage) !== null;
-    // Part of the user text, so every way a turn starts carries it, after the user's own words.
-    const userText =
-      run.outputSchema === undefined || goalCommand || isProviderCommand(providerMessage)
-        ? messageText
-        : `${messageText}\n\n${outputInstructions(run.outputSchema)}`;
     // The provider turn marks cancellation work delivered; restart continuations use their own text or resume natively.
     const noteContinuation = isRestartNoteContinuation(
       run,

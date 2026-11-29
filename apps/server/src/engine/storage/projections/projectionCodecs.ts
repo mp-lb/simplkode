@@ -81,10 +81,6 @@ export const encodeRestartCancelledBackgroundWork = Schema.encodeEffect(
   Schema.fromJsonString(RunJsonSchema.fields.restartCancelledBackgroundWork),
 );
 
-export const encodeRunOutput = Schema.encodeEffect(
-  Schema.fromJsonString(RunJsonSchema.fields.output),
-);
-
 export const encodeRunAttemptPayload = Schema.encodeEffect(
   Schema.fromJsonString(RunAttemptJsonSchema),
 );

@@ -998,14 +998,6 @@ export const makeSteering = (
         cause: "A message that starts a fresh session can't steer the current turn.",
       });
     }
-    // Steering joins a turn that was not asked for this message's result, so it would be lost.
-    if (queuedRun.outputSchema !== undefined) {
-      return yield* new OrchestratorDispatchError({
-        commandId: command.commandId,
-        commandType: command.type,
-        cause: "A message that asks for a result can't steer the current turn.",
-      });
-    }
     // A steered command replaces the turn's task, so promoting one only moves it first.
     if (goalCommand !== null || isSlashCommand(queuedMessage)) {
       if (goalCommand !== null) {

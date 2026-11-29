@@ -26,8 +26,6 @@ export interface ThreadLaunchInitialMessage {
   readonly text: string;
   readonly attachments: ReadonlyArray<ChatAttachment>;
   readonly context?: OrchestrationMessageContext | undefined;
-  /** Ask the first run for a result as data matching this JSON Schema. */
-  readonly outputSchema?: Readonly<Record<string, Schema.Json>> | undefined;
 }
 
 export interface ThreadLaunchInput {
@@ -119,9 +117,6 @@ const make = Effect.gen(function* () {
                   text: initialMessage.text,
                   attachments: initialMessage.attachments,
                   ...(initialMessage.context ? { context: initialMessage.context } : {}),
-                  ...(initialMessage.outputSchema === undefined
-                    ? {}
-                    : { outputSchema: initialMessage.outputSchema }),
                   ...(input.generateTitle === true ? { titleSeed: input.title } : {}),
                 },
               }),

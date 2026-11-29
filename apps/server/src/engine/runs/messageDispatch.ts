@@ -29,7 +29,6 @@ import { modelSelectionsEqual } from "@mp-lb/simplcode-shared/model";
 import { modelSwitchSince } from "../providerSessions/modelSwitch.ts";
 import { contextBoundaryOrdinal } from "../providerSessions/contextBoundary.ts";
 import { isPlaceholderThreadTitle } from "../threads/placeholderThreadTitle.ts";
-import { outputRequestProblem } from "./runOutput.ts";
 import { isSlashCommand } from "@mp-lb/simplcode-shared/composerTrigger";
 import {
   goalCommandStopsActiveRun,
@@ -488,31 +487,8 @@ export const makeMessageDispatch = (
       dispatchMode = { type: "start_immediately" };
     }
     const freshContext = command.freshContext === true;
-    // A result is asked of one whole turn, so a send that declares one never joins a running turn.
-    // A run that continues one cut short still owes that run's result.
-    const continuedRunId =
-      command.restartContinuationOfRunId ??
-      command.usageLimitContinuationOfRunId ??
-      command.manualContinuationOfRunId;
-    const outputSchema =
-      command.outputSchema ??
-      (continuedRunId === undefined
-        ? undefined
-        : projection.runs.find((run) => run.id === continuedRunId)?.outputSchema);
-    const schemaProblem =
-      command.outputSchema === undefined
-        ? null
-        : outputRequestProblem(command.outputSchema, command);
-    if (schemaProblem !== null) {
-      return yield* new OrchestratorDispatchError({
-        commandId: command.commandId,
-        commandType: command.type,
-        cause: schemaProblem,
-      });
-    }
-    const output = outputSchema === undefined ? {} : { outputSchema };
     if (
-      (freshContext || command.outputSchema !== undefined) &&
+      freshContext &&
       (dispatchMode.type === "steer_active" || dispatchMode.type === "restart_active")
     ) {
       dispatchMode = { type: "queue_after_active" };
@@ -1021,7 +997,6 @@ export const makeMessageDispatch = (
           : { usageLimitContinuationOfRunId: command.usageLimitContinuationOfRunId }),
         ...(continuedTaskId === undefined ? {} : { delegatedTaskId: continuedTaskId }),
         ...(freshContext ? { freshContext: true } : {}),
-        ...output,
       };
       const attempt: RunAttempt = {
         id: attemptId,
@@ -1375,7 +1350,6 @@ export const makeMessageDispatch = (
         ...(continuedTaskId === undefined ? {} : { delegatedTaskId: continuedTaskId }),
         ...wakeWorkStartedAt(projection, command),
         ...(freshContext ? { freshContext: true } : {}),
-        ...output,
       };
       const attempt: RunAttempt = {
         id: attemptId,
@@ -1785,7 +1759,6 @@ export const makeMessageDispatch = (
         : { usageLimitContinuationOfRunId: command.usageLimitContinuationOfRunId }),
       ...(continuedTaskId === undefined ? {} : { delegatedTaskId: continuedTaskId }),
       ...wakeWorkStartedAt(projection, command),
-      ...output,
     };
     const attempt: RunAttempt = {
       id: attemptId,
