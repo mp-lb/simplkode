@@ -1,29 +1,56 @@
 import type { SessionId } from "@mp-lb/simplcode-sessions"
-import { useState } from "react"
+import { type ReactNode, useState } from "react"
 import { SessionComposer } from "./SessionComposer"
 import { useTranscript } from "./data/useTranscript"
 import { PendingRequestCard } from "./requests/PendingRequestCard"
+import { NativeSubagentBar } from "./subagents/NativeSubagentBar"
 import { TimelineRow } from "./timeline/TimelineRow"
 import { useRespond } from "./useRespond"
 
-/** A session: its transcript, anything it waits on, and its composer. */
-export function SessionView({ id }: { id: SessionId }) {
+type SessionViewProps = {
+  id: SessionId
+  /** The subagent session open beside this one, if any. */
+  openSessionId?: SessionId | null
+  onOpenSession: (id: SessionId) => void
+  /** Controls before and after the title, such as back and close. */
+  headerStart?: ReactNode
+  headerEnd?: ReactNode
+}
+
+/**
+ * A session: its transcript, anything it waits on, and its composer. A
+ * harness's own subagent takes no messages, so it gets a note instead.
+ */
+export function SessionView({
+  id,
+  openSessionId = null,
+  onOpenSession,
+  headerStart,
+  headerEnd,
+}: SessionViewProps) {
   const transcript = useTranscript(id)
   const { respond, responding } = useRespond(id)
   const [error, setError] = useState<string | null>(null)
   const request = transcript?.requests[0]
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex min-w-0 items-center gap-2 border-b px-4 py-2">
-        <h1 className="truncate text-sm font-medium">
+    <div className="flex h-full min-h-0 flex-1 flex-col">
+      <header className="flex h-10 min-w-0 shrink-0 items-center gap-2 border-b px-4">
+        {headerStart}
+        <h1 className="min-w-0 flex-1 truncate text-sm font-medium">
           {transcript?.session.title ?? "Session"}
         </h1>
+        {headerEnd}
       </header>
       <div className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 p-4">
           {transcript?.entries.map((entry) => (
-            <TimelineRow key={entry.id} entry={entry} />
+            <TimelineRow
+              key={entry.id}
+              entry={entry}
+              openSessionId={openSessionId}
+              onOpenSession={onOpenSession}
+            />
           ))}
         </div>
       </div>
@@ -45,9 +72,11 @@ export function SessionView({ id }: { id: SessionId }) {
             {error}
           </p>
         ) : null}
-        {transcript ? (
+        {transcript === null ? null : transcript.session.takesMessages ? (
           <SessionComposer session={transcript.session} onError={setError} />
-        ) : null}
+        ) : (
+          <NativeSubagentBar session={transcript.session} onError={setError} />
+        )}
       </div>
     </div>
   )

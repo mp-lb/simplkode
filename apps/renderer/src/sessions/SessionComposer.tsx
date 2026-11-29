@@ -1,6 +1,5 @@
 import type { Session } from "@mp-lb/simplcode-sessions"
 import { useSetAtom } from "jotai"
-import { callSessions } from "../server/callSessions"
 import { useSessionsConnection } from "../server/useSessionsConnection"
 import { AccessPicker } from "./access/AccessPicker"
 import { lastAccessAtom } from "./access/lastAccessAtom"
@@ -10,6 +9,7 @@ import { useProviders } from "./data/useProviders"
 import { ModelPicker } from "./model/ModelPicker"
 import { lastModelAtom } from "./model/lastModelAtom"
 import { toModelOptions } from "./model/toModelOptions"
+import { useSessionCall } from "./useSessionCall"
 
 /** A session's composer: follow-ups, stopping, and its model and access level. */
 export function SessionComposer({
@@ -31,15 +31,7 @@ export function SessionComposer({
 
   const busy = session.status !== "idle"
 
-  const call = async (effect: Parameters<typeof callSessions>[0]) => {
-    onError(null)
-
-    const result = await callSessions(effect)
-
-    if (!result.ok) onError(result.message)
-
-    return result.ok
-  }
+  const call = useSessionCall(onError)
 
   return (
     <MessageComposer
