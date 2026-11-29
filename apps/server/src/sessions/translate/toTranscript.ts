@@ -13,6 +13,7 @@ import { runtimeModeToAccess } from "./runtimeModeToAccess.ts";
 import { toEntry } from "./toEntry.ts";
 import { toModelChoice } from "./toModelChoice.ts";
 import { toPendingRequests } from "./toPendingRequests.ts";
+import { toSessionLineage } from "./toSessionLineage.ts";
 import { toSessionStatus } from "./toSessionStatus.ts";
 
 /** A session's transcript from the engine's thread projection. */
@@ -31,6 +32,7 @@ export const toTranscript = (
       status: toSessionStatus(busyRun?.status ?? "idle", requests.length > 0),
       model: toModelChoice(thread.modelSelection),
       access: runtimeModeToAccess(thread.runtimeMode),
+      ...toSessionLineage(thread),
       createdAt: DateTime.formatIso(thread.createdAt),
       updatedAt: DateTime.formatIso(thread.updatedAt),
     },

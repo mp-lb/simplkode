@@ -11,6 +11,8 @@ const session = {
   status: "running",
   model: { provider: ProviderId.make("claude"), model: "claude-opus-5-5" },
   access: "full",
+  parentId: null,
+  takesMessages: true,
   createdAt: "2026-11-28T00:00:00.000Z",
   updatedAt: "2026-11-28T00:00:00.000Z",
 } satisfies Transcript["session"];

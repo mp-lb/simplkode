@@ -3,6 +3,7 @@ import type { OrchestrationV2ThreadShell } from "@mp-lb/simplcode-contracts";
 import * as DateTime from "effect/DateTime";
 import { runtimeModeToAccess } from "./runtimeModeToAccess.ts";
 import { toModelChoice } from "./toModelChoice.ts";
+import { toSessionLineage } from "./toSessionLineage.ts";
 import { toSessionStatus } from "./toSessionStatus.ts";
 import { waitsOnUserKinds } from "./waitsOnUserKinds.ts";
 
@@ -17,6 +18,7 @@ export const toSession = (thread: OrchestrationV2ThreadShell): Session => ({
   ),
   model: toModelChoice(thread.modelSelection),
   access: runtimeModeToAccess(thread.runtimeMode),
+  ...toSessionLineage(thread),
   createdAt: DateTime.formatIso(thread.createdAt),
   updatedAt: DateTime.formatIso(thread.updatedAt),
 });

@@ -5,6 +5,7 @@ import { activeThreads } from "./activeThreads.ts";
 import { attachmentUrl } from "./attachmentUrl.ts";
 import { dispatchCommand } from "./dispatchCommand.ts";
 import { launchThread } from "./launchThread.ts";
+import { nativeSubagent } from "./nativeSubagent.ts";
 import { providerChanges } from "./providerChanges.ts";
 import { providers } from "./providers.ts";
 import { readThread } from "./readThread.ts";
@@ -16,6 +17,7 @@ type EngineServices =
   | Effect.Services<ReturnType<typeof launchThread>>
   | Effect.Services<ReturnType<typeof dispatchCommand>>
   | Effect.Services<ReturnType<typeof readThread>>
+  | Effect.Services<ReturnType<typeof nativeSubagent>>
   | Effect.Services<ReturnType<typeof attachmentUrl>>
   | Effect.Services<ReturnType<typeof uploadUrl>>
   | Effect.Services<typeof activeThreads>
@@ -41,6 +43,7 @@ export const makeEngine = Effect.gen(function* () {
     dispatch: (command: Parameters<typeof dispatchCommand>[0]) =>
       run(dispatchCommand(command)),
     readThread: (threadId: ThreadId) => run(readThread(threadId)),
+    nativeSubagent: (threadId: ThreadId) => run(nativeSubagent(threadId)),
     threadChanges: (threadId: ThreadId, afterSequence: number) =>
       follow(threadChanges(threadId, afterSequence)),
     activeThreads: run(activeThreads),

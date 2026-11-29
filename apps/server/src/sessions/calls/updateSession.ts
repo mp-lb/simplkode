@@ -6,6 +6,7 @@ import type { SessionsDeps } from "../SessionsDeps.ts";
 import { accessToRuntimeMode } from "../translate/accessToRuntimeMode.ts";
 import { toModelSelection } from "../translate/toModelSelection.ts";
 import { dispatch } from "./dispatch.ts";
+import { refuseNativeSubagent } from "./refuseNativeSubagent.ts";
 
 /** Changes a session's model or access level from its next turn. */
 export const updateSession = (
@@ -18,6 +19,7 @@ export const updateSession = (
 ) =>
   Effect.gen(function* () {
     const threadId = ThreadId.make(input.id);
+    yield* refuseNativeSubagent(deps, input.id, "change its model or access");
     if (input.model !== undefined)
       yield* dispatch(deps, {
         type: "thread.model-selection.set",

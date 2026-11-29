@@ -1,13 +1,18 @@
 // Simplcode dev tool (not from T3 Code): runs real sessions through the
 // sessions interface covering an image attachment, an approval, a question,
-// stopping and a subagent, and exits non-zero if any of them misbehaves.
+// stopping, a harness's own subagent and a delegated subagent, and exits
+// non-zero if any of them misbehaves.
 //
 //   pnpm --filter @mp-lb/simplcode-server e2e [provider] [model]
+//
+// E2E_SCENARIOS=subagent,delegatedSubagent runs only the named scenarios.
 import {
   makeSessionsClient,
   sessionsSocketUrl,
   type ModelChoice,
+  type SessionId,
   type SessionsClient,
+  type ToolEntry,
   type Transcript,
 } from "@mp-lb/simplcode-sessions";
 import * as Effect from "effect/Effect";
@@ -177,11 +182,31 @@ const stop = (client: SessionsClient, model: ModelChoice) =>
     );
   });
 
-const sessionCount = (client: SessionsClient) =>
+const listedIds = (client: SessionsClient) =>
   client.list().pipe(
     Stream.runHead,
     Effect.map((sessions) =>
-      sessions._tag === "Some" ? sessions.value.length : 0,
+      sessions._tag === "Some"
+        ? sessions.value.map((session) => session.id)
+        : [],
+    ),
+  );
+
+const sessionCount = (client: SessionsClient) =>
+  listedIds(client).pipe(Effect.map((ids) => ids.length));
+
+const agentEntries = (transcript: Transcript) =>
+  transcript.entries.filter(
+    (entry): entry is ToolEntry =>
+      entry.type === "tool" && entry.kind === "agent",
+  );
+
+/** Whether `send` to the session fails with a rejected SessionError. */
+const sendRefused = (client: SessionsClient, id: SessionId) =>
+  client.send({ id, prompt: { text: "Hello?", attachments: [] } }).pipe(
+    Effect.as(false),
+    Effect.catchTag("SessionError", (error) =>
+      Effect.succeed(error.reason === "rejected"),
     ),
   );
 
@@ -217,6 +242,105 @@ const subagent = (client: SessionsClient, model: ModelChoice) =>
       after === before + 1,
       `${after - before} new sessions`,
     );
+    const childId = agentEntries(transcript).find(
+      (entry) => entry.childSessionId !== undefined,
+    )?.childSessionId;
+    yield* check(
+      "subagent entry links its session",
+      childId !== undefined,
+      JSON.stringify(agentEntries(transcript)),
+    );
+    if (childId === undefined) return;
+    const child = yield* followSession(client, childId, () => true);
+    yield* check(
+      "subagent session can be watched",
+      child.session.id === childId && child.session.parentId === id,
+      JSON.stringify(child.session),
+    );
+    yield* check(
+      "subagent session takes no messages",
+      !child.session.takesMessages,
+      JSON.stringify(child.session),
+    );
+    yield* check(
+      "send to the subagent is refused",
+      yield* sendRefused(client, childId),
+      "send was accepted",
+    );
+  });
+
+const delegatedFinished = (answer: string) => (transcript: Transcript) =>
+  transcript.session.status === "idle" && replies(transcript).includes(answer);
+
+// A delegated subagent runs as a session of its own: the parent's transcript
+// links it, its result wakes the parent, and the user can message it.
+const delegatedSubagent = (client: SessionsClient, model: ModelChoice) =>
+  Effect.gen(function* () {
+    console.log("\n# delegated subagent");
+    const id = yield* client.start({
+      prompt: {
+        text: "Use the delegate_task tool to start one subagent with this task: 'Work out 19 times 21. Reply with only the number.' Don't work it out yourself. When the subagent's result reaches you, reply with only that number.",
+        attachments: [],
+      },
+      model,
+    });
+    const transcript = yield* followSession(
+      client,
+      id,
+      delegatedFinished("399"),
+    );
+    const childId = agentEntries(transcript).find(
+      (entry) => entry.childSessionId !== undefined,
+    )?.childSessionId;
+    yield* check(
+      "parent's transcript links the delegated session",
+      childId !== undefined,
+      JSON.stringify(agentEntries(transcript)),
+    );
+    yield* check(
+      "result reached the parent's reply",
+      replies(transcript).includes("399"),
+      replies(transcript),
+    );
+    if (childId === undefined) return;
+    const listed = yield* listedIds(client);
+    yield* check(
+      "delegated session isn't listed",
+      listed.includes(id) && !listed.includes(childId),
+      JSON.stringify(listed),
+    );
+    const child = yield* followSession(
+      client,
+      childId,
+      delegatedFinished("399"),
+    );
+    yield* check(
+      "delegated session has the parent",
+      child.session.parentId === id && child.session.takesMessages,
+      JSON.stringify(child.session),
+    );
+    yield* check(
+      "delegated session did the work",
+      replies(child).includes("399"),
+      replies(child),
+    );
+    yield* client.send({
+      id: childId,
+      prompt: {
+        text: "Now add 1 to that number. Reply with only the number.",
+        attachments: [],
+      },
+    });
+    const followUp = yield* followSession(
+      client,
+      childId,
+      delegatedFinished("400"),
+    );
+    yield* check(
+      "delegated session answered a follow-up",
+      replies(followUp).includes("400"),
+      replies(followUp),
+    );
   });
 
 const program = Effect.gen(function* () {
@@ -227,7 +351,15 @@ const program = Effect.gen(function* () {
     }),
   );
   const model = yield* readyModel(client, providerId, modelId);
-  for (const scenario of [imageAttachment, approval, question, stop, subagent])
+  const only = process.env.E2E_SCENARIOS?.split(",");
+  for (const scenario of [
+    imageAttachment,
+    approval,
+    question,
+    stop,
+    subagent,
+    delegatedSubagent,
+  ].filter((candidate) => only === undefined || only.includes(candidate.name)))
     yield* scenario(client, model).pipe(
       Effect.catchCause((cause) => check(scenario.name, false, String(cause))),
     );

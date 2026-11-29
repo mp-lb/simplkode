@@ -4,6 +4,7 @@ import * as Effect from "effect/Effect";
 import { newIds } from "../newIds.ts";
 import type { SessionsDeps } from "../SessionsDeps.ts";
 import { dispatch } from "./dispatch.ts";
+import { refuseNativeSubagent } from "./refuseNativeSubagent.ts";
 import { refusePlanCommand } from "./refusePlanCommand.ts";
 import { resolveAttachments } from "./resolveAttachments.ts";
 
@@ -14,6 +15,7 @@ export const sendPrompt = (
 ) =>
   Effect.gen(function* () {
     yield* refusePlanCommand(input.prompt);
+    yield* refuseNativeSubagent(deps, input.id, "take messages");
     const attachments = yield* resolveAttachments(
       deps,
       input.prompt.attachments,

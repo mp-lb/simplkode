@@ -1,4 +1,8 @@
-import type { Attachment, Entry } from "@mp-lb/simplcode-sessions";
+import {
+  SessionId,
+  type Attachment,
+  type Entry,
+} from "@mp-lb/simplcode-sessions";
 import type {
   ChatAttachment,
   OrchestrationV2TurnItem,
@@ -73,7 +77,12 @@ export const toEntry = (
         null,
       );
     case "subagent":
-      return tool("agent", firstLine(item.prompt), item.result);
+      return {
+        ...tool("agent", firstLine(item.prompt), item.result),
+        ...(item.childThreadId === null
+          ? {}
+          : { childSessionId: SessionId.make(item.childThreadId) }),
+      };
     case "dynamic_tool":
       return tool(
         "other",

@@ -26,11 +26,18 @@ The orchestrator stays simple. It doesn't do git, worktrees, branches, pull requ
 
 Why: agents are capable enough to manage this, and keeping it out of the core keeps the abstraction small and reusable. T3 Code made the opposite choice because it's built around one workflow (thread, branch, pull request). Simplcode is built around agents.
 
-### Subagents stay inside the box; delegation lives above it
+### Two kinds of subagent, as T3 Code has
 
-A harness's own subagents (Claude spinning up helpers when it judges that helps) just work, and stay inside their session: they show as steps in its transcript, never as sessions of their own, and clients don't need to know about them.
+Simplcode follows T3 Code here and runs two kinds of subagent side by side:
 
-One agent handing work to another session, and waiting for it, is delegation. That belongs to the layer above, possibly a separate app (a task board or message queue) driving Simplcode through this interface. Simplcode doesn't give agents tools to start or message other sessions.
+- **A harness's own subagents**, such as Claude's Agent tool. Claude decides to start them and runs them itself. Each runs in a child session that the parent's transcript links to. Clients can watch it but can't message it: only its provider drives it, so you message the parent instead.
+- **Delegated subagents.** Simplcode gives agents a tool server with T3's delegation tools (`delegate_task`, `task_status`, `task_cancel`). `delegate_task` starts a full child session that Simplcode runs, with its own provider session. It runs in the parent's folder with only the task as its prompt. The parent's transcript links to it, and the user can open it and message it like any session. When it finishes, its result goes back to the parent, which wakes up to read it.
+
+Both kinds stay out of `list`: they belong to their parent. Each child reports its parent's id and whether it takes messages.
+
+Why: the subagent experience is core. T3 Code had already worked out how both kinds behave together (when to wake the parent, how results are delivered, what Stop does to children), so Simplcode keeps T3's design and code rather than inventing its own.
+
+Providers that can't serve the tool server just don't get delegation. Claude and OpenCode get it. Antigravity doesn't yet (see [Known limits](#known-limits)).
 
 ### Undo comes from the harness, not from git
 
@@ -81,7 +88,7 @@ Simplicity wins over parity: Simplcode leans on what each harness does natively,
 | `stop`          | Stops the agent's current work. The session stays open.                             |
 | `respond`       | Answers an approval or the agent's questions.                                       |
 | `update`        | Changes the model or access level from the next turn.                               |
-| `list`          | A live list of every session.                                                       |
+| `list`          | A live list of every top-level session. Subagent sessions stay out.                 |
 | `watch`         | A live transcript: a snapshot, then each change. `applyTranscriptEvent` folds them. |
 | `providers`     | A live list of the providers on this machine and their models.                      |
 | `prepareUpload` | Prepares an attachment; the client then POSTs its bytes to the returned URL.        |
@@ -98,6 +105,18 @@ The protocol is an Effect RPC group, `SessionsRpcs`, so the server and every cli
 - **Scope** (planned): the whole system, the repos folder, or chosen folders.
 - **Folders** (planned): optional absolute paths the agent works in. They're required only when the scope is chosen folders.
 - **Transcript:** the session summary, its entries (`user`, `assistant`, `thinking`, `tool`, `notice`) and the requests the agent is waiting on (`approval` or `questions`).
+- **Subagent session:** a session another session started. Its `Session` has `parentId` (its parent's id; null for a top-level session) and `takesMessages` (false for a harness's own subagent, true for a delegated one). In the parent's transcript, a subagent is a `tool` entry of kind `agent` whose `childSessionId` names the subagent's session.
+
+## Subagent sessions
+
+Subagent sessions use the same calls as any session, with these differences:
+
+- `list` leaves them out. Clients find them through the parent's transcript.
+- `watch` works on them like any session.
+- `send` and `update` work on a delegated subagent. On a harness's own subagent they fail with a `rejected` `SessionError`, because only its provider drives it.
+- `stop` on a delegated subagent stops its session's work, as for any session. On a harness's own subagent it stops that subagent through its parent. Stopping a parent also stops the subagents it delegated.
+- `respond` answers requests where they are: a delegated subagent asks in its own session, and a harness's own subagent asks through its parent.
+- A follow-up the user sends a finished delegated subagent counts as a new task of the parent's, so its result also goes back to the parent, as in T3 Code.
 
 ## Folders
 
@@ -111,6 +130,7 @@ The server implements the interface over the chat engine ported from T3 Code (se
 - `engine/` is the engine as sessions see it: a handful of operations (launch a thread, dispatch a command, read a thread, follow its changes, list threads, providers, attachment URLs), each a few lines over the engine's own services. `makeEngine` captures those services once at startup.
 - `calls/` holds one file per call. They send the engine's commands (launch, dispatch, stop, respond, set model, set runtime mode).
 - `translate/` turns the engine's threads, projections and provider instances into sessions, transcripts and providers, and back. It's pure, and tested.
+- Subagent sessions are the engine's child threads (`lineage.relationshipToParent === "subagent"`). A harness's own subagents are created by their provider (`creationSource === "provider"`); delegated ones by T3's `delegated_task.request` command, which the tool server (`apps/server/src/mcp`, served at `/mcp`) sends when an agent calls `delegate_task`. The provider session manager gives each thread's provider session a credential for that server, and the Claude and OpenCode adapters register it as the `simplcode` MCP server.
 - `watch` re-reads the thread whenever its stored events move on (at most every 50 ms) and sends only the entries that changed, so a transcript is always exactly the translation of the engine's current state.
 
 Nothing from the engine (projects, threads, runs, environments, provider instances, runtime modes) crosses the interface. The engine's concepts stay inside the server, where it can be shrunk or replaced without touching clients.
@@ -118,6 +138,8 @@ Nothing from the engine (projects, threads, runs, environments, provider instanc
 Providers plug in beneath the engine through its driver system, and each adapter's behaviour and quirks are documented in [providers/](providers/README.md). A provider's id is its driver's (`claude`, `opencode`, `antigravity`); only each driver's default instance is offered.
 
 ## Known limits
+
+- Antigravity doesn't get the tool server yet, so its agents can't delegate. T3 attached it through the Agent Client Protocol's MCP support, which Simplcode's ACP adapter no longer has.
 
 - A transcript shows a thread's most recent history window, as T3's own snapshots do.
 - Uploads not sent within the server's lifetime are forgotten.

@@ -11,6 +11,16 @@ export const Session = Schema.Struct({
   status: SessionStatus,
   model: ModelChoice,
   access: Access,
+  /**
+   * The session this one is a subagent of, or null for a top-level session.
+   * Subagent sessions stay out of `list`; their parent's transcript links them.
+   */
+  parentId: Schema.NullOr(SessionId),
+  /**
+   * Whether `send` reaches the agent. False for a harness's own subagent
+   * (such as Claude's Agent tool), which only its provider drives.
+   */
+  takesMessages: Schema.Boolean,
   createdAt: Schema.String,
   updatedAt: Schema.String,
 });
