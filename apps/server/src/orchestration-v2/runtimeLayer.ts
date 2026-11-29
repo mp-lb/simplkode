@@ -4,7 +4,6 @@ import * as Layer from "effect/Layer";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as OrchestrationCommandReceipts from "../persistence/OrchestrationCommandReceipts.ts";
 import * as OrchestrationEventStore from "../persistence/OrchestrationEventStore.ts";
-import * as McpAppModelContext from "../mcpApps/McpAppModelContext.ts";
 import * as PreviewAgentActivity from "../preview/PreviewAgentActivity.ts";
 import * as TextGeneration from "../textGeneration/TextGeneration.ts";
 import * as ProviderAuthService from "../provider/ProviderAuthService.ts";
@@ -129,11 +128,7 @@ const layerCommandOutputHubProvided = CommandOutputHub.layer.pipe(
   Layer.provide(Layer.merge(layerEventSink, ProjectionStore.layer)),
 );
 
-// Simplcode: T3's tool server for agents isn't served, so sessions don't attach it, and agents
-// aren't told about T3 tools they don't have.
-const layerProviderSessionManagerProvided = ProviderSessionManager.layerWithOptions({
-  configureMcp: false,
-}).pipe(
+const layerProviderSessionManagerProvided = ProviderSessionManager.layer.pipe(
   Layer.provide(
     Layer.mergeAll(
       layerCommandOutputHubProvided,
@@ -154,7 +149,6 @@ const layerProviderAuthServiceProvided = ProviderAuthService.layer.pipe(
 const layerRunExecutionServiceProvided = RunExecutionService.layer.pipe(
   Layer.provide(
     Layer.mergeAll(
-      McpAppModelContext.layer,
       PreviewAgentActivity.layer,
       layerCheckpointServiceProvided,
       layerEventSink,
@@ -188,7 +182,6 @@ const layerProviderTurnControlServiceProvided = ProviderTurnControlService.layer
   Layer.provide(
     Layer.mergeAll(
       layerEventSink,
-      McpAppModelContext.layer,
       ProjectionStore.layer,
       layerProviderSessionManagerProvided,
     ),

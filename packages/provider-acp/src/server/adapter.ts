@@ -36,19 +36,8 @@ import {
 } from "@mp-lb/simplcode-contracts";
 import { AgentScope, AgentScopeThreadId } from "@mp-lb/simplcode-shared/AgentScope";
 import { parseGrepOutput } from "@mp-lb/simplcode-shared/grepOutput";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
-import { HTML_RENDER_TOOL_NAME } from "@mp-lb/simplcode-shared/htmlRender";
 import { modelSelectionsEqual } from "@mp-lb/simplcode-shared/model";
-import { type SelfInvocation, selfInvocationArgs } from "@mp-lb/simplcode-shared/nodeRuntime";
-import { resolveT3McpToolId } from "@mp-lb/simplcode-shared/t3McpToolPresentation";
-import {
-  compactDynamicToolOutput,
-  compactT3McpToolOutput,
-  htmlRenderFromToolItem,
-  mcpToolResultOutput,
-  omitToolOutputImageData,
-  toolOutputImages,
-} from "@mp-lb/simplcode-shared/toolOutput";
+import { mcpToolResultOutput } from "@mp-lb/simplcode-shared/toolOutput";
 import { FILE_HEADERS_ONLY, formatPatch, structuredPatch } from "diff";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
@@ -82,10 +71,7 @@ import {
 } from "@mp-lb/simplcode-shared/toolActivity";
 import { isWorkspaceImagePreviewPath } from "@mp-lb/simplcode-shared/mediaPreview";
 import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
-import { makeAcpMcpOverAcpBridge, type AcpMcpOverAcpBridge } from "./mcpOverAcpBridge.ts";
 import { mcpToolPresentation } from "@mp-lb/simplcode-provider-core/server/mcpToolPresentation";
-import * as McpProviderSessions from "@mp-lb/simplcode-provider-core/server/McpProviderSessions";
-import * as McpProviderSession from "@mp-lb/simplcode-provider-core/server/mcpSession";
 import {
   applyAcpAgentTerminalUpdate,
   MAX_AGENT_TERMINAL_OUTPUT_CHARS,
@@ -134,10 +120,6 @@ import {
   flattenSelectChoices,
 } from "./sessionConfig.ts";
 import * as AcpSessionRuntime from "./AcpSessionRuntime.ts";
-import {
-  t3AcpPromptWithInstructions,
-  type T3AcpInstructionState,
-} from "@mp-lb/simplcode-provider-core/server/orchestrationInstructions";
 import { buildRuntimeInstructions } from "@mp-lb/simplcode-provider-core/server/runtimeInstructions";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
 import type * as ProviderContinuationRequests from "@mp-lb/simplcode-provider-core/server/ProviderContinuationRequests";
@@ -180,35 +162,6 @@ function isAgentBusyPromptError(error: EffectAcpErrors.AcpError): boolean {
   return (
     error._tag === "AcpRequestError" && error.errorMessage.startsWith("Agent is already processing")
   );
-}
-
-type AcpAppContextEntry = NonNullable<
-  ProviderAdapter.ProviderAdapterV2TurnInput["appContext"]
->[number];
-
-function formatAcpAppContextEntry(entry: AcpAppContextEntry): string {
-  const updatedAt = entry.updatedAt === undefined ? "" : ` updated_at="${entry.updatedAt}"`;
-  return `<external_${entry.key}${updatedAt}>${entry.text}</external_${entry.key}>`;
-}
-
-function unsentAcpAppContext(
-  appContext: ProviderAdapter.ProviderAdapterV2TurnInput["appContext"],
-  seen: ReadonlyMap<string, string> | undefined,
-  isNativeSlashCommand: boolean,
-): ReadonlyArray<AcpAppContextEntry> {
-  if (isNativeSlashCommand || appContext === undefined || appContext.length === 0) return [];
-  return appContext.filter((entry) => seen?.get(entry.key) !== entry.text);
-}
-
-function mergeAcpAppContext(
-  base: ReadonlyMap<string, string> | undefined,
-  entries: ReadonlyArray<AcpAppContextEntry>,
-): ReadonlyMap<string, string> {
-  const merged = new Map(base);
-  for (const entry of entries) {
-    merged.set(entry.key, entry.text);
-  }
-  return merged;
 }
 
 function sendPromptWhenIdle<A>(
@@ -265,8 +218,6 @@ export interface AcpAdapterV2RuntimeInput {
   readonly runtimePolicy: ProviderAdapter.ProviderAdapterV2RuntimePolicy;
   readonly extraRoots?: ReadonlyArray<string>;
   readonly mcpServers: ReadonlyArray<EffectAcpSchema.McpServer>;
-  readonly acpMcpServers?: ReadonlyArray<EffectAcpSchema.McpServer>;
-  readonly httpMcpServers?: ReadonlyArray<EffectAcpSchema.McpServer>;
   readonly processEnvironment?: NodeJS.ProcessEnv;
   readonly resumeSessionId?: string;
   readonly interruptPromptOnCancel?: boolean;
@@ -463,7 +414,7 @@ export interface AcpAdapterV2Flavor {
   >;
   readonly requiresSignIn?: (cause: unknown) => boolean;
   /**
-   * Runs before attachment paths, T3 instructions and native slash-command detection,
+   * Runs before attachment paths and native slash-command detection,
    * so a rewrite can turn the user's text into a native command.
    */
   readonly rewriteUserText?: (
@@ -476,12 +427,6 @@ export interface AcpAdapterV2Flavor {
   readonly clientCapabilitiesMeta?: NonNullable<
     EffectAcpSchema.InitializeRequest["clientCapabilities"]
   >["_meta"];
-  readonly mcpOverHttp?: boolean;
-  /**
-   * The agent has no tool search of its own, so T3 lists optional tools on demand.
-   * `"proxy"` keeps a fixed core set plus `tool_search` and `tool_call` for agents that freeze tools per turn.
-   */
-  readonly deferMcpTools?: boolean | "proxy";
   readonly normalizeSessionUpdate?: (
     notification: EffectAcpSchema.SessionNotification,
   ) => EffectAcpSchema.SessionNotification;
@@ -885,7 +830,6 @@ export type AcpSubagentTranscriptEntry = (
 export interface AcpAdapterV2Options {
   readonly instanceId: ProviderInstanceId;
   readonly flavor: AcpAdapterV2Flavor;
-  readonly selfInvocation: SelfInvocation;
   readonly clientTerminals?: {
     readonly environment?: NodeJS.ProcessEnv;
     readonly shellCommands?: boolean;
@@ -1065,127 +1009,11 @@ function negotiatedCapabilities(
   };
 }
 
-interface AcpMcpContext {
-  readonly servers: ReadonlyArray<EffectAcpSchema.McpServer>;
-  readonly acpServers: ReadonlyArray<EffectAcpSchema.McpServer>;
-  readonly httpServers: ReadonlyArray<EffectAcpSchema.McpServer>;
-  readonly processEnvironment?: NodeJS.ProcessEnv;
-  readonly endpoint?: string;
-  readonly authorization?: string;
-  /** Only proxy mode reaches the stdio and MCP-over-ACP bridges; Copilot lists every tool there. */
-  readonly bridgeToolExposure?: McpProviderSession.McpToolExposureMode;
-}
-
-function mcpToolExposureMode(
-  deferMcpTools: boolean | "proxy" | undefined,
-): McpProviderSession.McpToolExposureMode | undefined {
-  if (deferMcpTools === "proxy") return "deferred-proxy";
-  return deferMcpTools === true ? "deferred" : undefined;
-}
-
-// A GUI-subsystem executable (packaged Windows desktop) does not hold the console, so PowerShell
-// neither waits for it nor captures its output or exit code; cmd.exe running a batch file does.
-// cmd.exe decodes batch files with the console code page, so paths come from the (UTF-16) environment.
-const ACP_MCP_CALL_LAUNCHER = [
-  "@echo off",
-  "setlocal EnableExtensions DisableDelayedExpansion",
-  'set "ELECTRON_RUN_AS_NODE=1"',
-  "if not defined T3_ACP_MCP_ENTRYPOINT goto packaged",
-  '"%T3_ACP_MCP_NODE%" "%T3_ACP_MCP_ENTRYPOINT%" acp-mcp-call %*',
-  "exit /b %errorlevel%",
-  ":packaged",
-  '"%T3_ACP_MCP_NODE%" acp-mcp-call %*',
-  "",
-].join("\r\n");
-
-const writeAcpMcpCallLauncher = Effect.fn("AcpAdapterV2.writeAcpMcpCallLauncher")(function* (
-  stateDir: string,
-) {
-  if (!(yield* HostProcess.isWindows)) return undefined;
-  const fileSystem = yield* FileSystem.FileSystem;
-  const dir = `${stateDir}\\acp`;
-  const launcherPath = `${dir}\\acp-mcp-call.cmd`;
-  return yield* fileSystem.makeDirectory(dir, { recursive: true }).pipe(
-    Effect.andThen(fileSystem.writeFileString(launcherPath, ACP_MCP_CALL_LAUNCHER)),
-    Effect.as(launcherPath),
-    Effect.catch((error) =>
-      Effect.logWarning("Could not write the ACP terminal tool launcher.", error).pipe(
-        Effect.as(undefined),
-      ),
-    ),
-  );
-});
-
-function acpMcpContext(
-  session: McpProviderSession.McpProviderSessionConfig | undefined,
-  self: SelfInvocation,
-  mcpOverHttp: boolean | undefined,
-  deferMcpTools: boolean | "proxy" | undefined,
-  callLauncher: string | undefined,
-): AcpMcpContext {
-  if (session === undefined) {
-    return { servers: [], acpServers: [], httpServers: [] };
-  }
-  const exposure = mcpToolExposureMode(deferMcpTools);
-  const bridgeToolExposure = exposure === "deferred-proxy" ? exposure : undefined;
-  // codex-acp 1.2.0 and pi-acp drop injected HTTP servers, so HTTP is opt-in per flavor.
-  return {
-    servers: [
-      {
-        name: "t3-code",
-        command: self.command,
-        args: [...selfInvocationArgs(self, ["acp-mcp-bridge"])],
-        env: [
-          { name: "ELECTRON_RUN_AS_NODE", value: "1" },
-          { name: "T3_ACP_MCP_ENDPOINT", value: session.endpoint },
-          { name: "T3_ACP_MCP_AUTHORIZATION", value: session.authorizationHeader },
-          ...(bridgeToolExposure === undefined
-            ? []
-            : [{ name: "T3_ACP_MCP_TOOL_EXPOSURE", value: bridgeToolExposure }]),
-        ],
-      },
-    ],
-    acpServers: [{ type: "acp", name: "t3-code", serverId: "t3-code" }],
-    httpServers:
-      mcpOverHttp === true
-        ? [
-            {
-              type: "http",
-              name: "t3-code",
-              url: session.endpoint,
-              headers: [
-                { name: "Authorization", value: session.authorizationHeader },
-                ...(exposure === undefined
-                  ? []
-                  : [{ name: McpProviderSession.MCP_TOOL_EXPOSURE_HEADER, value: exposure }]),
-              ],
-            },
-          ]
-        : [],
-    endpoint: session.endpoint,
-    authorization: session.authorizationHeader,
-    ...(bridgeToolExposure === undefined ? {} : { bridgeToolExposure }),
-    processEnvironment: {
-      // The thread id every process the agent starts inherits, so a tool run
-      // from its shell can find its T3 thread. Claude and Codex sessions set
-      // the same variable (PortScanner.AGENT_THREAD_ENV; a string literal here
-      // because this package cannot reach apps/server).
-      T3CODE_THREAD_ID: session.threadId,
-      T3_ACP_MCP_ENDPOINT: session.endpoint,
-      T3_ACP_MCP_AUTHORIZATION: session.authorizationHeader,
-      T3_ACP_MCP_NODE: self.command,
-      ...(self.entrypoint === undefined ? {} : { T3_ACP_MCP_ENTRYPOINT: self.entrypoint }),
-      ...(callLauncher === undefined ? {} : { T3_ACP_MCP_CALL: callLauncher }),
-    },
-  };
-}
-
-function acpMcpActivation(context: AcpMcpContext) {
-  return {
-    mcpServers: context.servers,
-    acpMcpServers: context.acpServers,
-    httpMcpServers: context.httpServers,
-  };
+// Processes the agent starts inherit the thread id, so a tool run from its shell can find its
+// thread. Claude and Codex sessions set the same variable (PortScanner.AGENT_THREAD_ENV; a
+// string literal here because this package cannot reach apps/server).
+function acpThreadEnvironment(threadId: ThreadId | null): NodeJS.ProcessEnv | undefined {
+  return threadId === null ? undefined : { T3CODE_THREAD_ID: threadId };
 }
 
 function nativeThreadId(
@@ -1279,25 +1107,6 @@ function appendToolContentText(content: unknown, text: string): unknown[] {
     next.push({ type: "content", content: { type: "text", text } });
   }
   return next;
-}
-
-// Claims live until the turn ends; past this, recovered screenshots keep their details only.
-const MAX_RECOVERED_IMAGE_CHARS_PER_TURN = 32 * 1024 * 1024;
-
-function withinRecoveredImageBudget(
-  context: Pick<ActiveAcpTurn, "recoveredImageChars">,
-  output: unknown,
-): unknown {
-  const chars = toolOutputImages(output).reduce(
-    (total, image) => total + (image.data?.length ?? 0),
-    0,
-  );
-  if (chars === 0) return output;
-  if (context.recoveredImageChars + chars > MAX_RECOVERED_IMAGE_CHARS_PER_TURN) {
-    return omitToolOutputImageData(output);
-  }
-  context.recoveredImageChars += chars;
-  return output;
 }
 
 function acpMcpToolCallOutput(rawOutput: unknown): unknown {
@@ -1744,9 +1553,6 @@ interface ActiveAcpTurn {
   readonly completed: Deferred.Deferred<void, never>;
   readonly itemOrdinals: Map<string, number>;
   readonly outgoingPrompt?: ReadonlyArray<EffectAcpSchema.ContentBlock> | undefined;
-  appContextOffered?: ReadonlyMap<string, string> | undefined;
-  readonly appContextCommittedSequence: Map<string, number>;
-  appContextSequence: number;
   consumedPromptMessageId?: string;
   readonly user: ActiveTextStream;
   readonly assistant: ActiveTextStream;
@@ -1762,16 +1568,6 @@ interface ActiveAcpTurn {
   contextUsage: ThreadTokenUsageSnapshot | null;
   nativeMetadata: OrchestrationV2ProviderThreadNativeMetadata | null;
   readonly tools: Map<string, AcpToolCallState & { readonly backgroundCommandTaskId?: string }>;
-  /** Confirmed T3 MCP tool outputs keyed by `${toolCallId}\0${tool}\0${inputHash}`. */
-  readonly claimedToolResults: Map<string, unknown>;
-  /** Image characters recovered into `claimedToolResults` this turn. */
-  recoveredImageChars: number;
-  /** `${toolCallId}\0${tool}\0${inputHash}` keys that already drained a recorded MCP result. */
-  readonly drainedToolResultKeys: Set<string>;
-  /** `${toolCallId}\0${tool}\0${inputHash}` keys that reached terminal failure and must never do input-only recovery. */
-  readonly blockedInputRecoveryKeys: Set<string>;
-  /** `${toolCallId}\0${tool}\0${inputHash}` keys already tried for input-only recovery. */
-  readonly attemptedInputRecoveryKeys: Set<string>;
   /** Tools the agent failed after Stop; later updates keep them interrupted. */
   readonly stoppedToolCallIds: Set<string>;
   readonly toolUpdatesSkipped: Map<string, number>;
@@ -2360,22 +2156,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
   const agentScope = yield* AgentScope;
   const idAllocator = yield* IdAllocator.IdAllocatorV2;
   const host = yield* ProviderHost.ProviderHost;
-  const mcpSessions = yield* McpProviderSessions.McpProviderSessions;
-  yield* mcpSessions.recoversToolResultImages(options.instanceId);
-  const { flavor, selfInvocation: self } = options;
-  const callLauncher = yield* writeAcpMcpCallLauncher(host.paths.stateDir);
-  const readMcpContext = (threadId: ThreadId | null) =>
-    threadId === null
-      ? Effect.succeed(
-          acpMcpContext(undefined, self, flavor.mcpOverHttp, flavor.deferMcpTools, callLauncher),
-        )
-      : mcpSessions
-          .read(threadId)
-          .pipe(
-            Effect.map((session) =>
-              acpMcpContext(session, self, flavor.mcpOverHttp, flavor.deferMcpTools, callLauncher),
-            ),
-          );
+  const { flavor } = options;
   const driver = flavor.driver;
   const continuationRequests = options.continuationRequests;
 
@@ -2442,32 +2223,33 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           readonly sessionId: string | null;
         }
         let pendingTerminalEnvironment: PendingTerminalEnvironment | null = {
-          environment: (yield* readMcpContext(input.threadId)).processEnvironment,
+          environment: acpThreadEnvironment(input.threadId),
           claimUnknownSession: input.initialNativeThreadId === undefined,
           sessionId: input.initialNativeThreadId ?? null,
         };
         const prepareTerminalEnvironment = (
-          mcpContext: AcpMcpContext,
+          environment: NodeJS.ProcessEnv | undefined,
           sessionId?: string,
         ): void => {
           pendingTerminalEnvironment = {
-            environment: mcpContext.processEnvironment,
+            environment,
             claimUnknownSession: false,
             sessionId: sessionId ?? null,
           };
         };
-        const prepareClaimableTerminalEnvironment = (mcpContext: AcpMcpContext): void => {
+        const prepareClaimableTerminalEnvironment = (
+          environment: NodeJS.ProcessEnv | undefined,
+        ): void => {
           pendingTerminalEnvironment = {
-            environment: mcpContext.processEnvironment,
+            environment,
             claimUnknownSession: true,
             sessionId: null,
           };
         };
         const rememberTerminalEnvironment = (
           sessionId: string,
-          mcpContext: AcpMcpContext,
+          environment: NodeJS.ProcessEnv | undefined,
         ): void => {
-          const environment = mcpContext.processEnvironment;
           pendingTerminalEnvironment = null;
           if (environment === undefined) {
             terminalEnvironmentBySessionId.delete(sessionId);
@@ -2555,19 +2337,6 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             embeddedTerminalsByToolCallId.delete(oldest);
           }
         };
-        const embeddedTerminalCommands = (
-          sessionId: string,
-          toolCallId: string,
-        ): ReadonlyArray<string> =>
-          (
-            embeddedTerminalsByToolCallId.get(sessionScopedId(sessionId, toolCallId))
-              ?.terminalIds ?? []
-          ).flatMap((terminalId) => {
-            const command =
-              clientTerminals?.readCommandLine(terminalId) ??
-              agentTerminalsById.get(sessionScopedId(sessionId, terminalId))?.command;
-            return command === undefined ? [] : [command];
-          });
         // Client terminals run with server privileges; apply turn policy and prior user approvals.
         const clientPolicyGrants = makeAcpClientPolicyGrants();
         let latestRuntimePolicy: ProviderAdapter.ProviderAdapterV2RuntimePolicy =
@@ -2701,14 +2470,12 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
         const configuredRuntimeMode = yield* Ref.make<
           ProviderAdapter.ProviderAdapterV2RuntimePolicy["runtimeMode"] | null
         >(null);
-        const promptInstructionStates = yield* Ref.make(new Map<string, T3AcpInstructionState>());
         const promptRuntimeInstructions = yield* Ref.make(new Map<string, string>());
-        const deliveredAppContext = yield* Ref.make(new Map<string, ReadonlyMap<string, string>>());
         // Unique markers keep delayed prompt completions from clearing later compactions.
         const compactionMarkers = yield* Ref.make(new Map<string, symbol>());
         // ACP may patch a completed compaction again; each compaction id marks its session once.
         const completedCompactionIds = yield* Ref.make(new Set<string>());
-        // The next prompt in a compacted session resends T3's instructions and runtime notes.
+        // The next prompt in a compacted session resends the runtime notes.
         // Only root sessions get prompts, so a marker on a child session is never read.
         const markSessionCompacted = Effect.fn("AcpAdapterV2.markSessionCompacted")(function* (
           sessionId: string,
@@ -2726,17 +2493,6 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           yield* Ref.update(compactionMarkers, (current) =>
             new Map(current).set(sessionId, Symbol()),
           );
-          yield* Ref.update(deliveredAppContext, (current) => {
-            if (!current.has(sessionId)) return current;
-            const updated = new Map(current);
-            updated.delete(sessionId);
-            return updated;
-          });
-          const currentTurn = yield* Ref.get(activeTurn);
-          if (currentTurn !== null && currentTurn.nativeThreadId === sessionId) {
-            currentTurn.appContextOffered = undefined;
-            currentTurn.appContextCommittedSequence.clear();
-          }
         });
         const advertisedCommandNames = yield* SubscriptionRef.make(
           new Map<string, ReadonlySet<string>>(),
@@ -3307,7 +3063,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
         const makeRuntimeInput = (
           runtimeGeneration: number,
           agentRequests: Set<string>,
-          mcpContext: AcpMcpContext,
+          processEnvironment: NodeJS.ProcessEnv | undefined,
           resumeSessionId?: string,
           onTermination: AcpAdapterV2RuntimeInput["onTermination"] = () =>
             handleRuntimeTerminationAtGeneration(runtimeGeneration),
@@ -3318,12 +3074,8 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             ...(input.runtimePolicy.workspace === undefined
               ? {}
               : { extraRoots: input.runtimePolicy.workspace.extraRoots }),
-            mcpServers: mcpContext.servers,
-            acpMcpServers: mcpContext.acpServers,
-            httpMcpServers: mcpContext.httpServers,
-            ...(mcpContext.processEnvironment === undefined
-              ? {}
-              : { processEnvironment: mcpContext.processEnvironment }),
+            mcpServers: [],
+            ...(processEnvironment === undefined ? {} : { processEnvironment }),
             ...(resumeSessionId === undefined ? {} : { resumeSessionId }),
             interruptPromptOnCancel: flavor.interruptPromptOnCancel ?? false,
             clientCapabilities: {
@@ -3417,7 +3169,6 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
         };
         let runtimeScope: Scope.Closeable | undefined;
         let runtime!: AcpSessionRuntime.AcpSessionRuntime["Service"];
-        let runtimeMcpBridge: AcpMcpOverAcpBridge | undefined;
         yield* Effect.addFinalizer(() =>
           runtimeScope === undefined
             ? Effect.void
@@ -3906,7 +3657,6 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
               ? `${nativeTaskId}:tool:${toolCall.toolCallId}`
               : `${nativeTaskId}:session:${sessionId}:tool:${toolCall.toolCallId}`;
           const context = subagent.toolState;
-          const rootSessionId = yield* Ref.get(activeSessionId);
           subagent.toolSessionIds.set(key, sessionId);
           const previous = context.tools.get(key);
           if ("sessionUpdate" in toolCall) {
@@ -3930,14 +3680,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             !shouldPersistToolUpdate(context, key, previous, merged, merged.status)
           )
             return;
-          const mcpIdentity = extractMcpToolCallIdentity(merged, {
-            embeddedTerminalCommands: [
-              ...embeddedTerminalCommands(sessionId, toolCall.toolCallId),
-              ...(rootSessionId === null
-                ? []
-                : embeddedTerminalCommands(rootSessionId, toolCall.toolCallId)),
-            ],
-          });
+          const mcpIdentity = extractMcpToolCallIdentity(merged);
           const now = yield* DateTime.now;
           const status = projectedStatus ?? toolStatus(merged.status);
           const startedAt = context.toolStartedAt.get(key) ?? now;
@@ -5504,12 +5247,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             rawOutputRecord.type.trim().toLowerCase() === "bash" &&
             commandExitCode(rawOutput) !== undefined;
           const projectAsCommandExecution = inputVariant === "monitor" || outputIsBashResult;
-          const mcpIdentity = extractMcpToolCallIdentity(toolCall, {
-            embeddedTerminalCommands: embeddedTerminalCommands(
-              context.nativeThreadId,
-              toolCall.toolCallId,
-            ),
-          });
+          const mcpIdentity = extractMcpToolCallIdentity(toolCall);
           let turnItem: OrchestrationV2TurnItem;
           if (toolCall.toolCallId.startsWith("acp-compaction:")) {
             const summary =
@@ -5543,143 +5281,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             const toolName = `${mcpIdentity.server}.${mcpIdentity.tool}`;
             const input =
               mcpIdentity.input ?? unknownRecord(rawInputRecord?.arguments) ?? rawInputRecord ?? {};
-            let output = rawOutput === undefined ? undefined : acpMcpToolCallOutput(rawOutput);
-            const resolvedT3Tool = resolveT3McpToolId(toolName);
-            const isHtmlRender = resolvedT3Tool === HTML_RENDER_TOOL_NAME;
-            const isError =
-              compactDynamicToolOutput(output)?.isError === true ||
-              compactDynamicToolOutput(rawOutputRecord?.result)?.isError === true;
-            const callInputKey =
-              resolvedT3Tool !== null && !isHtmlRender
-                ? `${toolCall.toolCallId}\0${resolvedT3Tool}\0${McpProviderSessions.hashToolInput(input)}`
-                : undefined;
-            if (
-              status === "completed" &&
-              resolvedT3Tool !== null &&
-              callInputKey !== undefined &&
-              isError
-            ) {
-              // Unwrapping `{ result: { isError: true, content/structuredContent } }` drops the
-              // error flag (and diagnostic content when structuredContent is also present);
-              // preserve the diagnostic error envelope and remember it across summary replays.
-              const rawResult = unknownRecord(rawOutputRecord?.result);
-              if (compactDynamicToolOutput(output)?.isError !== true) {
-                output =
-                  rawResult !== undefined && compactDynamicToolOutput(rawResult)?.isError === true
-                    ? rawResult
-                    : output === undefined
-                      ? { isError: true }
-                      : Array.isArray(output)
-                        ? { isError: true, content: output }
-                        : typeof output === "object" && output !== null
-                          ? { ...(output as Record<string, unknown>), isError: true }
-                          : { isError: true, content: [{ type: "text", text: String(output) }] };
-              }
-              context.blockedInputRecoveryKeys.add(callInputKey);
-              context.claimedToolResults.set(callInputKey, output);
-            }
-            if (
-              resolvedT3Tool !== null &&
-              (status === "failed" || (status === "completed" && isError))
-            ) {
-              // A failed call may have completed on T3's MCP server before the provider lost its result.
-              if (isHtmlRender) {
-                if (previous?.status !== "failed" && previous?.status !== "completed") {
-                  yield* mcpSessions.takeHtmlRender(
-                    context.input.threadId,
-                    input,
-                    htmlRenderFromToolItem({ toolName, output }),
-                  );
-                }
-              } else if (callInputKey !== undefined) {
-                const reportedError = compactT3McpToolOutput(resolvedT3Tool, output);
-                context.blockedInputRecoveryKeys.add(callInputKey);
-                // Only drain when the failed call reported an explicit output to match;
-                // a bare failure without output must not consume a sibling's cached record.
-                if (
-                  !context.drainedToolResultKeys.has(callInputKey) &&
-                  reportedError !== undefined
-                ) {
-                  const drained = yield* mcpSessions.takeToolResult(
-                    context.input.threadId,
-                    resolvedT3Tool,
-                    input,
-                    reportedError,
-                  );
-                  if (drained !== undefined) {
-                    context.drainedToolResultKeys.add(callInputKey);
-                  }
-                }
-              }
-            }
-            if (status === "completed" && isHtmlRender && !isError) {
-              const reportedPage = htmlRenderFromToolItem({ toolName, output });
-              // Antigravity replaces MCP results with summaries, including on repeated completions.
-              const previousPage = htmlRenderFromToolItem({
-                toolName,
-                output: acpMcpToolCallOutput(previous?.data.rawOutput ?? previous?.data.content),
-              });
-              const page = reportedPage
-                ? yield* mcpSessions.takeHtmlRender(context.input.threadId, input, reportedPage)
-                : (previousPage ??
-                  (yield* mcpSessions.takeHtmlRender(context.input.threadId, input)));
-              if (reportedPage === undefined && page !== undefined) {
-                output = { htmlRender: page };
-                context.tools.set(toolCall.toolCallId, {
-                  ...toolCall,
-                  data: { ...toolCall.data, rawOutput: output },
-                });
-              }
-            }
-            if (
-              status === "completed" &&
-              resolvedT3Tool !== null &&
-              callInputKey !== undefined &&
-              !isError
-            ) {
-              const reportedOutput = compactT3McpToolOutput(resolvedT3Tool, output);
-              // ACP runtimes may omit or summarize MCP results, including across repeated or
-              // interleaved in_progress updates. Claims are keyed by (callId, tool, inputHash).
-              const claimedOutput = context.claimedToolResults.get(callInputKey);
-              if (reportedOutput !== undefined) {
-                context.claimedToolResults.set(callInputKey, reportedOutput);
-                if (!context.drainedToolResultKeys.has(callInputKey)) {
-                  const drained = yield* mcpSessions.takeToolResult(
-                    context.input.threadId,
-                    resolvedT3Tool,
-                    input,
-                    reportedOutput,
-                  );
-                  if (drained !== undefined) {
-                    context.drainedToolResultKeys.add(callInputKey);
-                  }
-                }
-              } else {
-                let recoveredOutput = claimedOutput;
-                if (
-                  recoveredOutput === undefined &&
-                  projectedStatus === undefined &&
-                  !context.blockedInputRecoveryKeys.has(callInputKey) &&
-                  !context.attemptedInputRecoveryKeys.has(callInputKey)
-                ) {
-                  context.attemptedInputRecoveryKeys.add(callInputKey);
-                  recoveredOutput = yield* mcpSessions.takeToolResult(
-                    context.input.threadId,
-                    resolvedT3Tool,
-                    input,
-                    undefined,
-                  );
-                  if (recoveredOutput !== undefined) {
-                    context.drainedToolResultKeys.add(callInputKey);
-                    recoveredOutput = withinRecoveredImageBudget(context, recoveredOutput);
-                  }
-                }
-                if (recoveredOutput !== undefined) {
-                  context.claimedToolResults.set(callInputKey, recoveredOutput);
-                  output = recoveredOutput;
-                }
-              }
-            }
+            const output = rawOutput === undefined ? undefined : acpMcpToolCallOutput(rawOutput);
             turnItem = {
               ...base,
               title: null,
@@ -7376,16 +6978,10 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           ),
         );
 
-        const cancelPendingRuntimeRequests = Effect.fnUntraced(function* (
-          options: { readonly stopMcpCalls: boolean } = { stopMcpCalls: true },
-        ) {
+        const cancelPendingRuntimeRequests = Effect.fnUntraced(function* () {
           const waiting = turnAttached;
           turnAttached = yield* Deferred.make<boolean>();
           yield* Deferred.succeed(waiting, false);
-          // session/cancel does not end the agent's MCP calls; T3 runs them, so it stops them.
-          if (options.stopMcpCalls && runtimeMcpBridge !== undefined) {
-            yield* runtimeMcpBridge.stopCalls;
-          }
           const requests = yield* Ref.modify(pendingRuntimeRequests, (current) => [
             [...current.values()],
             new Map<string, PendingRuntimeRequest>(),
@@ -7912,33 +7508,6 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           yield* targetRuntime.handleTerminalRelease(clientTerminals.release);
         });
 
-        const wireAcpRuntimeMcpHandlers = Effect.fnUntraced(function* (
-          targetRuntime: AcpSessionRuntime.AcpSessionRuntime["Service"],
-          mcpBridge: AcpMcpOverAcpBridge | undefined,
-        ) {
-          if (mcpBridge === undefined) return;
-          const mapMcpBridgeError = Effect.mapError(
-            (error: Error) =>
-              new EffectAcpErrors.AcpRequestError({
-                code: -32603,
-                errorMessage: error.message,
-                cause: error,
-              }),
-          );
-          yield* targetRuntime.handleMcpConnect((request) =>
-            mcpBridge.connect(request).pipe(mapMcpBridgeError),
-          );
-          yield* targetRuntime.handleMcpMessage((request) =>
-            mcpBridge.message(request).pipe(mapMcpBridgeError),
-          );
-          yield* targetRuntime.handleMcpNotification((request) =>
-            mcpBridge.notification(request).pipe(mapMcpBridgeError),
-          );
-          yield* targetRuntime.handleMcpDisconnect((request) =>
-            mcpBridge.disconnect(request).pipe(mapMcpBridgeError),
-          );
-        });
-
         // The adopted response never passes through the raw session-update
         // handler, so this is its one catalog publication.
         const adoptLateSessionSetup = Effect.fnUntraced(function* (
@@ -7965,7 +7534,6 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           handlerOptions: {
             readonly sessionUpdates?: boolean;
             readonly terminals?: boolean;
-            readonly mcp?: boolean;
             readonly scope?: Scope.Scope;
           } = {},
         ) {
@@ -8018,9 +7586,6 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                 ),
               );
             }
-          }
-          if (handlerOptions.mcp !== false) {
-            yield* wireAcpRuntimeMcpHandlers(targetRuntime, runtimeMcpBridge);
           }
           if (handlerOptions.terminals !== false) {
             yield* wireAcpRuntimeTerminalHandlers(targetRuntime);
@@ -8455,23 +8020,6 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           }
         });
 
-        const makeRuntimeMcpBridge = Effect.fnUntraced(function* (
-          mcpContext: AcpMcpContext,
-          scope: Scope.Scope,
-        ) {
-          if (mcpContext.endpoint === undefined || mcpContext.authorization === undefined) {
-            return undefined;
-          }
-          const mcpBridge = yield* makeAcpMcpOverAcpBridge({
-            endpoint: mcpContext.endpoint,
-            authorization: mcpContext.authorization,
-            toolExposure: mcpContext.bridgeToolExposure,
-            allocateConnectionId: random.uuidV4(),
-          });
-          yield* Scope.addFinalizer(scope, mcpBridge.dispose);
-          return mcpBridge;
-        });
-
         const spawnAcpRuntime = Effect.fnUntraced(function* (
           threadId: ThreadId | null,
           resumeSessionId?: string,
@@ -8480,13 +8028,16 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             yield* Scope.close(runtimeScope, Exit.void);
           }
           runtimeScope = yield* Scope.make();
-          const mcpContext = yield* readMcpContext(threadId);
-          runtimeMcpBridge = yield* makeRuntimeMcpBridge(mcpContext, runtimeScope);
           const runtimeGeneration = yield* Ref.get(runtimeCallbackGeneration);
           openAgentRequests = new Set();
           runtime = yield* flavor
             .makeRuntime(
-              makeRuntimeInput(runtimeGeneration, openAgentRequests, mcpContext, resumeSessionId),
+              makeRuntimeInput(
+                runtimeGeneration,
+                openAgentRequests,
+                acpThreadEnvironment(threadId),
+                resumeSessionId,
+              ),
             )
             .pipe(
               Effect.provideService(Scope.Scope, runtimeScope),
@@ -8558,16 +8109,13 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             Effect.sync(() => {
               stagedSessionUpdates.push(notification);
             });
-          let replacementMcpBridge: AcpMcpOverAcpBridge | undefined;
           const startup = Effect.gen(function* () {
-            const mcpContext = yield* readMcpContext(threadId);
-            replacementMcpBridge = yield* makeRuntimeMcpBridge(mcpContext, replacementScope);
             const replacementRuntime = yield* flavor
               .makeRuntime(
                 makeRuntimeInput(
                   replacementGeneration,
                   replacementAgentRequests,
-                  mcpContext,
+                  acpThreadEnvironment(threadId),
                   undefined,
                   handleCandidateTermination,
                 ),
@@ -8582,7 +8130,6 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             yield* replacementRuntime.handleSessionUpdate((notification) =>
               Effect.suspend(() => handleCandidateSessionUpdate(notification)),
             );
-            yield* wireAcpRuntimeMcpHandlers(replacementRuntime, replacementMcpBridge);
             const started = yield* replacementRuntime.start();
             return { replacementRuntime, started };
           });
@@ -8612,7 +8159,6 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                     {
                       sessionUpdates: false,
                       terminals: false,
-                      mcp: false,
                       scope: replacementScope,
                     },
                   );
@@ -8629,11 +8175,10 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                   yield* quarantineNativeTransportAtGeneration(previousGeneration);
                   runtime = replacementExit.value.replacementRuntime;
                   runtimeScope = replacementScope;
-                  runtimeMcpBridge = replacementMcpBridge;
                   openAgentRequests = replacementAgentRequests;
                   yield* Ref.set(runtimeCallbackGeneration, replacementGeneration);
                   prepareTerminalEnvironment(
-                    yield* readMcpContext(threadId),
+                    acpThreadEnvironment(threadId),
                     replacementExit.value.started.sessionId,
                   );
                   yield* wireAcpRuntimeTerminalHandlers(replacementExit.value.replacementRuntime);
@@ -8694,15 +8239,13 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             threadId: ThreadId | null,
             candidate: AcpSessionRuntime.AcpSessionRuntimeStartResult,
           ) {
-            rememberTerminalEnvironment(candidate.sessionId, yield* readMcpContext(threadId));
+            rememberTerminalEnvironment(candidate.sessionId, acpThreadEnvironment(threadId));
             yield* Ref.set(runtimeRestartRequired, false);
             yield* Ref.set(activeSessionId, candidate.sessionId);
             yield* setActiveSessionSetup(candidate);
             yield* Ref.set(activeSelection, null);
             yield* Ref.set(activeInteractionMode, null);
-            yield* Ref.set(promptInstructionStates, new Map());
             yield* Ref.set(promptRuntimeInstructions, new Map());
-            yield* Ref.set(deliveredAppContext, new Map());
             yield* Ref.set(compactionMarkers, new Map());
             yield* Ref.set(completedCompactionIds, new Set());
             yield* Ref.set(snapshot, emptySnapshotState());
@@ -8755,13 +8298,13 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
               });
               itemIdentityVersion = 2;
               yield* Ref.set(runtimeRestartRequired, false);
-              prepareClaimableTerminalEnvironment(yield* readMcpContext(input.threadId));
+              prepareClaimableTerminalEnvironment(acpThreadEnvironment(input.threadId));
               return yield* startAcpRuntime(input.threadId);
             });
         yield* Ref.set(activeSessionId, started.sessionId);
         yield* Ref.set(loadingSessionId, null);
         yield* setActiveSessionSetup(started);
-        rememberTerminalEnvironment(started.sessionId, yield* readMcpContext(input.threadId));
+        rememberTerminalEnvironment(started.sessionId, acpThreadEnvironment(input.threadId));
         yield* runtime.drainEvents;
         const steersWithPrompt = flavor.steersWithPrompt?.(started.initializeResult) === true;
         const capabilities = negotiatedCapabilities(
@@ -8789,9 +8332,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           if (initialFailure !== undefined) {
             return yield* initialFailure;
           }
-          const mcpContext = yield* readMcpContext(threadId);
-          const activationOptions = acpMcpActivation(mcpContext);
-          prepareTerminalEnvironment(mcpContext, sessionId);
+          prepareTerminalEnvironment(acpThreadEnvironment(threadId), sessionId);
           yield* Ref.set(loadingSessionId, sessionId);
           const activated = yield* Effect.gen(function* () {
             if (!canLoadSession && !canResumeSession) {
@@ -8802,13 +8343,13 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             }
             yield* reportStartupPhase("resume");
             return canLoadSession
-              ? yield* runtime.loadSession(sessionId, activationOptions)
-              : yield* runtime.resumeSession(sessionId, activationOptions);
+              ? yield* runtime.loadSession(sessionId)
+              : yield* runtime.resumeSession(sessionId);
           }).pipe(
             Effect.onError(() => Ref.set(loadingSessionId, null)),
             Effect.ensuring(Effect.suspend(() => reportStartupPhase(undefined))),
           );
-          rememberTerminalEnvironment(activated.sessionId, yield* readMcpContext(threadId));
+          rememberTerminalEnvironment(activated.sessionId, acpThreadEnvironment(threadId));
           return activated;
         });
 
@@ -8917,15 +8458,11 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             });
           }
           const configOptions = yield* runtime.getConfigOptions;
-          // A picked mode applies only when the flavor places it within the bound; an unknown mode
-          // could be the agent's own skip-approval mode. Modes known to be permission levels are
-          // also bounded by the thread's runtime mode, so model options cannot widen it.
+          // Modes known to be permission levels are bounded by the thread's runtime mode, so model
+          // options cannot widen it. A picked mode applies only when the flavor places it within
+          // that bound; an unknown mode could be the agent's own skip-approval mode.
           const ceiling =
-            flavor.runtimeModeForSessionMode === undefined ||
-            (runtimePolicy.maxRuntimeMode !== undefined &&
-              isRuntimeModeAbove(runtimePolicy.runtimeMode, runtimePolicy.maxRuntimeMode))
-              ? runtimePolicy.maxRuntimeMode
-              : runtimePolicy.runtimeMode;
+            flavor.runtimeModeForSessionMode === undefined ? undefined : runtimePolicy.runtimeMode;
           const isModeChoice = (id: string) =>
             id === ACP_SESSION_MODE_OPTION_ID ||
             configOptions.some(
@@ -9307,7 +8844,6 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
               terminalizeSubagents: directStopQuarantine,
             });
           }
-          yield* mcpSessions.clearToolResults(context.input.threadId);
           yield* closeTextStreams(context);
           // Ingestion may stop at turn.terminal, before a delayed flush would run.
           yield* textEmissionPermit.withPermit(
@@ -9715,14 +9251,6 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           turnInput: ProviderAdapter.ProviderAdapterV2TurnInput,
           sessionId: string,
         ) {
-          const mcpSession = yield* mcpSessions.read(turnInput.threadId);
-          const toolExposure = mcpToolExposureMode(flavor.deferMcpTools);
-          const instructionState = {
-            interactionMode: turnInput.runtimePolicy.interactionMode,
-            hasT3Mcp: mcpSession !== undefined,
-            hasDeviceTools: mcpSession?.capabilities?.has("device") === true,
-            ...(toolExposure === undefined ? {} : { toolExposure }),
-          } satisfies T3AcpInstructionState;
           const userText =
             flavor.rewriteUserText === undefined
               ? turnInput.message.text
@@ -9747,21 +9275,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           );
           // Read delivery state after the awaits above, so a compaction that lands
           // while the prompt is prepared still resends the notes in this prompt.
-          const previousInstructionState = (yield* Ref.get(promptInstructionStates)).get(sessionId);
           const compactionMarker = (yield* Ref.get(compactionMarkers)).get(sessionId);
-          const deliveredContext = (yield* Ref.get(deliveredAppContext)).get(sessionId);
-          const appContextEntries = unsentAcpAppContext(
-            turnInput.appContext,
-            deliveredContext,
-            isNativeSlashCommand,
-          );
-          const text = t3AcpPromptWithInstructions({
-            prompt: messageText,
-            state: instructionState,
-            ...(previousInstructionState === undefined || compactionMarker !== undefined
-              ? {}
-              : { previousState: previousInstructionState }),
-          });
           const runtimeInstructions = buildRuntimeInstructions({
             harness: flavor.runtimeHarness ?? driver,
             model: turnInput.modelSelection.model,
@@ -9772,7 +9286,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             !isNativeSlashCommand &&
             (compactionMarker !== undefined ||
               (yield* Ref.get(promptRuntimeInstructions)).get(sessionId) !== runtimeInstructions);
-          const promptText = flavor.buildAttachmentPrompt ? text.trim() : text;
+          const promptText = flavor.buildAttachmentPrompt ? messageText.trim() : messageText;
           const prompt: Array<EffectAcpSchema.ContentBlock> =
             promptText.length > 0 ? [{ type: "text", text: promptText }] : [];
           prompt.push(...attachmentBlocks);
@@ -9782,22 +9296,12 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
               detail: "ACP turn requires non-empty text or attachments",
             });
           }
-          if (appContextEntries.length > 0) {
-            prompt.unshift(
-              ...appContextEntries.map((entry) => ({
-                type: "text" as const,
-                text: formatAcpAppContextEntry(entry),
-              })),
-            );
-          }
           if (sendRuntimeInstructions) {
             prompt.push({ type: "text", text: runtimeInstructions });
           }
           return {
             prompt,
-            instructionState: text === messageText ? undefined : instructionState,
             runtimeInstructions: sendRuntimeInstructions ? runtimeInstructions : undefined,
-            appContextEntries,
             compactionMarker,
           };
         });
@@ -9814,45 +9318,12 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           yield* resetPublishedCatalogKey;
           yield* Ref.set(activeSelection, null);
           yield* Ref.set(activeInteractionMode, null);
-          // A failed prompt may have been dropped, so the fresh runtime sends T3's notes again.
-          yield* Ref.set(promptInstructionStates, new Map());
+          // A failed prompt may have been dropped, so the fresh runtime sends the notes again.
           yield* Ref.set(promptRuntimeInstructions, new Map());
-          yield* Ref.set(deliveredAppContext, new Map());
           yield* Ref.set(compactionMarkers, new Map());
           yield* Ref.set(completedCompactionIds, new Set());
           yield* Ref.set(snapshot, emptySnapshotState());
           return true;
-        });
-
-        const commitAcpAppContext = Effect.fnUntraced(function* (input: {
-          readonly context: ActiveAcpTurn;
-          readonly entries: ReadonlyArray<AcpAppContextEntry>;
-          readonly compactionMarker: symbol | undefined;
-          readonly sequence: number;
-        }) {
-          if (input.entries.length === 0) return;
-          if (
-            (yield* Ref.get(compactionMarkers)).get(input.context.nativeThreadId) !==
-            input.compactionMarker
-          ) {
-            return;
-          }
-          const freshEntries = input.entries.filter(
-            (entry) =>
-              (input.context.appContextCommittedSequence.get(entry.key) ?? 0) < input.sequence,
-          );
-          if (freshEntries.length === 0) return;
-          for (const entry of freshEntries) {
-            input.context.appContextCommittedSequence.set(entry.key, input.sequence);
-          }
-          yield* Ref.update(deliveredAppContext, (current) => {
-            const updated = new Map(current);
-            updated.set(
-              input.context.nativeThreadId,
-              mergeAcpAppContext(current.get(input.context.nativeThreadId), freshEntries),
-            );
-            return updated;
-          });
         });
 
         /** Follows a turn's `session/prompt`; a prompt-steer's prompt supersedes the one before. */
@@ -9867,28 +9338,11 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
               | Effect.Success<ReturnType<NonNullable<AcpAdapterV2Flavor["watchPromptOutcome"]>>>
               | undefined;
             readonly promptParts: Effect.Success<ReturnType<typeof resolvePromptParts>> | null;
-            readonly appContext?:
-              | {
-                  readonly entries: ReadonlyArray<AcpAppContextEntry>;
-                  readonly offered: ReadonlyMap<string, string> | undefined;
-                  readonly before: ReadonlyMap<string, string> | undefined;
-                  readonly compactionMarker: symbol | undefined;
-                  readonly sequence: number;
-                }
-              | undefined;
             readonly compactSession: AcpAdapterV2Flavor["compactSession"];
           },
         ): Effect.Effect<void> => {
           const sequence = ++context.promptSequence;
           const superseded = () => context.promptSequence !== sequence;
-          const rollbackOfferedAppContext = () => {
-            if (
-              settle.appContext?.offered !== undefined &&
-              context.appContextOffered === settle.appContext.offered
-            ) {
-              context.appContextOffered = settle.appContext.before;
-            }
-          };
           return prompt(superseded).pipe(
             // Settle the wire before the completion callback's permit so a settled-soft
             // Stop sees the native return. Capture usage only before finalize: a late
@@ -9919,35 +9373,14 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                     result.stopReason !== "error"
                   ) {
                     const promptParts = settle.promptParts;
-                    yield* Ref.update(promptInstructionStates, (current) => {
-                      if (promptParts?.instructionState === undefined) return current;
-                      const updated = new Map(current);
-                      updated.set(context.nativeThreadId, promptParts.instructionState);
-                      return updated;
-                    });
                     yield* Ref.update(promptRuntimeInstructions, (current) => {
                       if (promptParts?.runtimeInstructions === undefined) return current;
                       const updated = new Map(current);
                       updated.set(context.nativeThreadId, promptParts.runtimeInstructions);
                       return updated;
                     });
-                    if (
-                      !context.interrupted &&
-                      !(context.finalized && context.finalizedStatus !== "completed")
-                    ) {
-                      if (settle.appContext !== undefined) {
-                        yield* commitAcpAppContext({
-                          context,
-                          entries: settle.appContext.entries,
-                          compactionMarker: settle.appContext.compactionMarker,
-                          sequence: settle.appContext.sequence,
-                        });
-                      }
-                    } else {
-                      rollbackOfferedAppContext();
-                    }
                     yield* Ref.update(compactionMarkers, (current) => {
-                      if (promptParts?.instructionState === undefined) return current;
+                      if (promptParts?.runtimeInstructions === undefined) return current;
                       const observedMarker = promptParts.compactionMarker;
                       if (
                         observedMarker === undefined ||
@@ -9958,8 +9391,6 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                       updated.delete(context.nativeThreadId);
                       return updated;
                     });
-                  } else {
-                    rollbackOfferedAppContext();
                   }
                   if (context.finalized || followsAgentWorkState || superseded()) return;
                   // ACP v2 reports a failed prompt through its idle stop reason, not an RPC error.
@@ -10081,7 +9512,6 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
               runRuntimeCallbackAtGeneration(
                 settle.generation,
                 Effect.gen(function* () {
-                  rollbackOfferedAppContext();
                   if (context.finalized || superseded()) return;
                   const error = Cause.findError(cause);
                   // Native close rejects prompts cancelled before insertion with -32800.
@@ -10285,29 +9715,12 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                 (yield* Ref.get(activeSessionSetup))?.initializeResult.protocolVersion === 2
                   ? promptParts?.prompt
                   : undefined,
-              appContextOffered:
-                promptParts !== null &&
-                promptParts.appContextEntries.length > 0 &&
-                (yield* Ref.get(compactionMarkers)).get(requestedSessionId) ===
-                  promptParts.compactionMarker
-                  ? mergeAcpAppContext(
-                      (yield* Ref.get(deliveredAppContext)).get(requestedSessionId),
-                      promptParts.appContextEntries,
-                    )
-                  : undefined,
-              appContextCommittedSequence: new Map(),
-              appContextSequence: 0,
               user: { current: null, nextSegment: 0, closedNamedSegments: new Map() },
               assistant: { current: null, nextSegment: 0, closedNamedSegments: new Map() },
               reasoning: { current: null, nextSegment: 0, closedNamedSegments: new Map() },
               contextUsage: rememberedContextUsage ?? turnInput.providerThread.contextUsage ?? null,
               nativeMetadata: initialNativeMetadata,
               tools: new Map(),
-              claimedToolResults: new Map(),
-              recoveredImageChars: 0,
-              drainedToolResultKeys: new Set(),
-              blockedInputRecoveryKeys: new Set(),
-              attemptedInputRecoveryKeys: new Set(),
               stoppedToolCallIds: new Set(),
               toolUpdatesSkipped: new Map(),
               toolStartedAt: new Map(),
@@ -10503,16 +9916,6 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             const compactSession = isCompactionMessage(turnInput.message)
               ? flavor.compactSession
               : undefined;
-            const initialAppContext =
-              promptParts !== null && promptParts.appContextEntries.length > 0
-                ? {
-                    entries: promptParts.appContextEntries,
-                    offered: context.appContextOffered,
-                    before: undefined,
-                    compactionMarker: promptParts.compactionMarker,
-                    sequence: ++context.appContextSequence,
-                  }
-                : undefined;
             yield* followPrompt(
               context,
               (superseded) =>
@@ -10532,7 +9935,6 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                 generation: promptGeneration,
                 checkPromptOutcome,
                 promptParts,
-                appContext: initialAppContext,
                 compactSession,
               },
             ).pipe(Effect.forkIn(sessionScope));
@@ -10564,7 +9966,6 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
         const steerWithPrompt = Effect.fn("AcpAdapterV2.steerWithPrompt")(function* (
           turnInput: ProviderAdapter.ProviderAdapterV2SteerInput,
         ) {
-          const isNativeSlashCommand = turnInput.message.text.trimStart().startsWith("/");
           const text = yield* providerMessageTextWithAttachmentPaths({
             text: turnInput.message.text,
             attachments: turnInput.message.attachments,
@@ -10599,40 +10000,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                 generation,
                 Effect.gen(function* () {
                   if (context.finalized || context.interrupted) return false;
-                  const compactionMarker = (yield* Ref.get(compactionMarkers)).get(
-                    context.nativeThreadId,
-                  );
-                  const seenAppContext =
-                    context.appContextOffered ??
-                    (yield* Ref.get(deliveredAppContext)).get(context.nativeThreadId);
-                  const appContextEntries = unsentAcpAppContext(
-                    turnInput.appContext,
-                    seenAppContext,
-                    isNativeSlashCommand,
-                  );
-                  const appContextBefore = context.appContextOffered;
-                  const appContextOffered =
-                    appContextEntries.length === 0
-                      ? undefined
-                      : mergeAcpAppContext(seenAppContext, appContextEntries);
-                  const steerAppContext =
-                    appContextOffered === undefined
-                      ? undefined
-                      : {
-                          entries: appContextEntries,
-                          offered: appContextOffered,
-                          before: appContextBefore,
-                          compactionMarker,
-                          sequence: ++context.appContextSequence,
-                        };
-                  if (appContextOffered !== undefined) {
-                    context.appContextOffered = appContextOffered;
-                  }
                   const steerPrompt: Array<EffectAcpSchema.ContentBlock> = [
-                    ...appContextEntries.map((entry) => ({
-                      type: "text" as const,
-                      text: formatAcpAppContextEntry(entry),
-                    })),
                     { type: "text", text },
                     ...attachmentBlocks,
                   ];
@@ -10677,7 +10045,6 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                       generation,
                       checkPromptOutcome,
                       promptParts: null,
-                      appContext: steerAppContext,
                       compactSession: undefined,
                     },
                   ).pipe(Effect.forkIn(sessionScope));
@@ -10852,7 +10219,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                     yield* awaitRuntimeTeardown();
                     const previousItemIdentityVersion = itemIdentityVersion;
                     itemIdentityVersion = 2;
-                    prepareTerminalEnvironment(yield* readMcpContext(threadInput.threadId));
+                    prepareTerminalEnvironment(acpThreadEnvironment(threadInput.threadId));
                     yield* startReplacementAcpRuntime(threadInput.threadId, (candidate) =>
                       commitReplacementSession(threadInput.threadId, candidate),
                     ).pipe(
@@ -11030,33 +10397,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                 resolveExtractedTextPath: host.resolveExtractedTextPath,
               });
               const images = yield* imageAttachmentBlocks(turnInput.message.attachments);
-              const isNativeSlashCommand = turnInput.message.text.trimStart().startsWith("/");
-              const compactionMarker = (yield* Ref.get(compactionMarkers)).get(
-                context.nativeThreadId,
-              );
-              const seenAppContext =
-                context.appContextOffered ??
-                (yield* Ref.get(deliveredAppContext)).get(context.nativeThreadId);
-              const appContextEntries = unsentAcpAppContext(
-                turnInput.appContext,
-                seenAppContext,
-                isNativeSlashCommand,
-              );
-              const steerText =
-                appContextEntries.length === 0
-                  ? text
-                  : text.length > 0
-                    ? `${appContextEntries.map(formatAcpAppContextEntry).join("\n")}\n\n${text}`
-                    : appContextEntries.map(formatAcpAppContextEntry).join("\n");
-              const appContextSequence =
-                appContextEntries.length === 0 ? 0 : ++context.appContextSequence;
-              const steerId = yield* steering.send(
-                runtime,
-                context.nativeThreadId,
-                steerText,
-                images,
-              );
-              let steerConfirmed = true;
+              const steerId = yield* steering.send(runtime, context.nativeThreadId, text, images);
               if (steerId !== undefined) {
                 const injected = steerInjection(steerId);
                 // The agent reads a steer at its next step. One that lands after the last
@@ -11073,26 +10414,6 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                     detail: `Provider turn ${turnInput.providerTurnId} ended before it read the steering message.`,
                   });
                 }
-                // A steer still unread at the bound may yet be dropped, so its notes stay unsent.
-                steerConfirmed = yield* Deferred.isDone(injected);
-              }
-              if (
-                steerConfirmed &&
-                appContextEntries.length > 0 &&
-                !context.interrupted &&
-                (yield* Ref.get(compactionMarkers)).get(context.nativeThreadId) === compactionMarker
-              ) {
-                context.appContextOffered = mergeAcpAppContext(
-                  context.appContextOffered ??
-                    (yield* Ref.get(deliveredAppContext)).get(context.nativeThreadId),
-                  appContextEntries,
-                );
-                yield* commitAcpAppContext({
-                  context,
-                  entries: appContextEntries,
-                  compactionMarker,
-                  sequence: appContextSequence,
-                });
               }
             },
             (effect, turnInput) =>
@@ -11365,8 +10686,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                       if (hardRestart || turnInput.requestRuntimeRestart === true) {
                         yield* quarantineStoppedRun();
                       }
-                      // A settled soft interrupt keeps background subagents, and with them their MCP calls.
-                      yield* cancelPendingRuntimeRequests({ stopMcpCalls: !settledSoftInterrupt });
+                      yield* cancelPendingRuntimeRequests();
                       // Finalize before killing so projection catches up and concurrent interrupts see activeTurn cleared.
                       if (
                         (hardRestart || context.promptSettled || settledSoftInterrupt) &&
@@ -11523,17 +10843,17 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                       });
                     }
                     yield* Ref.set(snapshot, emptySnapshotState());
-                    const mcpContext = yield* readMcpContext(
-                      snapshotInput.providerThread.appThreadId,
+                    prepareTerminalEnvironment(
+                      acpThreadEnvironment(snapshotInput.providerThread.appThreadId),
+                      sessionId,
                     );
-                    prepareTerminalEnvironment(mcpContext, sessionId);
                     yield* Ref.set(loadingSessionId, sessionId);
                     const activated = yield* runtime
-                      .loadSession(sessionId, acpMcpActivation(mcpContext))
+                      .loadSession(sessionId)
                       .pipe(Effect.onError(() => Ref.set(loadingSessionId, null)));
                     rememberTerminalEnvironment(
                       activated.sessionId,
-                      yield* readMcpContext(snapshotInput.providerThread.appThreadId),
+                      acpThreadEnvironment(snapshotInput.providerThread.appThreadId),
                     );
                     yield* Ref.set(activeSessionId, activated.sessionId);
                     yield* Ref.set(loadingSessionId, null);
@@ -11592,7 +10912,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                   yield* awaitRuntimeTeardown();
                   itemIdentityVersion = 2;
                   prepareTerminalEnvironment(
-                    yield* readMcpContext(rollbackInput.providerThread.appThreadId),
+                    acpThreadEnvironment(rollbackInput.providerThread.appThreadId),
                   );
                   const replacement = yield* startReplacementAcpRuntime(
                     rollbackInput.providerThread.appThreadId,

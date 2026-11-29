@@ -1626,15 +1626,15 @@ describe("extractMcpToolCallIdentity", () => {
       sessionUpdate: "tool_call",
       toolCallId: "exec-f4591587-0754-4bb4-990b-f2767894ba93",
       kind: "execute",
-      title: "mcp.t3-code.orchestrator_capabilities",
+      title: "mcp.weather.get_weather",
       status: "in_progress",
-      rawInput: { server: "t3-code", tool: "orchestrator_capabilities", arguments: {} },
+      rawInput: { server: "weather", tool: "get_weather", arguments: {} },
       _meta: { is_mcp_tool_call: true },
     });
 
     expect(extractMcpToolCallIdentity(toolCall)).toEqual({
-      server: "t3-code",
-      tool: "orchestrator_capabilities",
+      server: "weather",
+      tool: "get_weather",
     });
   });
 
@@ -1660,309 +1660,17 @@ describe("extractMcpToolCallIdentity", () => {
     });
   });
 
-  it("recovers T3 identity from acp-mcp-call fallback commands", () => {
-    const toolCall = toolCallFromUpdate({
-      sessionUpdate: "tool_call",
-      toolCallId: "exec-1",
-      kind: "execute",
-      title: "Ran command",
-      status: "in_progress",
-    });
 
-    expect(
-      extractMcpToolCallIdentity(toolCall, {
-        embeddedTerminalCommands: [
-          '/usr/bin/node /srv/t3/bin.ts acp-mcp-call delegate_task {"task":"x"}',
-        ],
-      }),
-    ).toEqual({ server: "t3-code", tool: "delegate_task", input: { task: "x" } });
-  });
 
-  it("recovers T3 identity from pi-acp title-only fallback execs", () => {
-    const toolCall = toolCallFromUpdate({
-      sessionUpdate: "tool_call",
-      toolCallId: "call_JdxnvzjHHrbvyASTLVekLYWV|fc_08f5a805a7159aa6016a7ec4afad548191",
-      kind: "execute",
-      title:
-        '"$T3_ACP_MCP_NODE" "$T3_ACP_MCP_ENTRYPOINT" acp-mcp-call orchestrator_capabilities \'{}\'',
-      status: "in_progress",
-      rawInput: null,
-      content: [
-        {
-          type: "terminal",
-          terminalId: "call_JdxnvzjHHrbvyASTLVekLYWV|fc_08f5a805a7159aa6016a7ec4afad548191",
-        },
-      ],
-    });
 
-    expect(toolCall.title).toBe("Ran command");
-    expect(extractMcpToolCallIdentity(toolCall)).toEqual({
-      server: "t3-code",
-      tool: "orchestrator_capabilities",
-      input: {},
-    });
-  });
 
-  it("recovers T3 identity from server-namespaced titles across titleless updates", () => {
-    const created = toolCallFromUpdate({
-      sessionUpdate: "tool_call",
-      toolCallId: "chatcmpl-tool-b2a6142ee1a510a5",
-      kind: "other",
-      title: "t3-code_orchestrator_capabilities",
-      status: "pending",
-      locations: [],
-      rawInput: {},
-    });
-    const completed = toolCallFromUpdate({
-      sessionUpdate: "tool_call_update",
-      toolCallId: "chatcmpl-tool-b2a6142ee1a510a5",
-      status: "completed",
-      content: [{ type: "content", content: { type: "text", text: '{"ok":true}' } }],
-    });
-    const merged = mergeToolCallState(created, completed);
 
-    expect(merged.title).toBe(created.title);
-    expect(extractMcpToolCallIdentity(merged)).toEqual({
-      server: "t3-code",
-      tool: "orchestrator_capabilities",
-    });
-  });
 
-  it("recovers T3 identity across the registry agents' naming conventions", () => {
-    for (const title of [
-      "t3-code___delegate_task",
-      "t3-code-delegate_task",
-      'mcp__t3_code__delegate_task: {"mode":"async"}',
-      't3-code__delegate_task: {"mode":"async"}',
-      "delegate_task_t3-code",
-      "t3-code/delegate_task",
-      "delegate_task",
-      'delegate_task: {"mode":"async"}',
-      // Kimi retitles with partial JSON and middle-truncates args over 50 characters.
-      'delegate_task: {"mode":"async","task":"Ru',
-      'delegate_task: {"mode":"async","task":"Ru...cho child-result-42\'"}',
-      // Antigravity: "Running <tool>" before agy 1.5.8, "Run mcp_<server>_<tool>" since, "?" on prompts.
-      "Running delegate_task",
-      "Run mcp_t3-code_delegate_task",
-      "Run mcp_t3-code_delegate_task?",
-    ]) {
-      const toolCall = toolCallFromUpdate({
-        sessionUpdate: "tool_call",
-        toolCallId: "convention-1",
-        kind: "other",
-        title,
-        status: "pending",
-      });
-      expect(extractMcpToolCallIdentity(toolCall), title).toEqual({
-        server: "t3-code",
-        tool: "delegate_task",
-      });
-    }
-  });
-
-  it("unwraps T3 tool_call proxy invocations to the target tool and arguments", () => {
-    const htmlArgs = { title: "Chart", html: "<p>hi</p>", height: 320 };
-    expect(
-      extractMcpToolCallIdentity(
-        toolCallFromUpdate({
-          sessionUpdate: "tool_call",
-          toolCallId: "proxy-1",
-          kind: "other",
-          title: "Run mcp_t3-code_tool_call",
-          status: "pending",
-          rawInput: { name: "html_render", arguments: htmlArgs },
-        }),
-      ),
-    ).toEqual({
-      server: "t3-code",
-      tool: "html_render",
-      input: htmlArgs,
-    });
-
-    expect(
-      extractMcpToolCallIdentity(
-        toolCallFromUpdate({
-          sessionUpdate: "tool_call",
-          toolCallId: "proxy-2",
-          kind: "other",
-          title: "Running tool_call",
-          status: "pending",
-          rawInput: {
-            server: "t3-code",
-            tool: "tool_call",
-            arguments: { name: "t3_thread_read", arguments: { threadId: "thread-1" } },
-          },
-          _meta: { is_mcp_tool_call: true },
-        }),
-      ),
-    ).toEqual({
-      server: "t3-code",
-      tool: "t3_thread_read",
-      input: { threadId: "thread-1" },
-    });
-
-    // A bare non-T3 `tool_call` title must not be misclassified as a T3 proxy call.
-    expect(
-      extractMcpToolCallIdentity(
-        toolCallFromUpdate({
-          sessionUpdate: "tool_call",
-          toolCallId: "proxy-3",
-          kind: "other",
-          title: "tool_call",
-          status: "pending",
-          rawInput: { name: "html_render", arguments: htmlArgs },
-        }),
-      ),
-    ).toBeUndefined();
-  });
-
-  it("recovers T3 identity from Hermes editor-renamed MCP tool titles", () => {
-    const identityFor = (title: string) =>
-      extractMcpToolCallIdentity(
-        toolCallFromUpdate({
-          sessionUpdate: "tool_call",
-          toolCallId: "hermes-1",
-          kind: "other",
-          title,
-          status: "pending",
-          rawInput: { title: "Chart", html: "<p>hi</p>", height: 320 },
-        }),
-      );
-
-    expect(identityFor("mcp__editor_t3_code_f6129534__html_render")).toEqual({
-      server: "t3-code",
-      tool: "html_render",
-    });
-    expect(identityFor("mcp__editor_github_1234abcd__html_render")).toEqual({
-      server: "editor_github_1234abcd",
-      tool: "html_render",
-    });
-  });
-
-  it("recovers T3 identity from Kiro's @-scoped titles", () => {
-    for (const tool of ["html_render", "t3_thread_read", "delegate_task"]) {
-      const toolCall = toolCallFromUpdate({
-        sessionUpdate: "tool_call",
-        toolCallId: "kiro-1",
-        kind: "other",
-        title: `@t3-code/${tool}`,
-        status: "pending",
-        rawInput: { tool_id: `t3-code::${tool}`, arguments: { threadId: "thread-1" } },
-      });
-      expect(extractMcpToolCallIdentity(toolCall), tool).toEqual({ server: "t3-code", tool });
-    }
-  });
 
   // regression: #33667 OMP mounts MCP tools as xd:// devices and calls them through `write`.
-  it("recovers T3 identity from OMP xd:// device writes but not its doc reads", () => {
-    const args = {
-      html: '<svg width="320" height="120"><rect width="300" height="100" fill="#4f46e5"/></svg>',
-      title: "Static SVG",
-    };
-    const result = {
-      htmlRender: { attachmentId: "synthetic-attachment-html", title: "Static SVG", height: 136 },
-      message: "Shown to the reader above your reply.",
-    };
-    const text = JSON.stringify(result);
-    const created = toolCallFromUpdate({
-      sessionUpdate: "tool_call",
-      toolCallId: "toolu_015ATZG99gw99Rrp4htieLux",
-      title: "Rendering static SVG",
-      kind: "execute",
-      status: "pending",
-      rawInput: { path: "xd://mcp__t3_code_html_render", content: JSON.stringify(args) },
-    });
-    const completed = mergeToolCallState(
-      created,
-      toolCallFromUpdate({
-        sessionUpdate: "tool_call_update",
-        toolCallId: "toolu_015ATZG99gw99Rrp4htieLux",
-        status: "completed",
-        rawOutput: {
-          content: [{ type: "text", text }],
-          details: {
-            xdev: {
-              tool: "mcp__t3_code_html_render",
-              mode: "execute",
-              args,
-              tier: "write",
-              inner: {
-                serverName: "t3-code",
-                mcpToolName: "html_render",
-                rawContent: [{ type: "text", text }],
-                provider: "acp",
-                providerName: "ACP Client",
-                structuredContent: result,
-              },
-            },
-          },
-        },
-        content: [{ type: "content", content: { type: "text", text } }],
-      }),
-    );
-    const docRead = toolCallFromUpdate({
-      sessionUpdate: "tool_call",
-      toolCallId: "toolu_read",
-      title: "Reading html_render schema",
-      kind: "read",
-      status: "pending",
-      rawInput: { path: "xd://mcp__t3_code_html_render" },
-    });
 
-    const expected = { server: "t3-code", tool: "html_render", input: args };
-    expect(extractMcpToolCallIdentity(created), "pending write").toEqual(expected);
-    expect(extractMcpToolCallIdentity(completed), "completed write").toEqual(expected);
-    expect(extractMcpToolCallIdentity(docRead), "doc read").toBeUndefined();
-  });
 
-  it("does not claim an agent's own tool that shares a T3 tool name", () => {
-    const toolCall = toolCallFromUpdate({
-      sessionUpdate: "tool_call",
-      toolCallId: "own-delegate-1",
-      kind: "execute",
-      title: "delegate_task: 1 tasks: Run the terminal command 'echo child-result-42'",
-      status: "pending",
-    });
-    expect(extractMcpToolCallIdentity(toolCall)).toBeUndefined();
-  });
 
-  it("recovers T3 identity from goose _meta despite LLM-rewritten titles", () => {
-    // goose titles change asynchronously; only _meta.goose.toolCall is stable.
-    const toolCall = toolCallFromUpdate({
-      sessionUpdate: "tool_call",
-      toolCallId: "goose-1",
-      title: "Checking on the delegated task",
-      status: "in_progress",
-      _meta: {
-        goose: {
-          toolCall: { toolName: "t3-code__task_status", extensionName: "t3-code" },
-          messageId: "message-1",
-        },
-      },
-    });
-
-    expect(extractMcpToolCallIdentity(toolCall)).toEqual({
-      server: "t3-code",
-      tool: "task_status",
-    });
-  });
-
-  it("recovers T3 identity from qwen serverId meta regardless of prefix format", () => {
-    // qwen-code 0.21.12 serverId asserts MCP origin even when tool prefixes change.
-    const toolCall = toolCallFromUpdate({
-      sessionUpdate: "tool_call",
-      toolCallId: "qwen-meta-1",
-      kind: "other",
-      title: "unrelated display title",
-      status: "pending",
-      _meta: { toolName: "mcp::t3-code::t3_thread_send", serverId: "t3-code", provenance: "mcp" },
-    });
-
-    expect(extractMcpToolCallIdentity(toolCall)).toEqual({
-      server: "t3-code",
-      tool: "t3_thread_send",
-    });
-  });
 
   it.each([
     { _meta: { claudeCode: { toolName: "mcp__weather__get_weather" } } },
@@ -2001,39 +1709,7 @@ describe("extractMcpToolCallIdentity", () => {
     },
   );
 
-  it("uses the asserted server instead of a misleading T3 title", () => {
-    const toolCall = toolCallFromUpdate({
-      sessionUpdate: "tool_call",
-      toolCallId: "foreign-1",
-      kind: "other",
-      title: "t3-code_delegate_task",
-      status: "pending",
-      _meta: { toolName: "delegate_task", serverId: "other-orchestrator" },
-    });
 
-    expect(extractMcpToolCallIdentity(toolCall)).toEqual({
-      server: "other-orchestrator",
-      tool: "delegate_task",
-    });
-  });
-
-  it("does not brand path-like or unknown-tool titles", () => {
-    for (const title of [
-      "t3-code/README.md",
-      "t3-code_not_a_real_tool",
-      "Run mcp_t3-code_not_a_real_tool",
-      "Run manage_task",
-    ]) {
-      const toolCall = toolCallFromUpdate({
-        sessionUpdate: "tool_call",
-        toolCallId: "path-1",
-        kind: "other",
-        title,
-        status: "pending",
-      });
-      expect(extractMcpToolCallIdentity(toolCall), title).toBeUndefined();
-    }
-  });
 
   it("leaves ordinary execute calls unidentified", () => {
     const toolCall = toolCallFromUpdate({
@@ -2046,9 +1722,6 @@ describe("extractMcpToolCallIdentity", () => {
     });
 
     expect(extractMcpToolCallIdentity(toolCall)).toBeUndefined();
-    expect(
-      extractMcpToolCallIdentity(toolCall, { embeddedTerminalCommands: ["bash -lc ls"] }),
-    ).toBeUndefined();
   });
 
   it("does not treat generic raw server and tool fields as MCP provenance", () => {
@@ -2064,29 +1737,7 @@ describe("extractMcpToolCallIdentity", () => {
     expect(extractMcpToolCallIdentity(toolCall)).toBeUndefined();
   });
 
-  it("unwraps T3 tool_call when Antigravity routes it through call_mcp_tool", () => {
-    const toolCall = toolCallFromUpdate({
-      sessionUpdate: "tool_call",
-      toolCallId: "call-mcp-proxy-1",
-      kind: "execute",
-      title: "MCP Tool tool_call",
-      status: "completed",
-      rawInput: {
-        ServerName: "t3-code",
-        ToolName: "tool_call",
-        Arguments: {
-          name: "html_render",
-          arguments: { title: "Chart", html: "<p>hi</p>", height: 240 },
-        },
-      },
-    });
 
-    expect(extractMcpToolCallIdentity(toolCall)).toEqual({
-      server: "t3-code",
-      tool: "html_render",
-      input: { title: "Chart", html: "<p>hi</p>", height: 240 },
-    });
-  });
 });
 
 describe("embeddedTerminalIdsFromSessionUpdate", () => {

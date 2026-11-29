@@ -1,33 +1,5 @@
 import { OrchestrationDispatchCommandError } from "./orchestrationDispatch.ts";
 import {
-  McpAppCallToolInput,
-  McpAppCallToolResult,
-  McpAppReadResourceInput,
-  McpAppReadResourceResult,
-  McpAppRequestError,
-  McpAppToolInfo,
-  McpAppToolInfoInput,
-  McpAppUpdateModelContextInput,
-} from "./mcpApps.ts";
-import {
-  PeerLink,
-  PeerLinkClientPairingInput,
-  PeerLinkLinkPairingInput,
-  PeerLinkClientPairingResult,
-  PeerLinkCreateInput,
-  PeerLinkError,
-  PeerLinkName,
-  PeerLinkRemoveInput,
-  PeerLinkRemoveResult,
-  PeerLinkRequestAnswerInput,
-  PeerLinkRequestError,
-  PeerLinkSummary,
-  PeerLinkThreadHistoryInput,
-  PeerLinkThreadInput,
-  PeerLinkThreadItemInput,
-  PeerLinkThreadReadError,
-} from "./peerLink.ts";
-import {
   ChatGptReconnectProfileInput,
   ChatGptReconnectProfile,
   ChatGptImportProfileInput,
@@ -81,8 +53,6 @@ import {
 } from "./acpRegistry.ts";
 import { ExternalLauncherError, LaunchEditorInput } from "./editor.ts";
 import {
-  AuthAccessStreamError,
-  AuthAccessStreamEvent,
   EnvironmentAuthorizationError,
 } from "./auth.ts";
 import { ClientActivityReportInput } from "./background.ts";
@@ -201,7 +171,6 @@ import {
   OrchestrationV2CommandOutputError,
   OrchestrationV2GetThreadProjectionError,
   OrchestrationV2RpcSchemas,
-  OrchestrationV2ThreadHistoryPage,
   OrchestrationV2ThreadLaunchError,
 } from "./orchestrationV2.ts";
 import {
@@ -432,10 +401,6 @@ export const WS_METHODS = {
   attachmentsCreateUploadUrl: "attachments.createUploadUrl",
   attachmentsDelete: "attachments.delete",
 
-  mcpAppsCallTool: "mcpApps.callTool",
-  mcpAppsToolInfo: "mcpApps.toolInfo",
-  mcpAppsReadResource: "mcpApps.readResource",
-  mcpAppsUpdateModelContext: "mcpApps.updateModelContext",
 
   providerUploadFeedback: "provider.uploadFeedback",
   providerMcpSignInStart: "provider.mcpSignIn.start",
@@ -515,16 +480,6 @@ export const WS_METHODS = {
   serverGetStorageCleanupReport: "server.getStorageCleanupReport",
   serverGetDatabaseStorage: "server.getDatabaseStorage",
   serverReclaimDatabaseSpace: "server.reclaimDatabaseSpace",
-  peerLinksList: "peerLinks.list",
-  peerLinksNames: "peerLinks.names",
-  peerLinksLink: "peerLinks.link",
-  peerLinksUnlink: "peerLinks.unlink",
-  peerLinksAnswerRequest: "peerLinks.answerRequest",
-  peerLinksSubscribeThread: "peerLinks.subscribeThread",
-  peerLinksThreadHistoryPage: "peerLinks.threadHistoryPage",
-  peerLinksThreadItem: "peerLinks.threadItem",
-  peerLinksPairClient: "peerLinks.pairClient",
-  peerLinksPairLink: "peerLinks.pairLink",
   serverGetSettings: "server.getSettings",
   serverUpdateSettings: "server.updateSettings",
   serverDiscoverSourceControl: "server.discoverSourceControl",
@@ -606,7 +561,6 @@ export const WS_METHODS = {
   subscribeDeviceState: "subscribeDeviceState",
   subscribeServerConfig: "subscribeServerConfig",
   subscribeServerLifecycle: "subscribeServerLifecycle",
-  subscribeAuthAccess: "subscribeAuthAccess",
   subscribeResourceTelemetry: "subscribeResourceTelemetry",
 } as const;
 
@@ -830,68 +784,6 @@ const WsServerGetDatabaseStorageRpc = Rpc.make(WS_METHODS.serverGetDatabaseStora
 const WsServerReclaimDatabaseSpaceRpc = Rpc.make(WS_METHODS.serverReclaimDatabaseSpace, {
   payload: Schema.Struct({}),
   error: Schema.Union([DatabaseReclaimError, EnvironmentAuthorizationError]),
-});
-
-const WsPeerLinksListRpc = Rpc.make(WS_METHODS.peerLinksList, {
-  payload: Schema.Struct({}),
-  success: Schema.Struct({ links: Schema.Array(PeerLinkSummary) }),
-  error: Schema.Union([PeerLinkError, EnvironmentAuthorizationError]),
-});
-
-/** The unexpired links' names, readable with thread read access. */
-const WsPeerLinksNamesRpc = Rpc.make(WS_METHODS.peerLinksNames, {
-  payload: Schema.Struct({}),
-  success: Schema.Struct({ links: Schema.Array(PeerLinkName) }),
-  error: Schema.Union([PeerLinkError, EnvironmentAuthorizationError]),
-});
-
-const WsPeerLinksLinkRpc = Rpc.make(WS_METHODS.peerLinksLink, {
-  payload: PeerLinkCreateInput,
-  success: PeerLink,
-  error: Schema.Union([PeerLinkError, EnvironmentAuthorizationError]),
-});
-
-const WsPeerLinksUnlinkRpc = Rpc.make(WS_METHODS.peerLinksUnlink, {
-  payload: PeerLinkRemoveInput,
-  success: PeerLinkRemoveResult,
-  error: Schema.Union([PeerLinkError, EnvironmentAuthorizationError]),
-});
-
-/** A linked environment's thread, as its own thread subscription streams it. */
-const WsPeerLinksSubscribeThreadRpc = Rpc.make(WS_METHODS.peerLinksSubscribeThread, {
-  payload: PeerLinkThreadInput,
-  success: OrchestrationV2RpcSchemas.subscribeThread.output,
-  error: Schema.Union([PeerLinkThreadReadError, EnvironmentAuthorizationError]),
-  stream: true,
-});
-
-const WsPeerLinksThreadHistoryPageRpc = Rpc.make(WS_METHODS.peerLinksThreadHistoryPage, {
-  payload: PeerLinkThreadHistoryInput,
-  success: OrchestrationV2ThreadHistoryPage,
-  error: Schema.Union([PeerLinkThreadReadError, EnvironmentAuthorizationError]),
-});
-
-const WsPeerLinksThreadItemRpc = Rpc.make(WS_METHODS.peerLinksThreadItem, {
-  payload: PeerLinkThreadItemInput,
-  success: OrchestrationV2RpcSchemas.getTurnItem.output,
-  error: Schema.Union([PeerLinkThreadReadError, EnvironmentAuthorizationError]),
-});
-
-const WsPeerLinksPairClientRpc = Rpc.make(WS_METHODS.peerLinksPairClient, {
-  payload: PeerLinkClientPairingInput,
-  success: PeerLinkClientPairingResult,
-  error: Schema.Union([PeerLinkError, EnvironmentAuthorizationError]),
-});
-
-const WsPeerLinksPairLinkRpc = Rpc.make(WS_METHODS.peerLinksPairLink, {
-  payload: PeerLinkLinkPairingInput,
-  success: PeerLinkClientPairingResult,
-  error: Schema.Union([PeerLinkError, EnvironmentAuthorizationError]),
-});
-
-const WsPeerLinksAnswerRequestRpc = Rpc.make(WS_METHODS.peerLinksAnswerRequest, {
-  payload: PeerLinkRequestAnswerInput,
-  error: Schema.Union([PeerLinkRequestError, EnvironmentAuthorizationError]),
 });
 
 // No in-tree caller; installed Swift TestFlight builds still request it.
@@ -1330,29 +1222,6 @@ const WsAttachmentsCreateUploadUrlRpc = Rpc.make(WS_METHODS.attachmentsCreateUpl
 const WsAttachmentsDeleteRpc = Rpc.make(WS_METHODS.attachmentsDelete, {
   payload: AttachmentDeleteInput,
   error: EnvironmentAuthorizationError,
-});
-
-const WsMcpAppsCallToolRpc = Rpc.make(WS_METHODS.mcpAppsCallTool, {
-  payload: McpAppCallToolInput,
-  success: McpAppCallToolResult,
-  error: Schema.Union([McpAppRequestError, EnvironmentAuthorizationError]),
-});
-
-const WsMcpAppsToolInfoRpc = Rpc.make(WS_METHODS.mcpAppsToolInfo, {
-  payload: McpAppToolInfoInput,
-  success: McpAppToolInfo,
-  error: Schema.Union([McpAppRequestError, EnvironmentAuthorizationError]),
-});
-
-const WsMcpAppsUpdateModelContextRpc = Rpc.make(WS_METHODS.mcpAppsUpdateModelContext, {
-  payload: McpAppUpdateModelContextInput,
-  error: Schema.Union([McpAppRequestError, EnvironmentAuthorizationError]),
-});
-
-const WsMcpAppsReadResourceRpc = Rpc.make(WS_METHODS.mcpAppsReadResource, {
-  payload: McpAppReadResourceInput,
-  success: McpAppReadResourceResult,
-  error: Schema.Union([McpAppRequestError, EnvironmentAuthorizationError]),
 });
 
 const WsProviderUploadFeedbackRpc = Rpc.make(WS_METHODS.providerUploadFeedback, {
@@ -1961,13 +1830,6 @@ const WsScheduledTasksGetWebhookDeliveryRpc = Rpc.make(
   },
 );
 
-const WsSubscribeAuthAccessRpc = Rpc.make(WS_METHODS.subscribeAuthAccess, {
-  payload: Schema.Struct({}),
-  success: AuthAccessStreamEvent,
-  error: Schema.Union([AuthAccessStreamError, EnvironmentAuthorizationError]),
-  stream: true,
-});
-
 const WsSubscribeResourceTelemetryRpc = Rpc.make(WS_METHODS.subscribeResourceTelemetry, {
   payload: Schema.Struct({}),
   success: ResourceTelemetrySnapshot,
@@ -2012,16 +1874,6 @@ export const WsRpcGroup = RpcGroup.make(
   WsServerGetSettingsRpc,
   WsServerReclaimDatabaseSpaceRpc,
   WsServerUpdateSettingsRpc,
-  WsPeerLinksListRpc,
-  WsPeerLinksNamesRpc,
-  WsPeerLinksLinkRpc,
-  WsPeerLinksUnlinkRpc,
-  WsPeerLinksAnswerRequestRpc,
-  WsPeerLinksSubscribeThreadRpc,
-  WsPeerLinksThreadHistoryPageRpc,
-  WsPeerLinksThreadItemRpc,
-  WsPeerLinksPairClientRpc,
-  WsPeerLinksPairLinkRpc,
   WsServerDiscoverSourceControlRpc,
   WsServerCheckSecretSourceRpc,
   WsServerSearchAcpRegistryRpc,
@@ -2109,10 +1961,6 @@ export const WsRpcGroup = RpcGroup.make(
   WsAssetsPersistChatAttachmentsRpc,
   WsAttachmentsCreateUploadUrlRpc,
   WsAttachmentsDeleteRpc,
-  WsMcpAppsCallToolRpc,
-  WsMcpAppsToolInfoRpc,
-  WsMcpAppsReadResourceRpc,
-  WsMcpAppsUpdateModelContextRpc,
   WsProviderUploadFeedbackRpc,
   WsProviderMcpSignInStartRpc,
   WsProviderMcpSignInCompleteRpc,
@@ -2165,7 +2013,6 @@ export const WsRpcGroup = RpcGroup.make(
   WsSubscribeDeviceStateRpc,
   WsSubscribeServerConfigRpc,
   WsSubscribeServerLifecycleRpc,
-  WsSubscribeAuthAccessRpc,
   WsSubscribeResourceTelemetryRpc,
   WsOrchestrationV2DispatchCommandRpc,
   WsOrchestrationV2GetWorkflowScriptRpc,

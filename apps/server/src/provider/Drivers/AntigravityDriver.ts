@@ -1,4 +1,3 @@
-import * as McpProviderSessions from "@mp-lb/simplcode-provider-core/server/McpProviderSessions";
 import {
   AntigravitySettings,
   ProviderDriverKind,
@@ -8,7 +7,6 @@ import {
 } from "@mp-lb/simplcode-contracts";
 import { writeFileStringAtomically } from "@mp-lb/simplcode-shared/atomicWrite";
 import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
-import { resolveSelfInvocation } from "@mp-lb/simplcode-shared/nodeRuntime";
 import {
   NodeRuntimeUnavailableError,
   nodeRuntimeUnavailableMessage,
@@ -120,7 +118,6 @@ export type AntigravityDriverEnv =
   | SecureRandom.SecureRandom
   | FileSystem.FileSystem
   | IdAllocator.IdAllocatorV2
-  | McpProviderSessions.McpProviderSessions
   | ModelCatalog.ModelCatalog
   | Path.Path
   | ProviderEventLoggers.ProviderEventLoggers;
@@ -149,7 +146,6 @@ export const AntigravityDriver: ProviderDriver<
     const path = yield* Path.Path;
     const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
     const host = yield* ProviderHost.ProviderHost;
-    const selfInvocation = yield* resolveSelfInvocation();
     const installation = yield* AntigravityInstallation.AntigravityInstallation;
     const loggers = yield* ProviderEventLoggers.ProviderEventLoggers;
     const modelCatalog = yield* ModelCatalog.ModelCatalog;
@@ -684,7 +680,6 @@ export const AntigravityDriver: ProviderDriver<
     const defaultModel = currentCatalog.pipe(Effect.map((catalog) => catalog?.defaultChatModel));
     const orchestrationAdapter = yield* makeAntigravityAdapterV2({
       instanceId,
-      selfInvocation,
       makeRuntime,
       withProcess: authFlow.withProcess,
       defaultModel,

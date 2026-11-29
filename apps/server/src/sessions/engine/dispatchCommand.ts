@@ -18,7 +18,6 @@ export const dispatchCommand = (command: OrchestrationV2Command) =>
             createdBy: "user",
             creationSource: "web",
           }),
-          { managesProviders: true },
         ).pipe(Effect.provide(intake)),
       )
       .pipe(

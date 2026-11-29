@@ -1,11 +1,4 @@
 import { EasDeviceHostConfigs, SimlockDeviceHostConfigs, SshDeviceHostConfigs } from "./device.ts";
-import {
-  AuthOrchestrationOperateScope,
-  AuthAccessWriteScope,
-  AuthSettingsWriteScope,
-  AuthProvidersManageScope,
-  type AuthEnvironmentScope,
-} from "./auth.ts";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Duration from "effect/Duration";
@@ -25,7 +18,7 @@ import {
 import { UsageLimitSourceId } from "./usageLimitSourceId.ts";
 import { UsageModelFilter } from "./usage.ts";
 import { SecretProviderId, SecretProviderSlug } from "./secretReference.ts";
-import { containsSecretReference, SettingsSecretValue } from "./settingsSecretValue.ts";
+import { SettingsSecretValue } from "./settingsSecretValue.ts";
 import { EnvironmentMachineKind, ThreadEnvMode, WorktreeSubmodules } from "./environment.ts";
 import { KeybindingShortcut } from "./keybindings.ts";
 import {
@@ -34,7 +27,7 @@ import {
   ProviderOptionSelections,
 } from "./model.ts";
 import { ModelSelection } from "./modelSelection.ts";
-import { ProjectScript, type ProjectMutation } from "./project.ts";
+import { ProjectScript } from "./project.ts";
 import { DEFAULT_RUNTIME_MODE, RuntimeMode } from "./providerPolicy.ts";
 import { BrowserProfile, BrowserProfileId, DEFAULT_BROWSER_PROFILE_ID } from "./browserProfile.ts";
 import {
@@ -1307,10 +1300,6 @@ export const ServerSettings = Schema.Struct({
   ),
   /** Holds an OS sleep inhibitor while any run is active; closing a laptop lid still sleeps it. */
   keepAwakeWhileAgentsWork: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
-  /** New T3 Connect device keys wait for approval from someone already trusted here. */
-  requireConnectDeviceApproval: Schema.Boolean.pipe(
-    Schema.withDecodingDefault(Effect.succeed(false)),
-  ),
 
   enableAgentBrowserAccess: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   /** Lets clients reach this machine's loopback ports over `/api/preview/tunnel`. */
@@ -1632,14 +1621,8 @@ export const ServerSettingsOperation = Schema.Literals([
   "write-secret-provider",
   "write-file",
   "prepare-directory",
-  "write-managed-setting",
-  "use-disallowed-provider",
 ]);
 export type ServerSettingsOperation = typeof ServerSettingsOperation.Type;
-
-/** Why a provider the administrator's policy leaves out cannot be used. */
-export const disallowedProviderMessage = (organization: string | undefined, label: string) =>
-  `${organization === undefined ? "Your organization" : `${organization}'s`} policy does not allow the ${label} provider.`;
 
 export class ServerSettingsError extends Schema.TaggedError<ServerSettingsError>()(
   "ServerSettingsError",
@@ -1648,24 +1631,10 @@ export class ServerSettingsError extends Schema.TaggedError<ServerSettingsError>
     operation: ServerSettingsOperation,
     providerInstanceId: Schema.optional(Schema.String),
     environmentVariable: Schema.optional(Schema.String),
-    /** For `write-managed-setting`: the locked dot path and who manages it. */
-    managedSetting: Schema.optional(Schema.String),
-    managedBy: Schema.optional(Schema.String),
-    /** For `use-disallowed-provider`: the provider's name as users know it. */
-    providerLabel: Schema.optional(Schema.String),
     cause: Schema.optional(Schema.Defect()),
   },
 ) {
   override get message(): string {
-    if (this.operation === "write-managed-setting") {
-      return `${this.managedSetting ?? "This setting"} is managed by ${this.managedBy ?? "your organization"} and cannot be changed.`;
-    }
-    if (this.operation === "use-disallowed-provider") {
-      return disallowedProviderMessage(
-        this.managedBy,
-        this.providerLabel ?? this.providerInstanceId ?? "this",
-      );
-    }
     const provider =
       this.providerInstanceId === undefined ? "" : ` for provider ${this.providerInstanceId}`;
     const variable =
@@ -1744,7 +1713,6 @@ export const ServerSettingsPatch = Schema.Struct({
   enableProviderUpdateChecks: Schema.optionalKey(Schema.Boolean),
   continueThreadsAfterServerUpdate: Schema.optionalKey(Schema.Boolean),
   keepAwakeWhileAgentsWork: Schema.optionalKey(Schema.Boolean),
-  requireConnectDeviceApproval: Schema.optionalKey(Schema.Boolean),
   enableAgentBrowserAccess: Schema.optionalKey(Schema.Boolean),
   enablePreviewTunnel: Schema.optionalKey(Schema.Boolean),
   cloudSpeechCredentials: Schema.optionalKey(
@@ -1876,69 +1844,6 @@ export type ServerSettingsPatch = typeof ServerSettingsPatch.Type;
 export const ClientServerSettingsPatch = ServerSettingsPatch.mapFields(
   Struct.omit(["defaultTheme", "defaultThemeSetAt", "defaultAppearance", "defaultAppearanceSetAt"]),
 );
-
-/** The host runs saved project scripts, some without anyone asking: on worktree creation and on settle. */
-function carriesProjectScripts(patch: ServerSettingsPatch): boolean {
-  return (
-    patch.defaultProjectScripts !== undefined ||
-    Object.values(patch.projectScriptOverrides ?? {}).some((scripts) => scripts !== null) ||
-    Object.values(patch.projectSettingsOverrides ?? {}).some(
-      (overrides) => overrides?.defaultProjectScripts !== undefined,
-    )
-  );
-}
-
-export function requiredScopesForServerSettingsPatch(
-  patch: ServerSettingsPatch,
-): ReadonlyArray<AuthEnvironmentScope> {
-  let changesProviders = false;
-  let changesSettings = false;
-  let changesAccess = false;
-  for (const [key, value] of Object.entries(patch)) {
-    if (value === undefined) continue;
-    if (key === "requireConnectDeviceApproval" || key === "enablePreviewTunnel") {
-      changesAccess = true;
-    } else if (
-      key === "providers" ||
-      key === "providerInstances" ||
-      key === "usageLimitSources" ||
-      key === "textGenerators" ||
-      key === "secretProviders"
-    ) {
-      changesProviders = true;
-    } else {
-      changesSettings = true;
-    }
-  }
-  // A reference can name any secret the store holds; choosing where one goes is provider authority.
-  if (containsSecretReference(patch)) changesProviders = true;
-  // Removing a secret provider also clears the settings fields that read from it.
-  if (Object.values(patch.secretProviders ?? {}).some((entry) => entry === null)) {
-    changesSettings = true;
-  }
-  return [
-    ...(changesSettings || (!changesProviders && !changesAccess) ? [AuthSettingsWriteScope] : []),
-    ...(changesProviders ? [AuthProvidersManageScope] : []),
-    ...(changesAccess ? [AuthAccessWriteScope] : []),
-    // Saving a script is choosing a command for the host to run, wherever the patch carries it.
-    ...(carriesProjectScripts(patch) ? [AuthOrchestrationOperateScope] : []),
-  ];
-}
-
-/** Host-executed project scripts require settings-write authority in addition to orchestration:operate. */
-export function requiredScopesForProjectMutation(
-  mutation: ProjectMutation,
-): ReadonlyArray<AuthEnvironmentScope> {
-  if (mutation.type === "project.delete" || mutation.scripts === undefined) {
-    return [AuthOrchestrationOperateScope];
-  }
-  return [
-    ...new Set([
-      AuthOrchestrationOperateScope,
-      ...requiredScopesForServerSettingsPatch({ defaultProjectScripts: mutation.scripts }),
-    ]),
-  ];
-}
 
 export const ClientSettingsPatch = Schema.Struct({
   notificationMode: Schema.optionalKey(NotificationMode),

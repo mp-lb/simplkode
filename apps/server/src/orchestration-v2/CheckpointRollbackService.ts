@@ -21,7 +21,7 @@ import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator"
 import { ProjectionStoreV2 } from "./ProjectionStore.ts";
 import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
 import { ProviderSessionManagerV2 } from "./ProviderSessionManager.ts";
-import { RuntimePolicyAboveCeilingError, RuntimePolicyV2 } from "./RuntimePolicy.ts";
+import { RuntimePolicyV2 } from "./RuntimePolicy.ts";
 import * as ThreadCommandExecutor from "./ThreadCommandExecutor.ts";
 
 export const ROLLBACK_FAILED_MESSAGE =
@@ -57,16 +57,6 @@ export class CheckpointRollbackExecutionError extends Schema.TaggedError<Checkpo
 }
 
 const isCheckpointRollbackExecutionError = Schema.is(CheckpointRollbackExecutionError);
-const isRuntimePolicyAboveCeilingError = Schema.is(RuntimePolicyAboveCeilingError);
-
-/**
- * The message clients see when a rollback fails. Other reasons carry internal
- * ids, so they fall back to the generic message.
- */
-export function rollbackFailureClientMessage(error: CheckpointRollbackExecutionError): string {
-  if (isRuntimePolicyAboveCeilingError(error.cause)) return error.cause.message;
-  return ROLLBACK_FAILED_MESSAGE;
-}
 
 export interface CheckpointRollbackServiceV2Shape {
   readonly execute: (input: {

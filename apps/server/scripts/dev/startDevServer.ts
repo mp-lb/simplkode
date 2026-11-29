@@ -45,8 +45,6 @@ export async function startDevServer(port = 3795, existingHome?: string) {
       t3Home: home,
       desktopBootstrapToken: token,
       shellEnvironmentPrepared: true,
-      tailscaleServeEnabled: false,
-      tailscaleServePort: 443,
     })}\n`,
   );
   process.on("exit", () => server.kill("SIGTERM"));

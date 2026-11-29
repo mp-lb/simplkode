@@ -90,16 +90,13 @@ Simplcode's runtime note travels in the prompt: on the first message and wheneve
 
 1. `agy` never completes a subagent's file view, so reads Simplcode served are reported as complete ("read repair").
 2. `update_steps` tool calls become plan updates.
-3. The toolbox is frozen per turn, so optional tools go through tool search.
-4. MCP goes over HTTP rather than a stdio bridge.
-5. Hidden upstream errors (a chat message plus end of turn) are detected from `agy`'s database.
-6. `AGY_CLI_DISABLE_AUTO_UPDATE` must be `"true"`, not `"1"`.
-7. IPv6 is required, and kernels with large memory pages fail.
-8. Edits made under full access report no changed lines.
+3. Hidden upstream errors (a chat message plus end of turn) are detected from `agy`'s database.
+4. `AGY_CLI_DISABLE_AUTO_UPDATE` must be `"true"`, not `"1"`.
+5. IPv6 is required, and kernels with large memory pages fail.
+6. Edits made under full access report no changed lines.
 
 ## T3 leftovers to remove
 
-- The code for T3's tool server for agents (`t3-code`) over HTTP, its stdio bridge fallback, and the deferred-tool, orchestration, browser and device instructions. Sessions no longer attach the server (`configureMcp: false` in `runtimeLayer.ts`).
 - The client name sent to `agy` ("t3-code"/"T3 Code"), and error text naming T3 Code.
 - The `<t3_code_instructions>` wrapper around prompt instructions.
 

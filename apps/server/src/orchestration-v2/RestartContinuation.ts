@@ -326,11 +326,6 @@ export const continueRestartedRun = Effect.fn("RestartContinuation.continueResta
               projectId: error.projectId,
               instanceId: error.instanceId,
             }),
-          OrchestratorRuntimeModeAboveCeilingError: () =>
-            Effect.logInfo("orchestration-v2.restart-continuation.above-ceiling", {
-              threadId: input.threadId,
-              sourceRunId: input.sourceRunId,
-            }),
         }),
       );
   },

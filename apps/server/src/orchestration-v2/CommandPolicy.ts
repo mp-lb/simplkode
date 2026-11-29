@@ -11,7 +11,6 @@ import {
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
 import { isSlashCommand } from "@mp-lb/simplcode-shared/composerTrigger";
-import { latestExecutedRun } from "@mp-lb/simplcode-shared/orchestrationV2ThreadError";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -54,17 +53,6 @@ type MessageDispatchMode = Extract<
   OrchestrationV2Command,
   { readonly type: "message.dispatch" }
 >["dispatchMode"];
-
-/**
- * A message that signs a provider account out at turn start, as `providerAuthLogout` does.
- * With attachments the same text is an ordinary prompt.
- */
-export function isProviderSignOutPrompt(message: {
-  readonly text: string;
-  readonly attachments: ReadonlyArray<ChatAttachment>;
-}): boolean {
-  return message.attachments.length === 0 && message.text.trim().toLowerCase() === "/logout";
-}
 
 export function isNativeMaintenanceCommand(message: {
   readonly text: string;
@@ -146,15 +134,6 @@ export function isActiveRun(run: OrchestrationV2Run): boolean {
     run.status === "starting" ||
     run.status === "running" ||
     run.status === "waiting"
-  );
-}
-
-/** The run a follow-up to a finished child binds to: the latest active one, else the last that ran. */
-export function followUpOwnerRun(
-  runs: ReadonlyArray<OrchestrationV2Run>,
-): OrchestrationV2Run | null {
-  return (
-    runs.filter(isActiveRun).toSorted((a, b) => b.ordinal - a.ordinal)[0] ?? latestExecutedRun(runs)
   );
 }
 

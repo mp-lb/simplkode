@@ -90,7 +90,6 @@ export interface AcpTerminalOutputSnapshot {
 interface ManagedAcpTerminal {
   readonly terminalId: string;
   readonly sessionId: string;
-  readonly commandLine: string;
   readonly buffer: OutputBufferState;
   readonly exit: Deferred.Deferred<EffectAcpSchema.WaitForTerminalExitResponse>;
   readonly kill: Effect.Effect<void>;
@@ -120,7 +119,6 @@ export interface AcpClientTerminals {
     sessionId: string,
     terminalId: string,
   ) => AcpTerminalOutputSnapshot | undefined;
-  readonly readCommandLine: (terminalId: string) => string | undefined;
   readonly disposeAll: Effect.Effect<void>;
 }
 
@@ -246,12 +244,10 @@ export const makeAcpClientTerminals = Effect.fn("makeAcpClientTerminals")(functi
               `ACP terminal/create exceeded the limit of ${MAX_LIVE_TERMINALS} concurrent terminals.`,
             );
           }
-          // Thread credentials and identity must come from the requesting session.
+          // Thread identity must come from the requesting session.
           const inheritedEnvironment = Object.fromEntries(
             Object.entries(options.environment ?? (yield* HostProcess.Environment)).filter(
-              ([name]) =>
-                !name.toUpperCase().startsWith("T3_ACP_MCP_") &&
-                name.toUpperCase() !== "T3CODE_THREAD_ID",
+              ([name]) => name.toUpperCase() !== "T3CODE_THREAD_ID",
             ),
           );
           const sessionEnvironment = options.environmentForSession?.(request.sessionId);
@@ -300,7 +296,6 @@ export const makeAcpClientTerminals = Effect.fn("makeAcpClientTerminals")(functi
           const record: ManagedAcpTerminal = {
             terminalId,
             sessionId: request.sessionId,
-            commandLine: [request.command, ...(request.args ?? [])].join(" "),
             buffer: {
               chunks: [],
               bytes: 0,
@@ -408,9 +403,6 @@ export const makeAcpClientTerminals = Effect.fn("makeAcpClientTerminals")(functi
     };
   };
 
-  const readCommandLine: AcpClientTerminals["readCommandLine"] = (terminalId) =>
-    terminals.get(terminalId)?.commandLine;
-
   const disposeAll: AcpClientTerminals["disposeAll"] = Effect.uninterruptible(
     Effect.suspend(() =>
       Effect.forEach(
@@ -446,7 +438,6 @@ export const makeAcpClientTerminals = Effect.fn("makeAcpClientTerminals")(functi
     kill: logged("terminal/kill", kill),
     release: logged("terminal/release", release),
     readOutputSnapshot,
-    readCommandLine,
     disposeAll,
   };
 });

@@ -10,10 +10,7 @@ import {
 import * as Layer from "effect/Layer";
 import { RpcSerialization, RpcServer } from "effect/rpc";
 import * as EnvironmentAuth from "../auth/EnvironmentAuth.ts";
-import {
-  failEnvironmentAuthInvalid,
-  failEnvironmentInternal,
-} from "../auth/http.ts";
+import { toEnvironmentAuthError } from "../auth/http.ts";
 import { makeEngine } from "./engine/makeEngine.ts";
 import { sessionsHandlers } from "./sessionsHandlers.ts";
 
@@ -32,23 +29,11 @@ export const sessionsRoute = Layer.unwrap(
       Effect.gen(function* () {
         const request = yield* HttpServerRequest.HttpServerRequest;
         const serverAuth = yield* EnvironmentAuth.EnvironmentAuth;
-        const session = yield* serverAuth
-          .authenticateWebSocketUpgrade(request, "rpc")
-          .pipe(
-            Effect.catchIf(
-              EnvironmentAuth.isServerAuthCredentialError,
-              (error) =>
-                failEnvironmentAuthInvalid(
-                  EnvironmentAuth.serverAuthCredentialReason(error),
-                  EnvironmentAuth.serverAuthDpopFailureReason(error),
-                ),
-            ),
-            Effect.catchIf(EnvironmentAuth.isServerAuthInternalError, (error) =>
-              failEnvironmentInternal("internal_error", error),
-            ),
-          );
+        const session = yield* toEnvironmentAuthError(
+          serverAuth.authenticateWebSocketUpgrade(request),
+        );
         // Desktop sessions connect without socket compression.
-        if (session.subject === "desktop-bootstrap") {
+        if (session.subject === EnvironmentAuth.DESKTOP_BOOTSTRAP_SUBJECT) {
           delete NodeHttpServerRequest.toIncomingMessage(request).headers[
             "sec-websocket-extensions"
           ];

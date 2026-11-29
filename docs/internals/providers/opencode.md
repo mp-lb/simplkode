@@ -89,24 +89,21 @@ Simplcode's runtime note is sent as the system prompt on every message (1.x), or
 
 ## Quirks
 
-1. Before 2.2.6, MCP tools load 100 ms after connecting, so the adapter waits 250 ms.
-2. Native goals need 2.2.5 or later.
-3. 2.2.5 lists models only after its scan finishes; a cold server returns 503 for about a minute.
-4. 2.x converts the shared database in place, so downgrading isn't supported, and updates stay within a major version.
-5. Start-up retries when SQLite is busy.
-6. Free-tier models return 403 on title generation and refuse denied reads or shell permissions.
-7. Rejecting a request without a message cancels the whole run.
-8. Child sessions copy only some permission rules when created, so the adapter rewrites them.
-9. OpenCode waits forever for an unanswered request.
-10. Silence beyond the 10–15 second heartbeat means the stream is stuck.
-11. The shell tool reports success even when the command fails.
-12. A server you connect to gets no attachments, no MCP tools, and uses its own working folder.
+1. Native goals need 2.2.5 or later.
+2. 2.2.5 lists models only after its scan finishes; a cold server returns 503 for about a minute.
+3. 2.x converts the shared database in place, so downgrading isn't supported, and updates stay within a major version.
+4. Start-up retries when SQLite is busy.
+5. Free-tier models return 403 on title generation and refuse denied reads or shell permissions.
+6. Rejecting a request without a message cancels the whole run.
+7. Child sessions copy only some permission rules when created, so the adapter rewrites them.
+8. OpenCode waits forever for an unanswered request.
+9. Silence beyond the 10–15 second heartbeat means the stream is stuck.
+10. The shell tool reports success even when the command fails.
+11. A server you connect to gets no attachments and uses its own working folder.
 
 ## T3 leftovers to remove
 
-- The code for T3's per-thread tool server (`t3-code`), its permission rules, the orchestration prompt and the `t3_background_wait` instruction. Sessions no longer attach the server (`configureMcp: false` in `runtimeLayer.ts`).
 - The session instruction entry's key, `t3-code`.
-- Handling for T3's `html_render` and `send_to_user` tools.
 
 ## Tests
 

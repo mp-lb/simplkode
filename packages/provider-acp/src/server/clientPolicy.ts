@@ -328,7 +328,7 @@ export function acpMcpToolApprovalElicitationDisposition(
   ) {
     return undefined;
   }
-  // T3's authenticated MCP endpoint enforces scope; only explicit approval mode needs a user prompt.
+  // Only explicit approval mode needs a user prompt; other runtime modes accept MCP tool calls.
   return acpPolicyRequiresApproval(runtimePolicy) ? "ask" : "allow";
 }
 

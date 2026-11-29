@@ -4,7 +4,6 @@ import type {
   UserInputQuestion,
 } from "@mp-lb/simplcode-contracts";
 import { isWorkspaceImagePreviewPath } from "@mp-lb/simplcode-shared/filePreview";
-import { resolveT3McpToolId } from "@mp-lb/simplcode-shared/t3McpToolPresentation";
 import {
   MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH,
   MAX_TOOL_OUTPUT_IMAGES,
@@ -22,7 +21,6 @@ import {
 import type { AcpAdapterV2Flavor } from "@mp-lb/simplcode-provider-acp/server/adapter";
 import { parseElicitationForm } from "@mp-lb/simplcode-provider-acp/server/elicitationForm";
 import {
-  extractMcpToolCallIdentity,
   type AcpToolCallState,
 } from "@mp-lb/simplcode-provider-acp/server/runtimeModel";
 
@@ -477,11 +475,10 @@ function stripAntigravityToolSummary(value: unknown): unknown {
 }
 
 /**
- * agy adds its own `toolSummary` to MCP call arguments. T3 records its MCP results under the
- * arguments it received, so the summary is dropped before the shared adapter matches them.
- * Untitled updates cannot be identified and are stripped too; titled non-T3 calls keep it.
+ * agy adds its own `toolSummary` to MCP call arguments. An untitled update cannot be told apart
+ * from another call's, so its summary is dropped; titled calls keep it.
  */
-function withoutT3McpToolSummary(
+function withoutUntitledToolSummary(
   update: Extract<
     EffectAcpSchema.SessionNotification["update"],
     { readonly sessionUpdate: "tool_call" | "tool_call_update" }
@@ -489,24 +486,7 @@ function withoutT3McpToolSummary(
 ): unknown {
   const rawInput = update.rawInput;
   if (!Predicate.isObject(rawInput) || Array.isArray(rawInput)) return rawInput;
-  if (typeof update.title === "string") {
-    const identity = extractMcpToolCallIdentity({
-      toolCallId: update.toolCallId,
-      title: update.title,
-      data: {
-        title: update.title,
-        rawInput,
-        ...(Predicate.isObject(update._meta) ? { meta: update._meta } : {}),
-      },
-    });
-    if (
-      identity === undefined ||
-      resolveT3McpToolId(`${identity.server}.${identity.tool}`) === null
-    ) {
-      return rawInput;
-    }
-  }
-  return stripAntigravityToolSummary(rawInput);
+  return typeof update.title === "string" ? rawInput : stripAntigravityToolSummary(rawInput);
 }
 
 /** Stands in for a content entry the size limits removed or cut, so its paths read as unknown. */
@@ -565,7 +545,7 @@ export function normalizeAntigravitySessionUpdate(
         ? {
             rawInput: withSentRawInputPaths(
               update.rawInput,
-              sanitizeAntigravityToolPayload(withoutT3McpToolSummary(update)),
+              sanitizeAntigravityToolPayload(withoutUntitledToolSummary(update)),
             ),
           }
         : {}),

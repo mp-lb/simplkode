@@ -12,7 +12,6 @@ describe("renderBootstrap", () => {
       host: "127.0.0.1",
       t3Home: "/data",
       desktopBootstrapToken: "abc",
-      tailscaleServeEnabled: false,
     });
   });
 });

@@ -12,10 +12,6 @@ import {
 import { describe, expect, it } from "vite-plus/test";
 
 import {
-  boundedSnapshotProjection,
-  omitLocalVisibleTurnItems,
-} from "./orchestrationV2BoundedSnapshot.ts";
-import {
   dedupeSnapshotBodies,
   restoreSnapshotBodies,
   restoreSubagentBodies,
@@ -158,14 +154,6 @@ describe("deduped snapshot bodies", () => {
     expect(restoreSnapshotBodies(projection)).toBe(projection);
   });
 
-  it("keeps items shared with turnItems as one object, so the compact snapshot still applies", () => {
-    const compact = omitLocalVisibleTurnItems(dedupeSnapshotBodies(projection));
-
-    expect(compact?.turnItems).toEqual([]);
-    expect(
-      boundedSnapshotProjection({ projection: compact!, turnItemsOmitLocalVisible: true }),
-    ).toEqual(projection);
-  });
 
   it("does not restore a field from a subagent record whose field is itself still marked", () => {
     const marked = {

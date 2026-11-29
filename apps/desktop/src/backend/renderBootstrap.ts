@@ -17,6 +17,4 @@ export const renderBootstrap = (input: {
     // Electron inherits the person's shell environment on every platform
     // Simplcode targets, so the server needn't hydrate PATH itself.
     shellEnvironmentPrepared: true,
-    tailscaleServeEnabled: false,
-    tailscaleServePort: 443,
   })}\n`;

@@ -11,14 +11,7 @@ import * as Effect from "effect/Effect";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import * as Layer from "effect/Layer";
 
-type UnsupportedGroup =
-  | "orchestration"
-  | "projects"
-  | "mcpOAuth"
-  | "voice"
-  | "connect"
-  | "peerLink"
-  | "webhooks";
+type UnsupportedGroup = "orchestration" | "projects" | "voice" | "webhooks";
 
 const unsupportedGroup = (name: UnsupportedGroup) =>
   HttpApiBuilder.group(EnvironmentHttpApi, name, (handlers) => {
@@ -46,9 +39,6 @@ const voiceBodyLimit = Layer.succeed(
 export const layer = Layer.mergeAll(
   unsupportedGroup("orchestration"),
   unsupportedGroup("projects"),
-  unsupportedGroup("mcpOAuth"),
   unsupportedGroup("voice").pipe(Layer.provideMerge(voiceBodyLimit)),
-  unsupportedGroup("connect"),
-  unsupportedGroup("peerLink"),
   unsupportedGroup("webhooks"),
 );

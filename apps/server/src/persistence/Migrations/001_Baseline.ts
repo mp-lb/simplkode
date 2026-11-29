@@ -105,49 +105,13 @@ const statements = [
       ON projection_projects(workspace_root, deleted_at)
   `,
   `
-    CREATE TABLE auth_pairing_links (
-      id TEXT PRIMARY KEY,
-      credential TEXT NOT NULL UNIQUE,
-      method TEXT NOT NULL,
-      scopes TEXT NOT NULL,
-      subject TEXT NOT NULL,
-      label TEXT,
-      created_at TEXT NOT NULL,
-      expires_at TEXT NOT NULL,
-      consumed_at TEXT,
-      revoked_at TEXT,
-      proof_key_thumbprint TEXT,
-      requires_connect_approval INTEGER NOT NULL DEFAULT 0,
-      requested_client_json TEXT,
-      connect_denied INTEGER NOT NULL DEFAULT 0
-    )
-  `,
-  `
-    CREATE INDEX idx_auth_pairing_links_active
-      ON auth_pairing_links(revoked_at, consumed_at, expires_at)
-  `,
-  `
     CREATE TABLE auth_sessions (
       session_id TEXT PRIMARY KEY,
       subject TEXT NOT NULL,
-      scopes TEXT NOT NULL,
-      method TEXT NOT NULL,
-      client_label TEXT,
-      client_ip_address TEXT,
-      client_user_agent TEXT,
-      client_device_type TEXT NOT NULL DEFAULT 'unknown',
-      client_os TEXT,
-      client_browser TEXT,
       issued_at TEXT NOT NULL,
       expires_at TEXT NOT NULL,
-      last_connected_at TEXT,
-      revoked_at TEXT,
-      proof_key_thumbprint TEXT
+      revoked_at TEXT
     )
-  `,
-  `
-    CREATE INDEX idx_auth_sessions_active
-      ON auth_sessions(revoked_at, expires_at, issued_at)
   `,
   `
     CREATE TABLE orchestration_v2_projection_threads (
@@ -531,11 +495,6 @@ const statements = [
       WHERE type = 'run_interrupt_request'
   `,
   `
-    CREATE INDEX orchestration_v2_projection_turn_items_waiting_link_idx
-      ON orchestration_v2_projection_turn_items(thread_id, updated_at DESC, turn_item_id DESC)
-      WHERE type = 'link_request' AND status = 'waiting'
-  `,
-  `
     CREATE INDEX orchestration_v2_projection_turn_items_active_ordinal_idx
       ON orchestration_v2_projection_turn_items(thread_id, ordinal, turn_item_id)
       WHERE status IN ('pending', 'running', 'waiting')
@@ -727,30 +686,12 @@ const statements = [
       ON orchestration_v2_effect_outbox(thread_id, status, effect_type)
   `,
   `
-    CREATE TABLE mcp_app_model_context (
-      thread_id TEXT NOT NULL,
-      item_id TEXT NOT NULL,
-      server TEXT NOT NULL,
-      tool TEXT NOT NULL,
-      text TEXT NOT NULL,
-      updated_at TEXT NOT NULL,
-      PRIMARY KEY (thread_id, item_id)
-    )
-  `,
-  `
     CREATE TABLE orchestration_v2_projection_turn_item_counts (
       thread_id TEXT NOT NULL,
       run_key TEXT NOT NULL,
       item_count INTEGER NOT NULL,
       PRIMARY KEY (thread_id, run_key)
     ) WITHOUT ROWID
-  `,
-  `
-    CREATE TABLE auth_connect_devices (
-      proof_key_thumbprint TEXT PRIMARY KEY,
-      client_json TEXT,
-      approved_at TEXT NOT NULL
-    )
   `,
   `
     CREATE TABLE orchestration_v2_projection_thread_item_counts (

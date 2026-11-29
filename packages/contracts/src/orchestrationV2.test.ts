@@ -663,19 +663,6 @@ describe("withMessageSenderNote", () => {
       '[T3 Code: the agent in T3 thread "t" sent this message, not the user.]\n\n$25 left',
     ],
     [
-      {
-        createdBy: "agent",
-        creationSource: "mcp",
-        linkedSender: {
-          environmentId: EnvironmentId.make("e"),
-          threadId: ThreadId.make("r"),
-          title: "x",
-        },
-      },
-      "Hi",
-      '[T3 Code: the agent in T3 thread "r" on linked environment "e" sent this message, not the user.]\n\nHi',
-    ],
-    [
       { createdBy: "user", creationSource: "web", scheduledTaskId: ScheduledTaskId.make("s") },
       "Hi",
       '[T3 Code: scheduled task "s" sent this prompt, not the user typing in this chat.]\n\nHi',

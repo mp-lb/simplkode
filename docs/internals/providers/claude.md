@@ -93,7 +93,7 @@ A probe reads the five-hour and seven-day windows, and live `rate_limit_event` f
 
 ## Instructions
 
-The system prompt is Claude Code's preset plus an appended part: Simplcode's runtime note (`packages/provider-core/src/server/runtimeInstructions.ts`) and any `--append-system-prompt` launch arguments. T3's orchestration instructions are added only when T3's tool server is attached, which Simplcode doesn't do.
+The system prompt is Claude Code's preset plus an appended part: Simplcode's runtime note (`packages/provider-core/src/server/runtimeInstructions.ts`) and any `--append-system-prompt` launch arguments. Simplcode adds no MCP servers or tools of its own: Claude loads the user's own MCP configuration itself, and MCP elicitations from those servers become approval requests.
 
 ## Quirks
 
@@ -102,17 +102,15 @@ The system prompt is Claude Code's preset plus an appended part: Simplcode's run
 3. Output held back during a turn is released when a permission prompt appears, except for `ExitPlanMode`.
 4. The engine passes the thread title so Claude skips its own naming request.
 5. `/compact` is special: its output isn't a reply, and a compaction that hits a usage limit fails the turn.
-6. CLI start-up gets 5 minutes and MCP registration 90 seconds. A new session that times out registering MCP servers retries under a new id.
-7. Environment variables from a parent Claude session are stripped, along with `ELECTRON_RUN_AS_NODE`.
-8. Bash removal-safety prompts under bypass mode are denied automatically, with guidance.
-9. A model or setting change that needs a new CLI process is refused while background work runs.
-10. A model name that matches an alias is pinned through `ANTHROPIC_DEFAULT_*_MODEL`.
+6. Environment variables from a parent Claude session are stripped, along with `ELECTRON_RUN_AS_NODE`.
+7. Bash removal-safety prompts under bypass mode are denied automatically, with guidance.
+8. A model or setting change that needs a new CLI process is refused while background work runs.
+9. A model name that matches an alias is pinned through `ANTHROPIC_DEFAULT_*_MODEL`.
 
 ## T3 leftovers to remove
 
 - `CLAUDE_CODE_ENTRYPOINT=t3-code` (`apps/server/src/provider/Drivers/ClaudeHome.ts`), so Claude identifies Simplcode as T3 Code.
 - The model manifest's refresh from T3's repository.
-- The code for T3's tool server for agents (`t3-code`): its tool allowlist, orchestration, device and background-wait instructions, and the Stop hook for T3's wake-ups. Sessions no longer attach it (`configureMcp: false` in `runtimeLayer.ts`), so none of it reaches the agent.
 - Error text that names T3 Code.
 
 ## Tests

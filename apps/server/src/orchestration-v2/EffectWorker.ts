@@ -191,9 +191,6 @@ export const layerExecutor: Layer.Layer<
               providerSessionId: effect.request.providerSessionId,
               threadId: effect.threadId,
               ...(effect.request.detail === undefined ? {} : { detail: effect.request.detail }),
-              ...(effect.request.revokeMcpCredential === undefined
-                ? {}
-                : { revokeMcpCredential: effect.request.revokeMcpCredential }),
               ...(effect.request.handoffProviderThread === undefined
                 ? {}
                 : { handoffProviderThread: effect.request.handoffProviderThread }),
@@ -427,9 +424,6 @@ export const layerExecutor: Layer.Layer<
                         ...(message.senderThreadId === undefined
                           ? {}
                           : { senderThreadId: message.senderThreadId }),
-                        ...(message.linkedSender === undefined
-                          ? {}
-                          : { linkedSender: message.linkedSender }),
                       })
                       .pipe(
                         // A disabled instance cannot retry this completed turn; its result stands.
@@ -570,10 +564,7 @@ export const layerExecutor: Layer.Layer<
                           commandId: CommandId.make(`${effect.commandId}:rollback-failed`),
                           threadId: effect.threadId,
                           requestId: effect.commandId,
-                          message: Option.match(Cause.findErrorOption(cause), {
-                            onNone: () => CheckpointRollbackService.ROLLBACK_FAILED_MESSAGE,
-                            onSome: CheckpointRollbackService.rollbackFailureClientMessage,
-                          }),
+                          message: CheckpointRollbackService.ROLLBACK_FAILED_MESSAGE,
                         })
                         .pipe(
                           Effect.catchCause((recordCause) =>

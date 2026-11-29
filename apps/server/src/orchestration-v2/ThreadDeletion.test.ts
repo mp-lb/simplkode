@@ -237,13 +237,11 @@ it.effect("queues provider and resource cleanup and preserves an earlier deletio
           type: "provider-session.detach",
           providerSessionId: ProviderSessionId.make("session:delete-plan:running"),
           detail: "Thread deleted.",
-          revokeMcpCredential: true,
         },
         {
           type: "provider-session.detach",
           providerSessionId: ProviderSessionId.make("session:delete-plan:error"),
           detail: "Thread deleted.",
-          revokeMcpCredential: true,
         },
         { type: "scheduled-tasks.cleanup" },
         { type: "terminal.cleanup" },

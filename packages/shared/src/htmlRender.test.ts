@@ -6,9 +6,6 @@ import {
   readHtmlRenderImageRequest,
   readHtmlRenderLinkRequest,
 } from "./htmlRender.ts";
-import { htmlRenderFromToolItem } from "./toolOutput.ts";
-
-const reference = { attachmentId: "thread-abc-123.html", title: "Chart", height: 420 };
 
 describe("htmlRenderFileName", () => {
   it("never ends on half of an emoji at the length limit", () => {
@@ -182,30 +179,5 @@ describe("readHtmlRenderImageRequest", () => {
     // An index that does not point at the clicked image falls back to that image alone.
     expect(request({ index: 0 })).toEqual({ images: [b], index: 0 });
     expect(request({ index: -1 })).toEqual({ images: [b], index: 0 });
-  });
-});
-
-describe("htmlRenderFromToolItem", () => {
-  const result = { htmlRender: reference, message: "Rendered above your reply." };
-
-  it("reads the reference from each provider's result envelope", () => {
-    for (const [toolName, output] of [
-      ["mcp__t3-code__html_render", [{ type: "text", text: JSON.stringify(result) }]],
-      ["t3-code.html_render", { structuredContent: result, content: [] }],
-      ["t3-code-thread_1_html_render", JSON.stringify(result)],
-      ["html_render", result],
-      // OpenCode 2 Code Mode reports a script's nested html_render call as one `execute` item.
-      ["execute", JSON.stringify(result)],
-      // Antigravity runs the `acp-mcp-call` terminal fallback and wraps its stdout.
-      [
-        "t3-code.html_render",
-        {
-          output: `Created At: 2026-11-19T02:54:02Z\nCompleted At: 2026-11-19T02:54:02Z\nCommand exited with code 0.\n\nCommand output:\n${JSON.stringify({ content: [], structuredContent: result, isError: false })}\r\n`,
-          exit_code: 0,
-        },
-      ],
-    ] as const) {
-      expect(htmlRenderFromToolItem({ toolName, output })).toEqual(reference);
-    }
   });
 });

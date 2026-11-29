@@ -25,7 +25,6 @@ import * as Ref from "effect/Ref";
 import * as Stream from "effect/Stream";
 
 import { FullProviderCapabilitiesV2 } from "./testkit/FullProviderCapabilities.ts";
-import * as McpAppModelContext from "../mcpApps/McpAppModelContext.ts";
 import * as EventSink from "./EventSink.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
@@ -308,7 +307,6 @@ it.effect(
             layerProjection,
             layerSessionManager,
             Layer.mock(EventSink.EventSinkV2)({}),
-            McpAppModelContext.layerEmpty,
           ),
         ),
       );
@@ -360,7 +358,7 @@ it.effect(
     }),
 );
 
-it.effect("steers a running turn with its sender and the thread's MCP app model context", () =>
+it.effect("steers a running turn with its sender", () =>
   Effect.gen(function* () {
     const now = yield* DateTime.now;
     const threadId = ThreadId.make("thread:steer-app-context");
@@ -409,18 +407,6 @@ it.effect("steers a running turn with its sender and the thread's MCP app model 
           ),
           layerSessions(sessionId, runtime),
           Layer.mock(EventSink.EventSinkV2)({}),
-          Layer.mock(McpAppModelContext.McpAppModelContext)({
-            forThread: () =>
-              Effect.succeed([
-                {
-                  itemId: "turn-item:call-1",
-                  server: "tools",
-                  tool: "picker",
-                  text: "Pressed: blue",
-                  updatedAt: "2026-11-23T14:02:17.000Z",
-                },
-              ]),
-          }),
         ),
       ),
     );
@@ -441,12 +427,5 @@ it.effect("steers a running turn with its sender and the thread's MCP app model 
       steered[0]!.message.text,
       '[T3 Code: the agent in T3 thread "thread:steer-sender" sent this message, not the user.]\n\nWhat did the app report?',
     );
-    assert.deepEqual("appContext" in steered[0]! ? steered[0].appContext : undefined, [
-      {
-        key: "mcp_app_turn-item_call-1",
-        text: "Pressed: blue",
-        updatedAt: "2026-11-23T14:02:17.000Z",
-      },
-    ]);
   }),
 );

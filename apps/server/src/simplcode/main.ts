@@ -41,8 +41,6 @@ const flags: CliServerFlags = {
   noBrowser: Option.some(true),
   bootstrapFd: readNumberFlag("bootstrap-fd"),
   logWebSocketEvents: Option.none(),
-  tailscaleServeEnabled: Option.some(false),
-  tailscaleServePort: Option.none(),
   lan: Option.some(false),
 };
 

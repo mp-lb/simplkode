@@ -1,18 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
-  collectComposerInlineTokens as collectWithoutMath,
-  type CollectComposerInlineTokensOptions,
+  collectComposerInlineTokens,
   composerFileLinksToPlainText,
-  composerMathRanges,
 } from "./composerInlineTokens.ts";
-import { markdownMathRanges } from "./markdownMath.ts";
 import { serializeComposerFileLink } from "./composerTrigger.ts";
-
-const collectComposerInlineTokens = (
-  text: string,
-  options: CollectComposerInlineTokensOptions = {},
-) => collectWithoutMath(text, { findMath: markdownMathRanges, ...options });
 
 describe("collectComposerInlineTokens", () => {
   it("collects file links, mentions, and skills with source ranges", () => {
@@ -210,12 +202,6 @@ describe("collectComposerInlineTokens", () => {
     );
   });
 
-  it("keeps skill and mention sources inside TeX out of the context chip list", () => {
-    const source = "\\[\\text{use $browser and @README.md here}\\] then $real-skill ";
-    expect(collectComposerInlineTokens(source).map((token) => token.source)).toEqual([
-      "$real-skill",
-    ]);
-  });
 
   it.each([
     "app/routes/posts.$postId.tsx",
@@ -333,24 +319,8 @@ describe("collectComposerInlineTokens", () => {
     },
   );
 
-  it.each([
-    "before $x + @README.md$ after",
-    "before \\(x + @README.md\\) after",
-    "\\[x + @README.md\\] after",
-    "\\[\\text{use @README.md}\\] then go ",
-  ])("keeps a mention that ends a formula inside the formula: %s", (source) => {
-    expect(collectComposerInlineTokens(source)).toEqual([]);
-  });
 
-  it.each([
-    [`${serializeComposerFileLink("app/routes/posts.$postId.tsx")} sets $x_i$`, ["$x_i$"]],
-    ["[Fix $x$ parsing](t3-context://v1/thread/thread_1) sets $x_i$", ["$x_i$"]],
-    ["Use $ui with [posts.$b.tsx](t3-context://v1/file/ctx_1) ", []],
-  ])("ignores TeX delimiters inside file links and context references: %s", (text, formulas) => {
-    expect(composerMathRanges(text, markdownMathRanges).map((formula) => formula.source)).toEqual(
-      formulas,
-    );
-  });
+
 });
 
 describe("composerFileLinksToPlainText", () => {

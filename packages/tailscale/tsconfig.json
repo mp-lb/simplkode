@@ -1,8 +1,0 @@
-{
-  "extends": "../../etc/tsconfig.t3-port.json",
-  "include": [
-    "src",
-    "vitest.config.ts",
-    "../../etc/vite-plus-test.d.ts"
-  ]
-}
