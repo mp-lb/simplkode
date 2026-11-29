@@ -313,6 +313,10 @@ describe("background work kinds from older or newer servers", () => {
       [{ kind: "command" }, { kind: "background_command" }],
       [{ kind: "monitor" }, { kind: "monitor" }],
       [{ kind: "background_task" }, { kind: "background_task" }],
+      [
+        { kind: "delegated_task", taskIds: ["task-1"], childThreadId: "child" },
+        { kind: "delegated_task", taskIds: ["task-1"] },
+      ],
     ] as const;
     for (const [source, preSpecificKindsSource] of cases) {
       const item = decodeOrchestrationV2TurnItemJson(storedNotification(source));

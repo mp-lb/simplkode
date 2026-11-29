@@ -165,18 +165,18 @@ const runOrderedV2StartupPhases = Effect.fn("serverRuntimeStartup.runOrderedV2St
   function* <
     Recovery,
     RecoveryError,
-    UnreadSteersError,
+    DelegationError,
     WorkerError,
     RecoveryContext,
-    UnreadSteersContext,
+    DelegationContext,
     WorkerContext,
   >(input: {
     readonly recover: Effect.Effect<Recovery, RecoveryError, RecoveryContext>;
-    readonly recoverUnreadSteers: Effect.Effect<void, UnreadSteersError, UnreadSteersContext>;
+    readonly recoverDelegatedTasks: Effect.Effect<void, DelegationError, DelegationContext>;
     readonly startEffectWorker: Effect.Effect<void, WorkerError, WorkerContext>;
   }) {
     const recovery = yield* input.recover;
-    yield* input.recoverUnreadSteers;
+    yield* input.recoverDelegatedTasks;
     yield* input.startEffectWorker;
     return { recovery } as const;
   },
@@ -245,9 +245,9 @@ const make = Effect.fn("serverRuntimeStartup.make")(function* (options?: Startup
     const environment = yield* serverEnvironment.getDescriptor;
     const { recovery } = yield* runOrderedV2StartupPhases({
       recover: runStartupPhase("orchestration-v2.recovery", providerRuntimeRecovery.recover),
-      recoverUnreadSteers: runStartupPhase(
-        "orchestration-v2.unread-steers.recover",
-        orchestrator.recoverUnreadSteers,
+      recoverDelegatedTasks: runStartupPhase(
+        "orchestration-v2.delegated-tasks.recover",
+        orchestrator.recoverDelegatedTasks,
       ),
       startEffectWorker: runStartupPhase(
         "orchestration-v2.effect-worker.start",

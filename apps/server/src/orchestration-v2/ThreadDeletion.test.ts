@@ -127,10 +127,51 @@ function makeProjection(): OrchestrationV2ThreadProjection {
   };
 }
 
-it.effect("cancels active work without reviving a run", () =>
+it.effect("cancels active work without reviving a run while disposing delegated completion", () =>
   Effect.gen(function* () {
-    const projection = makeProjection();
-    const queuedRun = projection.runs.find((run) => run.status === "queued")!;
+    const base = makeProjection();
+    const parentRun = base.runs.find((run) => run.status === "running")!;
+    const queuedRun = base.runs.find((run) => run.status === "queued")!;
+    const taskId = NodeId.make("task:delete-plan");
+    const projection: OrchestrationV2ThreadProjection = {
+      ...base,
+      runs: base.runs.map((run) =>
+        run.id === parentRun.id
+          ? {
+              ...run,
+              delegatedCompletion: {
+                disposition: "open",
+                nextGeneration: 3,
+                delivery: { generation: 2, messageId: queuedRun.userMessageId, taskIds: [taskId] },
+              },
+            }
+          : run,
+      ),
+      subagents: [
+        {
+          id: taskId,
+          threadId,
+          runId: parentRun.id,
+          parentNodeId: parentRun.rootNodeId!,
+          origin: "app_owned",
+          createdBy: "agent",
+          driver,
+          providerInstanceId,
+          providerThreadId: null,
+          childThreadId: null,
+          nativeTaskRef: null,
+          prompt: "Inspect the project",
+          title: null,
+          model: null,
+          completionDelivery: { state: "claimed", observedByRunId: null },
+          status: "completed",
+          result: "done",
+          startedAt: createdAt,
+          completedAt: createdAt,
+          updatedAt: createdAt,
+        },
+      ],
+    };
     const plan = yield* planThreadDeletion({
       command,
       projection,
@@ -164,6 +205,12 @@ it.effect("cancels active work without reviving a run", () =>
       reason: "The thread was deleted.",
     });
     assert.deepEqual(deleted.runtimeRequests[1], projection.runtimeRequests[1]);
+    assert.deepEqual(deleted.runs.find((run) => run.id === parentRun.id)?.delegatedCompletion, {
+      disposition: "disposed",
+      nextGeneration: 3,
+      delivery: null,
+    });
+    assert.equal(deleted.subagents[0]?.completionDelivery?.state, "disposed");
     const queuedRunUpdates = plan.events.filter(
       (event) => event.type === "run.updated" && event.payload.id === queuedRun.id,
     );
@@ -234,11 +281,13 @@ it.effect("queues provider and resource cleanup and preserves an earlier deletio
           type: "provider-session.detach",
           providerSessionId: ProviderSessionId.make("session:delete-plan:running"),
           detail: "Thread deleted.",
+          revokeMcpCredential: true,
         },
         {
           type: "provider-session.detach",
           providerSessionId: ProviderSessionId.make("session:delete-plan:error"),
           detail: "Thread deleted.",
+          revokeMcpCredential: true,
         },
         { type: "attachment.cleanup", attachmentIds: ["shared_file"] },
         { type: "thread-content.purge" },

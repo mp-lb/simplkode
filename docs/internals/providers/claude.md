@@ -93,7 +93,7 @@ A probe reads the five-hour and seven-day windows, and live `rate_limit_event` f
 
 ## Instructions
 
-The system prompt is Claude Code's preset plus an appended part: Simplcode's runtime note (`packages/provider-core/src/server/runtimeInstructions.ts`) and any `--append-system-prompt` launch arguments. Simplcode adds no MCP servers or tools of its own: Claude loads the user's own MCP configuration itself, and MCP elicitations from those servers become approval requests.
+The system prompt is Claude Code's preset plus an appended part: Simplcode's runtime note (`packages/provider-core/src/server/runtimeInstructions.ts`) and any `--append-system-prompt` launch arguments. Each session also gets Simplcode's tool server as the `simplcode` MCP server (the delegation tools `delegate_task`, `task_status` and `task_cancel`, pre-approved), registered after the CLI starts so its credential stays out of the command line, and the appended part then carries Simplcode's delegation guidance (`packages/provider-core/src/server/orchestrationInstructions.ts`). Claude loads the user's own MCP configuration itself, and MCP elicitations from those servers become approval requests. While a goal is active, a Stop hook ends the turn instead of re-prompting when a delegated task's result will wake the thread.
 
 ## Quirks
 

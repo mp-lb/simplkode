@@ -1,4 +1,6 @@
 import * as OtelEnvironment from "@mp-lb/simplcode-shared/otelEnvironment";
+import * as McpProviderSessions from "@mp-lb/simplcode-provider-core/server/McpProviderSessions";
+import * as McpSessionRegistryTestkit from "../../mcp/McpSessionRegistry.testkit.ts";
 import { DEFAULT_SIGNAL_EXPORT } from "@mp-lb/simplcode-shared/observability";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -170,7 +172,8 @@ export interface OrchestratorV2ProviderReplayHarness<
     options?: { readonly replayGate?: ProviderReplayGate },
   ) => Layer.Layer<
     ProviderAdapterRegistry.ProviderAdapterRegistryV2,
-    Error
+    Error,
+    McpProviderSessions.McpProviderSessions
   >;
 }
 
@@ -258,7 +261,8 @@ export function layerWithRegistry<Error>(
   scenario: Pick<OrchestratorV2ProviderReplayScenario, "name" | "runtimePolicyOverride">,
   registryLayer: Layer.Layer<
     ProviderAdapterRegistry.ProviderAdapterRegistryV2,
-    Error
+    Error,
+    McpProviderSessions.McpProviderSessions
   >,
   options: {
     readonly databaseLayer?: Layer.Layer<
@@ -321,7 +325,7 @@ export function layerWithRegistry<Error>(
   const layerContinuationRequests =
     options.runContinuationWorker === true ? ProviderContinuationRequests.layer : Layer.empty;
   const layerProvidedRegistry = registryLayer.pipe(
-    Layer.provide(layerContinuationRequests),
+    Layer.provide(Layer.merge(layerContinuationRequests, McpProviderSessions.layer)),
   );
   const layerServerSettings = ServerSettings.layerTest({
     responseStreamingMode: "turn",
@@ -382,13 +386,17 @@ export function layerWithRegistry<Error>(
   const layerCommandOutputHubProvided = CommandOutputRecorder.layer.pipe(
     Layer.provide(Layer.merge(layerEventSinkProvided, layerStores)),
   );
-  const layerProviderSessionManagerProvided = ProviderSessionManager.layer.pipe(
+  const layerProviderSessionManagerProvided = ProviderSessionManager.layerWithOptions({
+    configureMcp: false,
+  }).pipe(
     Layer.provide(
       Layer.mergeAll(
         layerCommandOutputHubProvided,
         layerProvidedRegistry,
         layerEventSinkProvided,
         IdAllocator.layer,
+        McpProviderSessions.layer,
+        McpSessionRegistryTestkit.layer,
         layerProviderEventIngestorProvided,
         layerStores,
         ProviderInstallationGate.layer,
@@ -502,6 +510,9 @@ export function layerWithRegistry<Error>(
         dispatch: orchestrator.dispatch,
         getThreadRecords: orchestrator.getThreadRecords,
         getThreadProjection: orchestrator.getThreadProjection,
+        recoverDelegatedTask: orchestrator.recoverDelegatedTask,
+        cancelDelegatedTask: orchestrator.cancelDelegatedTask,
+        delegatedTaskResultPending: orchestrator.delegatedTaskResultPending,
         streamStoredEventsFrom: orchestrator.streamStoredEventsFrom,
       });
     }),
@@ -580,7 +591,7 @@ export function layerWithRegistry<Error>(
     Orchestrator.OrchestratorV2,
     Effect.gen(function* () {
       const orchestrator = yield* Orchestrator.OrchestratorV2;
-      yield* orchestrator.recoverUnreadSteers;
+      yield* orchestrator.recoverDelegatedTasks;
       yield* EffectWorker.runDaemon.pipe(Effect.forkScoped);
       return orchestrator;
     }),

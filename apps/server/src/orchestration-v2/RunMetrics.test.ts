@@ -72,7 +72,7 @@ const runSnapshots = (provider: string) =>
 describe("makeRunOutcomeRecorder", () => {
   it.effect("records a finished run once, labelled, with its queue wait and duration", () =>
     Effect.gen(function* () {
-      // Only a thread's lineage says it is a subagent.
+      // A subagent thread's first run carries no delegatedTaskId; only its lineage says delegated.
       const recorder = makeRunOutcomeRecorder(() => Effect.succeed(true));
       const record = commitWith(recorder);
       const finished = {

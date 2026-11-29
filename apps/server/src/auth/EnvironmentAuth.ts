@@ -97,7 +97,7 @@ export class EnvironmentAuth extends Context.Service<
   }
 >()("t3/auth/EnvironmentAuth") {}
 
-function parseBearerToken(request: HttpServerRequest.HttpServerRequest): string | null {
+export function parseBearerToken(request: HttpServerRequest.HttpServerRequest): string | null {
   const header = request.headers["authorization"];
   if (typeof header !== "string" || !/^Bearer /i.test(header)) {
     return null;

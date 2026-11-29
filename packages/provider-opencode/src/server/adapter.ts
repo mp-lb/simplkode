@@ -57,12 +57,17 @@ import * as Stream from "effect/Stream";
 import { brokenVersionDetail } from "@mp-lb/simplcode-provider-core/server/compatibility";
 import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
 import { mcpToolPresentation } from "@mp-lb/simplcode-provider-core/server/mcpToolPresentation";
+import * as McpProviderSessions from "@mp-lb/simplcode-provider-core/server/McpProviderSessions";
 import * as ProviderEventLoggers from "@mp-lb/simplcode-provider-core/server/ProviderEventLoggers";
 import {
   structuralProtocolMethod,
   summarizeNativeProtocolPayload,
 } from "@mp-lb/simplcode-provider-core/server/nativeProtocolLogging";
 import { mergeProviderInstanceEnvironment } from "@mp-lb/simplcode-provider-core/server/instanceEnvironment";
+import {
+  ORCHESTRATION_MCP_SERVER_NAME,
+  orchestrationSystemPrompt as makeOrchestrationSystemPrompt,
+} from "@mp-lb/simplcode-provider-core/server/orchestrationInstructions";
 import { buildRuntimeInstructions } from "@mp-lb/simplcode-provider-core/server/runtimeInstructions";
 import * as OpenCodeRuntime from "./OpenCodeRuntime.ts";
 import { readableProviderErrorMessage } from "./providerErrorMessage.ts";
@@ -1033,6 +1038,7 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
   const runtime = yield* OpenCodeRuntime.OpenCodeRuntime;
   const idAllocator = yield* IdAllocator.IdAllocatorV2;
   const host = yield* ProviderHost.ProviderHost;
+  const mcpSessions = yield* McpProviderSessions.McpProviderSessions;
   const continuationRequests = yield* ProviderContinuationRequests.ProviderContinuationRequests;
   const messageIdClock = yield* Ref.make({ epochMillis: -1, counter: 0 });
 
@@ -1078,6 +1084,24 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
             ? { serverPassword: connection.serverPassword }
             : {}),
         });
+
+        const mcpSession = yield* mcpSessions.read(input.threadId);
+        // An external server may not reach Simplcode's MCP endpoint.
+        const hasOrchestrationMcp = mcpSession !== undefined && !connection.external;
+        const orchestrationSystemPrompt = makeOrchestrationSystemPrompt(hasOrchestrationMcp);
+        if (hasOrchestrationMcp) {
+          yield* OpenCodeRuntime.runOpenCodeSdk("mcp.add", () =>
+            client.mcp.add({
+              name: ORCHESTRATION_MCP_SERVER_NAME,
+              config: {
+                type: "remote",
+                url: mcpSession.endpoint,
+                headers: { Authorization: mcpSession.authorizationHeader },
+                oauth: false,
+              },
+            }),
+          );
+        }
 
         const now = yield* DateTime.now;
         let sessionEntity: OrchestrationV2ProviderSession = {
@@ -3480,11 +3504,16 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
           return {
             ...(agent === undefined ? {} : { agent }),
             ...(variant === undefined ? {} : { variant }),
-            system: buildRuntimeInstructions({
-              harness: "OpenCode",
-              model: turn.modelSelection.model,
-              runtimePolicy: turn.runtimePolicy,
-            }),
+            system: [
+              orchestrationSystemPrompt,
+              buildRuntimeInstructions({
+                harness: "OpenCode",
+                model: turn.modelSelection.model,
+                runtimePolicy: turn.runtimePolicy,
+              }),
+            ]
+              .filter(Boolean)
+              .join("\n\n"),
           };
         };
 
@@ -4415,6 +4444,7 @@ const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
 export type OpenCodeAdapterV2DriverEnv =
   | OpenCodeRuntime.OpenCodeRuntime
   | IdAllocator.IdAllocatorV2
+  | McpProviderSessions.McpProviderSessions
   | ProviderEventLoggers.ProviderEventLoggers
   | ProviderHost.ProviderHost;
 

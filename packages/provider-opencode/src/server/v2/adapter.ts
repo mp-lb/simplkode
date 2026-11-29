@@ -16,6 +16,7 @@ import {
   type OpenCodeEvent,
 } from "@opencode/client/effect";
 import * as Shell from "@opencode/schema/shell";
+import { Mcp } from "@opencode/schema/mcp";
 import {
   PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
   isOrchestrationV2WorkActive,
@@ -46,8 +47,10 @@ import {
 import type * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
+import * as Digest from "effect/crypto/Digest";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
+import * as Hex from "effect/encoding/Hex";
 import * as Exit from "effect/Exit";
 import * as P from "effect/Predicate";
 import * as FileSystem from "effect/FileSystem";
@@ -63,7 +66,12 @@ import * as OpenCode2Client from "./OpenCode2Client.ts";
 import * as OpenCode2Server from "./OpenCode2Server.ts";
 import * as OpenCodeRuntime from "../OpenCodeRuntime.ts";
 import { readableProviderErrorMessage } from "../providerErrorMessage.ts";
+import * as McpProviderSessions from "@mp-lb/simplcode-provider-core/server/McpProviderSessions";
 import { buildRuntimeInstructions } from "@mp-lb/simplcode-provider-core/server/runtimeInstructions";
+import {
+  ORCHESTRATION_MCP_SERVER_NAME,
+  orchestrationSystemPrompt,
+} from "@mp-lb/simplcode-provider-core/server/orchestrationInstructions";
 import { SKILL_MENTION_PATTERN } from "@mp-lb/simplcode-shared/composerInlineTokens";
 import { compareSemverVersions } from "@mp-lb/simplcode-shared/semver";
 import * as KeyedLock from "@mp-lb/simplcode-shared/KeyedLock";
@@ -372,6 +380,9 @@ interface ThreadState {
   readonly strandedSteers: Set<string>;
   /** Prompts other clients queued while no T3 turn ran, shown once delivered; `leads` the next wake if no report preceded it. */
   readonly externalPrompts: Map<string, { readonly text: string; leads: boolean }>;
+  mcp:
+    | { readonly name: string; readonly directory: string; readonly credential: string }
+    | undefined;
   instructions: string | undefined;
 }
 
@@ -407,10 +418,33 @@ interface PendingRequest {
 
 const rule = (action: string, effect: Rule["effect"]): Rule => ({ action, resource: "*", effect });
 
+/** OpenCode hides tools for names over 64 chars and rejects names over 100; hash long thread IDs. */
+const orchestrationMcpServerName = Effect.fn("orchestrationMcpServerName")(function* (
+  threadId: string,
+) {
+  const name = `${ORCHESTRATION_MCP_SERVER_NAME}-${threadId.replaceAll(/[^a-zA-Z0-9_-]/g, "_")}`;
+  if (name.length <= 64) return name;
+  const crypto = yield* Digest.Digest;
+  const digest = yield* crypto
+    .digest(Digest.sha256, new TextEncoder().encode(threadId))
+    .pipe(Effect.orDie);
+  return `${ORCHESTRATION_MCP_SERVER_NAME}-${Hex.encode(digest).slice(0, 16)}`;
+});
+
+// Last match wins: deny all threads' Simplcode servers, then allow only this thread's.
+const mcpRules = (mcpServerName: string | null): ReadonlyArray<Rule> =>
+  mcpServerName === null
+    ? []
+    : [
+        { action: `${ORCHESTRATION_MCP_SERVER_NAME}-*`, resource: "*", effect: "deny" },
+        { action: `${mcpServerName}_*`, resource: "*", effect: "allow" },
+      ];
+
 const sessionRules = (
   policy: RulesPolicy,
   paths: ReadonlyArray<Rule>,
   grants: ReadonlyArray<Rule>,
+  mcpServerName: string | null,
 ): ReadonlyArray<Rule> => [
   ...(policy.runtimeMode === "full-access"
     ? [rule("*", "allow")]
@@ -430,6 +464,7 @@ const sessionRules = (
       ]),
   ...grants,
   ...paths,
+  ...mcpRules(mcpServerName),
 ];
 
 const sameRules = (left: ReadonlyArray<Rule> | undefined, right: ReadonlyArray<Rule>) =>
@@ -652,6 +687,7 @@ class OpenCode2ServerExitedError extends Schema.TaggedError<OpenCode2ServerExite
 const LOST_BACKGROUND =
   "T3 Code lost its connection to OpenCode while this subagent ran, so its result is not shown.";
 const INVENTORY_TIMEOUT = "5 seconds";
+const MCP_TOOL_RELOAD_SETTLE = "250 millis";
 const ACTIVE_CHECK_TIMEOUT = "5 seconds";
 // Other failures may still have admitted the prompt.
 const CLEAR_PROMPT_REJECTIONS: ReadonlySet<string> = new Set([
@@ -790,11 +826,15 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
   const server = yield* OpenCode2Server.OpenCode2Server;
   const idAllocator = yield* IdAllocator.IdAllocatorV2;
   const host = yield* ProviderHost.ProviderHost;
+  const mcpSessions = yield* McpProviderSessions.McpProviderSessions;
   const fileSystem = yield* FileSystem.FileSystem;
   const paths = yield* Path.Path;
   const continuationRequests = yield* ProviderContinuationRequests.ProviderContinuationRequests;
+  const crypto = yield* Digest.Digest;
   const driver = OPENCODE_PROVIDER;
   let nativeGoalSupport: boolean | undefined;
+  const mcpServerNameFor = (threadId: string) =>
+    orchestrationMcpServerName(threadId).pipe(Effect.provideService(Digest.Digest, crypto));
 
   const borrow = Effect.gen(function* () {
     const lent = yield* Deferred.make<
@@ -910,6 +950,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       stoppedChildren: new Set(),
       strandedSteers: new Set(),
       externalPrompts: new Map(),
+      mcp: undefined,
       instructions: undefined,
     });
 
@@ -3807,8 +3848,10 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       };
       currentScope = scope;
       yield* Scope.close(previous, Exit.void);
+      // A restarted server forgot Simplcode's MCP servers; the next turn adds them again.
       // The gap may have started a pending prompt unseen, so none may set a later wake's boundary.
       for (const state of threads.values()) {
+        state.mcp = undefined;
         state.goalFresh = false;
         state.goalRefreshing = false;
         state.goalRevision += 1;
@@ -4019,6 +4062,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
     const rulesFor = Effect.fnUntraced(function* (
       thread: Pick<ThreadState, "directory" | "agent" | "grants">,
       policy: RulesPolicy,
+      appThreadId: string | null,
     ) {
       const paths =
         policy.runtimeMode === "full-access" ? [] : yield* pathsFor(thread.directory, [thread.agent]);
@@ -4026,11 +4070,12 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
         policy,
         paths,
         policy.runtimeMode === "full-access" ? [] : thread.grants,
+        appThreadId === null ? null : yield* mcpServerNameFor(appThreadId),
       );
     });
 
     const writeRules = Effect.fnUntraced(function* (state: ThreadState, policy: RulesPolicy) {
-      const rules = yield* rulesFor(state, policy);
+      const rules = yield* rulesFor(state, policy, rootOf(state).providerThread.appThreadId);
       if (!sameRules(state.rules, rules)) {
         yield* client.session.update({
           sessionID: Session.ID.make(state.sessionId),
@@ -4273,16 +4318,82 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       return files;
     });
 
+    const removeMcp = (mcp: { readonly name: string; readonly directory: string }) =>
+      Effect.suspend(() =>
+        client.mcp.remove({ server: mcp.name, location: { directory: mcp.directory } }),
+      ).pipe(Effect.timeout("5 seconds"), Effect.ignore({ log: true }));
+
+    yield* Effect.addFinalizer(() =>
+      Effect.forEach(
+        [...threads.values()].flatMap((state) => (state.mcp === undefined ? [] : [state.mcp])),
+        removeMcp,
+        { concurrency: 8, discard: true },
+      ),
+    );
+
     const prepareTurn = Effect.fnUntraced(function* (
       sessionId: string,
       state: ThreadState,
       turnInput: ProviderAdapter.ProviderAdapterV2TurnInput,
     ) {
-      const instructions = buildRuntimeInstructions({
-        harness: "OpenCode",
-        model: turnInput.modelSelection.model,
-        runtimePolicy: turnInput.runtimePolicy,
-      });
+      const mcpSession = yield* mcpSessions.read(turnInput.threadId);
+      const directory = turnInput.runtimePolicy.cwd ?? host.paths.cwd;
+      const name = yield* mcpServerNameFor(turnInput.threadId);
+      // An external server may not reach Simplcode's MCP endpoint, as with 1.x.
+      const wanted =
+        mcpSession === undefined || connection.external
+          ? undefined
+          : { name, directory, credential: mcpSession.authorizationHeader };
+      if (
+        state.mcp !== undefined &&
+        (wanted === undefined ||
+          state.mcp.directory !== wanted.directory ||
+          state.mcp.credential !== wanted.credential)
+      ) {
+        yield* removeMcp(state.mcp);
+        state.mcp = undefined;
+      }
+      // Idle Location eviction drops runtime MCP servers without clearing this cache.
+      // Re-adding an unchanged config keeps its existing connection.
+      let mcpAvailable = false;
+      if (wanted !== undefined) {
+        const fresh = state.mcp === undefined;
+        mcpAvailable = yield* client.mcp
+          .add({
+            server: name,
+            location: { directory },
+            config: new Mcp.RemoteConfig({
+              type: "remote",
+              url: mcpSession!.endpoint,
+              headers: { Authorization: wanted.credential },
+              oauth: false,
+            }),
+          })
+          .pipe(
+            Effect.timeout(INVENTORY_TIMEOUT),
+            Effect.as(true),
+            Effect.catchCause((cause) =>
+              Effect.logWarning("Could not add Simplcode's MCP server to OpenCode.", cause).pipe(
+                Effect.as(false),
+              ),
+            ),
+          );
+        if (mcpAvailable) state.mcp = wanted;
+        // Before 2.2.6, OpenCode loads a new server's tools 100 ms after it connects, and a prompt sent sooner lacks them.
+        if (mcpAvailable && fresh && compareSemverVersions(connection.version, "2.2.6") < 0) {
+          yield* Effect.sleep(MCP_TOOL_RELOAD_SETTLE);
+        }
+      }
+      const instructions = [
+        buildRuntimeInstructions({
+          harness: "OpenCode",
+          model: turnInput.modelSelection.model,
+          runtimePolicy: turnInput.runtimePolicy,
+        }),
+        orchestrationSystemPrompt(mcpAvailable),
+      ]
+        .filter((part) => part !== undefined && part.length > 0)
+        .join("\n\n");
       if (instructions !== state.instructions) {
         yield* client.session.instructions.entry.put({
           sessionID: Session.ID.make(sessionId),
@@ -4681,7 +4792,11 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
           }
           const directory = threadInput.runtimePolicy.cwd ?? host.paths.cwd;
           const policy = threadInput.runtimePolicy;
-          const permissions = yield* rulesFor({ directory, agent: "build", grants: [] }, policy);
+          const permissions = yield* rulesFor(
+            { directory, agent: "build", grants: [] },
+            policy,
+            threadInput.threadId,
+          );
           // A session created with a title is never titled by OpenCode's own model, so leave it unset.
           const created = yield* client.session.create({
             location: Location.PublicRef.make({ directory: AbsolutePath.make(directory) }),
@@ -5180,6 +5295,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
           childOwners.delete(child);
           threads.delete(child);
         }
+        if (state.mcp !== undefined) yield* removeMcp(state.mcp);
       }),
       respondToRuntimeRequest: Effect.fn("OpenCode2Adapter.respondToRuntimeRequest")(
         function* (requestInput) {

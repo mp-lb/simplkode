@@ -42,6 +42,7 @@ import {
   type ElicitationResult,
   type EffortLevel,
   getSubagentMessages,
+  type HookCallback,
   type McpServerStatus as ClaudeMcpServerStatus,
   query,
   resolveSettings as resolveClaudeSettings,
@@ -211,6 +212,12 @@ import {
 import type { ManagedServerProvider } from "@mp-lb/simplcode-provider-core/server/snapshot";
 import { buildRuntimeInstructions } from "@mp-lb/simplcode-provider-core/server/runtimeInstructions";
 import {
+  ORCHESTRATION_INSTRUCTIONS,
+  ORCHESTRATION_MCP_SERVER_NAME,
+} from "@mp-lb/simplcode-provider-core/server/orchestrationInstructions";
+import type * as McpProviderSession from "@mp-lb/simplcode-provider-core/server/mcpSession";
+import * as McpProviderSessions from "@mp-lb/simplcode-provider-core/server/McpProviderSessions";
+import {
   mcpToolPresentation,
   normalizeMcpText,
 } from "@mp-lb/simplcode-provider-core/server/mcpToolPresentation";
@@ -379,6 +386,10 @@ const CLAUDE_STOP_CONFIRM_TIMEOUT_MS = 10_000;
 const CLAUDE_STDERR_TAIL_LENGTH = 2_048;
 // The process group is killed on exit, so its stderr closes promptly.
 const CLAUDE_STDERR_DRAIN_TIMEOUT = Duration.seconds(1);
+// The SDK leaves query() boot unbounded; it gets its own, longer deadline before MCP registration.
+const CLAUDE_BOOT_TIMEOUT = "5 minutes";
+// The SDK has no control-request deadline; the CLI waits up to 30 s per MCP server.
+const CLAUDE_MCP_REGISTRATION_TIMEOUT = "90 seconds";
 // How often a working CLI's process tree is recorded when no agent scope will stop what it leaves.
 const CLAUDE_DESCENDANT_POLL = "1 second";
 const CLAUDE_FORKED_SKILL_TRANSCRIPT_POLL = "1 second";
@@ -945,6 +956,17 @@ const isProviderAdapterRollbackThreadError = Schema.is(
   ProviderAdapter.ProviderAdapterRollbackThreadError,
 );
 
+class ClaudeMcpRegistrationTimeoutError extends Schema.TaggedError<ClaudeMcpRegistrationTimeoutError>()(
+  "ClaudeMcpRegistrationTimeoutError",
+  { phase: Schema.Literals(["initialize", "setMcpServers"]) },
+) {
+  override get message(): string {
+    return this.phase === "initialize"
+      ? "Claude timed out while starting up. Retry the turn; if it keeps failing, check Claude and the server logs."
+      : "Claude timed out while registering its MCP tools. Retry the turn; if it keeps failing, check Claude and the server logs.";
+  }
+}
+
 function queryRunnerError(cause: unknown, method: string): ClaudeAgentSdkQueryRunnerError {
   return isClaudeAgentSdkQueryRunnerError(cause)
     ? cause
@@ -1033,6 +1055,7 @@ interface ClaudeAgentSdkLoggedQueryOptions {
   readonly allowDangerouslySkipPermissions?: true;
   readonly hasCanUseTool?: true;
   readonly hasEnvironment?: true;
+  readonly hasMcpServers?: true;
 }
 
 type ClaudeAgentSdkProtocolLogEvent =
@@ -1169,6 +1192,7 @@ function loggedClaudeQueryOptions(
       : {}),
     ...(options.canUseTool === undefined ? {} : { hasCanUseTool: true }),
     ...(options.env === undefined ? {} : { hasEnvironment: true }),
+    ...(options.mcpServers === undefined ? {} : { hasMcpServers: true }),
   };
 }
 
@@ -1469,7 +1493,8 @@ export const layerQueryRunner: Layer.Layer<
         ),
         Stream.toAsyncIterable,
       );
-      const sdkOptions = input.options;
+      // Send MCP credentials over stdin to keep them out of SDK argv and inherited command environments.
+      const { mcpServers, ...sdkOptions } = input.options;
       // Jobs the agent starts inherit the thread, so port discovery can attribute their servers.
       let resumeSessionAt = sdkOptions.resumeSessionAt;
       let endsOnFailedRequest = false;
@@ -1602,6 +1627,46 @@ export const layerQueryRunner: Layer.Layer<
           Effect.tap((queryRuntime) =>
             restore(
               Effect.gen(function* () {
+                if (mcpServers !== undefined) {
+                  const timedOut = (phase: ClaudeMcpRegistrationTimeoutError["phase"]) => () =>
+                    Effect.logWarning("orchestration-v2.claude-mcp-registration-timeout", {
+                      threadId: input.threadId,
+                      providerSessionId: input.providerSessionId,
+                      phase,
+                    }).pipe(
+                      Effect.andThen(
+                        Effect.fail(
+                          queryRunnerError(new ClaudeMcpRegistrationTimeoutError({ phase }), phase),
+                        ),
+                      ),
+                    );
+                  yield* Effect.promise(() =>
+                    queryRuntime.initializationResult().catch(() => undefined),
+                  ).pipe(
+                    Effect.timeoutOrElse({
+                      duration: CLAUDE_BOOT_TIMEOUT,
+                      orElse: timedOut("initialize"),
+                    }),
+                  );
+                  // Errors and mcp_status can echo headers; log only server names.
+                  const failed = yield* Effect.tryPromise({
+                    try: () => queryRuntime.setMcpServers(mcpServers),
+                    catch: (cause) => queryRunnerError(cause, "setMcpServers"),
+                  }).pipe(
+                    Effect.map((result) => Object.keys(result.errors)),
+                    Effect.orElseSucceed(() => Object.keys(mcpServers)),
+                    Effect.timeoutOrElse({
+                      duration: CLAUDE_MCP_REGISTRATION_TIMEOUT,
+                      orElse: timedOut("setMcpServers"),
+                    }),
+                  );
+                  if (failed.length > 0) {
+                    yield* Effect.logWarning("orchestration-v2.claude-mcp-servers-unavailable", {
+                      threadId: input.threadId,
+                      servers: failed,
+                    });
+                  }
+                }
                 yield* logProtocolEvent({
                   direction: "outgoing",
                   stage: "decoded",
@@ -2126,6 +2191,8 @@ function makeClaudeQueryOptions(input: {
   readonly promptSuggestions?: boolean;
   readonly sdkSettings?: string | ClaudeSdkSettings;
   readonly environment?: NodeJS.ProcessEnv;
+  readonly mcpServers?: ClaudeQueryOptions["mcpServers"];
+  readonly onStop?: HookCallback;
   readonly tools?: ClaudeAgentSdkQueryTools;
   readonly allowedTools?: ReadonlyArray<string>;
   readonly disallowedTools?: ReadonlyArray<string>;
@@ -2278,6 +2345,7 @@ function makeClaudeQueryOptions(input: {
       ? { pathToClaudeCodeExecutable: input.settings.binaryPath }
       : {}),
     ...(input.environment === undefined ? {} : { env: input.environment }),
+    ...(input.mcpServers === undefined ? {} : { mcpServers: input.mcpServers }),
     systemPrompt: {
       type: "preset" as const,
       preset: "claude_code" as const,
@@ -2285,10 +2353,14 @@ function makeClaudeQueryOptions(input: {
         buildRuntimeInstructions({
           harness: "Claude Code",
           runtimePolicy: { cwd: input.cwd, workspace: input.workspace },
-        }),
+        }) +
+          (input.mcpServers === undefined
+            ? ""
+            : ORCHESTRATION_INSTRUCTIONS + CLAUDE_ORCHESTRATION_TOOL_SEARCH_INSTRUCTIONS),
         ...launchAppendSystemPrompt,
       ].join("\n\n"),
     },
+    ...(input.onStop === undefined ? {} : { hooks: { Stop: [{ hooks: [input.onStop] }] } }),
     ...(pluginDirectories.length === 0
       ? {}
       : { plugins: pluginDirectories.map((path) => ({ type: "local" as const, path })) }),
@@ -3454,14 +3526,70 @@ function claudeRuntimeQueryPolicyKey(policy: ClaudeRuntimeQueryPolicy): string {
   });
 }
 
+// Claude Code defers MCP tools behind ToolSearch, so the agent only finds them when told how.
+const CLAUDE_ORCHESTRATION_TOOL_SEARCH_INSTRUCTIONS = `
+Simplcode tools are deferred: load one with ToolSearch (\`select:mcp__${ORCHESTRATION_MCP_SERVER_NAME}__delegate_task\`) before you call it.
+`;
+
+const CLAUDE_ORCHESTRATION_MCP_TOOL_WILDCARD = `mcp__${ORCHESTRATION_MCP_SERVER_NAME}__*`;
+
+// Keep in sync with OrchestratorToolkit Tool.Readonly annotations.
+const CLAUDE_READ_ONLY_ORCHESTRATION_MCP_ALLOWED_TOOLS: ReadonlyArray<string> = [];
+
+// task_cancel and a wait-mode delegate_task can take longer than Claude's default 60 s timeout.
+const CLAUDE_ORCHESTRATION_MCP_TOOL_TIMEOUT_MS = 65 * 60 * 1_000;
+
+// allowedTools pre-approves calls; tools controls availability. Pre-approve Simplcode's tools for
+// headless modes, limited to annotated read-only tools in read-only sandboxes.
+function claudeMcpQueryOverrides(input: {
+  readonly mcpSession: McpProviderSession.McpProviderSessionConfig | undefined;
+  readonly readOnlySandbox: boolean;
+  readonly allowedTools?: ReadonlyArray<string>;
+}): {
+  readonly allowedTools?: ReadonlyArray<string>;
+  readonly mcpServers?: ClaudeQueryOptions["mcpServers"];
+} {
+  const session = input.mcpSession;
+  if (session === undefined) {
+    return input.allowedTools === undefined ? {} : { allowedTools: input.allowedTools };
+  }
+  const mcpAllowedTools = input.readOnlySandbox
+    ? CLAUDE_READ_ONLY_ORCHESTRATION_MCP_ALLOWED_TOOLS
+    : [CLAUDE_ORCHESTRATION_MCP_TOOL_WILDCARD];
+  return {
+    allowedTools: Array.from(new Set([...(input.allowedTools ?? []), ...mcpAllowedTools])),
+    mcpServers: {
+      [ORCHESTRATION_MCP_SERVER_NAME]: {
+        type: "http",
+        url: session.endpoint,
+        headers: {
+          Authorization: session.authorizationHeader,
+        },
+        timeout: CLAUDE_ORCHESTRATION_MCP_TOOL_TIMEOUT_MS,
+      },
+    },
+  };
+}
+
+// Live-query reuse must include MCP pre-approvals, which can differ for the same policy key.
 function claudeEffectiveQueryPolicyKey(
   queryPolicy: ClaudeRuntimeQueryPolicy,
+  mcpOverrides: {
+    readonly allowedTools?: ReadonlyArray<string>;
+    readonly mcpServers?: ClaudeQueryOptions["mcpServers"];
+  },
   // Folders are fixed when a query starts, so a changed list needs a new one.
   workspace?: ProviderAdapter.ProviderAdapterV2RuntimePolicy["workspace"],
 ): string {
   return JSON.stringify({
     workspace,
-    runtimePolicy: claudeRuntimeQueryPolicyKey(queryPolicy),
+    runtimePolicy: claudeRuntimeQueryPolicyKey({
+      ...queryPolicy,
+      ...(mcpOverrides.allowedTools === undefined
+        ? {}
+        : { allowedTools: mcpOverrides.allowedTools }),
+    }),
+    mcpServers: mcpOverrides.mcpServers,
   });
 }
 
@@ -5517,6 +5645,7 @@ interface ClaudeAdapterV2Options {
 const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
   adapterOptions: ClaudeAdapterV2Options,
 ) {
+  const mcpSessions = yield* McpProviderSessions.McpProviderSessions;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const serverSettings = yield* Effect.serviceOption(ServerSettings.ServerSettingsService);
   const { attachmentsDir, fileSystem, path, random, idAllocator, queryRunner } = adapterOptions;
@@ -6242,7 +6371,7 @@ const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
               readonly token: symbol;
               readonly end: SDKMessage | undefined;
               readonly retired: "unopened" | "opened" | null;
-              // Offered as Monitor progress.
+              // Offered as Monitor progress, which starts no delegated follow-up.
               readonly monitorEvent: boolean;
             }
           >(),
@@ -13107,8 +13236,28 @@ const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
           nativeThreadId: string,
           queryPolicy: Effect.Success<ReturnType<typeof queryPolicyForTurn>>,
         ) {
+          const mcpSession = yield* mcpSessions.read(turnInput.threadId);
+          // Claude Code defers its goal Stop hook only for its own background tasks, so a goal
+          // re-prompts in a loop while work Simplcode runs that will wake this thread is still running.
+          const onStop: HookCallback = () =>
+            runPromise(
+              Effect.gen(function* () {
+                if (goalsByNativeThread.get(nativeThreadId)?.status !== "active") return {};
+                const pendingWake = (yield* mcpSessions.read(turnInput.threadId))?.hasPendingWake;
+                return pendingWake !== undefined && (yield* pendingWake) ? { continue: false } : {};
+              }),
+            );
+          const mcpOverrides = claudeMcpQueryOverrides({
+            mcpSession,
+            readOnlySandbox:
+              sandboxPolicyKindForClaudeRuntimePolicy(turnInput.runtimePolicy) === "readOnly",
+            ...(queryPolicy.allowedTools === undefined
+              ? {}
+              : { allowedTools: queryPolicy.allowedTools }),
+          });
           const queryPolicyKey = claudeEffectiveQueryPolicyKey(
             queryPolicy,
+            mcpOverrides,
             turnInput.runtimePolicy.workspace,
           );
           const resumeSessionAt = yield* getNativeConversationHeadId(turnInput.providerThread);
@@ -13276,7 +13425,7 @@ const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
               : { workspace: turnInput.runtimePolicy.workspace }),
             attachmentsDir,
             settings: adapterOptions.settings,
-            // Subagent threads have no one typing, so they never ask for suggestions.
+            // Delegated threads have no one typing, so they never ask for suggestions.
             promptSuggestions:
               !isSubagentAppThread(turnInput.appThread) && (yield* promptSuggestionsEnabled),
             ...(launchArgSettings === undefined
@@ -13291,9 +13440,12 @@ const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
               shouldResume,
             ),
             tools: queryPolicy.tools ?? CLAUDE_CODE_PRESET_TOOLS,
-            ...(queryPolicy.allowedTools === undefined
+            ...(mcpOverrides.allowedTools === undefined
               ? {}
-              : { allowedTools: queryPolicy.allowedTools }),
+              : { allowedTools: mcpOverrides.allowedTools }),
+            ...(mcpOverrides.mcpServers === undefined
+              ? {}
+              : { mcpServers: mcpOverrides.mcpServers }),
             permissionMode: queryPolicy.permissionMode,
             ...(queryPolicy.allowDangerouslySkipPermissions === undefined
               ? {}
@@ -13303,6 +13455,7 @@ const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             canUseTool,
             onUserDialog,
             onElicitation,
+            onStop,
             supportedDialogKinds: ["resume_return"],
             ...(appendSystemPromptFileText === undefined ? {} : { appendSystemPromptFileText }),
             ...(toolSearchOverride === undefined ? {} : { toolSearchOverride }),
@@ -13843,8 +13996,8 @@ const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
                 yield* attachTurn;
                 const buffered = (yield* Ref.get(wakeBuffers)).get(nativeThreadId)?.messages ?? [];
                 const latch = (yield* Ref.get(requestedContinuations)).get(nativeThreadId);
-                // This run carries the Monitor tag, so a wake buffered behind the Monitor event is
-                // left for a continuation of its own.
+                // This run carries the Monitor tag, which starts no delegated follow-up, so a wake
+                // buffered behind the Monitor event is left for a continuation of its own.
                 const ownEndIndex =
                   latch?.monitorEvent === true && latch.end !== undefined
                     ? buffered.indexOf(latch.end)
@@ -14942,6 +15095,7 @@ export type ClaudeAdapterV2DriverEnv =
   | SecureRandom.SecureRandom
   | FileSystem.FileSystem
   | IdAllocator.IdAllocatorV2
+  | McpProviderSessions.McpProviderSessions
   | Path.Path
   | ProviderInstallationGate.ProviderInstallationGate
   | ServerConfig.ServerConfig;

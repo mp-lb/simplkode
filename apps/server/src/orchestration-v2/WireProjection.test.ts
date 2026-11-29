@@ -181,7 +181,7 @@ describe("orchestration V2 wire projection", () => {
       ...base,
       type: "subagent" as const,
       subagentId: NodeId.make("child-agent"),
-      origin: "provider_native" as const,
+      origin: "app_owned" as const,
       driver: ProviderDriverKind.make("codex"),
       providerInstanceId: ProviderInstanceId.make("codex"),
       childThreadId: null,

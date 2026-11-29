@@ -1,6 +1,8 @@
 import { assert, describe, it } from "@effect/vitest";
 import {
   MessageId,
+  NodeId,
+  type OrchestrationV2Subagent,
   type OrchestrationV2TurnItem,
   RunId,
   ThreadId,
@@ -99,6 +101,7 @@ describe("backgroundWorkNotification", () => {
 describe("notificationTurnItem", () => {
   const now = DateTime.makeUnsafe("2026-09-27T00:00:00.000Z");
   const threadId = ThreadId.make("thread:parent");
+  const parentRunId = RunId.make("run:parent");
   const userMessage: OrchestrationV2TurnItem = {
     id: TurnItemId.make("item:delivery"),
     threadId,
@@ -117,21 +120,44 @@ describe("notificationTurnItem", () => {
     type: "user_message",
     messageId: MessageId.make("message:delivery"),
     inputIntent: "turn_start",
-    text: "Background task completed.",
+    text: "Delegated tasks reached terminal states.",
     attachments: [],
     createdBy: "agent",
     creationSource: "server",
   };
-
-  it("turns a notification message into a notification item", () => {
-    const notification = backgroundWorkNotification([
-      { kind: "subagent", label: "Review src/math.ts", outcome: "completed", childThreadId },
-    ]);
-    const item = notificationTurnItem(userMessage, { notification });
-    assert.deepInclude(item, { type: "notification", ...notification });
+  const task = (id: string, title: string, status: OrchestrationV2Subagent["status"]) =>
+    ({
+      id: NodeId.make(id),
+      runId: parentRunId,
+      origin: "app_owned",
+      title,
+      prompt: `${title} prompt`,
+      status,
+      childThreadId: ThreadId.make(`thread:${id}`),
+    }) as OrchestrationV2Subagent;
+  const delivery = (taskIds: ReadonlyArray<string>) => ({
+    delegatedCompletion: {
+      parentRunId,
+      generation: 1,
+      taskIds: taskIds.map((taskId) => NodeId.make(taskId)),
+    },
   });
+  const tasks = [
+    task("a", "Review src/math.ts", "completed"),
+    task("b", "Write tests", "completed"),
+    task("c", "Update docs", "running"),
+  ];
 
-  it("leaves a message without a notification as it is", () => {
-    assert.strictEqual(notificationTurnItem(userMessage, {}), userMessage);
+  it("opens the child thread of a single delegated task", () => {
+    const item = notificationTurnItem(userMessage, delivery(["a"]), tasks);
+    assert.deepInclude(item, {
+      type: "notification",
+      summary: 'Delegated task "Review src/math.ts" finished',
+      source: {
+        kind: "delegated_task",
+        taskIds: [NodeId.make("a")],
+        childThreadId: ThreadId.make("thread:a"),
+      },
+    });
   });
 });

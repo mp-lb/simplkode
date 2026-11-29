@@ -1,8 +1,10 @@
 // Modified from T3 Code: Simplcode's server composes only what its sessions
 // need. Startup workers, routes and services of features it doesn't port
-// (cloud and relay, pull requests, issues, MCP server, previews, terminals,
-// devices, telemetry, speech, self-update) are left out or stubbed.
+// (cloud and relay, pull requests, issues, previews, terminals, devices,
+// telemetry, speech, self-update) are left out or stubbed. The MCP server
+// serves only the delegation tools.
 import * as ProviderEventLoggers from "@mp-lb/simplcode-provider-core/server/ProviderEventLoggers";
+import * as McpProviderSessions from "@mp-lb/simplcode-provider-core/server/McpProviderSessions";
 import * as AssetSigner from "./assets/AssetSigner.ts";
 // Effect wraps this raw Node HTTP server after its startup and write-error guards attach.
 // @effect-diagnostics nodeBuiltinImport:off
@@ -32,6 +34,8 @@ import {
 } from "./httpResponseErrorGuard.ts";
 import { fixPath } from "./os-jank.ts";
 import { sessionsRoute } from "./sessions/sessionsRoute.ts";
+import * as McpHttpServer from "./mcp/McpHttpServer.ts";
+import * as McpSessionRegistry from "./mcp/McpSessionRegistry.ts";
 import * as TextGeneration from "./textGeneration/TextGeneration.ts";
 import * as AgentScopeLive from "./process/agentScope.ts";
 import * as ProcessLauncher from "./process/ProcessLauncher.ts";
@@ -184,6 +188,7 @@ const layerRuntimeCoreDependencies = layerRuntimeCoreDependenciesBase.pipe(
       ModelManifest.layerModelCatalog.pipe(Layer.provideMerge(ModelManifest.layer)),
       ResetCreditCoordinator.layer,
       ProviderLatestVersions.layer,
+      McpProviderSessions.layer,
     ),
   ),
   // Simplcode: OpenCode's runtime is restored with its driver.
@@ -237,6 +242,8 @@ const layerMakeRoutes = Layer.mergeAll(
     // Simplcode: clients use only the sessions interface (src/sessions), which
     // calls the engine's services directly; T3's own socket (ws.ts) isn't ported.
     sessionsRoute,
+    // The delegation tools agents call (see mcp/), authenticated by each thread's credential.
+    McpHttpServer.layer,
   ),
 ).pipe(
   Layer.provide(layerServerSettings),
@@ -317,6 +324,7 @@ const layerMakeServer = Layer.unwrap(
 
     return layerServerApplication.pipe(
       Layer.provideMerge(layerRuntimeServices),
+      Layer.provideMerge(McpSessionRegistry.layer.pipe(Layer.provide(layerServerEnvironment))),
       Layer.provide(layerActivation),
       Layer.provideMerge(layerHttpServer),
       Layer.provide(layerApplicationObservability),

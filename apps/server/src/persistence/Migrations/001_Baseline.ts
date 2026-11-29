@@ -151,6 +151,18 @@ const statements = [
       WHERE status IN ('rolled_back', 'queued', 'cancelled')
   `,
   `
+    CREATE INDEX orchestration_v2_projection_runs_delegated_delivery_idx
+      ON orchestration_v2_projection_runs(thread_id)
+      WHERE CASE WHEN json_valid(payload_json)
+        THEN json_type(payload_json, '$.delegatedCompletion.delivery') = 'object'
+        ELSE 0 END
+  `,
+  `
+    CREATE INDEX orchestration_v2_projection_runs_delegated_task_idx
+      ON orchestration_v2_projection_runs(thread_id, json_extract(payload_json, '$.delegatedTaskId'))
+      WHERE json_valid(payload_json) AND json_extract(payload_json, '$.delegatedTaskId') IS NOT NULL
+  `,
+  `
     CREATE TABLE orchestration_v2_projection_run_attempts (
       attempt_id TEXT PRIMARY KEY,
       thread_id TEXT NOT NULL,
@@ -373,6 +385,14 @@ const statements = [
                  　﻿') GLOB '/*'
   `,
   `
+    CREATE INDEX orchestration_v2_projection_messages_delegated_task_idx
+      ON orchestration_v2_projection_messages(thread_id, created_at, message_id)
+      WHERE role = 'user' AND json_valid(payload_json) AND (
+  json_extract(payload_json, '$.notification.source.kind') = 'monitor'
+  OR json_extract(payload_json, '$.delegatedCompletion') IS NOT NULL
+)
+  `,
+  `
     CREATE TABLE orchestration_v2_projection_plans (
       plan_id TEXT PRIMARY KEY,
       thread_id TEXT NOT NULL,
@@ -548,6 +568,30 @@ const statements = [
       ON orchestration_v2_projection_context_handoffs(target_run_id)
   `,
   `
+    CREATE TABLE orchestration_v2_projection_context_transfers (
+      context_transfer_id TEXT PRIMARY KEY,
+      source_thread_id TEXT NOT NULL,
+      target_thread_id TEXT NOT NULL,
+      target_run_id TEXT,
+      type TEXT NOT NULL,
+      status TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      payload_json TEXT NOT NULL
+    )
+  `,
+  `
+    CREATE INDEX orchestration_v2_projection_context_transfers_target_thread_idx
+      ON orchestration_v2_projection_context_transfers(target_thread_id, status)
+  `,
+  `
+    CREATE INDEX orchestration_v2_projection_context_transfers_target_run_idx
+      ON orchestration_v2_projection_context_transfers(target_run_id)
+  `,
+  `
+    CREATE INDEX orchestration_v2_projection_context_transfers_source_thread_status_idx
+      ON orchestration_v2_projection_context_transfers(source_thread_id, status)
+  `,
+  `
     CREATE TABLE orchestration_v2_projection_subagents (
       subagent_id TEXT PRIMARY KEY,
       thread_id TEXT NOT NULL,
@@ -563,8 +607,13 @@ const statements = [
       updated_at TEXT NOT NULL,
       payload_json TEXT NOT NULL,
       driver TEXT,
-      provider_instance_id TEXT
+      provider_instance_id TEXT,
+      completion_delivery_state TEXT
     )
+  `,
+  `
+    CREATE INDEX orchestration_v2_projection_subagents_settled_idx
+      ON orchestration_v2_projection_subagents(thread_id, status, completion_delivery_state, run_id)
   `,
   `
     CREATE INDEX orchestration_v2_projection_subagents_thread_idx

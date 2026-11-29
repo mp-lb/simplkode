@@ -3,6 +3,7 @@ import {
   CheckpointScopeId,
   CommandId,
   ContextHandoffId,
+  ContextTransferId,
   EventId,
   MessageId,
   NodeId,
@@ -46,6 +47,7 @@ const IdAllocatorV2Kind = Schema.Literals([
   "checkpoint_scope",
   "checkpoint",
   "context_handoff",
+  "context_transfer",
   "plan",
 ]);
 type IdAllocatorV2Kind = typeof IdAllocatorV2Kind.Type;
@@ -109,6 +111,11 @@ interface IdAllocatorV2Allocate {
     readonly fromProviderInstanceId: ProviderInstanceId;
     readonly toProviderInstanceId: ProviderInstanceId;
   }) => Effect.Effect<ContextHandoffId, IdAllocatorV2Error>;
+  readonly contextTransfer: (input: {
+    readonly sourceThreadId: ThreadId;
+    readonly targetThreadId: ThreadId;
+    readonly type: string;
+  }) => Effect.Effect<ContextTransferId, IdAllocatorV2Error>;
   readonly plan: (input: {
     readonly threadId: ThreadId;
     readonly runId?: RunId;
@@ -120,6 +127,11 @@ interface IdAllocatorV2Derive {
   readonly providerSession: (input: {
     readonly providerInstanceId: ProviderInstanceId;
   }) => ProviderSessionId;
+  readonly delegatedTaskNode: (input: { readonly commandId: CommandId }) => NodeId;
+  readonly delegatedTaskThread: (input: { readonly commandId: CommandId }) => ThreadId;
+  readonly delegatedTaskMessage: (input: { readonly commandId: CommandId }) => MessageId;
+  readonly delegatedTaskTurnItem: (input: { readonly commandId: CommandId }) => TurnItemId;
+  readonly createdThreadTurnItem: (input: { readonly commandId: CommandId }) => TurnItemId;
   readonly threadFromProviderThread: (input: {
     readonly driver: ProviderDriverKind;
     readonly nativeThreadId: string;
@@ -249,11 +261,25 @@ const randomId =
       ),
     );
 
+const DELEGATED_TASK_THREAD_PREFIX = joinId("thread", "delegated-task", "");
+
+export const isDelegatedTaskThread = (threadId: ThreadId): boolean =>
+  threadId.startsWith(DELEGATED_TASK_THREAD_PREFIX);
+
 export const derive: IdAllocatorV2Derive = {
   providerSession: (input) =>
     ProviderSessionId.make(
       joinId("provider-session", "provider-instance", input.providerInstanceId, "shared"),
     ),
+  delegatedTaskNode: (input) => NodeId.make(joinId("node", "delegated-task", input.commandId)),
+  delegatedTaskThread: (input) =>
+    ThreadId.make(`${DELEGATED_TASK_THREAD_PREFIX}${encodePart(input.commandId)}`),
+  delegatedTaskMessage: (input) =>
+    MessageId.make(joinId("message", "delegated-task", input.commandId)),
+  delegatedTaskTurnItem: (input) =>
+    TurnItemId.make(joinId("turn-item", "delegated-task", input.commandId)),
+  createdThreadTurnItem: (input) =>
+    TurnItemId.make(joinId("turn-item", "created-thread", input.commandId)),
   threadFromProviderThread: deriveThreadFromProviderThread,
   subagentThread: deriveSubagentThread,
   run: (input) => RunId.make(joinId("run", "thread", input.threadId, "ordinal", input.ordinal)),
@@ -380,6 +406,20 @@ export const layer: Layer.Layer<IdAllocatorV2> = Layer.succeed(
             input.toProviderInstanceId,
           ],
           make: ContextHandoffId.make,
+        })(input),
+      contextTransfer: (input) =>
+        randomId<ContextTransferId, typeof input>({
+          kind: "context_transfer",
+          prefix: "context-transfer",
+          parts: [
+            "type",
+            input.type,
+            "source-thread",
+            input.sourceThreadId,
+            "target-thread",
+            input.targetThreadId,
+          ],
+          make: ContextTransferId.make,
         })(input),
       plan: (input) =>
         randomId<PlanId, typeof input>({
