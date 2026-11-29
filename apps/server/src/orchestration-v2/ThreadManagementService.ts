@@ -77,11 +77,7 @@ export function withCreationProvenance(
   switch (command.type) {
     case "thread.create": {
       // Only the server folds in a first message, so a client cannot.
-      const {
-        initialMessage: _initialMessage,
-        workflowRun: _workflowRun,
-        ...rest
-      } = command;
+      const { initialMessage: _initialMessage, ...rest } = command;
       return { ...rest, ...provenance };
     }
     case "message.dispatch":

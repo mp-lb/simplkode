@@ -15,7 +15,6 @@ import {
   EventId,
   IsoDateTime,
   MessageId,
-  EnvironmentId,
   NodeId,
   ForwardCompatibleUnion,
   ForwardCompatibleUnionArray,
@@ -79,18 +78,6 @@ const OrchestrationV2CreationFields = {
   creationSource: OrchestrationV2CreationSource,
 } as const;
 
-/**
- * The workflow run a thread is an agent step of, with the step's name. `environmentId` is where
- * the run lives, which is another environment for a step that runs through a link.
- */
-const OrchestrationV2WorkflowOrigin = Schema.Struct({
-  environmentId: EnvironmentId,
-  runId: TrimmedNonEmptyString,
-  workflow: TrimmedNonEmptyString,
-  step: TrimmedNonEmptyString,
-});
-type OrchestrationV2WorkflowOrigin = typeof OrchestrationV2WorkflowOrigin.Type;
-
 const OrchestrationV2NativeRefStrength = Schema.Literals(["strong", "weak", "none"]);
 type OrchestrationV2NativeRefStrength = typeof OrchestrationV2NativeRefStrength.Type;
 
@@ -107,17 +94,12 @@ const OrchestrationV2AppThreadLineage = Schema.Struct({
   parentThreadId: Schema.NullOr(ThreadId),
   relationshipToParent: Schema.NullOr(Schema.Literal("subagent")),
   rootThreadId: ThreadId,
-  /** An agent step of a workflow run, which the thread's `workflowRun` names. */
-  workflowStep: Schema.optional(Schema.Boolean),
 });
 type OrchestrationV2AppThreadLineage = typeof OrchestrationV2AppThreadLineage.Type;
 
-/**
- * Subagents live inside their parent's view, and a workflow run's agent steps inside the run's,
- * never in thread lists.
- */
+/** Subagents live inside their parent's view, never in thread lists. */
 export const isListedThreadLineage = (lineage: OrchestrationV2AppThreadLineage): boolean =>
-  lineage.relationshipToParent !== "subagent" && lineage.workflowStep !== true;
+  lineage.relationshipToParent !== "subagent";
 
 /** Simplcode keeps only the transfers a delegated task records: its spawn and its result. */
 export const OrchestrationV2ContextTransferType = Schema.Literals([
@@ -354,7 +336,6 @@ export const OrchestrationV2AppThread = Schema.Struct({
   cwd: Schema.NullOr(TrimmedNonEmptyString),
   activeProviderThreadId: Schema.NullOr(ProviderThreadId),
   historyOrigin: Schema.optional(OrchestrationV2ThreadHistoryOrigin),
-  workflowRun: Schema.optional(OrchestrationV2WorkflowOrigin),
   lineage: OrchestrationV2AppThreadLineage,
   /** A subagent's child thread names the parent's task node it runs; Simplcode has no forks. */
   forkedFrom: Schema.optional(
@@ -1869,7 +1850,6 @@ export const OrchestrationV2ThreadShell = Schema.Struct({
   lineage: OrchestrationV2AppThreadLineage,
   activeProviderThreadId: Schema.NullOr(ProviderThreadId),
   historyOrigin: Schema.optional(OrchestrationV2ThreadHistoryOrigin),
-  workflowRun: Schema.optional(OrchestrationV2WorkflowOrigin),
   latestRunId: Schema.NullOr(RunId),
   latestRunRequestedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
   latestRunStartedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
@@ -2425,18 +2405,6 @@ export const OrchestrationV2Command = Schema.Union([
     runtimeMode: RuntimeMode,
     interactionMode: ProviderInteractionMode,
     cwd: Schema.NullOr(TrimmedNonEmptyString),
-    /** Only the server sets this, for a thread that is a workflow run's agent step. */
-    workflowRun: Schema.optional(OrchestrationV2WorkflowOrigin),
-    importedNativeThread: Schema.optional(
-      Schema.Struct({
-        ref: Schema.Struct({
-          driver: ProviderDriverKind,
-          nativeId: TrimmedNonEmptyString,
-          strength: Schema.Literal("strong"),
-        }),
-        metadata: Schema.optional(OrchestrationV2ProviderThreadNativeMetadata),
-      }),
-    ),
     /**
      * Only the server sets this. The thread and its first run commit together, so no client sees
      * the thread idle before its run exists.
