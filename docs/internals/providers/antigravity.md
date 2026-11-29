@@ -2,7 +2,7 @@
 
 Google's Antigravity CLI (`agy`), for Gemini models, spoken to over ACP (the Agent Client Protocol). Facts here are as of 2026-11-28, from the ported adapter; Simplcode hasn't yet run a real Antigravity session.
 
-Main code: `packages/provider-antigravity/src/server/`: `adapter.ts`, `driver.ts`, `status.ts`, `acp/` (`AntigravityAcpSupport.ts`, `AntigravityProtocol.ts`), `AntigravityInstallation.ts`, `auth.ts` and `antigravityAuthSupport.ts`; and the generic ACP adapter in `packages/provider-acp/src/server/adapter.ts`.
+Main code: `packages/provider-antigravity/src/server/`: `adapter.ts`, `driver.ts`, `status.ts`, `acp/` (`AntigravityAcpSupport.ts`, `AntigravityProtocol.ts`), `AntigravityInstallation.ts`, `auth.ts` and `antigravityAuthSupport.ts`; and the generic ACP adapter in `packages/provider-acp/src/server/adapter.ts` (split by concern into `adapter/`; see [the adapter layout](README.md#adapter-layout)).
 
 ## At a glance
 

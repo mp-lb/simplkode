@@ -1209,6 +1209,241 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
+    "packages/provider-acp/src/server/adapter/adapterContext.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/approvals.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/capabilities.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/constants.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/errors.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/flavor.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/options.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/prompts.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/agentRequests.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/agentTerminals.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/approvals.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/assistantText.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/attachments.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/backgroundTasks.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/backgroundWork.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/carryover.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/configuration.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/deferredFinalize.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/events.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/history.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/idle.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/ids.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/nativeChildren.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/open.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/plans.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/promptInactivity.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/runtime.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/runtimeHandlers.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/runtimeProcess.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/startTurn.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/state.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/subagentTranscripts.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/subagents.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/terminals.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/toolCalls.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/toolOutput.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/transport.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/turns.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/updates.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/session/wakes.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/sessionState.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/subagents.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/threads.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/tokenUsage.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/toolResults.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/tools.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-acp/src/server/adapter/wakes.ts": {
+      "source": "packages/provider-acp/src/server/adapter.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
     "packages/provider-acp/src/server/clientPolicy.test.ts": {
       "source": "packages/provider-acp/src/server/clientPolicy.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",

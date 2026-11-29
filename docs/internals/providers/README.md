@@ -39,7 +39,7 @@ Every provider package has the same shape, which follows T3 Code's own provider 
 packages/provider-<name>/
   src/server.ts              what the server wires: the driver, plus any shared service it provides
   src/server/driver.ts       the ProviderDriver
-  src/server/adapter.ts      the ProviderAdapter (Claude's has adapter/ beside it)
+  src/server/adapter.ts      the ProviderAdapter (the big ones have adapter/ beside it)
   src/server/status.ts       status probes and the snapshot
   src/server/textGeneration.ts
   src/server/usage.ts        usage read from the CLI's records
@@ -50,13 +50,22 @@ Provider-specific files keep their names beside these, such as `ClaudeHome.ts`, 
 
 Providers import only from provider-core, contracts, shared and the ACP packages, never from `apps/server`. `pnpm lint`'s module dependency check enforces it, since no provider declares the server as a dependency.
 
-### Claude's adapter
+### Adapter layout
 
-Claude's adapter was one 15,000-line file in T3 Code. Here `src/server/adapter.ts` builds the adapter, and:
+The big adapters were single files of thousands of lines in T3 Code. Here each is split by concern the same way, so every provider looks alike:
 
-- `adapter/` holds its helpers by concern: the SDK query runner, its types and options, launch arguments and settings files, the protocol log, the process tree, history and rollback, access and permission modes (`runtimePolicy.ts`), MCP, attachments, tools and tool results, messages, goals, tasks, subagents, background tasks, approvals, turn results and routing, token usage, errors and constants.
-- `adapter/adapterContext.ts` builds what every session of one adapter shares.
-- `adapter/session/` holds the factories `openSession` chains to build a session, each from what the earlier ones made: its state, events, retries and watchdogs, background tasks and wakes, tool calls, subagents, the Workflow tool, approvals, assistant text, turns, the SDK message handler, the query, starting, steering and stopping turns, and the runtime the engine drives.
+```
+src/server/adapter.ts            builds the ProviderAdapter and chains the session factories
+src/server/adapter/              helpers by concern: constants, capabilities, errors, session
+                                 state types, tools, approvals, subagents and the like
+src/server/adapter/adapterContext.ts   what every session of one adapter shares
+src/server/adapter/session/      the factories openSession chains to build one session
+```
+
+`openSession` is a chain: the first factories make the session's records (`state.ts`), and each later factory takes what the earlier ones made (`ctx`) and returns its own functions. The last one, `runtime.ts`, returns the session runtime the engine drives. The order is the one the original closure ran in: anything that runs while the session is built (effects, assignments, calls) keeps its place, and a factory only uses what earlier factories made. Variables that several factories reassign are `{ value }` cells (`providerSessionCell.value`); variables only one factory touches stay plain `let`s inside it.
+
+- **Claude** (`packages/provider-claude`): `adapter/` holds the SDK query runner, its types and options, launch arguments and settings files, the protocol log, the process tree, history and rollback, access and permission modes (`runtimePolicy.ts`), MCP, attachments, tools and tool results, messages, goals, tasks, subagents, background tasks, approvals, turn results and routing, token usage, errors and constants. `adapter/session/` holds state, events, retries and watchdogs, background tasks and wakes, tool calls, subagents, the Workflow tool, approvals, assistant text, turns, the SDK message handler, the query, starting, steering and stopping turns, and the runtime.
+- **ACP** (`packages/provider-acp`, the generic adapter Antigravity configures with a flavor): `adapter/` holds the flavor contract (`flavor.ts`), options, capabilities, constants, errors, prompts, token usage, threads, tools and tool results, approvals, session state types, wakes and subagents. `adapter/session/` holds the session's ids, terminals and state, configuration, runtime generations (`transport.ts`), background tasks and work, events, assistant text, subagents and their transcripts, native child sessions, tool calls, plans, loaded history, wakes, the agent's own terminals and requests, idle work, ACP session updates (`updates.ts`), approvals, subagents that outlive their turn (`carryover.ts`), the runtime process and its handlers, opening the session, turns and their deferred finalize, prompt inactivity, attachments, starting and steering turns, and the runtime.
 
 ## What the server does
 
