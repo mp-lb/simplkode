@@ -15,7 +15,7 @@ import {
 } from "../persistence/OrchestrationEventStore.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 
-export class ProjectionMaintenanceError extends Schema.TaggedError<ProjectionMaintenanceError>()(
+class ProjectionMaintenanceError extends Schema.TaggedError<ProjectionMaintenanceError>()(
   "ProjectionMaintenanceError",
   {
     operation: Schema.String,
@@ -23,7 +23,7 @@ export class ProjectionMaintenanceError extends Schema.TaggedError<ProjectionMai
   },
 ) {}
 
-export interface ProjectionMaintenanceV2Shape {
+interface ProjectionMaintenanceV2Shape {
   /**
    * Deletes events the projections already cover once they are older than the retained history,
    * then purges any deleted thread that still holds conversation content.

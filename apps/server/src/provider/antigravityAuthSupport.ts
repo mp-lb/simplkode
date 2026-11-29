@@ -26,7 +26,7 @@ import {
 
 export const ANTIGRAVITY_AUTH_STDOUT_PREFIX =
   "Open the following link to authenticate the ACP server: ";
-export const ANTIGRAVITY_AUTH_BROWSER_MARKER = "__T3_ANTIGRAVITY_AUTH_URL__";
+const ANTIGRAVITY_AUTH_BROWSER_MARKER = "__T3_ANTIGRAVITY_AUTH_URL__";
 export const ANTIGRAVITY_SIGN_IN_REQUIRED_MESSAGE =
   "Sign in to Antigravity in Settings before you continue.";
 
@@ -81,7 +81,7 @@ const removedEnvironmentKeys = new Set([
   "CHROME_CRASHPAD_PIPE_NAME",
 ]);
 
-export interface AntigravityProfile {
+interface AntigravityProfile {
   readonly platform: NodeJS.Platform;
   readonly geminiHome: string;
   readonly acpDirectory: string;
@@ -176,7 +176,7 @@ export function isAntigravitySignInRequiredError(error: unknown): boolean {
   );
 }
 
-export interface AntigravityInstanceDirectories {
+interface AntigravityInstanceDirectories {
   readonly profile: string;
   /** Keep beside the profile: 120-character archive members under its longer name would exceed Windows' 260-character limit. */
   readonly runtimeTemp: string;

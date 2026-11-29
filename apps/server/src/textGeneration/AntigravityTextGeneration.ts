@@ -56,7 +56,7 @@ type AntigravityTextRuntime = Pick<
   | "handleUnknownExtRequest"
 >;
 
-export interface AntigravityTextGenerationOptions {
+interface AntigravityTextGenerationOptions {
   readonly profileDirectory: string;
   readonly defaultModel?: Effect.Effect<string | undefined>;
   readonly makeRuntime: (

@@ -18,7 +18,7 @@ import {
   type ProviderSessionTransition,
 } from "./ProviderSessionTransitionPolicy.ts";
 
-export interface ProviderSwitchPlanV2 {
+interface ProviderSwitchPlanV2 {
   readonly instanceChanged: boolean;
   readonly releaseProviderSessionIds: ReadonlyArray<ProviderSessionId>;
   readonly transition: ProviderSessionTransition;
@@ -33,7 +33,7 @@ export class ProviderSwitchPlanError extends Schema.TaggedError<ProviderSwitchPl
   },
 ) {}
 
-export interface ProviderSwitchServiceV2Shape {
+interface ProviderSwitchServiceV2Shape {
   readonly plan: (input: {
     readonly projection: Pick<
       OrchestrationV2ThreadProjection,

@@ -244,7 +244,7 @@ const nativeSessionMissesKeptTurns = (
 };
 
 /** Missing execution records cannot be repaired by retrying a start. */
-export class ProviderTurnStartRunStateMissingError extends Schema.TaggedError<ProviderTurnStartRunStateMissingError>()(
+class ProviderTurnStartRunStateMissingError extends Schema.TaggedError<ProviderTurnStartRunStateMissingError>()(
   "ProviderTurnStartRunStateMissingError",
   {
     runId: RunId,
@@ -272,7 +272,7 @@ const startFailureMessage = (error: Error): string => {
   );
 };
 
-export interface ProviderTurnStartServiceV2Shape {
+interface ProviderTurnStartServiceV2Shape {
   readonly start: (input: {
     readonly threadId: ThreadId;
     readonly runId: RunId;

@@ -1,9 +1,6 @@
 import {
-  type CustomModelSetting,
-  MODEL_SLUG_ALIASES_BY_PROVIDER,
   ModelCapabilities,
   type ModelSelection,
-  ProviderDriverKind,
   ProviderInstanceId,
   type ProviderOptionDescriptor,
   type ProviderOptionSelection,
@@ -11,23 +8,6 @@ import {
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { copySorted } from "./Array.ts";
-
-const DEFAULT_PROVIDER_DRIVER_KIND = ProviderDriverKind.make("claudeAgent");
-
-export function modelSelectionCommandType(
-  currentInstanceId: ProviderInstanceId,
-  selection: ModelSelection,
-) {
-  return currentInstanceId === selection.instanceId
-    ? ("thread.model-selection.set" as const)
-    : ("provider.switch" as const);
-}
-
-export interface SelectableModelOption {
-  slug: string;
-  name: string;
-  aliases?: ReadonlyArray<string> | undefined;
-}
 
 export function createModelCapabilities(input: {
   optionDescriptors: ReadonlyArray<ProviderOptionDescriptor>;
@@ -116,38 +96,6 @@ export function modelSelectionsEqual(left: ModelSelection, right: ModelSelection
   );
 }
 
-/**
- * Whether a composer's draft model pick is what the thread already runs. Web sends
- * `fastMode: false` for models with a fast toggle while mobile omits it, so off counts as unset.
- */
-export function draftModelPickMatchesThread(pick: ModelSelection, thread: ModelSelection): boolean {
-  const withoutFastModeOff = (selection: ModelSelection) =>
-    createModelSelection(
-      selection.instanceId,
-      selection.model,
-      selection.options?.filter((option) => option.id !== "fastMode" || option.value !== false),
-    );
-  return modelSelectionsEqual(withoutFastModeOff(pick), withoutFastModeOff(thread));
-}
-
-/** Cursor ACP can default Fast to true; T3 requires a user selection. */
-export function withImplicitFastModeDefault(
-  caps: ModelCapabilities,
-  modelOptions: ReadonlyArray<ProviderOptionSelection> | null | undefined,
-): ReadonlyArray<ProviderOptionSelection> | undefined {
-  const hasExplicitFastMode = modelOptions?.some((selection) => selection.id === "fastMode");
-  if (hasExplicitFastMode) {
-    return modelOptions ?? undefined;
-  }
-  const hasFastModeDescriptor = caps.optionDescriptors?.some(
-    (descriptor) => descriptor.type === "boolean" && descriptor.id === "fastMode",
-  );
-  if (!hasFastModeDescriptor) {
-    return modelOptions ?? undefined;
-  }
-  return [...(modelOptions ?? []), { id: "fastMode", value: false }];
-}
-
 function resolveDescriptorChoiceValue(
   descriptor: Extract<ProviderOptionDescriptor, { type: "select" }>,
   raw: string | null | undefined,
@@ -215,7 +163,7 @@ function withDescriptorCurrentValue(
 }
 
 // Ultracode was a Claude effort level before it became its own toggle; that level ran at xhigh.
-export function withLegacyUltracodeEffort<
+function withLegacyUltracodeEffort<
   Selections extends ReadonlyArray<ProviderOptionSelection> | null | undefined,
 >(
   descriptors: ReadonlyArray<ProviderOptionDescriptor> | null | undefined,
@@ -273,17 +221,6 @@ function getReportedOptionValue(
   return getRawSelectionValueById(reportedSelection.options, id);
 }
 
-export function getProviderOptionStatedValue(
-  id: string,
-  selection?: ModelSelection | null,
-  reportedSelection?: ModelSelection | null,
-) {
-  return (
-    getRawSelectionValueById(selection?.options, id) ??
-    getReportedOptionValue(id, selection, reportedSelection)
-  );
-}
-
 /** The variant choice that sends no variant; distinct from any variant name a provider defines. */
 export const DEFAULT_VARIANT_CHOICE_ID = "t3:default";
 
@@ -319,109 +256,8 @@ export function getProviderOptionCurrentValue(
   return descriptor.options.find((option) => option.isDefault)?.id;
 }
 
-export function getProviderOptionCurrentLabel(
-  descriptor: ProviderOptionDescriptor | null | undefined,
-  selection?: ModelSelection | null,
-  reportedSelection?: ModelSelection | null,
-): string | undefined {
-  if (!descriptor) {
-    return undefined;
-  }
-  if (descriptor.type === "boolean") {
-    return typeof descriptor.currentValue === "boolean"
-      ? descriptor.currentValue
-        ? "On"
-        : "Off"
-      : undefined;
-  }
-  const currentValue = getProviderOptionCurrentValue(descriptor, selection, reportedSelection);
-  return (
-    descriptor.options.find((option) => option.id === currentValue)?.label ??
-    (getReportedOptionValue(descriptor.id, selection, reportedSelection) === "default"
-      ? "Default"
-      : descriptor.id === "variant"
-        ? "Unknown"
-        : undefined)
-  );
-}
-
-export function buildProviderOptionSelectionsFromDescriptors(
-  descriptors: ReadonlyArray<ProviderOptionDescriptor> | null | undefined,
-): Array<ProviderOptionSelection> | undefined {
-  if (!descriptors || descriptors.length === 0) {
-    return undefined;
-  }
-
-  const nextSelections: Array<ProviderOptionSelection> = [];
-
-  for (const descriptor of descriptors) {
-    const value = getProviderOptionCurrentValue(descriptor);
-    if (typeof value === "string" || typeof value === "boolean") {
-      nextSelections.push({ id: descriptor.id, value });
-    }
-  }
-
-  return nextSelections.length > 0 ? nextSelections : undefined;
-}
-
-export function buildExplicitProviderOptionSelectionsFromDescriptors(
-  descriptors: ReadonlyArray<ProviderOptionDescriptor> | null | undefined,
-  selections: ReadonlyArray<ProviderOptionSelection> | null | undefined,
-): Array<ProviderOptionSelection> | undefined {
-  if (!selections || selections.length === 0) {
-    return undefined;
-  }
-  const explicitIds = new Set(
-    withLegacyUltracodeEffort(descriptors, selections).map(({ id }) => id),
-  );
-  const normalized = buildProviderOptionSelectionsFromDescriptors(descriptors)?.filter(
-    (selection) => explicitIds.has(selection.id),
-  );
-  return normalized && normalized.length > 0 ? normalized : undefined;
-}
-
-export function isClaudeUltrathinkPrompt(text: string | null | undefined): boolean {
-  return typeof text === "string" && /\bultrathink\b/i.test(text);
-}
-
-export function formatGptModelName(name: string): string {
-  return name.replace(/^gpt/i, "GPT").replace(/-([a-z])/g, (_, c) => "-" + c.toUpperCase());
-}
-
-export function formatModelSlugName(slug: string): string {
-  const separator = slug.lastIndexOf("/") + 1;
-  const prefix = slug.slice(0, separator);
-  const name = slug.slice(separator);
-  if (/^gpt-\d/i.test(name)) return prefix + formatGptModelName(name);
-  if (!/^(claude-(opus|sonnet|haiku|fable)|gemini|grok|composer)-\d/i.test(name)) return slug;
-  return (
-    prefix +
-    name
-      .replace(/^(claude-[a-z]+-\d+)-(\d{1,2})(?=-|\[|$)/i, "$1.$2")
-      .split("-")
-      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-      .join(" ")
-  );
-}
-
-export function normalizeModelSlug(
-  model: string | null | undefined,
-  provider: ProviderDriverKind = DEFAULT_PROVIDER_DRIVER_KIND,
-): string | null {
-  const trimmed = normalizeCustomModelSlug(model);
-  if (!trimmed) {
-    return null;
-  }
-
-  const aliases = MODEL_SLUG_ALIASES_BY_PROVIDER[provider] ?? {};
-  const aliased = Object.prototype.hasOwnProperty.call(aliases, trimmed)
-    ? aliases[trimmed]
-    : undefined;
-  return typeof aliased === "string" ? aliased : trimmed;
-}
-
 /** Custom model identifiers are provider-owned, so only trim them; never expand aliases. */
-export function normalizeCustomModelSlug(model: string | null | undefined): string | null {
+function normalizeCustomModelSlug(model: string | null | undefined): string | null {
   if (typeof model !== "string") {
     return null;
   }
@@ -429,7 +265,7 @@ export function normalizeCustomModelSlug(model: string | null | undefined): stri
   return model.trim() || null;
 }
 
-export interface CustomModelDefinition {
+interface CustomModelDefinition {
   readonly slug: string;
   readonly name: string;
   readonly capabilities: ModelCapabilities | null;
@@ -469,59 +305,6 @@ export function readCustomModelEntries(value: unknown): CustomModelDefinition[] 
   return entries;
 }
 
-export function toCustomModelSetting(entry: CustomModelDefinition): CustomModelSetting {
-  const descriptors = entry.capabilities?.optionDescriptors ?? [];
-  const name = entry.name !== entry.slug ? entry.name : undefined;
-  if (!name && descriptors.length === 0) return entry.slug;
-  return {
-    slug: entry.slug,
-    ...(name ? { name } : {}),
-    ...(descriptors.length > 0
-      ? { capabilities: createModelCapabilities({ optionDescriptors: descriptors }) }
-      : {}),
-  };
-}
-
-export function resolveSelectableModel(
-  provider: ProviderDriverKind,
-  value: string | null | undefined,
-  options: ReadonlyArray<SelectableModelOption>,
-): string | null {
-  if (typeof value !== "string") {
-    return null;
-  }
-
-  const trimmed = value.trim();
-  if (!trimmed) {
-    return null;
-  }
-
-  const direct = options.find((option) => option.slug === trimmed);
-  if (direct) {
-    return direct.slug;
-  }
-
-  const byName = options.find((option) => option.name.toLowerCase() === trimmed.toLowerCase());
-  if (byName) {
-    return byName.slug;
-  }
-
-  const byAlias = options.find((option) =>
-    option.aliases?.some((alias) => alias.toLowerCase() === trimmed.toLowerCase()),
-  );
-  if (byAlias) {
-    return byAlias.slug;
-  }
-
-  const normalized = normalizeModelSlug(trimmed, provider);
-  if (!normalized) {
-    return null;
-  }
-
-  const resolved = options.find((option) => option.slug === normalized);
-  return resolved ? resolved.slug : null;
-}
-
 function trimOrNull<T extends string>(value: T | null | undefined): T | null {
   if (typeof value !== "string") return null;
   const trimmed = value.trim() as T;
@@ -545,17 +328,6 @@ export function createModelSelection(
     model,
   };
   return selections.length > 0 ? { ...base, options: selections } : base;
-}
-
-/** A model picker's pick: re-picking the current model keeps its options, another model starts without any. */
-export function pickModelSelection(
-  current: ModelSelection | null | undefined,
-  instanceId: ProviderInstanceId,
-  model: string,
-): ModelSelection {
-  return current?.instanceId === instanceId && current.model === model
-    ? current
-    : createModelSelection(instanceId, model);
 }
 
 export function resolvePromptInjectedEffort(

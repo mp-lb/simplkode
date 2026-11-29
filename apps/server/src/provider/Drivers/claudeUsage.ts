@@ -13,14 +13,14 @@ import {
 import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
 
 // Claude Code uses this model for local placeholders that never reached the API.
-export const CLAUDE_SYNTHETIC_MODEL = "<synthetic>";
+const CLAUDE_SYNTHETIC_MODEL = "<synthetic>";
 
 /**
  * Claude Code repeats a message's `dedupeKey` for each assistant content block.
  * Subagent blocks can progress from stream-start to final usage, so callers
  * must count each key once using the maximum of each token channel.
  */
-export function parseClaudeLine(line: string): readonly UsageRecord[] {
+function parseClaudeLine(line: string): readonly UsageRecord[] {
   let parsed: unknown;
   try {
     parsed = JSON.parse(line);
@@ -118,7 +118,7 @@ function parseClaudeRecord(parsed: unknown): readonly UsageRecord[] {
   return records;
 }
 
-export const claudeUsageFormat: TranscriptUsageFormat<void> = {
+const claudeUsageFormat: TranscriptUsageFormat<void> = {
   selectFields: {
     type: true,
     timestamp: true,

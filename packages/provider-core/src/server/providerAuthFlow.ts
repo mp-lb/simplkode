@@ -23,7 +23,7 @@ import * as SubscriptionRef from "effect/SubscriptionRef";
 
 import type * as ProviderAuth from "./auth.ts";
 
-export interface ProviderAuthFlowContext {
+interface ProviderAuthFlowContext {
   readonly flowId: string;
   readonly expiresAt: number;
   readonly returnUrl?: string;

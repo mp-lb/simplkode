@@ -22,7 +22,7 @@ export class TextGeneratorRequestError extends Schema.TaggedError<TextGeneratorR
   { detail: Schema.String, cause: Schema.optional(Schema.Defect()) },
 ) {}
 
-export interface TextGeneratorDriver {
+interface TextGeneratorDriver {
   readonly kind: TextGeneratorKind;
   readonly generate: (
     connection: TextGeneratorConnection,

@@ -29,7 +29,7 @@ import * as Schema from "effect/Schema";
 
 import { randomUuidV4 } from "./randomUuid.ts";
 
-export const IdAllocatorV2Kind = Schema.Literals([
+const IdAllocatorV2Kind = Schema.Literals([
   "command",
   "event",
   "raw_event",
@@ -48,7 +48,7 @@ export const IdAllocatorV2Kind = Schema.Literals([
   "context_handoff",
   "plan",
 ]);
-export type IdAllocatorV2Kind = typeof IdAllocatorV2Kind.Type;
+type IdAllocatorV2Kind = typeof IdAllocatorV2Kind.Type;
 
 export class IdAllocatorV2AllocationError extends Schema.TaggedError<IdAllocatorV2AllocationError>()(
   "IdAllocatorV2AllocationError",
@@ -66,7 +66,7 @@ export class IdAllocatorV2AllocationError extends Schema.TaggedError<IdAllocator
 export const IdAllocatorV2Error = Schema.Union([IdAllocatorV2AllocationError]);
 export type IdAllocatorV2Error = typeof IdAllocatorV2Error.Type;
 
-export interface IdAllocatorV2Allocate {
+interface IdAllocatorV2Allocate {
   readonly command: (input: {
     readonly fixtureName: string;
     readonly commandName: string;
@@ -116,7 +116,7 @@ export interface IdAllocatorV2Allocate {
   }) => Effect.Effect<PlanId, IdAllocatorV2Error>;
 }
 
-export interface IdAllocatorV2Derive {
+interface IdAllocatorV2Derive {
   readonly providerSession: (input: {
     readonly providerInstanceId: ProviderInstanceId;
   }) => ProviderSessionId;
@@ -183,7 +183,7 @@ const encodePart = (part: string | number): string => encodeURIComponent(String(
 const joinId = (prefix: string, ...parts: ReadonlyArray<string | number>): string =>
   [prefix, ...parts.map(encodePart)].join(":");
 
-export function deriveThreadFromProviderThread(input: {
+function deriveThreadFromProviderThread(input: {
   readonly driver: ProviderDriverKind;
   readonly providerInstanceId?: ProviderInstanceId;
   readonly nativeThreadId: string;
@@ -210,7 +210,7 @@ const deriveSubagentThread: IdAllocatorV2Derive["subagentThread"] = (input) => {
   return ThreadId.make(`thread:subagent:${digest}`);
 };
 
-export function deriveProviderThread(input: {
+function deriveProviderThread(input: {
   readonly driver: ProviderDriverKind;
   readonly providerInstanceId?: ProviderInstanceId;
   readonly nativeThreadId: string;

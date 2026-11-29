@@ -3,11 +3,6 @@ import * as NodeFS from "node:fs";
 import * as NodeFSP from "node:fs/promises";
 import * as NodeSqlite from "node:sqlite";
 import * as NodeURL from "node:url";
-
-import type {
-  OrchestrationV2NativeChildStep,
-  OrchestrationV2NativeChildWork,
-} from "@mp-lb/simplcode-contracts";
 import type { AcpSubagentTranscriptEntry } from "@mp-lb/simplcode-provider-acp/server/adapter";
 import type { AcpToolCallState } from "@mp-lb/simplcode-provider-acp/server/runtimeModel";
 import * as DateTime from "effect/DateTime";
@@ -41,7 +36,6 @@ const MAX_CHILDREN = 16;
 const TRANSCRIPT_BYTE_CAP = 256 * 1024;
 const BATCH_TRANSCRIPT_BYTES = 512 * 1024;
 const STEP_TEXT_CAP = 4_000;
-const TOOL_INPUT_CAP = 1_000;
 const MAX_MESSAGE_FILES = 256;
 const MAX_DETACHED_CHILDREN = 64;
 
@@ -737,7 +731,7 @@ function transcriptToolCallToAcpState(input: {
  * timeline entries (thinking, typed tool calls paired with their results, follow-up user messages,
  * assistant messages, and errors).
  */
-export function transcriptToSubagentEntries(
+function transcriptToSubagentEntries(
   contents: string,
   options: {
     readonly prompt: string;
@@ -906,40 +900,6 @@ const toolArguments = (args: unknown) =>
 const capText = (value: string, limit: number) =>
   value.length <= limit ? value : `${value.slice(0, limit)}…`;
 
-/** Skips the runtime's opening envelope around the launch prompt the view already shows. */
-function transcriptSteps(
-  contents: string,
-  prompt: string,
-): ReadonlyArray<OrchestrationV2NativeChildStep> {
-  const launchPrompt = prompt.trim();
-  return contents.split("\n").flatMap((line) =>
-    Option.match(decodeTranscriptLine(line), {
-      onNone: () => [],
-      onSome: (step) =>
-        step.step_index === 0 &&
-        step.type === "SYSTEM_MESSAGE" &&
-        launchPrompt !== "" &&
-        step.content?.includes(launchPrompt) === true
-          ? []
-          : [
-              {
-                index: step.step_index,
-                type: step.type,
-                status: step.status ?? null,
-                text:
-                  step.content !== undefined || step.error !== undefined
-                    ? capText(step.content ?? step.error ?? "", STEP_TEXT_CAP)
-                    : null,
-                toolCalls: (step.tool_calls ?? []).map((call) => ({
-                  name: call.name,
-                  input: capText(JSON.stringify(toolArguments(call.args)), TOOL_INPUT_CAP),
-                })),
-              },
-            ],
-    }),
-  );
-}
-
 /** Reads the tail of the transcript at the named child's own unlinked profile path. */
 async function readChildTranscriptRaw(
   profileRoot: string,
@@ -994,20 +954,6 @@ async function readChildTranscriptRaw(
   } finally {
     await handle.close();
   }
-}
-
-async function readChildTranscript(
-  profileRoot: string,
-  child: InvokeRecord["children"][number],
-  prompt: string,
-  byteCap: number,
-) {
-  const raw = await readChildTranscriptRaw(profileRoot, child, byteCap);
-  if (raw === undefined) return undefined;
-  return {
-    steps: raw.contents.length === 0 ? [] : transcriptSteps(raw.contents, prompt),
-    truncated: raw.truncated,
-  };
 }
 
 class AntigravityChildWorkReadError extends Schema.TaggedError<AntigravityChildWorkReadError>()(
@@ -1121,50 +1067,6 @@ export const readAntigravitySubagentTranscript = Effect.fn("readAntigravitySubag
     }).pipe(Effect.orElseSucceed((): ReadonlyArray<AcpSubagentTranscriptEntry> => []));
   },
 );
-
-/** Children a subagent tool call launched, proven by the parent's own session record. */
-export const readAntigravityChildWork = Effect.fn("readAntigravityChildWork")(function* (input: {
-  readonly profileDirectory: string;
-  readonly rootSessionId: string;
-  readonly nativeTaskId: string;
-  readonly launch: BatchLaunch;
-  /** The thread's other Antigravity batches from this instance. */
-  readonly siblings: ReadonlyArray<BatchLaunch & { readonly nativeTaskId: string }>;
-}) {
-  if (!NATIVE_ID.test(input.rootSessionId)) return [];
-  return yield* Effect.tryPromise({
-    try: async (): Promise<ReadonlyArray<OrchestrationV2NativeChildWork>> => {
-      const profileRoot = await antigravityProfileRoot(input.profileDirectory);
-      if (profileRoot === undefined) return [];
-      const record = await resolveAntigravityInvokeRecord(profileRoot, input);
-      if (record === undefined) return [];
-      const { launches, children } = record;
-      // One budget for the whole batch, so the response stays small however many children ran.
-      const byteCap = Math.min(
-        TRANSCRIPT_BYTE_CAP,
-        Math.floor(BATCH_TRANSCRIPT_BYTES / Math.max(1, children.length)),
-      );
-      return Promise.all(
-        children.map(async (child, index) => {
-          const transcript = await readChildTranscript(
-            profileRoot,
-            child,
-            launches[index]?.prompt ?? "",
-            byteCap,
-          ).catch(() => undefined);
-          return {
-            conversationId: child.conversationId,
-            role: launches[index]?.role ?? "",
-            prompt: launches[index]?.prompt ?? "",
-            steps: transcript?.steps ?? null,
-            truncated: transcript?.truncated ?? false,
-          };
-        }),
-      );
-    },
-    catch: (cause) => new AntigravityChildWorkReadError({ cause }),
-  });
-});
 
 const decodeChildMessage = Schema.decodeUnknownOption(
   Schema.fromJsonString(

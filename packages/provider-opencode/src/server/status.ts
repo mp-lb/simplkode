@@ -805,7 +805,7 @@ export const withOpenCode2Catalog = (
         models: openCode2ProviderModels(settings, catalog),
       };
 
-export interface OpenCode2Workspace {
+interface OpenCode2Workspace {
   readonly skills: ReadonlyArray<{
     readonly id: string;
     readonly name: string;

@@ -58,7 +58,7 @@ export const AgentScopeThreadId = Context.Reference<string | undefined>(
   { defaultValue: () => undefined },
 );
 
-export const AGENT_OOM_SCORE_ADJ = 800;
+const AGENT_OOM_SCORE_ADJ = 800;
 
 export const RAISE_OOM_SCORE_LINE = `{ echo ${AGENT_OOM_SCORE_ADJ} >/proc/self/oom_score_adj; } 2>/dev/null`;
 
@@ -79,14 +79,6 @@ export interface AgentSystemdScope {
   readonly unit: string;
   readonly runtimeDir: string;
   readonly options: ReadonlyArray<string>;
-}
-
-const quoteShell = (value: string) => `'${value.replaceAll("'", `'\\''`)}'`;
-
-/** An executable file for launchers that take a path, not a command line, such as Playwright. */
-export function agentScopeLauncherScript(launch: AgentScopeCommand): string {
-  const command = [launch.command, ...launch.args].map(quoteShell).join(" ");
-  return `#!/bin/sh\nexec ${command} "$@"\n`;
 }
 
 /** Exec at every step preserves the agent PID, stdio, and signals; systemd-run places it and descendants in the scope. */

@@ -138,6 +138,3 @@ export interface ProviderDriver<Config, R = never, UsageR = never> {
 }
 
 export type AnyProviderDriver<R = never, UsageR = unknown> = ProviderDriver<any, R, UsageR>;
-
-export type ProviderUsageReaderEnv<Driver> =
-  Driver extends ProviderDriver<any, any, infer UsageR> ? UsageR : never;

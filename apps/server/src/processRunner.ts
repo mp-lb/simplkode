@@ -35,7 +35,7 @@ export interface ProcessRunInput {
   readonly timeoutBehavior?: "error" | "timedOutResult" | undefined;
 }
 
-export interface ProcessRunOutput {
+interface ProcessRunOutput {
   readonly stdout: string;
   readonly stderr: string;
   readonly code: ChildProcessSpawner.ExitCode | null;
@@ -64,7 +64,7 @@ const formatProcessInvocation = (input: {
     : `'${input.command}' in '${executionCwd}'`;
 };
 
-export class ProcessSpawnError extends Schema.TaggedError<ProcessSpawnError>()(
+class ProcessSpawnError extends Schema.TaggedError<ProcessSpawnError>()(
   "ProcessSpawnError",
   {
     ...ProcessInvocationFields,
@@ -79,7 +79,7 @@ export class ProcessSpawnError extends Schema.TaggedError<ProcessSpawnError>()(
   }
 }
 
-export class ProcessStdinError extends Schema.TaggedError<ProcessStdinError>()(
+class ProcessStdinError extends Schema.TaggedError<ProcessStdinError>()(
   "ProcessStdinError",
   {
     ...ProcessInvocationFields,
@@ -106,7 +106,7 @@ export class ProcessOutputLimitError extends Schema.TaggedError<ProcessOutputLim
   }
 }
 
-export class ProcessReadError extends Schema.TaggedError<ProcessReadError>()("ProcessReadError", {
+class ProcessReadError extends Schema.TaggedError<ProcessReadError>()("ProcessReadError", {
   ...ProcessInvocationFields,
   stream: Schema.Literals(["stdout", "stderr", "exitCode"]),
   cause: Schema.Defect(),
@@ -116,7 +116,7 @@ export class ProcessReadError extends Schema.TaggedError<ProcessReadError>()("Pr
   }
 }
 
-export class ProcessTimeoutError extends Schema.TaggedError<ProcessTimeoutError>()(
+class ProcessTimeoutError extends Schema.TaggedError<ProcessTimeoutError>()(
   "ProcessTimeoutError",
   {
     ...ProcessInvocationFields,
@@ -128,14 +128,14 @@ export class ProcessTimeoutError extends Schema.TaggedError<ProcessTimeoutError>
   }
 }
 
-export const ProcessRunError = Schema.Union([
+const ProcessRunError = Schema.Union([
   ProcessSpawnError,
   ProcessStdinError,
   ProcessOutputLimitError,
   ProcessReadError,
   ProcessTimeoutError,
 ]);
-export type ProcessRunError = typeof ProcessRunError.Type;
+type ProcessRunError = typeof ProcessRunError.Type;
 
 export class ProcessRunner extends Context.Service<
   ProcessRunner,

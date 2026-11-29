@@ -20,13 +20,6 @@ import type { ProviderInstance } from "@mp-lb/simplcode-provider-core/server/dri
 import * as TextGenerators from "./TextGenerators.ts";
 import * as TextGenerationOperations from "@mp-lb/simplcode-provider-core/server/textGenerationOperations";
 
-export type {
-  ThreadTitleGenerationInput,
-  ThreadTitleGenerationResult,
-  TranscriptionPostProcessingInput,
-  TranscriptionPostProcessingResult,
-} from "@mp-lb/simplcode-provider-core/server/textGeneration";
-
 export class TextGeneration extends Context.Service<TextGeneration, ProviderTextGeneration>()(
   "t3/textGeneration/TextGeneration",
 ) {}

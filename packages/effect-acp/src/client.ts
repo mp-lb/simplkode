@@ -71,7 +71,7 @@ type AcpClientRaw = {
   readonly notify: (method: string, payload: unknown) => Effect.Effect<void, AcpError.AcpError>;
 };
 
-export type AcpRequestHandler<Request, Response> = AcpProtocol.AcpRequestHandler<Request, Response>;
+type AcpRequestHandler<Request, Response> = AcpProtocol.AcpRequestHandler<Request, Response>;
 
 export class AcpClient extends Context.Service<
   AcpClient,
@@ -767,7 +767,7 @@ function normalizePermissionRequest(
 }
 const decodeMessageMcpNotification = Schema.decodeUnknownEffect(AcpSchemaV2.MessageMcpNotification);
 
-export const make = Effect.fn("effect-acp/AcpClient.make")(function* (
+const make = Effect.fn("effect-acp/AcpClient.make")(function* (
   stdio: AcpProtocol.AcpStdio,
   options: AcpClientOptions = {},
   terminationError?: Effect.Effect<AcpError.AcpError>,

@@ -2,10 +2,7 @@ import { NodeId, RunId } from "@mp-lb/simplcode-contracts";
 import { DateTime } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
-import {
-  createOrchestrationV2TurnItemVisibility,
-  isOrchestrationV2TurnItemVisible,
-} from "./orchestrationV2Timeline.ts";
+import { createOrchestrationV2TurnItemVisibility } from "./orchestrationV2Timeline.ts";
 
 const runId = RunId.make("run:timeline-visibility");
 const nodeId = NodeId.make("node:timeline-visibility");
@@ -23,10 +20,9 @@ const ordinaryStatuses = [
 ] as const;
 
 describe.each([
-  ["point", isOrchestrationV2TurnItemVisible],
   [
     "indexed",
-    (input: Parameters<typeof isOrchestrationV2TurnItemVisible>[0]) =>
+    (input: VisibilityInput & { readonly item: VisibilityInput["items"][number] }) =>
       createOrchestrationV2TurnItemVisibility(input)(input.item),
   ],
 ] as const)("%s timeline visibility", (_, isVisible) => {

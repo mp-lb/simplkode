@@ -1,4 +1,4 @@
-import type { ModelPreferences } from "@mp-lb/simplcode-contracts/settings";
+
 import {
   DEFAULT_MODEL_BY_PROVIDER,
   DEFAULT_TEXT_GENERATION_MODEL,
@@ -6,15 +6,12 @@ import {
   defaultInstanceIdForDriver,
   globalIdleCompaction,
   type IdleCompactionMode,
-  isProviderAvailable,
   isUnconfiguredDefaultInstanceEnabled,
   resolveProviderInstanceEnabled,
   textGeneratorForSelection,
-  isProviderTextGenerationCapable,
   type ModelSelection,
   ProviderDriverKind,
   ProviderInstanceId,
-  type ServerProvider,
   ServerSettings,
   type ServerSettingsPatch,
   withIdleCompaction,
@@ -110,37 +107,7 @@ function defaultTextGenerationModel(driver: ProviderDriverKind): string {
   );
 }
 
-/** A text generator, or a provider whose snapshot can generate text; no snapshots trusts settings. */
-function isTextGenerationTargetUsable(
-  settings: ServerSettings,
-  providers: ReadonlyArray<ServerProvider> | undefined,
-  instanceId: ProviderInstanceId,
-): boolean {
-  if (providers === undefined || textGeneratorForSelection(settings, instanceId) !== undefined) {
-    return true;
-  }
-  const provider = providers.find((candidate) => candidate.instanceId === instanceId);
-  return (
-    provider?.enabled === true &&
-    isProviderAvailable(provider) &&
-    isProviderTextGenerationCapable(provider)
-  );
-}
-
-/** Transcript cleanup follows the text generation model unless its own usable model is set. */
-export function resolveSpeechPostProcessingModelSelection(
-  settings: ServerSettings,
-  providers?: ReadonlyArray<ServerProvider>,
-): ModelSelection {
-  const selection = settings.speechPostProcessingModelSelection;
-  return selection &&
-    isModelSelectionProviderEnabled(settings, selection) &&
-    isTextGenerationTargetUsable(settings, providers, selection.instanceId)
-    ? selection
-    : settings.textGenerationModelSelection;
-}
-
-export interface PersistedServerObservabilitySettings {
+interface PersistedServerObservabilitySettings {
   readonly otlpTracesUrl: string | undefined;
   readonly otlpMetricsUrl: string | undefined;
   readonly otlpLogsUrl: string | undefined;
@@ -431,39 +398,4 @@ export function applyServerSettingsPatch(
     ...nextWithReplacements,
     textGenerationModelSelection: createModelSelection(instanceId, model, options),
   };
-}
-
-export function resolveModelPreferences(
-  settings: Pick<ServerSettings, "favorites" | "providerModelPreferences">,
-  legacy: Partial<ModelPreferences> = {},
-): ModelPreferences {
-  return {
-    favorites: settings.favorites ?? legacy.favorites ?? [],
-    providerModelPreferences:
-      settings.providerModelPreferences ?? legacy.providerModelPreferences ?? {},
-  };
-}
-
-/** Empty legacy values do not claim ownership before another client can migrate its saved list. */
-export function modelPreferencesMigrationPatch(
-  settings: Pick<ServerSettings, "favorites" | "providerModelPreferences">,
-  legacy: Partial<ModelPreferences>,
-): ServerSettingsPatch | null {
-  const favorites =
-    settings.favorites === null && (legacy.favorites?.length ?? 0) > 0
-      ? legacy.favorites
-      : undefined;
-  const providerModelPreferences =
-    settings.providerModelPreferences === null &&
-    Object.keys(legacy.providerModelPreferences ?? {}).length > 0
-      ? legacy.providerModelPreferences
-      : undefined;
-  return favorites === undefined && providerModelPreferences === undefined
-    ? null
-    : {
-        migrateModelPreferences: {
-          ...(favorites === undefined ? {} : { favorites }),
-          ...(providerModelPreferences === undefined ? {} : { providerModelPreferences }),
-        },
-      };
 }

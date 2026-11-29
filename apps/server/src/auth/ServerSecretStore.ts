@@ -18,7 +18,7 @@ const secretStoreErrorContext = {
   cause: Schema.Defect(),
 };
 
-export class SecretStoreSecureError extends Schema.TaggedError<SecretStoreSecureError>()(
+class SecretStoreSecureError extends Schema.TaggedError<SecretStoreSecureError>()(
   "SecretStoreSecureError",
   {
     ...secretStoreErrorContext,
@@ -29,7 +29,7 @@ export class SecretStoreSecureError extends Schema.TaggedError<SecretStoreSecure
   }
 }
 
-export class SecretStoreNameError extends Schema.TaggedError<SecretStoreNameError>()(
+class SecretStoreNameError extends Schema.TaggedError<SecretStoreNameError>()(
   "SecretStoreNameError",
   {
     resource: Schema.String,
@@ -51,7 +51,7 @@ export class SecretStoreReadError extends Schema.TaggedError<SecretStoreReadErro
   }
 }
 
-export class SecretStoreTemporaryPathError extends Schema.TaggedError<SecretStoreTemporaryPathError>()(
+class SecretStoreTemporaryPathError extends Schema.TaggedError<SecretStoreTemporaryPathError>()(
   "SecretStoreTemporaryPathError",
   {
     ...secretStoreErrorContext,
@@ -73,7 +73,7 @@ export class SecretStorePersistError extends Schema.TaggedError<SecretStorePersi
   }
 }
 
-export class SecretStoreRandomGenerationError extends Schema.TaggedError<SecretStoreRandomGenerationError>()(
+class SecretStoreRandomGenerationError extends Schema.TaggedError<SecretStoreRandomGenerationError>()(
   "SecretStoreRandomGenerationError",
   {
     ...secretStoreErrorContext,
@@ -84,7 +84,7 @@ export class SecretStoreRandomGenerationError extends Schema.TaggedError<SecretS
   }
 }
 
-export class SecretStoreConcurrentReadError extends Schema.TaggedError<SecretStoreConcurrentReadError>()(
+class SecretStoreConcurrentReadError extends Schema.TaggedError<SecretStoreConcurrentReadError>()(
   "SecretStoreConcurrentReadError",
   {
     resource: Schema.String,
@@ -95,7 +95,7 @@ export class SecretStoreConcurrentReadError extends Schema.TaggedError<SecretSto
   }
 }
 
-export class SecretStoreRemoveError extends Schema.TaggedError<SecretStoreRemoveError>()(
+class SecretStoreRemoveError extends Schema.TaggedError<SecretStoreRemoveError>()(
   "SecretStoreRemoveError",
   {
     ...secretStoreErrorContext,
@@ -106,7 +106,7 @@ export class SecretStoreRemoveError extends Schema.TaggedError<SecretStoreRemove
   }
 }
 
-export class SecretStoreDecodeError extends Schema.TaggedError<SecretStoreDecodeError>()(
+class SecretStoreDecodeError extends Schema.TaggedError<SecretStoreDecodeError>()(
   "SecretStoreDecodeError",
   {
     ...secretStoreErrorContext,
@@ -117,7 +117,7 @@ export class SecretStoreDecodeError extends Schema.TaggedError<SecretStoreDecode
   }
 }
 
-export class SecretStoreEncodeError extends Schema.TaggedError<SecretStoreEncodeError>()(
+class SecretStoreEncodeError extends Schema.TaggedError<SecretStoreEncodeError>()(
   "SecretStoreEncodeError",
   {
     ...secretStoreErrorContext,
@@ -141,12 +141,12 @@ export const SecretStoreError = Schema.Union([
   SecretStoreEncodeError,
 ]);
 export type SecretStoreError = typeof SecretStoreError.Type;
-export const isSecretStoreError = Schema.is(SecretStoreError);
+const isSecretStoreError = Schema.is(SecretStoreError);
 
 const isPlatformError = (value: unknown): value is PlatformError.PlatformError =>
   Predicate.isTagged(value, "PlatformError");
 
-export const isSecretAlreadyExistsError = (error: SecretStoreError): boolean =>
+const isSecretAlreadyExistsError = (error: SecretStoreError): boolean =>
   "cause" in error && isPlatformError(error.cause) && error.cause.reason._tag === "AlreadyExists";
 
 export class ServerSecretStore extends Context.Service<

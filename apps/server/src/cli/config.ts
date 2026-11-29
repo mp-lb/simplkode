@@ -7,78 +7,27 @@ import {
 } from "@mp-lb/simplcode-shared/observability";
 import * as OtelEnvironment from "@mp-lb/simplcode-shared/otelEnvironment";
 import { parsePersistedServerObservabilitySettings } from "@mp-lb/simplcode-shared/serverSettings";
-import { DesktopBackendBootstrap, PortSchema } from "@mp-lb/simplcode-contracts";
+import { DesktopBackendBootstrap } from "@mp-lb/simplcode-contracts";
 import * as Config from "effect/Config";
-import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as LogLevel from "effect/LogLevel";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Redacted from "effect/Redacted";
-import * as References from "effect/References";
 import * as Schema from "effect/Schema";
 import * as SchemaIssue from "effect/SchemaIssue";
-import * as SchemaTransformation from "effect/SchemaTransformation";
-import { Argument, Flag } from "effect/cli";
 import * as CliError from "effect/cli/CliError";
 
 import { readBootstrapEnvelope } from "../bootstrap.ts";
 import * as ServerConfig from "../config.ts";
 import { expandHomePath, resolveBaseDir } from "../os-jank.ts";
 
-const modeFlag = Flag.Literals("mode", ServerConfig.RuntimeMode.literals).pipe(
-  Flag.withDescription("Runtime mode. `desktop` keeps loopback defaults unless overridden."),
-  Flag.optional,
-);
-const portFlag = Flag.Int("port").pipe(
-  Flag.withSchema(PortSchema),
-  Flag.withDescription("Port for the HTTP/WebSocket server."),
-  Flag.optional,
-);
-const hostFlag = Flag.String("host").pipe(
-  Flag.withDescription("Host/interface to bind (for example 127.0.0.1, 0.0.0.0, or a Tailnet IP)."),
-  Flag.optional,
-);
-export const baseDirFlag = Flag.String("base-dir").pipe(
-  Flag.withDescription(
-    "Explicit T3 Code data directory; runtime state is stored under userdata (equivalent to T3CODE_HOME).",
-  ),
-  Flag.optional,
-);
-const devUrlFlag = Flag.String("dev-url").pipe(
-  Flag.withSchema(Schema.URLFromString),
-  Flag.withDescription("Dev web URL to proxy/redirect to (equivalent to VITE_DEV_SERVER_URL)."),
-  Flag.optional,
-);
-const noBrowserFlag = Flag.Boolean("no-browser").pipe(
-  Flag.withDescription("Disable automatic browser opening."),
-  Flag.optional,
-);
-const bootstrapFdFlag = Flag.Int("bootstrap-fd").pipe(
-  Flag.withSchema(Schema.Int),
-  Flag.withDescription("Read one-time bootstrap secrets from the given file descriptor."),
-  Flag.optional,
-);
-const logWebSocketEventsFlag = Flag.Boolean("log-websocket-events").pipe(
-  Flag.withDescription(
-    "Emit server-side logs for outbound WebSocket push traffic (equivalent to T3CODE_LOG_WS_EVENTS).",
-  ),
-  Flag.withAlias("log-ws-events"),
-  Flag.optional,
-);
-const lanFlag = Flag.Boolean("lan").pipe(
-  Flag.withDescription(
-    "Accept connections from your local network and tailnet, not only this machine (equivalent to T3CODE_LAN).",
-  ),
-  Flag.optional,
-);
-
-export const traceFileConfig = Config.String("T3CODE_TRACE_FILE").pipe(
+const traceFileConfig = Config.String("T3CODE_TRACE_FILE").pipe(
   Config.option,
   Config.map(Option.getOrUndefined),
 );
-export const traceMaxFilesConfig = Config.Int("T3CODE_TRACE_MAX_FILES").pipe(
+const traceMaxFilesConfig = Config.Int("T3CODE_TRACE_MAX_FILES").pipe(
   Config.withDefault(10),
 );
 
@@ -176,38 +125,6 @@ export interface CliServerFlags {
   readonly logWebSocketEvents: Option.Option<boolean>;
   readonly lan: Option.Option<boolean>;
 }
-
-export interface CliAuthLocationFlags {
-  readonly baseDir: Option.Option<string>;
-  readonly devUrl?: Option.Option<URL>;
-}
-
-export const authLocationFlags = {
-  baseDir: baseDirFlag,
-  devUrl: devUrlFlag,
-} as const;
-
-export const projectLocationFlags = {
-  baseDir: baseDirFlag,
-} as const;
-
-export const sharedServerCommandFlags = {
-  mode: modeFlag,
-  port: portFlag,
-  host: hostFlag,
-  baseDir: baseDirFlag,
-  cwd: Argument.String("cwd").pipe(
-    Argument.withDescription(
-      "Working directory for provider sessions (defaults to the current directory).",
-    ),
-    Argument.optional,
-  ),
-  devUrl: devUrlFlag,
-  noBrowser: noBrowserFlag,
-  bootstrapFd: bootstrapFdFlag,
-  logWebSocketEvents: logWebSocketEventsFlag,
-  lan: lanFlag,
-} as const;
 
 const resolveOptionPrecedence = <Value>(
   ...values: ReadonlyArray<Option.Option<Value>>
@@ -433,94 +350,3 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
 
   return config;
 });
-
-export const resolveCliAuthConfig = (
-  flags: CliAuthLocationFlags,
-  cliLogLevel: Option.Option<LogLevel.LogLevel>,
-  options?: { readonly quietLogs?: boolean; readonly prepareDirectories?: boolean },
-) => {
-  const resolved = resolveServerConfig(
-    {
-      mode: Option.none(),
-      port: Option.none(),
-      host: Option.none(),
-      baseDir: flags.baseDir,
-      cwd: Option.none(),
-      devUrl: flags.devUrl ?? Option.none(),
-      noBrowser: Option.none(),
-      bootstrapFd: Option.none(),
-      logWebSocketEvents: Option.none(),
-      lan: Option.none(),
-    },
-    cliLogLevel,
-    options,
-  );
-  // Logs go to stdout, where --json and --token-only print, and resolving can
-  // log, for example when it sweeps abandoned attachment uploads.
-  return options?.quietLogs === true
-    ? resolved.pipe(Effect.provideService(References.MinimumLogLevel, "Error"))
-    : resolved;
-};
-
-const DurationShorthandPattern = /^(?<value>\d+)(?<unit>ms|s|m|h|d|w)$/i;
-
-const parseDurationInput = (value: string): Duration.Duration | null => {
-  const trimmed = value.trim();
-  if (trimmed.length === 0) return null;
-
-  const shorthand = DurationShorthandPattern.exec(trimmed);
-  const normalizedInput = shorthand?.groups
-    ? (() => {
-        const amountText = shorthand.groups.value;
-        const unitText = shorthand.groups.unit;
-        if (typeof amountText !== "string" || typeof unitText !== "string") {
-          return null;
-        }
-
-        const amount = Number.parseInt(amountText, 10);
-        if (!Number.isFinite(amount)) return null;
-
-        switch (unitText.toLowerCase()) {
-          case "ms":
-            return `${amount} millis`;
-          case "s":
-            return `${amount} seconds`;
-          case "m":
-            return `${amount} minutes`;
-          case "h":
-            return `${amount} hours`;
-          case "d":
-            return `${amount} days`;
-          case "w":
-            return `${amount} weeks`;
-          default:
-            return null;
-        }
-      })()
-    : (trimmed as Duration.Input);
-
-  if (normalizedInput === null) return null;
-
-  const decoded = Duration.fromInput(normalizedInput as Duration.Input);
-  return Option.isSome(decoded) ? decoded.value : null;
-};
-
-export const DurationFromString = Schema.String.pipe(
-  Schema.decodeTo(
-    Schema.Duration,
-    SchemaTransformation.transformEffect({
-      decode: (value) => {
-        const duration = parseDurationInput(value);
-        if (duration !== null) {
-          return Effect.succeed(duration);
-        }
-        return Effect.fail(
-          new SchemaIssue.InvalidValue({
-            message: "Invalid duration. Use values like 5m, 1h, 30d, or 15 minutes.",
-          }),
-        );
-      },
-      encode: (duration) => Effect.succeed(Duration.format(duration)),
-    }),
-  ),
-);

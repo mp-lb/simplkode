@@ -84,7 +84,7 @@ function isMcpElicitationPersistenceField(
 }
 
 /** An MCP elicitation answer, as the MCP spec shapes it. */
-export interface McpElicitationResponse {
+interface McpElicitationResponse {
   readonly _meta?: Schema.Json;
   readonly action: "accept" | "decline" | "cancel";
   readonly content?: Schema.Json;

@@ -25,10 +25,10 @@ export const OrchestrationCommandReceipt = Schema.Struct({
 });
 export type OrchestrationCommandReceipt = typeof OrchestrationCommandReceipt.Type;
 
-export const GetByCommandIdInput = Schema.Struct({
+const GetByCommandIdInput = Schema.Struct({
   commandId: CommandId,
 });
-export type GetByCommandIdInput = typeof GetByCommandIdInput.Type;
+type GetByCommandIdInput = typeof GetByCommandIdInput.Type;
 
 export class OrchestrationCommandReceiptRepository extends Context.Service<
   OrchestrationCommandReceiptRepository,

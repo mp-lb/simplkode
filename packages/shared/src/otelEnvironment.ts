@@ -1,5 +1,4 @@
 import * as Config from "effect/Config";
-import * as ConfigProvider from "effect/ConfigProvider";
 import * as Data from "effect/Data";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -318,53 +317,9 @@ export const load: Effect.Effect<OtelEnvironment> = Config.all({
   Effect.orDie,
 );
 
-// Variables CI services set on their runners. `CI=false` or `CI=0` means not CI.
-const CI_VARIABLES = [
-  "CI",
-  "GITHUB_ACTIONS",
-  "GITLAB_CI",
-  "CIRCLECI",
-  "TRAVIS",
-  "BUILDKITE",
-  "JENKINS_URL",
-  "TEAMCITY_VERSION",
-  "TF_BUILD",
-  "BITBUCKET_BUILD_NUMBER",
-  "CODEBUILD_BUILD_ID",
-  "DRONE",
-  "APPVEYOR",
-] as const;
+type SignalName = "traces" | "metrics" | "logs";
 
-/** CI runs are not installs, so telemetry is off there unless `T3CODE_TELEMETRY_ENABLED` says otherwise. */
-export const isCiEnvironment = (env: Readonly<Record<string, string | undefined>>) =>
-  CI_VARIABLES.some((name) => {
-    const value = env[name]?.trim().toLowerCase();
-    return value !== undefined && value !== "" && value !== "false" && value !== "0";
-  });
-
-/** The cross-tool `DO_NOT_TRACK=1` convention turns off product analytics and relay tracing. */
-export const isDoNotTrackSet = (env: Readonly<Record<string, string | undefined>>) =>
-  T3CODE_TRUE.includes(env.DO_NOT_TRACK?.trim().toLowerCase() ?? "");
-
-export const isRelayTracingEnabled = (env: Readonly<Record<string, string | undefined>>) =>
-  Config.all({
-    ...sdkFlags,
-    telemetry: flag("T3CODE_TELEMETRY_ENABLED", T3CODE_TRUE, T3CODE_FALSE, String),
-  }).pipe(
-    Effect.map(
-      ({ telemetry, t3, spec }) =>
-        (telemetry.value ?? !isCiEnvironment(env)) &&
-        !isDoNotTrackSet(env) &&
-        !(t3.value ?? spec.value ?? false),
-    ),
-    Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnvRecord(env))),
-    Effect.orDie,
-    Effect.runSync,
-  );
-
-export type SignalName = "traces" | "metrics" | "logs";
-
-export interface SignalEndpoint {
+interface SignalEndpoint {
   readonly url: string;
   readonly export: SignalExport;
   readonly source: OtlpEndpointSource;
@@ -408,20 +363,6 @@ export const resolveSignalEndpoint = (
     },
   });
 };
-
-/** Give OTLP exporters the accepted resource attributes so their own decoding cannot fail. */
-export const layerResourceAttributes = (attributes: Readonly<Record<string, string>>) =>
-  ConfigProvider.layerAdd(
-    ConfigProvider.fromEnv({
-      env: {
-        [RESOURCE_ATTRIBUTES]: Object.entries(attributes)
-          .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
-          .join(","),
-      },
-      preserveEmptyStrings: true,
-    }),
-    { asPrimary: true },
-  );
 
 export const none: OtelEnvironment = {
   disabled: false,

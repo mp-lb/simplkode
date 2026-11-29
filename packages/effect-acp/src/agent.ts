@@ -23,13 +23,13 @@ import {
   runHandler,
 } from "./_internal/shared.ts";
 
-export interface AcpAgentOptions {
+interface AcpAgentOptions {
   readonly logIncoming?: boolean;
   readonly logOutgoing?: boolean;
   readonly logger?: (event: AcpProtocol.AcpProtocolLogEvent) => Effect.Effect<void, never>;
 }
 
-export type AcpRequestHandler<Request, Response> = AcpProtocol.AcpRequestHandler<Request, Response>;
+type AcpRequestHandler<Request, Response> = AcpProtocol.AcpRequestHandler<Request, Response>;
 
 export class AcpAgent extends Context.Service<
   AcpAgent,

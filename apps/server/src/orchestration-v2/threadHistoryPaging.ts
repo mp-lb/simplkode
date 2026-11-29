@@ -22,7 +22,7 @@ export const THREAD_HISTORY_PAGE_POLICY = {
 
 export const THREAD_HISTORY_INLINE_WORK_ITEM_LIMIT = 150;
 
-export const OLDER_THREAD_USER_TURN_LIMIT = 20;
+const OLDER_THREAD_USER_TURN_LIMIT = 20;
 
 export function isConversationHistoryItem(item: Pick<OrchestrationV2TurnItem, "type">): boolean {
   return !["command_execution", "reasoning", "file_change", "dynamic_tool"].includes(item.type);
@@ -35,7 +35,7 @@ export const THREAD_HISTORY_TURN_SNAPSHOT_ROW_LIMIT = THREAD_HISTORY_PAGE_POLICY
 
 const THREAD_HISTORY_CURSOR_MAX_LENGTH = 4_096;
 
-export type ThreadHistoryPagePolicy = {
+type ThreadHistoryPagePolicy = {
   readonly maxUserTurns?: number | undefined;
   readonly maxItems: number;
   /** Defaults to `maxItems`. */
@@ -43,7 +43,7 @@ export type ThreadHistoryPagePolicy = {
   readonly maxEncodedBytes: number;
 };
 
-export type ThreadHistoryCursorPayload = {
+type ThreadHistoryCursorPayload = {
   readonly v: 1;
   readonly seq: number;
   readonly st: string;
@@ -90,14 +90,14 @@ export type SelectTimelinePageResult<Row extends HistoryRow = OrchestrationV2Pro
   readonly oldestScanned?: Row | undefined;
 };
 
-export type BoundedProjectionResult = {
+type BoundedProjectionResult = {
   readonly projection: OrchestrationV2ThreadProjection;
   readonly historyCursor: string | null;
   readonly hasMoreHistory: boolean;
   readonly latestLocalTurnOrdinal: number | null;
 };
 
-export class InvalidThreadHistoryCursorError extends Schema.TaggedError<InvalidThreadHistoryCursorError>()(
+class InvalidThreadHistoryCursorError extends Schema.TaggedError<InvalidThreadHistoryCursorError>()(
   "InvalidThreadHistoryCursorError",
   {},
 ) {
@@ -115,7 +115,7 @@ export function projectedRowEncodedBytes(row: HistoryRow): number {
 }
 
 /** Charge items twice because bounded snapshots also include projection.turnItems. */
-export function projectedRowBoundedSnapshotEncodedBytes(row: OrchestrationV2ProjectedTurnItem): number {
+function projectedRowBoundedSnapshotEncodedBytes(row: OrchestrationV2ProjectedTurnItem): number {
   return projectedRowEncodedBytes(row) + bytesOfJson(row.item);
 }
 
@@ -620,20 +620,6 @@ export function computeLatestLocalTurnOrdinal(
     }
   }
   return latest;
-}
-
-export function boundedTimelineEncodedBytes(input: {
-  readonly visibleTurnItems: ReadonlyArray<OrchestrationV2ProjectedTurnItem>;
-  readonly turnItems: ReadonlyArray<OrchestrationV2TurnItem>;
-}): number {
-  let total = 0;
-  for (const row of input.visibleTurnItems) {
-    total += projectedRowEncodedBytes(row);
-  }
-  for (const item of input.turnItems) {
-    total += bytesOfJson(item);
-  }
-  return total;
 }
 
 export function buildBoundedThreadProjection(input: {

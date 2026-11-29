@@ -8,7 +8,7 @@ import * as Schema from "effect/Schema";
 
 import * as CheckpointCapture from "./CheckpointCaptureService.ts";
 
-export class RunFinalizationError extends Schema.TaggedError<RunFinalizationError>()(
+class RunFinalizationError extends Schema.TaggedError<RunFinalizationError>()(
   "RunFinalizationError",
   {
     threadId: ThreadId,

@@ -9,7 +9,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
-export class ProviderReplayNdjsonLineParseError extends Schema.TaggedError<ProviderReplayNdjsonLineParseError>()(
+class ProviderReplayNdjsonLineParseError extends Schema.TaggedError<ProviderReplayNdjsonLineParseError>()(
   "ProviderReplayNdjsonLineParseError",
   {
     lineNumber: Schema.Number,
@@ -22,7 +22,7 @@ export class ProviderReplayNdjsonLineParseError extends Schema.TaggedError<Provi
   }
 }
 
-export class ProviderReplayNdjsonMissingHeaderError extends Schema.TaggedError<ProviderReplayNdjsonMissingHeaderError>()(
+class ProviderReplayNdjsonMissingHeaderError extends Schema.TaggedError<ProviderReplayNdjsonMissingHeaderError>()(
   "ProviderReplayNdjsonMissingHeaderError",
   {},
 ) {
@@ -31,7 +31,7 @@ export class ProviderReplayNdjsonMissingHeaderError extends Schema.TaggedError<P
   }
 }
 
-export class ProviderReplayNdjsonEmptyError extends Schema.TaggedError<ProviderReplayNdjsonEmptyError>()(
+class ProviderReplayNdjsonEmptyError extends Schema.TaggedError<ProviderReplayNdjsonEmptyError>()(
   "ProviderReplayNdjsonEmptyError",
   {},
 ) {
@@ -40,51 +40,14 @@ export class ProviderReplayNdjsonEmptyError extends Schema.TaggedError<ProviderR
   }
 }
 
-export const ProviderReplayNdjsonParseError = Schema.Union([
+const ProviderReplayNdjsonParseError = Schema.Union([
   ProviderReplayNdjsonLineParseError,
   ProviderReplayNdjsonMissingHeaderError,
   ProviderReplayNdjsonEmptyError,
 ]);
-export type ProviderReplayNdjsonParseError = typeof ProviderReplayNdjsonParseError.Type;
+type ProviderReplayNdjsonParseError = typeof ProviderReplayNdjsonParseError.Type;
 
-export type ProviderReplayTranscriptMetadata = Omit<ProviderReplayTranscript, "entries">;
-
-const REPLAY_TRANSCRIPT_WORKSPACE_PLACEHOLDER = "<workspace>";
-
-function materializeWorkspacePlaceholder(value: unknown, workspace: string): unknown {
-  if (value === REPLAY_TRANSCRIPT_WORKSPACE_PLACEHOLDER) {
-    return workspace;
-  }
-  if (Array.isArray(value)) {
-    return value.map((entry) => materializeWorkspacePlaceholder(entry, workspace));
-  }
-  if (typeof value !== "object" || value === null) {
-    return value;
-  }
-  return Object.fromEntries(
-    Object.entries(value).map(([key, entry]) => [
-      key,
-      materializeWorkspacePlaceholder(entry, workspace),
-    ]),
-  );
-}
-
-export function materializeReplayTranscriptWorkspace(
-  transcript: ProviderReplayTranscript,
-  workspace: string,
-): ProviderReplayTranscript {
-  return {
-    ...transcript,
-    entries: transcript.entries.map((entry) =>
-      entry.type === "expect_outbound"
-        ? {
-            ...entry,
-            frame: materializeWorkspacePlaceholder(entry.frame, workspace),
-          }
-        : entry,
-    ),
-  };
-}
+type ProviderReplayTranscriptMetadata = Omit<ProviderReplayTranscript, "entries">;
 
 const decodeReplayRecord = Schema.decodeUnknownSync(
   Schema.fromJsonString(ProviderReplayNdjsonRecord),
@@ -113,7 +76,7 @@ function metadataFromHeader(
   return metadata;
 }
 
-export function decodeProviderReplayNdjson(
+function decodeProviderReplayNdjson(
   input: string,
   fallbackMetadata?: ProviderReplayTranscriptMetadata,
 ): Effect.Effect<ProviderReplayTranscript, ProviderReplayNdjsonParseError> {

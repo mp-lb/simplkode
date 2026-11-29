@@ -57,7 +57,7 @@ export const make = Effect.fn("KeyedLock.make")(function* <Key>(): Effect.fn.Ret
   } satisfies KeyedLock<Key>;
 });
 
-export interface KeyedRunner<Key> {
+interface KeyedRunner<Key> {
   /** Forks `effect` to run once every effect passed earlier for `key` has finished. */
   readonly run: <R>(
     key: Key,

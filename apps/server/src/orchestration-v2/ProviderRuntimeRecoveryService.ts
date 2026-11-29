@@ -41,7 +41,7 @@ import {
   neverStarted,
 } from "./RestartBackgroundNote.ts";
 
-export class ProviderRuntimeRecoveryError extends Schema.TaggedError<ProviderRuntimeRecoveryError>()(
+class ProviderRuntimeRecoveryError extends Schema.TaggedError<ProviderRuntimeRecoveryError>()(
   "ProviderRuntimeRecoveryError",
   {
     operation: Schema.Literals(["read-projections", "reconcile", "drain-outbox"]),
@@ -58,7 +58,7 @@ const isProviderRuntimeRecoveryError = Schema.is(ProviderRuntimeRecoveryError);
 
 const MAX_RESENDS = 3;
 
-export interface ProviderRuntimeRecoverySummary {
+interface ProviderRuntimeRecoverySummary {
   readonly terminalizedRuns: number;
   readonly stoppedSessions: number;
   readonly closedRequests: number;
@@ -66,7 +66,7 @@ export interface ProviderRuntimeRecoverySummary {
   readonly requeuedEffects: number;
 }
 
-export interface ProviderRuntimeReconciliationSummary {
+interface ProviderRuntimeReconciliationSummary {
   readonly terminalizedRuns: number;
   readonly stoppedSessions: number;
   readonly closedRequests: number;

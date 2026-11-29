@@ -28,14 +28,6 @@ export interface UsageRecord {
   readonly dedupeKey: string | null;
 }
 
-export const EMPTY_TOTALS: UsageTokenTotals = {
-  uncachedInputTokens: 0,
-  cachedInputTokens: 0,
-  cacheCreationTokens: 0,
-  outputTokens: 0,
-  reasoningTokens: 0,
-};
-
 export function totalTokens(totals: UsageTokenTotals): number {
   // reasoningTokens is a subset of outputTokens and must not be added again.
   return (

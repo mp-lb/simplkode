@@ -24,7 +24,7 @@ import {
 } from "@mp-lb/simplcode-provider-core/server/handoffBudget";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
 
-export class ContextHandoffPrepareError extends Schema.TaggedError<ContextHandoffPrepareError>()(
+class ContextHandoffPrepareError extends Schema.TaggedError<ContextHandoffPrepareError>()(
   "ContextHandoffPrepareError",
   {
     threadId: ThreadId,
@@ -39,10 +39,10 @@ export class ContextHandoffPrepareError extends Schema.TaggedError<ContextHandof
   }
 }
 
-export const ContextHandoffServiceV2Error = Schema.Union([ContextHandoffPrepareError]);
-export type ContextHandoffServiceV2Error = typeof ContextHandoffServiceV2Error.Type;
+const ContextHandoffServiceV2Error = Schema.Union([ContextHandoffPrepareError]);
+type ContextHandoffServiceV2Error = typeof ContextHandoffServiceV2Error.Type;
 
-export interface ContextHandoffServiceV2Shape {
+interface ContextHandoffServiceV2Shape {
   readonly prepareLegacyImport: (input: {
     readonly threadId: ThreadId;
     readonly targetRunId: RunId;

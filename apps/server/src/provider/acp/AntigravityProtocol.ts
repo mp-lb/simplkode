@@ -767,7 +767,7 @@ const ANTIGRAVITY_SWARM_TOOLS = new Set([
   "swarm_wait",
 ] as const);
 
-export type AntigravitySwarmToolName = "swarm" | "post_message" | "read_board" | "swarm_wait";
+type AntigravitySwarmToolName = "swarm" | "post_message" | "read_board" | "swarm_wait";
 
 const LEGACY_SWARM_TITLE_TO_TOOL = new Map<string, AntigravitySwarmToolName>([
   ["Running swarm", "swarm"],

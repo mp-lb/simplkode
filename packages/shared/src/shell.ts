@@ -11,8 +11,6 @@ import * as Exit from "effect/Exit";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
-
-import type { ShellEnvironmentPatch } from "@mp-lb/simplcode-contracts";
 import * as HostProcess from "./HostProcess.ts";
 import * as Context from "effect/Context";
 import { routineSpan } from "./observability.ts";
@@ -66,13 +64,13 @@ function escapeWindowsShellArg(arg: string): string {
   return escaped.replace(WINDOWS_SHELL_META_CHARS, "^$1");
 }
 
-export interface ResolvedSpawnCommand {
+interface ResolvedSpawnCommand {
   readonly command: string;
   readonly args: ReadonlyArray<string>;
   readonly shell: boolean;
 }
 
-export type SpawnExecutableResolver = (
+type SpawnExecutableResolver = (
   command: string,
   platform: NodeJS.Platform,
   env: NodeJS.ProcessEnv,
@@ -156,7 +154,7 @@ function trimNonEmpty(value: string | null | undefined): string | undefined {
   return trimmed && trimmed.length > 0 ? trimmed : undefined;
 }
 
-export function readUserLoginShell(): string | undefined {
+function readUserLoginShell(): string | undefined {
   try {
     return trimNonEmpty(NodeOS.userInfo().shell);
   } catch {
@@ -376,7 +374,7 @@ export function extractEnvironmentValues(
   return environment;
 }
 
-export type ShellEnvironmentReader = (
+type ShellEnvironmentReader = (
   shell: string,
   names: ReadonlyArray<string>,
   execFile?: ExecFileSyncLike,
@@ -925,28 +923,6 @@ export const resolveCommandPath = Effect.fn("shell.resolveCommandPath", {
   });
 });
 
-// Matches for a bare command in PATH order, up to the first one `until` accepts; not cached.
-export const resolveCommandPaths = Effect.fn("shell.resolveCommandPaths", {
-  attributes: routineSpan,
-})(function* (
-  command: string,
-  options: CommandAvailabilityOptions & { readonly until: (match: string) => boolean },
-) {
-  const path = yield* Path.Path;
-  const platform = yield* HostProcess.Platform;
-  const env = options.env ?? (yield* HostProcess.Environment);
-  const windowsPathExtensions = platform === "win32" ? resolveWindowsPathExtensions(env) : [];
-  const pathValue = resolvePathEnvironmentVariable(env);
-  return yield* findOnPath(
-    pathValue,
-    resolveCommandCandidates(command, platform, windowsPathExtensions, path.extname),
-    platform,
-    windowsPathExtensions,
-    options.until,
-    pathSearchCwd(pathValue, platform),
-  );
-});
-
 // Git 2.56 x64 uses ucrt64; ARM64 uses clangarm64; older x64/32-bit builds use mingw64/mingw32.
 const GIT_FOR_WINDOWS_BUILDS = ["ucrt64", "clangarm64", "mingw64", "mingw32"] as const;
 
@@ -1035,7 +1011,7 @@ export function npmShimExecutable(
   return isFile(executable) ? executable : undefined;
 }
 
-export type XcodeGitLocator = (env: NodeJS.ProcessEnv) => string | undefined;
+type XcodeGitLocator = (env: NodeJS.ProcessEnv) => string | undefined;
 
 // xcrun honors DEVELOPER_DIR and the `xcode-select` choice, as the shim does.
 function locateXcodeGitWithXcrun(env: NodeJS.ProcessEnv): string | undefined {
@@ -1111,51 +1087,9 @@ const resolveMacosGit = Effect.fnUntraced(function* (
   return realGit ?? "git";
 });
 
-export interface SpawnCommandOptions extends CommandAvailabilityOptions {
+interface SpawnCommandOptions extends CommandAvailabilityOptions {
   /** Bypass npm cmd-shims; see npmShimExecutable for process-lifetime semantics. */
   readonly bypassNpmShim?: boolean;
-}
-
-// `*` is one argument that is not an option. These forms read refs or config
-// only, so git starts no hook, helper, pager, editor or lazy fetch for them.
-const CONSOLE_FREE_GIT_READS = [
-  "rev-parse --git-path index",
-  "rev-parse --git-common-dir",
-  "rev-parse --show-toplevel",
-  "rev-parse --git-common-dir --show-toplevel",
-  "rev-parse --path-format=absolute --git-path index --git-common-dir --show-toplevel",
-  "rev-parse --symbolic-full-name HEAD",
-  "rev-parse --abbrev-ref --symbolic-full-name @{upstream}",
-  "symbolic-ref --quiet HEAD",
-  "symbolic-ref *",
-  "remote",
-  "remote get-url *",
-  "remote get-url -- *",
-  "config --get *",
-].map((form) => form.split(" "));
-
-export function runsGitWithoutConsole(
-  platform: NodeJS.Platform,
-  executable: string,
-  args: ReadonlyArray<string>,
-): boolean {
-  if (platform !== "win32") return false;
-  const { basename, dirname } = NodePath.win32;
-  const bin = dirname(executable);
-  const build = basename(dirname(bin)).toLowerCase();
-  if (basename(executable).toLowerCase() !== "git.exe" || basename(bin).toLowerCase() !== "bin") {
-    return false;
-  }
-  if (!GIT_FOR_WINDOWS_BUILDS.some((candidate) => candidate === build)) return false;
-  const rest =
-    args[0] === "--git-dir" && args[1] !== undefined && !args[1].startsWith("-")
-      ? args.slice(2)
-      : args;
-  return CONSOLE_FREE_GIT_READS.some(
-    (form) =>
-      form.length === rest.length &&
-      form.every((part, i) => part === rest[i] || (part === "*" && !rest[i]!.startsWith("-"))),
-  );
 }
 
 export const resolveSpawnCommand = Effect.fnUntraced(function* (
@@ -1307,77 +1241,3 @@ export const resolveWindowsEnvironment = Effect.fn("shell.resolveWindowsEnvironm
     ? { ...baselinePatch, ...profiledPatch }
     : baselinePatch;
 });
-
-export function applyShellEnvironment(
-  env: NodeJS.ProcessEnv,
-  patch: ShellEnvironmentPatch,
-  platform: NodeJS.Platform,
-): void {
-  for (const [key, value] of Object.entries(patch)) {
-    if (key === "PATH" && platform === "win32") setWindowsPath(env, value);
-    else if (value === null) delete env[key];
-    else env[key] = value;
-  }
-}
-
-interface PathSetupInput {
-  readonly directory: string;
-  readonly home: string;
-  readonly shell: string | undefined;
-  readonly platform: NodeJS.Platform;
-  /** `XDG_CONFIG_HOME`, where fish reads its startup file when set. */
-  readonly configHome?: string | undefined;
-  /** `ZDOTDIR`, where zsh reads `.zshrc` when set. */
-  readonly zdotdir?: string | undefined;
-}
-
-/**
- * The startup file (`~/...`, or absolute under `configHome`) and line that put `directory` last on
- * PATH for new zsh, bash, or fish terminals, so it never shadows another `t3`. Undefined on Windows (writing PATH there would flatten the registry's
- * `%VAR%` entries), for other shells, macOS bash, or unsafe paths.
- */
-export function pathSetup(
-  input: PathSetupInput,
-): { readonly file: string; readonly line: string } | undefined {
-  // A relative folder on PATH would follow the working directory into any checkout.
-  if (input.platform === "win32" || !input.directory.startsWith("/")) return undefined;
-  const underHome = input.directory.startsWith(`${input.home}/`);
-  const rest = underHome ? input.directory.slice(input.home.length) : input.directory;
-  if (!/^[\w./-]+$/.test(rest)) return undefined;
-  const directory = underHome ? `$HOME${rest}` : rest;
-  const shell = input.shell?.split("/").pop();
-  // A set folder the shell reads from replaces the default; one unsafe to write means no setup,
-  // since the default file would never be read.
-  const readFrom = (value: string | undefined, fallback: string) =>
-    !value ? fallback : value.startsWith("/") && /^[\w./-]+$/.test(value) ? value : undefined;
-  if (shell === "fish") {
-    const configHome = readFrom(input.configHome, "~/.config");
-    if (configHome === undefined) return undefined;
-    // --path changes $PATH itself; fish_user_paths would go ahead of the system folders.
-    return {
-      file: `${configHome}/fish/config.fish`,
-      line: `fish_add_path --append --path ${directory}`,
-    };
-  }
-  // macOS bash reads only the first of .bash_profile, .bash_login, and .profile; no file is safe.
-  const zdotdir = readFrom(input.zdotdir, "~");
-  const file =
-    shell === "zsh"
-      ? zdotdir && `${zdotdir}/.zshrc`
-      : shell === "bash" && input.platform !== "darwin"
-        ? "~/.bashrc"
-        : undefined;
-  return file === undefined ? undefined : { file, line: `export PATH="$PATH:${directory}"` };
-}
-
-/** A command to paste that does what {@link pathSetup} describes. */
-export function pathSetupCommand(input: PathSetupInput): string | undefined {
-  const setup = pathSetup(input);
-  if (!setup) return undefined;
-  // The leading newline keeps the line out of a final comment with no newline after it.
-  const append = `printf '\\n%s\\n' '${setup.line}' >> ${setup.file}`;
-  // fish's config folder may not exist yet; `&&` works in fish 3 too.
-  return setup.file.endsWith(".fish")
-    ? `mkdir -p ${setup.file.slice(0, setup.file.lastIndexOf("/"))} && ${append}`
-    : append;
-}

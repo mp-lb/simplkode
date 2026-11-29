@@ -116,40 +116,6 @@ const normalizeServerSettings = (
     ),
   );
 
-export interface SettingsClient {
-  readonly secretReferences: boolean;
-  readonly httpUsageLimitSources?: boolean;
-}
-
-export function redactServerSettingsForClient(
-  settings: ServerSettings,
-  client: SettingsClient,
-): ServerSettings {
-  const redacted = mapSettingsSecrets(settings, (secret) =>
-    secret.sensitive
-      ? { value: "", redacted: secret.redacted || secret.value.length > 0 }
-      : { value: secret.value, redacted: false },
-  );
-  // Older clients decode secret fields as strings and fail on a reference, so they see a saved secret.
-  const shaped = client.secretReferences
-    ? redacted
-    : mapSettingsSecretValues(redacted, (value) =>
-        isSecretReference(value) ? SECRET_REDACTED : value,
-      );
-  return {
-    ...shaped,
-    secretProviders: withoutUnknownSecretProviderConfigs(shaped),
-    // Older clients decode only "cliproxy" sources and reject the whole settings payload otherwise.
-    usageLimitSources: client.httpUsageLimitSources
-      ? shaped.usageLimitSources
-      : Object.fromEntries(
-          Object.entries(shaped.usageLimitSources).filter(
-            ([, source]) => source.kind === "cliproxy",
-          ),
-        ),
-  };
-}
-
 /** A client shown a reference as a saved secret sends that marker back; it keeps the reference. */
 function withEchoedSecretReferences(current: ServerSettings, next: ServerSettings): ServerSettings {
   const references = new Map<string, SecretReference>();
@@ -163,19 +129,7 @@ function withEchoedSecretReferences(current: ServerSettings, next: ServerSetting
   );
 }
 
-// No kind is known here, and a config may hold credentials, so none leaves the server.
-function withoutUnknownSecretProviderConfigs(
-  settings: ServerSettings,
-): ServerSettings["secretProviders"] {
-  return Object.fromEntries(
-    Object.entries(settings.secretProviders).map(([id, entry]) => {
-      const { config: _config, ...envelope } = entry;
-      return [id, envelope];
-    }),
-  ) as ServerSettings["secretProviders"];
-}
-
-export function applyProviderInstanceMutation(
+function applyProviderInstanceMutation(
   settings: ServerSettings,
   mutation: ProviderInstanceMutation,
 ): ServerSettings {
@@ -332,17 +286,6 @@ const PersistedServerSettings = Schema.Struct({
 });
 const decodeSettingsFileJsonExit = Schema.decodeUnknownExit(fromLenientJson(Schema.Unknown));
 const decodePersistedServerSettingsExit = Schema.decodeUnknownExit(PersistedServerSettings);
-
-/**
- * The settings on disk, read without the service: no database, no write, no legacy migration. A
- * missing or unreadable file reads as the defaults.
- */
-export const readServerSettingsFromDisk = Effect.gen(function* () {
-  const { settingsPath } = yield* ServerConfig.ServerConfig;
-  const fs = yield* FileSystem.FileSystem;
-  const raw = yield* fs.readFileString(settingsPath).pipe(Effect.option);
-  return Option.isNone(raw) ? DEFAULT_SERVER_SETTINGS : decodeSettingsFile(raw.value).settings;
-}).pipe(Effect.withSpan("ServerSettings.readServerSettingsFromDisk"));
 /**
  * A settings file as the server reads it: its settings, or the defaults when the file is
  * rejected, with the cause. Pure, so the CLI reads files as the server does.

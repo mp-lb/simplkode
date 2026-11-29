@@ -9,10 +9,8 @@ import {
   ProviderInstanceId,
   ThreadId,
   TurnItemId,
-  type OrchestrationV2DomainEvent,
   type OrchestrationV2StoredEvent,
   type OrchestrationV2ThreadProjection,
-  type OrchestrationV2ThreadStreamItem,
   OrchestrationV2TurnItem,
   OrchestrationV2TurnItemJson,
 } from "@mp-lb/simplcode-contracts";
@@ -21,7 +19,6 @@ import * as DateTime from "effect/DateTime";
 import * as Schema from "effect/Schema";
 
 import {
-  makeLiveBodyDeduper,
   projectTurnItemForWire,
   projectTurnItemForDetail,
   projectDomainEventForWire,
@@ -410,60 +407,5 @@ describe("orchestration V2 wire projection", () => {
       },
     };
     expect(projectStoredEventForWire(detached)).toBe(detached);
-  });
-});
-
-describe("live body deduper", () => {
-  const at = base.updatedAt;
-  const messageId = MessageId.make("message-live");
-  const event = (
-    sequence: number,
-    rest: Pick<OrchestrationV2DomainEvent, "type" | "payload">,
-  ): Extract<OrchestrationV2ThreadStreamItem, { kind: "event" }> => ({
-    kind: "event",
-    sequence,
-    event: {
-      id: EventId.make(`event-${sequence}`),
-      threadId: base.threadId,
-      occurredAt: at,
-      ...rest,
-    } as OrchestrationV2DomainEvent,
-  });
-  const message = (sequence: number, text: string) =>
-    event(sequence, {
-      type: "message.updated",
-      payload: {
-        id: messageId,
-        threadId: base.threadId,
-        runId: null,
-        nodeId: null,
-        role: "assistant",
-        text,
-        attachments: [],
-        streaming: true,
-        createdBy: "agent",
-        creationSource: "provider",
-        createdAt: at,
-        updatedAt: at,
-      },
-    });
-  const reply = (sequence: number, text: string) =>
-    event(sequence, {
-      type: "turn-item.updated",
-      payload: {
-        ...base,
-        status: "running",
-        type: "assistant_message",
-        messageId,
-        text,
-        streaming: true,
-      },
-    });
-
-
-
-  it("ships a reply whole when its message arrives after it", () => {
-    const first = reply(1, "a");
-    expect([first, message(2, "a")].map(makeLiveBodyDeduper())[0]).toBe(first);
   });
 });

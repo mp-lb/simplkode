@@ -14,7 +14,7 @@ function asTrimmedString(value: unknown): string | undefined {
   return trimmed.length > 0 ? trimmed : undefined;
 }
 
-export function claudeSkillInvocation(
+function claudeSkillInvocation(
   toolName: string | null | undefined,
   input: unknown,
 ): { readonly name: string; readonly args: string | undefined } | undefined {
@@ -24,17 +24,11 @@ export function claudeSkillInvocation(
   return name === undefined ? undefined : { name, args: asTrimmedString(record?.args) };
 }
 
-export function isJavaScriptReplTool(toolName: string | null | undefined): boolean {
+function isJavaScriptReplTool(toolName: string | null | undefined): boolean {
   return toolName === "js" || toolName === "cua_repl.js" || toolName === "node_repl.js";
 }
 
-export const COMPUTER_USE_TOOL_SOURCE = {
-  key: "computer-use",
-  name: "Computer Use",
-  kind: "computer",
-} as const;
-
-export function dynamicToolSurface(toolName: string | null | undefined, input: unknown) {
+function dynamicToolSurface(toolName: string | null | undefined, input: unknown) {
   if (toolName === "cua_repl.js") return "computer" as const;
   const code = asRecord(input)?.code;
   return isJavaScriptReplTool(toolName) &&
@@ -44,13 +38,13 @@ export function dynamicToolSurface(toolName: string | null | undefined, input: u
     : undefined;
 }
 
-export type DynamicToolTitle =
+type DynamicToolTitle =
   | { readonly kind: "title"; readonly title: string }
   | { readonly kind: "computer-use" }
   | { readonly kind: "run-javascript" }
   | { readonly kind: "skill"; readonly name: string };
 
-export function describeDynamicToolTitle(
+function describeDynamicToolTitle(
   toolName: string | null | undefined,
   input: unknown,
   retainedTitle?: string | null,
@@ -210,7 +204,7 @@ function collectPaths(value: unknown, paths: string[], seen: Set<string>, depth:
   }
 }
 
-export function collectToolFilePaths(data: unknown): string[] {
+function collectToolFilePaths(data: unknown): string[] {
   const paths: string[] = [];
   collectPaths(data, paths, new Set<string>(), 0);
   return paths;
@@ -270,7 +264,7 @@ function isEquivalent(left: string | undefined, right: string | undefined): bool
   return normalizedLeft !== undefined && normalizedLeft === normalizedRight;
 }
 
-export type ToolActivityAction = "command" | "read" | "file_change" | "search" | "other";
+type ToolActivityAction = "command" | "read" | "file_change" | "search" | "other";
 
 function toolNameToken(value: string | undefined): string | undefined {
   const trimmed = asTrimmedString(value);
@@ -280,7 +274,7 @@ function toolNameToken(value: string | undefined): string | undefined {
   return trimmed.replace(/[_\s-]/gu, "").toLowerCase();
 }
 
-export function classifyToolActivity(input: {
+function classifyToolActivity(input: {
   readonly itemType?: ToolLifecycleItemType | string | null | undefined;
   readonly requestKind?: string | null | undefined;
   readonly title?: string | undefined;
@@ -430,7 +424,7 @@ export function formatReadToolLabel(path: string, extraCount = 0): string {
   return `Read ${trimmed}${suffix}`;
 }
 
-export interface ToolActivityPresentationInput {
+interface ToolActivityPresentationInput {
   readonly itemType?: ToolLifecycleItemType | null | undefined;
   readonly title?: string | null | undefined;
   readonly detail?: string | null | undefined;
@@ -438,7 +432,7 @@ export interface ToolActivityPresentationInput {
   readonly fallbackSummary?: string | null | undefined;
 }
 
-export interface ToolActivityPresentation {
+interface ToolActivityPresentation {
   readonly summary: string;
   readonly detail?: string | undefined;
 }

@@ -243,7 +243,7 @@ const CLAUDE_CAPABILITIES_PROBE_SETTING_SOURCES = [
  * that stops answering freezes the server. `env` enters the cwd and finds the CLI in the child.
  * A shell would not do: dash drops the exported Bash functions a launcher may call.
  */
-export function spawnClaudeProbeThroughEnv({
+function spawnClaudeProbeThroughEnv({
   command,
   args,
   cwd,
@@ -268,7 +268,7 @@ function spawnClaudeProbeOffThread({ command, args, cwd, env, signal }: ClaudeSp
   return child;
 }
 
-export function buildClaudeCapabilitiesProbeQueryOptions(input: {
+function buildClaudeCapabilitiesProbeQueryOptions(input: {
   readonly executablePath: string;
   readonly abortController: AbortController;
   readonly environment: NodeJS.ProcessEnv;

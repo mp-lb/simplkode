@@ -111,13 +111,13 @@ const WORKING_RUN_STATUSES: ReadonlySet<string> = new Set([
   "waiting",
 ]);
 
-export const ProviderSessionReleaseReason = Schema.Literals([
+const ProviderSessionReleaseReason = Schema.Literals([
   "idle_timeout",
   "runtime_error",
   "manual_shutdown",
   "server_shutdown",
 ]);
-export type ProviderSessionReleaseReason = typeof ProviderSessionReleaseReason.Type;
+type ProviderSessionReleaseReason = typeof ProviderSessionReleaseReason.Type;
 
 // Tool calls that only a live provider process can end.
 const releasedToolCallTypes: ReadonlyArray<OrchestrationV2TurnItem["type"]> = [
@@ -152,7 +152,7 @@ export class ProviderSessionOpenError extends Schema.TaggedError<ProviderSession
   }
 }
 
-export class ProviderSessionLookupError extends Schema.TaggedError<ProviderSessionLookupError>()(
+class ProviderSessionLookupError extends Schema.TaggedError<ProviderSessionLookupError>()(
   "ProviderSessionLookupError",
   {
     providerSessionId: ProviderSessionId,
@@ -164,7 +164,7 @@ export class ProviderSessionLookupError extends Schema.TaggedError<ProviderSessi
   }
 }
 
-export class ProviderSessionCloseError extends Schema.TaggedError<ProviderSessionCloseError>()(
+class ProviderSessionCloseError extends Schema.TaggedError<ProviderSessionCloseError>()(
   "ProviderSessionCloseError",
   {
     providerSessionId: ProviderSessionId,
@@ -189,7 +189,7 @@ export class ProviderSessionReleaseError extends Schema.TaggedError<ProviderSess
   }
 }
 
-export class ProviderSessionActivityError extends Schema.TaggedError<ProviderSessionActivityError>()(
+class ProviderSessionActivityError extends Schema.TaggedError<ProviderSessionActivityError>()(
   "ProviderSessionActivityError",
   {
     providerSessionId: ProviderSessionId,
@@ -211,7 +211,7 @@ export const ProviderSessionManagerV2Error = Schema.Union([
 ]);
 export type ProviderSessionManagerV2Error = typeof ProviderSessionManagerV2Error.Type;
 
-export interface ProviderSessionManagerV2Shape {
+interface ProviderSessionManagerV2Shape {
   readonly shutdown: Effect.Effect<void>;
   readonly open: (input: {
     readonly threadId: ThreadId;
@@ -326,7 +326,7 @@ type ProviderSessionEventSignal =
       readonly cause: Cause.Cause<ProviderAdapter.ProviderAdapterV2Error>;
     };
 
-export interface ProviderSessionManagerV2LayerOptions {
+interface ProviderSessionManagerV2LayerOptions {
   readonly idleTimeoutMs?: number;
   readonly maxIdlePinMs?: number;
 }

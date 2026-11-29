@@ -1,4 +1,4 @@
-export interface GrepOutputResult {
+interface GrepOutputResult {
   readonly fileName: string;
   readonly line?: number;
   readonly preview?: string;

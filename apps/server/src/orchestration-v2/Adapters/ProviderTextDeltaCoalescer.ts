@@ -4,14 +4,14 @@ import * as Ref from "effect/Ref";
 import * as Scope from "effect/Scope";
 import * as Semaphore from "effect/Semaphore";
 
-export interface ProviderTextDeltaUpdate {
+interface ProviderTextDeltaUpdate {
   readonly turnId: string;
   readonly itemId: string;
   readonly text: string;
   readonly completed: boolean;
 }
 
-export interface ProviderTextDeltaCoalescer {
+interface ProviderTextDeltaCoalescer {
   readonly append: (input: {
     readonly turnId: string;
     readonly itemId: string;

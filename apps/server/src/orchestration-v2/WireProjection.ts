@@ -1,18 +1,10 @@
 import type {
-  MessageId,
-  NodeId,
   OrchestrationV2DomainEvent,
   OrchestrationV2ContextHandoff,
   OrchestrationV2StoredEvent,
-  OrchestrationV2Subagent,
   OrchestrationV2ThreadProjection,
-  OrchestrationV2ThreadStreamItem,
   OrchestrationV2TurnItem,
 } from "@mp-lb/simplcode-contracts";
-import {
-  dedupeSubagentBodies,
-  dedupeTurnItemBodies,
-} from "@mp-lb/simplcode-shared/orchestrationV2DedupedBodies";
 import { MCP_APP_OUTPUT_KEY, readMcpAppReference } from "@mp-lb/simplcode-shared/mcpApp";
 import {
   commandIndicatesFailure,
@@ -239,7 +231,7 @@ export function projectTurnItemForDetail(item: OrchestrationV2TurnItem): Orchest
   }
 }
 
-export function projectContextHandoffForWire(
+function projectContextHandoffForWire(
   handoff: OrchestrationV2ContextHandoff,
 ): OrchestrationV2ContextHandoff {
   const { history: _history, delivery: _delivery, ...projected } = handoff;
@@ -293,71 +285,4 @@ export function projectStoredEventForWire(
   const projected = { ...stored, event };
   projectedStoredEvents.set(stored, projected);
   return projected;
-}
-
-type ThreadStreamEvent = Extract<OrchestrationV2ThreadStreamItem, { readonly kind: "event" }>;
-
-const threadStreamEvents = new WeakMap<OrchestrationV2StoredEvent, ThreadStreamEvent>();
-
-/** For an event already projected for the wire; subscribers share the item and its cached size. */
-export function threadStreamEventItem(stored: OrchestrationV2StoredEvent): ThreadStreamEvent {
-  const cached = threadStreamEvents.get(stored);
-  if (cached !== undefined) return cached;
-  const item = { kind: "event" as const, sequence: stored.sequence, event: stored.event };
-  threadStreamEvents.set(stored, item);
-  return item;
-}
-
-const LIVE_DEDUPE_MEMORY = 32;
-
-function remember<K, V>(memory: Map<K, V>, key: K, value: V): void {
-  memory.delete(key);
-  memory.set(key, value);
-  if (memory.size > LIVE_DEDUPE_MEMORY) memory.delete(memory.keys().next().value as K);
-}
-
-/**
- * One per subscription, after coalescing, so it remembers only records the client received. A
- * record event comes before the turn item that repeats its body, so the item (or a repeated
- * subagent record) ships blank and marked. The other order, or a forgotten record, only costs
- * bytes: the repeat ships whole.
- */
-export function makeLiveBodyDeduper(): (
-  item: OrchestrationV2ThreadStreamItem,
-) => OrchestrationV2ThreadStreamItem {
-  const messageText = new Map<MessageId, string>();
-  const subagents = new Map<NodeId, Pick<OrchestrationV2Subagent, "prompt" | "result">>();
-  const source = {
-    messageText: (id: MessageId) => messageText.get(id),
-    subagent: (id: NodeId) => subagents.get(id),
-  };
-  const rememberSubagent = ({ id, prompt, result }: OrchestrationV2Subagent) =>
-    remember(subagents, id, { prompt, result });
-  return (item) => {
-    if (item.kind === "snapshot") {
-      // The client now holds exactly these records; their bodies are never blanked.
-      const { messages, subagents: records } = item.projection;
-      for (const message of messages) remember(messageText, message.id, message.text);
-      for (const subagent of records) rememberSubagent(subagent);
-      return item;
-    }
-    if (item.kind !== "event") return item;
-    const { event } = item;
-    switch (event.type) {
-      case "message.updated":
-        remember(messageText, event.payload.id, event.payload.text);
-        return item;
-      case "subagent.updated": {
-        const payload = dedupeSubagentBodies(event.payload, subagents.get(event.payload.id));
-        rememberSubagent(event.payload);
-        return payload === event.payload ? item : { ...item, event: { ...event, payload } };
-      }
-      case "turn-item.updated": {
-        const payload = dedupeTurnItemBodies(event.payload, source);
-        return payload === event.payload ? item : { ...item, event: { ...event, payload } };
-      }
-      default:
-        return item;
-    }
-  };
 }

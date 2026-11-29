@@ -25,7 +25,7 @@ export const PersistedServerRuntimeState = Schema.Struct({
 });
 export type PersistedServerRuntimeState = typeof PersistedServerRuntimeState.Type;
 
-export class ServerRuntimeStateError extends Schema.TaggedError<ServerRuntimeStateError>()(
+class ServerRuntimeStateError extends Schema.TaggedError<ServerRuntimeStateError>()(
   "ServerRuntimeStateError",
   {
     operation: Schema.Literals(["persist", "read", "decode", "clear"]),
@@ -116,17 +116,6 @@ export const clearPersistedServerRuntimeState = Effect.fn(
   );
 });
 
-/** Signal 0 only probes existence; EPERM still means alive. */
-export const isProcessAlive = (pid: number): boolean => {
-  if (!Number.isInteger(pid) || pid <= 0) return false;
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return error instanceof Error && "code" in error && error.code === "EPERM";
-  }
-};
-
 export const readPersistedServerRuntimeState = Effect.fn(
   "serverRuntimeState.readPersistedServerRuntimeState",
 )(
@@ -179,17 +168,4 @@ export const readPersistedServerRuntimeState = Effect.fn(
         Effect.as(Option.none<PersistedServerRuntimeState>()),
       ),
   }),
-);
-
-/**
- * The runtime record, only while its server process is alive. Read this before sending
- * credentials to the recorded origin: a killed server leaves its record behind, and
- * another process may own its port by now.
- */
-export const readLiveServerRuntimeState = Effect.fn(
-  "serverRuntimeState.readLiveServerRuntimeState",
-)((path: string) =>
-  readPersistedServerRuntimeState(path).pipe(
-    Effect.map(Option.filter((state) => isProcessAlive(state.pid))),
-  ),
 );

@@ -29,19 +29,19 @@ export class ProviderAdapterRegistryLookupError extends Schema.TaggedError<Provi
   }
 }
 
-export class ProviderAdapterRegistryMetadataError extends Schema.TaggedError<ProviderAdapterRegistryMetadataError>()(
+class ProviderAdapterRegistryMetadataError extends Schema.TaggedError<ProviderAdapterRegistryMetadataError>()(
   "ProviderAdapterRegistryMetadataError",
   { instanceId: ProviderInstanceId, cause: Schema.Defect() },
 ) {}
 
-export const ProviderAdapterRegistryV2Error = Schema.Union([
+const ProviderAdapterRegistryV2Error = Schema.Union([
   ProviderAdapterRegistryLookupError,
   ProviderAdapterRegistryMetadataError,
   ProviderAdapterDriverCreateError,
 ]);
-export type ProviderAdapterRegistryV2Error = typeof ProviderAdapterRegistryV2Error.Type;
+type ProviderAdapterRegistryV2Error = typeof ProviderAdapterRegistryV2Error.Type;
 
-export interface ProviderAdapterRegistryV2Shape {
+interface ProviderAdapterRegistryV2Shape {
   readonly get: (
     instanceId: ProviderInstanceId,
   ) => Effect.Effect<ProviderAdapter.ProviderAdapterV2["Service"], ProviderAdapterRegistryV2Error>;

@@ -28,7 +28,7 @@ export interface ElicitationQuestionForm {
   ) => EffectAcpSchema.CreateElicitationResponse;
 }
 
-export interface ElicitationForm {
+interface ElicitationForm {
   readonly questions: ReadonlyArray<OrchestrationV2UserInputQuestion>;
   /**
    * Types answers as the schema declares them. Unknown keys and options are

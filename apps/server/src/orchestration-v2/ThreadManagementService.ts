@@ -60,9 +60,9 @@ import { contextBoundaryOrdinal } from "./contextBoundary.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import { checkOutput, outputRequestProblem } from "./runOutput.ts";
 
-export type ThreadManagementSendMode = "auto" | "queue" | "steer" | "restart";
+type ThreadManagementSendMode = "auto" | "queue" | "steer" | "restart";
 
-export interface ThreadManagementProvenance {
+interface ThreadManagementProvenance {
   readonly createdBy: OrchestrationV2Actor;
   readonly creationSource: OrchestrationV2CreationSource;
 }
@@ -88,7 +88,7 @@ export function withCreationProvenance(
   }
 }
 
-export type ThreadManagementTerminalRunStatus = Extract<
+type ThreadManagementTerminalRunStatus = Extract<
   OrchestrationV2Run["status"],
   "completed" | "failed" | "cancelled" | "interrupted" | "rolled_back"
 >;
@@ -179,7 +179,7 @@ export class ThreadTranscriptTooLargeError extends Schema.TaggedError<ThreadTran
   }
 }
 
-export class ThreadManagementRunNotFoundError extends Schema.TaggedError<ThreadManagementRunNotFoundError>()(
+class ThreadManagementRunNotFoundError extends Schema.TaggedError<ThreadManagementRunNotFoundError>()(
   "ThreadManagementRunNotFoundError",
   {
     threadId: ThreadId,
@@ -191,7 +191,7 @@ export class ThreadManagementRunNotFoundError extends Schema.TaggedError<ThreadM
   }
 }
 
-export class ThreadManagementThreadArchivedError extends Schema.TaggedError<ThreadManagementThreadArchivedError>()(
+class ThreadManagementThreadArchivedError extends Schema.TaggedError<ThreadManagementThreadArchivedError>()(
   "ThreadManagementThreadArchivedError",
   {
     threadId: ThreadId,
@@ -202,7 +202,7 @@ export class ThreadManagementThreadArchivedError extends Schema.TaggedError<Thre
   }
 }
 
-export class ThreadManagementNoSteerableRunError extends Schema.TaggedError<ThreadManagementNoSteerableRunError>()(
+class ThreadManagementNoSteerableRunError extends Schema.TaggedError<ThreadManagementNoSteerableRunError>()(
   "ThreadManagementNoSteerableRunError",
   {
     threadId: ThreadId,
@@ -214,7 +214,7 @@ export class ThreadManagementNoSteerableRunError extends Schema.TaggedError<Thre
   }
 }
 
-export class ThreadManagementRunOutputRejectedError extends Schema.TaggedError<ThreadManagementRunOutputRejectedError>()(
+class ThreadManagementRunOutputRejectedError extends Schema.TaggedError<ThreadManagementRunOutputRejectedError>()(
   "ThreadManagementRunOutputRejectedError",
   {
     threadId: ThreadId,
@@ -228,7 +228,7 @@ export class ThreadManagementRunOutputRejectedError extends Schema.TaggedError<T
   }
 }
 
-export class ThreadManagementThreadNotInterruptibleError extends Schema.TaggedError<ThreadManagementThreadNotInterruptibleError>()(
+class ThreadManagementThreadNotInterruptibleError extends Schema.TaggedError<ThreadManagementThreadNotInterruptibleError>()(
   "ThreadManagementThreadNotInterruptibleError",
   {
     threadId: ThreadId,
@@ -252,7 +252,7 @@ export class ThreadManagementProjectionLoadError extends Schema.TaggedError<Thre
   }
 }
 
-export class ThreadManagementDurableRunProjectionError extends Schema.TaggedError<ThreadManagementDurableRunProjectionError>()(
+class ThreadManagementDurableRunProjectionError extends Schema.TaggedError<ThreadManagementDurableRunProjectionError>()(
   "ThreadManagementDurableRunProjectionError",
   {
     threadId: ThreadId,
@@ -416,13 +416,13 @@ export class ThreadManagementService extends Context.Service<
   ThreadManagementServiceShape
 >()("t3/orchestration-v2/ThreadManagementService") {}
 
-export const ACTIVE_RUN_STATUSES = [
+const ACTIVE_RUN_STATUSES = [
   "starting",
   "running",
   "waiting",
 ] as const satisfies ReadonlyArray<OrchestrationV2Run["status"]>;
 
-export function isActiveRun(run: OrchestrationV2Run): boolean {
+function isActiveRun(run: OrchestrationV2Run): boolean {
   return (ACTIVE_RUN_STATUSES as ReadonlyArray<OrchestrationV2Run["status"]>).includes(run.status);
 }
 
@@ -438,7 +438,7 @@ export function isTerminalRunStatus(
   );
 }
 
-export function latestRun(
+function latestRun(
   projection: Pick<OrchestrationV2ThreadProjection, "runs">,
 ): OrchestrationV2Run | undefined {
   return projection.runs.toSorted((left, right) => right.ordinal - left.ordinal)[0];
@@ -457,7 +457,7 @@ function latestRestartContinuation(
   return current;
 }
 
-export function latestActiveRun(
+function latestActiveRun(
   projection: Pick<OrchestrationV2ThreadProjection, "runs">,
 ): OrchestrationV2Run | undefined {
   return projection.runs

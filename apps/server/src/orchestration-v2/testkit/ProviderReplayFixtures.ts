@@ -48,7 +48,7 @@ for (const fixture of ORCHESTRATOR_REPLAY_FIXTURES) {
   }
 }
 
-export const readReplayFixtureTranscript = Effect.fn("readOrchestratorReplayTranscript")(function* (
+const readReplayFixtureTranscript = Effect.fn("readOrchestratorReplayTranscript")(function* (
   file: URL,
 ) {
   return yield* readProviderReplayTranscript(file);
@@ -99,7 +99,7 @@ export interface ReplayFixtureCase {
   readonly providerInstances?: Partial<ProviderInstanceRegistry["Service"]>;
 }
 
-export interface ReplayFixtureRun<
+interface ReplayFixtureRun<
   Transcript extends ProviderReplayTranscript,
   Error,
   WorkspaceError = never,

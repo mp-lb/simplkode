@@ -16,13 +16,13 @@ import * as PayloadSigner from "./PayloadSigner.ts";
 import * as ServerSecretStore from "./ServerSecretStore.ts";
 import { base64UrlDecodeUtf8, base64UrlEncode } from "./utils.ts";
 
-export interface IssuedSession {
+interface IssuedSession {
   readonly sessionId: AuthSessionId;
   readonly token: string;
   readonly expiresAt: DateTime.Utc;
 }
 
-export interface VerifiedSession {
+interface VerifiedSession {
   readonly sessionId: AuthSessionId;
   readonly subject: string;
   readonly expiresAt: DateTime.Utc;

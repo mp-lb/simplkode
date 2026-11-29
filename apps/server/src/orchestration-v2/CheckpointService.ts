@@ -21,7 +21,7 @@ import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator"
 
 const ROOT_CHECKPOINT_SCOPE_NAME = "root";
 
-export class CheckpointRootScopePrepareError extends Schema.TaggedError<CheckpointRootScopePrepareError>()(
+class CheckpointRootScopePrepareError extends Schema.TaggedError<CheckpointRootScopePrepareError>()(
   "CheckpointRootScopePrepareError",
   {
     threadId: ThreadId,
@@ -34,7 +34,7 @@ export class CheckpointRootScopePrepareError extends Schema.TaggedError<Checkpoi
   }
 }
 
-export class CheckpointCaptureError extends Schema.TaggedError<CheckpointCaptureError>()(
+class CheckpointCaptureError extends Schema.TaggedError<CheckpointCaptureError>()(
   "CheckpointCaptureError",
   {
     scopeId: CheckpointScopeId,
@@ -47,13 +47,13 @@ export class CheckpointCaptureError extends Schema.TaggedError<CheckpointCapture
   }
 }
 
-export const CheckpointServiceV2Error = Schema.Union([
+const CheckpointServiceV2Error = Schema.Union([
   CheckpointRootScopePrepareError,
   CheckpointCaptureError,
 ]);
-export type CheckpointServiceV2Error = typeof CheckpointServiceV2Error.Type;
+type CheckpointServiceV2Error = typeof CheckpointServiceV2Error.Type;
 
-export interface CheckpointServiceV2Shape {
+interface CheckpointServiceV2Shape {
   readonly prepareRootRunScope: (input: {
     readonly threadId: ThreadId;
     readonly runId: RunId;

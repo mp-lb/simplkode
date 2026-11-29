@@ -13,7 +13,7 @@ import type * as Stream from "effect/Stream";
 import type { ProviderCompatibilityLookup } from "./compatibility.ts";
 import type { ProviderCredentialError } from "./errors.ts";
 
-export interface ProviderHostPaths {
+interface ProviderHostPaths {
   readonly cwd: string;
   readonly baseDir: string;
   readonly stateDir: string;
@@ -22,7 +22,7 @@ export interface ProviderHostPaths {
   readonly attachmentsDir: string;
 }
 
-export interface ProviderCredentials {
+interface ProviderCredentials {
   /** Instances whose bindings are equal share these credentials. */
   readonly binding: { readonly owner: "t3"; readonly key: string };
   readonly get: Effect.Effect<Option.Option<Uint8Array>, ProviderCredentialError>;

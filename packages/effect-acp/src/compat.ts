@@ -19,8 +19,6 @@ export type ContentBlock =
       readonly originalType: string;
       readonly raw: unknown;
     };
-
-export type AbsolutePath = V2.AbsolutePath;
 export type AvailableCommand = Omit<V2.AvailableCommand, "input"> & {
   readonly input?: Extract<V2.AvailableCommandInput, { readonly type: "text" }> | null;
 };

@@ -8,7 +8,7 @@ import * as Effect from "effect/Effect";
 
 import { buildServerProvider } from "@mp-lb/simplcode-provider-core/server/snapshotProbe";
 
-export interface UnavailableProviderSnapshotInput {
+interface UnavailableProviderSnapshotInput {
   readonly driverKind: ProviderDriverKind | string;
   readonly instanceId: ProviderInstanceId;
   readonly displayName?: string | undefined;

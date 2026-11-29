@@ -45,7 +45,7 @@ type ProviderInstanceRegistryHydrationEnv =
   // Adapter ids read which subagent threads predate short ids.
   | SqlClient.SqlClient;
 
-export const deriveProviderInstanceConfigMap = (
+const deriveProviderInstanceConfigMap = (
   settings: ServerSettings,
 ): ProviderInstanceConfigMap => {
   const merged: Record<string, ProviderInstanceConfig> = { ...settings.providerInstances };
@@ -60,13 +60,13 @@ export const deriveProviderInstanceConfigMap = (
   return merged as ProviderInstanceConfigMap;
 };
 
-export const DEV_REPLAY_INSTANCE_ID = ProviderInstanceId.make("devReplay");
+const DEV_REPLAY_INSTANCE_ID = ProviderInstanceId.make("devReplay");
 
 /**
  * Dev servers run from source keep a free ACP agent that replays recorded turns, so UI checks
  * need no paid model. Bundled servers, such as desktop dev, have no agent script and skip it.
  */
-export const seedDevReplayInstance = Effect.fn(
+const seedDevReplayInstance = Effect.fn(
   "ProviderInstanceRegistryHydration.seedDevReplayInstance",
 )(function* () {
   const config = yield* ServerConfig.ServerConfig;
@@ -106,9 +106,9 @@ const vaultConfigs = (settings: ServerSettings) =>
   Object.entries(settings.secretProviders).map(([id, { kind, config }]) => [id, kind, config]);
 
 // A host built earlier (for the ACP registry) lacks PortDiscovery; build this one fresh.
-export const providerHostLayer = Layer.fresh(ProviderHostLive.layer);
+const providerHostLayer = Layer.fresh(ProviderHostLive.layer);
 
-export const layerSettingsWatcher = (
+const layerSettingsWatcher = (
   settingsChanges: Stream.Stream<ServerSettings>,
   // The settings the registry was built from: a change queued during startup differs from these.
   initialSettings: ServerSettings | undefined,

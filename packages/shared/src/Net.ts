@@ -15,7 +15,7 @@ export class NetError extends Schema.TaggedError<NetError>()("NetError", {
   cause: Schema.optional(Schema.Defect()),
 }) {}
 
-export class NetListenError extends Schema.TaggedError<NetListenError>()("NetListenError", {
+class NetListenError extends Schema.TaggedError<NetListenError>()("NetListenError", {
   host: Schema.String,
   port: Schema.Number,
   code: Schema.String,
@@ -41,7 +41,7 @@ const closeServer = (server: NodeNet.Server) => {
   } catch {}
 };
 
-export interface NetServiceShape {
+interface NetServiceShape {
   readonly canListenOnHost: (port: number, host: string) => Effect.Effect<boolean>;
 
   /** Like `canListenOnHost`, but only EADDRINUSE yields `false`; other bind errors fail. */

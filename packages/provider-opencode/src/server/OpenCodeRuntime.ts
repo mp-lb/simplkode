@@ -67,7 +67,7 @@ function resolveOpenCodeConfigContent(
   );
 }
 
-export function resolveOpenCodeServerPassword(
+function resolveOpenCodeServerPassword(
   input: {
     readonly external: boolean;
     readonly serverPassword?: string;
@@ -109,7 +109,7 @@ export interface OpenCodeServerConnection {
 
 const OPENCODE_RUNTIME_ERROR_TAG = "OpenCodeRuntimeError";
 const OpenCodeStartupFailureReason = Schema.Literal("databaseLocked");
-export type OpenCodeStartupFailureReason = typeof OpenCodeStartupFailureReason.Type;
+type OpenCodeStartupFailureReason = typeof OpenCodeStartupFailureReason.Type;
 
 export class OpenCodeRuntimeError extends Schema.TaggedError<OpenCodeRuntimeError>()(
   OPENCODE_RUNTIME_ERROR_TAG,
@@ -204,7 +204,7 @@ const verifyOpenCodeServerVersion = Effect.fn("verifyOpenCodeServerVersion")(fun
   return health.version;
 });
 
-export interface OpenCodeCommandResult {
+interface OpenCodeCommandResult {
   readonly stdout: string;
   readonly stderr: string;
   readonly code: number;
@@ -265,7 +265,7 @@ export const loadOpenCodeProviderCatalog = Effect.fn("OpenCodeRuntime.loadOpenCo
     ),
 );
 
-export interface ParsedOpenCodeModelSlug {
+interface ParsedOpenCodeModelSlug {
   readonly providerID: string;
   readonly modelID: string;
 }
@@ -371,7 +371,7 @@ export class OpenCodeRuntime extends Context.Service<
   }
 >()("@t3tools/provider-opencode/server/OpenCodeRuntime") {}
 
-export function parseServerUrlFromOutput(output: string): string | null {
+function parseServerUrlFromOutput(output: string): string | null {
   // The last element is an unfinished line; a chunk can end mid-URL.
   for (const line of output.split("\n").slice(0, -1)) {
     const match = line.match(/server listening on\s+(https?:\/\/[^\s]+)/i);

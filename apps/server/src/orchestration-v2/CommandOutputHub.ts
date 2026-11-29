@@ -48,9 +48,9 @@ interface Subscriber {
   readonly wake: Queue.Queue<void>;
 }
 
-export type CommandOutputTarget = OrchestrationV2SubscribeCommandOutputInput;
+type CommandOutputTarget = OrchestrationV2SubscribeCommandOutputInput;
 
-export interface CommandOutputHubShape {
+interface CommandOutputHubShape {
   readonly append: (input: CommandOutputTarget & { readonly chunk: string }) => Effect.Effect<void>;
   /** Retains the tail briefly for settlements without output; otherwise rows use persisted output. */
   readonly finish: (input: CommandOutputTarget) => Effect.Effect<void>;

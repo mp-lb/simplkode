@@ -87,7 +87,7 @@ const decodePluginPreferences = Schema.decodeUnknownOption(
   ),
 );
 
-export class AntigravitySkillsProbeError extends Schema.TaggedError<AntigravitySkillsProbeError>()(
+class AntigravitySkillsProbeError extends Schema.TaggedError<AntigravitySkillsProbeError>()(
   "AntigravitySkillsProbeError",
   {
     reason: Schema.Literals(["scan-budget-exhausted", "filesystem-error"]),

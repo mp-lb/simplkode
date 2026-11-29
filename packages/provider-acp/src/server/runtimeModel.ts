@@ -24,9 +24,6 @@ import type {
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-
-// Modes were removed from ACP v2, so the v1 wire schema is the source of truth.
-const isSessionModelState = Schema.is(EffectAcpSchema.SessionModelState);
 const isSessionModeState = Schema.is(EffectAcpSchemaV1.SessionModeState);
 
 export interface AcpSessionMode {
@@ -240,7 +237,7 @@ export type AcpPlanUpdate =
   | { readonly nativePlanId: string; readonly kind: "unknown"; readonly contentType: string }
   | { readonly nativePlanId: string; readonly kind: "removed" };
 
-export interface AcpPermissionRequest {
+interface AcpPermissionRequest {
   readonly kind: string | "unknown";
   readonly detail?: string;
   readonly toolCall?: AcpToolCallState;
@@ -1000,14 +997,14 @@ export function mergeToolCallState(
 const TOOL_CALL_UPDATE_MIN_DETAIL_GROWTH_CHARS = 256;
 const TOOL_CALL_UPDATE_COALESCE_LIMIT = 10;
 
-export interface AcpToolCallEmitDecisionInput {
+interface AcpToolCallEmitDecisionInput {
   readonly previous: AcpToolCallState | undefined;
   readonly next: AcpToolCallState;
   readonly lastEmittedDetailLength: number | undefined;
   readonly skippedSinceEmit: number;
 }
 
-export interface AcpToolCallEmitDecision {
+interface AcpToolCallEmitDecision {
   readonly emit: boolean;
   readonly skippedSinceEmit: number;
 }
@@ -1102,7 +1099,7 @@ export function decideToolCallUpdateEmission(
   return { emit: false, skippedSinceEmit: skippedSinceEmit + 1 };
 }
 
-export interface AcpMcpToolCallIdentity {
+interface AcpMcpToolCallIdentity {
   readonly server: string;
   readonly tool: string;
   readonly input?: Record<string, unknown>;
@@ -1265,7 +1262,7 @@ export const MAX_UNREAD_TOOL_CALLS = 4096;
  * The tool calls of one provider session that had a notification dropped before it was read,
  * so the paths they changed are not all known. Entries are never removed.
  */
-export interface AcpUnreadToolCalls {
+interface AcpUnreadToolCalls {
   /** Records the tool calls a dropped notification may have described. */
   readonly add: (
     unread: { readonly sessionId?: string; readonly toolCallId?: string },
@@ -1411,14 +1408,6 @@ export const waitForSessionLoadReplayIdle = Effect.fn(
     yield* Effect.sleep(pollInterval);
   }
 });
-
-export function sessionModelStateFromInitialize(
-  initializeResult: EffectAcpSchema.InitializeResponse,
-): EffectAcpSchema.SessionModelState | undefined {
-  const meta = initializeResult._meta;
-  const modelState = isRecord(meta) ? meta.modelState : undefined;
-  return isSessionModelState(modelState) ? modelState : undefined;
-}
 
 export function syntheticLoadSessionResponseFromInitialize(
   initializeResult: EffectAcpSchema.InitializeResponse,

@@ -13,10 +13,7 @@ import { createModelSelection } from "./model.ts";
 import {
   applyServerSettingsPatch,
   fallbackTextGenerationModelSelection,
-  modelPreferencesMigrationPatch,
-  resolveModelPreferences,
   parsePersistedServerObservabilitySettings,
-  resolveSpeechPostProcessingModelSelection,
 } from "./serverSettings.ts";
 
 
@@ -191,34 +188,6 @@ describe("serverSettings helpers", () => {
       instanceId: "opencode",
       model: "openai/gpt-5",
     });
-  });
-
-
-
-
-  it("routes transcript cleanup to a text generator, until it is turned off", () => {
-    const generatorId = ProviderInstanceId.make("openrouter");
-    const selection = createModelSelection(generatorId, "openai/gpt-5-mini");
-    const settings = (enabled: boolean) => ({
-      ...DEFAULT_SERVER_SETTINGS,
-      textGenerators: {
-        [generatorId]: {
-          kind: "openaiCompatible" as const,
-          baseUrl: "https://openrouter.ai/api/v1",
-          apiKey: "",
-          enabled,
-        },
-      },
-      speechPostProcessingModelSelection: selection,
-    });
-    // A text generator has no provider snapshot; an empty list must not read as unusable.
-    const on = settings(true);
-    expect(resolveSpeechPostProcessingModelSelection(on, [])).toBe(selection);
-
-    const off = settings(false);
-    expect(resolveSpeechPostProcessingModelSelection(off, [])).toBe(
-      off.textGenerationModelSelection,
-    );
   });
 
 
@@ -563,42 +532,6 @@ describe("synchronized model preferences", () => {
     ).toEqual({ hiddenModels: ["luna", "sol"], modelOrder: [] });
   });
 
-  it("migrates saved lists independently without claiming empty legacy lists", () => {
-    expect(modelPreferencesMigrationPatch(DEFAULT_SERVER_SETTINGS, {})).toBeNull();
-    const patch = modelPreferencesMigrationPatch(DEFAULT_SERVER_SETTINGS, legacy)!;
-    const migrated = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, patch);
-    expect(resolveModelPreferences(migrated)).toEqual(legacy);
-    expect(modelPreferencesMigrationPatch(migrated, legacy)).toBeNull();
-    const favoritesOnly = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, { favorites: [] });
-    expect(modelPreferencesMigrationPatch(favoritesOnly, legacy)).toEqual({
-      migrateModelPreferences: { providerModelPreferences: legacy.providerModelPreferences },
-    });
-  });
-
-  it("keeps explicit clears when a delayed migration arrives from another device", () => {
-    const staleMigration = modelPreferencesMigrationPatch(DEFAULT_SERVER_SETTINGS, legacy)!;
-    const cleared = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
-      favorites: [],
-      providerModelPreferences: {},
-    });
-    expect(
-      resolveModelPreferences(applyServerSettingsPatch(cleared, staleMigration), legacy),
-    ).toEqual({
-      favorites: [],
-      providerModelPreferences: {},
-    });
-  });
-
-  it("replaces visibility records so showing every model clears removed entries", () => {
-    const migrated = applyServerSettingsPatch(
-      DEFAULT_SERVER_SETTINGS,
-      modelPreferencesMigrationPatch(DEFAULT_SERVER_SETTINGS, legacy)!,
-    );
-    const cleared = applyServerSettingsPatch(migrated, { providerModelPreferences: {} });
-    expect(cleared.providerModelPreferences).toEqual({});
-    expect(cleared.favorites).toEqual(legacy.favorites);
-  });
-
   it("sets favorites without losing changes from other clients", () => {
     const first = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
       setModelFavorites: [{ provider, model: "sol", favorite: true }],
@@ -639,44 +572,5 @@ describe("synchronized model preferences", () => {
         setModelFavorites: [{ provider, model: "sol", favorite: false }],
       }).favorites,
     ).toEqual([{ provider: otherProvider, model: "sol" }]);
-  });
-});
-
-describe("resolveSpeechPostProcessingModelSelection", () => {
-  it("follows the text generation model until a usable cleanup model is set", () => {
-    const textGeneration = createModelSelection(ProviderInstanceId.make("codex"), "gpt-6-luna");
-    const cleanup = createModelSelection(ProviderInstanceId.make("claudeAgent"), "claude-haiku", [
-      { id: "effort", value: "low" },
-    ]);
-    const base = { ...DEFAULT_SERVER_SETTINGS, textGenerationModelSelection: textGeneration };
-    expect(resolveSpeechPostProcessingModelSelection(base)).toBe(textGeneration);
-    const pinned = applyServerSettingsPatch(base, { speechPostProcessingModelSelection: cleanup });
-    expect(resolveSpeechPostProcessingModelSelection(pinned)).toEqual(cleanup);
-    expect(
-      resolveSpeechPostProcessingModelSelection({
-        ...pinned,
-        providerInstances: {
-          [ProviderInstanceId.make("claudeAgent")]: {
-            driver: ProviderDriverKind.make("claudeAgent"),
-            enabled: false,
-            config: {},
-          },
-        },
-      }),
-    ).toBe(textGeneration);
-    expect(
-      resolveSpeechPostProcessingModelSelection(pinned, [
-        {
-          instanceId: "claudeAgent",
-          enabled: true,
-          installed: true,
-          supportsTextGeneration: false,
-        },
-      ] as never),
-    ).toBe(textGeneration);
-    expect(
-      applyServerSettingsPatch(pinned, { speechPostProcessingModelSelection: null })
-        .speechPostProcessingModelSelection,
-    ).toBeNull();
   });
 });

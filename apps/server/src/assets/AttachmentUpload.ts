@@ -21,9 +21,6 @@ import type * as HttpServerRequest from "effect/http/HttpServerRequest";
 import {
   attachmentFileExtension,
   createPendingAttachmentId,
-  parseThreadSegmentFromAttachmentId,
-  PENDING_ATTACHMENT_THREAD_SEGMENT,
-  resolveAttachmentPathById,
   sweepStalePendingAttachments,
 } from "../attachmentStore.ts";
 import { resolveAttachmentRelativePath } from "../attachmentPaths.ts";
@@ -50,7 +47,7 @@ const AttachmentUploadClaims = Schema.Struct({
   sizeBytes: Schema.Number,
   expiresAt: Schema.Number,
 });
-export type AttachmentUploadClaims = typeof AttachmentUploadClaims.Type;
+type AttachmentUploadClaims = typeof AttachmentUploadClaims.Type;
 
 const attachmentUploadClaimsJson = Schema.fromJsonString(AttachmentUploadClaims);
 const decodeAttachmentUploadClaims = Schema.decodeUnknownOption(attachmentUploadClaimsJson);
@@ -143,7 +140,7 @@ export const validateAttachmentUploadToken = Effect.fn("AttachmentUpload.validat
   return claims;
 });
 
-export type StoreAttachmentUploadResult =
+type StoreAttachmentUploadResult =
   | { readonly ok: true }
   | { readonly ok: false; readonly status: number; readonly detail: string };
 
@@ -265,25 +262,4 @@ export const storeAttachmentUpload = Effect.fn("AttachmentUpload.store")(functio
       fileSystem.remove(partPath, { force: true }).pipe(Effect.orElseSucceed(() => undefined)),
     ),
   );
-});
-
-export const deletePendingAttachment = Effect.fn("AttachmentUpload.deletePending")(function* (
-  attachmentId: string,
-) {
-  if (parseThreadSegmentFromAttachmentId(attachmentId) !== PENDING_ATTACHMENT_THREAD_SEGMENT) {
-    return;
-  }
-
-  const config = yield* ServerConfig.ServerConfig;
-  const attachmentPath = resolveAttachmentPathById({
-    attachmentsDir: config.attachmentsDir,
-    attachmentId,
-  });
-  if (!attachmentPath) {
-    return;
-  }
-
-  const fileSystem = yield* FileSystem.FileSystem;
-  yield* fileSystem.remove(attachmentPath, { force: true }).pipe(Effect.orElseSucceed(() => {}));
-  yield* fileSystem.remove(`${attachmentPath}.txt`, { force: true }).pipe(Effect.ignore);
 });

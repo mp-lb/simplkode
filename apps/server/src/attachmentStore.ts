@@ -87,30 +87,6 @@ export function createAttachmentId(threadId: string, extension?: string): string
   return `${threadSegment}-${NodeCrypto.randomUUID()}${attachmentIdExtensionSuffix(extension)}`;
 }
 
-export function createDeterministicAttachmentId(
-  threadId: string,
-  stableKey: string,
-): string | null {
-  const threadSegment = toSafeThreadAttachmentSegment(threadId);
-  if (!threadSegment) return null;
-  const hash = NodeCrypto.createHash("sha256")
-    .update(JSON.stringify([threadId, stableKey]))
-    .digest("hex")
-    .slice(0, 32);
-  const uuid = `${hash.slice(0, 8)}-${hash.slice(8, 12)}-${hash.slice(12, 16)}-${hash.slice(16, 20)}-${hash.slice(20)}`;
-  return `${threadSegment}-${uuid}`;
-}
-
-/** Retries keep ids; changed bytes must get new ids because clients cache images by id. */
-export function chatAttachmentStableKey(
-  messageId: string,
-  index: number,
-  bytes: Uint8Array,
-): string {
-  const digest = NodeCrypto.createHash("sha256").update(bytes).digest("hex");
-  return `${messageId}:${index}:${digest}`;
-}
-
 export function parseThreadSegmentFromAttachmentId(attachmentId: string): string | null {
   const normalizedId = normalizeAttachmentRelativePath(attachmentId);
   if (!normalizedId || normalizedId.includes("/") || normalizedId.includes(".")) {
@@ -123,7 +99,7 @@ export function parseThreadSegmentFromAttachmentId(attachmentId: string): string
   return match[1]?.toLowerCase() ?? null;
 }
 
-export function attachmentRelativePath(attachment: ChatAttachment): string | null {
+function attachmentRelativePath(attachment: ChatAttachment): string | null {
   switch (attachment.type) {
     case "image": {
       const extension = inferImageExtension({
@@ -181,7 +157,7 @@ export function resolveAttachmentPathById(input: {
   return null;
 }
 
-export type AttachmentClaimPlan =
+type AttachmentClaimPlan =
   | {
       readonly ok: true;
       readonly finalId: string;

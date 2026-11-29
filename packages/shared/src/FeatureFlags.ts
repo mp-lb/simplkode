@@ -21,7 +21,7 @@ const config = Config.all({
 
 export type FeatureFlagValues = Config.Success<typeof config>;
 
-export class FeatureFlags extends Context.Service<FeatureFlags, FeatureFlagValues>()(
+class FeatureFlags extends Context.Service<FeatureFlags, FeatureFlagValues>()(
   "@t3tools/shared/FeatureFlags",
 ) {}
 
@@ -53,9 +53,3 @@ export const layer = Layer.effect(
   FeatureFlags,
   Effect.flatMap(HostProcess.Environment, (env) => resolve(env[VARIABLE])),
 );
-
-export const layerTest = (values: Partial<FeatureFlagValues> = {}) =>
-  Layer.effect(
-    FeatureFlags,
-    Effect.map(resolve(undefined), (defaults) => ({ ...defaults, ...values })),
-  );

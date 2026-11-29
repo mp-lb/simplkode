@@ -14,12 +14,9 @@ import * as DateTime from "effect/DateTime";
 import {
   buildBoundedThreadProjection,
   deferWorkHistoryRows,
-  boundedTimelineEncodedBytes,
   computeLatestLocalTurnOrdinal,
   decodeThreadHistoryCursor,
   encodeThreadHistoryCursor,
-  projectedRowBoundedSnapshotEncodedBytes,
-  projectedRowEncodedBytes,
   selectHistoryPageFromCursor,
   selectDeferredWorkPage,
   selectRecentTimelineWindow,
@@ -241,65 +238,6 @@ describe("threadHistoryPaging", () => {
       },
     };
     expect(deferWorkHistoryRows([...work, failed])).toHaveLength(152);
-  });
-
-  it("keeps a human turn whole up to the turn row budget and pages a longer one from inside", () => {
-    const humanTurn = (length: number) => {
-      const items = Array.from({ length }, (_, index) => makeRow(index));
-      items[0] = {
-        ...items[0]!,
-        item: {
-          ...items[0]!.item,
-          type: "user_message",
-          createdBy: "user",
-          creationSource: "web",
-          inputIntent: "turn_start",
-          messageId: MessageId.make("long-human-turn"),
-          text: "Continue",
-          attachments: [],
-        },
-      } as OrchestrationV2ProjectedTurnItem;
-      return items;
-    };
-
-    const whole = selectRecentTimelineWindow({ items: humanTurn(180), snapshotSequence: 1 });
-    expect(whole.items).toHaveLength(180);
-    expect(whole.hasMoreHistory).toBe(false);
-
-    const items = humanTurn(THREAD_HISTORY_PAGE_POLICY.maxTurnItems + 100);
-    const recent = selectRecentTimelineWindow({ items, snapshotSequence: 1 });
-    expect(recent.items).toHaveLength(THREAD_HISTORY_PAGE_POLICY.maxItems);
-    const loaded = [...recent.items];
-    let cursor = recent.nextCursor;
-    for (let pages = 0; cursor !== null; pages += 1) {
-      expect(pages).toBeLessThan(items.length);
-      const page = selectHistoryPageFromCursor({ items, cursor, snapshotSequence: 1 });
-      expect(page.items.length).toBeGreaterThan(0);
-      expect(page.items.length).toBeLessThanOrEqual(
-        page.items[0]?.item.type === "user_message"
-          ? THREAD_HISTORY_PAGE_POLICY.maxTurnItems
-          : THREAD_HISTORY_PAGE_POLICY.maxItems,
-      );
-      loaded.unshift(...page.items);
-      cursor = page.nextCursor;
-    }
-    expect(loaded.map((row) => row.sourceItemId)).toEqual(items.map((row) => row.sourceItemId));
-
-    const large = items
-      .slice(0, 12)
-      .map((row) =>
-        row.item.type === "command_execution"
-          ? { ...row, item: { ...row.item, output: "x".repeat(200_000) } }
-          : row,
-      );
-    const bounded = buildBoundedThreadProjection({
-      projection: makeProjection(large),
-      snapshotSequence: 1,
-    });
-    expect(bounded.projection.visibleTurnItems.length).toBeLessThan(large.length);
-    expect(boundedTimelineEncodedBytes(bounded.projection)).toBeLessThanOrEqual(
-      THREAD_HISTORY_PAGE_POLICY.maxEncodedBytes,
-    );
   });
 
   it("keeps background turns with user turns, with main's 150-turn fan-out ceiling", () => {
@@ -672,42 +610,6 @@ describe("threadHistoryPaging", () => {
       "interrupt-res",
     ]);
     expect(bounded.hasMoreHistory).toBe(true);
-  });
-
-  it("charges local row.item duplication when measuring bounded timeline bytes", () => {
-    const rows = Array.from({ length: 8 }, (_, index) => makeRow(index, { outputBytes: 2_000 }));
-    const full = makeProjection(rows);
-    const maxEncodedBytes = 12_000;
-    const bounded = buildBoundedThreadProjection({
-      projection: full,
-      snapshotSequence: 1,
-      policy: { maxItems: 50, maxEncodedBytes },
-    });
-
-    const contribution = boundedTimelineEncodedBytes({
-      visibleTurnItems: bounded.projection.visibleTurnItems,
-      turnItems: bounded.projection.turnItems,
-    });
-    expect(contribution).toBeLessThanOrEqual(maxEncodedBytes);
-    expect(bounded.projection.visibleTurnItems.length).toBeGreaterThan(0);
-    expect(bounded.projection.visibleTurnItems.length).toBeLessThan(rows.length);
-
-    const historyPage = selectRecentTimelineWindow({
-      items: rows,
-      snapshotSequence: 1,
-      policy: { maxItems: 50, maxEncodedBytes },
-    });
-    const historyBytes = historyPage.items.reduce(
-      (sum, row) => sum + projectedRowEncodedBytes(row),
-      0,
-    );
-    expect(historyBytes).toBeLessThanOrEqual(maxEncodedBytes);
-    expect(historyPage.items.length).toBeGreaterThan(bounded.projection.visibleTurnItems.length);
-
-    const sample = rows[0]!;
-    expect(projectedRowBoundedSnapshotEncodedBytes(sample)).toBeGreaterThan(
-      projectedRowEncodedBytes(sample),
-    );
   });
 
   it("does not carry the full duplicated message table into a bounded snapshot", () => {

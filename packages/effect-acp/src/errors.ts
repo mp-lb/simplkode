@@ -134,7 +134,7 @@ const schemaIssueDiagnostics = (root: SchemaIssue.Issue): AcpSchemaIssueDiagnost
   };
 };
 
-export interface AcpRequestDiagnostics {
+interface AcpRequestDiagnostics {
   readonly method?: string;
   readonly requestId?: AcpRequestId;
   readonly operation?: AcpRequestOperation;
@@ -177,12 +177,12 @@ export class AcpProcessExitedError extends Schema.TaggedError<AcpProcessExitedEr
   }
 }
 
-export const AcpProtocolParseOperation = Schema.Literals([
+const AcpProtocolParseOperation = Schema.Literals([
   "encode-message",
   "decode-wire-message",
   "decode-notification-payload",
 ]);
-export type AcpProtocolParseOperation = typeof AcpProtocolParseOperation.Type;
+type AcpProtocolParseOperation = typeof AcpProtocolParseOperation.Type;
 
 export class AcpProtocolParseError extends Schema.TaggedError<AcpProtocolParseError>()(
   "AcpProtocolParseError",

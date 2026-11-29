@@ -84,7 +84,7 @@ export type AntigravityAdapterV2RuntimeInput = Omit<
   "spawn" | "childProcessSpawner"
 > & { readonly processEnvironment?: NodeJS.ProcessEnv };
 
-export interface AntigravityAdapterV2Options {
+interface AntigravityAdapterV2Options {
   readonly instanceId: ProviderInstanceId;
   readonly makeRuntime: (
     input: AntigravityAdapterV2RuntimeInput,
@@ -145,7 +145,7 @@ interface AntigravityFlavorServices {
   readonly host: ProviderHost.ProviderHost["Service"];
 }
 
-export function makeAntigravityAcpAdapterFlavor(
+function makeAntigravityAcpAdapterFlavor(
   options: AntigravityAdapterV2Options & AntigravityFlavorServices,
 ): AcpAdapterV2Flavor {
   const { profileDirectory } = options;

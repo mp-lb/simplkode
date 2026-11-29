@@ -124,7 +124,7 @@ export function addClaudeLedgerUsage(
       };
 }
 
-export interface ClaudeTurnObservations {
+interface ClaudeTurnObservations {
   // Models on the turn's root assistant messages.
   readonly rootModels?: ReadonlySet<string>;
   // Ledger growth across every result this turn consumed, including steered segments.

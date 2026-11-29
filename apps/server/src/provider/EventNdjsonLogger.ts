@@ -72,19 +72,19 @@ const transientCursorUpdates = new Set([
 
 export type EventNdjsonStream = "native" | "canonical" | "orchestration";
 
-export interface EventNdjsonLogStore {
+interface EventNdjsonLogStore {
   readonly filePath: string;
   readonly logger: (stream: EventNdjsonStream) => ProviderEventLoggers.EventNdjsonLogger;
   readonly close: () => Effect.Effect<void>;
 }
 
-export interface EventNdjsonLogStoreOptions {
+interface EventNdjsonLogStoreOptions {
   readonly maxBytes?: number;
   readonly maxFiles?: number;
   readonly batchWindowMs?: number;
 }
 
-export class EventNdjsonLogDirectoryError extends Schema.TaggedError<EventNdjsonLogDirectoryError>()(
+class EventNdjsonLogDirectoryError extends Schema.TaggedError<EventNdjsonLogDirectoryError>()(
   "EventNdjsonLogDirectoryError",
   {
     directory: Schema.String,
@@ -96,7 +96,7 @@ export class EventNdjsonLogDirectoryError extends Schema.TaggedError<EventNdjson
   }
 }
 
-export type EventNdjsonLogStoreError = EventNdjsonLogDirectoryError;
+type EventNdjsonLogStoreError = EventNdjsonLogDirectoryError;
 
 interface ResolvedOptions {
   readonly maxBytes: number;

@@ -56,7 +56,7 @@ type SessionSetupResult = Pick<
 type ThinkingConfig = NonNullable<ReturnType<typeof antigravityThinkingConfig>>;
 
 /** Thinking options each model reported when selected; `null` means it has none. */
-export type AntigravityThinkingLevels = ReadonlyMap<string, ThinkingConfig | null>;
+type AntigravityThinkingLevels = ReadonlyMap<string, ThinkingConfig | null>;
 
 function thinkingCapabilities(config: ThinkingConfig | null | undefined) {
   const descriptor = config

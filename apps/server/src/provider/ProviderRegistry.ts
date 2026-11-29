@@ -56,7 +56,7 @@ import {
 } from "@mp-lb/simplcode-provider-core/server/maintenanceResolver";
 import type { ProviderSnapshotSource } from "./builtInProviderCatalog.ts";
 
-export type ProviderMaintenanceActionKind = "update";
+type ProviderMaintenanceActionKind = "update";
 
 export class ProviderRegistry extends Context.Service<
   ProviderRegistry,
@@ -180,7 +180,7 @@ function dropProviderWorkspaceSnapshot(provider: ServerProvider, cwd: string): S
     : provider;
 }
 
-export function upsertProviderWorkspaceSnapshot(
+function upsertProviderWorkspaceSnapshot(
   provider: ServerProvider,
   cwd: string,
   scopedSnapshot: ProviderWorkspaceSnapshot,

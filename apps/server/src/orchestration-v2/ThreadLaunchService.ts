@@ -47,12 +47,12 @@ export interface ThreadLaunchInput {
   readonly creationSource: OrchestrationV2CreationSource;
 }
 
-export interface ThreadLaunchResult {
+interface ThreadLaunchResult {
   readonly threadId: ThreadId;
   readonly projection: OrchestrationV2ThreadProjection;
 }
 
-export class ThreadLaunchError extends Schema.TaggedError<ThreadLaunchError>()(
+class ThreadLaunchError extends Schema.TaggedError<ThreadLaunchError>()(
   "ThreadLaunchError",
   {
     operation: Schema.Literal("create-thread"),

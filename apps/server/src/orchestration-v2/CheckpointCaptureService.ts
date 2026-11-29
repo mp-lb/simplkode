@@ -22,7 +22,7 @@ import * as ProjectionStore from "./ProjectionStore.ts";
 import { makeInterruptResultTurnItem } from "./runInterruptResult.ts";
 import * as ThreadCommandExecutor from "./ThreadCommandExecutor.ts";
 
-export class CheckpointCaptureExecutionError extends Schema.TaggedError<CheckpointCaptureExecutionError>()(
+class CheckpointCaptureExecutionError extends Schema.TaggedError<CheckpointCaptureExecutionError>()(
   "CheckpointCaptureExecutionError",
   {
     threadId: ThreadId,
@@ -34,7 +34,7 @@ export class CheckpointCaptureExecutionError extends Schema.TaggedError<Checkpoi
 
 const isCheckpointCaptureExecutionError = Schema.is(CheckpointCaptureExecutionError);
 
-export interface CheckpointCaptureServiceV2Shape {
+interface CheckpointCaptureServiceV2Shape {
   readonly execute: (input: {
     readonly threadId: ThreadId;
     readonly runId: RunId;

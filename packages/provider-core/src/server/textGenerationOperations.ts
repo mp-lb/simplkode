@@ -12,7 +12,7 @@ import {
   sanitizeThreadTitle,
 } from "./textGenerationUtils.ts";
 
-export const TranscriptionPostProcessingOutput = Schema.Struct({ transcription: Schema.String });
+const TranscriptionPostProcessingOutput = Schema.Struct({ transcription: Schema.String });
 
 export type Operation = keyof ProviderTextGeneration;
 
@@ -47,7 +47,7 @@ export const decodeJsonReply = <S extends Schema.Top>(
   );
 };
 
-export const generatedThreadTitle = (raw: string) => {
+const generatedThreadTitle = (raw: string) => {
   const title = sanitizeThreadTitle(raw);
   // Some models echo the output schema's key instead of a title.
   return title.toLowerCase() === "title"

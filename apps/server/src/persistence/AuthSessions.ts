@@ -16,34 +16,34 @@ import {
   PersistenceSqlError,
 } from "./Errors.ts";
 
-export const AuthSessionRecord = Schema.Struct({
+const AuthSessionRecord = Schema.Struct({
   sessionId: AuthSessionId,
   subject: Schema.String,
   issuedAt: Schema.DateTimeUtcFromString,
   expiresAt: Schema.DateTimeUtcFromString,
   revokedAt: Schema.NullOr(Schema.DateTimeUtcFromString),
 });
-export type AuthSessionRecord = typeof AuthSessionRecord.Type;
+type AuthSessionRecord = typeof AuthSessionRecord.Type;
 
-export const CreateAuthSessionInput = Schema.Struct({
+const CreateAuthSessionInput = Schema.Struct({
   sessionId: AuthSessionId,
   subject: Schema.String,
   issuedAt: Schema.DateTimeUtcFromString,
   expiresAt: Schema.DateTimeUtcFromString,
 });
-export type CreateAuthSessionInput = typeof CreateAuthSessionInput.Type;
+type CreateAuthSessionInput = typeof CreateAuthSessionInput.Type;
 
-export const CreateReplacingActiveAuthSessionInput = Schema.Struct({
+const CreateReplacingActiveAuthSessionInput = Schema.Struct({
   session: CreateAuthSessionInput,
   revokedAt: Schema.DateTimeUtcFromString,
 });
-export type CreateReplacingActiveAuthSessionInput =
+type CreateReplacingActiveAuthSessionInput =
   typeof CreateReplacingActiveAuthSessionInput.Type;
 
-export const GetAuthSessionByIdInput = Schema.Struct({
+const GetAuthSessionByIdInput = Schema.Struct({
   sessionId: AuthSessionId,
 });
-export type GetAuthSessionByIdInput = typeof GetAuthSessionByIdInput.Type;
+type GetAuthSessionByIdInput = typeof GetAuthSessionByIdInput.Type;
 
 export class AuthSessionRepository extends Context.Service<
   AuthSessionRepository,

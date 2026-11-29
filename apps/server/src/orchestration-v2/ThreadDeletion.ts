@@ -9,7 +9,7 @@ import * as Effect from "effect/Effect";
 import type { PendingOrchestrationEffectV2 } from "./EffectOutbox.ts";
 import type * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
 
-export interface ThreadDeletionPlan {
+interface ThreadDeletionPlan {
   readonly events: ReadonlyArray<OrchestrationV2DomainEvent>;
   readonly effects: ReadonlyArray<PendingOrchestrationEffectV2>;
 }

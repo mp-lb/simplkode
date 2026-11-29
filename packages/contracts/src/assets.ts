@@ -7,8 +7,6 @@ import {
   PROVIDER_SEND_TURN_SUPPORTED_IMAGE_MIME_TYPES,
 } from "./chatAttachment.ts";
 
-const ASSET_PATH_MAX_LENGTH = 1024;
-
 export const AssetResource = Schema.Union([
   Schema.TaggedStruct("attachment", {
     attachmentId: TrimmedNonEmptyString.check(Schema.isMaxLength(256)),
@@ -24,32 +22,6 @@ export const AssetResource = Schema.Union([
   }),
 ]);
 export type AssetResource = typeof AssetResource.Type;
-
-export const AssetCreateUrlInput = Schema.Struct({
-  resource: AssetResource,
-});
-export type AssetCreateUrlInput = typeof AssetCreateUrlInput.Type;
-
-export const AssetImageDimensions = Schema.Struct({
-  width: NonNegativeInt.check(Schema.isGreaterThanOrEqualTo(1)),
-  height: NonNegativeInt.check(Schema.isGreaterThanOrEqualTo(1)),
-});
-export type AssetImageDimensions = typeof AssetImageDimensions.Type;
-
-export const AssetCreateUrlResult = Schema.Struct({
-  relativeUrl: TrimmedNonEmptyString.check(
-    Schema.isMaxLength(4096),
-    Schema.isPattern(/^\/api\/assets\/(?!\.{1,2}\/)[\w.-]+\/(?!(?:\.|%2[eE]){1,2}$)[^/\\?#\s]+$/u),
-  ),
-  expiresAt: Schema.Number,
-  sourcePath: Schema.optional(
-    TrimmedNonEmptyString.check(Schema.isMaxLength(ASSET_PATH_MAX_LENGTH)),
-  ),
-  imageDimensions: Schema.optional(AssetImageDimensions),
-  /** Changes only when the file's contents or identity change, unlike `relativeUrl`, which is re-signed on every mint. */
-  fileRevision: Schema.optional(TrimmedNonEmptyString.check(Schema.isMaxLength(256))),
-});
-export type AssetCreateUrlResult = typeof AssetCreateUrlResult.Type;
 
 export const ATTACHMENT_UPLOAD_URL_TTL_MS = 10 * 60_000;
 
@@ -78,21 +50,6 @@ export const AttachmentCreateUploadUrlInput = Schema.Union([
   FileAttachmentCreateUploadUrlInput,
 ]);
 export type AttachmentCreateUploadUrlInput = typeof AttachmentCreateUploadUrlInput.Type;
-
-export const AttachmentCreateUploadUrlResult = Schema.Struct({
-  attachmentId: TrimmedNonEmptyString.check(Schema.isMaxLength(256)),
-  relativeUrl: TrimmedNonEmptyString.check(
-    Schema.isMaxLength(4096),
-    Schema.isPattern(/^\/api\/attachments\/upload\/(?!\.{1,2}$)[\w.-]+$/u),
-  ),
-  expiresAt: Schema.Number,
-});
-export type AttachmentCreateUploadUrlResult = typeof AttachmentCreateUploadUrlResult.Type;
-
-export const AttachmentDeleteInput = Schema.Struct({
-  attachmentId: TrimmedNonEmptyString.check(Schema.isMaxLength(256)),
-});
-export type AttachmentDeleteInput = typeof AttachmentDeleteInput.Type;
 
 export class AttachmentUploadSigningKeyError extends Schema.TaggedError<AttachmentUploadSigningKeyError>()(
   "AttachmentUploadSigningKeyError",
@@ -154,11 +111,3 @@ export class AssetSigningKeyLoadError extends Schema.TaggedError<AssetSigningKey
     return "Failed to load the asset signing key.";
   }
 }
-
-export const AssetAccessError = Schema.Union([
-  AssetWorkspaceAssetInspectionError,
-  AssetWorkspaceAssetNotFoundError,
-  AssetAttachmentNotFoundError,
-  AssetSigningKeyLoadError,
-]);
-export type AssetAccessError = typeof AssetAccessError.Type;

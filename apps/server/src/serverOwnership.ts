@@ -17,7 +17,7 @@ import {
   type PersistedServerRuntimeState,
 } from "./serverRuntimeState.ts";
 
-export class ServerAlreadyRunningError extends Schema.TaggedError<ServerAlreadyRunningError>()(
+class ServerAlreadyRunningError extends Schema.TaggedError<ServerAlreadyRunningError>()(
   "ServerAlreadyRunningError",
   { stateDir: Schema.String },
 ) {
@@ -29,7 +29,7 @@ export class ServerAlreadyRunningError extends Schema.TaggedError<ServerAlreadyR
   }
 }
 
-export class ServerOwnershipError extends Schema.TaggedError<ServerOwnershipError>()(
+class ServerOwnershipError extends Schema.TaggedError<ServerOwnershipError>()(
   "ServerOwnershipError",
   { stateDir: Schema.String, cause: Schema.Defect() },
 ) {
@@ -80,23 +80,6 @@ const openOwnershipLock = (stateDir: string) =>
         ? new ServerAlreadyRunningError({ stateDir })
         : new ServerOwnershipError({ stateDir, cause }),
   });
-
-/** Whether a running server holds the ownership lock. Read-only, so it never creates the lock file. */
-export const isServerOwnershipHeld = (statePath: string): boolean => {
-  let db: NodeSqlite.DatabaseSync | undefined;
-  try {
-    db = new NodeSqlite.DatabaseSync(ownershipLockPath(NodePath.dirname(statePath)), {
-      readOnly: true,
-      timeout: 0,
-    });
-    db.prepare("SELECT 1 FROM sqlite_schema").get();
-    return false;
-  } catch (cause) {
-    return isSqliteBusy(cause);
-  } finally {
-    db?.close();
-  }
-};
 
 /** Hold only the ownership lock until the scope closes, without claiming the runtime state. */
 export const holdServerOwnershipLock = Effect.fn("holdServerOwnershipLock")(function* (

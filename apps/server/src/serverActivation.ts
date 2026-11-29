@@ -11,7 +11,7 @@ export class ServerActivation extends Context.Reference<Effect.Effect<void> | un
 ) {}
 
 // Background work outlives its caller's span; parenting to it puts every run in one endless trace.
-export const withoutParentSpan = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+const withoutParentSpan = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
   effect.pipe(
     // ParentSpan is optional to every reader, so removing it leaves R satisfied.
     Effect.updateContext(

@@ -7,15 +7,6 @@ import { dual } from "effect/Function";
 
 import { compactMetricAttributes, outcomeFromExit } from "./Attributes.ts";
 
-export const rpcRequestsTotal = Metric.counter("t3_rpc_requests_total", {
-  description: "Total RPC requests handled by the websocket RPC server.",
-  incremental: true,
-});
-
-export const rpcRequestDuration = Metric.timer("t3_rpc_request_duration", {
-  description: "RPC request handling duration.",
-});
-
 export const orchestrationCommandsTotal = Metric.counter("t3_orchestration_commands_total", {
   description: "Total orchestration commands dispatched, by outcome.",
   incremental: true,
@@ -38,17 +29,6 @@ export const orchestrationEffectQueueWait = Metric.timer("t3_orchestration_effec
     "Time from an orchestration effect's temporal availability until claim, including same-thread blocking.",
 });
 
-// A failed batch (transport errors and 408/429/500/502/503/504 after 3 retries) is dropped with
-// every push for the next 60 s, logged only at Debug. Incremental exports it as a monotonic counter.
-export const otlpExportAttemptFailuresTotal = Metric.counter(
-  "t3_otlp_export_attempt_failures_total",
-  {
-    description:
-      "Failed OTLP export attempts by signal and reason. Retries count too, so a dropped batch counts up to four.",
-    incremental: true,
-  },
-);
-
 export const providerSessionsTotal = Metric.counter("t3_provider_sessions_total", {
   description: "Total provider session lifecycle operations.",
   incremental: true,
@@ -63,30 +43,6 @@ export const providerTurnDuration = Metric.timer("t3_provider_turn_duration", {
   description: "Time for the provider adapter to start a turn, not how long the turn runs.",
 });
 
-// OTLP carries the unit, and Prometheus names the series by it: a unitless gauge gains `_ratio`.
-export const serverResidentBytes = Metric.gauge("t3_server_resident_bytes", {
-  description: "Resident memory of the server process.",
-  attributes: { unit: "By" },
-});
-
-export const serverHeapUsedBytes = Metric.gauge("t3_server_heap_used_bytes", {
-  description: "JavaScript heap in use by the server process.",
-  attributes: { unit: "By" },
-});
-
-export const serverCpuUtilization = Metric.gauge("t3_server_cpu_utilization", {
-  description: "CPU time the server used per second over the last sample; 1 is one full core.",
-});
-
-export const serverEventLoopUtilization = Metric.gauge("t3_server_event_loop_utilization", {
-  description: "Share of the last sample the server's event loop spent busy.",
-});
-
-export const serverEventLoopDelayMax = Metric.gauge("t3_server_event_loop_delay_max", {
-  description: "Longest event loop delay over the last sample.",
-  attributes: { unit: "ms" },
-});
-
 export const runsTotal = Metric.counter("t3_runs_total", {
   description: "Runs that finished, by outcome. A later rollback does not count again.",
   incremental: true,
@@ -98,44 +54,6 @@ export const runDuration = Metric.timer("t3_run_duration", {
 
 export const runQueueWait = Metric.timer("t3_run_queue_wait", {
   description: "Time a run waited between being requested and starting.",
-});
-
-export const gitCommandsTotal = Metric.counter("t3_git_commands_total", {
-  description: "Total git commands executed by the server runtime.",
-  incremental: true,
-});
-
-export const gitCommandDuration = Metric.timer("t3_git_command_duration", {
-  description: "Git command execution duration.",
-});
-
-export const terminalSessionsTotal = Metric.counter("t3_terminal_sessions_total", {
-  description: "Total terminal sessions started.",
-  incremental: true,
-});
-
-export const webhookDeliveriesTotal = Metric.counter("t3_webhook_deliveries_total", {
-  description: "Webhook requests handled, by outcome and source.",
-  incremental: true,
-});
-
-export const webhookDeliveryDuration = Metric.timer("t3_webhook_delivery_duration", {
-  description: "Time to verify, log, and enqueue one webhook request.",
-});
-
-export const webhookHeldDelay = Metric.timer("t3_webhook_held_delay", {
-  description:
-    "Time between the relay receiving a webhook request and the environment handling it.",
-});
-
-export const webhookRunsTotal = Metric.counter("t3_webhook_runs_total", {
-  description: "Runs started from webhook deliveries, by outcome.",
-  incremental: true,
-});
-
-export const secretRefsConsumedTotal = Metric.counter("t3_secret_refs_consumed_total", {
-  description: "Secret refs tools tried to use, by result.",
-  incremental: true,
 });
 
 export const metricAttributes = (

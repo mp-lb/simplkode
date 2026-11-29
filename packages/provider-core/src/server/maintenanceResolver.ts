@@ -2,8 +2,7 @@
 import * as NodeCrypto from "node:crypto";
 export type {
   ProviderMaintenanceCapabilities,
-  ProviderMaintenanceCommandAction,
-} from "@mp-lb/simplcode-provider-core/server/maintenance";
+  } from "@mp-lb/simplcode-provider-core/server/maintenance";
 import type {
   ProviderMaintenanceCapabilities,
   ProviderMaintenanceCommandAction,
@@ -68,7 +67,7 @@ const CommandLookupEnvConfig = Config.all({
 
 const readCommandLookupEnv = CommandLookupEnvConfig.pipe(Effect.orElseSucceed(() => ({})));
 
-export interface ProviderMaintenanceResolutionContext {
+interface ProviderMaintenanceResolutionContext {
   readonly binaryPath: string;
   readonly resolvedCommandPath: string;
   readonly realCommandPath: string;
@@ -81,13 +80,13 @@ export type ProviderMaintenanceResolverServices =
   | Path.Path
   | ChildProcessSpawner.ChildProcessSpawner;
 
-export interface ProviderMaintenanceCapabilitiesResolver {
+interface ProviderMaintenanceCapabilitiesResolver {
   readonly resolve: (
     context: ProviderMaintenanceResolutionContext | null,
   ) => Effect.Effect<ProviderMaintenanceCapabilities, never, ProviderMaintenanceResolverServices>;
 }
 
-export interface PackageManagedProviderMaintenanceDefinition {
+interface PackageManagedProviderMaintenanceDefinition {
   readonly provider: ProviderDriverKind;
   readonly npmPackageName: string;
   readonly nativeUpdate: {
@@ -103,7 +102,7 @@ export interface PackageManagedProviderMaintenanceDefinition {
   readonly mise?: MiseProviderTool;
 }
 
-export interface MiseProviderTool {
+interface MiseProviderTool {
   readonly tool: string;
   /** False still claims the tool's installs, but keeps them manual-only. */
   readonly upgrade?: boolean;
@@ -131,7 +130,7 @@ function quoteUpdateExecutable(executable: string, platform: NodeJS.Platform): s
   return platform === "win32" && quoted !== executable ? `& ${quoted}` : quoted;
 }
 
-export function makeProviderMaintenanceCapabilities(input: {
+function makeProviderMaintenanceCapabilities(input: {
   readonly provider: ProviderDriverKind;
   readonly packageName: string | null;
   readonly updateExecutable: string | null;
@@ -168,7 +167,7 @@ export function makeProviderMaintenanceCapabilities(input: {
   };
 }
 
-export function makeTargetedProviderUpdateAction(
+function makeTargetedProviderUpdateAction(
   capabilities: ProviderMaintenanceCapabilities,
   version: string,
 ): ProviderMaintenanceCommandAction | null {
@@ -201,7 +200,7 @@ export function makeTargetedProviderUpdateAction(
 // pnpm 11 resolves `@latest` to the newest release older than `minimumReleaseAge`
 // and exits 0, so a release advertised from the npm dist-tag would never install.
 // An exact spec installs it and pnpm records it in `minimumReleaseAgeExclude`.
-export function resolveLatestProviderUpdateAction(
+function resolveLatestProviderUpdateAction(
   capabilities: ProviderMaintenanceCapabilities,
   latestVersion: string | null,
 ): ProviderMaintenanceCommandAction | null {
@@ -295,7 +294,7 @@ function isMiseExecutablePath(commandPath: string): boolean {
 }
 
 /** The Nix store is read-only, so no updater can replace a CLI that lives there. */
-export function isNixStoreCommandPath(commandPath: string): boolean {
+function isNixStoreCommandPath(commandPath: string): boolean {
   return normalizeCommandPath(commandPath).startsWith("/nix/store/");
 }
 
@@ -324,7 +323,7 @@ function isChocolateyClaudeCommandPath(commandPath: string, env: NodeJS.ProcessE
 }
 
 /** `choco search --exact --limit-output` prints `<id>|<version>` for a match and nothing otherwise. */
-export function parseChocolateyLatestVersion(output: string, packageId: string): string | null {
+function parseChocolateyLatestVersion(output: string, packageId: string): string | null {
   for (const line of output.split(/\r?\n/)) {
     const [id, version] = line.trim().split("|", 2);
     if (id?.toLowerCase() === packageId.toLowerCase()) return nonEmptyString(version);
@@ -343,7 +342,7 @@ function isPnpmGlobalCommandPath(commandPath: string): boolean {
   );
 }
 
-export function npmGlobalPrefixFromCommandPath(
+function npmGlobalPrefixFromCommandPath(
   realCommandPath: string,
   packageName: string,
 ): string | null {
@@ -364,13 +363,13 @@ export function npmGlobalPrefixFromCommandPath(
 
 const HOMEBREW_KEG_PATTERN = /^(.*)\/(cellar|caskroom)\/([^/]+)\/[^/]+\//i;
 
-export interface HomebrewOwnership {
+interface HomebrewOwnership {
   readonly kind: "formula" | "cask";
   readonly name: string;
   readonly prefix: string;
 }
 
-export function homebrewOwnershipFromCommandPath(
+function homebrewOwnershipFromCommandPath(
   realCommandPath: string,
 ): HomebrewOwnership | null {
   const match = HOMEBREW_KEG_PATTERN.exec(realCommandPath.replaceAll("\\", "/"));
@@ -397,7 +396,7 @@ const HomebrewInfoResponse = Schema.Struct({
 
 const decodeHomebrewInfo = Schema.decodeUnknownOption(Schema.fromJsonString(HomebrewInfoResponse));
 
-export function parseHomebrewLatestVersion(
+function parseHomebrewLatestVersion(
   infoJson: string,
   ownership: HomebrewOwnership,
 ): string | null {
@@ -720,7 +719,7 @@ function miseToolInstalls(
  * driver's fixed mise tool, launched through a shim or the `latest` link `mise upgrade` moves;
  * a fixed version's path would keep running the pruned binary, so it stays manual-only.
  */
-export const resolveMiseProviderMaintenance = Effect.fn("resolveMiseProviderMaintenance")(
+const resolveMiseProviderMaintenance = Effect.fn("resolveMiseProviderMaintenance")(
   function* (
     owner: { readonly provider: ProviderDriverKind; readonly packageName: string | null },
     mise: MiseProviderTool | undefined,
@@ -881,7 +880,7 @@ const followVitePlusSystemFirstShim = Effect.fn("followVitePlusSystemFirstShim")
   return { ...context, resolvedCommandPath, realCommandPath };
 });
 
-export const resolvePackageManagedProviderMaintenance = Effect.fn(
+const resolvePackageManagedProviderMaintenance = Effect.fn(
   "resolvePackageManagedProviderMaintenance",
 )(function* (
   definition: PackageManagedProviderMaintenanceDefinition,
@@ -1123,7 +1122,7 @@ export const resolvePackageManagedProviderMaintenance = Effect.fn(
  * that reports it as its own. Version checks defer `brew info` until needed.
  * Null when no `brew` is found or it owns another prefix.
  */
-export const resolveHomebrewProviderMaintenance = Effect.fn("resolveHomebrewProviderMaintenance")(
+const resolveHomebrewProviderMaintenance = Effect.fn("resolveHomebrewProviderMaintenance")(
   function* (
     input: { readonly provider: ProviderDriverKind; readonly packageName: string | null },
     homebrew: HomebrewOwnership,
@@ -1197,7 +1196,7 @@ const isMiseWrapperScript = Effect.fn("isMiseWrapperScript")(function* (
  * are root-owned and its Claude port disables `claude update`, so neither npm nor the native
  * updater can upgrade these installs.
  */
-export const resolveMacPortsOwner = Effect.fn("resolveMacPortsOwner")(function* (
+const resolveMacPortsOwner = Effect.fn("resolveMacPortsOwner")(function* (
   context: ProviderMaintenanceResolutionContext,
 ) {
   if (context.platform === "win32") return null;
@@ -1540,7 +1539,7 @@ export function latestProviderVersionCacheKeys(
   );
 }
 
-export const resolveLatestProviderVersion = Effect.fn("resolveLatestProviderVersion")(function* (
+const resolveLatestProviderVersion = Effect.fn("resolveLatestProviderVersion")(function* (
   maintenanceCapabilities: ProviderMaintenanceCapabilities,
 ) {
   const latestVersions = yield* ProviderLatestVersions.ProviderLatestVersions;
@@ -1562,17 +1561,6 @@ export const resolveLatestProviderVersion = Effect.fn("resolveLatestProviderVers
 
   return yield* latestVersions.cached(packageName, fetchNpmLatestVersion(packageName));
 });
-
-export const invalidateLatestProviderVersion = Effect.fn("invalidateLatestProviderVersion")(
-  function* (maintenanceCapabilities: ProviderMaintenanceCapabilities) {
-    const latestVersions = yield* ProviderLatestVersions.ProviderLatestVersions;
-    yield* Effect.forEach(
-      latestProviderVersionCacheKeys(maintenanceCapabilities),
-      latestVersions.invalidate,
-      { discard: true },
-    );
-  },
-);
 
 export const enrichProviderSnapshotWithVersionAdvisory = Effect.fn(
   "enrichProviderSnapshotWithVersionAdvisory",

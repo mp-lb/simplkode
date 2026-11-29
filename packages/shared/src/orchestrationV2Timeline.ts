@@ -12,68 +12,9 @@ type TimelineTurnItem = Pick<OrchestrationV2TurnItem, "type" | "runId" | "nodeId
   readonly inputIntent?: OrchestrationV2UserMessageInputIntent;
 };
 
-function isOrchestrationV2SupersededInterrupt(input: {
-  readonly item: TimelineTurnItem;
-  readonly attempts: ReadonlyArray<TimelineRunAttempt>;
-  readonly items: ReadonlyArray<TimelineTurnItem>;
-}): boolean {
-  const { item } = input;
-  if (item.type !== "run_interrupt_result" || item.runId === null || item.nodeId === null) {
-    return false;
-  }
-
-  const isSuperseded = input.attempts.some(
-    (attempt) =>
-      attempt.runId === item.runId &&
-      attempt.rootNodeId === item.nodeId &&
-      attempt.status === "superseded",
-  );
-  if (!isSuperseded) {
-    return false;
-  }
-
-  // Show paired stop-then-steer results; hide legacy plain-steer results without matching requests.
-  const hasMatchingRequest = input.items.some(
-    (candidate) => candidate.type === "run_interrupt_request" && candidate.runId === item.runId,
-  );
-  return !hasMatchingRequest;
-}
-
 // A run that started received its queued input, even if recovery cancelled it later.
 function isHeldRun(run: TimelineRun): boolean {
   return run.status === "queued" || (run.status === "cancelled" && run.startedAt == null);
-}
-
-export function isOrchestrationV2TurnItemVisible(input: {
-  readonly item: TimelineTurnItem;
-  readonly runs: ReadonlyArray<TimelineRun>;
-  readonly attempts: ReadonlyArray<TimelineRunAttempt>;
-  readonly items: ReadonlyArray<TimelineTurnItem>;
-}): boolean {
-  const { item } = input;
-  if (
-    item.runId !== null &&
-    input.runs.some((run) => run.id === item.runId && run.status === "rolled_back")
-  ) {
-    return false;
-  }
-
-  // A steer can return to the queue before delivery. Keep its retained item out
-  // of conversation history until its run starts; cancelled undelivered inputs stay hidden.
-  if (
-    item.type === "user_message" &&
-    item.inputIntent === "queued_turn" &&
-    item.runId !== null &&
-    input.runs.some((run) => run.id === item.runId && isHeldRun(run))
-  ) {
-    return false;
-  }
-
-  return !isOrchestrationV2SupersededInterrupt({
-    item,
-    attempts: input.attempts,
-    items: input.items,
-  });
 }
 
 export function createOrchestrationV2TurnItemVisibility(input: {

@@ -2,7 +2,7 @@ import type { ChatAttachment } from "@mp-lb/simplcode-contracts";
 import { assistantCitationsToPlainText } from "@mp-lb/simplcode-shared/assistantCitations";
 import { isAttachmentOnlyBootstrapPrompt } from "@mp-lb/simplcode-shared/composerContextReferences";
 
-export type ThreadTitleMessage = {
+type ThreadTitleMessage = {
   readonly role: "user" | "assistant" | "system" | "reasoning";
   readonly text: string;
   readonly attachments?: ReadonlyArray<ChatAttachment> | undefined;

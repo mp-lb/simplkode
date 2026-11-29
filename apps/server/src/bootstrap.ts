@@ -12,7 +12,7 @@ import * as Schema from "effect/Schema";
 import { decodeJsonResult } from "@mp-lb/simplcode-shared/schemaJson";
 import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
 
-export class BootstrapFdStatError extends Schema.TaggedError<BootstrapFdStatError>()(
+class BootstrapFdStatError extends Schema.TaggedError<BootstrapFdStatError>()(
   "BootstrapFdStatError",
   {
     fd: Schema.Number,
@@ -24,7 +24,7 @@ export class BootstrapFdStatError extends Schema.TaggedError<BootstrapFdStatErro
   }
 }
 
-export class BootstrapInputStreamOpenError extends Schema.TaggedError<BootstrapInputStreamOpenError>()(
+class BootstrapInputStreamOpenError extends Schema.TaggedError<BootstrapInputStreamOpenError>()(
   "BootstrapInputStreamOpenError",
   {
     fd: Schema.Number,
@@ -39,7 +39,7 @@ export class BootstrapInputStreamOpenError extends Schema.TaggedError<BootstrapI
   }
 }
 
-export class BootstrapEnvelopeReadError extends Schema.TaggedError<BootstrapEnvelopeReadError>()(
+class BootstrapEnvelopeReadError extends Schema.TaggedError<BootstrapEnvelopeReadError>()(
   "BootstrapEnvelopeReadError",
   {
     fd: Schema.Number,
@@ -51,7 +51,7 @@ export class BootstrapEnvelopeReadError extends Schema.TaggedError<BootstrapEnve
   }
 }
 
-export class BootstrapEnvelopeDecodeError extends Schema.TaggedError<BootstrapEnvelopeDecodeError>()(
+class BootstrapEnvelopeDecodeError extends Schema.TaggedError<BootstrapEnvelopeDecodeError>()(
   "BootstrapEnvelopeDecodeError",
   {
     fd: Schema.Number,
@@ -63,13 +63,13 @@ export class BootstrapEnvelopeDecodeError extends Schema.TaggedError<BootstrapEn
   }
 }
 
-export const BootstrapError = Schema.Union([
+const BootstrapError = Schema.Union([
   BootstrapFdStatError,
   BootstrapInputStreamOpenError,
   BootstrapEnvelopeReadError,
   BootstrapEnvelopeDecodeError,
 ]);
-export type BootstrapError = typeof BootstrapError.Type;
+type BootstrapError = typeof BootstrapError.Type;
 
 export const readBootstrapEnvelope = Effect.fn("readBootstrapEnvelope")(function* <A, I>(
   schema: Schema.Codec<A, I>,

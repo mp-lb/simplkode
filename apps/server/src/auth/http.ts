@@ -58,7 +58,7 @@ export const annotateEnvironmentRequest =
     });
   });
 
-export function failEnvironmentAuthInvalid(reason: EnvironmentAuthInvalidReason) {
+function failEnvironmentAuthInvalid(reason: EnvironmentAuthInvalidReason) {
   return currentEnvironmentTraceId.pipe(
     Effect.flatMap((traceId) =>
       Effect.fail(new EnvironmentAuthInvalidError({ code: "auth_invalid", reason, traceId })),
@@ -66,7 +66,7 @@ export function failEnvironmentAuthInvalid(reason: EnvironmentAuthInvalidReason)
   );
 }
 
-export const failEnvironmentInternal =
+const failEnvironmentInternal =
   /* Request instrumentation already owns the span; keep this helper in that context. */
   Effect.fnUntraced(function* (
     reason: EnvironmentInternalErrorReason,

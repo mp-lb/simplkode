@@ -13,7 +13,6 @@ import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
 import { getModelSelectionStringOptionValue } from "@mp-lb/simplcode-shared/model";
 import { causeErrorTag } from "@mp-lb/simplcode-shared/observability";
 import {
-  defaultInstanceIdForDriver,
   type ModelSelection,
   type OrchestrationV2AppThread,
   type OrchestrationV2ConversationMessage,
@@ -85,8 +84,7 @@ import {
 import { openCodeCommandFailed, openCodeToolOutput, openCodeToolTurnItem } from "./toolItems.ts";
 
 export const OPENCODE_PROVIDER = ProviderDriverKind.make("opencode");
-export const OPENCODE_DEFAULT_INSTANCE_ID = defaultInstanceIdForDriver(OPENCODE_PROVIDER);
-export const OPENCODE_SDK_PROTOCOL = "opencode-sdk.sse" as const;
+const OPENCODE_SDK_PROTOCOL = "opencode-sdk.sse" as const;
 const DEFAULT_OPENCODE_SETTINGS = Schema.decodeSync(OpenCodeSettings)({});
 const OPENCODE_STOP_CONFIRM_TIMEOUT_MS = 10_000;
 
@@ -329,7 +327,7 @@ type OpenCodeAdmissionSignal =
   | "user-message";
 type OpenCodeAdmissionAction = "hold" | "reconcile-idle" | "release";
 
-export function advanceOpenCodePromptAdmission(
+function advanceOpenCodePromptAdmission(
   admission: Pick<
     ActiveOpenCodeTurn,
     "admissionAccepted" | "admissionMessageObserved" | "admissionPending" | "idleDuringAdmission"
@@ -355,7 +353,7 @@ export function advanceOpenCodePromptAdmission(
   return "release";
 }
 
-export function cancelOpenCodePromptAdmission(
+function cancelOpenCodePromptAdmission(
   admission: Pick<ActiveOpenCodeTurn, "admissionGeneration" | "admissionPending">,
   nextGeneration: number,
 ): void {
@@ -363,7 +361,7 @@ export function cancelOpenCodePromptAdmission(
   admission.admissionPending = false;
 }
 
-export const reconcileOpenCodePromptAdmissionStatus = Effect.fn(
+const reconcileOpenCodePromptAdmissionStatus = Effect.fn(
   "reconcileOpenCodePromptAdmissionStatus",
 )(function* (
   admission: Pick<ActiveOpenCodeTurn, "admissionGeneration" | "admissionPending">,
@@ -462,14 +460,14 @@ interface PendingOpenCodeRequest {
   readonly question?: QuestionRequest;
 }
 
-export interface OpenCodeAdapterV2Options {
+interface OpenCodeAdapterV2Options {
   readonly instanceId: ProviderInstanceId;
   readonly settings: OpenCodeSettings;
   readonly environment: NodeJS.ProcessEnv;
   readonly nativeEventLogger?: ProviderEventLoggers.EventNdjsonLogger;
 }
 
-export interface OpenCodeProtocolLogEvent {
+interface OpenCodeProtocolLogEvent {
   readonly direction: "incoming" | "outgoing";
   readonly messageKind: "request" | "response" | "notification" | "error";
   readonly method: string;
@@ -485,7 +483,7 @@ function formatOpenCodeProtocolLogPayload(event: OpenCodeProtocolLogEvent) {
   };
 }
 
-export function makeOpenCodeProtocolLogger(input: {
+function makeOpenCodeProtocolLogger(input: {
   readonly nativeEventLogger: ProviderEventLoggers.EventNdjsonLogger | undefined;
   readonly idAllocator: IdAllocator.IdAllocatorV2["Service"];
   readonly providerInstanceId: ProviderInstanceId;
@@ -642,7 +640,7 @@ const OPENCODE_RESTRICTED_PERMISSIONS = [
 ] as const;
 
 /** OpenCode has no OS sandbox; permission rules must enforce non-interactive policies too. */
-export function openCodePermissionRules(
+function openCodePermissionRules(
   runtimePolicy: ProviderAdapter.ProviderAdapterV2RuntimePolicy,
 ): PermissionRuleset {
   const sandboxPolicy = recordValue(runtimePolicy, "sandboxPolicy");
@@ -762,7 +760,7 @@ function permissionRuleEquals(
  * Children inherit only deny/external-directory rules; restore parent policy while retaining agent restrictions.
  * `previousParentRules` are the parent rules already written into `childRules`.
  */
-export function openCodeChildPermissionRules(
+function openCodeChildPermissionRules(
   runtimePolicy: ProviderAdapter.ProviderAdapterV2RuntimePolicy,
   childRules: PermissionRuleset,
   previousParentRules: PermissionRuleset = [],
@@ -782,7 +780,7 @@ export function openCodeChildPermissionRules(
 }
 
 /** Boundaries are exclusive: use the next user message, or omit at head to retain the selected turn. */
-export function openCodeBoundaryAfterProviderTurn(
+function openCodeBoundaryAfterProviderTurn(
   providerTurns: ReadonlyArray<OrchestrationV2ProviderTurn>,
   selectedProviderTurnId: OrchestrationV2ProviderTurn["id"],
 ): string | undefined {
@@ -1029,7 +1027,7 @@ function unwrapData<A>(operation: string, result: { readonly data?: A }): NonNul
   return result.data as NonNullable<A>;
 }
 
-export const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
+const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function* (
   options: OpenCodeAdapterV2Options,
 ) {
   const runtime = yield* OpenCodeRuntime.OpenCodeRuntime;

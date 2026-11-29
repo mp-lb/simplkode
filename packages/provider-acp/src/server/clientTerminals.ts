@@ -122,7 +122,7 @@ export interface AcpClientTerminals {
   readonly disposeAll: Effect.Effect<void>;
 }
 
-export interface AcpClientTerminalsOptions {
+interface AcpClientTerminalsOptions {
   /** Devin sends shell source in command, rather than an executable plus args. */
   readonly shellCommands?: boolean | undefined;
   readonly defaultCwd: string;

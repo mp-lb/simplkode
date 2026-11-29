@@ -29,7 +29,7 @@ export const DESKTOP_BOOTSTRAP_SUBJECT = "desktop-bootstrap";
 // The app trades its token once per launch; a reload re-trades it within this window.
 const DESKTOP_BOOTSTRAP_TTL = Duration.hours(24);
 
-export interface AuthenticatedSession {
+interface AuthenticatedSession {
   readonly sessionId: AuthSessionId;
   readonly subject: string;
   readonly expiresAt: DateTime.Utc;
@@ -97,7 +97,7 @@ export class EnvironmentAuth extends Context.Service<
   }
 >()("t3/auth/EnvironmentAuth") {}
 
-export function parseBearerToken(request: HttpServerRequest.HttpServerRequest): string | null {
+function parseBearerToken(request: HttpServerRequest.HttpServerRequest): string | null {
   const header = request.headers["authorization"];
   if (typeof header !== "string" || !/^Bearer /i.test(header)) {
     return null;

@@ -8,7 +8,7 @@ import { resolveAttachmentRelativePath } from "../attachmentPaths.ts";
 import { parseAttachmentFileExtension, resolveAttachmentPathById } from "../attachmentStore.ts";
 import * as ServerConfig from "../config.ts";
 
-export class ResourceCleanupError extends Schema.TaggedError<ResourceCleanupError>()(
+class ResourceCleanupError extends Schema.TaggedError<ResourceCleanupError>()(
   "ResourceCleanupError",
   {
     operation: Schema.Literals(["attachment"]),

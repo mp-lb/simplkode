@@ -10,35 +10,17 @@ import * as HttpServerResponse from "effect/http/HttpServerResponse";
 
 import {
   AuthAccessTokenResult,
-  AuthEnvironmentScope,
   AuthTokenExchangeRequest,
   AuthWebSocketTicketParams,
   AuthWebSocketTicketResult,
 } from "./auth.ts";
 import {
   ExecutionEnvironmentDescriptor,
-  ORCHESTRATION_PROTOCOL_HEADER,
-  ORCHESTRATION_PROTOCOL_VERSION_TEXT,
 } from "./environment.ts";
 import { AuthSessionId, TrimmedNonEmptyString } from "./baseSchemas.ts";
 const OptionalBearerHeaders = Schema.Struct({
   authorization: Schema.optionalKey(Schema.String),
 });
-
-const OrchestrationProtocolHeaders = Schema.Struct({
-  authorization: Schema.optionalKey(Schema.String),
-  [ORCHESTRATION_PROTOCOL_HEADER]: Schema.Literal(ORCHESTRATION_PROTOCOL_VERSION_TEXT),
-});
-
-export const EnvironmentRequestInvalidReason = Schema.Literals([
-  "invalid_command",
-  "invalid_history_cursor",
-  "thread_transcript_too_large",
-  "invalid_audio",
-  "speech_unavailable",
-  "speech_busy",
-]);
-export type EnvironmentRequestInvalidReason = typeof EnvironmentRequestInvalidReason.Type;
 
 export const EnvironmentAuthInvalidReason = Schema.Literals([
   "missing_credential",
@@ -57,24 +39,6 @@ export const EnvironmentInternalErrorReason = Schema.Literals([
 ]);
 export type EnvironmentInternalErrorReason = typeof EnvironmentInternalErrorReason.Type;
 
-export class EnvironmentRequestInvalidError extends Schema.TaggedError<EnvironmentRequestInvalidError>()(
-  "EnvironmentRequestInvalidError",
-  {
-    code: Schema.Literal("invalid_request"),
-    reason: EnvironmentRequestInvalidReason,
-    traceId: TrimmedNonEmptyString,
-  },
-  { httpApiStatus: 400 },
-) {
-  [HttpServerRespondable.symbol]() {
-    return HttpServerResponse.schemaJson(EnvironmentRequestInvalidError)(this, { status: 400 });
-  }
-
-  override get message(): string {
-    return `The environment rejected the request (${this.reason}).`;
-  }
-}
-
 export class EnvironmentAuthInvalidError extends Schema.TaggedError<EnvironmentAuthInvalidError>()(
   "EnvironmentAuthInvalidError",
   {
@@ -90,25 +54,6 @@ export class EnvironmentAuthInvalidError extends Schema.TaggedError<EnvironmentA
 
   override get message(): string {
     return `The environment rejected this client's credentials (${this.reason}).`;
-  }
-}
-
-export class EnvironmentScopeRequiredError extends Schema.TaggedError<EnvironmentScopeRequiredError>()(
-  "EnvironmentScopeRequiredError",
-  {
-    code: Schema.Literal("insufficient_scope"),
-    requiredScope: AuthEnvironmentScope,
-    requiredPermission: Schema.optionalKey(Schema.String),
-    traceId: TrimmedNonEmptyString,
-  },
-  { httpApiStatus: 403 },
-) {
-  [HttpServerRespondable.symbol]() {
-    return HttpServerResponse.schemaJson(EnvironmentScopeRequiredError)(this, { status: 403 });
-  }
-
-  override get message(): string {
-    return `This request needs the ${this.requiredPermission ?? this.requiredScope} scope, which this client does not have.`;
   }
 }
 
@@ -132,36 +77,6 @@ export class EnvironmentInternalError extends Schema.TaggedError<EnvironmentInte
   }
 }
 
-export const EnvironmentResourceNotFoundReason = Schema.Literals(["thread_not_found"]);
-export type EnvironmentResourceNotFoundReason = typeof EnvironmentResourceNotFoundReason.Type;
-
-export class EnvironmentResourceNotFoundError extends Schema.TaggedError<EnvironmentResourceNotFoundError>()(
-  "EnvironmentResourceNotFoundError",
-  {
-    code: Schema.Literal("not_found"),
-    reason: EnvironmentResourceNotFoundReason,
-    traceId: TrimmedNonEmptyString,
-  },
-  { httpApiStatus: 404 },
-) {
-  [HttpServerRespondable.symbol]() {
-    return HttpServerResponse.schemaJson(EnvironmentResourceNotFoundError)(this, { status: 404 });
-  }
-
-  override get message(): string {
-    return `The environment could not find what this request named (${this.reason}).`;
-  }
-}
-
-export const EnvironmentHttpCommonError = Schema.Union([
-  EnvironmentRequestInvalidError,
-  EnvironmentAuthInvalidError,
-  EnvironmentScopeRequiredError,
-  EnvironmentResourceNotFoundError,
-  EnvironmentInternalError,
-]);
-export type EnvironmentHttpCommonError = typeof EnvironmentHttpCommonError.Type;
-
 const EnvironmentAuthenticationErrors = [
   EnvironmentAuthInvalidError,
   EnvironmentInternalError,
@@ -171,21 +86,8 @@ const EnvironmentTokenExchangeErrors = [
   EnvironmentAuthInvalidError,
   EnvironmentInternalError,
 ] as const;
-const EnvironmentScopedOperationErrors = [
-  EnvironmentScopeRequiredError,
-  EnvironmentInternalError,
-] as const;
-const EnvironmentOrchestrationSnapshotErrors = [
-  EnvironmentScopeRequiredError,
-  EnvironmentInternalError,
-] as const;
-const EnvironmentOrchestrationThreadSnapshotErrors = [
-  EnvironmentScopeRequiredError,
-  EnvironmentResourceNotFoundError,
-  EnvironmentInternalError,
-] as const;
 
-export interface EnvironmentSessionPrincipalShape {
+interface EnvironmentSessionPrincipalShape {
   readonly sessionId: AuthSessionId;
   readonly subject: string;
   readonly expiresAt: DateTime.DateTime;

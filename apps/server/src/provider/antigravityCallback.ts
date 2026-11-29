@@ -4,7 +4,7 @@ import * as NodeHttp from "node:http";
 import { ProviderSetupError, type ProviderInstanceId } from "@mp-lb/simplcode-contracts";
 import * as Effect from "effect/Effect";
 
-export interface AntigravityPendingCallback {
+interface AntigravityPendingCallback {
   readonly redirectUri: string;
   readonly state: string;
 }

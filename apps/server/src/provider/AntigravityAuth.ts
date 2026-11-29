@@ -88,7 +88,7 @@ export interface AntigravityAuth {
 }
 
 /** `agy acp --login`: it prints a Google link and reads the code the Antigravity page shows. */
-export interface AntigravityCodeLogin {
+interface AntigravityCodeLogin {
   readonly submit: (response: string) => Effect.Effect<void>;
   /** Succeeds once the runtime has stored the sign-in. */
   readonly completed: Effect.Effect<void, ProviderSetupError>;
@@ -99,7 +99,7 @@ export type AntigravityAuthRuntime = Pick<
   "initialize" | "start" | "request"
 >;
 
-export interface AntigravityAuthOptions<
+interface AntigravityAuthOptions<
   Runtime extends AntigravityAuthRuntime = AcpSessionRuntime.AcpSessionRuntime["Service"],
 > {
   readonly instanceId: ProviderInstanceId;

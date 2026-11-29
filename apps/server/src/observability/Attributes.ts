@@ -1,9 +1,9 @@
 import * as Cause from "effect/Cause";
 import * as Exit from "effect/Exit";
 
-export type MetricAttributeValue = string;
-export type MetricAttributes = Readonly<Record<string, MetricAttributeValue>>;
-export type ObservabilityOutcome = "success" | "failure" | "interrupt";
+type MetricAttributeValue = string;
+type MetricAttributes = Readonly<Record<string, MetricAttributeValue>>;
+type ObservabilityOutcome = "success" | "failure" | "interrupt";
 
 export function compactMetricAttributes(
   attributes: Readonly<Record<string, unknown>>,

@@ -150,7 +150,7 @@ export function makeReplayServerConfig(
   });
 }
 
-export interface OrchestratorV2ProviderReplayScenario<
+interface OrchestratorV2ProviderReplayScenario<
   Transcript extends ProviderReplayTranscript = ProviderReplayTranscript,
 > extends OrchestratorV2Scenario {
   readonly transcript: Transcript;

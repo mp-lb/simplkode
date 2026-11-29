@@ -16,7 +16,7 @@ export type ProviderSessionTransition =
   | { readonly type: "create_with_handoff" }
   | { readonly type: "reject"; readonly reason: string };
 
-export interface ProviderSessionTransitionState {
+interface ProviderSessionTransitionState {
   readonly driver: ProviderDriverKind;
   readonly continuationIdentity: ProviderContinuationIdentity;
   readonly modelSelection: ModelSelection;
@@ -25,7 +25,7 @@ export interface ProviderSessionTransitionState {
   readonly workspace: string;
 }
 
-export interface ProviderSessionTransitionTarget extends ProviderSessionTransitionState {
+interface ProviderSessionTransitionTarget extends ProviderSessionTransitionState {
   readonly available: boolean;
 }
 

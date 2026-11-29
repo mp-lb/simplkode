@@ -37,7 +37,7 @@ export const PROVIDER_THREAD_RESUME_FIRST_PROMPT =
   "Respond with exactly: provider thread resume fixture first turn complete";
 export const PROVIDER_THREAD_RESUME_SECOND_PROMPT =
   "Using the conversation history available in this resumed thread, first repeat the exact final answer you gave in the previous turn. Then on a new line write exactly: provider thread resume fixture second turn complete";
-export const TOOL_CALL_READ_ONLY_WORKSPACE_ROOT = "/tmp/claude-replay-tool_call_read_only";
+const TOOL_CALL_READ_ONLY_WORKSPACE_ROOT = "/tmp/claude-replay-tool_call_read_only";
 export const TOOL_CALL_READ_ONLY_PROMPT = `Read ${TOOL_CALL_READ_ONLY_WORKSPACE_ROOT}/package.json and ${TOOL_CALL_READ_ONLY_WORKSPACE_ROOT}/tsconfig.json, then answer exactly: read only tool fixture complete`;
 export const CLAUDE_LOCAL_BASH_TASK_PROMPT =
   "Run a local Bash typecheck command, then answer exactly: claude local bash task fixture complete";
@@ -49,23 +49,14 @@ export const MESSAGE_STEERING_INITIAL_PROMPT =
   "Respond with exactly: steering fixture initial response";
 export const SUBAGENT_PROMPT =
   "Spawn 2 subagents, one to read package.json and one to read tsconfig.json";
-export const SUBAGENT_V2_NESTED_PROMPT =
-  "Spawn one subagent and tell it to spawn its own subagent, which must in turn spawn one more subagent whose only task is to reply with exactly: Hello. Each agent waits for its child and replies with exactly what the child said. Wait for your subagent, then reply with exactly what it said.";
 export const SUBAGENT_V2_PROMPT =
   "Spawn one subagent whose only task is to reply with exactly: Hello. Wait for it to finish, then reply with exactly what it said.";
 export const SUBAGENT_V2_APPROVAL_PROMPT =
   "Do not run any commands yourself. Spawn one subagent whose only task is to run this exact shell command: printf 'subagent approval fixture' > subagent-approval.txt and then reply with exactly: Written. Wait for it to finish, then reply with exactly what it said.";
-export const SUBAGENT_V2_NESTED_APPROVAL_PROMPT =
-  "Do not run any commands yourself. Spawn one subagent and tell it not to run any commands itself but to spawn its own subagent, whose only task is to run this exact shell command: printf 'nested approval fixture' > nested-approval.txt and then reply with exactly: Written. Each agent waits for its child and replies with exactly what the child said. Wait for your subagent, then reply with exactly what it said.";
 export const OPENCODE_SUBAGENT_PROMPT =
   "Use the task tool exactly once. Delegate to the general subagent with this prompt: Respond exactly CHILD_OK. After the task completes, respond exactly PARENT_OK.";
 export const OPENCODE_BACKGROUND_WAKE_PROMPT =
   "Use the task tool once with background set to true to delegate to the general subagent with the prompt: Respond exactly CHILD_OK. As soon as it is launched, reply exactly PARENT_OK and end your turn without waiting for it.";
-export const SUBAGENT_CONTINUE_PROMPT =
-  "Spawn one subagent and have it reply exactly: initial subagent response";
-export const SUBAGENT_CONTINUE_PARENT_PROMPT =
-  "Have the same subagent you spawned earlier reply exactly: continued subagent response";
-export const SUBAGENT_CONTINUE_CHILD_PROMPT = "Reply exactly: continued subagent response";
 export const OPENCODE2_SIMPLE_PROMPT =
   "Think carefully step by step about whether 391 is prime, showing your reasoning, then answer in one short sentence.";
 export const OPENCODE2_TOOL_CALL_PROMPT =
@@ -261,7 +252,7 @@ export interface MaterializedOrchestratorFixtureInput {
   readonly projectionThreadIds: ReadonlyArray<ThreadId>;
 }
 
-export interface FixtureIds {
+interface FixtureIds {
   readonly threadId: ThreadId;
 }
 

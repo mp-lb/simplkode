@@ -1,9 +1,9 @@
-export interface ParsedCliArgs {
+interface ParsedCliArgs {
   readonly flags: Record<string, string | null>;
   readonly positionals: string[];
 }
 
-export interface ParseCliArgsOptions {
+interface ParseCliArgsOptions {
   readonly booleanFlags?: readonly string[];
   /** Flags that always take the next token as their value, even one starting with `--`. */
   readonly valueFlags?: readonly string[];

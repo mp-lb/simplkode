@@ -338,14 +338,14 @@ export function acpClientExecuteDisposition(
   return acpOperationDisposition(runtimePolicy, { kind: "execute", changedPaths: [] });
 }
 
-export interface AcpApprovalGrantInput {
+interface AcpApprovalGrantInput {
   /** The approved request's ACP tool kind, after ID-only requests take their tracked call's kind. */
   readonly toolKind: string;
   readonly scope: "session" | "turn";
   readonly turnKey: string;
 }
 
-export interface AcpClientPolicyGrants {
+interface AcpClientPolicyGrants {
   readonly recordApproval: (input: AcpApprovalGrantInput) => void;
   readonly allowsExecute: (turnKey: string | null) => boolean;
 }

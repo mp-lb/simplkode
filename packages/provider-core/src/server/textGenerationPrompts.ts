@@ -15,7 +15,7 @@ function policyInstruction(
   return trimmed ? ["", heading, limitSection(trimmed, 20_000)] : [];
 }
 
-export interface ThreadTitlePromptInput {
+interface ThreadTitlePromptInput {
   message: string;
   previousTitle?: string | undefined;
   attachments?: ReadonlyArray<ChatAttachment> | undefined;
