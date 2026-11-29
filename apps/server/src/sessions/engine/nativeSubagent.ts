@@ -1,6 +1,6 @@
 import type { ThreadId } from "@mp-lb/simplcode-contracts";
 import * as Effect from "effect/Effect";
-import * as ThreadManagementService from "../../orchestration-v2/ThreadManagementService.ts";
+import * as ThreadManagementService from "../../orchestration-v2/threads/ThreadManagementService.ts";
 import { nativeSubagentParent } from "./nativeSubagentParent.ts";
 import { nativeSubagentTask } from "./nativeSubagentTask.ts";
 

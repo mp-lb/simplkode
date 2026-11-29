@@ -12,8 +12,8 @@ import * as Effect from "effect/Effect";
 
 import { ClaudeOrchestratorReplayHarness } from "./ClaudeAdapterV2.testkit.ts";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import * as Orchestrator from "../Orchestrator.ts";
-import { userFacingDispatchErrorMessage } from "../UserFacingErrors.ts";
+import * as Orchestrator from "../commands/Orchestrator.ts";
+import { userFacingDispatchErrorMessage } from "../commands/UserFacingErrors.ts";
 import { provideDeterministicTestRuntime } from "./DeterministicRuntime.ts";
 import { subagentInput } from "./fixtures/subagent/input.ts";
 import { runOrchestratorV2Scenario } from "./OrchestratorScenario.ts";

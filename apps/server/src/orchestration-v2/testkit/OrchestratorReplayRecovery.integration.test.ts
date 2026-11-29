@@ -19,7 +19,7 @@ import {
   makeClaudeRestartReplayHarness,
 } from "./ClaudeAdapterV2.testkit.ts";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import * as EffectWorker from "../EffectWorker.ts";
+import * as EffectWorker from "../effects/EffectWorker.ts";
 import * as SqlitePersistence from "../../persistence/Sqlite.ts";
 import { provideDeterministicTestRuntime } from "./DeterministicRuntime.ts";
 import {

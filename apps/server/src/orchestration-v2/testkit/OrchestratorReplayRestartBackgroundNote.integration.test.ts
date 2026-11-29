@@ -14,9 +14,9 @@ import {
   makeClaudeRestartReplayHarness,
 } from "./ClaudeAdapterV2.testkit.ts";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import * as EffectWorker from "../EffectWorker.ts";
-import * as EventSink from "../EventSink.ts";
-import * as Orchestrator from "../Orchestrator.ts";
+import * as EffectWorker from "../effects/EffectWorker.ts";
+import * as EventSink from "../storage/EventSink.ts";
+import * as Orchestrator from "../commands/Orchestrator.ts";
 import * as SqlitePersistence from "../../persistence/Sqlite.ts";
 import { provideDeterministicTestRuntime } from "./DeterministicRuntime.ts";
 import { CLAUDE_BACKGROUND_SUBAGENT_AFTER_ROOT_PROMPT } from "./fixtures/claude_background_subagent_after_root/input.ts";

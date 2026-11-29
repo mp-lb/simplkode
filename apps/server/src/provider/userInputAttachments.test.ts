@@ -16,7 +16,7 @@ import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
 import * as ServerConfig from "../config.ts";
 import * as DocumentText from "./DocumentText.ts";
 import { extractDocumentText } from "./documentTextWorker.ts";
-import * as Cleanup from "../orchestration-v2/ResourceCleanupService.ts";
+import * as Cleanup from "../orchestration-v2/storage/ResourceCleanupService.ts";
 import * as NodeZlib from "node:zlib";
 import { appendUserInputAttachmentPaths } from "./userInputAttachments.ts";
 

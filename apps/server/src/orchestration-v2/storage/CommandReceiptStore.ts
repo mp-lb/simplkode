@@ -1,0 +1,155 @@
+import { CommandId, NonNegativeInt, ThreadId } from "@mp-lb/simplcode-contracts";
+import * as Context from "effect/Context";
+import * as DateTime from "effect/DateTime";
+import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
+import * as Schema from "effect/Schema";
+import * as OrchestrationCommandReceipts from "../../persistence/OrchestrationCommandReceipts.ts";
+
+class CommandReceiptStoreWriteError extends Schema.TaggedError<CommandReceiptStoreWriteError>()(
+  "CommandReceiptStoreWriteError",
+  {
+    commandId: CommandId,
+    cause: Schema.optional(Schema.Defect()),
+  },
+) {
+  override get message(): string {
+    return `Failed to write orchestration V2 command receipt ${this.commandId}.`;
+  }
+}
+
+class CommandReceiptStoreReadError extends Schema.TaggedError<CommandReceiptStoreReadError>()(
+  "CommandReceiptStoreReadError",
+  {
+    commandId: CommandId,
+    cause: Schema.optional(Schema.Defect()),
+  },
+) {
+  override get message(): string {
+    return `Failed to read orchestration V2 command receipt ${this.commandId}.`;
+  }
+}
+
+const CommandReceiptStoreV2Error = Schema.Union([
+  CommandReceiptStoreWriteError,
+  CommandReceiptStoreReadError,
+]);
+type CommandReceiptStoreV2Error = typeof CommandReceiptStoreV2Error.Type;
+
+const CommandReceiptV2Status = Schema.Literals(["accepted", "rejected"]);
+type CommandReceiptV2Status = typeof CommandReceiptV2Status.Type;
+
+export const CommandReceiptV2 = Schema.Struct({
+  commandId: CommandId,
+  threadId: ThreadId,
+  commandType: Schema.String,
+  acceptedAt: Schema.DateTimeUtc,
+  resultSequence: NonNegativeInt,
+  status: CommandReceiptV2Status,
+  error: Schema.NullOr(Schema.String),
+});
+export type CommandReceiptV2 = typeof CommandReceiptV2.Type;
+
+interface CommandReceiptStoreV2Shape {
+  readonly insertIfAbsent: (
+    receipt: CommandReceiptV2,
+  ) => Effect.Effect<boolean, CommandReceiptStoreV2Error>;
+  readonly upsert: (
+    receipt: CommandReceiptV2,
+  ) => Effect.Effect<void, CommandReceiptStoreV2Error>;
+  readonly getByCommandId: (
+    commandId: CommandId,
+  ) => Effect.Effect<Option.Option<CommandReceiptV2>, CommandReceiptStoreV2Error>;
+}
+
+export class CommandReceiptStoreV2 extends Context.Service<
+  CommandReceiptStoreV2,
+  CommandReceiptStoreV2Shape
+>()("t3/orchestration-v2/CommandReceiptStore/CommandReceiptStoreV2") {}
+
+const decodeReceipt = Schema.decodeUnknownEffect(
+  CommandReceiptV2.mapFields((fields) => ({
+    ...fields,
+    acceptedAt: Schema.DateTimeUtcFromString,
+  })),
+);
+function fromApplicationReceipt(receipt: OrchestrationCommandReceipts.OrchestrationCommandReceipt) {
+  return decodeReceipt({
+    commandId: receipt.commandId,
+    threadId: receipt.aggregateId,
+    commandType: receipt.commandType,
+    acceptedAt: receipt.acceptedAt,
+    resultSequence: receipt.resultSequence,
+    status: receipt.status,
+    error: receipt.error,
+  });
+}
+
+function toApplicationReceipt(
+  receipt: CommandReceiptV2,
+): OrchestrationCommandReceipts.OrchestrationCommandReceipt {
+  return {
+    commandId: receipt.commandId,
+    aggregateId: receipt.threadId,
+    commandType: receipt.commandType,
+    acceptedAt: DateTime.formatIso(receipt.acceptedAt),
+    resultSequence: receipt.resultSequence,
+    status: receipt.status,
+    error: receipt.error,
+  };
+}
+
+const layerBase: Layer.Layer<
+  CommandReceiptStoreV2,
+  never,
+  OrchestrationCommandReceipts.OrchestrationCommandReceiptRepository
+> = Layer.effect(
+  CommandReceiptStoreV2,
+  Effect.gen(function* () {
+    const receipts = yield* OrchestrationCommandReceipts.OrchestrationCommandReceiptRepository;
+
+    return CommandReceiptStoreV2.of({
+      insertIfAbsent: (receipt) =>
+        receipts.insertIfAbsent(toApplicationReceipt(receipt)).pipe(
+          Effect.mapError(
+            (cause) =>
+              new CommandReceiptStoreWriteError({
+                commandId: receipt.commandId,
+                cause,
+              }),
+          ),
+        ),
+      upsert: (receipt) =>
+        receipts.upsert(toApplicationReceipt(receipt)).pipe(
+          Effect.mapError(
+            (cause) =>
+              new CommandReceiptStoreWriteError({
+                commandId: receipt.commandId,
+                cause,
+              }),
+          ),
+        ),
+      getByCommandId: (commandId) =>
+        receipts.getByCommandId({ commandId }).pipe(
+          Effect.flatMap(
+            Option.match({
+              onNone: () => Effect.succeedNone,
+              onSome: (receipt) => fromApplicationReceipt(receipt).pipe(Effect.asSome),
+            }),
+          ),
+          Effect.mapError(
+            (cause) =>
+              new CommandReceiptStoreReadError({
+                commandId,
+                cause,
+              }),
+          ),
+        ),
+    } satisfies CommandReceiptStoreV2Shape);
+  }),
+);
+
+export const layer = layerBase.pipe(Layer.provide(OrchestrationCommandReceipts.layer));
+
+export const layerFromApplicationReceipts = layerBase;

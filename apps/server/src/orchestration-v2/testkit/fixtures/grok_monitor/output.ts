@@ -3,7 +3,7 @@ import type { ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
 import { derivePendingBackgroundWork } from "@mp-lb/simplcode-shared/orchestrationV2PendingBackgroundWork";
 
 import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
-import { cancelledTurnItemWork } from "../../../RestartBackgroundNote.ts";
+import { cancelledTurnItemWork } from "../../../recovery/RestartBackgroundNote.ts";
 import {
   assertBaseProjection,
   assertSemanticProjectionIntegrity,

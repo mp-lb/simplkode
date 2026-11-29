@@ -12,10 +12,10 @@ import * as Schema from "effect/Schema";
 
 import * as ServerConfig from "./config.ts";
 import { flushCompileCache } from "./compileCache.ts";
-import * as EffectWorker from "./orchestration-v2/EffectWorker.ts";
-import * as Orchestrator from "./orchestration-v2/Orchestrator.ts";
-import * as ProviderRuntimeRecovery from "./orchestration-v2/ProviderRuntimeRecoveryService.ts";
-import * as ProviderSessionManager from "./orchestration-v2/ProviderSessionManager.ts";
+import * as EffectWorker from "./orchestration-v2/effects/EffectWorker.ts";
+import * as Orchestrator from "./orchestration-v2/commands/Orchestrator.ts";
+import * as ProviderRuntimeRecovery from "./orchestration-v2/recovery/ProviderRuntimeRecoveryService.ts";
+import * as ProviderSessionManager from "./orchestration-v2/providerSessions/ProviderSessionManager.ts";
 import * as ServerLifecycleEvents from "./serverLifecycleEvents.ts";
 import * as ServerSettings from "./serverSettings.ts";
 import { forkParkedFiber } from "./serverActivation.ts";

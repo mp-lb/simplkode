@@ -1,8 +1,8 @@
 import type { ThreadId } from "@mp-lb/simplcode-contracts";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
-import * as ThreadManagementService from "../../orchestration-v2/ThreadManagementService.ts";
-import * as ThreadViewers from "../../orchestration-v2/ThreadViewers.ts";
+import * as ThreadManagementService from "../../orchestration-v2/threads/ThreadManagementService.ts";
+import * as ThreadViewers from "../../orchestration-v2/threads/ThreadViewers.ts";
 
 /**
  * Emits whenever a thread's stored events move past `afterSequence`. While it

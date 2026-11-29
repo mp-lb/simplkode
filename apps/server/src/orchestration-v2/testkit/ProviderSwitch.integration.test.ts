@@ -34,7 +34,7 @@ import * as Stream from "effect/Stream";
 import * as Schema from "effect/Schema";
 
 import * as SqlitePersistence from "../../persistence/Sqlite.ts";
-import { CommandPolicyCapabilityUnsupportedError } from "../CommandPolicy.ts";
+import { CommandPolicyCapabilityUnsupportedError } from "../commands/CommandPolicy.ts";
 import {
   ClaudeAgentSdkQueryRunnerError,
   ClaudeAppendSystemPromptFileError,
@@ -43,13 +43,13 @@ import {
 } from "@mp-lb/simplcode-provider-claude/server/adapter";
 import { FullProviderCapabilitiesV2 } from "./FullProviderCapabilities.ts";
 import { AcpProviderCapabilitiesV2 } from "@mp-lb/simplcode-provider-acp/server/adapter";
-import * as EventSink from "../EventSink.ts";
-import * as Orchestrator from "../Orchestrator.ts";
-import * as EffectWorker from "../EffectWorker.ts";
+import * as EventSink from "../storage/EventSink.ts";
+import * as Orchestrator from "../commands/Orchestrator.ts";
+import * as EffectWorker from "../effects/EffectWorker.ts";
 import { modelSelectionsEqual } from "@mp-lb/simplcode-shared/model";
-import * as EffectOutbox from "../EffectOutbox.ts";
-import * as ProviderAdapterRegistry from "../ProviderAdapterRegistry.ts";
-import * as ProviderSessionManager from "../ProviderSessionManager.ts";
+import * as EffectOutbox from "../effects/EffectOutbox.ts";
+import * as ProviderAdapterRegistry from "../providerSessions/ProviderAdapterRegistry.ts";
+import * as ProviderSessionManager from "../providerSessions/ProviderSessionManager.ts";
 import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
 import { CLAUDE_MODEL_SELECTION, GROK_MODEL_SELECTION } from "./fixtures/shared.ts";
 import * as ProviderReplayHarness from "./ProviderReplayHarness.ts";

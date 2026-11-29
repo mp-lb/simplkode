@@ -29,7 +29,7 @@ import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator"
 import * as ProviderInstallationGate from "@mp-lb/simplcode-provider-core/server/ProviderInstallationGate";
 import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
 import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
-import * as ProviderAdapterRegistry from "../ProviderAdapterRegistry.ts";
+import * as ProviderAdapterRegistry from "../providerSessions/ProviderAdapterRegistry.ts";
 import {
   makeReplayServerConfig,
   type OrchestratorV2ProviderReplayHarness,

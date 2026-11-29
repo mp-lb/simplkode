@@ -66,7 +66,7 @@ import * as AuthHttp from "./auth/http.ts";
 import * as ServerSecretStore from "./auth/ServerSecretStore.ts";
 import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
 import * as RuntimeLayer from "./orchestration-v2/runtimeLayer.ts";
-import * as ThreadViewers from "./orchestration-v2/ThreadViewers.ts";
+import * as ThreadViewers from "./orchestration-v2/threads/ThreadViewers.ts";
 import { makePersistedServerRuntimeState } from "./serverRuntimeState.ts";
 import * as NetService from "@mp-lb/simplcode-shared/Net";
 import * as ServerActivation from "./serverActivation.ts";
