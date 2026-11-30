@@ -86,12 +86,18 @@ const client = {
   providers: () => Stream.make([]),
 } as unknown as SessionsClient
 
+// The app's streams the session view follows (labels, tags, drafts), empty.
+const app = new Proxy(
+  {},
+  { get: () => () => Stream.make([]) }
+) as unknown as AppClient
+
 function Harness() {
   const [trail, setTrail] = useState<ReadonlyArray<SessionId>>([])
 
   return (
     <sessionsConnectionContext.Provider
-      value={{ client, app: {} as AppClient, httpBaseUrl: "" }}
+      value={{ client, app, httpBaseUrl: "" }}
     >
       <SessionWithSubagents
         id={parentId}

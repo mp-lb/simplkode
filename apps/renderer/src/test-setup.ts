@@ -19,3 +19,9 @@ globalThis.ResizeObserver ??= class {
   unobserve() {}
   disconnect() {}
 }
+
+// jsdom has no Web Animations API; Base UI's scroll area asks for animations.
+if (!("getAnimations" in Element.prototype))
+  Object.defineProperty(Element.prototype, "getAnimations", {
+    value: () => [],
+  })
