@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { cycleTag, matchesTagFilter, noTagFilter } from "./tagFilter"
+import { matchesTagFilter, noTagFilter, toggleTag } from "./tagFilter"
 
 const chat = ["bug", "client-x"]
 
@@ -35,13 +35,27 @@ describe("matchesTagFilter", () => {
   })
 })
 
-describe("cycleTag", () => {
-  it("goes off, included, excluded, off", () => {
-    const included = cycleTag(noTagFilter, "bug")
-    expect(included.included).toEqual(["bug"])
-    const excluded = cycleTag(included, "bug")
-    expect(excluded).toMatchObject({ included: [], excluded: ["bug"] })
-    expect(cycleTag(excluded, "bug")).toMatchObject({
+describe("toggleTag", () => {
+  it("shows on click and turns off on another", () => {
+    const shown = toggleTag(noTagFilter, "bug", false)
+    expect(shown.included).toEqual(["bug"])
+    expect(toggleTag(shown, "bug", false)).toMatchObject({ included: [] })
+  })
+
+  it("hides on shift-click, from off or shown, and turns off on another", () => {
+    const hidden = toggleTag(noTagFilter, "bug", true)
+    expect(hidden).toMatchObject({ included: [], excluded: ["bug"] })
+    expect(toggleTag(hidden, "bug", true)).toMatchObject({ excluded: [] })
+    const shown = toggleTag(noTagFilter, "bug", false)
+    expect(toggleTag(shown, "bug", true)).toMatchObject({
+      included: [],
+      excluded: ["bug"],
+    })
+  })
+
+  it("turns a hidden tag off on a plain click", () => {
+    const hidden = toggleTag(noTagFilter, "bug", true)
+    expect(toggleTag(hidden, "bug", false)).toMatchObject({
       included: [],
       excluded: [],
     })

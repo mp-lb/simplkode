@@ -32,16 +32,27 @@ export function matchesTagFilter(
     : filter.included.some((tag) => tags.includes(tag))
 }
 
-/** A tag's next state when its chip is clicked: off, then included, then excluded. */
-export function cycleTag(filter: TagFilter, tag: string): TagFilter {
-  const without = {
-    included: filter.included.filter((other) => other !== tag),
-    excluded: filter.excluded.filter((other) => other !== tag),
-  }
+/**
+ * A tag's next state when its chip is clicked: a click shows it (or turns it
+ * off), a shift-click hides it (or turns that off). A plain click on a
+ * hidden tag turns it off.
+ */
+export function toggleTag(
+  filter: TagFilter,
+  tag: string,
+  hide: boolean
+): TagFilter {
+  const included = filter.included.filter((other) => other !== tag)
+  const excluded = filter.excluded.filter((other) => other !== tag)
+  const wasShown = filter.included.includes(tag)
+  const wasHidden = filter.excluded.includes(tag)
 
-  if (filter.included.includes(tag))
-    return { ...filter, ...without, excluded: [...without.excluded, tag] }
-  if (filter.excluded.includes(tag)) return { ...filter, ...without }
+  if (hide)
+    return wasHidden
+      ? { ...filter, included, excluded }
+      : { ...filter, included, excluded: [...excluded, tag] }
 
-  return { ...filter, ...without, included: [...without.included, tag] }
+  return wasShown || wasHidden
+    ? { ...filter, included, excluded }
+    : { ...filter, included: [...included, tag], excluded }
 }

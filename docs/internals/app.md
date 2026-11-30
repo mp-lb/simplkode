@@ -69,9 +69,9 @@ Each row's menu snoozes (1 hour, 3 hours, tomorrow morning, next week), pins or 
 
 ### Filtering by tag
 
-The toolbar's filter button (there once some chat has a tag) opens the tag filter at the top of the sidebar. Each tag is a chip that cycles off → shown (filled) → hidden (struck through): a chat shows when it has none of the hidden tags and, if any are shown, any of them, or all of them once two or more are shown and **All of them** is picked. So "bug but not wip" is one shown tag and one hidden one. Drafts have no tags, so the filter leaves them alone.
+The toolbar's filter button (there once some chat has a tag) opens the tag filter at the top of the sidebar. Clicking a tag shows chats with it (filled); shift-clicking hides chats with it (struck through), since excluding is the rarer need. Clicking again turns a tag off. A chat shows when it has none of the hidden tags and, if any are shown, any of them, or all of them once two or more are shown and **All of them** is picked. Drafts have no tags, so the filter leaves them alone.
 
-While the filter is on and its panel closed, a strip at the top of the sidebar says what it shows ("Showing bug · not wip") with a button to clear it, and the toolbar's filter button is lit, so chats never go missing without a reason in sight. The filter is remembered on this machine (`sidebar/tagFilterAtom.ts`); a picked tag no chat has any more stops filtering.
+The panel stays open while it filters: its one button reads **Clear** then, and clearing is the only way to close it, so chats never go missing out of sight. With nothing picked it reads **Close**. The filter is remembered on this machine (`sidebar/tagFilterAtom.ts`); a picked tag no chat has any more stops filtering.
 
 ### Focus
 

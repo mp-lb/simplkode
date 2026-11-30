@@ -13,7 +13,6 @@ import { useAllTags } from "../tags/useAllTags"
 import { isFiltering, matchesTagFilter, type TagFilter } from "./tagFilter"
 import { tagFilterAtom } from "./tagFilterAtom"
 import { TagFilterPanel } from "./TagFilterPanel"
-import { TagFilterStrip } from "./TagFilterStrip"
 import { archiveSessionAtom } from "./archiveSessionAtom"
 import { DraftRow } from "./DraftRow"
 import { SessionRow } from "./SessionRow"
@@ -230,10 +229,9 @@ export function SessionSidebar({
       className="group/chats w-full border-r-0 bg-background outline-none"
     >
       <SidebarContent className="gap-0 overflow-hidden">
-        {allTags.length > 0 && tagFilterState.open ? (
-          <TagFilterPanel tags={allTags} />
-        ) : isFiltering(filter) ? (
-          <TagFilterStrip filter={filter} />
+        {/* Open while it filters: clearing is the only way to close it. */}
+        {allTags.length > 0 && (tagFilterState.open || isFiltering(filter)) ? (
+          <TagFilterPanel tags={allTags} filtering={isFiltering(filter)} />
         ) : null}
         <ScrollArea className="min-h-0 flex-1">
           {shown.map(({ id, title }) => (

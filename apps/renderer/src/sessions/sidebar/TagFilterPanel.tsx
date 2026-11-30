@@ -1,31 +1,40 @@
 import { useAtom } from "jotai"
-import { X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { cycleTag, isFiltering, noTagFilter } from "./tagFilter"
+import { noTagFilter, toggleTag } from "./tagFilter"
 import { tagFilterAtom } from "./tagFilterAtom"
 
 /**
- * The tag filter, at the top of the sidebar while open: each tag is a chip
- * that cycles off → shown (filled) → hidden (struck through). With two or
+ * The tag filter, at the top of the sidebar while open: clicking a tag's
+ * chip shows chats with it (filled); shift-clicking hides them (struck
+ * through). With two or
  * more shown, All or Any says whether chats need all of them or one.
  */
-export function TagFilterPanel({ tags }: { tags: ReadonlyArray<string> }) {
+export function TagFilterPanel({
+  tags,
+  filtering,
+}: {
+  tags: ReadonlyArray<string>
+  /** Whether any tag currently filters; the panel stays open until it's cleared. */
+  filtering: boolean
+}) {
   const [state, setState] = useAtom(tagFilterAtom)
   const included = state.included.filter((tag) => tags.includes(tag))
 
   return (
     <div className="flex flex-col gap-2 border-b px-3 py-2">
       <div className="flex items-center gap-1 text-xs text-muted-foreground">
-        <span>Click a tag to show it, again to hide it</span>
+        <span>Click a tag to show it, shift-click to hide it</span>
+        {/* Clearing is the only way to close it while it filters. */}
         <Button
-          size="icon-xs"
+          size="xs"
           variant="ghost"
           className="ml-auto"
-          aria-label="Close the tag filter"
-          onClick={() => setState((current) => ({ ...current, open: false }))}
+          onClick={() =>
+            setState((current) => ({ ...current, ...noTagFilter, open: false }))
+          }
         >
-          <X />
+          {filtering ? "Clear" : "Close"}
         </Button>
       </div>
       <div className="flex flex-wrap gap-1">
@@ -40,10 +49,12 @@ export function TagFilterPanel({ tags }: { tags: ReadonlyArray<string> }) {
               variant={shown ? "default" : hidden ? "destructive" : "outline"}
               aria-label={`${tag}: ${shown ? "shown" : hidden ? "hidden" : "not filtered"}`}
               className={cn(hidden && "line-through")}
-              onClick={() =>
+              onClick={(event) =>
                 setState((current) => ({
                   ...current,
-                  ...cycleTag(current, tag),
+                  ...toggleTag(current, tag, event.shiftKey),
+                  // Deselecting everything later leaves it open.
+                  open: true,
                 }))
               }
             >
@@ -52,38 +63,20 @@ export function TagFilterPanel({ tags }: { tags: ReadonlyArray<string> }) {
           )
         })}
       </div>
-      {included.length >= 2 || isFiltering(state) ? (
+      {included.length >= 2 ? (
         <div className="flex items-center gap-1">
-          {included.length >= 2 ? (
-            <>
-              <span className="text-xs text-muted-foreground">
-                Show chats with
-              </span>
-              {(["any", "all"] as const).map((match) => (
-                <Button
-                  key={match}
-                  size="xs"
-                  variant={state.match === match ? "secondary" : "ghost"}
-                  aria-pressed={state.match === match}
-                  onClick={() => setState((current) => ({ ...current, match }))}
-                >
-                  {match === "any" ? "Any of them" : "All of them"}
-                </Button>
-              ))}
-            </>
-          ) : null}
-          {isFiltering(state) ? (
+          <span className="text-xs text-muted-foreground">Show chats with</span>
+          {(["any", "all"] as const).map((match) => (
             <Button
+              key={match}
               size="xs"
-              variant="ghost"
-              className="ml-auto text-muted-foreground"
-              onClick={() =>
-                setState((current) => ({ ...current, ...noTagFilter }))
-              }
+              variant={state.match === match ? "secondary" : "ghost"}
+              aria-pressed={state.match === match}
+              onClick={() => setState((current) => ({ ...current, match }))}
             >
-              Clear
+              {match === "any" ? "Any of them" : "All of them"}
             </Button>
-          ) : null}
+          ))}
         </div>
       ) : null}
     </div>

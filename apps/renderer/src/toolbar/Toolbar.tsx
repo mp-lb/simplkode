@@ -53,8 +53,12 @@ export function Toolbar() {
       {hasTags ? (
         <ToolbarButton
           label={filtering ? "Filter by tag (on)" : "Filter by tag"}
+          // While it filters, the panel stays open; only Clear closes it.
           onClick={() =>
-            setTagFilter((current) => ({ ...current, open: !current.open }))
+            setTagFilter((current) => ({
+              ...current,
+              open: isFiltering(current) ? true : !current.open,
+            }))
           }
         >
           <ListFilter className={filtering ? "text-primary" : undefined} />
