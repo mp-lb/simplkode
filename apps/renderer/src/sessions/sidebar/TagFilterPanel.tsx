@@ -23,7 +23,8 @@ export function TagFilterPanel({
   const included = state.included.filter((tag) => tags.includes(tag))
 
   return (
-    <div className="flex flex-col gap-2 border-b px-3 py-2">
+    // No line underneath: it heads the sections it filters.
+    <div className="flex flex-col gap-2 px-3 pt-2 pb-1">
       <div className="flex items-start gap-1">
         <div className="flex min-w-0 flex-1 flex-wrap gap-1">
           {tags.map((tag) => {

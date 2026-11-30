@@ -53,23 +53,25 @@ Planned: a tool agents call to create drafts (a task written up for you to revie
 
 ## The sidebar
 
-Sessions and drafts sit under six headings. Each heading expands and collapses, and the app remembers which are collapsed (archived starts collapsed). Empty headings other than idle are hidden.
+The sidebar has two halves. The top is always shown and never filtered: chats **waiting for input** (blocked on an approval or a question), then **pinned** chats. Below a divider come the rest (drafts, idle, working, snoozed and archived), which the tag filter (opening at the top of that half) applies to. Each heading expands and collapses, and the app remembers which are collapsed (archived starts collapsed). Empty headings other than idle are hidden.
 
-| Section  | Holds                                                                               | Order                      |
-| -------- | ----------------------------------------------------------------------------------- | -------------------------- |
-| Pinned   | Pinned sessions, even if running                                                    | Order pinned               |
-| Idle     | Everything else, including sessions waiting for an answer or whose last turn failed | Most recently active first |
-| Working  | Sessions whose agent is running                                                     | Most recently active first |
-| Snoozed  | Sessions whose snooze hasn't ended, even if running                                 | Soonest to wake first      |
-| Archived | Archived sessions, even if running                                                  | Most recently active first |
+| Section           | Holds                                                      | Order                      |
+| ----------------- | ---------------------------------------------------------- | -------------------------- |
+| Waiting for input | Sessions blocked on the user, even if pinned               | Most recently active first |
+| Pinned            | Pinned sessions, even if running                           | Order pinned               |
+| Drafts            | Drafts of new chats (see [Drafts](#drafts))                | Most recently edited first |
+| Idle              | Everything else, including sessions whose last turn failed | Most recently active first |
+| Working           | Sessions whose agent is running                            | Most recently active first |
+| Snoozed           | Sessions whose snooze hasn't ended, even if running        | Soonest to wake first      |
+| Archived          | Archived sessions, even if running                         | Most recently active first |
 
-A session goes to the first section that fits, in the order archived, pinned, snoozed, working, idle. The sidebar wakes itself when the next snooze ends, so the session moves back without a refresh.
+A session goes to the first section that fits, in the order archived, snoozed, waiting, pinned, working, idle. The sidebar wakes itself when the next snooze ends, so the session moves back without a refresh.
 
 Each row's menu snoozes (1 hour, 3 hours, tomorrow morning, next week), pins or unpins, and archives or unarchives the session; `p` pins or unpins the selected chat, and `t` edits its tags. With the keyboard, `mod+a` archives the selected chat at once, or unarchives an archived one; the modifier keeps it from happening by accident, so there's no confirmation. Archiving moves the selection to the next chat outside the archive first.
 
 ### Filtering by tag
 
-The toolbar's filter button (there once some chat has a tag) opens the tag filter at the top of the sidebar. Tags work like tabs: clicking one shows just that tag (clicking it again, while it's the only one picked, clears the filter); ⌘-click (Ctrl-click elsewhere) adds a tag or takes it out, as multi-select does in Finder; shift-click hides chats with a tag (struck through) or stops hiding them. A chat shows when it has none of the hidden tags and, if any are shown, any of them, or all of them once two or more are shown and **All of them** is picked. Drafts have no tags, so the filter leaves them alone.
+The toolbar's filter button (there once some chat has a tag) opens the tag filter at the top of the sidebar's lower half; waiting and pinned chats aren't filtered. Tags work like tabs: clicking one shows just that tag (clicking it again, while it's the only one picked, clears the filter); ⌘-click (Ctrl-click elsewhere) adds a tag or takes it out, as multi-select does in Finder; shift-click hides chats with a tag (struck through) or stops hiding them. A chat shows when it has none of the hidden tags and, if any are shown, any of them, or all of them once two or more are shown and **All of them** is picked. Drafts have no tags, so the filter leaves them alone.
 
 The panel stays open while it filters: its one button reads **Clear** then, and clearing is the only way to close it, so chats never go missing out of sight. With nothing picked it reads **Close**. The filter is remembered on this machine (`sidebar/tagFilterAtom.ts`); a picked tag no chat has any more stops filtering.
 

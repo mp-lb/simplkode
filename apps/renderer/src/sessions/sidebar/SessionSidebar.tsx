@@ -1,4 +1,4 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
 import { useAtomValue, useSetAtom } from "jotai"
 import { useEffect, useLayoutEffect, useRef } from "react"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -34,8 +34,14 @@ type SessionSidebarProps = {
   onSelectDraft: (id: string) => void
 }
 
-const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
+// The top of the sidebar: always shown, and never filtered by tag.
+const TOP: ReadonlyArray<{ id: SectionId; title: string }> = [
+  { id: "waiting", title: "Waiting for input" },
   { id: "pinned", title: "Pinned" },
+]
+
+// The rest, below a divider, which the tag filter applies to.
+const REST: ReadonlyArray<{ id: SectionId; title: string }> = [
   { id: "drafts", title: "Drafts" },
   { id: "idle", title: "Idle" },
   { id: "working", title: "Working" },
@@ -72,11 +78,20 @@ export function SessionSidebar({
   const labels = useSessionLabels()
   const now = useNow((now) => nextWake(labels, now))
 
-  const sessions = useSessionList().filter((session) =>
-    shows(labels.get(session.id)?.tags ?? [])
-  )
+  const sorted = sortIntoSections(useSessionList(), labels, now)
 
-  const sections = sortIntoSections(sessions, labels, now)
+  // The tag filter applies to the sections below the divider only.
+  const sections: Record<SectionId, ReadonlyArray<Session>> = {
+    ...sorted,
+    ...Object.fromEntries(
+      REST.map(({ id }) => [
+        id,
+        sorted[id].filter((session) =>
+          shows(labels.get(session.id)?.tags ?? [])
+        ),
+      ])
+    ),
+  }
 
   const drafts = [...(useDrafts().byId?.values() ?? [])]
     // Drafts have no tags; the filter leaves them alone, so none go missing.
@@ -99,9 +114,13 @@ export function SessionSidebar({
   const { collapsed, setCollapsed, toggle } = useCollapsedSections()
   const connection = useSessionsConnection()
 
-  const shown = SECTIONS.filter(
+  const shownTop = TOP.filter(({ id }) => rows(id).length > 0)
+
+  const shownRest = REST.filter(
     ({ id }) => id === "idle" || rows(id).length > 0
   )
+
+  const shown = [...shownTop, ...shownRest]
 
   const sectionOf = (id: string | null) =>
     shown.find((section) => id !== null && rows(section.id).includes(id))?.id ??
@@ -227,6 +246,43 @@ export function SessionSidebar({
         ?.scrollIntoView({ block: "nearest" })
   }, [selected])
 
+  const renderSection = ({ id, title }: { id: SectionId; title: string }) => (
+    <SidebarSection
+      key={id}
+      title={title}
+      count={rows(id).length}
+      collapsed={!isOpen(id)}
+      onToggle={() => toggleSection(id)}
+    >
+      {id === "drafts"
+        ? drafts.map((draft) => (
+            <DraftRow
+              key={draft.id}
+              draft={draft}
+              selected={draft.id === selectedDraftId}
+              onSelect={() => onSelectDraft(draft.id)}
+              // Deleting the open draft leaves a fresh new chat.
+              onDeleted={() => {
+                if (draft.id === selectedDraftId) onSelect(null)
+              }}
+            />
+          ))
+        : null}
+      {sections[id].map((session) => (
+        <SessionRow
+          key={session.id}
+          session={session}
+          hasDraft={replyDrafts.has(session.id)}
+          onArchive={() => archiveSession(session.id)}
+          labels={labels.get(session.id)}
+          now={now}
+          selected={session.id === selectedId}
+          onSelect={() => onSelect(session.id)}
+        />
+      ))}
+    </SidebarSection>
+  )
+
   return (
     <Sidebar
       collapsible="none"
@@ -238,47 +294,16 @@ export function SessionSidebar({
       className="group/chats w-full border-r-0 bg-background outline-none"
     >
       <SidebarContent className="gap-0 overflow-hidden">
-        {/* Open while it filters: clearing is the only way to close it. */}
-        {allTags.length > 0 && (tagFilterState.open || isFiltering(filter)) ? (
-          <TagFilterPanel tags={allTags} filtering={isFiltering(filter)} />
-        ) : null}
         <ScrollArea className="min-h-0 flex-1">
-          {shown.map(({ id, title }) => (
-            <SidebarSection
-              key={id}
-              title={title}
-              count={rows(id).length}
-              collapsed={!isOpen(id)}
-              onToggle={() => toggleSection(id)}
-            >
-              {id === "drafts"
-                ? drafts.map((draft) => (
-                    <DraftRow
-                      key={draft.id}
-                      draft={draft}
-                      selected={draft.id === selectedDraftId}
-                      onSelect={() => onSelectDraft(draft.id)}
-                      // Deleting the open draft leaves a fresh new chat.
-                      onDeleted={() => {
-                        if (draft.id === selectedDraftId) onSelect(null)
-                      }}
-                    />
-                  ))
-                : null}
-              {sections[id].map((session) => (
-                <SessionRow
-                  key={session.id}
-                  session={session}
-                  hasDraft={replyDrafts.has(session.id)}
-                  onArchive={() => archiveSession(session.id)}
-                  labels={labels.get(session.id)}
-                  now={now}
-                  selected={session.id === selectedId}
-                  onSelect={() => onSelect(session.id)}
-                />
-              ))}
-            </SidebarSection>
-          ))}
+          {shownTop.map(renderSection)}
+          {shownTop.length > 0 ? <div className="mt-2 border-t" /> : null}
+          {/* Tops the filtered half. Open while it filters: clearing is the
+              only way to close it. */}
+          {allTags.length > 0 &&
+          (tagFilterState.open || isFiltering(filter)) ? (
+            <TagFilterPanel tags={allTags} filtering={isFiltering(filter)} />
+          ) : null}
+          {shownRest.map(renderSection)}
         </ScrollArea>
       </SidebarContent>
     </Sidebar>

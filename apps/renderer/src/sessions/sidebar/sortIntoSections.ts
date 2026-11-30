@@ -7,8 +7,8 @@ type Sections = Record<SectionId, ReadonlyArray<Session>>
 
 /**
  * Sorts sessions into the sidebar's sections, as T3 Code does: archived
- * first, then pinned, snoozed, working (the agent is running), and the rest
- * are idle. `sessions` arrive most recently active first, and keep that
+ * first, then snoozed, waiting (for the user's input), pinned, working (the
+ * agent is running), and the rest are idle. `sessions` arrive most recently active first, and keep that
  * order, except pinned sessions, which keep the order they were pinned in,
  * and snoozed ones, which wake soonest first.
  */
@@ -18,6 +18,7 @@ export function sortIntoSections(
   now: number
 ): Sections {
   const sections: Record<SectionId, Session[]> = {
+    waiting: [],
     pinned: [],
     // Drafts aren't sessions; the sidebar lists them itself.
     drafts: [],
@@ -30,15 +31,18 @@ export function sortIntoSections(
   for (const session of sessions) {
     const label = labels.get(session.id)
 
+    // Waiting comes before pinned: a chat that needs the user shows there.
     const section: SectionId = label?.archived
       ? "archived"
-      : label?.pinnedAt
-        ? "pinned"
-        : isSnoozed(label, now)
-          ? "snoozed"
-          : session.status === "running"
-            ? "working"
-            : "idle"
+      : isSnoozed(label, now)
+        ? "snoozed"
+        : session.status === "waiting"
+          ? "waiting"
+          : label?.pinnedAt
+            ? "pinned"
+            : session.status === "running"
+              ? "working"
+              : "idle"
 
     sections[section].push(session)
   }
