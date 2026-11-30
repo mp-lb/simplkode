@@ -109,7 +109,8 @@ export function MessageComposer({
       <Textarea
         ref={ref}
         aria-label="Message"
-        className="max-h-60 min-h-12 resize-none border-0 shadow-none focus-visible:ring-0"
+        // The same text size and padding as a sent message.
+        className="max-h-60 min-h-12 resize-none border-0 px-3 py-2 text-sm shadow-none focus-visible:ring-0 md:text-sm"
         placeholder={placeholder}
         value={text}
         disabled={disabled}

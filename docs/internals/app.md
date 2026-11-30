@@ -55,7 +55,7 @@ A toolbar runs across the top of the window, under a dev build's banner. It hold
 Shortcuts use [react-hotkeys-hook](https://react-hotkeys-hook.vercel.app). `mod` is ⌘ on macOS and Ctrl elsewhere. Every shortcut is listed once, in `apps/renderer/src/shortcuts/shortcuts.ts`, which both the handlers and the shortcuts dialog read; add new ones there.
 
 - **Anywhere** (even while typing): focus the sidebar (`mod+1`) or the chat (`mod+2`), new chat (`mod+n`), show shortcuts (`mod+/`), settings (`mod+,`).
-- **In the sidebar**, while it has focus: `j`/`k` (or the arrows) move between chats, opening each; Tab and Shift+Tab move between sections, opening a collapsed one; `a` archives the chat once Enter confirms (or unarchives an archived one); Enter or `l` goes to the chat.
+- **In the sidebar**, while it has focus: `j`/`k` (or the arrows) move between chats, opening each, and carry on into collapsed sections; Tab and Shift+Tab move between sections. A collapsed section shows as open while one of its chats is selected, and folds again when the selection leaves it; `a` archives the chat once Enter confirms (or unarchives an archived one); Enter or `l` goes to the chat.
 - **In the chat**: Escape goes back to the sidebar. Otherwise the chat is for typing.
 
 ## Importing from T3 Code

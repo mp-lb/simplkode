@@ -36,7 +36,8 @@ const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
  * Every session under collapsible headings (active, working, snoozed and
  * archived), and a way to start one. Empty sections other than
  * active hide. While it has focus, j and k move between chats, Tab between
- * sections, and a archives the selected chat once Enter confirms it.
+ * sections, and a archives the selected chat once Enter confirms it. Moving
+ * into a collapsed section shows it while a chat in it is selected.
  */
 export function SessionSidebar({ selectedId, onSelect }: SessionSidebarProps) {
   const sessions = useSessionList()
@@ -55,10 +56,14 @@ export function SessionSidebar({ selectedId, onSelect }: SessionSidebarProps) {
     shown.find((section) => sections[section.id].some((s) => s.id === id))
       ?.id ?? null
 
+  // A collapsed section shows as open while one of its chats is selected.
+  const selectedSection = sectionOf(selectedId)
+  const isOpen = (id: SectionId) => !collapsed.has(id) || id === selectedSection
+
+  // Every chat in sidebar order, collapsed sections included: moving into one
+  // shows it until the selection moves out.
   const listed = () =>
-    shown
-      .filter(({ id }) => !collapsed.has(id))
-      .flatMap(({ id }) => sections[id].map((session) => session.id))
+    shown.flatMap(({ id }) => sections[id].map((session) => session.id))
 
   const archive = (id: SessionId, archived: boolean) => {
     if (connection) void callSessions(connection.app.archive({ id, archived }))
@@ -91,9 +96,7 @@ export function SessionSidebar({ selectedId, onSelect }: SessionSidebarProps) {
         step
       )
 
-      if (!target) return
-      if (collapsed.has(target)) toggle(target)
-      onSelect(sections[target][0]!.id)
+      if (target) onSelect(sections[target][0]!.id)
     },
     // An archived chat comes back at once; archiving asks first.
     archive: () => {
@@ -139,7 +142,7 @@ export function SessionSidebar({ selectedId, onSelect }: SessionSidebarProps) {
               key={id}
               title={title}
               count={sections[id].length}
-              collapsed={collapsed.has(id)}
+              collapsed={!isOpen(id)}
               onToggle={() => toggle(id)}
             >
               {sections[id].map((session) => (
