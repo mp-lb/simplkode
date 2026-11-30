@@ -31,6 +31,14 @@ export const toTranscript = (
   const { thread } = projection;
   const requests = toPendingRequests(projection);
   const busyRun = projection.runs.find((run) => busyStatuses.has(run.status));
+  // The thread list reports its latest run's status; so does the transcript.
+  const latestRun = projection.runs.reduce<
+    (typeof projection.runs)[number] | undefined
+  >(
+    (latest, run) =>
+      latest === undefined || run.ordinal > latest.ordinal ? run : latest,
+    undefined,
+  );
 
   return {
     session: {
@@ -38,7 +46,10 @@ export const toTranscript = (
       title: thread.title,
       status:
         subagentStatus === null
-          ? toSessionStatus(busyRun?.status ?? "idle", requests.length > 0)
+          ? toSessionStatus(
+              busyRun?.status ?? latestRun?.status ?? "idle",
+              requests.length > 0,
+            )
           : toSubagentSessionStatus(subagentStatus, requests.length > 0),
       model: toModelChoice(thread.modelSelection),
       access: runtimeModeToAccess(thread.runtimeMode),

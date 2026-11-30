@@ -97,12 +97,34 @@ export const toEntry = (
           .join("\n"),
       );
     case "error":
-      return {
-        ...base,
-        type: "notice",
-        tone: "error",
-        text: item.failure.message,
-      };
+      // A provider retrying a failed request is still working: say so, and
+      // show an error only once it gives up.
+      return item.retry !== undefined && item.status === "running"
+        ? {
+            ...base,
+            type: "notice",
+            tone: "info",
+            text: `${item.failure.message} Retrying (attempt ${item.retry.attempt}${
+              item.retry.maxAttempts === null
+                ? ""
+                : ` of ${item.retry.maxAttempts}`
+            })…`,
+          }
+        : item.retry !== undefined && item.status === "completed"
+          ? {
+              ...base,
+              type: "notice",
+              tone: "info",
+              text: `Recovered after ${item.retry.attempt} ${
+                item.retry.attempt === 1 ? "retry" : "retries"
+              }.`,
+            }
+          : {
+              ...base,
+              type: "notice",
+              tone: "error",
+              text: item.failure.message,
+            };
     case "system_notice":
       return {
         ...base,

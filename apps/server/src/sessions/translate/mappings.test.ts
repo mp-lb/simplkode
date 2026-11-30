@@ -44,6 +44,8 @@ describe("sessions mappings", () => {
     expect(toSessionStatus("running", false)).toBe("running");
     expect(toSessionStatus("completed", false)).toBe("idle");
     expect(toSessionStatus("running", true)).toBe("waiting");
+    expect(toSessionStatus("failed", false)).toBe("failed");
+    expect(toSessionStatus("idle", false)).toBe("idle");
     expect(toToolStatus("completed")).toBe("done");
     expect(toToolStatus("interrupted")).toBe("failed");
     expect(toToolStatus("running")).toBe("running");

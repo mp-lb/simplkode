@@ -5,6 +5,7 @@ import {
   Archive,
   ArchiveRestore,
   CircleAlert,
+  CircleX,
   Ellipsis,
   LoaderCircle,
   Sun,
@@ -81,32 +82,40 @@ export function SessionRow({
         // same weight as other rows, so nothing shifts as the selection moves.
         className={cn(
           "focus-visible:ring-0 data-active:font-normal",
-          // Room for the confirm buttons, so the title shortens instead.
+          // Room for a snooze's wake time or the confirm buttons, so the
+          // title shortens instead of running under them.
+          snoozed && "pr-20!",
           confirmArchive && "pr-38!"
         )}
       >
         <span className="truncate">{session.title}</span>
-        <span
-          className={
-            confirmArchive
-              ? "hidden"
-              : "ml-auto flex shrink-0 items-center pr-5 group-hover/menu-item:invisible"
-          }
-        >
+      </SidebarMenuButton>
+      {confirmArchive ? null : (
+        // In the same place as the row's menu button, which takes its place
+        // while the pointer is on the row or the menu is open.
+        <span className="pointer-events-none absolute inset-y-0 right-1 flex items-center group-hover/menu-item:hidden group-has-[[aria-expanded=true]]/menu-item:hidden">
           {snoozed && labels?.snoozedUntil ? (
-            <span className="text-muted-foreground">
+            <span className="pr-1 text-xs text-muted-foreground">
               {formatWake(labels.snoozedUntil, new Date(now))}
             </span>
           ) : session.status === "running" ? (
-            <LoaderCircle aria-label="Running" className="animate-spin" />
+            <LoaderCircle
+              aria-label="Working"
+              className="mx-0.5 size-4 animate-spin"
+            />
           ) : session.status === "waiting" ? (
             <CircleAlert
               aria-label="Waiting for you"
-              className="text-amber-600"
+              className="mx-0.5 size-4 text-amber-600"
+            />
+          ) : session.status === "failed" ? (
+            <CircleX
+              aria-label="The last turn failed"
+              className="mx-0.5 size-4 text-destructive"
             />
           ) : null}
         </span>
-      </SidebarMenuButton>
+      )}
       {confirmArchive ? (
         <div
           data-archive-confirm
@@ -127,7 +136,12 @@ export function SessionRow({
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
-              <SidebarMenuAction showOnHover aria-label="Session actions" />
+              <SidebarMenuAction
+                aria-label="Session actions"
+                // Shown on hover, not on keyboard focus, so paging through
+                // chats keeps each one's status in view.
+                className="opacity-0 group-hover/menu-item:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100"
+              />
             }
           >
             <Ellipsis />
