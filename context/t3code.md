@@ -12,6 +12,14 @@ Everything else is out, such as the built-in browser and terminals. When in doub
 
 **Port the engine, seal it behind the sessions interface.** T3 Code's engine (contracts, orchestration, provider adapters, persistence) is copied rather than rewritten, and lives only inside the server. Everything users and clients see is Simplcode's own and goes through the sessions interface (`packages/sessions`, see [docs/internals/sessions-interface.md](docs/internals/sessions-interface.md)). No T3 type or concept may cross it: `apps/server/src/sessions` is the one place that translates.
 
+**Three layers.** Think of the app as:
+
+- **App container** (Simplcode's own): sessions as a collection, organising, tags, snoozing, archiving, settings.
+- **Session client** (the feed, ported from T3 Code): renders one session's transcript, live: messages, tool work, the working timer, lifecycle rows such as "Connecting to Claude". It stays as close to T3's client as it can, so a feed problem can usually be solved by looking at how T3 does it. It lives in `apps/renderer/src/sessions/feed`. The message composer is not part of it.
+- **Session server** (adapted from T3 Code): the engine behind the sessions interface. It's an adaptation rather than the original code, but close enough that T3 is still the first place to look.
+
+The feed is the one exception to keeping T3 client code out. It's ported with the tool like the engine, but it reads only Simplcode's transcript: its data layer is replaced by an adapter from sessions types to feed rows, so no T3 type crosses the interface. When the feed needs something the transcript doesn't carry, add it to the transcript (translated in `apps/server/src/sessions`), not a T3 import to the renderer.
+
 **A session is an agent, not a project.** Sessions have no project, repository or branch, only optional working folders (any number, none primary), and the orchestrator doesn't do git, worktrees or diffs: agents do that themselves when told. Undo comes from the harness (Claude's file checkpoints), never from git or Simplcode's own snapshots. Prefer leaning on what a harness does natively over building a feature for every provider; fewer features on some providers is an accepted trade-off. Don't build project-scoped settings, navigation or UI. The decisions behind this are in [docs/internals/sessions-interface.md](docs/internals/sessions-interface.md#decisions).
 
 Port with `zap t t3port -- <command>` and follow [docs/internals/t3-port.md](docs/internals/t3-port.md): copy files with the tool (never by hand), don't restyle ported files, mark changed files `modified`, and cut unwanted features together with their call sites rather than stubbing them.
