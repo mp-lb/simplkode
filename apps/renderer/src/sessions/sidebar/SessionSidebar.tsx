@@ -119,15 +119,28 @@ export function SessionSidebar({
     if (connection) void callSessions(connection.app.archive({ id, archived }))
   }
 
-  // Archiving moves to the next chat down, or up from the last one.
+  // Archiving the selected chat moves the selection first, to the next chat
+  // down (or up from the last), outside the archive, or to a new chat; so the
+  // Archived section never opens to show it.
+  const archiveSession = (id: SessionId) => {
+    if (id === selectedId) {
+      const ids = shown
+        .filter((section) => section.id !== "archived")
+        .flatMap((section) => rows(section.id))
+
+      const index = ids.indexOf(id)
+      const next = ids[index + 1] ?? ids[index - 1] ?? null
+      if (next) selectByKey(next)
+      else onSelect(null)
+    }
+
+    archive(id, true)
+  }
+
   const confirmArchive = () => {
     if (!confirming) return
-    const ids = listed()
-    const index = ids.indexOf(confirming)
-    const next = ids[index + 1] ?? ids[index - 1] ?? null
-    archive(confirming, true)
     setConfirming(null)
-    if (confirming === selectedId && next) selectByKey(next)
+    archiveSession(confirming)
   }
 
   useArchiveConfirm(confirming !== null, confirmArchive, () =>
@@ -228,6 +241,7 @@ export function SessionSidebar({
                   key={session.id}
                   session={session}
                   hasDraft={replyDrafts.has(session.id)}
+                  onArchive={() => archiveSession(session.id)}
                   labels={labels.get(session.id)}
                   now={now}
                   selected={session.id === selectedId}

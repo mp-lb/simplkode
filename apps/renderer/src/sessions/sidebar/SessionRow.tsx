@@ -45,6 +45,7 @@ export function SessionRow({
   now,
   selected,
   hasDraft,
+  onArchive,
   onSelect,
   confirmArchive,
 }: {
@@ -54,6 +55,8 @@ export function SessionRow({
   selected: boolean
   /** Whether a reply is drafted in this chat. */
   hasDraft: boolean
+  /** Archives the chat, moving the selection off it first. */
+  onArchive: () => void
   onSelect: () => void
   confirmArchive: { onConfirm: () => void; onCancel: () => void } | null
 }) {
@@ -198,7 +201,7 @@ export function SessionRow({
                 Unarchive
               </DropdownMenuItem>
             ) : (
-              <DropdownMenuItem onClick={() => archive(true)}>
+              <DropdownMenuItem onClick={onArchive}>
                 <Archive />
                 Archive
               </DropdownMenuItem>
