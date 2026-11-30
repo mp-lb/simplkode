@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { callSessions } from "../../server/callSessions"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
 import { useProviders } from "../../sessions/data/useProviders"
@@ -142,8 +143,9 @@ export function ImportT3Dialog({
           <DialogDescription>
             Each chat you pick becomes a new chat here that carries on the same
             Claude conversation. Earlier messages show as plain text. T3 Code
-            isn't changed. A chat still working in T3 comes across as it is now,
-            so import it once it's done.
+            isn't changed. Importing a chat again replaces the earlier copy,
+            which is archived. A chat still working in T3 comes across as it is
+            now, so import it once it's done.
           </DialogDescription>
         </DialogHeader>
         <Input
@@ -152,7 +154,7 @@ export function ImportT3Dialog({
           onChange={(event) => setFilter(event.target.value)}
           disabled={!chats || chats.length === 0}
         />
-        <div className="-mx-1 flex max-h-80 flex-col overflow-y-auto">
+        <ScrollArea className="-mx-1" viewportClassName="max-h-80">
           {chats === null ? (
             <p className="px-1 py-2 text-muted-foreground">
               Looking for chats…
@@ -172,7 +174,7 @@ export function ImportT3Dialog({
               />
             ))
           )}
-        </div>
+        </ScrollArea>
         {error ? <p className="text-destructive">{error}</p> : null}
         {!model && providers ? (
           <p className="text-destructive">

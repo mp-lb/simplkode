@@ -2,6 +2,7 @@ import type { SessionId } from "@mp-lb/simplcode-sessions"
 import { Plus } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { Sidebar, SidebarContent, SidebarHeader } from "@/components/ui/sidebar"
 import { useSessionLabels } from "../data/useSessionLabels"
 import { useSessionList } from "../data/useSessionList"
@@ -131,35 +132,37 @@ export function SessionSidebar({ selectedId, onSelect }: SessionSidebarProps) {
           <Plus />
         </Button>
       </SidebarHeader>
-      <SidebarContent className="gap-0">
-        {shown.map(({ id, title }) => (
-          <SidebarSection
-            key={id}
-            title={title}
-            count={sections[id].length}
-            collapsed={collapsed.has(id)}
-            onToggle={() => toggle(id)}
-          >
-            {sections[id].map((session) => (
-              <SessionRow
-                key={session.id}
-                session={session}
-                labels={labels.get(session.id)}
-                now={now}
-                selected={session.id === selectedId}
-                onSelect={() => onSelect(session.id)}
-                confirmArchive={
-                  session.id === confirming
-                    ? {
-                        onConfirm: confirmArchive,
-                        onCancel: () => setConfirming(null),
-                      }
-                    : null
-                }
-              />
-            ))}
-          </SidebarSection>
-        ))}
+      <SidebarContent className="gap-0 overflow-hidden">
+        <ScrollArea className="h-full">
+          {shown.map(({ id, title }) => (
+            <SidebarSection
+              key={id}
+              title={title}
+              count={sections[id].length}
+              collapsed={collapsed.has(id)}
+              onToggle={() => toggle(id)}
+            >
+              {sections[id].map((session) => (
+                <SessionRow
+                  key={session.id}
+                  session={session}
+                  labels={labels.get(session.id)}
+                  now={now}
+                  selected={session.id === selectedId}
+                  onSelect={() => onSelect(session.id)}
+                  confirmArchive={
+                    session.id === confirming
+                      ? {
+                          onConfirm: confirmArchive,
+                          onCancel: () => setConfirming(null),
+                        }
+                      : null
+                  }
+                />
+              ))}
+            </SidebarSection>
+          ))}
+        </ScrollArea>
       </SidebarContent>
     </Sidebar>
   )

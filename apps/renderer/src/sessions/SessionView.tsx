@@ -1,3 +1,4 @@
+import { ScrollArea } from "@/components/ui/scroll-area"
 import type { SessionId } from "@mp-lb/simplcode-sessions"
 import { type ReactNode, useState } from "react"
 import { SessionComposer } from "./SessionComposer"
@@ -6,6 +7,7 @@ import { PendingRequestCard } from "./requests/PendingRequestCard"
 import { NativeSubagentBar } from "./subagents/NativeSubagentBar"
 import { TimelineRow } from "./timeline/TimelineRow"
 import { useRespond } from "./useRespond"
+import { useStickToBottom } from "./useStickToBottom"
 
 type SessionViewProps = {
   id: SessionId
@@ -32,6 +34,7 @@ export function SessionView({
   const { respond, responding } = useRespond(id)
   const [error, setError] = useState<string | null>(null)
   const request = transcript?.requests[0]
+  const stickToBottom = useStickToBottom()
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
@@ -42,8 +45,12 @@ export function SessionView({
         </h1>
         {headerEnd}
       </header>
-      <div className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 p-4">
+      {/* It starts at the bottom and stays there as entries arrive. */}
+      <ScrollArea className="min-h-0 flex-1">
+        <div
+          ref={stickToBottom}
+          className="mx-auto flex w-full max-w-3xl flex-col gap-3 p-4"
+        >
           {transcript?.entries.map((entry) => (
             <TimelineRow
               key={entry.id}
@@ -53,7 +60,7 @@ export function SessionView({
             />
           ))}
         </div>
-      </div>
+      </ScrollArea>
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 p-4 pt-0">
         {request ? (
           <PendingRequestCard
