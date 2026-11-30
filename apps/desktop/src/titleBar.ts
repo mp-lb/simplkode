@@ -4,8 +4,11 @@ import {
   nativeTheme,
 } from "electron";
 
-/** The renderer's toolbar height (h-8), which is also the title bar's. */
-const HEIGHT = 32;
+/**
+ * The renderer's toolbar height (h-8) less its 1px bottom border, so the
+ * window buttons cover the toolbar but its border still runs the full width.
+ */
+const HEIGHT = 31;
 
 // The renderer's --background and --foreground, so the window buttons sit on
 // the toolbar seamlessly. The renderer follows the system theme, as these do.
