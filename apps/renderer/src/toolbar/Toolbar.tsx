@@ -1,5 +1,5 @@
-import { useSetAtom } from "jotai"
-import { Import, Keyboard, RefreshCw, Settings } from "lucide-react"
+import { useAtomValue, useSetAtom } from "jotai"
+import { Import, Keyboard, Plus, RefreshCw, Settings } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Tooltip,
@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/tooltip"
 import { formatKeys } from "../shortcuts/formatKeys"
 import { ShortcutsDialog } from "../shortcuts/ShortcutsDialog"
+import { newChatAtom } from "../shortcuts/newChatAtom"
 import { type ShortcutId, shortcuts } from "../shortcuts/shortcuts"
 import { DevBadge } from "./DevBadge"
 import { openDialogAtom } from "./openDialogAtom"
@@ -22,6 +23,7 @@ import { UpdatesDialog } from "./UpdatesDialog"
  */
 export function Toolbar() {
   const setOpenDialog = useSetAtom(openDialogAtom)
+  const newChat = useAtomValue(newChatAtom)
 
   return (
     <header
@@ -33,6 +35,13 @@ export function Toolbar() {
       }}
     >
       <DevBadge />
+      <ToolbarButton
+        label="New chat"
+        shortcut="newChat"
+        onClick={() => newChat?.start()}
+      >
+        <Plus />
+      </ToolbarButton>
       <ToolbarButton label="Updates" onClick={() => setOpenDialog("updates")}>
         <RefreshCw />
       </ToolbarButton>

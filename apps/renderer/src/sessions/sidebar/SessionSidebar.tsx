@@ -1,9 +1,7 @@
 import type { SessionId } from "@mp-lb/simplcode-sessions"
-import { Plus } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
-import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Sidebar, SidebarContent, SidebarHeader } from "@/components/ui/sidebar"
+import { Sidebar, SidebarContent } from "@/components/ui/sidebar"
 import { useSessionLabels } from "../data/useSessionLabels"
 import { useSessionList } from "../data/useSessionList"
 import { callSessions } from "../../server/callSessions"
@@ -41,8 +39,8 @@ const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
 
 /**
  * Every session, and every draft of a new chat, under collapsible headings
- * (pinned, drafts, idle, working, snoozed and archived), and a way to start
- * a chat. Empty sections other than idle
+ * (pinned, drafts, idle, working, snoozed and archived). New chats start
+ * from the toolbar. Empty sections other than idle
  * hide. While it has focus, j and k move between chats, Tab between
  * sections, and a archives the selected chat once Enter confirms it. Moving
  * into a collapsed section shows it while a chat in it is selected.
@@ -201,17 +199,6 @@ export function SessionSidebar({
       // background, so the selected chat stands out.
       className="group/chats w-full border-r-0 bg-background outline-none"
     >
-      <SidebarHeader className="flex-row items-center justify-between px-3 py-2">
-        <span className="text-sm font-medium">Sessions</span>
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          aria-label="New session"
-          onClick={() => onSelect(null)}
-        >
-          <Plus />
-        </Button>
-      </SidebarHeader>
       <SidebarContent className="gap-0 overflow-hidden">
         <ScrollArea className="h-full">
           {shown.map(({ id, title }) => (
