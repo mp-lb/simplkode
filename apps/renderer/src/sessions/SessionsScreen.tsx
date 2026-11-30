@@ -1,6 +1,7 @@
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { ResizableSidebarLayout } from "../layout/ResizableSidebarLayout"
 import { GlobalShortcuts } from "../shortcuts/GlobalShortcuts"
+import { focusChatOnClick } from "./focusChatOnClick"
 import { NewSessionView } from "./NewSessionView"
 import { SessionSidebar } from "./sidebar/SessionSidebar"
 import { SessionWithSubagents } from "./subagents/SessionWithSubagents"
@@ -23,8 +24,11 @@ export function SessionsScreen() {
       >
         <SidebarInset
           data-focus-area="chat"
-          // The lighter background marks whichever pane has focus.
-          className="h-full min-h-0 min-w-0 focus-within:bg-sidebar"
+          // Focusable, so a click anywhere in it (even to select text) keeps
+          // the focus in this pane; the lighter background marks the pane with focus.
+          tabIndex={-1}
+          onClick={focusChatOnClick}
+          className="h-full min-h-0 min-w-0 outline-none focus-within:bg-sidebar"
         >
           {selectedId ? (
             <SessionWithSubagents

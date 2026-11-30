@@ -3,8 +3,9 @@ import { openDialogAtom } from "../toolbar/openDialogAtom"
 import { focusChat } from "./focusChat"
 import { focusSidebar } from "./focusSidebar"
 import { useShortcut } from "./useShortcut"
+import { useTypeToCompose } from "./useTypeToCompose"
 
-/** The shortcuts that work anywhere in the window. */
+/** The shortcuts that work anywhere in the window, and typing that goes to the message box. */
 export function GlobalShortcuts({ onNewChat }: { onNewChat: () => void }) {
   const setOpenDialog = useSetAtom(openDialogAtom)
 
@@ -19,6 +20,7 @@ export function GlobalShortcuts({ onNewChat }: { onNewChat: () => void }) {
 
   useShortcut("showShortcuts", () => setOpenDialog("shortcuts"))
   useShortcut("openSettings", () => setOpenDialog("settings"))
+  useTypeToCompose()
 
   return null
 }
