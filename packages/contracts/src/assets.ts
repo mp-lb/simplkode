@@ -20,6 +20,10 @@ export const AssetResource = Schema.Union([
     itemId: TurnItemId,
     index: NonNegativeInt,
   }),
+  /** Simplcode: an image or video on the host, by absolute path (`~/` allowed), as T3's media-file. */
+  Schema.TaggedStruct("media-file", {
+    path: TrimmedNonEmptyString.check(Schema.isMaxLength(4096)),
+  }),
 ]);
 export type AssetResource = typeof AssetResource.Type;
 

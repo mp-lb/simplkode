@@ -5,7 +5,7 @@
 // them misbehaves. It also restarts the server mid-turn and checks the turn
 // carries on, checks the app's session labels (snooze, archive) and
 // import records are kept, and imports a Claude conversation into a new
-// session that carries it on.
+// session that carries it on, and serves an image on disk to clients.
 //
 //   pnpm --filter @mp-lb/simplcode-server e2e [provider] [model]
 //
@@ -23,11 +23,14 @@ import {
 import * as Effect from "effect/Effect";
 import {
   existsSync,
+  mkdtempSync,
   readFileSync,
   readdirSync,
   readlinkSync,
   realpathSync,
+  writeFileSync,
 } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as Stream from "effect/Stream";
 
@@ -751,6 +754,32 @@ const importConversation = (client: SessionsClient, model: ModelChoice) =>
     );
   });
 
+// An image on this machine gets a URL clients can load; other files don't.
+const localImage = (client: SessionsClient, _model: ModelChoice) =>
+  Effect.gen(function* () {
+    console.log("\n# local image");
+    const folder = mkdtempSync(join(tmpdir(), "simplcode-image-"));
+    const image = join(folder, "shot.png");
+    writeFileSync(image, greenPng());
+    writeFileSync(join(folder, "notes.txt"), "secret");
+    const url = yield* client.fileUrl({ path: image });
+    const response = yield* Effect.promise(() =>
+      fetch(new URL(url, httpBaseUrl)),
+    );
+    yield* check(
+      "an image on disk loads from its URL",
+      response.ok && response.headers.get("content-type") === "image/png",
+      `HTTP ${response.status} ${response.headers.get("content-type")}`,
+    );
+    const refused = yield* client
+      .fileUrl({ path: join(folder, "notes.txt") })
+      .pipe(
+        Effect.as(false),
+        Effect.catch(() => Effect.succeed(true)),
+      );
+    yield* check("other files are refused", refused, "notes.txt got a URL");
+  });
+
 const program = Effect.gen(function* () {
   const client = yield* makeSessionsClient(
     sessionsSocketUrl({
@@ -772,6 +801,7 @@ const program = Effect.gen(function* () {
     continueAfterRestart,
     sessionLabels,
     importConversation,
+    localImage,
   ].filter((candidate) => only === undefined || only.includes(candidate.name)))
     yield* scenario(client, model).pipe(
       Effect.catchCause((cause) => check(scenario.name, false, String(cause))),

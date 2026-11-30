@@ -4,6 +4,7 @@ import * as Stream from "effect/Stream";
 import { activeThreads } from "./activeThreads.ts";
 import { attachmentUrl } from "./attachmentUrl.ts";
 import { dispatchCommand } from "./dispatchCommand.ts";
+import { fileUrl } from "./fileUrl.ts";
 import { launchThread } from "./launchThread.ts";
 import { nativeSubagent } from "./nativeSubagent.ts";
 import { nativeSubagentTask } from "./nativeSubagentTask.ts";
@@ -23,6 +24,7 @@ type EngineServices =
   | Effect.Services<ReturnType<typeof nativeSubagent>>
   | Effect.Services<ReturnType<typeof nativeSubagentTask>>
   | Effect.Services<ReturnType<typeof attachmentUrl>>
+  | Effect.Services<ReturnType<typeof fileUrl>>
   | Effect.Services<ReturnType<typeof uploadUrl>>
   | Effect.Services<ReturnType<typeof writeHistory>>
   | Effect.Services<typeof activeThreads>
@@ -69,5 +71,6 @@ export const makeEngine = Effect.gen(function* () {
       run(uploadUrl(input)),
     attachmentUrl: (id: Parameters<typeof attachmentUrl>[0]) =>
       run(attachmentUrl(id)),
+    fileUrl: (path: string) => run(fileUrl(path)),
   };
 });

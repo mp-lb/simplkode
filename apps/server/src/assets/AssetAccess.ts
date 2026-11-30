@@ -1,3 +1,6 @@
+// @effect-diagnostics nodeBuiltinImport:off - the home folder, for `~/` media paths.
+import * as NodeOS from "node:os";
+
 import type { AssetResource } from "@mp-lb/simplcode-contracts";
 import {
   AssetAttachmentNotFoundError,
@@ -62,6 +65,13 @@ const AssetClaimsSchema = Schema.Union([
   }),
   Schema.Struct({
     version: Schema.Literal(1),
+    kind: Schema.Literal("media-file"),
+    path: Schema.String,
+    mimeType: Schema.String,
+    expiresAt: Schema.Number,
+  }),
+  Schema.Struct({
+    version: Schema.Literal(1),
     kind: Schema.Literal("tool-output-image"),
     threadId: ThreadId,
     itemId: TurnItemId,
@@ -97,6 +107,39 @@ function decodeClaims(encodedPayload: string): AssetClaims | null {
     return null;
   }
 }
+
+// Simplcode: what a media-file asset may serve, by extension. Only images and
+// video, and no SVG, which can carry script.
+const MEDIA_FILE_MIME_TYPES: Record<string, string> = {
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
+  ".webp": "image/webp",
+  ".avif": "image/avif",
+  ".bmp": "image/bmp",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+  ".mov": "video/quicktime",
+};
+
+/** The regular file at a media path, with its type, or null when it isn't one that may be served. */
+const mediaFileAt = Effect.fn("AssetAccess.mediaFileAt")(function* (requested: string) {
+  const fileSystem = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const expanded = requested.startsWith("~/")
+    ? path.join(NodeOS.homedir(), requested.slice(2))
+    : requested.startsWith("file://")
+      ? decodeURIComponent(new URL(requested).pathname)
+      : requested;
+  if (!path.isAbsolute(expanded)) return null;
+  const real = yield* fileSystem.realPath(expanded).pipe(Effect.orElseSucceed(() => null));
+  if (real === null) return null;
+  const mimeType = MEDIA_FILE_MIME_TYPES[path.extname(real).toLowerCase()];
+  if (mimeType === undefined) return null;
+  const info = yield* fileSystem.stat(real).pipe(Effect.orElseSucceed(() => null));
+  return info?.type === "File" ? { path: real, mimeType } : null;
+});
 
 const readToolOutputImage = Effect.fn("AssetAccess.readToolOutputImage")(function* (input: {
   readonly threadId: ThreadId;
@@ -179,6 +222,20 @@ export const issueAssetUrl = Effect.fn("AssetAccess.issueAssetUrl")(function* (i
         expiresAt,
       };
       fileName = input.resource.fileName ?? path.basename(attachmentPath);
+      break;
+    }
+    case "media-file": {
+      const media = yield* mediaFileAt(input.resource.path);
+      if (media === null) {
+        return yield* new AssetWorkspaceAssetNotFoundError({
+          resource: input.resource,
+          checkedPath: input.resource.path,
+        });
+      }
+      claims = { version: 1, kind: "media-file", ...media, expiresAt };
+      fileName = path.basename(media.path);
+      if (media.mimeType.startsWith("image/"))
+        imageDimensions = yield* readImageDimensionsFromHeader(media.path);
       break;
     }
     case "tool-output-image": {
@@ -265,6 +322,14 @@ export const resolveAsset = Effect.fn("AssetAccess.resolveAsset")(function* (tok
           ...(claims.fileName !== undefined ? { fileName: claims.fileName } : {}),
           ...(claims.mimeType !== undefined ? { mimeType: claims.mimeType } : {}),
         } satisfies ResolvedAsset)
+      : null;
+  }
+
+  if (claims.kind === "media-file") {
+    // Checked again: the file may have changed since the URL was issued.
+    const media = yield* mediaFileAt(claims.path);
+    return media?.path === claims.path
+      ? ({ kind: "file", path: media.path, mimeType: media.mimeType } satisfies ResolvedAsset)
       : null;
   }
 

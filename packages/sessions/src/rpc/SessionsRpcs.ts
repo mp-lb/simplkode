@@ -86,6 +86,16 @@ export const SessionsRpcs = RpcGroup.make(
     success: Schema.Array(Provider),
     stream: true,
   }),
+  /**
+   * A short-lived URL, relative to the server, for an image or video on this
+   * machine, so clients can show one an agent mentions by path (absolute, or
+   * under `~/`). Other kinds of file are refused.
+   */
+  Rpc.make("fileUrl", {
+    payload: { path: Schema.NonEmptyString },
+    success: Schema.String,
+    error: SessionError,
+  }),
   /** Prepares an attachment; the client then sends its bytes to the upload URL. */
   Rpc.make("prepareUpload", {
     payload: UploadRequest,
