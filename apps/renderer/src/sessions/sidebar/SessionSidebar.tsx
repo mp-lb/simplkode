@@ -1,6 +1,6 @@
 import type { SessionId } from "@mp-lb/simplcode-sessions"
 import { Plus } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Sidebar, SidebarContent, SidebarHeader } from "@/components/ui/sidebar"
@@ -65,6 +65,23 @@ export function SessionSidebar({ selectedId, onSelect }: SessionSidebarProps) {
   const listed = () =>
     shown.flatMap(({ id }) => sections[id].map((session) => session.id))
 
+  // A chat picked with the keyboard takes the focus, as well as the selection.
+  const focusSelected = useRef(false)
+
+  const focusRow = (id: SessionId) => {
+    const row = document.querySelector(`[data-session-id="${id}"]`)
+    row?.scrollIntoView({ block: "nearest" })
+    row
+      ?.querySelector<HTMLElement>('[data-sidebar="menu-button"]')
+      ?.focus({ preventScroll: true })
+  }
+
+  function selectByKey(id: SessionId) {
+    if (id === selectedId) return focusRow(id)
+    focusSelected.current = true
+    onSelect(id)
+  }
+
   const archive = (id: SessionId, archived: boolean) => {
     if (connection) void callSessions(connection.app.archive({ id, archived }))
   }
@@ -77,17 +94,17 @@ export function SessionSidebar({ selectedId, onSelect }: SessionSidebarProps) {
     const next = ids[index + 1] ?? ids[index - 1] ?? null
     archive(confirming, true)
     setConfirming(null)
-    if (confirming === selectedId && next) onSelect(next)
+    if (confirming === selectedId && next) selectByKey(next)
   }
 
   useArchiveConfirm(confirming !== null, confirmArchive, () =>
     setConfirming(null)
   )
 
-  const shortcutsRef = useSidebarShortcuts({
+  useSidebarShortcuts({
     stepChat: (step) => {
       const next = stepChat(listed(), selectedId, step)
-      if (next) onSelect(next)
+      if (next) selectByKey(next)
     },
     stepSection: (step) => {
       const target = stepSection(
@@ -96,7 +113,7 @@ export function SessionSidebar({ selectedId, onSelect }: SessionSidebarProps) {
         step
       )
 
-      if (target) onSelect(sections[target][0]!.id)
+      if (target) selectByKey(sections[target][0]!.id)
     },
     // An archived chat comes back at once; archiving asks first.
     archive: () => {
@@ -106,9 +123,13 @@ export function SessionSidebar({ selectedId, onSelect }: SessionSidebarProps) {
     },
   })
 
-  // Keeps the selected chat in view as the keyboard moves through the list.
+  // Keeps the selected chat in view, and focuses it when the keyboard picked it.
   useEffect(() => {
-    if (selectedId)
+    if (!selectedId) return
+    if (focusSelected.current) {
+      focusSelected.current = false
+      focusRow(selectedId)
+    } else
       document
         .querySelector(`[data-session-id="${selectedId}"]`)
         ?.scrollIntoView({ block: "nearest" })
@@ -116,13 +137,13 @@ export function SessionSidebar({ selectedId, onSelect }: SessionSidebarProps) {
 
   return (
     <Sidebar
-      ref={shortcutsRef}
       collapsible="none"
       tabIndex={-1}
       data-focus-area="sidebar"
       aria-label="Chats"
-      // The lighter background marks whichever pane has focus.
-      className="group/chats w-full border-r-0 bg-background outline-none focus-within:bg-sidebar"
+      // Only the chat lights up when it has focus; the sidebar keeps the dark
+      // background, so the selected chat stands out.
+      className="group/chats w-full border-r-0 bg-background outline-none"
     >
       <SidebarHeader className="flex-row items-center justify-between px-3 py-2">
         <span className="text-sm font-medium">Sessions</span>

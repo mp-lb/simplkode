@@ -4,8 +4,9 @@ import { type ShortcutId, shortcuts } from "./shortcuts"
 
 /**
  * Runs `callback` on a shortcut. Shortcuts that work anywhere (and the
- * chat's) fire even while typing; the sidebar's fire only while the element
- * given the returned ref, or something in it, has focus.
+ * chat's) fire even while typing; the sidebar's never do. Narrow where one
+ * fires with `options` (such as `ignoreEventWhen`), or by giving the
+ * returned ref to an element so it fires only while focus is inside it.
  */
 export function useShortcut<T extends HTMLElement>(
   id: ShortcutId,

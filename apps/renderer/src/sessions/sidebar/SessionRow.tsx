@@ -76,10 +76,11 @@ export function SessionRow({
       <SidebarMenuButton
         isActive={selected}
         onClick={onSelect}
-        // The selected chat shows only by its background: no outline, and the
+        // The selected chat shows only by its background: no outline (it's
+        // also the focused row, so the background shows focus too), and the
         // same weight as other rows, so nothing shifts as the selection moves.
         className={cn(
-          "data-active:font-normal",
+          "focus-visible:ring-0 data-active:font-normal",
           // Room for the confirm buttons, so the title shortens instead.
           confirmArchive && "pr-38!"
         )}

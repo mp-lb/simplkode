@@ -4,9 +4,9 @@ import { focusChat } from "./focusChat"
 const EDITABLE = "input, textarea, select, [contenteditable='true']"
 
 /**
- * Typing with nothing focused, or with focus on something in the chat that
- * isn't a text field (such as the send button), goes to the message box.
- * The sidebar keeps its own keys, and dialogs and menus theirs.
+ * Typing with focus on something in the chat that isn't a text field (such
+ * as the send button) goes to the message box. With focus nowhere, keys
+ * belong to the sidebar; dialogs and menus keep theirs.
  */
 export function useTypeToCompose() {
   useEffect(() => {
@@ -22,7 +22,6 @@ export function useTypeToCompose() {
         return
 
       const active = document.activeElement
-      const nowhere = active === null || active === document.body
 
       const inChat =
         active instanceof Element &&
@@ -30,7 +29,7 @@ export function useTypeToCompose() {
         !active.matches(EDITABLE)
 
       // Focused before the key's default action, so the character lands in the box.
-      if (nowhere || inChat) focusChat()
+      if (inChat) focusChat()
     }
 
     document.addEventListener("keydown", onKeyDown)

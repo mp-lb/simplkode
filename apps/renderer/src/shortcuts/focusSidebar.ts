@@ -1,4 +1,12 @@
-/** Moves keyboard focus to the sidebar's list of chats. */
+/** Moves keyboard focus to the selected chat in the sidebar, or the sidebar itself when none is. */
 export function focusSidebar() {
-  document.querySelector<HTMLElement>('[data-focus-area="sidebar"]')?.focus()
+  const sidebar = document.querySelector<HTMLElement>(
+    '[data-focus-area="sidebar"]'
+  )
+
+  ;(
+    sidebar?.querySelector<HTMLElement>(
+      '[data-sidebar="menu-button"][data-active]'
+    ) ?? sidebar
+  )?.focus()
 }

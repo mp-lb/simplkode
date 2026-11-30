@@ -42,11 +42,10 @@ Each row's menu snoozes (1 hour, 3 hours, tomorrow morning, next week), archives
 
 ### Focus
 
-Which pane is active isn't stored anywhere: it's whichever pane holds the browser's focus, so it follows the web's own rules (Tab, clicks, screen readers) and can't fall out of sync. The pane with focus has the lighter background, and its keys work.
+Which pane is active isn't stored anywhere: it's the browser's focus, so it follows the web's own rules (Tab, clicks, screen readers) and can't fall out of sync. There are two states, not three: when the chat doesn't have focus, the sidebar has the keyboard, even if focus is nowhere (say, after a click on the toolbar).
 
-- **Sidebar.** Its keys (`j`, `k`, Tab between sections, `a`, Enter) work wherever the focus is inside it, including on the new chat button or a section heading; they act on the selected chat. Clicking anywhere in it focuses it.
-- **Chat.** Moving to it, by `mod+2`, Enter or `l` from the sidebar, or a click on its empty space or text, puts the cursor in the message box. Dragging to select text keeps the focus in the chat without moving the cursor. Tab moves between its controls as usual.
-- **Typing goes to the message box** when nothing has focus (say, after a click on the toolbar) or when the focus is on a chat control that isn't a text field. Space and Enter still press the focused control. The code is `shortcuts/useTypeToCompose.ts` and `sessions/focusChatOnClick.ts`.
+- **Sidebar.** Its keys (`j`, `k`, Tab between sections, `a`, Enter) work while focus is in it or nowhere, and act on the selected chat, not on whichever element has focus. A chat picked with the keyboard also takes the focus, so focus moves into the sidebar properly. `mod+1` and Escape from the chat focus the selected chat. The sidebar keeps its dark background, so the selected chat's highlight stands out; the selected chat is also the focused one, so it has no separate focus outline.
+- **Chat.** It has the lighter background while it has focus. Moving to it, by `mod+2`, Enter or `l` from the sidebar, or a click on its empty space or text, puts the cursor in the message box. Dragging to select text keeps the focus in the chat. Typing while focus is on a chat control that isn't a text field (such as the send button) goes to the message box; Space and Enter still press the control. The code is `sessions/sidebar/useSidebarShortcuts.ts`, `shortcuts/useTypeToCompose.ts` and `sessions/focusChatOnClick.ts`.
 
 ## The toolbar and keyboard shortcuts
 
