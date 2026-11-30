@@ -14,6 +14,7 @@ import { type SettingsSectionId, settingsSections } from "./settingsSections"
 export function SettingsDialog() {
   const [open, setOpen] = useAtom(openDialogAtom)
   const [sectionId, setSectionId] = useState<SettingsSectionId>("appearance")
+
   const section =
     settingsSections.find((s) => s.id === sectionId) ?? settingsSections[0]
 
