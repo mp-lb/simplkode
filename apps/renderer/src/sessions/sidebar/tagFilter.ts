@@ -33,26 +33,39 @@ export function matchesTagFilter(
 }
 
 /**
- * A tag's next state when its chip is clicked: a click shows it (or turns it
- * off), a shift-click hides it (or turns that off). A plain click on a
- * hidden tag turns it off.
+ * A tag's next state when its chip is clicked, like tabs:
+ * - `only`: show just this tag; on the only tag picked, clear the filter;
+ * - `add`: add this tag to those shown, or take it out;
+ * - `hide`: hide chats with this tag, or stop hiding them.
+ * Adding or hiding keeps the other picks.
  */
-export function toggleTag(
+export function clickTag(
   filter: TagFilter,
   tag: string,
-  hide: boolean
+  action: "only" | "add" | "hide"
 ): TagFilter {
   const included = filter.included.filter((other) => other !== tag)
   const excluded = filter.excluded.filter((other) => other !== tag)
-  const wasShown = filter.included.includes(tag)
-  const wasHidden = filter.excluded.includes(tag)
 
-  if (hide)
-    return wasHidden
-      ? { ...filter, included, excluded }
-      : { ...filter, included, excluded: [...excluded, tag] }
+  switch (action) {
+    case "only": {
+      const alone =
+        filter.included.length === 1 &&
+        filter.included[0] === tag &&
+        filter.excluded.length === 0
 
-  return wasShown || wasHidden
-    ? { ...filter, included, excluded }
-    : { ...filter, included: [...included, tag], excluded }
+      return alone
+        ? { ...filter, included: [], excluded: [] }
+        : { ...filter, included: [tag], excluded: [] }
+    }
+
+    case "add":
+      return filter.included.includes(tag)
+        ? { ...filter, included, excluded }
+        : { ...filter, included: [...included, tag], excluded }
+    case "hide":
+      return filter.excluded.includes(tag)
+        ? { ...filter, included, excluded }
+        : { ...filter, included, excluded: [...excluded, tag] }
+  }
 }

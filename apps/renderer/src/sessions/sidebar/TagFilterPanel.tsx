@@ -1,13 +1,14 @@
 import { useAtom } from "jotai"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { noTagFilter, toggleTag } from "./tagFilter"
+import { isMac } from "../../shortcuts/isMac"
+import { clickTag, noTagFilter } from "./tagFilter"
 import { tagFilterAtom } from "./tagFilterAtom"
 
 /**
- * The tag filter, at the top of the sidebar while open: clicking a tag's
- * chip shows chats with it (filled); shift-clicking hides them (struck
- * through). With two or
+ * The tag filter, at the top of the sidebar while open. Tags work like tabs:
+ * a click shows just that tag, ⌘/Ctrl-click adds one, and shift-click hides
+ * chats with one (struck through). With two or
  * more shown, All or Any says whether chats need all of them or one.
  */
 export function TagFilterPanel({
@@ -24,7 +25,10 @@ export function TagFilterPanel({
   return (
     <div className="flex flex-col gap-2 border-b px-3 py-2">
       <div className="flex items-center gap-1 text-xs text-muted-foreground">
-        <span>Click a tag to show it, shift-click to hide it</span>
+        <span>
+          Click a tag to show it, {isMac() ? "⌘" : "Ctrl"}-click to add one,
+          shift-click to hide one
+        </span>
         {/* Clearing is the only way to close it while it filters. */}
         <Button
           size="xs"
@@ -52,7 +56,17 @@ export function TagFilterPanel({
               onClick={(event) =>
                 setState((current) => ({
                   ...current,
-                  ...toggleTag(current, tag, event.shiftKey),
+                  ...clickTag(
+                    current,
+                    tag,
+                    // ⌘-click adds, as in Finder (Ctrl-click opens the
+                    // context menu on macOS); Ctrl elsewhere.
+                    (isMac() ? event.metaKey : event.ctrlKey)
+                      ? "add"
+                      : event.shiftKey
+                        ? "hide"
+                        : "only"
+                  ),
                   // Deselecting everything later leaves it open.
                   open: true,
                 }))

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { matchesTagFilter, noTagFilter, toggleTag } from "./tagFilter"
+import { clickTag, matchesTagFilter, noTagFilter } from "./tagFilter"
 
 const chat = ["bug", "client-x"]
 
@@ -35,29 +35,38 @@ describe("matchesTagFilter", () => {
   })
 })
 
-describe("toggleTag", () => {
-  it("shows on click and turns off on another", () => {
-    const shown = toggleTag(noTagFilter, "bug", false)
-    expect(shown.included).toEqual(["bug"])
-    expect(toggleTag(shown, "bug", false)).toMatchObject({ included: [] })
-  })
+describe("clickTag", () => {
+  it("click shows only that tag, and clears on the only tag", () => {
+    const one = clickTag(noTagFilter, "bug", "only")
+    expect(one.included).toEqual(["bug"])
 
-  it("hides on shift-click, from off or shown, and turns off on another", () => {
-    const hidden = toggleTag(noTagFilter, "bug", true)
-    expect(hidden).toMatchObject({ included: [], excluded: ["bug"] })
-    expect(toggleTag(hidden, "bug", true)).toMatchObject({ excluded: [] })
-    const shown = toggleTag(noTagFilter, "bug", false)
-    expect(toggleTag(shown, "bug", true)).toMatchObject({
+    const other = clickTag(
+      { ...noTagFilter, included: ["bug", "wip"], excluded: ["x"] },
+      "client",
+      "only"
+    )
+
+    expect(other).toMatchObject({ included: ["client"], excluded: [] })
+    expect(clickTag(one, "bug", "only")).toMatchObject({
       included: [],
-      excluded: ["bug"],
+      excluded: [],
     })
   })
 
-  it("turns a hidden tag off on a plain click", () => {
-    const hidden = toggleTag(noTagFilter, "bug", true)
-    expect(toggleTag(hidden, "bug", false)).toMatchObject({
+  it("mod-click adds or removes, keeping the rest", () => {
+    const two = clickTag(clickTag(noTagFilter, "bug", "only"), "wip", "add")
+    expect(two.included).toEqual(["bug", "wip"])
+    expect(clickTag(two, "bug", "add").included).toEqual(["wip"])
+  })
+
+  it("shift-click hides or un-hides, keeping the rest", () => {
+    const shown = clickTag(noTagFilter, "bug", "only")
+    const hidden = clickTag(shown, "wip", "hide")
+    expect(hidden).toMatchObject({ included: ["bug"], excluded: ["wip"] })
+    expect(clickTag(hidden, "wip", "hide")).toMatchObject({ excluded: [] })
+    expect(clickTag(shown, "bug", "hide")).toMatchObject({
       included: [],
-      excluded: [],
+      excluded: ["bug"],
     })
   })
 })
