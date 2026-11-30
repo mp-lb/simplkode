@@ -15,7 +15,9 @@ Each session can carry three labels:
 
 - `pinnedAt`: when the user pinned the session to the top, as an ISO 8601 timestamp in UTC, or null. Pinned sessions keep the order they were pinned in.
 
-They're exclusive: snoozing unarchives and unpins a session, archiving wakes and unpins it, and pinning wakes and unarchives it. Replying to a session clears a snooze or an archive, which brings it back to idle (or keeps it pinned).
+- `tags`: the user's tags for the session, in the order added. A tag holds only letters, numbers, underscores and hyphens (`Tag` in `packages/app`). There's no tag registry: the list of all tags is worked out from every session's tags (`sessions/tags/useAllTags.ts`), so a tag exists while some session has it.
+
+Snoozed, archived and pinned are exclusive: snoozing unarchives and unpins a session, archiving wakes and unpins it, and pinning wakes and unarchives it. Replying to a session clears a snooze or an archive, which brings it back to idle (or keeps it pinned). Tags are independent of all three, and none of them changes a session's tags.
 
 | Call           | What it does                                                                        |
 | -------------- | ----------------------------------------------------------------------------------- |
@@ -23,10 +25,15 @@ They're exclusive: snoozing unarchives and unpins a session, archiving wakes and
 | `snooze`       | Snoozes a session until a time, or wakes it with null.                              |
 | `archive`      | Archives or unarchives a session.                                                   |
 | `pin`          | Pins or unpins a session.                                                           |
+| `setTags`      | Replaces a session's tags, dropping duplicates.                                     |
 | `recordImport` | Records where an imported session came from; archives earlier imports of it.        |
 | `t3Chats`      | T3 Code's importable chats (see [Importing from T3 Code](#importing-from-t3-code)). |
 
-A session with neither label has no row in `app_session_labels`. Import records live in `app_session_imports`.
+A session with no labels and no tags has no row in `app_session_labels`. Import records live in `app_session_imports`.
+
+### Tags in the app
+
+The session header shows a chat's tags as chips after its title, and its tag button opens the tag editor (`sessions/tags/TagsDialog.tsx`); `t` in the sidebar opens it for the selected chat. In the editor, Enter adds the typed tag, × removes one, and the other chats' tags are offered to add with a click. A tag that differs only in case from one the chat has isn't added again. Changes save at once.
 
 ## Drafts
 
@@ -58,7 +65,7 @@ Sessions and drafts sit under six headings. Each heading expands and collapses, 
 
 A session goes to the first section that fits, in the order archived, pinned, snoozed, working, idle. The sidebar wakes itself when the next snooze ends, so the session moves back without a refresh.
 
-Each row's menu snoozes (1 hour, 3 hours, tomorrow morning, next week), pins or unpins, and archives or unarchives the session; `p` pins or unpins the selected chat. With the keyboard, `a` archives the selected chat after asking: the row's controls become Archive and Cancel buttons, Enter confirms and Escape cancels, and any other key or click cancels and then does what it normally does. Archiving moves the selection to the next chat. On an archived chat, `a` unarchives it at once.
+Each row's menu snoozes (1 hour, 3 hours, tomorrow morning, next week), pins or unpins, and archives or unarchives the session; `p` pins or unpins the selected chat, and `t` edits its tags. With the keyboard, `a` archives the selected chat after asking: the row's controls become Archive and Cancel buttons, Enter confirms and Escape cancels, and any other key or click cancels and then does what it normally does. Archiving moves the selection to the next chat. On an archived chat, `a` unarchives it at once.
 
 ### Focus
 

@@ -3,12 +3,14 @@ import type { SessionId } from "@mp-lb/simplcode-sessions";
 import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as SubscriptionRef from "effect/SubscriptionRef";
+import { sameLabels } from "./sameLabels.ts";
 
 type Row = {
   readonly sessionId: string;
   readonly snoozedUntil: string | null;
   readonly archived: number;
   readonly pinnedAt: string | null;
+  readonly tags: string;
 };
 
 const none = (id: SessionId): SessionLabels => ({
@@ -16,19 +18,21 @@ const none = (id: SessionId): SessionLabels => ({
   snoozedUntil: null,
   archived: false,
   pinnedAt: null,
+  tags: [],
 });
 
 /**
  * The app's labels for every session, stored in `app_session_labels` and
  * kept in memory so `labels` can follow them. A session with no labels has
- * no row. A session is snoozed, archived or pinned, at most one of them.
+ * no row. A session is snoozed, archived or pinned, at most one of them;
+ * its tags are independent of those.
  */
 export const makeSessionLabels = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
 
   const rows = yield* sql<Row>`
     SELECT session_id AS "sessionId", snoozed_until AS "snoozedUntil", archived,
-      pinned_at AS "pinnedAt"
+      pinned_at AS "pinnedAt", tags
     FROM app_session_labels
   `;
   const all = yield* SubscriptionRef.make<ReadonlyArray<SessionLabels>>(
@@ -37,6 +41,7 @@ export const makeSessionLabels = Effect.gen(function* () {
       snoozedUntil: row.snoozedUntil,
       archived: row.archived === 1,
       pinnedAt: row.pinnedAt,
+      tags: JSON.parse(row.tags) as Array<string>,
     })),
   );
 
@@ -50,30 +55,24 @@ export const makeSessionLabels = Effect.gen(function* () {
         (yield* SubscriptionRef.get(all)).find((other) => other.id === id) ??
         none(id);
       const labels = change(current);
-      const empty =
-        labels.snoozedUntil === null &&
-        !labels.archived &&
-        labels.pinnedAt === null;
-      if (
-        current.snoozedUntil === labels.snoozedUntil &&
-        current.archived === labels.archived &&
-        current.pinnedAt === labels.pinnedAt
-      )
-        return;
+      if (sameLabels(current, labels)) return;
+      const empty = sameLabels(labels, none(id));
       yield* empty
         ? sql`DELETE FROM app_session_labels WHERE session_id = ${id}`
         : sql`
-            INSERT INTO app_session_labels (session_id, snoozed_until, archived, pinned_at)
+            INSERT INTO app_session_labels (session_id, snoozed_until, archived, pinned_at, tags)
             VALUES (
               ${id},
               ${labels.snoozedUntil},
               ${labels.archived ? 1 : 0},
-              ${labels.pinnedAt}
+              ${labels.pinnedAt},
+              ${JSON.stringify(labels.tags)}
             )
             ON CONFLICT (session_id) DO UPDATE SET
               snoozed_until = excluded.snoozed_until,
               archived = excluded.archived,
-              pinned_at = excluded.pinned_at
+              pinned_at = excluded.pinned_at,
+              tags = excluded.tags
           `;
       yield* SubscriptionRef.update(all, (labelsNow) => [
         ...labelsNow.filter((other) => other.id !== id),
@@ -88,13 +87,18 @@ export const makeSessionLabels = Effect.gen(function* () {
       update(id, (current) =>
         until === null
           ? { ...current, snoozedUntil: null }
-          : { id, snoozedUntil: until, archived: false, pinnedAt: null },
+          : {
+              ...current,
+              snoozedUntil: until,
+              archived: false,
+              pinnedAt: null,
+            },
       ),
     /** Archiving or unarchiving a session wakes it; archiving also unpins it. */
     archive: (id: SessionId, archived: boolean) =>
       update(id, (current) =>
         archived
-          ? { id, snoozedUntil: null, archived: true, pinnedAt: null }
+          ? { ...current, snoozedUntil: null, archived: true, pinnedAt: null }
           : { ...current, snoozedUntil: null, archived: false },
       ),
     /** Pinning a session wakes and unarchives it; pinning again keeps its place. */
@@ -102,13 +106,16 @@ export const makeSessionLabels = Effect.gen(function* () {
       update(id, (current) =>
         pinned
           ? {
-              id,
+              ...current,
               snoozedUntil: null,
               archived: false,
               pinnedAt: current.pinnedAt ?? new Date().toISOString(),
             }
           : { ...current, pinnedAt: null },
       ),
+    /** Replaces a session's tags, keeping the first of any duplicates. */
+    setTags: (id: SessionId, tags: ReadonlyArray<string>) =>
+      update(id, (current) => ({ ...current, tags: [...new Set(tags)] })),
   };
 });
 

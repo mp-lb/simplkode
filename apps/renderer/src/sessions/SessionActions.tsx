@@ -1,5 +1,5 @@
 import type { SessionId } from "@mp-lb/simplcode-sessions"
-import { useAtomValue } from "jotai"
+import { useAtomValue, useSetAtom } from "jotai"
 import {
   AlarmClock,
   Archive,
@@ -7,6 +7,7 @@ import {
   Pin,
   PinOff,
   Sun,
+  Tag,
 } from "lucide-react"
 import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
@@ -32,12 +33,14 @@ import { formatWake } from "./sidebar/formatWake"
 import { isSnoozed } from "./sidebar/isSnoozed"
 import { snoozeChoices } from "./sidebar/snoozeChoices"
 import { useNow } from "./sidebar/useNow"
+import { tagEditorAtom } from "./tags/tagEditorAtom"
 
-/** Pin, snooze and archive buttons for the open session's header. */
+/** Tags, pin, snooze and archive buttons for the open session's header. */
 export function SessionActions({ id }: { id: SessionId }) {
   const connection = useSessionsConnection()
   const labels = useSessionLabels().get(id)
   const archiveSession = useAtomValue(archiveSessionAtom)
+  const editTags = useSetAtom(tagEditorAtom)
   const pinned = labels?.pinnedAt != null
   const archived = labels?.archived === true
 
@@ -54,6 +57,9 @@ export function SessionActions({ id }: { id: SessionId }) {
 
   return (
     <div className="flex items-center gap-0.5">
+      <ActionButton label="Tags" onClick={() => editTags(id)}>
+        <Tag />
+      </ActionButton>
       <ActionButton
         label={pinned ? "Unpin" : "Pin"}
         onClick={() => {

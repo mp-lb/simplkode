@@ -8,6 +8,7 @@ import { useSessionList } from "../data/useSessionList"
 import { callSessions } from "../../server/callSessions"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
 import { useDrafts } from "../drafts/useDrafts"
+import { tagEditorAtom } from "../tags/tagEditorAtom"
 import { archiveSessionAtom } from "./archiveSessionAtom"
 import { DraftRow } from "./DraftRow"
 import { SessionRow } from "./SessionRow"
@@ -160,6 +161,8 @@ export function SessionSidebar({
     setConfirming(null)
   )
 
+  const editTags = useSetAtom(tagEditorAtom)
+
   useSidebarShortcuts({
     stepChat: (step) => {
       const next = stepChat(listed(), selected, step)
@@ -183,6 +186,9 @@ export function SessionSidebar({
             pinned: labels.get(selectedId)?.pinnedAt == null,
           })
         )
+    },
+    editTags: () => {
+      if (selectedId) editTags(selectedId)
     },
     // An archived chat comes back at once; archiving asks first.
     archive: () => {

@@ -49,6 +49,11 @@ export const shortcuts = {
     description: "Pin or unpin the chat",
     area: "sidebar",
   },
+  tagChat: {
+    keys: "t",
+    description: "Edit the chat's tags",
+    area: "sidebar",
+  },
   openChat: {
     keys: "enter,l",
     description: "Go to the chat",

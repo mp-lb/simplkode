@@ -1,0 +1,9 @@
+import type { SessionLabels } from "@mp-lb/simplcode-app";
+
+/** Whether two sets of labels for a session say the same thing. */
+export const sameLabels = (a: SessionLabels, b: SessionLabels) =>
+  a.snoozedUntil === b.snoozedUntil &&
+  a.archived === b.archived &&
+  a.pinnedAt === b.pinnedAt &&
+  a.tags.length === b.tags.length &&
+  a.tags.every((tag, index) => tag === b.tags[index]);

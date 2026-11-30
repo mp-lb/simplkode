@@ -16,7 +16,7 @@ const label = (
   pinnedAt: string | null = null
 ): [SessionId, SessionLabels] => [
   id as SessionId,
-  { id: id as SessionId, snoozedUntil, archived, pinnedAt },
+  { id: id as SessionId, snoozedUntil, archived, pinnedAt, tags: [] },
 ]
 
 const ids = (sessions: ReadonlyArray<Session>) => sessions.map((s) => s.id)

@@ -16,6 +16,7 @@ export const appHandlers = (deps: {
     snooze: ({ id, until }) => deps.labels.snooze(id, until),
     archive: ({ id, archived }) => deps.labels.archive(id, archived),
     pin: ({ id, pinned }) => deps.labels.pin(id, pinned),
+    setTags: ({ id, tags }) => deps.labels.setTags(id, tags),
     drafts: () => deps.drafts.changes,
     saveDraft: ({ id, content }) => deps.drafts.save(id, content),
     deleteDraft: ({ id }) => deps.drafts.remove(id),

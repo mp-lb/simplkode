@@ -1,5 +1,6 @@
 import { SessionId } from "@mp-lb/simplcode-sessions";
 import * as Schema from "effect/Schema";
+import { Tag } from "./Tag.ts";
 import { UtcTimestamp } from "./UtcTimestamp.ts";
 
 /**
@@ -14,5 +15,7 @@ export const SessionLabels = Schema.Struct({
   archived: Schema.Boolean,
   /** When the user pinned the session to the top, or null when it isn't pinned. */
   pinnedAt: Schema.NullOr(UtcTimestamp),
+  /** The user's tags for the session, in the order added. Independent of the other labels. */
+  tags: Schema.Array(Tag),
 });
 export type SessionLabels = typeof SessionLabels.Type;

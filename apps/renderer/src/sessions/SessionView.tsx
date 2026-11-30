@@ -7,6 +7,7 @@ import { chatWidthAtom } from "../settings/chatWidthAtom"
 import { chatWidths } from "../settings/chatWidths"
 import { SessionActions } from "./SessionActions"
 import { SessionComposer } from "./SessionComposer"
+import { SessionTags } from "./tags/SessionTags"
 import { useTranscript } from "./data/useTranscript"
 import { PendingRequestCard } from "./requests/PendingRequestCard"
 import { NativeSubagentBar } from "./subagents/NativeSubagentBar"
@@ -46,9 +47,14 @@ export function SessionView({
     <div className="flex h-full min-h-0 flex-1 flex-col">
       <header className="flex h-10 min-w-0 shrink-0 items-center gap-2 border-b px-4">
         {headerStart}
-        <h1 className="min-w-0 flex-1 truncate text-sm font-medium">
-          {transcript?.session.title ?? "Session"}
-        </h1>
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <h1 className="min-w-0 truncate text-sm font-medium">
+            {transcript?.session.title ?? "Session"}
+          </h1>
+          {transcript?.session.parentId === null ? (
+            <SessionTags id={id} />
+          ) : null}
+        </div>
         {/* Labels are for top-level sessions, not subagents. */}
         {transcript?.session.parentId === null ? (
           <SessionActions id={id} />

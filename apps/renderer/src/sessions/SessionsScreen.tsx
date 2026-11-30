@@ -9,6 +9,7 @@ import { NewSessionView } from "./NewSessionView"
 import { SessionSidebar } from "./sidebar/SessionSidebar"
 import { SessionWithSubagents } from "./subagents/SessionWithSubagents"
 import { useSubagentTrail } from "./subagents/useSubagentTrail"
+import { TagsDialog } from "./tags/TagsDialog"
 import { ImportT3Dialog } from "../importers/t3/ImportT3Dialog"
 
 /**
@@ -43,6 +44,7 @@ export function SessionsScreen() {
       <SidebarProvider className="min-h-0 flex-1">
         <GlobalShortcuts onNewChat={() => selectSession(null)} />
         <ImportT3Dialog onImported={selectSession} />
+        <TagsDialog />
         <ResizableSidebarLayout
           sidebar={
             <SessionSidebar

@@ -19,7 +19,7 @@ const notForSidebar = { ignoreEventWhen: () => !sidebarHasKeys() }
 
 /**
  * The sidebar's own shortcuts: moving between chats and sections, archiving
- * a chat, and going to the chat. They work while focus is in the sidebar or
+ * a chat, editing its tags, and going to the chat. They work while focus is in the sidebar or
  * nowhere, and act on the selected chat.
  */
 export function useSidebarShortcuts(actions: {
@@ -27,6 +27,7 @@ export function useSidebarShortcuts(actions: {
   stepSection: (step: 1 | -1) => void
   archive: () => void
   pin: () => void
+  editTags: () => void
 }) {
   useShortcut("nextChat", () => actions.stepChat(1), notForSidebar)
   useShortcut("previousChat", () => actions.stepChat(-1), notForSidebar)
@@ -34,6 +35,7 @@ export function useSidebarShortcuts(actions: {
   useShortcut("previousSection", () => actions.stepSection(-1), notForSidebar)
   useShortcut("archiveChat", actions.archive, notForSidebar)
   useShortcut("pinChat", actions.pin, notForSidebar)
+  useShortcut("tagChat", actions.editTags, notForSidebar)
   useShortcut("openChat", focusChat, {
     // Section headings and menus open with Enter themselves.
     ignoreEventWhen: (event) =>
