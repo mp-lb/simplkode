@@ -26,7 +26,8 @@ export function TagFilterPanel({
     <div className="flex flex-col gap-2 border-b px-3 py-2">
       <div className="flex items-center gap-1 text-xs text-muted-foreground">
         <span>
-          {isMac() ? "⌘" : "Ctrl"}-click to select more, shift-click to hide
+          {isMac() ? "⌘" : "Ctrl"}-click to add to selection, shift-click to
+          hide
         </span>
         {/* Clearing is the only way to close it while it filters. */}
         <Button
