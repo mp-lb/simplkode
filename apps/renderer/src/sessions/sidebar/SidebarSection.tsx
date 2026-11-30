@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { ChevronRight } from "lucide-react"
+import { ChevronDown } from "lucide-react"
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -8,7 +8,10 @@ import {
 } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
 
-/** A sidebar heading that expands and collapses the sessions under it. */
+/**
+ * A sidebar heading that expands and collapses the sessions under it: its
+ * title, then on the right the number of sessions and a chevron, as in T3 Code.
+ */
 export function SidebarSection({
   title,
   count,
@@ -30,11 +33,11 @@ export function SidebarSection({
         onClick={onToggle}
         className="w-full cursor-pointer gap-1 hover:text-sidebar-foreground"
       >
-        <ChevronRight
-          className={cn("transition-transform", !collapsed && "rotate-90")}
-        />
         {title}
         <span className="ml-auto tabular-nums">{count}</span>
+        <ChevronDown
+          className={cn("transition-transform", collapsed && "-rotate-90")}
+        />
       </SidebarGroupLabel>
       {collapsed ? null : (
         <SidebarGroupContent>
