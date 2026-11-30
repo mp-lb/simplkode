@@ -7,7 +7,8 @@ import {
   CircleAlert,
   CircleX,
   Ellipsis,
-  LoaderCircle,
+  Pin,
+  PinOff,
   Sun,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -31,9 +32,10 @@ import { useSessionsConnection } from "../../server/useSessionsConnection"
 import { formatWake } from "./formatWake"
 import { isSnoozed } from "./isSnoozed"
 import { snoozeChoices } from "./snoozeChoices"
+import { Spinner } from "@/components/Spinner"
 
 /**
- * One session in the sidebar, with a menu to snooze or archive it.
+ * One session in the sidebar, with a menu to snooze, pin or archive it.
  * While `confirmArchive` is set, the row asks to confirm archiving instead.
  */
 export function SessionRow({
@@ -54,6 +56,7 @@ export function SessionRow({
   const connection = useSessionsConnection()
   const snoozed = isSnoozed(labels, now)
   const archived = labels?.archived === true
+  const pinned = labels?.pinnedAt != null
 
   const snooze = (until: Date | null) => {
     if (connection)
@@ -63,6 +66,11 @@ export function SessionRow({
           until: until?.toISOString() ?? null,
         })
       )
+  }
+
+  const pin = (value: boolean) => {
+    if (connection)
+      void callSessions(connection.app.pin({ id: session.id, pinned: value }))
   }
 
   const archive = (value: boolean) => {
@@ -99,10 +107,7 @@ export function SessionRow({
               {formatWake(labels.snoozedUntil, new Date(now))}
             </span>
           ) : session.status === "running" ? (
-            <LoaderCircle
-              aria-label="Working"
-              className="mx-0.5 size-4 animate-spin"
-            />
+            <Spinner label="Working" className="mx-0.5 size-4" />
           ) : session.status === "waiting" ? (
             <CircleAlert
               aria-label="Waiting for you"
@@ -166,6 +171,17 @@ export function SessionRow({
                 Wake now
               </DropdownMenuItem>
             ) : null}
+            {pinned ? (
+              <DropdownMenuItem onClick={() => pin(false)}>
+                <PinOff />
+                Unpin
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem onClick={() => pin(true)}>
+                <Pin />
+                Pin
+              </DropdownMenuItem>
+            )}
             {archived ? (
               <DropdownMenuItem onClick={() => archive(false)}>
                 <ArchiveRestore />

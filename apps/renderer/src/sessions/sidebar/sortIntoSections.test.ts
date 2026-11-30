@@ -12,23 +12,24 @@ const session = (id: string, status: Session["status"] = "idle") =>
 const label = (
   id: string,
   snoozedUntil: string | null,
-  archived = false
+  archived = false,
+  pinnedAt: string | null = null
 ): [SessionId, SessionLabels] => [
   id as SessionId,
-  { id: id as SessionId, snoozedUntil, archived },
+  { id: id as SessionId, snoozedUntil, archived, pinnedAt },
 ]
 
 const ids = (sessions: ReadonlyArray<Session>) => sessions.map((s) => s.id)
 
 describe("sortIntoSections", () => {
-  it("puts running sessions in working and the rest in active", () => {
+  it("puts running sessions in working and the rest in idle", () => {
     const sections = sortIntoSections(
       [session("a"), session("b", "running"), session("c", "waiting")],
       new Map(),
       now
     )
 
-    expect(ids(sections.active)).toEqual(["a", "c"])
+    expect(ids(sections.idle)).toEqual(["a", "c"])
     expect(ids(sections.working)).toEqual(["b"])
   })
 
@@ -53,7 +54,7 @@ describe("sortIntoSections", () => {
       now
     )
 
-    expect(ids(sections.active)).toEqual(["a"])
+    expect(ids(sections.idle)).toEqual(["a"])
   })
 
   it("puts archived sessions in archived, even while running", () => {
@@ -64,7 +65,21 @@ describe("sortIntoSections", () => {
     )
 
     expect(ids(sections.archived)).toEqual(["a"])
-    expect(ids(sections.active)).toEqual(["b"])
+    expect(ids(sections.idle)).toEqual(["b"])
+    expect(ids(sections.working)).toEqual([])
+  })
+  it("puts pinned sessions first, in the order they were pinned, even while running", () => {
+    const sections = sortIntoSections(
+      [session("late", "running"), session("early"), session("b")],
+      new Map([
+        label("late", null, false, "2026-11-30T11:00:00.000Z"),
+        label("early", null, false, "2026-11-30T10:00:00.000Z"),
+      ]),
+      now
+    )
+
+    expect(ids(sections.pinned)).toEqual(["early", "late"])
+    expect(ids(sections.idle)).toEqual(["b"])
     expect(ids(sections.working)).toEqual([])
   })
 })

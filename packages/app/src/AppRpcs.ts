@@ -16,13 +16,17 @@ export const AppRpcs = RpcGroup.make(
     success: Schema.Array(SessionLabels),
     stream: true,
   }),
-  /** Snoozes a session until `until`, which also unarchives it. Null wakes it. */
+  /** Snoozes a session until `until`, which also unarchives and unpins it. Null wakes it. */
   Rpc.make("snooze", {
     payload: { id: SessionId, until: Schema.NullOr(UtcTimestamp) },
   }),
-  /** Archives or unarchives a session. Either way it wakes. */
+  /** Archives or unarchives a session. Either way it wakes; archiving also unpins it. */
   Rpc.make("archive", {
     payload: { id: SessionId, archived: Schema.Boolean },
+  }),
+  /** Pins a session to the top, which also wakes and unarchives it, or unpins it. */
+  Rpc.make("pin", {
+    payload: { id: SessionId, pinned: Schema.Boolean },
   }),
   /**
    * Records that session `id` was imported from `source` (such as

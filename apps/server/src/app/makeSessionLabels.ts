@@ -8,18 +8,27 @@ type Row = {
   readonly sessionId: string;
   readonly snoozedUntil: string | null;
   readonly archived: number;
+  readonly pinnedAt: string | null;
 };
+
+const none = (id: SessionId): SessionLabels => ({
+  id,
+  snoozedUntil: null,
+  archived: false,
+  pinnedAt: null,
+});
 
 /**
  * The app's labels for every session, stored in `app_session_labels` and
  * kept in memory so `labels` can follow them. A session with no labels has
- * no row. A session is snoozed or archived, never both.
+ * no row. A session is snoozed, archived or pinned, at most one of them.
  */
 export const makeSessionLabels = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
 
   const rows = yield* sql<Row>`
-    SELECT session_id AS "sessionId", snoozed_until AS "snoozedUntil", archived
+    SELECT session_id AS "sessionId", snoozed_until AS "snoozedUntil", archived,
+      pinned_at AS "pinnedAt"
     FROM app_session_labels
   `;
   const all = yield* SubscriptionRef.make<ReadonlyArray<SessionLabels>>(
@@ -27,43 +36,79 @@ export const makeSessionLabels = Effect.gen(function* () {
       id: row.sessionId as SessionId,
       snoozedUntil: row.snoozedUntil,
       archived: row.archived === 1,
+      pinnedAt: row.pinnedAt,
     })),
   );
 
-  const write = (labels: SessionLabels) =>
+  /** Applies `change` to a session's current labels and stores the result. */
+  const update = (
+    id: SessionId,
+    change: (current: SessionLabels) => SessionLabels,
+  ) =>
     Effect.gen(function* () {
-      const empty = labels.snoozedUntil === null && !labels.archived;
-      const current = (yield* SubscriptionRef.get(all)).find(
-        (other) => other.id === labels.id,
-      );
-      const unchanged = current
-        ? current.snoozedUntil === labels.snoozedUntil &&
-          current.archived === labels.archived
-        : empty;
-      if (unchanged) return;
+      const current =
+        (yield* SubscriptionRef.get(all)).find((other) => other.id === id) ??
+        none(id);
+      const labels = change(current);
+      const empty =
+        labels.snoozedUntil === null &&
+        !labels.archived &&
+        labels.pinnedAt === null;
+      if (
+        current.snoozedUntil === labels.snoozedUntil &&
+        current.archived === labels.archived &&
+        current.pinnedAt === labels.pinnedAt
+      )
+        return;
       yield* empty
-        ? sql`DELETE FROM app_session_labels WHERE session_id = ${labels.id}`
+        ? sql`DELETE FROM app_session_labels WHERE session_id = ${id}`
         : sql`
-            INSERT INTO app_session_labels (session_id, snoozed_until, archived)
-            VALUES (${labels.id}, ${labels.snoozedUntil}, ${labels.archived ? 1 : 0})
+            INSERT INTO app_session_labels (session_id, snoozed_until, archived, pinned_at)
+            VALUES (
+              ${id},
+              ${labels.snoozedUntil},
+              ${labels.archived ? 1 : 0},
+              ${labels.pinnedAt}
+            )
             ON CONFLICT (session_id) DO UPDATE SET
               snoozed_until = excluded.snoozed_until,
-              archived = excluded.archived
+              archived = excluded.archived,
+              pinned_at = excluded.pinned_at
           `;
-      yield* SubscriptionRef.update(all, (current) => [
-        ...current.filter((other) => other.id !== labels.id),
+      yield* SubscriptionRef.update(all, (labelsNow) => [
+        ...labelsNow.filter((other) => other.id !== id),
         ...(empty ? [] : [labels]),
       ]);
     }).pipe(Effect.orDie);
 
   return {
     changes: SubscriptionRef.changes(all),
-    /** Snoozing a session unarchives it; a null `until` wakes it. */
+    /** Snoozing a session unarchives and unpins it; a null `until` wakes it. */
     snooze: (id: SessionId, until: string | null) =>
-      write({ id, snoozedUntil: until, archived: false }),
-    /** Archiving or unarchiving a session wakes it. */
+      update(id, (current) =>
+        until === null
+          ? { ...current, snoozedUntil: null }
+          : { id, snoozedUntil: until, archived: false, pinnedAt: null },
+      ),
+    /** Archiving or unarchiving a session wakes it; archiving also unpins it. */
     archive: (id: SessionId, archived: boolean) =>
-      write({ id, snoozedUntil: null, archived }),
+      update(id, (current) =>
+        archived
+          ? { id, snoozedUntil: null, archived: true, pinnedAt: null }
+          : { ...current, snoozedUntil: null, archived: false },
+      ),
+    /** Pinning a session wakes and unarchives it; pinning again keeps its place. */
+    pin: (id: SessionId, pinned: boolean) =>
+      update(id, (current) =>
+        pinned
+          ? {
+              id,
+              snoozedUntil: null,
+              archived: false,
+              pinnedAt: current.pinnedAt ?? new Date().toISOString(),
+            }
+          : { ...current, pinnedAt: null },
+      ),
   };
 });
 

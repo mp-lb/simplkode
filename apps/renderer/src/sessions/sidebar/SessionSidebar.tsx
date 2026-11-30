@@ -26,16 +26,17 @@ type SessionSidebarProps = {
 }
 
 const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
-  { id: "active", title: "Active" },
+  { id: "pinned", title: "Pinned" },
+  { id: "idle", title: "Idle" },
   { id: "working", title: "Working" },
   { id: "snoozed", title: "Snoozed" },
   { id: "archived", title: "Archived" },
 ]
 
 /**
- * Every session under collapsible headings (active, working, snoozed and
- * archived), and a way to start one. Empty sections other than
- * active hide. While it has focus, j and k move between chats, Tab between
+ * Every session under collapsible headings (pinned, idle, working, snoozed
+ * and archived), and a way to start one. Empty sections other than idle
+ * hide. While it has focus, j and k move between chats, Tab between
  * sections, and a archives the selected chat once Enter confirms it. Moving
  * into a collapsed section shows it while a chat in it is selected.
  */
@@ -49,7 +50,7 @@ export function SessionSidebar({ selectedId, onSelect }: SessionSidebarProps) {
   const [confirming, setConfirming] = useState<SessionId | null>(null)
 
   const shown = SECTIONS.filter(
-    ({ id }) => id === "active" || sections[id].length > 0
+    ({ id }) => id === "idle" || sections[id].length > 0
   )
 
   const sectionOf = (id: SessionId | null) =>
@@ -114,6 +115,15 @@ export function SessionSidebar({ selectedId, onSelect }: SessionSidebarProps) {
       )
 
       if (target) selectByKey(sections[target][0]!.id)
+    },
+    pin: () => {
+      if (selectedId && connection)
+        void callSessions(
+          connection.app.pin({
+            id: selectedId,
+            pinned: labels.get(selectedId)?.pinnedAt == null,
+          })
+        )
     },
     // An archived chat comes back at once; archiving asks first.
     archive: () => {

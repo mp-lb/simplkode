@@ -13,6 +13,7 @@ export const appHandlers = (deps: {
     labels: () => deps.labels.changes,
     snooze: ({ id, until }) => deps.labels.snooze(id, until),
     archive: ({ id, archived }) => deps.labels.archive(id, archived),
+    pin: ({ id, pinned }) => deps.labels.pin(id, pinned),
     recordImport: ({ id, source }) =>
       Effect.gen(function* () {
         const earlier = yield* deps.imports.record(id, source);

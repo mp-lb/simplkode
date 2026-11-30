@@ -3,7 +3,7 @@
 // stopping, a harness's own subagent (and stopping one), a delegated subagent
 // and resuming a session after a server restart, and exits non-zero if any of
 // them misbehaves. It also restarts the server mid-turn and checks the turn
-// carries on, checks the app's session labels (snooze, archive) and
+// carries on, checks the app's session labels (snooze, archive, pin) and
 // import records are kept, and imports a Claude conversation into a new
 // session that carries it on, and serves an image on disk to clients.
 //
@@ -666,6 +666,30 @@ const sessionLabels = (_client: SessionsClient, _model: ModelChoice) =>
           !cleared.some((l) => l.id === id),
           JSON.stringify(cleared),
         );
+        yield* app.pin({ id, pinned: true });
+        const pinnedLabels = yield* labelsOf(app);
+        yield* check(
+          "pin is stored",
+          pinnedLabels.some((l) => l.id === id && l.pinnedAt !== null),
+          JSON.stringify(pinnedLabels),
+        );
+        yield* app.archive({ id, archived: false });
+        const replied = yield* labelsOf(app);
+        yield* check(
+          "a reply (unarchiving) keeps the pin",
+          replied.some((l) => l.id === id && l.pinnedAt !== null),
+          JSON.stringify(replied),
+        );
+        yield* app.archive({ id, archived: true });
+        const archivedPin = yield* labelsOf(app);
+        yield* check(
+          "archiving unpins",
+          archivedPin.some(
+            (l) => l.id === id && l.archived && l.pinnedAt === null,
+          ),
+          JSON.stringify(archivedPin),
+        );
+        yield* app.archive({ id, archived: false });
         const older = "import-e2e-1" as SessionId;
         const newer = "import-e2e-2" as SessionId;
         yield* app.recordImport({ id: older, source: "t3:e2e" });

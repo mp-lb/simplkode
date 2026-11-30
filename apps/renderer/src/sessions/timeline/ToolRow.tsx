@@ -1,7 +1,8 @@
 import type { ToolEntry } from "@mp-lb/simplcode-sessions"
-import { ChevronRight, LoaderCircle } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { toolIcons } from "./toolIcons"
+import { Spinner } from "@/components/Spinner"
 
 /** An action the agent took, as one line; open it to see its output. */
 export function ToolRow({ entry }: { entry: ToolEntry }) {
@@ -12,10 +13,7 @@ export function ToolRow({ entry }: { entry: ToolEntry }) {
       <Icon className="size-3.5 shrink-0" />
       <code className="truncate font-mono">{entry.title}</code>
       {entry.status === "running" ? (
-        <LoaderCircle
-          aria-label="Running"
-          className="size-3 shrink-0 animate-spin"
-        />
+        <Spinner label="Running" className="size-3 shrink-0" />
       ) : null}
     </>
   )

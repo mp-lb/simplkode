@@ -7,9 +7,10 @@ type Sections = Record<SectionId, ReadonlyArray<Session>>
 
 /**
  * Sorts sessions into the sidebar's sections, as T3 Code does: archived
- * first, then snoozed, then working (the agent is running), and the rest
- * are active. `sessions` arrive most recently active first, and keep that
- * order, except snoozed sessions, which wake soonest first.
+ * first, then pinned, snoozed, working (the agent is running), and the rest
+ * are idle. `sessions` arrive most recently active first, and keep that
+ * order, except pinned sessions, which keep the order they were pinned in,
+ * and snoozed ones, which wake soonest first.
  */
 export function sortIntoSections(
   sessions: ReadonlyArray<Session>,
@@ -17,7 +18,8 @@ export function sortIntoSections(
   now: number
 ): Sections {
   const sections: Record<SectionId, Session[]> = {
-    active: [],
+    pinned: [],
+    idle: [],
     working: [],
     snoozed: [],
     archived: [],
@@ -28,20 +30,25 @@ export function sortIntoSections(
 
     const section: SectionId = label?.archived
       ? "archived"
-      : isSnoozed(label, now)
-        ? "snoozed"
-        : session.status === "running"
-          ? "working"
-          : "active"
+      : label?.pinnedAt
+        ? "pinned"
+        : isSnoozed(label, now)
+          ? "snoozed"
+          : session.status === "running"
+            ? "working"
+            : "idle"
 
     sections[section].push(session)
   }
 
-  sections.snoozed.sort(
-    (a, b) =>
-      Date.parse(labels.get(a.id)?.snoozedUntil ?? "") -
-      Date.parse(labels.get(b.id)?.snoozedUntil ?? "")
-  )
+  const by =
+    (time: (labels: SessionLabels | undefined) => string | null) =>
+    (a: Session, b: Session) =>
+      Date.parse(time(labels.get(a.id)) ?? "") -
+      Date.parse(time(labels.get(b.id)) ?? "")
+
+  sections.pinned.sort(by((label) => label?.pinnedAt ?? null))
+  sections.snoozed.sort(by((label) => label?.snoozedUntil ?? null))
 
   return sections
 }

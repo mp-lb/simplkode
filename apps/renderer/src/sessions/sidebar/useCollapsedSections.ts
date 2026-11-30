@@ -22,9 +22,9 @@ function read(): Choices {
       const collapsed = new Set(JSON.parse(old) as SectionId[])
 
       return Object.fromEntries(
-        (["active", "working", "snoozed"] as const).map((id) => [
+        (["idle", "working", "snoozed"] as const).map((id) => [
           id,
-          collapsed.has(id),
+          collapsed.has(id === "idle" ? ("active" as SectionId) : id),
         ])
       )
     }
@@ -40,7 +40,7 @@ export function useCollapsedSections() {
   const [choices, setChoices] = useState(read)
 
   const collapsed: ReadonlySet<SectionId> = new Set(
-    (["active", "working", "snoozed", "archived"] as const).filter(
+    (["pinned", "idle", "working", "snoozed", "archived"] as const).filter(
       (id) => choices[id] ?? DEFAULT_COLLAPSED.has(id)
     )
   )

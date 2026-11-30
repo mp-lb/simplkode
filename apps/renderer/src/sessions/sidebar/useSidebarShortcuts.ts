@@ -26,12 +26,14 @@ export function useSidebarShortcuts(actions: {
   stepChat: (step: 1 | -1) => void
   stepSection: (step: 1 | -1) => void
   archive: () => void
+  pin: () => void
 }) {
   useShortcut("nextChat", () => actions.stepChat(1), notForSidebar)
   useShortcut("previousChat", () => actions.stepChat(-1), notForSidebar)
   useShortcut("nextSection", () => actions.stepSection(1), notForSidebar)
   useShortcut("previousSection", () => actions.stepSection(-1), notForSidebar)
   useShortcut("archiveChat", actions.archive, notForSidebar)
+  useShortcut("pinChat", actions.pin, notForSidebar)
   useShortcut("openChat", focusChat, {
     // Section headings and menus open with Enter themselves.
     ignoreEventWhen: (event) =>

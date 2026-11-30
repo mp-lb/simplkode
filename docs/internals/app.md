@@ -8,18 +8,21 @@ The sessions interface is kept low level: it runs agents and knows nothing about
 
 ## Session labels
 
-Each session can carry two labels:
+Each session can carry three labels:
 
 - `snoozedUntil`: when its snooze ends, as an ISO 8601 timestamp in UTC, or null. That's all a snooze is: no start time or duration is kept. Snoozing for 2 hours stores now plus 2 hours; "Tomorrow morning" stores 9:00 tomorrow in the user's time zone, converted to UTC. A snooze whose time has passed counts as none, so nothing has to clear it.
 - `archived`: whether the user has put the session away, like an archived email. Archived sessions stay in the sidebar's Archived section. (T3 Code calls this settled; archive is the more familiar word, so Simplcode has only archive.)
 
-They're exclusive: snoozing unarchives a session, and archiving wakes it. Replying to a session clears both, which brings it back to active.
+- `pinnedAt`: when the user pinned the session to the top, as an ISO 8601 timestamp in UTC, or null. Pinned sessions keep the order they were pinned in.
+
+They're exclusive: snoozing unarchives and unpins a session, archiving wakes and unpins it, and pinning wakes and unarchives it. Replying to a session clears a snooze or an archive, which brings it back to idle (or keeps it pinned).
 
 | Call           | What it does                                                                        |
 | -------------- | ----------------------------------------------------------------------------------- |
 | `labels`       | A live list of every session's labels. Unlabelled sessions are left out.            |
 | `snooze`       | Snoozes a session until a time, or wakes it with null.                              |
 | `archive`      | Archives or unarchives a session.                                                   |
+| `pin`          | Pins or unpins a session.                                                           |
 | `recordImport` | Records where an imported session came from; archives earlier imports of it.        |
 | `t3Chats`      | T3 Code's importable chats (see [Importing from T3 Code](#importing-from-t3-code)). |
 
@@ -27,18 +30,19 @@ A session with neither label has no row in `app_session_labels`. Import records 
 
 ## The sidebar
 
-Sessions sit under four headings. Each heading expands and collapses, and the app remembers which are collapsed (archived starts collapsed). Empty headings other than active are hidden.
+Sessions sit under five headings. Each heading expands and collapses, and the app remembers which are collapsed (archived starts collapsed). Empty headings other than idle are hidden.
 
-| Section  | Holds                                                     | Order                      |
-| -------- | --------------------------------------------------------- | -------------------------- |
-| Active   | Everything else, including sessions waiting for an answer | Most recently active first |
-| Working  | Sessions whose agent is running                           | Most recently active first |
-| Snoozed  | Sessions whose snooze hasn't ended, even if running       | Soonest to wake first      |
-| Archived | Archived sessions, even if running                        | Most recently active first |
+| Section  | Holds                                                                               | Order                      |
+| -------- | ----------------------------------------------------------------------------------- | -------------------------- |
+| Pinned   | Pinned sessions, even if running                                                    | Order pinned               |
+| Idle     | Everything else, including sessions waiting for an answer or whose last turn failed | Most recently active first |
+| Working  | Sessions whose agent is running                                                     | Most recently active first |
+| Snoozed  | Sessions whose snooze hasn't ended, even if running                                 | Soonest to wake first      |
+| Archived | Archived sessions, even if running                                                  | Most recently active first |
 
-A session goes to the first section that fits, in the order archived, snoozed, working, active. The sidebar wakes itself when the next snooze ends, so the session moves back without a refresh.
+A session goes to the first section that fits, in the order archived, pinned, snoozed, working, idle. The sidebar wakes itself when the next snooze ends, so the session moves back without a refresh.
 
-Each row's menu snoozes (1 hour, 3 hours, tomorrow morning, next week), archives or unarchives the session. With the keyboard, `a` archives the selected chat after asking: the row's controls become Archive and Cancel buttons, Enter confirms and Escape cancels, and any other key or click cancels and then does what it normally does. Archiving moves the selection to the next chat. On an archived chat, `a` unarchives it at once.
+Each row's menu snoozes (1 hour, 3 hours, tomorrow morning, next week), pins or unpins, and archives or unarchives the session; `p` pins or unpins the selected chat. With the keyboard, `a` archives the selected chat after asking: the row's controls become Archive and Cancel buttons, Enter confirms and Escape cancels, and any other key or click cancels and then does what it normally does. Archiving moves the selection to the next chat. On an archived chat, `a` unarchives it at once.
 
 ### Focus
 

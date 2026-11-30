@@ -1,2 +1,2 @@
 /** A sidebar section. */
-export type SectionId = "active" | "working" | "snoozed" | "archived"
+export type SectionId = "pinned" | "idle" | "working" | "snoozed" | "archived"

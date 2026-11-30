@@ -1,6 +1,7 @@
-import { AlertCircle, FileText, LoaderCircle, X } from "lucide-react"
+import { AlertCircle, FileText, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { ComposerAttachment } from "../attachments/ComposerAttachment"
+import { Spinner } from "@/components/Spinner"
 
 /** An attachment waiting in the composer: thumbnail or name, upload state, remove. */
 export function AttachmentChip({
@@ -31,10 +32,7 @@ export function AttachmentChip({
       )}
       <span className="truncate text-xs">{attachment.name}</span>
       {upload.status === "uploading" ? (
-        <LoaderCircle
-          aria-label="Uploading"
-          className="size-3.5 shrink-0 animate-spin"
-        />
+        <Spinner label="Uploading" className="size-3.5 shrink-0" />
       ) : upload.status === "failed" ? (
         <AlertCircle
           aria-label={upload.reason}
