@@ -14,7 +14,7 @@ export function DevBanner() {
     <div
       role="note"
       aria-label="Development build"
-      className="flex items-center gap-2 bg-amber-500 px-4 py-1 text-xs font-medium text-neutral-950"
+      className="flex h-5 shrink-0 items-center gap-2 bg-amber-500 px-3 text-[11px] leading-none font-medium text-neutral-950"
     >
       <span className="font-semibold tracking-wide">DEV</span>
       <span>{details.join(" · ")}</span>

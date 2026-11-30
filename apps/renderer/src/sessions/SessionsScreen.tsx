@@ -1,6 +1,5 @@
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
-import { DevBanner } from "../DevBanner"
 import { ResizableSidebarLayout } from "../layout/ResizableSidebarLayout"
 import { NewSessionView } from "./NewSessionView"
 import { SessionSidebar } from "./sidebar/SessionSidebar"
@@ -21,7 +20,6 @@ export function SessionsScreen() {
           sidebar={<SessionSidebar selectedId={selectedId} onSelect={select} />}
         >
           <SidebarInset className="h-full min-h-0 min-w-0">
-            <DevBanner />
             {selectedId ? (
               <SessionWithSubagents
                 key={selectedId}

@@ -1,8 +1,9 @@
+import { DevBanner } from "./DevBanner"
 import { getDesktop } from "./getDesktop"
 import { SessionsConnectionProvider } from "./server/SessionsConnectionProvider"
 import { SessionsScreen } from "./sessions/SessionsScreen"
 
-/** The window: the local server's sessions. */
+/** The window: a dev build's banner across the top, then the local server's sessions. */
 export function App() {
   const desktop = getDesktop()
 
@@ -17,6 +18,7 @@ export function App() {
   return (
     <SessionsConnectionProvider server={desktop.server}>
       <div className="flex h-svh flex-col">
+        <DevBanner />
         <SessionsScreen />
       </div>
     </SessionsConnectionProvider>
