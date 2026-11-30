@@ -76,7 +76,7 @@ Each provider declares which access levels and scopes it can enforce, and client
 
 Most people keep their projects in one folder. Simplcode asks for it once, as a setting for the whole machine, and tells every agent where it is, so you can mention a project by name without giving its path.
 
-Sessions start in their own hidden scratch folder rather than the repos folder, so agents don't leave stray files there. A provider that needs folders up front gets the session's chosen folders, or the repos folder when none were chosen.
+Sessions start in their own chat folder rather than the repos folder, so agents don't leave stray files there. A provider that needs folders up front gets the session's chosen folders, or the repos folder when none were chosen.
 
 ### Provider setup belongs to the adapters
 
@@ -133,7 +133,31 @@ Subagent sessions use the same calls as any session, with these differences:
 
 ## Folders
 
-Every agent CLI needs a working folder, so the server gives each session its own hidden scratch folder (`sessions/<id>` in the server's home). `start` creates it, then launches the session's thread straight into it: the thread and its first run are created in one engine command, with no preparation step. Until scope and folders are built, users mention projects in the prompt and the agent finds them.
+Every agent CLI needs a working folder, so each session gets one inside its chat folder (see [Where state lives](#where-state-lives)). `start` creates the chat folder, then launches the session's thread straight into its `work/` folder: the thread and its first run are created in one engine command, with no preparation step. Until scope and folders are built, users mention projects in the prompt and the agent finds them.
+
+## Where state lives
+
+Everything about chats lives in one data folder: `~/Documents/Simplcode` for the desktop app, or `~/Documents/Simplcode Dev` for a dev build. The server takes it from the desktop's bootstrap (`dataDir`) or `SIMPLCODE_DATA_DIR`, and otherwise uses its state folder (as the dev scripts do).
+
+```
+~/Documents/Simplcode/
+  state.sqlite              the engine's database, for every chat
+  uploads/                  attachments uploaded but not yet sent
+  chats/
+    claude/
+      <session id>/
+        chat.json           what the chat is: version, id, provider, created time (written once)
+        claude.jsonl        a link to Claude's own transcript
+        attachments/        what was sent in the chat
+        work/               the agent's working folder
+```
+
+- One id names everything: the session, the engine's thread, the folder and, for Claude, Claude's own session (the adapter passes the thread's id as Claude's `sessionId`). Find a chat with `chats/*/<id>`.
+- The engine's state is one database, not a file per chat: it has one event log, looks across chats (subagents, the list) and is migrated as a whole. Schema changes are T3's migrations (`apps/server/src/persistence/Migrations`).
+- Claude writes its transcript in its own config folder (`~/.claude/projects/<working folder>/<id>.jsonl`); moving it would move your login and settings too, so the chat folder links to it. Because Claude files it by the working folder's path, a chat folder must never be renamed or moved.
+- A chat's attachments are stored in its folder: a sent attachment's id starts with its session's id, and `attachmentPaths.ts` resolves it there. Sessions without a folder (delegated subagents run in their parent's) keep theirs in `uploads/`. Agents may read the whole `chats` folder for attachments.
+- Logs, caches, settings and secrets stay in the server's home in the app's config folder: they're the machine's, not the chats'.
+- Don't sync the data folder with a cloud sync tool while the app runs: a live SQLite file can be corrupted that way.
 
 ## What sits behind it
 

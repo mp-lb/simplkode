@@ -59,7 +59,7 @@ Permission requests become approvals. 2.x offers cancel, decline, "allow for thi
 
 ## Folders
 
-The working folder is the session's scratch folder. Extra folders get rules allowing access to them, skipping paths with glob characters. Writes are controlled only by the edit rule.
+The working folder is the chat's `work/` folder. Extra folders get rules allowing access to them, skipping paths with glob characters. Writes are controlled only by the edit rule.
 
 ## Attachments
 

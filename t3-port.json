@@ -402,7 +402,7 @@
     "apps/server/src/attachmentPaths.ts": {
       "source": "apps/server/src/attachmentPaths.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/server/src/attachmentStore.test.ts": {
       "source": "apps/server/src/attachmentStore.test.ts",

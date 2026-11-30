@@ -3,3 +3,5 @@
 export { ClaudeDriver, type ClaudeDriverEnv } from "./server/driver.ts";
 export { ClaudeAgentSdkQueryRunner, layerQueryRunner } from "./server/adapter.ts";
 export { hasValidClaudeManifestAdapters } from "./server/ClaudeModelManifest.ts";
+// Simplcode: where Claude writes a session's transcript, linked from the chat's folder.
+export { claudeTranscriptPath } from "./server/claudeTranscriptPath.ts";

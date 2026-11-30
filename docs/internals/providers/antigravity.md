@@ -6,18 +6,18 @@ Main code: `packages/provider-antigravity/src/server/`: `adapter.ts`, `driver.ts
 
 ## At a glance
 
-|               |                                                                                                  |
-| ------------- | ------------------------------------------------------------------------------------------------ |
-| Runs as       | `agy acp`, over stdio                                                                            |
-| Installation  | Simplcode downloads and installs the CLI itself                                                  |
-| Sign-in       | In the app: a Google account link, then paste back the code                                      |
-| Access levels | ask, edits, full, and auto when the account offers it                                            |
-| Scope         | Simplcode serves the agent's file reads, which are limited to the scratch folder and attachments |
-| Attachments   | Images, audio, PDF and text inline when the agent supports them; paths otherwise                 |
-| Subagents     | Native, including swarms; background commands wake the agent                                     |
-| Plan mode     | Off                                                                                              |
-| Usage limits  | Token totals from `agy`'s databases; quota errors detected from its log                          |
-| Tests         | Unit tests for support, protocol, driver, provider, auth and installation                        |
+|               |                                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Runs as       | `agy acp`, over stdio                                                                                                          |
+| Installation  | Simplcode downloads and installs the CLI itself                                                                                |
+| Sign-in       | In the app: a Google account link, then paste back the code                                                                    |
+| Access levels | ask, edits, full, and auto when the account offers it                                                                          |
+| Scope         | Simplcode serves the agent's file reads, which are limited to the chat's `work/` folder and the chats folder (for attachments) |
+| Attachments   | Images, audio, PDF and text inline when the agent supports them; paths otherwise                                               |
+| Subagents     | Native, including swarms; background commands wake the agent                                                                   |
+| Plan mode     | Off                                                                                                                            |
+| Usage limits  | Token totals from `agy`'s databases; quota errors detected from its log                                                        |
+| Tests         | Unit tests for support, protocol, driver, provider, auth and installation                                                      |
 
 ## How it runs
 

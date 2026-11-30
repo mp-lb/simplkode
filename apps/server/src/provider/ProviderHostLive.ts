@@ -46,7 +46,8 @@ export const layer = Layer.effect(
         baseDir: config.baseDir,
         stateDir: config.stateDir,
         providerStatusCacheDir: config.providerStatusCacheDir,
-        attachmentsDir: config.attachmentsDir,
+        // Simplcode: sent attachments live in their chat's folder, so agents may read the chats.
+        attachmentsDir: config.chatsDir,
       },
       settings: {
         get: serverSettings.getSettings,

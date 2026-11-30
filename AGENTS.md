@@ -46,7 +46,7 @@ Simplcode 🎼 is a coding agent orchestrator, shipped as an Electron desktop ap
 - `apps/server`, `packages/shared` and the other ported packages: T3 Code's chat engine (orchestration, persistence and the generic provider plumbing), ported as described in [docs/internals/t3-port.md](docs/internals/t3-port.md). The desktop app runs `apps/server` as a local child process; clients reach it only through the sessions interface.
 - `packages/provider-core` (`@mp-lb/simplcode-provider-core`): the provider contract every provider implements, and the helpers providers share. `packages/provider-claude`, `packages/provider-opencode` and `packages/provider-antigravity` each implement it for one harness, and never import from `apps/server`; Antigravity builds on the shared ACP packages (`packages/provider-acp`, `packages/effect-acp`). See [docs/internals/providers/README.md](docs/internals/providers/README.md).
 
-There is no hosted backend or authentication. The local server keeps its state in SQLite on the user's machine.
+There is no hosted backend or authentication. The local server keeps chats in `~/Documents/Simplcode` (`~/Documents/Simplcode Dev` for dev builds): the engine's SQLite database and one folder per chat. See [Where state lives](docs/internals/sessions-interface.md#where-state-lives).
 
 Run `zap up` to start the renderer dev server and the Electron window (default profile). `zap --profile landing up` runs the landing page. `zap task desktop-package` builds an unsigned local package for the host OS.
 

@@ -31,6 +31,10 @@ export type StartupPresentation = typeof StartupPresentation.Type;
 
 interface ServerDerivedPaths {
   readonly stateDir: string;
+  /** Simplcode: the folder holding the person's chats and the engine's database. */
+  readonly dataDir: string;
+  /** Simplcode: one folder per chat, `chats/<provider>/<session id>/`. */
+  readonly chatsDir: string;
   readonly dbPath: string;
   readonly keybindingsConfigPath: string;
   readonly settingsPath: string;
@@ -51,6 +55,8 @@ interface ServerDerivedPaths {
 
 interface DeriveServerPathsOptions {
   readonly baseDirIsExplicit?: boolean;
+  /** Simplcode: where chats and the database live; the state folder when absent. */
+  readonly dataDir?: string | undefined;
 }
 
 export class ServerConfig extends Context.Service<
@@ -106,13 +112,20 @@ export const deriveServerPaths = Effect.fn(function* (
     baseDir,
     devUrl !== undefined && !options.baseDirIsExplicit ? "dev" : "userdata",
   );
-  const dbPath = join(stateDir, "state.sqlite");
-  const attachmentsDir = join(stateDir, "attachments");
+  // Simplcode: chats and the database live in the data folder (~/Documents/Simplcode for the
+  // desktop app). Uploads not yet sent sit beside the chats; a chat's own attachments live in
+  // its folder (see attachmentPaths.ts).
+  const dataDir = options.dataDir ?? stateDir;
+  const chatsDir = join(dataDir, "chats");
+  const dbPath = join(dataDir, "state.sqlite");
+  const attachmentsDir = join(dataDir, "uploads");
   const logsDir = join(stateDir, "logs");
   const providerLogsDir = join(logsDir, "provider");
   const providerStatusCacheDir = join(baseDir, "caches");
   return {
     stateDir,
+    dataDir,
+    chatsDir,
     dbPath,
     keybindingsConfigPath: join(stateDir, "keybindings.json"),
     settingsPath: join(stateDir, "settings.json"),
@@ -137,10 +150,11 @@ export const ensureServerDirectories = Effect.fn(function* (derivedPaths: Server
   const path = yield* Path.Path;
 
   yield* fs.makeDirectory(derivedPaths.stateDir, { recursive: true });
+  yield* fs.makeDirectory(derivedPaths.dataDir, { recursive: true });
   // Only before the database exists: a No_COW WAL beside an existing copy-on-write database
   // could not be reflinked into one backup folder with it. When unsure, leave the folder as is.
   if (!(yield* fs.exists(derivedPaths.dbPath).pipe(Effect.orElseSucceed(() => true)))) {
-    yield* Effect.promise(() => markNoCopyOnWrite(derivedPaths.stateDir));
+    yield* Effect.promise(() => markNoCopyOnWrite(path.dirname(derivedPaths.dbPath)));
   }
   yield* Effect.all(
     [
@@ -148,6 +162,7 @@ export const ensureServerDirectories = Effect.fn(function* (derivedPaths: Server
       fs.makeDirectory(derivedPaths.providerLogsDir, { recursive: true }),
       fs.makeDirectory(derivedPaths.terminalLogsDir, { recursive: true }),
       fs.makeDirectory(derivedPaths.attachmentsDir, { recursive: true }),
+      fs.makeDirectory(derivedPaths.chatsDir, { recursive: true }),
       fs.makeDirectory(path.dirname(derivedPaths.keybindingsConfigPath), { recursive: true }),
       fs.makeDirectory(path.dirname(derivedPaths.settingsPath), { recursive: true }),
       fs.makeDirectory(derivedPaths.providerStatusCacheDir, { recursive: true }),
@@ -157,13 +172,18 @@ export const ensureServerDirectories = Effect.fn(function* (derivedPaths: Server
     { concurrency: "unbounded" },
   );
   // Logs, traces and the database are written with the process umask; keep them owner-only.
-  yield* fs
-    .chmod(derivedPaths.stateDir, 0o700)
-    .pipe(
-      Effect.catch((cause) =>
-        Effect.logWarning("Could not restrict state directory permissions.", { cause }),
-      ),
-    );
+  yield* Effect.forEach(
+    [...new Set([derivedPaths.stateDir, derivedPaths.dataDir])],
+    (directory) =>
+      fs
+        .chmod(directory, 0o700)
+        .pipe(
+          Effect.catch((cause) =>
+            Effect.logWarning("Could not restrict state directory permissions.", { cause }),
+          ),
+        ),
+    { discard: true },
+  );
 
   const swept = sweepStalePendingAttachments({
     attachmentsDir: derivedPaths.attachmentsDir,

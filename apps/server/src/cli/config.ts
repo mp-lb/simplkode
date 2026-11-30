@@ -66,6 +66,7 @@ const EnvServerConfig = Config.all({
   ),
   port: Config.Port("SIMPLCODE_PORT").pipe(Config.option, Config.map(Option.getOrUndefined)),
   simplcodeHome: Config.String("SIMPLCODE_HOME").pipe(Config.option, Config.map(Option.getOrUndefined)),
+  dataDir: Config.String("SIMPLCODE_DATA_DIR").pipe(Config.option, Config.map(Option.getOrUndefined)),
   devUrl: Config.URL("VITE_DEV_SERVER_URL").pipe(Config.option, Config.map(Option.getOrUndefined)),
   devAllowedOrigins: Config.String("SIMPLCODE_DEV_ALLOWED_ORIGINS").pipe(
     Config.withDefault(""),
@@ -196,8 +197,10 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
   );
   const rawCwd = Option.getOrElse(normalizedFlags.cwd, () => process.cwd());
   const cwd = path.resolve(yield* expandHomePath(rawCwd.trim()));
+  const dataDir = env.dataDir ?? bootstrap?.dataDir;
   const derivedPaths = yield* ServerConfig.deriveServerPaths(baseDir, devUrl, {
     baseDirIsExplicit: Option.isSome(explicitBaseDir),
+    dataDir: dataDir === undefined ? undefined : path.resolve(yield* expandHomePath(dataDir)),
   });
   const serverTracePath = env.traceFile ?? derivedPaths.serverTracePath;
   if (options?.prepareDirectories !== false) {

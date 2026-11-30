@@ -61,7 +61,7 @@ Under full access, Claude can write anywhere the user's account can. See [Permis
 
 ## Folders
 
-The session's working folder is its scratch folder. `additionalDirectories` holds the working folder, any extra workspace folders, the attachments folder and `--add-dir` launch arguments. Claude's own sandbox isn't configured. For scope, see [Permissions follow Claude Code](../sessions-interface.md#permissions-follow-claude-code).
+The session's working folder is its chat's `work/` folder. `additionalDirectories` holds the working folder, any extra workspace folders, the chats folder (where sent attachments live) and `--add-dir` launch arguments. Claude's session id is the session's own id, so its transcript is `<id>.jsonl`. Claude's own sandbox isn't configured. For scope, see [Permissions follow Claude Code](../sessions-interface.md#permissions-follow-claude-code).
 
 ## Attachments
 

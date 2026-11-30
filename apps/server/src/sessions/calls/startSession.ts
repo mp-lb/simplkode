@@ -5,8 +5,7 @@ import {
   type Prompt,
 } from "@mp-lb/simplcode-sessions";
 import * as Effect from "effect/Effect";
-import * as FileSystem from "effect/FileSystem";
-import * as Path from "effect/Path";
+import { createChatFolder } from "../../chats/createChatFolder.ts";
 import { ServerConfig } from "../../config.ts";
 import { newIds } from "../newIds.ts";
 import { rejected } from "../rejected.ts";
@@ -17,7 +16,7 @@ import { toModelSelection } from "../translate/toModelSelection.ts";
 import { refusePlanCommand } from "./refusePlanCommand.ts";
 import { resolveAttachments } from "./resolveAttachments.ts";
 
-/** Starts a session in its own hidden scratch folder. */
+/** Starts a session in its own chat folder (see chats/createChatFolder.ts). */
 export const startSession = (
   deps: SessionsDeps,
   input: {
@@ -28,16 +27,18 @@ export const startSession = (
 ) =>
   Effect.gen(function* () {
     yield* refusePlanCommand(input.prompt);
-    const fs = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
     const attachments = yield* resolveAttachments(
       deps,
       input.prompt.attachments,
     );
     const config = yield* ServerConfig;
     const threadId = newIds.thread();
-    const folder = path.join(config.baseDir, "sessions", threadId);
-    yield* fs.makeDirectory(folder, { recursive: true }).pipe(Effect.orDie);
+    const folder = yield* createChatFolder({
+      chatsDir: config.chatsDir,
+      provider: input.model.provider,
+      sessionId: SessionId.make(threadId),
+      createdAt: new Date().toISOString(),
+    });
 
     yield* deps.engine
       .launchThread({

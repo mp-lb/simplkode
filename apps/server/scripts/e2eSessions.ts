@@ -19,6 +19,8 @@ import {
   type Transcript,
 } from "@mp-lb/simplcode-sessions";
 import * as Effect from "effect/Effect";
+import { existsSync, readdirSync, readlinkSync } from "node:fs";
+import { join } from "node:path";
 import * as Stream from "effect/Stream";
 
 import { followSession } from "./dev/followSession.ts";
@@ -29,7 +31,7 @@ import { startDevServer } from "./dev/startDevServer.ts";
 
 const providerId = process.argv[2] ?? "claude";
 const modelId = process.argv[3];
-const { httpBaseUrl, bearerToken } = await startDevServer();
+const { httpBaseUrl, bearerToken, home } = await startDevServer();
 
 const replies = (transcript: Transcript) =>
   transcript.entries
@@ -79,6 +81,26 @@ const imageAttachment = (client: SessionsClient, model: ModelChoice) =>
       /green/i.test(replies(transcript)),
       replies(transcript),
     );
+    // The dev server keeps chats in its state folder (the desktop app uses ~/Documents).
+    const folder = join(home, "userdata", "chats", model.provider, id);
+    yield* check(
+      "chat has its folder",
+      existsSync(join(folder, "chat.json")) && existsSync(join(folder, "work")),
+      folder,
+    );
+    yield* check(
+      "attachment stored in the chat's folder",
+      readdirSync(join(folder, "attachments")).some((name) =>
+        name.endsWith(".png"),
+      ),
+      readdirSync(folder).join(", "),
+    );
+    if (model.provider === "claude")
+      yield* check(
+        "chat links Claude's transcript, which has the session's id",
+        existsSync(join(folder, "claude.jsonl")),
+        readlinkSync(join(folder, "claude.jsonl")),
+      );
   });
 
 const approval = (client: SessionsClient, model: ModelChoice) =>

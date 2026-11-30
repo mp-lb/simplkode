@@ -130,6 +130,8 @@ export function makeReplayServerConfig(
       desktopBootstrapToken: undefined,
       logWebSocketEvents: false,
       stateDir,
+      dataDir: stateDir,
+      chatsDir: path.join(stateDir, "chats"),
       dbPath: path.join(stateDir, "state.sqlite"),
       keybindingsConfigPath: path.join(stateDir, "keybindings.json"),
       settingsPath: path.join(stateDir, "settings.json"),

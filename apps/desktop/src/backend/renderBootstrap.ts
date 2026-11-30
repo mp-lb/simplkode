@@ -5,6 +5,7 @@
 export const renderBootstrap = (input: {
   port: number;
   home: string;
+  dataDir: string;
   token: string;
 }) =>
   `${JSON.stringify({
@@ -12,6 +13,7 @@ export const renderBootstrap = (input: {
     noBrowser: true,
     port: input.port,
     simplcodeHome: input.home,
+    dataDir: input.dataDir,
     desktopBootstrapToken: input.token,
     // Electron inherits the person's shell environment on every platform
     // Simplcode targets, so the server needn't hydrate PATH itself.

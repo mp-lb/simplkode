@@ -16,8 +16,10 @@ import { waitForServer } from "./waitForServer";
 export const startBackend = async (input: {
   /** apps/server/src/simplcode/main.ts, or its bundle once packaged. */
   entry: string;
-  /** The server's home folder: database, settings, logs. */
+  /** The server's home folder: settings, logs, caches. */
   home: string;
+  /** The person's chats and the engine's database, such as ~/Documents/Simplcode. */
+  dataDir: string;
 }) => {
   const port = await findFreePort();
   const token = randomBytes(32).toString("hex");
@@ -35,7 +37,7 @@ export const startBackend = async (input: {
   );
 
   (child.stdio[3] as Writable).end(
-    renderBootstrap({ port, home: input.home, token }),
+    renderBootstrap({ port, home: input.home, dataDir: input.dataDir, token }),
   );
 
   const exited = new Promise<never>((_resolve, reject) =>

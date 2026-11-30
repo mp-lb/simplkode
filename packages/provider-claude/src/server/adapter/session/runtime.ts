@@ -26,6 +26,8 @@ import type { ClaudeSessionQuery } from "./query.ts";
 import type { ClaudeSessionStartTurn } from "./startTurn.ts";
 import type { ClaudeSessionSteer } from "./steer.ts";
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /** The session runtime the engine drives. */
 export const makeClaudeSessionRuntime = Effect.fnUntraced(function* (
   ctx: ClaudeSessionInput
@@ -141,7 +143,11 @@ export const makeClaudeSessionRuntime = Effect.fnUntraced(function* (
     ensureThread: Effect.fn("ClaudeAdapter.ensureThread")(
       function* (threadInput: ProviderAdapter.ProviderAdapterEnsureThreadInput) {
         const createdAt = yield* DateTime.now;
-        const nativeThreadId = yield* queryRunner.allocateSessionId;
+        // Simplcode: Claude's session id is the app thread's own, so the chat folder, the
+        // session and Claude's transcript share one id. Claude needs a UUID.
+        const nativeThreadId = UUID_PATTERN.test(threadInput.threadId)
+          ? threadInput.threadId
+          : yield* queryRunner.allocateSessionId;
         if (threadInput.title !== undefined) {
           appliedSessionTitles.set(nativeThreadId, threadInput.title);
         }

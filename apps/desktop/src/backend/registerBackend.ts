@@ -13,6 +13,8 @@ export const registerBackend = async () => {
     // Development runs the server from source; Electron's Node strips types.
     entry: join(__dirname, "../../server/src/simplcode/main.ts"),
     home: join(app.getPath("userData"), "server"),
+    // ~/Documents/Simplcode, or ~/Documents/Simplcode Dev for a dev build.
+    dataDir: join(app.getPath("documents"), app.getName()),
   });
 
   ipcMain.on(backendChannels.getHttpBaseUrl, (event) => {
