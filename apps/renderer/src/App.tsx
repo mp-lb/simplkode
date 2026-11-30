@@ -1,9 +1,14 @@
+import { TooltipProvider } from "@/components/ui/tooltip"
 import { DevBanner } from "./DevBanner"
 import { getDesktop } from "./getDesktop"
 import { SessionsConnectionProvider } from "./server/SessionsConnectionProvider"
 import { SessionsScreen } from "./sessions/SessionsScreen"
+import { Toolbar } from "./toolbar/Toolbar"
 
-/** The window: a dev build's banner across the top, then the local server's sessions. */
+/**
+ * The window: a dev build's banner across the top, the toolbar, then the
+ * local server's sessions.
+ */
 export function App() {
   const desktop = getDesktop()
 
@@ -17,10 +22,13 @@ export function App() {
 
   return (
     <SessionsConnectionProvider server={desktop.server}>
-      <div className="flex h-svh flex-col">
-        <DevBanner />
-        <SessionsScreen />
-      </div>
+      <TooltipProvider>
+        <div className="flex h-svh flex-col">
+          <DevBanner />
+          <Toolbar />
+          <SessionsScreen />
+        </div>
+      </TooltipProvider>
     </SessionsConnectionProvider>
   )
 }

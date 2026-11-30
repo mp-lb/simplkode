@@ -65,8 +65,13 @@ export function SessionRow({
   }
 
   return (
-    <SidebarMenuItem>
-      <SidebarMenuButton isActive={selected} onClick={onSelect}>
+    <SidebarMenuItem data-session-id={session.id}>
+      <SidebarMenuButton
+        isActive={selected}
+        onClick={onSelect}
+        // Outlines the selected chat while the sidebar has keyboard focus.
+        className="group-focus-within/chats:data-active:ring-1 group-focus-within/chats:data-active:ring-inset"
+      >
         <span className="truncate">{session.title}</span>
         <span className="ml-auto flex shrink-0 items-center pr-5 group-hover/menu-item:invisible">
           {snoozed && labels?.snoozedUntil ? (

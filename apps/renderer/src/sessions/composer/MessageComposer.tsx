@@ -1,8 +1,10 @@
 import type { AttachmentId } from "@mp-lb/simplcode-sessions"
 import { ArrowUp, Square } from "lucide-react"
-import { type ReactNode, useState } from "react"
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import { focusSidebar } from "../../shortcuts/focusSidebar"
+import { useShortcut } from "../../shortcuts/useShortcut"
 import { readyAttachmentIds } from "../attachments/readyAttachmentIds"
 import { useComposerAttachments } from "../attachments/useComposerAttachments"
 import { AttachButton } from "./AttachButton"
@@ -10,6 +12,8 @@ import { AttachmentStrip } from "./AttachmentStrip"
 
 type MessageComposerProps = {
   placeholder: string
+  /** Puts the cursor in the box when it appears, as for a new chat. */
+  autoFocus?: boolean
   disabled?: boolean
   running?: boolean
   /** Controls beside the attach button, such as the access mode. */
@@ -21,11 +25,13 @@ type MessageComposerProps = {
 }
 
 /**
- * The message box: Enter sends, Shift+Enter adds a line. Files can be
- * attached, pasted or dropped; sending waits until they've uploaded.
+ * The message box: Enter sends, Shift+Enter adds a line, Escape goes back to
+ * the sidebar. Files can be attached, pasted or dropped; sending waits until
+ * they've uploaded.
  */
 export function MessageComposer({
   placeholder,
+  autoFocus = false,
   disabled = false,
   running = false,
   leadingControls,
@@ -35,6 +41,26 @@ export function MessageComposer({
 }: MessageComposerProps) {
   const [text, setText] = useState("")
   const [sending, setSending] = useState(false)
+
+  const escapeRef = useShortcut<HTMLTextAreaElement>(
+    "backToSidebar",
+    focusSidebar
+  )
+
+  const box = useRef<HTMLTextAreaElement | null>(null)
+
+  const ref = useCallback(
+    (element: HTMLTextAreaElement | null) => {
+      box.current = element
+      escapeRef(element)
+    },
+    [escapeRef]
+  )
+
+  // The box may start disabled while it connects, so focus it once enabled.
+  useEffect(() => {
+    if (autoFocus && !disabled) box.current?.focus()
+  }, [autoFocus, disabled])
 
   const { attachments, add, remove, clear, canAttach } =
     useComposerAttachments()
@@ -81,6 +107,7 @@ export function MessageComposer({
     >
       <AttachmentStrip attachments={attachments} onRemove={remove} />
       <Textarea
+        ref={ref}
         aria-label="Message"
         className="max-h-60 min-h-12 resize-none border-0 shadow-none focus-visible:ring-0"
         placeholder={placeholder}

@@ -1,6 +1,6 @@
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
-import { TooltipProvider } from "@/components/ui/tooltip"
 import { ResizableSidebarLayout } from "../layout/ResizableSidebarLayout"
+import { GlobalShortcuts } from "../shortcuts/GlobalShortcuts"
 import { NewSessionView } from "./NewSessionView"
 import { SessionSidebar } from "./sidebar/SessionSidebar"
 import { SessionWithSubagents } from "./subagents/SessionWithSubagents"
@@ -14,27 +14,26 @@ export function SessionsScreen() {
   const { selectedId, trail, select, open, back, close } = useSubagentTrail()
 
   return (
-    <TooltipProvider>
-      <SidebarProvider className="min-h-0 flex-1">
-        <ResizableSidebarLayout
-          sidebar={<SessionSidebar selectedId={selectedId} onSelect={select} />}
-        >
-          <SidebarInset className="h-full min-h-0 min-w-0">
-            {selectedId ? (
-              <SessionWithSubagents
-                key={selectedId}
-                id={selectedId}
-                trail={trail}
-                onOpen={open}
-                onBack={back}
-                onClose={close}
-              />
-            ) : (
-              <NewSessionView onStarted={select} />
-            )}
-          </SidebarInset>
-        </ResizableSidebarLayout>
-      </SidebarProvider>
-    </TooltipProvider>
+    <SidebarProvider className="min-h-0 flex-1">
+      <GlobalShortcuts onNewChat={() => select(null)} />
+      <ResizableSidebarLayout
+        sidebar={<SessionSidebar selectedId={selectedId} onSelect={select} />}
+      >
+        <SidebarInset data-focus-area="chat" className="h-full min-h-0 min-w-0">
+          {selectedId ? (
+            <SessionWithSubagents
+              key={selectedId}
+              id={selectedId}
+              trail={trail}
+              onOpen={open}
+              onBack={back}
+              onClose={close}
+            />
+          ) : (
+            <NewSessionView onStarted={select} />
+          )}
+        </SidebarInset>
+      </ResizableSidebarLayout>
+    </SidebarProvider>
   )
 }

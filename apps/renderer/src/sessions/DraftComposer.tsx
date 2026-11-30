@@ -31,6 +31,7 @@ export function DraftComposer({
 
   return (
     <MessageComposer
+      autoFocus
       placeholder={
         !connection || !providers
           ? "Connecting to the local server…"
