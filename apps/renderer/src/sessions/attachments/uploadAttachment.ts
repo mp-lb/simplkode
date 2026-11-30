@@ -6,13 +6,14 @@ import { uploadBytes } from "./uploadBytes"
 /** Uploads an attachment to the local server; resolves to its new state. */
 export async function uploadAttachment(
   connection: SessionsConnection,
-  attachment: ComposerAttachment
+  attachment: ComposerAttachment,
+  file: File
 ): Promise<ComposerAttachment["upload"]> {
   const prepared = await callSessions(
     connection.client.prepareUpload({
       name: attachment.name,
-      mimeType: attachment.file.type,
-      sizeBytes: attachment.file.size,
+      mimeType: file.type,
+      sizeBytes: file.size,
     })
   )
 
@@ -21,7 +22,7 @@ export async function uploadAttachment(
   try {
     await uploadBytes({
       url: new URL(prepared.value.uploadUrl, connection.httpBaseUrl).toString(),
-      file: attachment.file,
+      file,
     })
   } catch (error) {
     console.error("Attachment upload failed", error)
@@ -29,5 +30,9 @@ export async function uploadAttachment(
     return { status: "failed", reason: "Upload failed" }
   }
 
-  return { status: "ready", attachmentId: prepared.value.attachmentId }
+  return {
+    status: "ready",
+    attachmentId: prepared.value.attachmentId,
+    kind: prepared.value.kind,
+  }
 }

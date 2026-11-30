@@ -44,7 +44,7 @@ export const prepareUpload = (deps: SessionsDeps, request: UploadRequest) =>
       mimeType,
       sizeBytes: request.sizeBytes,
     } as ChatAttachment;
-    deps.uploads.set(result.attachmentId, attachment);
+    yield* deps.uploads.remember(attachment);
 
     return {
       attachmentId: AttachmentId.make(result.attachmentId),

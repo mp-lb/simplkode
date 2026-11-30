@@ -8,14 +8,17 @@ export const resolveAttachments = (
   deps: SessionsDeps,
   ids: ReadonlyArray<AttachmentId>,
 ) =>
-  Effect.forEach(ids, (id) => {
-    const attachment = deps.uploads.get(id);
-    return attachment === undefined
-      ? Effect.fail(
-          new SessionError({
-            reason: "not_found",
-            message: `No upload ${id}.`,
-          }),
-        )
-      : Effect.succeed<ChatAttachment>(attachment);
-  });
+  Effect.forEach(ids, (id) =>
+    deps.uploads.find(id).pipe(
+      Effect.flatMap((attachment) =>
+        attachment === undefined
+          ? Effect.fail(
+              new SessionError({
+                reason: "not_found",
+                message: `No upload ${id}.`,
+              }),
+            )
+          : Effect.succeed<ChatAttachment>(attachment),
+      ),
+    ),
+  );

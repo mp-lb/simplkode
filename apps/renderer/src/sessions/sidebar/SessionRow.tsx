@@ -7,6 +7,7 @@ import {
   CircleAlert,
   CircleX,
   Ellipsis,
+  Pencil,
   Pin,
   PinOff,
   Sun,
@@ -43,6 +44,7 @@ export function SessionRow({
   labels,
   now,
   selected,
+  hasDraft,
   onSelect,
   confirmArchive,
 }: {
@@ -50,6 +52,8 @@ export function SessionRow({
   labels: SessionLabels | undefined
   now: number
   selected: boolean
+  /** Whether a reply is drafted in this chat. */
+  hasDraft: boolean
   onSelect: () => void
   confirmArchive: { onConfirm: () => void; onCancel: () => void } | null
 }) {
@@ -96,6 +100,12 @@ export function SessionRow({
           confirmArchive && "pr-38!"
         )}
       >
+        {hasDraft ? (
+          <Pencil
+            aria-label="Reply drafted"
+            className="size-3.5! text-muted-foreground"
+          />
+        ) : null}
         <span className="truncate">{session.title}</span>
       </SidebarMenuButton>
       {confirmArchive ? null : (

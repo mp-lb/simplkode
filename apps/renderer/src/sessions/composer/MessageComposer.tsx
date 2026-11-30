@@ -1,3 +1,4 @@
+import type { DraftAttachment } from "@mp-lb/simplcode-app"
 import type { AttachmentId } from "@mp-lb/simplcode-sessions"
 import { ArrowUp, Square } from "lucide-react"
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
@@ -5,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { focusSidebar } from "../../shortcuts/focusSidebar"
 import { useShortcut } from "../../shortcuts/useShortcut"
+import { draftAttachments } from "../attachments/draftAttachments"
 import { readyAttachmentIds } from "../attachments/readyAttachmentIds"
 import { useComposerAttachments } from "../attachments/useComposerAttachments"
 import { AttachButton } from "./AttachButton"
@@ -20,6 +22,18 @@ type MessageComposerProps = {
   leadingControls?: ReactNode
   /** Controls beside the send button, such as the model. */
   trailingControls?: ReactNode
+  /** What the box starts with, such as a saved draft's text and attachments. */
+  initial?:
+    | {
+        readonly text: string
+        readonly attachments: ReadonlyArray<DraftAttachment>
+      }
+    | undefined
+  /** Called after each edit the user makes, with the box's text and uploaded attachments. */
+  onEdit?: (content: {
+    readonly text: string
+    readonly attachments: DraftAttachment[]
+  }) => void
   onSend: (text: string, attachments: AttachmentId[]) => Promise<boolean>
   onStop?: () => void
 }
@@ -36,10 +50,12 @@ export function MessageComposer({
   running = false,
   leadingControls,
   trailingControls,
+  initial,
+  onEdit,
   onSend,
   onStop,
 }: MessageComposerProps) {
-  const [text, setText] = useState("")
+  const [text, setText] = useState(initial?.text ?? "")
   const [sending, setSending] = useState(false)
 
   const escapeRef = useShortcut<HTMLTextAreaElement>(
@@ -62,8 +78,25 @@ export function MessageComposer({
     if (autoFocus && !disabled) box.current?.focus()
   }, [autoFocus, disabled])
 
-  const { attachments, add, remove, clear, canAttach } =
-    useComposerAttachments()
+  const { attachments, add, remove, clear, canAttach } = useComposerAttachments(
+    initial?.attachments
+  )
+
+  // Reports edits, not the content the box started with. An upload counts
+  // once it's finished, so the effect follows the uploaded attachments.
+  const edited = useRef(false)
+  const uploaded = draftAttachments(attachments)
+  const uploadedKey = uploaded.map((attachment) => attachment.id).join(",")
+  const latestEdit = useRef(onEdit)
+  useEffect(() => {
+    latestEdit.current = onEdit
+  })
+
+  useEffect(() => {
+    if (edited.current) latestEdit.current?.({ text, attachments: uploaded })
+    // uploaded is rebuilt each render; its ids are what change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text, uploadedKey])
 
   const ready = readyAttachmentIds(attachments)
 
@@ -102,10 +135,17 @@ export function MessageComposer({
         if (event.dataTransfer.files.length === 0) return
 
         event.preventDefault()
+        edited.current = true
         add([...event.dataTransfer.files])
       }}
     >
-      <AttachmentStrip attachments={attachments} onRemove={remove} />
+      <AttachmentStrip
+        attachments={attachments}
+        onRemove={(attachment) => {
+          edited.current = true
+          remove(attachment)
+        }}
+      />
       <Textarea
         ref={ref}
         aria-label="Message"
@@ -114,11 +154,15 @@ export function MessageComposer({
         placeholder={placeholder}
         value={text}
         disabled={disabled}
-        onChange={(event) => setText(event.target.value)}
+        onChange={(event) => {
+          edited.current = true
+          setText(event.target.value)
+        }}
         onPaste={(event) => {
           if (event.clipboardData.files.length === 0) return
 
           event.preventDefault()
+          edited.current = true
           add([...event.clipboardData.files])
         }}
         onKeyDown={(event) => {
@@ -129,7 +173,13 @@ export function MessageComposer({
         }}
       />
       <div className="flex items-center gap-1 p-1">
-        <AttachButton disabled={disabled || !canAttach} onFiles={add} />
+        <AttachButton
+          disabled={disabled || !canAttach}
+          onFiles={(files) => {
+            edited.current = true
+            add(files)
+          }}
+        />
         {leadingControls}
         <div className="flex-1" />
         {trailingControls}

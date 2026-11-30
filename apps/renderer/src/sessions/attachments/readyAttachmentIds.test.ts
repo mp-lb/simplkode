@@ -18,7 +18,9 @@ describe("readyAttachmentIds", () => {
     const id = AttachmentId.make("abc")
 
     expect(
-      readyAttachmentIds([attachment({ status: "ready", attachmentId: id })])
+      readyAttachmentIds([
+        attachment({ status: "ready", attachmentId: id, kind: "file" }),
+      ])
     ).toEqual([id])
   })
 

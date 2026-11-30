@@ -94,19 +94,19 @@ Simplicity wins over parity: Simplcode leans on what each harness does natively,
 
 ## The calls
 
-| Call            | What it does                                                                                                                      |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `start`         | Starts a session from `{ prompt, model, access? }` and returns its id.                                                            |
-| `import`        | Starts a session from an existing Claude conversation; see [Importing](#importing).                                               |
-| `send`          | Sends a follow-up prompt; while the agent works, it steers it.                                                                    |
-| `stop`          | Stops the agent's current work. The session stays open.                                                                           |
-| `respond`       | Answers an approval or the agent's questions.                                                                                     |
-| `update`        | Changes the model or access level from the next turn.                                                                             |
-| `list`          | A live list of every top-level session. Subagent sessions stay out.                                                               |
-| `watch`         | A live transcript: a snapshot, then each change. `applyTranscriptEvent` folds them.                                               |
-| `providers`     | A live list of the providers on this machine and their models.                                                                    |
-| `prepareUpload` | Prepares an attachment; the client then POSTs its bytes to the returned URL.                                                      |
-| `fileUrl`       | A short-lived URL for an image or video on this machine, such as a screenshot an agent mentions by path. Other files are refused. |
+| Call            | What it does                                                                                                                       |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `start`         | Starts a session from `{ prompt, model, access? }` and returns its id.                                                             |
+| `import`        | Starts a session from an existing Claude conversation; see [Importing](#importing).                                                |
+| `send`          | Sends a follow-up prompt; while the agent works, it steers it.                                                                     |
+| `stop`          | Stops the agent's current work. The session stays open.                                                                            |
+| `respond`       | Answers an approval or the agent's questions.                                                                                      |
+| `update`        | Changes the model or access level from the next turn.                                                                              |
+| `list`          | A live list of every top-level session. Subagent sessions stay out.                                                                |
+| `watch`         | A live transcript: a snapshot, then each change. `applyTranscriptEvent` folds them.                                                |
+| `providers`     | A live list of the providers on this machine and their models.                                                                     |
+| `prepareUpload` | Prepares an attachment; the client then POSTs its bytes to the returned URL. Prepared uploads are kept across restarts until sent. |
+| `fileUrl`       | A short-lived URL for an image or video on this machine, such as a screenshot an agent mentions by path. Other files are refused.  |
 
 Planned: `delete` stops a session and removes it with its subagents, the engine's records and the provider's saved files. `start` and `update` take optional `scope` and `folders`, sessions report them, and providers list the scopes they support. Providers also get calls to sign in and out, report usage limits, and install or update their CLI. A call rewinds a session to an earlier message, optionally restoring files where the provider can, and providers say whether they can restore files.
 
@@ -191,5 +191,4 @@ Providers plug in beneath the engine through one contract, defined in `packages/
 - Antigravity doesn't get the tool server yet, so its agents can't delegate. T3 attached it through the Agent Client Protocol's MCP support, which Simplcode's ACP adapter no longer has.
 
 - A transcript shows a thread's most recent history window, as T3's own snapshots do.
-- Uploads not sent within the server's lifetime are forgotten.
 - Under `full` access an agent can write anywhere your user account can, until scope is built.

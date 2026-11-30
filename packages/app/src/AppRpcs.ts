@@ -2,6 +2,7 @@ import { SessionId } from "@mp-lb/simplcode-sessions";
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
 import * as Schema from "effect/Schema";
+import { Draft, DraftContent } from "./Draft.ts";
 import { SessionLabels } from "./SessionLabels.ts";
 import { T3Chat } from "./T3Chat.ts";
 import { UtcTimestamp } from "./UtcTimestamp.ts";
@@ -27,6 +28,19 @@ export const AppRpcs = RpcGroup.make(
   /** Pins a session to the top, which also wakes and unarchives it, or unpins it. */
   Rpc.make("pin", {
     payload: { id: SessionId, pinned: Schema.Boolean },
+  }),
+  /** Every draft, re-sent whenever any changes. */
+  Rpc.make("drafts", {
+    success: Schema.Array(Draft),
+    stream: true,
+  }),
+  /** Creates or replaces draft `id`. An empty draft (no text, attachments or settings) is deleted. */
+  Rpc.make("saveDraft", {
+    payload: { id: Schema.NonEmptyString, content: DraftContent },
+  }),
+  /** Deletes a draft, as once it's sent. */
+  Rpc.make("deleteDraft", {
+    payload: { id: Schema.NonEmptyString },
   }),
   /**
    * Records that session `id` was imported from `source` (such as

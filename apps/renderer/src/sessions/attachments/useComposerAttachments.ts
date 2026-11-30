@@ -1,3 +1,4 @@
+import type { DraftAttachment } from "@mp-lb/simplcode-app"
 import { useCallback, useState } from "react"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
 import type { ComposerAttachment } from "./ComposerAttachment"
@@ -8,10 +9,31 @@ const releasePreview = (attachment: ComposerAttachment) => {
   if (attachment.previewUrl) URL.revokeObjectURL(attachment.previewUrl)
 }
 
-/** The composer's attachments: each uploads as soon as it's added. */
-export function useComposerAttachments() {
+/** An upload restored from a draft: ready, with no local file or thumbnail. */
+const restore = (attachment: DraftAttachment): ComposerAttachment => ({
+  id: attachment.id,
+  file: null,
+  name: attachment.name,
+  previewUrl: null,
+  upload: {
+    status: "ready",
+    attachmentId: attachment.id,
+    kind: attachment.kind,
+  },
+})
+
+/**
+ * The composer's attachments: each uploads as soon as it's added. `initial`
+ * restores a draft's.
+ */
+export function useComposerAttachments(
+  initial: ReadonlyArray<DraftAttachment> = []
+) {
   const connection = useSessionsConnection()
-  const [attachments, setAttachments] = useState<ComposerAttachment[]>([])
+
+  const [attachments, setAttachments] = useState<ComposerAttachment[]>(() =>
+    initial.map(restore)
+  )
 
   const update = useCallback(
     (id: string, upload: ComposerAttachment["upload"]) =>
@@ -27,19 +49,25 @@ export function useComposerAttachments() {
     (files: ReadonlyArray<File>) => {
       if (!connection || files.length === 0) return
 
-      const added = files.map(createComposerAttachment)
+      const added = files.map((file) => ({
+        file,
+        attachment: createComposerAttachment(file),
+      }))
 
-      setAttachments((current) => [...current, ...added])
+      setAttachments((current) => [
+        ...current,
+        ...added.map(({ attachment }) => attachment),
+      ])
 
-      for (const attachment of added)
-        void uploadAttachment(connection, attachment).then((upload) =>
+      for (const { file, attachment } of added)
+        void uploadAttachment(connection, attachment, file).then((upload) =>
           update(attachment.id, upload)
         )
     },
     [connection, update]
   )
 
-  // A removed upload is never sent; the server discards unsent uploads.
+  // A removed upload is never sent.
   const remove = useCallback((attachment: ComposerAttachment) => {
     setAttachments((current) =>
       current.filter((candidate) => candidate.id !== attachment.id)
@@ -57,5 +85,21 @@ export function useComposerAttachments() {
     })
   }, [])
 
-  return { attachments, add, remove, clear, canAttach: connection !== null }
+  /** Replaces the attachments with a draft's, as when it loads late. */
+  const reset = useCallback((next: ReadonlyArray<DraftAttachment>) => {
+    setAttachments((current) => {
+      current.forEach(releasePreview)
+
+      return next.map(restore)
+    })
+  }, [])
+
+  return {
+    attachments,
+    add,
+    remove,
+    clear,
+    reset,
+    canAttach: connection !== null,
+  }
 }

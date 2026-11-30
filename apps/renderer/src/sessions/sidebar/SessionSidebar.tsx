@@ -8,6 +8,8 @@ import { useSessionLabels } from "../data/useSessionLabels"
 import { useSessionList } from "../data/useSessionList"
 import { callSessions } from "../../server/callSessions"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
+import { useDrafts } from "../drafts/useDrafts"
+import { DraftRow } from "./DraftRow"
 import { SessionRow } from "./SessionRow"
 import { SidebarSection } from "./SidebarSection"
 import { useCollapsedSections } from "./useCollapsedSections"
@@ -22,11 +24,15 @@ import { useSidebarShortcuts } from "./useSidebarShortcuts"
 
 type SessionSidebarProps = {
   selectedId: SessionId | null
+  /** The draft open in place of a session, if any. */
+  selectedDraftId: string | null
   onSelect: (id: SessionId | null) => void
+  onSelectDraft: (id: string) => void
 }
 
 const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
   { id: "pinned", title: "Pinned" },
+  { id: "drafts", title: "Drafts" },
   { id: "idle", title: "Idle" },
   { id: "working", title: "Working" },
   { id: "snoozed", title: "Snoozed" },
@@ -34,42 +40,65 @@ const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
 ]
 
 /**
- * Every session under collapsible headings (pinned, idle, working, snoozed
- * and archived), and a way to start one. Empty sections other than idle
+ * Every session, and every draft of a new chat, under collapsible headings
+ * (pinned, drafts, idle, working, snoozed and archived), and a way to start
+ * a chat. Empty sections other than idle
  * hide. While it has focus, j and k move between chats, Tab between
  * sections, and a archives the selected chat once Enter confirms it. Moving
  * into a collapsed section shows it while a chat in it is selected.
  */
-export function SessionSidebar({ selectedId, onSelect }: SessionSidebarProps) {
+export function SessionSidebar({
+  selectedId,
+  selectedDraftId,
+  onSelect,
+  onSelectDraft,
+}: SessionSidebarProps) {
   const sessions = useSessionList()
   const labels = useSessionLabels()
   const now = useNow((now) => nextWake(labels, now))
   const sections = sortIntoSections(sessions, labels, now)
+
+  const drafts = [...(useDrafts().byId?.values() ?? [])]
+    .filter((draft) => draft.sessionId === null)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+
+  const replyDrafts = new Set(
+    [...(useDrafts().byId?.values() ?? [])].flatMap((draft) =>
+      draft.sessionId === null ? [] : [draft.sessionId]
+    )
+  )
+
+  // Each section's rows by id: sessions' ids, or drafts' for the drafts section.
+  const rows = (id: SectionId): ReadonlyArray<string> =>
+    id === "drafts"
+      ? drafts.map((draft) => draft.id)
+      : sections[id].map((session) => session.id)
+
+  const selected: string | null = selectedId ?? selectedDraftId
   const { collapsed, toggle } = useCollapsedSections()
   const connection = useSessionsConnection()
   const [confirming, setConfirming] = useState<SessionId | null>(null)
 
   const shown = SECTIONS.filter(
-    ({ id }) => id === "idle" || sections[id].length > 0
+    ({ id }) => id === "idle" || rows(id).length > 0
   )
 
-  const sectionOf = (id: SessionId | null) =>
-    shown.find((section) => sections[section.id].some((s) => s.id === id))
-      ?.id ?? null
+  const sectionOf = (id: string | null) =>
+    shown.find((section) => id !== null && rows(section.id).includes(id))?.id ??
+    null
 
-  // A collapsed section shows as open while one of its chats is selected.
-  const selectedSection = sectionOf(selectedId)
+  // A collapsed section shows as open while one of its rows is selected.
+  const selectedSection = sectionOf(selected)
   const isOpen = (id: SectionId) => !collapsed.has(id) || id === selectedSection
 
   // Every chat in sidebar order, collapsed sections included: moving into one
   // shows it until the selection moves out.
-  const listed = () =>
-    shown.flatMap(({ id }) => sections[id].map((session) => session.id))
+  const listed = () => shown.flatMap(({ id }) => rows(id))
 
   // A chat picked with the keyboard takes the focus, as well as the selection.
   const focusSelected = useRef(false)
 
-  const focusRow = (id: SessionId) => {
+  const focusRow = (id: string) => {
     const row = document.querySelector(`[data-session-id="${id}"]`)
     row?.scrollIntoView({ block: "nearest" })
     row
@@ -77,10 +106,13 @@ export function SessionSidebar({ selectedId, onSelect }: SessionSidebarProps) {
       ?.focus({ preventScroll: true })
   }
 
-  function selectByKey(id: SessionId) {
-    if (id === selectedId) return focusRow(id)
+  const select = (id: string) =>
+    id.startsWith("draft:") ? onSelectDraft(id) : onSelect(id as SessionId)
+
+  function selectByKey(id: string) {
+    if (id === selected) return focusRow(id)
     focusSelected.current = true
-    onSelect(id)
+    select(id)
   }
 
   const archive = (id: SessionId, archived: boolean) => {
@@ -104,17 +136,18 @@ export function SessionSidebar({ selectedId, onSelect }: SessionSidebarProps) {
 
   useSidebarShortcuts({
     stepChat: (step) => {
-      const next = stepChat(listed(), selectedId, step)
+      const next = stepChat(listed(), selected, step)
       if (next) selectByKey(next)
     },
     stepSection: (step) => {
       const target = stepSection(
-        shown.filter(({ id }) => sections[id].length > 0).map(({ id }) => id),
-        sectionOf(selectedId),
+        shown.filter(({ id }) => rows(id).length > 0).map(({ id }) => id),
+        sectionOf(selected),
         step
       )
 
-      if (target) selectByKey(sections[target][0]!.id)
+      const first = target ? rows(target)[0] : undefined
+      if (first) selectByKey(first)
     },
     pin: () => {
       if (selectedId && connection)
@@ -135,15 +168,15 @@ export function SessionSidebar({ selectedId, onSelect }: SessionSidebarProps) {
 
   // Keeps the selected chat in view, and focuses it when the keyboard picked it.
   useEffect(() => {
-    if (!selectedId) return
+    if (!selected) return
     if (focusSelected.current) {
       focusSelected.current = false
-      focusRow(selectedId)
+      focusRow(selected)
     } else
       document
-        .querySelector(`[data-session-id="${selectedId}"]`)
+        .querySelector(`[data-session-id="${selected}"]`)
         ?.scrollIntoView({ block: "nearest" })
-  }, [selectedId])
+  }, [selected])
 
   return (
     <Sidebar
@@ -172,14 +205,25 @@ export function SessionSidebar({ selectedId, onSelect }: SessionSidebarProps) {
             <SidebarSection
               key={id}
               title={title}
-              count={sections[id].length}
+              count={rows(id).length}
               collapsed={!isOpen(id)}
               onToggle={() => toggle(id)}
             >
+              {id === "drafts"
+                ? drafts.map((draft) => (
+                    <DraftRow
+                      key={draft.id}
+                      draft={draft}
+                      selected={draft.id === selectedDraftId}
+                      onSelect={() => onSelectDraft(draft.id)}
+                    />
+                  ))
+                : null}
               {sections[id].map((session) => (
                 <SessionRow
                   key={session.id}
                   session={session}
+                  hasDraft={replyDrafts.has(session.id)}
                   labels={labels.get(session.id)}
                   now={now}
                   selected={session.id === selectedId}

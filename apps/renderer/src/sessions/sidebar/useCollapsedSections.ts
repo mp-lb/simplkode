@@ -40,9 +40,9 @@ export function useCollapsedSections() {
   const [choices, setChoices] = useState(read)
 
   const collapsed: ReadonlySet<SectionId> = new Set(
-    (["pinned", "idle", "working", "snoozed", "archived"] as const).filter(
-      (id) => choices[id] ?? DEFAULT_COLLAPSED.has(id)
-    )
+    (
+      ["pinned", "drafts", "idle", "working", "snoozed", "archived"] as const
+    ).filter((id) => choices[id] ?? DEFAULT_COLLAPSED.has(id))
   )
 
   const toggle = (section: SectionId) =>

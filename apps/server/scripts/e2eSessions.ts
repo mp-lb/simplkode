@@ -3,8 +3,8 @@
 // stopping, a harness's own subagent (and stopping one), a delegated subagent
 // and resuming a session after a server restart, and exits non-zero if any of
 // them misbehaves. It also restarts the server mid-turn and checks the turn
-// carries on, checks the app's session labels (snooze, archive, pin) and
-// import records are kept, and imports a Claude conversation into a new
+// carries on, checks the app's session labels (snooze, archive, pin), drafts,
+// uploads and import records are kept, and imports a Claude conversation into a new
 // session that carries it on, and serves an image on disk to clients.
 //
 //   pnpm --filter @mp-lb/simplcode-server e2e [provider] [model]
@@ -18,6 +18,7 @@ import {
   type SessionId,
   type SessionsClient,
   type ToolEntry,
+  type Upload,
   type Transcript,
 } from "@mp-lb/simplcode-sessions";
 import * as Effect from "effect/Effect";
@@ -609,7 +610,7 @@ const continueAfterRestart = (_client: SessionsClient, model: ModelChoice) =>
 
 // The app's labels on a second server: snoozing and settling are kept across a
 // restart, and clearing them removes them. No agent runs.
-const sessionLabels = (_client: SessionsClient, _model: ModelChoice) =>
+const sessionLabels = (_client: SessionsClient, model: ModelChoice) =>
   Effect.gen(function* () {
     console.log("\n# session labels");
     const port = 3798;
@@ -628,6 +629,7 @@ const sessionLabels = (_client: SessionsClient, _model: ModelChoice) =>
         Stream.runHead,
         Effect.map((labels) => (labels._tag === "Some" ? labels.value : [])),
       );
+    let keptUpload: Upload["attachmentId"] | null = null;
     const first = yield* Effect.promise(() => startDevServer(port));
     yield* Effect.scoped(
       Effect.gen(function* () {
@@ -642,6 +644,49 @@ const sessionLabels = (_client: SessionsClient, _model: ModelChoice) =>
           JSON.stringify(snoozed),
         );
         yield* app.archive({ id, archived: true });
+        yield* app.saveDraft({
+          id: "draft:e2e",
+          content: {
+            sessionId: null,
+            title: null,
+            text: "Write up the billing task",
+            attachments: [],
+            model,
+            access: null,
+          },
+        });
+        yield* app.saveDraft({
+          id: "draft:empty",
+          content: {
+            sessionId: null,
+            title: null,
+            text: "  ",
+            attachments: [],
+            model: null,
+            access: null,
+          },
+        });
+        // An attachment uploaded before a restart can be sent after it.
+        const sessions = yield* makeSessionsClient(
+          sessionsSocketUrl({
+            httpBaseUrl: first.httpBaseUrl,
+            bearerToken: Effect.succeed(first.bearerToken),
+          }),
+        );
+        const bytes = greenPng();
+        const upload = yield* sessions.prepareUpload({
+          name: "kept.png",
+          mimeType: "image/png",
+          sizeBytes: bytes.length,
+        });
+        yield* Effect.promise(() =>
+          fetch(new URL(upload.uploadUrl, first.httpBaseUrl), {
+            method: "POST",
+            headers: { "Content-Type": "image/png" },
+            body: bytes,
+          }),
+        );
+        keptUpload = upload.attachmentId;
       }),
     );
     yield* Effect.promise(() => first.stop());
@@ -651,6 +696,43 @@ const sessionLabels = (_client: SessionsClient, _model: ModelChoice) =>
     yield* Effect.scoped(
       Effect.gen(function* () {
         const app = yield* connect(second);
+        const drafts = yield* app.drafts().pipe(
+          Stream.runHead,
+          Effect.map((found) => (found._tag === "Some" ? found.value : [])),
+        );
+        yield* check(
+          "drafts survive a restart, and empty ones aren't kept",
+          drafts.some(
+            (draft) =>
+              draft.id === "draft:e2e" &&
+              draft.text === "Write up the billing task" &&
+              draft.model?.model === model.model,
+          ) && !drafts.some((draft) => draft.id === "draft:empty"),
+          JSON.stringify(drafts),
+        );
+        const sessions = yield* makeSessionsClient(
+          sessionsSocketUrl({
+            httpBaseUrl: second.httpBaseUrl,
+            bearerToken: Effect.succeed(second.bearerToken),
+          }),
+        );
+        const started = yield* sessions
+          .start({
+            prompt: {
+              text: "Reply with just OK.",
+              attachments: keptUpload === null ? [] : [keptUpload],
+            },
+            model,
+          })
+          .pipe(
+            Effect.as(true),
+            Effect.catch(() => Effect.succeed(false)),
+          );
+        yield* check(
+          "an upload made before a restart can be sent after it",
+          keptUpload !== null && started,
+          String(keptUpload),
+        );
         const archived = yield* labelsOf(app);
         yield* check(
           "archiving wakes the session and survives a restart",

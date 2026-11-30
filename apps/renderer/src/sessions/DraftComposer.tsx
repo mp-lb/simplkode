@@ -1,5 +1,7 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+import type { DraftContent } from "@mp-lb/simplcode-app"
+import type { Access, ModelChoice, SessionId } from "@mp-lb/simplcode-sessions"
 import { useAtom } from "jotai"
+import { useRef, useState } from "react"
 import { callSessions } from "../server/callSessions"
 import { useSessionsConnection } from "../server/useSessionsConnection"
 import { AccessPicker } from "./access/AccessPicker"
@@ -7,31 +9,83 @@ import { lastAccessAtom } from "./access/lastAccessAtom"
 import { supportedAccess } from "./access/supportedAccess"
 import { MessageComposer } from "./composer/MessageComposer"
 import { useProviders } from "./data/useProviders"
+import { draftIds } from "./drafts/draftIds"
+import { useDrafts } from "./drafts/useDrafts"
+import { useSaveDraft } from "./drafts/useSaveDraft"
 import { ModelPicker } from "./model/ModelPicker"
 import { lastModelAtom } from "./model/lastModelAtom"
 import { resolveDraftModel } from "./model/resolveDraftModel"
 import { toModelOptions } from "./model/toModelOptions"
 
-/** The composer of a draft: its first prompt starts the session. */
+/**
+ * A new chat's composer. Its first edit makes it a draft, kept until it's
+ * sent; sending it starts the session. A model or access level picked here
+ * is kept with the draft; otherwise it sends with the last ones picked.
+ */
 export function DraftComposer({
+  draftId,
+  onDraftCreated,
   onStarted,
   onError,
 }: {
+  draftId: string | null
+  onDraftCreated: (id: string) => void
   onStarted: (id: SessionId) => void
   onError: (message: string | null) => void
 }) {
   const connection = useSessionsConnection()
   const providers = useProviders()
+  const drafts = useDrafts()
+  const { schedule, cancel } = useSaveDraft()
   const options = toModelOptions(providers ?? [])
   const [lastModel, setLastModel] = useAtom(lastModelAtom)
   const [lastAccess, setLastAccess] = useAtom(lastAccessAtom)
-  const model = resolveDraftModel(options, lastModel)
+
+  // Its id from the first edit, without waiting for the parent to re-render.
+  const id = useRef(draftId)
+
+  const [saved] = useState(() =>
+    draftId ? drafts.byId?.get(draftId) : undefined
+  )
+
+  // The content saved so far; read only when saving.
+  const content = useRef<DraftContent>({
+    sessionId: null,
+    title: saved?.title ?? null,
+    text: saved?.text ?? "",
+    attachments: saved?.attachments ?? [],
+    model: saved?.model ?? null,
+    access: saved?.access ?? null,
+  })
+
+  const [picked, setPicked] = useState({
+    model: saved?.model ?? null,
+    access: saved?.access ?? null,
+  })
+
+  const model = resolveDraftModel(options, picked.model ?? lastModel)
   const levels = supportedAccess(providers, model?.provider ?? null)
-  const access = levels.includes(lastAccess) ? lastAccess : levels[0]!
+  const wanted = picked.access ?? lastAccess
+  const access = levels.includes(wanted) ? wanted : levels[0]!
+
+  const saveEdit = (change: Partial<DraftContent>) => {
+    content.current = { ...content.current, ...change }
+
+    if (id.current === null) {
+      id.current = draftIds.newChat()
+      onDraftCreated(id.current)
+    }
+
+    schedule(id.current, content.current)
+  }
 
   return (
     <MessageComposer
       autoFocus
+      initial={{
+        text: saved?.text ?? "",
+        attachments: saved?.attachments ?? [],
+      }}
       placeholder={
         !connection || !providers
           ? "Connecting to the local server…"
@@ -41,11 +95,28 @@ export function DraftComposer({
       }
       disabled={!connection || !model}
       leadingControls={
-        <AccessPicker levels={levels} value={access} onChange={setLastAccess} />
+        <AccessPicker
+          levels={levels}
+          value={access}
+          onChange={(level: Access) => {
+            setLastAccess(level)
+            setPicked((current) => ({ ...current, access: level }))
+            saveEdit({ access: level })
+          }}
+        />
       }
       trailingControls={
-        <ModelPicker options={options} value={model} onChange={setLastModel} />
+        <ModelPicker
+          options={options}
+          value={model}
+          onChange={(choice: ModelChoice) => {
+            setLastModel(choice)
+            setPicked((current) => ({ ...current, model: choice }))
+            saveEdit({ model: choice })
+          }}
+        />
       }
+      onEdit={(edit) => saveEdit(edit)}
       onSend={async (text, attachments) => {
         if (!connection || !model) return false
 
@@ -65,6 +136,8 @@ export function DraftComposer({
           return false
         }
 
+        cancel()
+        if (id.current) drafts.remove(id.current)
         onStarted(result.value)
 
         return true

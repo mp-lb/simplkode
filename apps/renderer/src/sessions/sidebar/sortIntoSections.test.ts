@@ -68,6 +68,7 @@ describe("sortIntoSections", () => {
     expect(ids(sections.idle)).toEqual(["b"])
     expect(ids(sections.working)).toEqual([])
   })
+
   it("puts pinned sessions first, in the order they were pinned, even while running", () => {
     const sections = sortIntoSections(
       [session("late", "running"), session("early"), session("b")],

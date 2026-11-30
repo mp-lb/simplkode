@@ -4,6 +4,7 @@
  */
 export { AppRpcs } from "./AppRpcs.ts";
 export { makeAppClient, type AppClient } from "./makeAppClient.ts";
+export { Draft, DraftAttachment, DraftContent } from "./Draft.ts";
 export { SessionLabels } from "./SessionLabels.ts";
 export { T3Chat } from "./T3Chat.ts";
 export { UtcTimestamp } from "./UtcTimestamp.ts";

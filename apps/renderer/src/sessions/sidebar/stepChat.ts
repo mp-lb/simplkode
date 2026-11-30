@@ -1,15 +1,13 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions"
-
 /**
- * The chat `step` places from `current` in the sidebar's order, stopping at
+ * The row (chat or draft) `step` places from `current` in the sidebar's order, stopping at
  * the ends. With nothing selected, moving down starts at the top and moving
  * up at the bottom.
  */
-export function stepChat(
-  ids: ReadonlyArray<SessionId>,
-  current: SessionId | null,
+export function stepChat<Id extends string>(
+  ids: ReadonlyArray<Id>,
+  current: Id | null,
   step: 1 | -1
-): SessionId | null {
+): Id | null {
   if (ids.length === 0) return null
 
   const index = current === null ? -1 : ids.indexOf(current)

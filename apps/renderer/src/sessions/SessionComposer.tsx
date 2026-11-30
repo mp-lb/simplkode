@@ -7,12 +7,18 @@ import { lastAccessAtom } from "./access/lastAccessAtom"
 import { supportedAccess } from "./access/supportedAccess"
 import { MessageComposer } from "./composer/MessageComposer"
 import { useProviders } from "./data/useProviders"
+import { draftIds } from "./drafts/draftIds"
+import { useDrafts } from "./drafts/useDrafts"
+import { useSaveDraft } from "./drafts/useSaveDraft"
 import { ModelPicker } from "./model/ModelPicker"
 import { lastModelAtom } from "./model/lastModelAtom"
 import { toModelOptions } from "./model/toModelOptions"
 import { useSessionCall } from "./useSessionCall"
 
-/** A session's composer: follow-ups, stopping, and its model and access level. */
+/**
+ * A session's composer: follow-ups, stopping, and its model and access level.
+ * Whatever's typed is kept as the chat's reply draft until it's sent.
+ */
 export function SessionComposer({
   session,
   onError,
@@ -30,12 +36,28 @@ export function SessionComposer({
     (option) => option.providerId === session.model.provider
   )
 
-  const busy = session.status !== "idle"
+  const busy = session.status === "running" || session.status === "waiting"
+  const drafts = useDrafts()
+  const { schedule, cancel } = useSaveDraft()
+  const draftId = draftIds.reply(session.id)
+  const draft = drafts.byId?.get(draftId)
 
   const call = useSessionCall(onError)
 
   return (
     <MessageComposer
+      // Starts again once the drafts load, with this chat's reply draft.
+      key={drafts.byId === null ? "loading" : "loaded"}
+      initial={draft}
+      onEdit={(edit) =>
+        schedule(draftId, {
+          sessionId: session.id,
+          title: null,
+          ...edit,
+          model: null,
+          access: null,
+        })
+      }
       placeholder={busy ? "Steer the agent…" : "Reply…"}
       disabled={!connection}
       running={busy}
@@ -76,11 +98,14 @@ export function SessionComposer({
           })
         )
 
-        // Replying brings a snoozed or archived session back to active.
-        if (sent)
+        // Replying brings a snoozed or archived session back, and uses up its draft.
+        if (sent) {
+          cancel()
+          drafts.remove(draftId)
           void callSessions(
             connection.app.archive({ id: session.id, archived: false })
           )
+        }
 
         return sent
       }}

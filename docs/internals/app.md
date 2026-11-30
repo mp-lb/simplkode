@@ -28,9 +28,25 @@ They're exclusive: snoozing unarchives and unpins a session, archiving wakes and
 
 A session with neither label has no row in `app_session_labels`. Import records live in `app_session_imports`.
 
+## Drafts
+
+A draft is a message not sent yet: a new chat's first prompt (`sessionId` null) or a reply to a chat. It holds a `title` (null shows the start of its text), the `text`, its uploaded `attachments`, and optionally a `model` and `access` level; null ones are picked when it's sent, so a draft you type doesn't freeze today's model, while one an agent writes can carry its suggestion. The server keeps `createdAt` and `updatedAt`. Sending a draft is the sessions interface's `start` or `send`; drafts live in the app layer (`app_drafts`, `makeDrafts.ts`), not the sessions interface.
+
+| Call          | What it does                                                 |
+| ------------- | ------------------------------------------------------------ |
+| `drafts`      | A live list of every draft.                                  |
+| `saveDraft`   | Creates or replaces a draft; saving an empty one deletes it. |
+| `deleteDraft` | Deletes a draft, as once it's sent.                          |
+
+- A new chat becomes a draft on its first edit (typing, attaching, or picking a model or access level) and is listed under Drafts in the sidebar, newest first; sending it starts the chat and deletes the draft. Its id is `draft:<uuid>`.
+- A chat's reply box keeps what's typed as its reply draft (`reply:<session id>`), so switching chats loses nothing; a pencil marks chats with one.
+- Edits save after a short pause, and at once when the composer goes (`drafts/useSaveDraft.ts`). Attachments are saved once uploaded; the sessions interface keeps prepared uploads across restarts (`session_uploads`), so a draft's attachments can still be sent.
+
+Planned: a tool agents call to create drafts (a task written up for you to review and start later).
+
 ## The sidebar
 
-Sessions sit under five headings. Each heading expands and collapses, and the app remembers which are collapsed (archived starts collapsed). Empty headings other than idle are hidden.
+Sessions and drafts sit under six headings. Each heading expands and collapses, and the app remembers which are collapsed (archived starts collapsed). Empty headings other than idle are hidden.
 
 | Section  | Holds                                                                               | Order                      |
 | -------- | ----------------------------------------------------------------------------------- | -------------------------- |

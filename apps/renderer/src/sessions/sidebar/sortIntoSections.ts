@@ -19,6 +19,8 @@ export function sortIntoSections(
 ): Sections {
   const sections: Record<SectionId, Session[]> = {
     pinned: [],
+    // Drafts aren't sessions; the sidebar lists them itself.
+    drafts: [],
     idle: [],
     working: [],
     snoozed: [],

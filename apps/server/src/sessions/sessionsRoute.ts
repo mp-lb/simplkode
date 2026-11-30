@@ -1,4 +1,3 @@
-import type { ChatAttachment } from "@mp-lb/simplcode-contracts";
 import { SessionsRpcs } from "@mp-lb/simplcode-sessions";
 import * as Effect from "effect/Effect";
 import { HttpRouter } from "effect/http";
@@ -6,6 +5,7 @@ import * as Layer from "effect/Layer";
 import { RpcServer } from "effect/rpc";
 import { rpcSocket } from "../rpcSocket.ts";
 import { makeEngine } from "./engine/makeEngine.ts";
+import { makeUploads } from "./makeUploads.ts";
 import { sessionsHandlers } from "./sessionsHandlers.ts";
 
 /**
@@ -15,7 +15,7 @@ import { sessionsHandlers } from "./sessionsHandlers.ts";
 export const sessionsRoute = Layer.unwrap(
   Effect.gen(function* () {
     const engine = yield* makeEngine;
-    const uploads = new Map<string, ChatAttachment>();
+    const uploads = yield* makeUploads;
     const handlers = SessionsRpcs.toLayer(
       Effect.succeed(sessionsHandlers({ engine, uploads })),
     );
