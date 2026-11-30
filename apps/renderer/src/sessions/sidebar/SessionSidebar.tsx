@@ -49,7 +49,8 @@ const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
  * from the toolbar. Empty sections other than idle
  * hide. While it has focus, j and k move between chats, Tab between
  * sections, and mod+a archives the selected chat. Moving
- * into a collapsed section shows it while a chat in it is selected.
+ * into a collapsed section shows it while a chat in it is selected;
+ * collapsing the selected chat's section deselects it, for a new chat.
  */
 export function SessionSidebar({
   selectedId,
@@ -95,7 +96,7 @@ export function SessionSidebar({
       : sections[id].map((session) => session.id)
 
   const selected: string | null = selectedId ?? selectedDraftId
-  const { collapsed, toggle } = useCollapsedSections()
+  const { collapsed, setCollapsed, toggle } = useCollapsedSections()
   const connection = useSessionsConnection()
 
   const shown = SECTIONS.filter(
@@ -109,6 +110,14 @@ export function SessionSidebar({
   // A collapsed section shows as open while one of its rows is selected.
   const selectedSection = sectionOf(selected)
   const isOpen = (id: SectionId) => !collapsed.has(id) || id === selectedSection
+
+  // Collapsing the section that holds the selected chat closes it for real:
+  // the chat is deselected, leaving a new chat, so nothing holds it open.
+  const toggleSection = (id: SectionId) => {
+    if (id !== selectedSection) return toggle(id)
+    setCollapsed(id, true)
+    onSelect(null)
+  }
 
   // Every chat in sidebar order, collapsed sections included: moving into one
   // shows it until the selection moves out.
@@ -240,7 +249,7 @@ export function SessionSidebar({
               title={title}
               count={rows(id).length}
               collapsed={!isOpen(id)}
-              onToggle={() => toggle(id)}
+              onToggle={() => toggleSection(id)}
             >
               {id === "drafts"
                 ? drafts.map((draft) => (

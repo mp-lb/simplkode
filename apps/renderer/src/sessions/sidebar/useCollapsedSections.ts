@@ -45,21 +45,21 @@ export function useCollapsedSections() {
     ).filter((id) => choices[id] ?? DEFAULT_COLLAPSED.has(id))
   )
 
-  const toggle = (section: SectionId) =>
+  const setCollapsed = (section: SectionId, value: boolean) =>
     setChoices((current) => {
-      const next = {
-        ...current,
-        [section]: !(current[section] ?? DEFAULT_COLLAPSED.has(section)),
-      }
+      const next = { ...current, [section]: value }
 
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
       } catch {
-        // Not remembered; it still toggles for now.
+        // Not remembered; it still changes for now.
       }
 
       return next
     })
 
-  return { collapsed, toggle }
+  const toggle = (section: SectionId) =>
+    setCollapsed(section, !collapsed.has(section))
+
+  return { collapsed, setCollapsed, toggle }
 }
