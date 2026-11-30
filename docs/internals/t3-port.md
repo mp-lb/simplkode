@@ -15,8 +15,7 @@ Simplcode reuses T3 Code's chat engine wholesale and seals it behind its own ses
 
 - **The sessions interface** (`packages/sessions`): nine calls, with no T3 concept in them.
 - **The translation** (`apps/server/src/sessions`): serves the interface at `GET /sessions` by calling the engine's services directly (`sessions/engine`), and translates threads, projections and provider instances into sessions, transcripts and providers. Nothing else in Simplcode touches the engine.
-- **The desktop UI** (`apps/renderer`): talks only to the sessions interface. No T3 client code is ported, except the feed.
-- **The feed** (`apps/renderer/src/sessions/feed`): T3's chat timeline (`apps/web/src/components/chat/MessagesTimeline.tsx` and its rows), ported so the core chat experience matches T3's. Its data layer (T3's client runtime and `useTimelineRows`) is replaced by an adapter from the sessions transcript to feed rows; nothing in it imports T3 packages. The composer is not ported.
+- **The desktop UI** (`apps/renderer`): talks only to the sessions interface. No T3 client code is ported.
 - **No projects.** T3 put every thread in a project; Simplcode removed projects from the engine. A thread has a folder (its `cwd`), and every session's thread runs in its own chat folder (`chats/<provider>/<id>/work` in the data folder), launched straight into it.
 
 ## Layout
