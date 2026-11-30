@@ -17,6 +17,7 @@ import { applyDevIdentity } from "./devBuild/applyDevIdentity";
 import { buildInfoArgument } from "./devBuild/buildInfoArgument";
 import { readBuildInfo } from "./devBuild/readBuildInfo";
 import { registerBackend } from "./backend/registerBackend";
+import { followThemeInTitleBar, titleBarOptions } from "./titleBar";
 import { isAppUrl } from "./isAppUrl";
 import { setupUpdates } from "./setupUpdates";
 
@@ -48,6 +49,7 @@ const createMainWindow = () => {
       height: 850,
       show: !linux,
       title: devIdentity?.title ?? "Simplcode",
+      ...titleBarOptions(),
       icon: devIdentity
         ? devIcon
         : linux
@@ -64,6 +66,7 @@ const createMainWindow = () => {
   );
 
   rememberWindowState(window);
+  const stopFollowingTheme = followThemeInTitleBar(window);
   // Keep the dev title; the renderer's <title> would otherwise replace it.
   if (devIdentity)
     window.on("page-title-updated", (event) => event.preventDefault());
@@ -89,6 +92,7 @@ const createMainWindow = () => {
 
   window.once("closed", () => {
     stopObserving();
+    stopFollowingTheme();
     if (mainWindow === window) mainWindow = null;
   });
 

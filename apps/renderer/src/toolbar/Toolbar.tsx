@@ -1,5 +1,5 @@
 import { useSetAtom } from "jotai"
-import { Import, Keyboard, Settings } from "lucide-react"
+import { Import, Keyboard, RefreshCw, Settings } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Tooltip,
@@ -9,17 +9,34 @@ import {
 import { formatKeys } from "../shortcuts/formatKeys"
 import { ShortcutsDialog } from "../shortcuts/ShortcutsDialog"
 import { type ShortcutId, shortcuts } from "../shortcuts/shortcuts"
+import { DevBadge } from "./DevBadge"
 import { openDialogAtom } from "./openDialogAtom"
 import { SettingsDialog } from "./SettingsDialog"
+import { UpdateReadyButton } from "./UpdateReadyButton"
+import { UpdatesDialog } from "./UpdatesDialog"
 
-/** The strip across the top of the window, for app-wide things such as settings. */
+/**
+ * The window's title bar: app-wide things, left-aligned. It's also where the
+ * window is dragged from, and the system's window buttons sit over its far
+ * end (see titleBar.ts in apps/desktop); the padding keeps clear of them.
+ */
 export function Toolbar() {
   const setOpenDialog = useSetAtom(openDialogAtom)
 
   return (
-    <header className="flex h-8 shrink-0 items-center gap-1 border-b px-3">
-      <span className="text-xs font-medium">Simplcode</span>
-      <div className="flex-1" />
+    <header
+      className="flex h-8 shrink-0 items-center gap-1 border-b [-webkit-app-region:drag]"
+      style={{
+        paddingLeft: "max(0.5rem, env(titlebar-area-x, 0px))",
+        paddingRight:
+          "calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw))",
+      }}
+    >
+      <DevBadge />
+      <ToolbarButton label="Updates" onClick={() => setOpenDialog("updates")}>
+        <RefreshCw />
+      </ToolbarButton>
+      <UpdateReadyButton />
       <ToolbarButton
         label="Import from T3 Code"
         onClick={() => setOpenDialog("importT3")}
@@ -40,6 +57,7 @@ export function Toolbar() {
       >
         <Settings />
       </ToolbarButton>
+      <UpdatesDialog />
       <ShortcutsDialog />
       <SettingsDialog />
     </header>
@@ -70,6 +88,7 @@ function ToolbarButton({
             variant="ghost"
             aria-label={label}
             onClick={onClick}
+            className="[-webkit-app-region:no-drag]"
           />
         }
       >

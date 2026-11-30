@@ -49,7 +49,7 @@ Which pane is active isn't stored anywhere: it's the browser's focus, so it foll
 
 ## The toolbar and keyboard shortcuts
 
-A toolbar runs across the top of the window, under a dev build's banner. It holds app-wide things: for now the T3 Code import, keyboard shortcuts and settings buttons (settings is a placeholder).
+A toolbar runs across the top of the window, and it is also the title bar: the window has no system title bar, the toolbar is where the window is dragged from, and the system's window buttons are drawn over its far end (traffic lights at its start on macOS), in colours that follow light and dark mode (`apps/desktop/src/titleBar.ts`). The toolbar keeps clear of them with the `titlebar-area-*` CSS environment variables. Everything in it is left-aligned: a dev build's DEV badge (with its branch), updates (check, download and install; a "Restart to update" button appears once one is downloaded), the T3 Code import, keyboard shortcuts and settings (a placeholder).
 
 Shortcuts use [react-hotkeys-hook](https://react-hotkeys-hook.vercel.app). `mod` is ⌘ on macOS and Ctrl elsewhere. Every shortcut is listed once, in `apps/renderer/src/shortcuts/shortcuts.ts`, which both the handlers and the shortcuts dialog read; add new ones there.
 

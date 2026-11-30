@@ -1,7 +1,7 @@
-import { getDevBuild } from "./getDevBuild"
+import { getDevBuild } from "../getDevBuild"
 
-/** A strip that marks a development build so it can't be mistaken for the installed app. */
-export function DevBanner() {
+/** Marks a development build in the toolbar, so it can't be mistaken for the installed app. */
+export function DevBadge() {
   const build = getDevBuild()
   if (!build) return null
 
@@ -11,13 +11,13 @@ export function DevBanner() {
   ].filter(Boolean)
 
   return (
-    <div
+    <span
       role="note"
       aria-label="Development build"
-      className="flex h-5 shrink-0 items-center gap-2 bg-amber-500 px-3 text-[11px] leading-none font-medium text-neutral-950"
+      className="flex h-5 shrink-0 items-center gap-1.5 bg-amber-500 px-1.5 text-[11px] leading-none font-medium text-neutral-950"
     >
       <span className="font-semibold tracking-wide">DEV</span>
       <span>{details.join(" · ")}</span>
-    </div>
+    </span>
   )
 }
