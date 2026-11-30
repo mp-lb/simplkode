@@ -3,7 +3,7 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import { DevBanner } from "../DevBanner"
 import { ResizableSidebarLayout } from "../layout/ResizableSidebarLayout"
 import { NewSessionView } from "./NewSessionView"
-import { SessionSidebar } from "./SessionSidebar"
+import { SessionSidebar } from "./sidebar/SessionSidebar"
 import { SessionWithSubagents } from "./subagents/SessionWithSubagents"
 import { useSubagentTrail } from "./subagents/useSubagentTrail"
 

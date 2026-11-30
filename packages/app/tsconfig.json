@@ -1,0 +1,5 @@
+{
+  // Same compiler settings as the sessions package it builds on.
+  "extends": "../../etc/tsconfig.t3-port.json",
+  "include": ["src"]
+}

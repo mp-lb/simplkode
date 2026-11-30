@@ -14,6 +14,19 @@ The agent abstraction is structured as a library, whether or not it's ever publi
 
 Clients keep their own representation of sessions, and everything that's about managing a collection of sessions lives with them: lists and their ordering, search, pins, tags, unread state, triage. That duplicates a little state, which is worth it for a clean boundary.
 
+The test for where a feature goes: could a client do it correctly using only the public calls? If so, it belongs to the client. If it needs to know what's inside (the provider's own files, the engine's records, running turns), it belongs here.
+
+| Feature                    | Where      | Why                                                                                                                          |
+| -------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Snooze, settle, archive    | The client | They're labels. The desktop app keeps them itself (see [app.md](app.md)).                                                    |
+| Folders for organising     | The client | Also just a label per session.                                                                                               |
+| Delete (planned)           | Here       | Only the server knows everything to remove: running work, child sessions, the engine's records and the provider's own files. |
+| Rewind (planned)           | Here       | It needs the provider's checkpoints.                                                                                         |
+| Queue management (planned) | Here       | The engine owns the queue.                                                                                                   |
+| Provider setup (planned)   | Here       | Sign-in, limits and installs are provider details.                                                                           |
+
+The server owns its storage, set once when it starts (its home folder), not per session.
+
 ### A session is an agent, not a project
 
 A session has no project, repository or branch. It can optionally list working folders, any number of them, and none is primary.
@@ -93,7 +106,7 @@ Simplicity wins over parity: Simplcode leans on what each harness does natively,
 | `providers`     | A live list of the providers on this machine and their models.                      |
 | `prepareUpload` | Prepares an attachment; the client then POSTs its bytes to the returned URL.        |
 
-Planned: `start` and `update` take optional `scope` and `folders`, sessions report them, and providers list the scopes they support. Providers also get calls to sign in and out, report usage limits, and install or update their CLI. A call rewinds a session to an earlier message, optionally restoring files where the provider can, and providers say whether they can restore files.
+Planned: `delete` stops a session and removes it with its subagents, the engine's records and the provider's saved files. `start` and `update` take optional `scope` and `folders`, sessions report them, and providers list the scopes they support. Providers also get calls to sign in and out, report usage limits, and install or update their CLI. A call rewinds a session to an earlier message, optionally restoring files where the provider can, and providers say whether they can restore files.
 
 The protocol is an Effect RPC group, `SessionsRpcs`, so the server and every client share one typed definition. `makeSessionsClient(sessionsSocketUrl({ httpBaseUrl, bearerToken }))` gives a typed client (`client.start(...)`, `client.watch(...)`) that reconnects on its own.
 

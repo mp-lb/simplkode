@@ -1,0 +1,82 @@
+import type { SessionLabels } from "@mp-lb/simplcode-app"
+import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
+import { describe, expect, it } from "vitest"
+import { nextWake } from "./nextWake"
+import { sortIntoSections } from "./sortIntoSections"
+
+const now = Date.parse("2026-11-30T12:00:00.000Z")
+
+const session = (id: string, status: Session["status"] = "idle") =>
+  ({ id: id as SessionId, status }) as Session
+
+const label = (
+  id: string,
+  snoozedUntil: string | null,
+  settled = false
+): [SessionId, SessionLabels] => [
+  id as SessionId,
+  { id: id as SessionId, snoozedUntil, settled },
+]
+
+const ids = (sessions: ReadonlyArray<Session>) => sessions.map((s) => s.id)
+
+describe("sortIntoSections", () => {
+  it("puts running sessions in working and the rest in active", () => {
+    const sections = sortIntoSections(
+      [session("a"), session("b", "running"), session("c", "waiting")],
+      new Map(),
+      now
+    )
+
+    expect(ids(sections.active)).toEqual(["a", "c"])
+    expect(ids(sections.working)).toEqual(["b"])
+  })
+
+  it("puts snoozed sessions first, soonest to wake first, even while running", () => {
+    const sections = sortIntoSections(
+      [session("late", "running"), session("soon")],
+      new Map([
+        label("late", "2026-12-01T09:00:00.000Z"),
+        label("soon", "2026-11-30T13:00:00.000Z"),
+      ]),
+      now
+    )
+
+    expect(ids(sections.snoozed)).toEqual(["soon", "late"])
+    expect(sections.working).toEqual([])
+  })
+
+  it("treats a snooze that has passed as none", () => {
+    const sections = sortIntoSections(
+      [session("a")],
+      new Map([label("a", "2026-11-30T11:00:00.000Z")]),
+      now
+    )
+
+    expect(ids(sections.active)).toEqual(["a"])
+  })
+
+  it("puts settled sessions in settled, even while running", () => {
+    const sections = sortIntoSections(
+      [session("a", "running")],
+      new Map([label("a", null, true)]),
+      now
+    )
+
+    expect(ids(sections.settled)).toEqual(["a"])
+  })
+})
+
+describe("nextWake", () => {
+  it("is the soonest snooze still to end", () => {
+    const labels = new Map([
+      label("past", "2026-11-30T11:00:00.000Z"),
+      label("late", "2026-12-01T09:00:00.000Z"),
+      label("soon", "2026-11-30T13:00:00.000Z"),
+      label("settled", null, true),
+    ])
+
+    expect(nextWake(labels, now)).toBe(Date.parse("2026-11-30T13:00:00.000Z"))
+    expect(nextWake(new Map(), now)).toBeNull()
+  })
+})

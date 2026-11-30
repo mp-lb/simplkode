@@ -1,3 +1,4 @@
+import { makeAppClient } from "@mp-lb/simplcode-app"
 import {
   makeSessionsClient,
   sessionsSocketUrl,
@@ -13,14 +14,19 @@ export async function connectSessions(
 ): Promise<SessionsConnection> {
   const scope = Effect.runSync(Scope.make())
 
-  const url = sessionsSocketUrl({
-    httpBaseUrl: server.httpBaseUrl,
-    bearerToken: Effect.promise(() => server.bearerToken()),
-  })
+  const socketUrl = (path: string) =>
+    sessionsSocketUrl({
+      httpBaseUrl: server.httpBaseUrl,
+      bearerToken: Effect.promise(() => server.bearerToken()),
+      path,
+    })
 
-  const client = await Effect.runPromise(
-    makeSessionsClient(url).pipe(Scope.provide(scope))
+  const [client, app] = await Effect.runPromise(
+    Effect.all([
+      makeSessionsClient(socketUrl("/sessions")),
+      makeAppClient(socketUrl("/app")),
+    ]).pipe(Scope.provide(scope))
   )
 
-  return { client, httpBaseUrl: server.httpBaseUrl }
+  return { client, app, httpBaseUrl: server.httpBaseUrl }
 }

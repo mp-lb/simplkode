@@ -1,5 +1,6 @@
 import type { Session } from "@mp-lb/simplcode-sessions"
 import { useSetAtom } from "jotai"
+import { callSessions } from "../server/callSessions"
 import { useSessionsConnection } from "../server/useSessionsConnection"
 import { AccessPicker } from "./access/AccessPicker"
 import { lastAccessAtom } from "./access/lastAccessAtom"
@@ -65,16 +66,24 @@ export function SessionComposer({
       onStop={() => {
         if (connection) void call(connection.client.stop({ id: session.id }))
       }}
-      onSend={async (text, attachments) =>
-        connection
-          ? call(
-              connection.client.send({
-                id: session.id,
-                prompt: { text, attachments },
-              })
-            )
-          : false
-      }
+      onSend={async (text, attachments) => {
+        if (!connection) return false
+
+        const sent = await call(
+          connection.client.send({
+            id: session.id,
+            prompt: { text, attachments },
+          })
+        )
+
+        // Replying brings a snoozed or settled session back to active.
+        if (sent)
+          void callSessions(
+            connection.app.settle({ id: session.id, settled: false })
+          )
+
+        return sent
+      }}
     />
   )
 }

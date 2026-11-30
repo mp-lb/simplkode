@@ -1,3 +1,4 @@
+import type { AppClient } from "@mp-lb/simplcode-app"
 import {
   ProviderId,
   SessionId,
@@ -89,7 +90,9 @@ function Harness() {
   const [trail, setTrail] = useState<ReadonlyArray<SessionId>>([])
 
   return (
-    <sessionsConnectionContext.Provider value={{ client, httpBaseUrl: "" }}>
+    <sessionsConnectionContext.Provider
+      value={{ client, app: {} as AppClient, httpBaseUrl: "" }}
+    >
       <SessionWithSubagents
         id={parentId}
         trail={trail}

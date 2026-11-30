@@ -3,10 +3,14 @@ import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";
 
 import Migration0001 from "./Migrations/001_Baseline.ts";
+import Migration0002 from "./Migrations/002_AppSessionLabels.ts";
 
 // Simplcode: T3 Code's migration history is collapsed into one baseline. Add
 // schema changes as new entries after it.
-const migrationEntries = [[1, "Baseline", Migration0001]] as const;
+const migrationEntries = [
+  [1, "Baseline", Migration0001],
+  [2, "AppSessionLabels", Migration0002],
+] as const;
 
 export const migrationManifest = migrationEntries.map(([id, name]) => [id, name] as const);
 

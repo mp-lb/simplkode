@@ -1,0 +1,16 @@
+import { SessionId } from "@mp-lb/simplcode-sessions";
+import * as Schema from "effect/Schema";
+import { UtcTimestamp } from "./UtcTimestamp.ts";
+
+/**
+ * The app's own labels for a session. The sessions interface never sees
+ * them: they only decide where the app shows the session.
+ */
+export const SessionLabels = Schema.Struct({
+  id: SessionId,
+  /** When the snooze ends, or null when the session isn't snoozed. */
+  snoozedUntil: Schema.NullOr(UtcTimestamp),
+  /** Whether the user is done with the session for now. */
+  settled: Schema.Boolean,
+});
+export type SessionLabels = typeof SessionLabels.Type;

@@ -3,11 +3,12 @@
 // stopping, a harness's own subagent (and stopping one), a delegated subagent
 // and resuming a session after a server restart, and exits non-zero if any of
 // them misbehaves. It also restarts the server mid-turn and checks the turn
-// carries on.
+// carries on, and checks the app's session labels (snooze, settle) are kept.
 //
 //   pnpm --filter @mp-lb/simplcode-server e2e [provider] [model]
 //
 // E2E_SCENARIOS=subagent,subagentStop runs only the named scenarios.
+import { makeAppClient } from "@mp-lb/simplcode-app";
 import {
   makeSessionsClient,
   sessionsSocketUrl,
@@ -573,6 +574,70 @@ const continueAfterRestart = (_client: SessionsClient, model: ModelChoice) =>
     yield* Effect.promise(() => second.stop());
   });
 
+// The app's labels on a second server: snoozing and settling are kept across a
+// restart, and clearing them removes them. No agent runs.
+const sessionLabels = (_client: SessionsClient, _model: ModelChoice) =>
+  Effect.gen(function* () {
+    console.log("\n# session labels");
+    const port = 3798;
+    const id = "labels-e2e" as SessionId;
+    const until = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+    const connect = (server: { httpBaseUrl: string; bearerToken: string }) =>
+      makeAppClient(
+        sessionsSocketUrl({
+          httpBaseUrl: server.httpBaseUrl,
+          bearerToken: Effect.succeed(server.bearerToken),
+          path: "/app",
+        }),
+      );
+    const labelsOf = (app: Effect.Success<ReturnType<typeof connect>>) =>
+      app.labels().pipe(
+        Stream.runHead,
+        Effect.map((labels) => (labels._tag === "Some" ? labels.value : [])),
+      );
+    const first = yield* Effect.promise(() => startDevServer(port));
+    yield* Effect.scoped(
+      Effect.gen(function* () {
+        const app = yield* connect(first);
+        yield* app.snooze({ id, until });
+        const snoozed = yield* labelsOf(app);
+        yield* check(
+          "snooze is stored",
+          snoozed.some(
+            (l) => l.id === id && l.snoozedUntil === until && !l.settled,
+          ),
+          JSON.stringify(snoozed),
+        );
+        yield* app.settle({ id, settled: true });
+      }),
+    );
+    yield* Effect.promise(() => first.stop());
+    const second = yield* Effect.promise(() =>
+      startDevServer(port, first.home),
+    );
+    yield* Effect.scoped(
+      Effect.gen(function* () {
+        const app = yield* connect(second);
+        const settled = yield* labelsOf(app);
+        yield* check(
+          "settling wakes the session and survives a restart",
+          settled.some(
+            (l) => l.id === id && l.snoozedUntil === null && l.settled,
+          ),
+          JSON.stringify(settled),
+        );
+        yield* app.settle({ id, settled: false });
+        const cleared = yield* labelsOf(app);
+        yield* check(
+          "unsettling removes the labels",
+          !cleared.some((l) => l.id === id),
+          JSON.stringify(cleared),
+        );
+      }),
+    );
+    yield* Effect.promise(() => second.stop());
+  });
+
 const program = Effect.gen(function* () {
   const client = yield* makeSessionsClient(
     sessionsSocketUrl({
@@ -592,6 +657,7 @@ const program = Effect.gen(function* () {
     delegatedSubagent,
     resumeAfterRestart,
     continueAfterRestart,
+    sessionLabels,
   ].filter((candidate) => only === undefined || only.includes(candidate.name)))
     yield* scenario(client, model).pipe(
       Effect.catchCause((cause) => check(scenario.name, false, String(cause))),

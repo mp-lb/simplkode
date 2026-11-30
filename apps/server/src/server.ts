@@ -34,6 +34,7 @@ import {
 } from "./httpResponseErrorGuard.ts";
 import { fixPath } from "./os-jank.ts";
 import { sessionsRoute } from "./sessions/sessionsRoute.ts";
+import { appRoute } from "./app/appRoute.ts";
 import * as McpHttpServer from "./mcp/McpHttpServer.ts";
 import * as McpSessionRegistry from "./mcp/McpSessionRegistry.ts";
 import * as TextGeneration from "./textGeneration/TextGeneration.ts";
@@ -239,6 +240,8 @@ const layerMakeRoutes = Layer.mergeAll(
     // Simplcode: clients use only the sessions interface (src/sessions), which
     // calls the engine's services directly; T3's own socket (ws.ts) isn't ported.
     sessionsRoute,
+    // The desktop app's own calls (snoozes and the like), beside the sessions interface.
+    appRoute,
     // The delegation tools agents call (see mcp/), authenticated by each thread's credential.
     McpHttpServer.layer,
   ),

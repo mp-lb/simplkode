@@ -42,6 +42,10 @@
       "project": ["src/**/*.ts"],
       "includeEntryExports": false
     },
+    "packages/app": {
+      "project": ["src/**/*.ts"],
+      "includeEntryExports": false
+    },
     "packages/scripts": {
       "entry": ["*.ts", "t3port/*.ts"],
       "project": ["**/*.ts"]

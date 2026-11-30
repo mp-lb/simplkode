@@ -1,0 +1,30 @@
+import { AppRpcs } from "@mp-lb/simplcode-app";
+import * as Effect from "effect/Effect";
+import { HttpRouter } from "effect/http";
+import * as Layer from "effect/Layer";
+import { RpcServer } from "effect/rpc";
+import { rpcSocket } from "../rpcSocket.ts";
+import { appHandlers } from "./appHandlers.ts";
+import { makeSessionLabels } from "./makeSessionLabels.ts";
+
+/**
+ * `GET /app`: the desktop app's own calls over a WebSocket, signed in like
+ * `/sessions`. They sit beside the sessions interface, not inside it.
+ */
+export const appRoute = Layer.unwrap(
+  Effect.gen(function* () {
+    const labels = yield* makeSessionLabels;
+    const handlers = AppRpcs.toLayer(Effect.succeed(appHandlers({ labels })));
+
+    return HttpRouter.add(
+      "GET",
+      "/app",
+      rpcSocket("App", (protocol) =>
+        RpcServer.make(AppRpcs, { disableTracing: true }).pipe(
+          Effect.provideService(RpcServer.Protocol, protocol),
+          Effect.provide(handlers),
+        ),
+      ),
+    );
+  }),
+);

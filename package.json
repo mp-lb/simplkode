@@ -10,7 +10,7 @@
     "build": "pnpm -r --if-present build",
     "deadcode": "knip && pnpm -r --if-present --filter '!@mp-lb/simplcode-landing-page' typecheck --noUnusedLocals --noUnusedParameters",
     "dev": "zap up",
-    "lint": "eslint . && monolith-mapper check",
+    "lint": "NODE_OPTIONS=--max-old-space-size=8192 eslint . && monolith-mapper check",
     "knip": "knip",
     "modules:map": "monolith-mapper map --output module-map.json",
     "typecheck": "pnpm -r --if-present typecheck",
