@@ -10,8 +10,8 @@ import {
  */
 const HEIGHT = 31;
 
-// The renderer's --background and --foreground, so the window buttons sit on
-// the toolbar seamlessly. The renderer follows the system theme, as these do.
+// The renderer's default --background and --foreground, for until it has
+// loaded and sent its own (see registerTitleBarColors.ts).
 const overlayColors = () =>
   nativeTheme.shouldUseDarkColors
     ? { color: "#0c0a09", symbolColor: "#fafaf9" }
@@ -35,15 +35,11 @@ export const titleBarOptions = (): BrowserWindowConstructorOptions =>
         titleBarOverlay: { height: HEIGHT, ...overlayColors() },
       };
 
-/** Repaints the window buttons when the system switches between light and dark. */
-export const followThemeInTitleBar = (window: BrowserWindow) => {
-  if (process.platform === "darwin") return () => {};
-
-  const update = () => {
-    if (!window.isDestroyed())
-      window.setTitleBarOverlay({ height: HEIGHT, ...overlayColors() });
-  };
-
-  nativeTheme.on("updated", update);
-  return () => nativeTheme.off("updated", update);
+/** Repaints the window buttons in the renderer's current colors. */
+export const setTitleBarColors = (
+  window: BrowserWindow,
+  colors: { color: string; symbolColor: string },
+) => {
+  if (process.platform === "darwin" || window.isDestroyed()) return;
+  window.setTitleBarOverlay({ height: HEIGHT, ...colors });
 };

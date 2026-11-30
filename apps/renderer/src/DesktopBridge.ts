@@ -10,6 +10,10 @@ export type DesktopBridge = {
     httpBaseUrl: string
     bearerToken: () => Promise<string>
   }
+  /** The system's window buttons, drawn over the toolbar. */
+  titleBar: {
+    setColors: (colors: { color: string; symbolColor: string }) => void
+  }
 }
 
 declare global {

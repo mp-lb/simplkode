@@ -1,6 +1,7 @@
 import { useAtom, useAtomValue } from "jotai"
 import { useEffect } from "react"
 import { applyTheme } from "./applyTheme"
+import { syncTitleBarColors } from "./syncTitleBarColors"
 import { themeFontAtom } from "./themeFontAtom"
 import { themeModeAtom } from "./themeModeAtom"
 import { themeTemperatureAtom } from "./themeTemperatureAtom"
@@ -17,6 +18,7 @@ export function ThemeSync() {
 
   useEffect(() => {
     applyTheme(effectiveMode, temperature, font)
+    syncTitleBarColors()
   }, [effectiveMode, temperature, font])
 
   useDarkModeKey(effectiveMode, setMode)
