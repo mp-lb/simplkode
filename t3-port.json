@@ -6003,6 +6003,146 @@
       "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/apiRetries.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/assistantReplies.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/assistantSnapshots.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/assistantUsage.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/beforeRouting.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/compaction.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/context.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/fallbackText.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/modPanes.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/pendingSubagentFrames.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/promptSuggestions.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/rateLimits.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/resultOutcomes.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/results.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/rootAssistantMessages.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/sessionTitles.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/streamEvents.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/subagentModels.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/systemNotices.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/taskLists.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/taskNotificationResults.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/taskNotifications.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/taskProgress.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/taskStarts.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/toolResults.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/toolUses.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/unansweredRequests.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-claude/src/server/adapter/session/sdkMessageFrame/withoutTurn.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
     }
   }
 }
