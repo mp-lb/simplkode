@@ -16,13 +16,21 @@ export const AppRpcs = RpcGroup.make(
     success: Schema.Array(SessionLabels),
     stream: true,
   }),
-  /** Snoozes a session until `until`, which also unsettles it. Null wakes it. */
+  /** Snoozes a session until `until`, which also unarchives it. Null wakes it. */
   Rpc.make("snooze", {
     payload: { id: SessionId, until: Schema.NullOr(UtcTimestamp) },
   }),
-  /** Settles or unsettles a session. Settling also wakes it. */
-  Rpc.make("settle", {
-    payload: { id: SessionId, settled: Schema.Boolean },
+  /** Archives or unarchives a session. Either way it wakes. */
+  Rpc.make("archive", {
+    payload: { id: SessionId, archived: Schema.Boolean },
+  }),
+  /**
+   * Records that session `id` was imported from `source` (such as
+   * `t3:<thread id>`), and archives any earlier import of the same source, so
+   * importing again replaces the old copy.
+   */
+  Rpc.make("recordImport", {
+    payload: { id: SessionId, source: Schema.NonEmptyString },
   }),
   /**
    * The chats in T3 Code on this machine that can be imported, newest first.

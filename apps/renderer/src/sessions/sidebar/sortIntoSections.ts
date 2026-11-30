@@ -6,8 +6,8 @@ import type { SectionId } from "./SectionId"
 type Sections = Record<SectionId, ReadonlyArray<Session>>
 
 /**
- * Sorts sessions into the sidebar's sections, as T3 Code does: snoozed
- * first, then settled, then working (the agent is running), and the rest
+ * Sorts sessions into the sidebar's sections, as T3 Code does: archived
+ * first, then snoozed, then working (the agent is running), and the rest
  * are active. `sessions` arrive most recently active first, and keep that
  * order, except snoozed sessions, which wake soonest first.
  */
@@ -20,16 +20,16 @@ export function sortIntoSections(
     active: [],
     working: [],
     snoozed: [],
-    settled: [],
+    archived: [],
   }
 
   for (const session of sessions) {
     const label = labels.get(session.id)
 
-    const section: SectionId = isSnoozed(label, now)
-      ? "snoozed"
-      : label?.settled
-        ? "settled"
+    const section: SectionId = label?.archived
+      ? "archived"
+      : isSnoozed(label, now)
+        ? "snoozed"
         : session.status === "running"
           ? "working"
           : "active"

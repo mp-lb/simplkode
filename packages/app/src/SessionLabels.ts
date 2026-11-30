@@ -10,7 +10,7 @@ export const SessionLabels = Schema.Struct({
   id: SessionId,
   /** When the snooze ends, or null when the session isn't snoozed. */
   snoozedUntil: Schema.NullOr(UtcTimestamp),
-  /** Whether the user is done with the session for now. */
-  settled: Schema.Boolean,
+  /** Whether the user has put the session away, like an archived email. */
+  archived: Schema.Boolean,
 });
 export type SessionLabels = typeof SessionLabels.Type;

@@ -11,32 +11,36 @@ The sessions interface is kept low level: it runs agents and knows nothing about
 Each session can carry two labels:
 
 - `snoozedUntil`: when its snooze ends, as an ISO 8601 timestamp in UTC, or null. That's all a snooze is: no start time or duration is kept. Snoozing for 2 hours stores now plus 2 hours; "Tomorrow morning" stores 9:00 tomorrow in the user's time zone, converted to UTC. A snooze whose time has passed counts as none, so nothing has to clear it.
-- `settled`: whether the user is done with the session for now.
+- `archived`: whether the user has put the session away, like an archived email. Archived sessions stay in the sidebar's Archived section. (T3 Code calls this settled; archive is the more familiar word, so Simplcode has only archive.)
 
-They're exclusive: snoozing unsettles a session, and settling wakes it. Replying to a session clears both, which brings it back to active.
+They're exclusive: snoozing unarchives a session, and archiving wakes it. Replying to a session clears both, which brings it back to active.
 
-| Call     | What it does                                                             |
-| -------- | ------------------------------------------------------------------------ |
-| `labels` | A live list of every session's labels. Unlabelled sessions are left out. |
-| `snooze` | Snoozes a session until a time, or wakes it with null.                   |
-| `settle` | Settles or unsettles a session.                                          |
+| Call           | What it does                                                                        |
+| -------------- | ----------------------------------------------------------------------------------- |
+| `labels`       | A live list of every session's labels. Unlabelled sessions are left out.            |
+| `snooze`       | Snoozes a session until a time, or wakes it with null.                              |
+| `archive`      | Archives or unarchives a session.                                                   |
+| `recordImport` | Records where an imported session came from; archives earlier imports of it.        |
+| `t3Chats`      | T3 Code's importable chats (see [Importing from T3 Code](#importing-from-t3-code)). |
 
-A session with neither label has no row in `app_session_labels`.
+A session with neither label has no row in `app_session_labels`. Import records live in `app_session_imports`.
 
 ## The sidebar
 
-Sessions sit under four headings, as in T3 Code. Each heading expands and collapses, and the app remembers which are collapsed (settled starts collapsed). Empty headings other than active are hidden.
+Sessions sit under four headings. Each heading expands and collapses, and the app remembers which are collapsed (archived starts collapsed). Empty headings other than active are hidden.
 
-| Section | Holds                                                     | Order                      |
-| ------- | --------------------------------------------------------- | -------------------------- |
-| Active  | Everything else, including sessions waiting for an answer | Most recently active first |
-| Working | Sessions whose agent is running                           | Most recently active first |
-| Snoozed | Sessions whose snooze hasn't ended, even if running       | Soonest to wake first      |
-| Settled | Settled sessions, even if running                         | Most recently active first |
+| Section  | Holds                                                     | Order                      |
+| -------- | --------------------------------------------------------- | -------------------------- |
+| Active   | Everything else, including sessions waiting for an answer | Most recently active first |
+| Working  | Sessions whose agent is running                           | Most recently active first |
+| Snoozed  | Sessions whose snooze hasn't ended, even if running       | Soonest to wake first      |
+| Archived | Archived sessions, even if running                        | Most recently active first |
 
-A session goes to the first section that fits, in the order snoozed, settled, working, active. The sidebar wakes itself when the next snooze ends, so the session moves back without a refresh.
+A session goes to the first section that fits, in the order archived, snoozed, working, active. The sidebar wakes itself when the next snooze ends, so the session moves back without a refresh.
 
-Each row's menu snoozes (1 hour, 3 hours, tomorrow morning, next week) or settles the session.
+Each row's menu snoozes (1 hour, 3 hours, tomorrow morning, next week), archives or unarchives the session. With the keyboard, `a` archives the selected chat after asking: the row's controls become Archive and Cancel buttons, Enter confirms and Escape cancels, and any other key or click cancels and then does what it normally does. Archiving moves the selection to the next chat. On an archived chat, `a` unarchives it at once.
+
+The pane with focus (the sidebar or the chat) has the lighter background, so it's clear where keys go.
 
 ## The toolbar and keyboard shortcuts
 
@@ -45,7 +49,7 @@ A toolbar runs across the top of the window, under a dev build's banner. It hold
 Shortcuts use [react-hotkeys-hook](https://react-hotkeys-hook.vercel.app). `mod` is ⌘ on macOS and Ctrl elsewhere. Every shortcut is listed once, in `apps/renderer/src/shortcuts/shortcuts.ts`, which both the handlers and the shortcuts dialog read; add new ones there.
 
 - **Anywhere** (even while typing): focus the sidebar (`mod+1`) or the chat (`mod+2`), new chat (`mod+n`), show shortcuts (`mod+/`), settings (`mod+,`).
-- **In the sidebar**, while it has focus: `j`/`k` (or the arrows) move between chats, opening each; Tab and Shift+Tab move between sections, opening a collapsed one; Enter or `l` goes to the chat.
+- **In the sidebar**, while it has focus: `j`/`k` (or the arrows) move between chats, opening each; Tab and Shift+Tab move between sections, opening a collapsed one; `a` archives the chat once Enter confirms (or unarchives an archived one); Enter or `l` goes to the chat.
 - **In the chat**: Escape goes back to the sidebar. Otherwise the chat is for typing.
 
 ## Importing from T3 Code
@@ -58,4 +62,4 @@ It's kept apart so it can go without trace:
 - The app's `t3Chats` call returns them (empty when T3 isn't there or can't be read).
 - `apps/renderer/src/importers/t3` is the dialog. For each picked chat, oldest first, it calls the sessions interface's [`import`](sessions-interface.md#importing) with the transcript's path, the chat's title and the last-picked Claude model.
 
-Nothing records what was imported, so importing a chat twice makes two chats. A chat still working in T3 is marked: importing it then copies the conversation as it is at that moment, so it misses the rest of the turn and the background commands T3's Claude is still running.
+The app records each import's source (`t3:<thread id>`), so the list marks chats already imported, and importing one again archives the earlier copy. A chat still working in T3 is marked: importing it then copies the conversation as it is at that moment, so it misses the rest of the turn and the background commands T3's Claude is still running.

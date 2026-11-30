@@ -21,9 +21,9 @@ describe("stepChat", () => {
 
 describe("stepSection", () => {
   it("wraps round the sections with chats", () => {
-    expect(stepSection(["active", "settled"], "active", 1)).toBe("settled")
-    expect(stepSection(["active", "settled"], "settled", 1)).toBe("active")
-    expect(stepSection(["active", "settled"], "active", -1)).toBe("settled")
+    expect(stepSection(["active", "archived"], "active", 1)).toBe("archived")
+    expect(stepSection(["active", "archived"], "archived", 1)).toBe("active")
+    expect(stepSection(["active", "archived"], "active", -1)).toBe("archived")
     expect(stepSection(["working"], null, 1)).toBe("working")
     expect(stepSection([], null, 1)).toBeNull()
   })

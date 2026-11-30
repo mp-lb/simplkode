@@ -21,7 +21,11 @@ export function SessionsScreen() {
       <ResizableSidebarLayout
         sidebar={<SessionSidebar selectedId={selectedId} onSelect={select} />}
       >
-        <SidebarInset data-focus-area="chat" className="h-full min-h-0 min-w-0">
+        <SidebarInset
+          data-focus-area="chat"
+          // The lighter background marks whichever pane has focus.
+          className="h-full min-h-0 min-w-0 focus-within:bg-sidebar"
+        >
           {selectedId ? (
             <SessionWithSubagents
               key={selectedId}

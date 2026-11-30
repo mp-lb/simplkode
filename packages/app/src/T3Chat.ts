@@ -12,6 +12,10 @@ export const T3Chat = Schema.Struct({
   archived: Schema.Boolean,
   /** Claude is still working in T3. An import now misses whatever it does next. */
   working: Schema.Boolean,
+  /** It was imported before; importing it again replaces that copy. */
+  imported: Schema.Boolean,
+  /** The source to record with `recordImport` once it's imported. */
+  source: Schema.String,
   /** The path of the chat's Claude transcript, to pass to the sessions `import` call. */
   transcript: Schema.String,
 });

@@ -2,13 +2,15 @@ import type { SessionLabels } from "@mp-lb/simplcode-app"
 import type { Session } from "@mp-lb/simplcode-sessions"
 import {
   AlarmClock,
-  Check,
+  Archive,
+  ArchiveRestore,
   CircleAlert,
   Ellipsis,
   LoaderCircle,
   Sun,
-  Undo2,
 } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,23 +31,28 @@ import { formatWake } from "./formatWake"
 import { isSnoozed } from "./isSnoozed"
 import { snoozeChoices } from "./snoozeChoices"
 
-/** One session in the sidebar, with a menu to snooze or settle it. */
+/**
+ * One session in the sidebar, with a menu to snooze or archive it.
+ * While `confirmArchive` is set, the row asks to confirm archiving instead.
+ */
 export function SessionRow({
   session,
   labels,
   now,
   selected,
   onSelect,
+  confirmArchive,
 }: {
   session: Session
   labels: SessionLabels | undefined
   now: number
   selected: boolean
   onSelect: () => void
+  confirmArchive: { onConfirm: () => void; onCancel: () => void } | null
 }) {
   const connection = useSessionsConnection()
   const snoozed = isSnoozed(labels, now)
-  const settled = labels?.settled === true
+  const archived = labels?.archived === true
 
   const snooze = (until: Date | null) => {
     if (connection)
@@ -57,10 +64,10 @@ export function SessionRow({
       )
   }
 
-  const settle = (value: boolean) => {
+  const archive = (value: boolean) => {
     if (connection)
       void callSessions(
-        connection.app.settle({ id: session.id, settled: value })
+        connection.app.archive({ id: session.id, archived: value })
       )
   }
 
@@ -70,10 +77,20 @@ export function SessionRow({
         isActive={selected}
         onClick={onSelect}
         // Outlines the selected chat while the sidebar has keyboard focus.
-        className="group-focus-within/chats:data-active:ring-1 group-focus-within/chats:data-active:ring-inset"
+        className={cn(
+          "group-focus-within/chats:data-active:ring-1 group-focus-within/chats:data-active:ring-inset",
+          // Room for the confirm buttons, so the title shortens instead.
+          confirmArchive && "pr-38!"
+        )}
       >
         <span className="truncate">{session.title}</span>
-        <span className="ml-auto flex shrink-0 items-center pr-5 group-hover/menu-item:invisible">
+        <span
+          className={
+            confirmArchive
+              ? "hidden"
+              : "ml-auto flex shrink-0 items-center pr-5 group-hover/menu-item:invisible"
+          }
+        >
           {snoozed && labels?.snoozedUntil ? (
             <span className="text-muted-foreground">
               {formatWake(labels.snoozedUntil, new Date(now))}
@@ -88,47 +105,65 @@ export function SessionRow({
           ) : null}
         </span>
       </SidebarMenuButton>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <SidebarMenuAction showOnHover aria-label="Session actions" />
-          }
+      {confirmArchive ? (
+        <div
+          data-archive-confirm
+          className="absolute inset-y-0 right-1 flex items-center gap-1"
         >
-          <Ellipsis />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent side="right" align="start" className="w-48">
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Snooze until</DropdownMenuLabel>
-            {snoozeChoices.map((choice) => (
-              <DropdownMenuItem
-                key={choice.label}
-                onClick={() => snooze(choice.until(new Date()))}
-              >
-                <AlarmClock />
-                {choice.label}
+          <Button
+            size="xs"
+            variant="destructive"
+            onClick={confirmArchive.onConfirm}
+          >
+            Archive <kbd className="font-sans opacity-60">⏎</kbd>
+          </Button>
+          <Button size="xs" variant="ghost" onClick={confirmArchive.onCancel}>
+            Cancel <kbd className="font-sans opacity-60">Esc</kbd>
+          </Button>
+        </div>
+      ) : (
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <SidebarMenuAction showOnHover aria-label="Session actions" />
+            }
+          >
+            <Ellipsis />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="right" align="start" className="w-48">
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>Snooze until</DropdownMenuLabel>
+              {snoozeChoices.map((choice) => (
+                <DropdownMenuItem
+                  key={choice.label}
+                  onClick={() => snooze(choice.until(new Date()))}
+                >
+                  <AlarmClock />
+                  {choice.label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            {snoozed ? (
+              <DropdownMenuItem onClick={() => snooze(null)}>
+                <Sun />
+                Wake now
               </DropdownMenuItem>
-            ))}
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          {snoozed ? (
-            <DropdownMenuItem onClick={() => snooze(null)}>
-              <Sun />
-              Wake now
-            </DropdownMenuItem>
-          ) : null}
-          {settled ? (
-            <DropdownMenuItem onClick={() => settle(false)}>
-              <Undo2 />
-              Unsettle
-            </DropdownMenuItem>
-          ) : (
-            <DropdownMenuItem onClick={() => settle(true)}>
-              <Check />
-              Settle
-            </DropdownMenuItem>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+            ) : null}
+            {archived ? (
+              <DropdownMenuItem onClick={() => archive(false)}>
+                <ArchiveRestore />
+                Unarchive
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem onClick={() => archive(true)}>
+                <Archive />
+                Archive
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
     </SidebarMenuItem>
   )
 }

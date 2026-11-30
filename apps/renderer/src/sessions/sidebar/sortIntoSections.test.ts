@@ -12,10 +12,10 @@ const session = (id: string, status: Session["status"] = "idle") =>
 const label = (
   id: string,
   snoozedUntil: string | null,
-  settled = false
+  archived = false
 ): [SessionId, SessionLabels] => [
   id as SessionId,
-  { id: id as SessionId, snoozedUntil, settled },
+  { id: id as SessionId, snoozedUntil, archived },
 ]
 
 const ids = (sessions: ReadonlyArray<Session>) => sessions.map((s) => s.id)
@@ -56,14 +56,16 @@ describe("sortIntoSections", () => {
     expect(ids(sections.active)).toEqual(["a"])
   })
 
-  it("puts settled sessions in settled, even while running", () => {
+  it("puts archived sessions in archived, even while running", () => {
     const sections = sortIntoSections(
-      [session("a", "running")],
+      [session("a", "running"), session("b")],
       new Map([label("a", null, true)]),
       now
     )
 
-    expect(ids(sections.settled)).toEqual(["a"])
+    expect(ids(sections.archived)).toEqual(["a"])
+    expect(ids(sections.active)).toEqual(["b"])
+    expect(ids(sections.working)).toEqual([])
   })
 })
 
@@ -73,7 +75,7 @@ describe("nextWake", () => {
       label("past", "2026-11-30T11:00:00.000Z"),
       label("late", "2026-12-01T09:00:00.000Z"),
       label("soon", "2026-11-30T13:00:00.000Z"),
-      label("settled", null, true),
+      label("archived", null, true),
     ])
 
     expect(nextWake(labels, now)).toBe(Date.parse("2026-11-30T13:00:00.000Z"))

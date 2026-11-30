@@ -3,8 +3,9 @@
 // stopping, a harness's own subagent (and stopping one), a delegated subagent
 // and resuming a session after a server restart, and exits non-zero if any of
 // them misbehaves. It also restarts the server mid-turn and checks the turn
-// carries on, checks the app's session labels (snooze, settle) are kept, and
-// imports a Claude conversation into a new session that carries it on.
+// carries on, checks the app's session labels (snooze, archive) and
+// import records are kept, and imports a Claude conversation into a new
+// session that carries it on.
 //
 //   pnpm --filter @mp-lb/simplcode-server e2e [provider] [model]
 //
@@ -633,11 +634,11 @@ const sessionLabels = (_client: SessionsClient, _model: ModelChoice) =>
         yield* check(
           "snooze is stored",
           snoozed.some(
-            (l) => l.id === id && l.snoozedUntil === until && !l.settled,
+            (l) => l.id === id && l.snoozedUntil === until && !l.archived,
           ),
           JSON.stringify(snoozed),
         );
-        yield* app.settle({ id, settled: true });
+        yield* app.archive({ id, archived: true });
       }),
     );
     yield* Effect.promise(() => first.stop());
@@ -647,20 +648,31 @@ const sessionLabels = (_client: SessionsClient, _model: ModelChoice) =>
     yield* Effect.scoped(
       Effect.gen(function* () {
         const app = yield* connect(second);
-        const settled = yield* labelsOf(app);
+        const archived = yield* labelsOf(app);
         yield* check(
-          "settling wakes the session and survives a restart",
-          settled.some(
-            (l) => l.id === id && l.snoozedUntil === null && l.settled,
+          "archiving wakes the session and survives a restart",
+          archived.some(
+            (l) => l.id === id && l.snoozedUntil === null && l.archived,
           ),
-          JSON.stringify(settled),
+          JSON.stringify(archived),
         );
-        yield* app.settle({ id, settled: false });
+        yield* app.archive({ id, archived: false });
         const cleared = yield* labelsOf(app);
         yield* check(
-          "unsettling removes the labels",
+          "unarchiving (as a reply does) removes the labels",
           !cleared.some((l) => l.id === id),
           JSON.stringify(cleared),
+        );
+        const older = "import-e2e-1" as SessionId;
+        const newer = "import-e2e-2" as SessionId;
+        yield* app.recordImport({ id: older, source: "t3:e2e" });
+        yield* app.recordImport({ id: newer, source: "t3:e2e" });
+        const imports = yield* labelsOf(app);
+        yield* check(
+          "importing a chat again archives the earlier copy",
+          imports.some((l) => l.id === older && l.archived) &&
+            !imports.some((l) => l.id === newer),
+          JSON.stringify(imports),
         );
       }),
     );

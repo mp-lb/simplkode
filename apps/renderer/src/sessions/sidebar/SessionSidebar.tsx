@@ -1,10 +1,12 @@
 import type { SessionId } from "@mp-lb/simplcode-sessions"
 import { Plus } from "lucide-react"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Sidebar, SidebarContent, SidebarHeader } from "@/components/ui/sidebar"
 import { useSessionLabels } from "../data/useSessionLabels"
 import { useSessionList } from "../data/useSessionList"
+import { callSessions } from "../../server/callSessions"
+import { useSessionsConnection } from "../../server/useSessionsConnection"
 import { SessionRow } from "./SessionRow"
 import { SidebarSection } from "./SidebarSection"
 import { useCollapsedSections } from "./useCollapsedSections"
@@ -14,6 +16,7 @@ import type { SectionId } from "./SectionId"
 import { sortIntoSections } from "./sortIntoSections"
 import { stepChat } from "./stepChat"
 import { stepSection } from "./stepSection"
+import { useArchiveConfirm } from "./useArchiveConfirm"
 import { useSidebarShortcuts } from "./useSidebarShortcuts"
 
 type SessionSidebarProps = {
@@ -25,13 +28,14 @@ const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
   { id: "active", title: "Active" },
   { id: "working", title: "Working" },
   { id: "snoozed", title: "Snoozed" },
-  { id: "settled", title: "Settled" },
+  { id: "archived", title: "Archived" },
 ]
 
 /**
  * Every session under collapsible headings (active, working, snoozed and
- * settled), and a way to start one. Empty sections other than active hide.
- * While it has focus, j and k move between chats and Tab between sections.
+ * archived), and a way to start one. Empty sections other than
+ * active hide. While it has focus, j and k move between chats, Tab between
+ * sections, and a archives the selected chat once Enter confirms it.
  */
 export function SessionSidebar({ selectedId, onSelect }: SessionSidebarProps) {
   const sessions = useSessionList()
@@ -39,6 +43,8 @@ export function SessionSidebar({ selectedId, onSelect }: SessionSidebarProps) {
   const now = useNow((now) => nextWake(labels, now))
   const sections = sortIntoSections(sessions, labels, now)
   const { collapsed, toggle } = useCollapsedSections()
+  const connection = useSessionsConnection()
+  const [confirming, setConfirming] = useState<SessionId | null>(null)
 
   const shown = SECTIONS.filter(
     ({ id }) => id === "active" || sections[id].length > 0
@@ -48,13 +54,33 @@ export function SessionSidebar({ selectedId, onSelect }: SessionSidebarProps) {
     shown.find((section) => sections[section.id].some((s) => s.id === id))
       ?.id ?? null
 
+  const listed = () =>
+    shown
+      .filter(({ id }) => !collapsed.has(id))
+      .flatMap(({ id }) => sections[id].map((session) => session.id))
+
+  const archive = (id: SessionId, archived: boolean) => {
+    if (connection) void callSessions(connection.app.archive({ id, archived }))
+  }
+
+  // Archiving moves to the next chat down, or up from the last one.
+  const confirmArchive = () => {
+    if (!confirming) return
+    const ids = listed()
+    const index = ids.indexOf(confirming)
+    const next = ids[index + 1] ?? ids[index - 1] ?? null
+    archive(confirming, true)
+    setConfirming(null)
+    if (confirming === selectedId && next) onSelect(next)
+  }
+
+  useArchiveConfirm(confirming !== null, confirmArchive, () =>
+    setConfirming(null)
+  )
+
   const shortcutsRef = useSidebarShortcuts({
     stepChat: (step) => {
-      const ids = shown
-        .filter(({ id }) => !collapsed.has(id))
-        .flatMap(({ id }) => sections[id].map((session) => session.id))
-
-      const next = stepChat(ids, selectedId, step)
+      const next = stepChat(listed(), selectedId, step)
       if (next) onSelect(next)
     },
     stepSection: (step) => {
@@ -67,6 +93,12 @@ export function SessionSidebar({ selectedId, onSelect }: SessionSidebarProps) {
       if (!target) return
       if (collapsed.has(target)) toggle(target)
       onSelect(sections[target][0]!.id)
+    },
+    // An archived chat comes back at once; archiving asks first.
+    archive: () => {
+      if (!selectedId) return
+      if (labels.get(selectedId)?.archived) archive(selectedId, false)
+      else setConfirming(selectedId)
     },
   })
 
@@ -85,7 +117,8 @@ export function SessionSidebar({ selectedId, onSelect }: SessionSidebarProps) {
       tabIndex={-1}
       data-focus-area="sidebar"
       aria-label="Chats"
-      className="group/chats w-full border-r-0 outline-none"
+      // The lighter background marks whichever pane has focus.
+      className="group/chats w-full border-r-0 bg-background outline-none focus-within:bg-sidebar"
     >
       <SidebarHeader className="flex-row items-center justify-between px-3 py-2">
         <span className="text-sm font-medium">Sessions</span>
@@ -115,6 +148,14 @@ export function SessionSidebar({ selectedId, onSelect }: SessionSidebarProps) {
                 now={now}
                 selected={session.id === selectedId}
                 onSelect={() => onSelect(session.id)}
+                confirmArchive={
+                  session.id === confirming
+                    ? {
+                        onConfirm: confirmArchive,
+                        onCancel: () => setConfirming(null),
+                      }
+                    : null
+                }
               />
             ))}
           </SidebarSection>

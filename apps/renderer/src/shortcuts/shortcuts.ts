@@ -39,6 +39,11 @@ export const shortcuts = {
     description: "Previous section",
     area: "sidebar",
   },
+  archiveChat: {
+    keys: "a",
+    description: "Archive the chat (Enter confirms), or unarchive it",
+    area: "sidebar",
+  },
   openChat: {
     keys: "enter,l",
     description: "Go to the chat",

@@ -6,7 +6,7 @@ import { useSessionsConnection } from "../../server/useSessionsConnection"
 
 const none: ReadonlyMap<SessionId, SessionLabels> = new Map()
 
-/** The app's labels (snoozes, settled) by session. Unlabelled sessions are missing. */
+/** The app's labels (snoozes, archived) by session. Unlabelled sessions are missing. */
 export function useSessionLabels(): ReadonlyMap<SessionId, SessionLabels> {
   const connection = useSessionsConnection()
 

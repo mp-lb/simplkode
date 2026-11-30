@@ -7,48 +7,48 @@ import * as SubscriptionRef from "effect/SubscriptionRef";
 type Row = {
   readonly sessionId: string;
   readonly snoozedUntil: string | null;
-  readonly settled: number;
+  readonly archived: number;
 };
 
 /**
  * The app's labels for every session, stored in `app_session_labels` and
  * kept in memory so `labels` can follow them. A session with no labels has
- * no row.
+ * no row. A session is snoozed or archived, never both.
  */
 export const makeSessionLabels = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
 
   const rows = yield* sql<Row>`
-    SELECT session_id AS "sessionId", snoozed_until AS "snoozedUntil", settled
+    SELECT session_id AS "sessionId", snoozed_until AS "snoozedUntil", archived
     FROM app_session_labels
   `;
   const all = yield* SubscriptionRef.make<ReadonlyArray<SessionLabels>>(
     rows.map((row) => ({
       id: row.sessionId as SessionId,
       snoozedUntil: row.snoozedUntil,
-      settled: row.settled === 1,
+      archived: row.archived === 1,
     })),
   );
 
   const write = (labels: SessionLabels) =>
     Effect.gen(function* () {
-      const empty = labels.snoozedUntil === null && !labels.settled;
+      const empty = labels.snoozedUntil === null && !labels.archived;
       const current = (yield* SubscriptionRef.get(all)).find(
         (other) => other.id === labels.id,
       );
       const unchanged = current
         ? current.snoozedUntil === labels.snoozedUntil &&
-          current.settled === labels.settled
+          current.archived === labels.archived
         : empty;
       if (unchanged) return;
       yield* empty
         ? sql`DELETE FROM app_session_labels WHERE session_id = ${labels.id}`
         : sql`
-            INSERT INTO app_session_labels (session_id, snoozed_until, settled)
-            VALUES (${labels.id}, ${labels.snoozedUntil}, ${labels.settled ? 1 : 0})
+            INSERT INTO app_session_labels (session_id, snoozed_until, archived)
+            VALUES (${labels.id}, ${labels.snoozedUntil}, ${labels.archived ? 1 : 0})
             ON CONFLICT (session_id) DO UPDATE SET
               snoozed_until = excluded.snoozed_until,
-              settled = excluded.settled
+              archived = excluded.archived
           `;
       yield* SubscriptionRef.update(all, (current) => [
         ...current.filter((other) => other.id !== labels.id),
@@ -58,12 +58,12 @@ export const makeSessionLabels = Effect.gen(function* () {
 
   return {
     changes: SubscriptionRef.changes(all),
-    /** Snoozing a session unsettles it; a null `until` wakes it. */
+    /** Snoozing a session unarchives it; a null `until` wakes it. */
     snooze: (id: SessionId, until: string | null) =>
-      write({ id, snoozedUntil: until, settled: false }),
-    /** Settling a session wakes it. */
-    settle: (id: SessionId, settled: boolean) =>
-      write({ id, snoozedUntil: null, settled }),
+      write({ id, snoozedUntil: until, archived: false }),
+    /** Archiving or unarchiving a session wakes it. */
+    archive: (id: SessionId, archived: boolean) =>
+      write({ id, snoozedUntil: null, archived }),
   };
 });
 

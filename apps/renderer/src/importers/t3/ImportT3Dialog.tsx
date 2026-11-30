@@ -115,6 +115,11 @@ export function ImportT3Dialog({
         return
       }
 
+      // Importing a chat again replaces the earlier copy, which is archived.
+      await callSessions(
+        connection.app.recordImport({ id: result.value, source: chat.source })
+      )
+
       last = result.value
     }
 
@@ -207,6 +212,7 @@ function ChatRow({
   const details = [
     chat.project,
     dateFormat.format(new Date(chat.updatedAt)),
+    chat.imported ? "Imported" : null,
     chat.archived ? "Archived" : null,
     chat.working ? "Still working in T3" : null,
   ].filter((detail) => detail !== null)

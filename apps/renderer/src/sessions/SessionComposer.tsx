@@ -76,10 +76,10 @@ export function SessionComposer({
           })
         )
 
-        // Replying brings a snoozed or settled session back to active.
+        // Replying brings a snoozed or archived session back to active.
         if (sent)
           void callSessions(
-            connection.app.settle({ id: session.id, settled: false })
+            connection.app.archive({ id: session.id, archived: false })
           )
 
         return sent

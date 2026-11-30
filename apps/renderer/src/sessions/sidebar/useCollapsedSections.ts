@@ -1,33 +1,59 @@
 import { useState } from "react"
 import type { SectionId } from "./SectionId"
 
-const STORAGE_KEY = "simplcode.sidebar.collapsed"
+const STORAGE_KEY = "simplcode.sidebar.sections"
+/** Before archiving: the collapsed sections (settled included), as a list. */
+const OLD_STORAGE_KEY = "simplcode.sidebar.collapsed"
 
-// Settled sessions are out of the way until asked for.
-const DEFAULT_COLLAPSED: ReadonlyArray<SectionId> = ["settled"]
+// Archived sessions are out of the way until asked for.
+const DEFAULT_COLLAPSED: ReadonlySet<SectionId> = new Set(["archived"])
 
-function read(): ReadonlySet<SectionId> {
+/** The sections the user has opened (false) or closed (true); the rest keep their default. */
+type Choices = Partial<Record<SectionId, boolean>>
+
+function read(): Choices {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
-    if (saved) return new Set(JSON.parse(saved) as SectionId[])
+    if (saved) return JSON.parse(saved) as Choices
+
+    const old = localStorage.getItem(OLD_STORAGE_KEY)
+
+    if (old) {
+      const collapsed = new Set(JSON.parse(old) as SectionId[])
+
+      return Object.fromEntries(
+        (["active", "working", "snoozed"] as const).map((id) => [
+          id,
+          collapsed.has(id),
+        ])
+      )
+    }
   } catch {
     // Storage can be unavailable; fall back to the defaults.
   }
 
-  return new Set(DEFAULT_COLLAPSED)
+  return {}
 }
 
 /** Which sidebar sections are collapsed, remembered on this machine. */
 export function useCollapsedSections() {
-  const [collapsed, setCollapsed] = useState(read)
+  const [choices, setChoices] = useState(read)
+
+  const collapsed: ReadonlySet<SectionId> = new Set(
+    (["active", "working", "snoozed", "archived"] as const).filter(
+      (id) => choices[id] ?? DEFAULT_COLLAPSED.has(id)
+    )
+  )
 
   const toggle = (section: SectionId) =>
-    setCollapsed((current) => {
-      const next = new Set(current)
-      if (!next.delete(section)) next.add(section)
+    setChoices((current) => {
+      const next = {
+        ...current,
+        [section]: !(current[section] ?? DEFAULT_COLLAPSED.has(section)),
+      }
 
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify([...next]))
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
       } catch {
         // Not remembered; it still toggles for now.
       }

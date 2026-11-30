@@ -47,7 +47,7 @@ const claudeSessionId = (payload: string): string | null => {
  * under `~/.t3`) without changing it, and keeps the chats that ran Claude and
  * whose Claude transcript is still on disk. Subagent threads are left out.
  */
-export const findT3Chats = (): ReadonlyArray<T3Chat> => {
+export const findT3Chats = (): ReadonlyArray<Omit<T3Chat, "imported">> => {
   const t3Home = process.env.T3CODE_HOME?.trim() || join(homedir(), ".t3");
   const databasePath = join(t3Home, "userdata", "statev2.sqlite");
   const projectsDir = join(
@@ -76,7 +76,7 @@ export const findT3Chats = (): ReadonlyArray<T3Chat> => {
          ORDER BY t.updated_at DESC`,
       )
       .all() as unknown as ReadonlyArray<ThreadRow>;
-    return rows.flatMap((row): Array<T3Chat> => {
+    return rows.flatMap((row): Array<Omit<T3Chat, "imported">> => {
       const sessionId = claudeSessionId(row.payload_json);
       const transcript =
         sessionId === null ? null : findTranscript(projectsDir, sessionId);
@@ -85,6 +85,7 @@ export const findT3Chats = (): ReadonlyArray<T3Chat> => {
         : [
             {
               id: row.thread_id,
+              source: `t3:${row.thread_id}`,
               title: row.title,
               project: row.project,
               updatedAt: row.updated_at,

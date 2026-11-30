@@ -5,6 +5,7 @@ import * as Layer from "effect/Layer";
 import { RpcServer } from "effect/rpc";
 import { rpcSocket } from "../rpcSocket.ts";
 import { appHandlers } from "./appHandlers.ts";
+import { makeSessionImports } from "./makeSessionImports.ts";
 import { makeSessionLabels } from "./makeSessionLabels.ts";
 
 /**
@@ -14,7 +15,10 @@ import { makeSessionLabels } from "./makeSessionLabels.ts";
 export const appRoute = Layer.unwrap(
   Effect.gen(function* () {
     const labels = yield* makeSessionLabels;
-    const handlers = AppRpcs.toLayer(Effect.succeed(appHandlers({ labels })));
+    const imports = yield* makeSessionImports;
+    const handlers = AppRpcs.toLayer(
+      Effect.succeed(appHandlers({ labels, imports })),
+    );
 
     return HttpRouter.add(
       "GET",
