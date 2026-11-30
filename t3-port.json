@@ -5858,6 +5858,151 @@
       "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/buildRunningRecords.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/fitResumedThread.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/handToRunExecution.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/handoffContextForThread.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/hasRejectedNativeHistory.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/loadFromProvider.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/loadProviderThread.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/loadStartingRun.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/loadedProviderThread.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/openProviderSession.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/pendingHandoffsForRun.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/pendingWorkGuard.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/persistHandoff.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/prepareHandoffDelivery.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/preparePromptInputs.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/prepareRecoveryHandoff.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/prepareRetryHandoff.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/prepareRunControls.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/recoverAbandonedTurns.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/recoveryTurnItem.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/replaceNativeThread.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/resolveTurnContext.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/settleAccountCommand.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/settleCutTurn.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/settleOversizedMessage.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/settleStartFailure.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/turnStartState.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/withRecoveryHandoff.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runs/startProviderTurn/writeRunningTransition.ts": {
+      "source": "apps/server/src/orchestration-v2/ProviderTurnStartService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
     }
   }
 }
