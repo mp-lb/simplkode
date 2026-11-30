@@ -1,5 +1,5 @@
 import { useAtomValue, useSetAtom } from "jotai"
-import { Import, Keyboard, Plus, RefreshCw, Settings } from "lucide-react"
+import { Keyboard, Plus, Settings } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Tooltip,
@@ -13,6 +13,7 @@ import { type ShortcutId, shortcuts } from "../shortcuts/shortcuts"
 import { DevBadge } from "./DevBadge"
 import { openDialogAtom } from "./openDialogAtom"
 import { SettingsDialog } from "../settings/SettingsDialog"
+import { ToolbarOverflowMenu } from "./ToolbarOverflowMenu"
 import { UpdateReadyButton } from "./UpdateReadyButton"
 import { UpdatesDialog } from "./UpdatesDialog"
 
@@ -42,16 +43,7 @@ export function Toolbar() {
       >
         <Plus />
       </ToolbarButton>
-      <ToolbarButton label="Updates" onClick={() => setOpenDialog("updates")}>
-        <RefreshCw />
-      </ToolbarButton>
       <UpdateReadyButton />
-      <ToolbarButton
-        label="Import from T3 Code"
-        onClick={() => setOpenDialog("importT3")}
-      >
-        <Import />
-      </ToolbarButton>
       <ToolbarButton
         label="Keyboard shortcuts"
         shortcut="showShortcuts"
@@ -66,6 +58,7 @@ export function Toolbar() {
       >
         <Settings />
       </ToolbarButton>
+      <ToolbarOverflowMenu />
       <UpdatesDialog />
       <ShortcutsDialog />
       <SettingsDialog />

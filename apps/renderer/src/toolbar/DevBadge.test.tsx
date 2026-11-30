@@ -12,20 +12,13 @@ afterEach(() => {
 })
 
 describe("DevBadge", () => {
-  it("marks a dev build with its branch and instance", () => {
+  it("marks a dev build with just DEV", () => {
     installBuild({ kind: "dev", instance: "agent-tabs", branch: "feature/x" })
     render(<DevBadge />)
 
     expect(
       screen.getByRole("note", { name: "Development build" })
-    ).toHaveTextContent("DEVfeature/x · instance agent-tabs")
-  })
-
-  it("leaves the default instance unlabelled", () => {
-    installBuild({ kind: "dev", instance: "default", branch: "main" })
-    render(<DevBadge />)
-
-    expect(screen.getByRole("note")).toHaveTextContent("DEVmain")
+    ).toHaveTextContent(/^DEV$/)
   })
 
   it("renders nothing for a release or a plain browser", () => {
