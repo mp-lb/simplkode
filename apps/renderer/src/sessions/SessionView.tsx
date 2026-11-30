@@ -1,4 +1,3 @@
-import { ScrollArea } from "@/components/ui/scroll-area"
 import type { SessionId } from "@mp-lb/simplcode-sessions"
 import { cn } from "cn"
 import { useAtomValue } from "jotai"
@@ -7,13 +6,12 @@ import { chatWidthAtom } from "../settings/chatWidthAtom"
 import { chatWidths } from "../settings/chatWidths"
 import { SessionActions } from "./SessionActions"
 import { SessionComposer } from "./SessionComposer"
+import { SessionTranscript } from "./SessionTranscript"
 import { SessionTags } from "./tags/SessionTags"
 import { useTranscript } from "./data/useTranscript"
 import { PendingRequestCard } from "./requests/PendingRequestCard"
 import { NativeSubagentBar } from "./subagents/NativeSubagentBar"
-import { TimelineRow } from "./timeline/TimelineRow"
 import { useRespond } from "./useRespond"
-import { useStickToBottom } from "./useStickToBottom"
 
 type SessionViewProps = {
   id: SessionId
@@ -40,7 +38,6 @@ export function SessionView({
   const { respond, responding } = useRespond(id)
   const [error, setError] = useState<string | null>(null)
   const request = transcript?.requests[0]
-  const stickToBottom = useStickToBottom()
   const maxWidth = chatWidths[useAtomValue(chatWidthAtom)].className
 
   return (
@@ -61,22 +58,14 @@ export function SessionView({
         ) : null}
         {headerEnd}
       </header>
-      {/* It starts at the bottom and stays there as entries arrive. */}
-      <ScrollArea className="min-h-0 flex-1">
-        <div
-          ref={stickToBottom}
-          className={cn("mx-auto flex w-full flex-col gap-3 p-4", maxWidth)}
-        >
-          {transcript?.entries.map((entry) => (
-            <TimelineRow
-              key={entry.id}
-              entry={entry}
-              openSessionId={openSessionId}
-              onOpenSession={onOpenSession}
-            />
-          ))}
-        </div>
-      </ScrollArea>
+      <SessionTranscript
+        key={id}
+        id={id}
+        entries={transcript?.entries}
+        maxWidth={maxWidth}
+        openSessionId={openSessionId}
+        onOpenSession={onOpenSession}
+      />
       <div
         className={cn("mx-auto flex w-full flex-col gap-2 p-4 pt-0", maxWidth)}
       >
