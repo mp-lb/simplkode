@@ -1,9 +1,7 @@
 import type { Session } from "@mp-lb/simplcode-sessions"
-import { useSetAtom } from "jotai"
 import { callSessions } from "../server/callSessions"
 import { useSessionsConnection } from "../server/useSessionsConnection"
 import { AccessPicker } from "./access/AccessPicker"
-import { lastAccessAtom } from "./access/lastAccessAtom"
 import { supportedAccess } from "./access/supportedAccess"
 import { MessageComposer } from "./composer/MessageComposer"
 import { useProviders } from "./data/useProviders"
@@ -11,7 +9,6 @@ import { draftIds } from "./drafts/draftIds"
 import { useDrafts } from "./drafts/useDrafts"
 import { useSaveDraft } from "./drafts/useSaveDraft"
 import { ModelPicker } from "./model/ModelPicker"
-import { lastModelAtom } from "./model/lastModelAtom"
 import { toModelOptions } from "./model/toModelOptions"
 import { useSessionCall } from "./useSessionCall"
 
@@ -28,8 +25,6 @@ export function SessionComposer({
 }) {
   const connection = useSessionsConnection()
   const providers = useProviders()
-  const setLastModel = useSetAtom(lastModelAtom)
-  const setLastAccess = useSetAtom(lastAccessAtom)
 
   // A session keeps its provider; only that provider's models are offered.
   const options = toModelOptions(providers ?? []).filter(
@@ -61,29 +56,28 @@ export function SessionComposer({
       placeholder={busy ? "Steer the agent…" : "Reply…"}
       disabled={!connection}
       running={busy}
-      leadingControls={
-        <AccessPicker
-          levels={supportedAccess(providers, session.model.provider)}
-          value={session.access}
-          disabled={!connection}
-          onChange={(access) => {
-            setLastAccess(access)
-            if (connection)
-              void call(connection.client.update({ id: session.id, access }))
-          }}
-        />
-      }
+      // Changing these is for this chat only; new chats keep their defaults.
       trailingControls={
-        <ModelPicker
-          options={options}
-          value={session.model}
-          disabled={!connection}
-          onChange={(model) => {
-            setLastModel(model)
-            if (connection)
-              void call(connection.client.update({ id: session.id, model }))
-          }}
-        />
+        <>
+          <AccessPicker
+            levels={supportedAccess(providers, session.model.provider)}
+            value={session.access}
+            disabled={!connection}
+            onChange={(access) => {
+              if (connection)
+                void call(connection.client.update({ id: session.id, access }))
+            }}
+          />
+          <ModelPicker
+            options={options}
+            value={session.model}
+            disabled={!connection}
+            onChange={(model) => {
+              if (connection)
+                void call(connection.client.update({ id: session.id, model }))
+            }}
+          />
+        </>
       }
       onStop={() => {
         if (connection) void call(connection.client.stop({ id: session.id }))

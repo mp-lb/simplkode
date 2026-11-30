@@ -8,6 +8,7 @@ import { AccessPicker } from "./access/AccessPicker"
 import { lastAccessAtom } from "./access/lastAccessAtom"
 import { supportedAccess } from "./access/supportedAccess"
 import { MessageComposer } from "./composer/MessageComposer"
+import { SaveDefaultsBanner } from "./SaveDefaultsBanner"
 import { useProviders } from "./data/useProviders"
 import { draftIds } from "./drafts/draftIds"
 import { useDrafts } from "./drafts/useDrafts"
@@ -20,7 +21,8 @@ import { toModelOptions } from "./model/toModelOptions"
 /**
  * A new chat's composer. Its first edit makes it a draft, kept until it's
  * sent; sending it starts the session. A model or access level picked here
- * is kept with the draft; otherwise it sends with the last ones picked.
+ * is kept with the draft, and becomes the default for new chats only if the
+ * user says so; otherwise it sends with the defaults.
  */
 export function DraftComposer({
   draftId,
@@ -79,69 +81,85 @@ export function DraftComposer({
     schedule(id.current, content.current)
   }
 
+  // A model or access level picked here is for this chat; this offers to
+  // keep it for future chats too.
+  const [offerDefaults, setOfferDefaults] = useState(false)
+
   return (
-    <MessageComposer
-      autoFocus
-      initial={{
-        text: saved?.text ?? "",
-        attachments: saved?.attachments ?? [],
-      }}
-      placeholder={
-        !connection || !providers
-          ? "Connecting to the local server…"
-          : !model
-            ? "No agent is ready. Check that Claude is installed."
-            : "What should we work on?"
-      }
-      disabled={!connection || !model}
-      leadingControls={
-        <AccessPicker
-          levels={levels}
-          value={access}
-          onChange={(level: Access) => {
-            setLastAccess(level)
-            setPicked((current) => ({ ...current, access: level }))
-            saveEdit({ access: level })
-          }}
-        />
-      }
-      trailingControls={
-        <ModelPicker
-          options={options}
-          value={model}
-          onChange={(choice: ModelChoice) => {
-            setLastModel(choice)
-            setPicked((current) => ({ ...current, model: choice }))
-            saveEdit({ model: choice })
-          }}
-        />
-      }
-      onEdit={(edit) => saveEdit(edit)}
-      onSend={async (text, attachments) => {
-        if (!connection || !model) return false
-
-        onError(null)
-
-        const result = await callSessions(
-          connection.client.start({
-            prompt: { text, attachments },
-            model,
-            access,
-          })
-        )
-
-        if (!result.ok) {
-          onError(result.message)
-
-          return false
+    <>
+      <MessageComposer
+        autoFocus
+        initial={{
+          text: saved?.text ?? "",
+          attachments: saved?.attachments ?? [],
+        }}
+        placeholder={
+          !connection || !providers
+            ? "Connecting to the local server…"
+            : !model
+              ? "No agent is ready. Check that Claude is installed."
+              : "What should we work on?"
         }
+        disabled={!connection || !model}
+        trailingControls={
+          <>
+            <AccessPicker
+              levels={levels}
+              value={access}
+              onChange={(level: Access) => {
+                setPicked((current) => ({ ...current, access: level }))
+                saveEdit({ access: level })
+                setOfferDefaults(true)
+              }}
+            />
+            <ModelPicker
+              options={options}
+              value={model}
+              onChange={(choice: ModelChoice) => {
+                setPicked((current) => ({ ...current, model: choice }))
+                saveEdit({ model: choice })
+                setOfferDefaults(true)
+              }}
+            />
+          </>
+        }
+        onEdit={(edit) => saveEdit(edit)}
+        onSend={async (text, attachments) => {
+          if (!connection || !model) return false
 
-        cancel()
-        if (id.current) drafts.remove(id.current)
-        onStarted(result.value)
+          onError(null)
 
-        return true
-      }}
-    />
+          const result = await callSessions(
+            connection.client.start({
+              prompt: { text, attachments },
+              model,
+              access,
+            })
+          )
+
+          if (!result.ok) {
+            onError(result.message)
+
+            return false
+          }
+
+          cancel()
+          if (id.current) drafts.remove(id.current)
+          onStarted(result.value)
+
+          return true
+        }}
+      />
+      {offerDefaults ? (
+        <SaveDefaultsBanner
+          onSave={() => {
+            if (model) setLastModel(model)
+            setLastAccess(access)
+            setOfferDefaults(false)
+          }}
+          onDismiss={() => setOfferDefaults(false)}
+        />
+      ) : null}
+    </>
   )
 }
