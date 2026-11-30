@@ -67,6 +67,10 @@ A session goes to the first section that fits, in the order archived, pinned, sn
 
 Each row's menu snoozes (1 hour, 3 hours, tomorrow morning, next week), pins or unpins, and archives or unarchives the session; `p` pins or unpins the selected chat, and `t` edits its tags. With the keyboard, `mod+a` archives the selected chat at once, or unarchives an archived one; the modifier keeps it from happening by accident, so there's no confirmation. Archiving moves the selection to the next chat outside the archive first.
 
+### Filtering by tag
+
+A Tags section at the top of the sidebar (collapsed by default, and only there once some chat has a tag) filters every section by tag. Toggle tags on and off, and pick a mode: **All** shows chats with every picked tag, **Any** chats with at least one, and **Not** chats with none of them. Drafts have no tags, so they show only in Not mode, or with nothing picked. While collapsed, its heading shows how many tags are picked ("not 2" in Not mode), so a filter is never on out of sight. The filter is remembered on this machine (`sidebar/useTagFilter.ts`); a picked tag no chat has any more stops filtering.
+
 ### Focus
 
 Which pane is active isn't stored anywhere: it's the browser's focus, so it follows the web's own rules (Tab, clicks, screen readers) and can't fall out of sync. There are two states, not three: when the chat doesn't have focus, the sidebar has the keyboard, even if focus is nowhere (say, after a click on the toolbar).

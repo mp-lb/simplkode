@@ -9,6 +9,10 @@ import { callSessions } from "../../server/callSessions"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
 import { useDrafts } from "../drafts/useDrafts"
 import { tagEditorAtom } from "../tags/tagEditorAtom"
+import { useAllTags } from "../tags/useAllTags"
+import { matchesTagFilter } from "./tagFilter"
+import { TagFilterSection } from "./TagFilterSection"
+import { useTagFilter } from "./useTagFilter"
 import { archiveSessionAtom } from "./archiveSessionAtom"
 import { DraftRow } from "./DraftRow"
 import { SessionRow } from "./SessionRow"
@@ -53,13 +57,28 @@ export function SessionSidebar({
   onSelect,
   onSelectDraft,
 }: SessionSidebarProps) {
-  const sessions = useSessionList()
+  const allTags = useAllTags()
+  const tagFilter = useTagFilter()
+
+  // A picked tag no chat has any more doesn't filter.
+  const filter = {
+    ...tagFilter.filter,
+    tags: tagFilter.filter.tags.filter((tag) => allTags.includes(tag)),
+  }
+
+  const shows = (tags: ReadonlyArray<string>) => matchesTagFilter(tags, filter)
   const labels = useSessionLabels()
   const now = useNow((now) => nextWake(labels, now))
+
+  const sessions = useSessionList().filter((session) =>
+    shows(labels.get(session.id)?.tags ?? [])
+  )
+
   const sections = sortIntoSections(sessions, labels, now)
 
   const drafts = [...(useDrafts().byId?.values() ?? [])]
-    .filter((draft) => draft.sessionId === null)
+    // Drafts have no tags, so they show only when that passes the filter.
+    .filter((draft) => draft.sessionId === null && shows([]))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 
   const replyDrafts = new Set(
@@ -210,6 +229,17 @@ export function SessionSidebar({
     >
       <SidebarContent className="gap-0 overflow-hidden">
         <ScrollArea className="h-full">
+          {allTags.length > 0 ? (
+            <TagFilterSection
+              tags={allTags}
+              filter={filter}
+              open={tagFilter.open}
+              onToggleOpen={tagFilter.toggleOpen}
+              onSetMode={tagFilter.setMode}
+              onToggleTag={tagFilter.toggleTag}
+              onClear={tagFilter.clear}
+            />
+          ) : null}
           {shown.map(({ id, title }) => (
             <SidebarSection
               key={id}
