@@ -35,8 +35,8 @@ importers:
         specifier: 0.67.1
         version: 0.67.1
       '@mp-lb/arcnet':
-        specifier: 0.7.34
-        version: 0.7.34
+        specifier: 0.7.35
+        version: 0.7.35
       '@mp-lb/fssstack-config':
         specifier: 0.3.1
         version: 0.3.1(@typescript-eslint/parser@8.59.3(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-config-next@16.4.6(@typescript-eslint/parser@8.59.3(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(prettier@3.8.3)(typescript@5.9.3)
@@ -118,7 +118,7 @@ importers:
         version: 1.80.0(@types/react@19.3.1)(react@19.3.1)
       next:
         specifier: 16.4.6
-        version: 16.4.6(@types/node@20.19.39)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.4.6(@babel/core@7.29.7)(@types/node@20.19.39)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next-themes:
         specifier: ^0.4.6
         version: 0.4.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1629,8 +1629,8 @@ packages:
     resolution: {integrity: sha512-rgR9yxSaAJ+bcsi/XroT/S2AfPiIWloXAnrdfYSCms9ivVju0ishu/wW0J21Ho6+ZOR1r7RyeRbjiRuF87ix5Q==}
     engines: {node: '>=20'}
 
-  '@mp-lb/arcnet@0.7.34':
-    resolution: {integrity: sha512-ChrRU5ty10y5oMDmysFZi7M0k6BtZaTBBu/zxg/7O8bwoTQtHQF2EXwRby0OjGQ/x7pim89jgW0Hz4WbzokHCg==}
+  '@mp-lb/arcnet@0.7.35':
+    resolution: {integrity: sha512-DoeaC52TmJqXX5Ituhtx/3HRH1uPEKcHZ30SlY5xwQNyBbR13P2CmPHHwBzVuKiVMAuplgk3K4U/orQ47dz6Ug==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -8178,7 +8178,7 @@ snapshots:
       '@modelcontextprotocol/core': 2.4.0
       zod: 4.4.3
 
-  '@mp-lb/arcnet@0.7.34':
+  '@mp-lb/arcnet@0.7.35':
     dependencies:
       '@mp-lb/code-signing': 0.1.1
       '@mp-lb/forum-secrets': 0.2.7
@@ -12487,7 +12487,7 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  next@16.4.6(@types/node@20.19.39)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  next@16.4.6(@babel/core@7.29.7)(@types/node@20.19.39)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@next/env': 16.4.6
       '@swc/helpers': 0.5.23
@@ -12496,7 +12496,7 @@ snapshots:
       postcss: 8.5.23
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      styled-jsx: 5.1.6(react@19.3.1)
+      styled-jsx: 5.1.6(@babel/core@7.29.7)(react@19.3.1)
     optionalDependencies:
       '@next/swc-darwin-arm64': 16.4.6
       '@next/swc-darwin-x64': 16.4.6
@@ -13653,10 +13653,12 @@ snapshots:
     dependencies:
       inline-style-parser: 0.2.9
 
-  styled-jsx@5.1.6(react@19.3.1):
+  styled-jsx@5.1.6(@babel/core@7.29.7)(react@19.3.1):
     dependencies:
       client-only: 0.0.1
       react: 19.3.1
+    optionalDependencies:
+      '@babel/core': 7.29.7
 
   sucrase@3.35.1:
     dependencies:

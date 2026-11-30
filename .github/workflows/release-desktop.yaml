@@ -1,4 +1,4 @@
-# Managed by ArcNet desktop setup v1
+# Managed by ArcNet desktop setup v2
 name: Release desktop apps
 on:
   workflow_dispatch:
@@ -68,6 +68,8 @@ jobs:
         with:
           name: desktop-${{ matrix.app.slug }}-${{ matrix.platform }}
           if-no-files-found: error
+          # Only the publish job in this run reads these installers.
+          retention-days: 1
           path: |
             out/arcnet-desktop/${{ matrix.app.slug }}/${{ matrix.platform }}/*.dmg
             out/arcnet-desktop/${{ matrix.app.slug }}/${{ matrix.platform }}/*.zip
