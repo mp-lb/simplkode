@@ -11,7 +11,7 @@ import { ShortcutsDialog } from "../shortcuts/ShortcutsDialog"
 import { type ShortcutId, shortcuts } from "../shortcuts/shortcuts"
 import { DevBadge } from "./DevBadge"
 import { openDialogAtom } from "./openDialogAtom"
-import { SettingsDialog } from "./SettingsDialog"
+import { SettingsDialog } from "../settings/SettingsDialog"
 import { UpdateReadyButton } from "./UpdateReadyButton"
 import { UpdatesDialog } from "./UpdatesDialog"
 

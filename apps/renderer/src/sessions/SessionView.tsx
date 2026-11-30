@@ -1,6 +1,10 @@
 import { ScrollArea } from "@/components/ui/scroll-area"
 import type { SessionId } from "@mp-lb/simplcode-sessions"
+import { cn } from "cn"
+import { useAtomValue } from "jotai"
 import { type ReactNode, useState } from "react"
+import { chatWidthAtom } from "../settings/chatWidthAtom"
+import { chatWidths } from "../settings/chatWidths"
 import { SessionComposer } from "./SessionComposer"
 import { useTranscript } from "./data/useTranscript"
 import { PendingRequestCard } from "./requests/PendingRequestCard"
@@ -35,6 +39,7 @@ export function SessionView({
   const [error, setError] = useState<string | null>(null)
   const request = transcript?.requests[0]
   const stickToBottom = useStickToBottom()
+  const maxWidth = chatWidths[useAtomValue(chatWidthAtom)].className
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
@@ -49,7 +54,7 @@ export function SessionView({
       <ScrollArea className="min-h-0 flex-1">
         <div
           ref={stickToBottom}
-          className="mx-auto flex w-full max-w-3xl flex-col gap-3 p-4"
+          className={cn("mx-auto flex w-full flex-col gap-3 p-4", maxWidth)}
         >
           {transcript?.entries.map((entry) => (
             <TimelineRow
@@ -61,7 +66,9 @@ export function SessionView({
           ))}
         </div>
       </ScrollArea>
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 p-4 pt-0">
+      <div
+        className={cn("mx-auto flex w-full flex-col gap-2 p-4 pt-0", maxWidth)}
+      >
         {request ? (
           <PendingRequestCard
             request={request}
