@@ -1,5 +1,5 @@
 import type { SessionId } from "@mp-lb/simplcode-sessions"
-import { useSetAtom } from "jotai"
+import { useAtomValue, useSetAtom } from "jotai"
 import { useEffect, useLayoutEffect, useRef } from "react"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Sidebar, SidebarContent } from "@/components/ui/sidebar"
@@ -10,9 +10,10 @@ import { useSessionsConnection } from "../../server/useSessionsConnection"
 import { useDrafts } from "../drafts/useDrafts"
 import { tagEditorAtom } from "../tags/tagEditorAtom"
 import { useAllTags } from "../tags/useAllTags"
-import { matchesTagFilter } from "./tagFilter"
-import { TagFilterSection } from "./TagFilterSection"
-import { useTagFilter } from "./useTagFilter"
+import { isFiltering, matchesTagFilter, type TagFilter } from "./tagFilter"
+import { tagFilterAtom } from "./tagFilterAtom"
+import { TagFilterPanel } from "./TagFilterPanel"
+import { TagFilterStrip } from "./TagFilterStrip"
 import { archiveSessionAtom } from "./archiveSessionAtom"
 import { DraftRow } from "./DraftRow"
 import { SessionRow } from "./SessionRow"
@@ -58,12 +59,13 @@ export function SessionSidebar({
   onSelectDraft,
 }: SessionSidebarProps) {
   const allTags = useAllTags()
-  const tagFilter = useTagFilter()
+  const tagFilterState = useAtomValue(tagFilterAtom)
 
   // A picked tag no chat has any more doesn't filter.
-  const filter = {
-    ...tagFilter.filter,
-    tags: tagFilter.filter.tags.filter((tag) => allTags.includes(tag)),
+  const filter: TagFilter = {
+    match: tagFilterState.match,
+    included: tagFilterState.included.filter((tag) => allTags.includes(tag)),
+    excluded: tagFilterState.excluded.filter((tag) => allTags.includes(tag)),
   }
 
   const shows = (tags: ReadonlyArray<string>) => matchesTagFilter(tags, filter)
@@ -77,8 +79,8 @@ export function SessionSidebar({
   const sections = sortIntoSections(sessions, labels, now)
 
   const drafts = [...(useDrafts().byId?.values() ?? [])]
-    // Drafts have no tags, so they show only when that passes the filter.
-    .filter((draft) => draft.sessionId === null && shows([]))
+    // Drafts have no tags; the filter leaves them alone, so none go missing.
+    .filter((draft) => draft.sessionId === null)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 
   const replyDrafts = new Set(
@@ -228,18 +230,12 @@ export function SessionSidebar({
       className="group/chats w-full border-r-0 bg-background outline-none"
     >
       <SidebarContent className="gap-0 overflow-hidden">
-        <ScrollArea className="h-full">
-          {allTags.length > 0 ? (
-            <TagFilterSection
-              tags={allTags}
-              filter={filter}
-              open={tagFilter.open}
-              onToggleOpen={tagFilter.toggleOpen}
-              onSetMode={tagFilter.setMode}
-              onToggleTag={tagFilter.toggleTag}
-              onClear={tagFilter.clear}
-            />
-          ) : null}
+        {allTags.length > 0 && tagFilterState.open ? (
+          <TagFilterPanel tags={allTags} />
+        ) : isFiltering(filter) ? (
+          <TagFilterStrip filter={filter} />
+        ) : null}
+        <ScrollArea className="min-h-0 flex-1">
           {shown.map(({ id, title }) => (
             <SidebarSection
               key={id}
