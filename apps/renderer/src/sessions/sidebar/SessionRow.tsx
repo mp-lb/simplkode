@@ -12,7 +12,6 @@ import {
   PinOff,
   Sun,
 } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import {
   DropdownMenu,
@@ -37,7 +36,6 @@ import { Spinner } from "@/components/Spinner"
 
 /**
  * One session in the sidebar, with a menu to snooze, pin or archive it.
- * While `confirmArchive` is set, the row asks to confirm archiving instead.
  */
 export function SessionRow({
   session,
@@ -47,7 +45,6 @@ export function SessionRow({
   hasDraft,
   onArchive,
   onSelect,
-  confirmArchive,
 }: {
   session: Session
   labels: SessionLabels | undefined
@@ -58,7 +55,6 @@ export function SessionRow({
   /** Archives the chat, moving the selection off it first. */
   onArchive: () => void
   onSelect: () => void
-  confirmArchive: { onConfirm: () => void; onCancel: () => void } | null
 }) {
   const connection = useSessionsConnection()
   const snoozed = isSnoozed(labels, now)
@@ -97,10 +93,9 @@ export function SessionRow({
         // same weight as other rows, so nothing shifts as the selection moves.
         className={cn(
           "focus-visible:ring-0 data-active:font-normal",
-          // Room for a snooze's wake time or the confirm buttons, so the
-          // title shortens instead of running under them.
-          snoozed && "pr-20!",
-          confirmArchive && "pr-38!"
+          // Room for a snooze's wake time, so the title shortens instead of
+          // running under it.
+          snoozed && "pr-20!"
         )}
       >
         {hasDraft ? (
@@ -111,7 +106,7 @@ export function SessionRow({
         ) : null}
         <span className="truncate">{session.title}</span>
       </SidebarMenuButton>
-      {confirmArchive ? null : (
+      {
         // In the same place as the row's menu button, which takes its place
         // while the pointer is on the row or the menu is open.
         <span className="pointer-events-none absolute inset-y-0 right-1 flex items-center group-hover/menu-item:hidden group-has-[[aria-expanded=true]]/menu-item:hidden">
@@ -133,24 +128,8 @@ export function SessionRow({
             />
           ) : null}
         </span>
-      )}
-      {confirmArchive ? (
-        <div
-          data-archive-confirm
-          className="absolute inset-y-0 right-1 flex items-center gap-1"
-        >
-          <Button
-            size="xs"
-            variant="destructive"
-            onClick={confirmArchive.onConfirm}
-          >
-            Archive <kbd className="font-sans opacity-60">⏎</kbd>
-          </Button>
-          <Button size="xs" variant="ghost" onClick={confirmArchive.onCancel}>
-            Cancel <kbd className="font-sans opacity-60">Esc</kbd>
-          </Button>
-        </div>
-      ) : (
+      }
+      {
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
@@ -208,7 +187,7 @@ export function SessionRow({
             )}
           </DropdownMenuContent>
         </DropdownMenu>
-      )}
+      }
     </SidebarMenuItem>
   )
 }

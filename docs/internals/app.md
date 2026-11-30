@@ -65,7 +65,7 @@ Sessions and drafts sit under six headings. Each heading expands and collapses, 
 
 A session goes to the first section that fits, in the order archived, pinned, snoozed, working, idle. The sidebar wakes itself when the next snooze ends, so the session moves back without a refresh.
 
-Each row's menu snoozes (1 hour, 3 hours, tomorrow morning, next week), pins or unpins, and archives or unarchives the session; `p` pins or unpins the selected chat, and `t` edits its tags. With the keyboard, `a` archives the selected chat after asking: the row's controls become Archive and Cancel buttons, Enter confirms and Escape cancels, and any other key or click cancels and then does what it normally does. Archiving moves the selection to the next chat. On an archived chat, `a` unarchives it at once.
+Each row's menu snoozes (1 hour, 3 hours, tomorrow morning, next week), pins or unpins, and archives or unarchives the session; `p` pins or unpins the selected chat, and `t` edits its tags. With the keyboard, `mod+a` archives the selected chat at once, or unarchives an archived one; the modifier keeps it from happening by accident, so there's no confirmation. Archiving moves the selection to the next chat outside the archive first.
 
 ### Focus
 
@@ -81,7 +81,7 @@ A toolbar runs across the top of the window, and it is also the title bar: the w
 Shortcuts use [react-hotkeys-hook](https://react-hotkeys-hook.vercel.app). `mod` is ⌘ on macOS and Ctrl elsewhere. Every shortcut is listed once, in `apps/renderer/src/shortcuts/shortcuts.ts`, which both the handlers and the shortcuts dialog read; add new ones there.
 
 - **Anywhere** (even while typing): focus the sidebar (`mod+1`) or the chat (`mod+2`), new chat (`mod+n`), show shortcuts (`mod+/`), settings (`mod+,`).
-- **In the sidebar**, while it has focus: `j`/`k` (or the arrows) move between chats, opening each, and carry on into collapsed sections; Tab and Shift+Tab move between sections. A collapsed section shows as open while one of its chats is selected, and folds again when the selection leaves it; `a` archives the chat once Enter confirms (or unarchives an archived one); Enter or `l` goes to the chat.
+- **In the sidebar**, while it has focus: `j`/`k` (or the arrows) move between chats, opening each, and carry on into collapsed sections; Tab and Shift+Tab move between sections. A collapsed section shows as open while one of its chats is selected, and folds again when the selection leaves it; `mod+a` archives the chat (or unarchives an archived one); Enter or `l` goes to the chat.
 - **In the chat**: Escape goes back to the sidebar. Otherwise the chat is for typing.
 
 ## Importing from T3 Code

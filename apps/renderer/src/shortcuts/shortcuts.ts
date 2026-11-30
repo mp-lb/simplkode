@@ -40,8 +40,8 @@ export const shortcuts = {
     area: "sidebar",
   },
   archiveChat: {
-    keys: "a",
-    description: "Archive the chat (Enter confirms), or unarchive it",
+    keys: "mod+a",
+    description: "Archive or unarchive the chat",
     area: "sidebar",
   },
   pinChat: {

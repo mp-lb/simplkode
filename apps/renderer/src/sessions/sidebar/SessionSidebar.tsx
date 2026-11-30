@@ -1,6 +1,6 @@
 import type { SessionId } from "@mp-lb/simplcode-sessions"
 import { useSetAtom } from "jotai"
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef } from "react"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Sidebar, SidebarContent } from "@/components/ui/sidebar"
 import { useSessionLabels } from "../data/useSessionLabels"
@@ -20,7 +20,6 @@ import type { SectionId } from "./SectionId"
 import { sortIntoSections } from "./sortIntoSections"
 import { stepChat } from "./stepChat"
 import { stepSection } from "./stepSection"
-import { useArchiveConfirm } from "./useArchiveConfirm"
 import { useSidebarShortcuts } from "./useSidebarShortcuts"
 
 type SessionSidebarProps = {
@@ -45,7 +44,7 @@ const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
  * (pinned, drafts, idle, working, snoozed and archived). New chats start
  * from the toolbar. Empty sections other than idle
  * hide. While it has focus, j and k move between chats, Tab between
- * sections, and a archives the selected chat once Enter confirms it. Moving
+ * sections, and mod+a archives the selected chat. Moving
  * into a collapsed section shows it while a chat in it is selected.
  */
 export function SessionSidebar({
@@ -78,7 +77,6 @@ export function SessionSidebar({
   const selected: string | null = selectedId ?? selectedDraftId
   const { collapsed, toggle } = useCollapsedSections()
   const connection = useSessionsConnection()
-  const [confirming, setConfirming] = useState<SessionId | null>(null)
 
   const shown = SECTIONS.filter(
     ({ id }) => id === "idle" || rows(id).length > 0
@@ -151,16 +149,6 @@ export function SessionSidebar({
     return () => setArchiveSession(null)
   }, [setArchiveSession])
 
-  const confirmArchive = () => {
-    if (!confirming) return
-    setConfirming(null)
-    archiveSession(confirming)
-  }
-
-  useArchiveConfirm(confirming !== null, confirmArchive, () =>
-    setConfirming(null)
-  )
-
   const editTags = useSetAtom(tagEditorAtom)
 
   useSidebarShortcuts({
@@ -190,11 +178,11 @@ export function SessionSidebar({
     editTags: () => {
       if (selectedId) editTags(selectedId)
     },
-    // An archived chat comes back at once; archiving asks first.
+    // Archives the selected chat, or brings an archived one back.
     archive: () => {
       if (!selectedId) return
       if (labels.get(selectedId)?.archived) archive(selectedId, false)
-      else setConfirming(selectedId)
+      else archiveSession(selectedId)
     },
   })
 
@@ -254,14 +242,6 @@ export function SessionSidebar({
                   now={now}
                   selected={session.id === selectedId}
                   onSelect={() => onSelect(session.id)}
-                  confirmArchive={
-                    session.id === confirming
-                      ? {
-                          onConfirm: confirmArchive,
-                          onCancel: () => setConfirming(null),
-                        }
-                      : null
-                  }
                 />
               ))}
             </SidebarSection>
