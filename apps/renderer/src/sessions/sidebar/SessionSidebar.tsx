@@ -216,6 +216,10 @@ export function SessionSidebar({
                       draft={draft}
                       selected={draft.id === selectedDraftId}
                       onSelect={() => onSelectDraft(draft.id)}
+                      // Deleting the open draft leaves a fresh new chat.
+                      onDeleted={() => {
+                        if (draft.id === selectedDraftId) onSelect(null)
+                      }}
                     />
                   ))
                 : null}

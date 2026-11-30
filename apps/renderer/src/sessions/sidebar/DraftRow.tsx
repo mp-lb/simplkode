@@ -8,15 +8,18 @@ import {
 import { draftTitle } from "../drafts/draftTitle"
 import { useDrafts } from "../drafts/useDrafts"
 
-/** A draft of a new chat in the sidebar, with a button to delete it. */
+/** A draft of a new chat in the sidebar, with a button to delete it for good. */
 export function DraftRow({
   draft,
   selected,
   onSelect,
+  onDeleted,
 }: {
   draft: Draft
   selected: boolean
   onSelect: () => void
+  /** Called after the draft is deleted, so an open one can be closed. */
+  onDeleted: () => void
 }) {
   const { remove } = useDrafts()
 
@@ -32,7 +35,10 @@ export function DraftRow({
       </SidebarMenuButton>
       <SidebarMenuAction
         aria-label="Delete draft"
-        onClick={() => remove(draft.id)}
+        onClick={() => {
+          remove(draft.id)
+          onDeleted()
+        }}
         className="opacity-0 group-hover/menu-item:opacity-100 focus-visible:opacity-100"
       >
         <Trash2 />

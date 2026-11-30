@@ -1,5 +1,5 @@
 import type { Draft } from "@mp-lb/simplcode-app"
-import { type ReactNode, useMemo } from "react"
+import { type ReactNode, useMemo, useRef } from "react"
 import { callSessions } from "../../server/callSessions"
 import { useLiveStream } from "../../server/useLiveStream"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
@@ -19,14 +19,19 @@ export function DraftsProvider({ children }: { children: ReactNode }) {
     ReadonlyMap<string, Draft> | null
   >(stream, null, (_, drafts) => new Map(drafts.map((d) => [d.id, d])))
 
+  // A deleted new-chat draft stays deleted: a save still on its way from its
+  // composer (say, as it closes) is dropped. Their ids are never reused.
+  const deleted = useRef(new Set<string>())
+
   const value = useMemo<Drafts>(
     () => ({
       byId,
       save: (id, content) => {
-        if (connection)
+        if (connection && !deleted.current.has(id))
           void callSessions(connection.app.saveDraft({ id, content }))
       },
       remove: (id) => {
+        if (id.startsWith("draft:")) deleted.current.add(id)
         if (connection) void callSessions(connection.app.deleteDraft({ id }))
       },
     }),
