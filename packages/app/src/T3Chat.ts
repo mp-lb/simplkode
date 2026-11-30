@@ -10,6 +10,8 @@ export const T3Chat = Schema.Struct({
   /** When the chat last changed in T3, as an ISO timestamp. */
   updatedAt: Schema.String,
   archived: Schema.Boolean,
+  /** Claude is still working in T3. An import now misses whatever it does next. */
+  working: Schema.Boolean,
   /** The path of the chat's Claude transcript, to pass to the sessions `import` call. */
   transcript: Schema.String,
 });

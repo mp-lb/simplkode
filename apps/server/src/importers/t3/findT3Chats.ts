@@ -11,6 +11,7 @@ interface ThreadRow {
   readonly title: string;
   readonly updated_at: string;
   readonly archived_at: string | null;
+  readonly working: number;
   readonly project: string | null;
   readonly payload_json: string;
 }
@@ -60,7 +61,11 @@ export const findT3Chats = (): ReadonlyArray<T3Chat> => {
     const rows = database
       .prepare(
         `SELECT t.thread_id, t.title, t.updated_at, t.archived_at,
-                NULLIF(p.title, 'No project') AS project, pt.payload_json
+                NULLIF(p.title, 'No project') AS project, pt.payload_json,
+                EXISTS (
+                  SELECT 1 FROM orchestration_v2_projection_runs r
+                  WHERE r.thread_id = t.thread_id AND r.status = 'running'
+                ) AS working
          FROM orchestration_v2_projection_threads t
          JOIN orchestration_v2_projection_provider_threads pt
            ON pt.provider_thread_id = t.active_provider_thread_id
@@ -84,6 +89,7 @@ export const findT3Chats = (): ReadonlyArray<T3Chat> => {
               project: row.project,
               updatedAt: row.updated_at,
               archived: row.archived_at !== null,
+              working: row.working === 1,
               transcript,
             },
           ];

@@ -166,7 +166,7 @@ Everything about chats lives in one data folder: `~/Documents/Simplcode` for the
 
 - The chat folder is made as for `start`. The transcript is copied to where Claude looks for the new session's own (`~/.claude/projects/<its work folder>/<new id>.jsonl`), with each entry's `sessionId` changed to the new id. The original is only read, so it keeps working wherever it came from, and the two copies drift apart from there.
 - The Claude adapter resumes a new thread whose conversation is already on disk (`ensureThread` in `provider-claude`), so the first prompt carries on from the copy.
-- The session's history is written straight into the engine as finished, run-less messages (`engine/writeHistory.ts`, after T3's own session importer): a notice, then what was typed and written back. Tool calls, thinking, subagents and compaction summaries aren't shown, though Claude remembers them. Times are the transcript's; the session itself is created now.
+- The session's history is written straight into the engine as finished, run-less messages (`engine/writeHistory.ts`, after T3's own session importer): a notice, then what was typed and written back. That includes follow-ups sent while Claude worked (Claude records them as queued commands) and messages sent mid-turn through a `send_to_user` tool (T3 Code's). A turn a finished background task started shows as a notice. Tool calls, thinking, subagents and compaction summaries aren't shown, though Claude remembers them. Times are the transcript's; the session itself is created now.
 
 ## What sits behind it
 

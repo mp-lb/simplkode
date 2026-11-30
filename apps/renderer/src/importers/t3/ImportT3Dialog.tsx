@@ -137,7 +137,8 @@ export function ImportT3Dialog({
           <DialogDescription>
             Each chat you pick becomes a new chat here that carries on the same
             Claude conversation. Earlier messages show as plain text. T3 Code
-            isn't changed.
+            isn't changed. A chat still working in T3 comes across as it is now,
+            so import it once it's done.
           </DialogDescription>
         </DialogHeader>
         <Input
@@ -207,6 +208,7 @@ function ChatRow({
     chat.project,
     dateFormat.format(new Date(chat.updatedAt)),
     chat.archived ? "Archived" : null,
+    chat.working ? "Still working in T3" : null,
   ].filter((detail) => detail !== null)
 
   return (

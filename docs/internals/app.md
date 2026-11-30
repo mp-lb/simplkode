@@ -58,4 +58,4 @@ It's kept apart so it can go without trace:
 - The app's `t3Chats` call returns them (empty when T3 isn't there or can't be read).
 - `apps/renderer/src/importers/t3` is the dialog. For each picked chat, oldest first, it calls the sessions interface's [`import`](sessions-interface.md#importing) with the transcript's path, the chat's title and the last-picked Claude model.
 
-Nothing records what was imported, so importing a chat twice makes two chats.
+Nothing records what was imported, so importing a chat twice makes two chats. A chat still working in T3 is marked: importing it then copies the conversation as it is at that moment, so it misses the rest of the turn and the background commands T3's Claude is still running.

@@ -12,14 +12,15 @@ import { EventSink } from "../../engine/storage/EventSink.ts";
 
 /** A message from before the thread existed, such as one from an imported conversation. */
 export interface HistoryMessage {
-  readonly role: "user" | "assistant";
+  /** `notice`: something that happened, shown as a notice rather than a message. */
+  readonly role: "user" | "assistant" | "notice";
   readonly text: string;
   readonly at: string;
 }
 
 /**
  * Writes earlier conversation into a thread that has no runs yet: a notice,
- * then each message as a finished, run-less turn item. Mirrors T3's agent
+ * then each message (or notice) as a finished, run-less turn item. Mirrors T3's agent
  * session importer (apps/server/src/project/AgentSessionImporter.ts upstream).
  */
 export const writeHistory = (input: {
@@ -64,8 +65,18 @@ export const writeHistory = (input: {
     ];
     input.messages.forEach((message, index) => {
       const suffix = String(index).padStart(6, "0");
-      const messageId = MessageId.make(`${prefix}:message:${suffix}`);
       const at = DateTime.makeUnsafe(message.at);
+      if (message.role === "notice") {
+        events.push(
+          itemEvent({
+            ...itemBase(suffix, index + 1, at),
+            type: "system_notice",
+            message: message.text,
+          }),
+        );
+        return;
+      }
+      const messageId = MessageId.make(`${prefix}:message:${suffix}`);
       events.push(
         {
           id: EventId.make(`${messageId}:updated`),
