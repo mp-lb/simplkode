@@ -3,7 +3,8 @@
 // stopping, a harness's own subagent (and stopping one), a delegated subagent
 // and resuming a session after a server restart, and exits non-zero if any of
 // them misbehaves. It also restarts the server mid-turn and checks the turn
-// carries on, and checks the app's session labels (snooze, settle) are kept.
+// carries on, checks the app's session labels (snooze, settle) are kept, and
+// imports a Claude conversation into a new session that carries it on.
 //
 //   pnpm --filter @mp-lb/simplcode-server e2e [provider] [model]
 //
@@ -19,7 +20,13 @@ import {
   type Transcript,
 } from "@mp-lb/simplcode-sessions";
 import * as Effect from "effect/Effect";
-import { existsSync, readdirSync, readlinkSync } from "node:fs";
+import {
+  existsSync,
+  readFileSync,
+  readdirSync,
+  readlinkSync,
+  realpathSync,
+} from "node:fs";
 import { join } from "node:path";
 import * as Stream from "effect/Stream";
 
@@ -660,6 +667,78 @@ const sessionLabels = (_client: SessionsClient, _model: ModelChoice) =>
     yield* Effect.promise(() => second.stop());
   });
 
+// A Claude conversation imported into a new session carries on from where it was.
+const importConversation = (client: SessionsClient, model: ModelChoice) =>
+  Effect.gen(function* () {
+    console.log("\n# import a conversation");
+    if (model.provider !== "claude") return;
+    const original = yield* client.start({
+      prompt: {
+        text: "Remember the code word 'periwinkle'. Reply with just OK.",
+        attachments: [],
+      },
+      model,
+    });
+    yield* followSession(client, original, isFinished);
+    const source = realpathSync(
+      join(home, "userdata", "chats", "claude", original, "claude.jsonl"),
+    );
+    const id = yield* client.import({
+      transcript: source,
+      model,
+      title: "Imported check",
+    });
+    yield* check("import makes a new session", id !== original, id);
+    const imported = yield* followSession(
+      client,
+      id,
+      (transcript) => transcript.entries.length > 0,
+    );
+    yield* check(
+      "imported session shows the earlier messages",
+      imported.entries.some(
+        (entry) => entry.type === "user" && /periwinkle/.test(entry.text),
+      ) && imported.entries.some((entry) => entry.type === "assistant"),
+      JSON.stringify(imported.entries),
+    );
+    const question = "What was the code word? Reply with just the word.";
+    yield* client.send({ id, prompt: { text: question, attachments: [] } });
+    const transcript = yield* followSession(
+      client,
+      id,
+      (transcript) =>
+        transcript.session.status === "idle" &&
+        transcript.entries.findLastIndex(
+          (entry) => entry.type === "assistant" && !entry.streaming,
+        ) >
+          transcript.entries.findIndex(
+            (entry) => entry.type === "user" && entry.text === question,
+          ) &&
+        transcript.entries.some(
+          (entry) => entry.type === "user" && entry.text === question,
+        ),
+    );
+    yield* check(
+      "imported session remembers the conversation",
+      /periwinkle/i.test(replies(transcript).split(question).at(-1) ?? ""),
+      JSON.stringify(transcript.entries.slice(-2)),
+    );
+    // Claude itself appends bookkeeping to the original after its turn, so
+    // check only that nothing of the new session went there.
+    yield* check(
+      "the original transcript is left to the original session",
+      !readFileSync(source, "utf8").includes(id),
+      source,
+    );
+    const copy = join(home, "userdata", "chats", "claude", id, "claude.jsonl");
+    yield* check(
+      "the copy is the new session's own transcript",
+      existsSync(copy) &&
+        readFileSync(copy, "utf8").includes(`"sessionId":"${id}"`),
+      copy,
+    );
+  });
+
 const program = Effect.gen(function* () {
   const client = yield* makeSessionsClient(
     sessionsSocketUrl({
@@ -680,6 +759,7 @@ const program = Effect.gen(function* () {
     resumeAfterRestart,
     continueAfterRestart,
     sessionLabels,
+    importConversation,
   ].filter((candidate) => only === undefined || only.includes(candidate.name)))
     yield* scenario(client, model).pipe(
       Effect.catchCause((cause) => check(scenario.name, false, String(cause))),

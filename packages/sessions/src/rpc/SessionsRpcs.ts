@@ -29,6 +29,22 @@ export const SessionsRpcs = RpcGroup.make(
     success: SessionId,
     error: SessionError,
   }),
+  /**
+   * Starts a session from an agent's existing conversation, so the next
+   * prompt carries on from there. The session shows the earlier messages as
+   * plain text. Only Claude for now: `transcript` is the path of a Claude Code
+   * transcript (`<session id>.jsonl`), which is copied and never changed.
+   */
+  Rpc.make("import", {
+    payload: {
+      transcript: Schema.NonEmptyString,
+      model: ModelChoice,
+      title: Schema.optional(Schema.NonEmptyString),
+      access: Schema.optional(Access),
+    },
+    success: SessionId,
+    error: SessionError,
+  }),
   /** Sends a follow-up prompt. While the agent works, it steers the agent. */
   Rpc.make("send", {
     payload: { id: SessionId, prompt: Prompt },

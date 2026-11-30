@@ -279,6 +279,8 @@ const layer = Layer.mergeAll(
   layerProviderAuthServiceProvided,
   layerProviderRuntimeRecoveryProvided,
   layerProjectionMaintenanceProvided,
+  // Simplcode: imported chats write their earlier messages straight to the event sink.
+  layerEventSink,
 );
 
 export const layerProduction = Layer.mergeAll(

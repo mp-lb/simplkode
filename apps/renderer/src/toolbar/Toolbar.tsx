@@ -1,5 +1,5 @@
 import { useSetAtom } from "jotai"
-import { Keyboard, Settings } from "lucide-react"
+import { Import, Keyboard, Settings } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Tooltip,
@@ -20,6 +20,12 @@ export function Toolbar() {
     <header className="flex h-8 shrink-0 items-center gap-1 border-b px-3">
       <span className="text-xs font-medium">Simplcode</span>
       <div className="flex-1" />
+      <ToolbarButton
+        label="Import from T3 Code"
+        onClick={() => setOpenDialog("importT3")}
+      >
+        <Import />
+      </ToolbarButton>
       <ToolbarButton
         label="Keyboard shortcuts"
         shortcut="showShortcuts"
@@ -47,11 +53,13 @@ function ToolbarButton({
   children,
 }: {
   label: string
-  shortcut: ShortcutId
+  shortcut?: ShortcutId
   onClick: () => void
   children: React.ReactNode
 }) {
-  const keys = formatKeys(shortcuts[shortcut].keys)[0]?.join(" ") ?? ""
+  const keys = shortcut
+    ? (formatKeys(shortcuts[shortcut].keys)[0]?.join(" ") ?? "")
+    : ""
 
   return (
     <Tooltip>
@@ -68,7 +76,8 @@ function ToolbarButton({
         {children}
       </TooltipTrigger>
       <TooltipContent>
-        {label} <span className="text-muted-foreground">{keys}</span>
+        {label}
+        {keys ? <span className="text-muted-foreground"> {keys}</span> : null}
       </TooltipContent>
     </Tooltip>
   )

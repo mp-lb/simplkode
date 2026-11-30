@@ -3,6 +3,7 @@ import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
 import * as Schema from "effect/Schema";
 import { SessionLabels } from "./SessionLabels.ts";
+import { T3Chat } from "./T3Chat.ts";
 import { UtcTimestamp } from "./UtcTimestamp.ts";
 
 /**
@@ -22,5 +23,12 @@ export const AppRpcs = RpcGroup.make(
   /** Settles or unsettles a session. Settling also wakes it. */
   Rpc.make("settle", {
     payload: { id: SessionId, settled: Schema.Boolean },
+  }),
+  /**
+   * The chats in T3 Code on this machine that can be imported, newest first.
+   * Empty when T3 Code isn't installed. Import one with the sessions `import` call.
+   */
+  Rpc.make("t3Chats", {
+    success: Schema.Array(T3Chat),
   }),
 );

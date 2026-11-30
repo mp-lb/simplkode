@@ -40,10 +40,22 @@ Each row's menu snoozes (1 hour, 3 hours, tomorrow morning, next week) or settle
 
 ## The toolbar and keyboard shortcuts
 
-A toolbar runs across the top of the window, under a dev build's banner. It holds app-wide things: for now the keyboard shortcuts and settings buttons (settings is a placeholder).
+A toolbar runs across the top of the window, under a dev build's banner. It holds app-wide things: for now the T3 Code import, keyboard shortcuts and settings buttons (settings is a placeholder).
 
 Shortcuts use [react-hotkeys-hook](https://react-hotkeys-hook.vercel.app). `mod` is ⌘ on macOS and Ctrl elsewhere. Every shortcut is listed once, in `apps/renderer/src/shortcuts/shortcuts.ts`, which both the handlers and the shortcuts dialog read; add new ones there.
 
 - **Anywhere** (even while typing): focus the sidebar (`mod+1`) or the chat (`mod+2`), new chat (`mod+n`), show shortcuts (`mod+/`), settings (`mod+,`).
 - **In the sidebar**, while it has focus: `j`/`k` (or the arrows) move between chats, opening each; Tab and Shift+Tab move between sections, opening a collapsed one; Enter or `l` goes to the chat.
 - **In the chat**: Escape goes back to the sidebar. Otherwise the chat is for typing.
+
+## Importing from T3 Code
+
+The toolbar's import button lists T3 Code's chats and imports the ones you pick as new chats. Only the Claude conversation comes across: T3's snooze, settled, archive and project don't, and the chat is dated the day it's imported. T3 Code isn't changed, and its chats keep working there.
+
+It's kept apart so it can go without trace:
+
+- `apps/server/src/importers/t3/findT3Chats.ts` reads T3's database (`$T3CODE_HOME/userdata/statev2.sqlite`, by default under `~/.t3`) read-only. It keeps top-level chats that ran Claude and whose Claude transcript is still on disk, and finds each one's transcript by its Claude session id.
+- The app's `t3Chats` call returns them (empty when T3 isn't there or can't be read).
+- `apps/renderer/src/importers/t3` is the dialog. For each picked chat, oldest first, it calls the sessions interface's [`import`](sessions-interface.md#importing) with the transcript's path, the chat's title and the last-picked Claude model.
+
+Nothing records what was imported, so importing a chat twice makes two chats.

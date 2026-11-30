@@ -5,6 +5,7 @@ import { NewSessionView } from "./NewSessionView"
 import { SessionSidebar } from "./sidebar/SessionSidebar"
 import { SessionWithSubagents } from "./subagents/SessionWithSubagents"
 import { useSubagentTrail } from "./subagents/useSubagentTrail"
+import { ImportT3Dialog } from "../importers/t3/ImportT3Dialog"
 
 /**
  * The sidebar of sessions beside the open session or a new draft. Subagents
@@ -16,6 +17,7 @@ export function SessionsScreen() {
   return (
     <SidebarProvider className="min-h-0 flex-1">
       <GlobalShortcuts onNewChat={() => select(null)} />
+      <ImportT3Dialog onImported={select} />
       <ResizableSidebarLayout
         sidebar={<SessionSidebar selectedId={selectedId} onSelect={select} />}
       >

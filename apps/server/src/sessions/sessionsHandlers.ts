@@ -1,4 +1,5 @@
 import { SessionsRpcs } from "@mp-lb/simplcode-sessions";
+import { importSession } from "./calls/importSession.ts";
 import { listSessions } from "./calls/listSessions.ts";
 import { prepareUpload } from "./calls/prepareUpload.ts";
 import { respondToRequest } from "./calls/respondToRequest.ts";
@@ -14,6 +15,7 @@ import type { SessionsDeps } from "./SessionsDeps.ts";
 export const sessionsHandlers = (deps: SessionsDeps) =>
   SessionsRpcs.of({
     start: (input) => startSession(deps, input),
+    import: (input) => importSession(deps, input),
     send: (input) => sendPrompt(deps, input),
     stop: (input) => stopSession(deps, input),
     respond: (input) => respondToRequest(deps, input),

@@ -148,6 +148,18 @@ export const makeClaudeSessionRuntime = Effect.fnUntraced(function* (
         const nativeThreadId = UUID_PATTERN.test(threadInput.threadId)
           ? threadInput.threadId
           : yield* queryRunner.allocateSessionId;
+        // Simplcode: an imported chat starts with Claude's conversation already on disk, so
+        // its first turn resumes it; opening it with sessionId fails "already in use".
+        if (
+          nativeThreadId === threadInput.threadId &&
+          (yield* claudeTranscriptState(nativeThreadId).pipe(
+            Effect.orElseSucceed(() => "missing" as const),
+          )) === "conversation"
+        ) {
+          yield* Ref.update(openedNativeThreads, (current) =>
+            new Set(current).add(nativeThreadId),
+          );
+        }
         if (threadInput.title !== undefined) {
           appliedSessionTitles.set(nativeThreadId, threadInput.title);
         }

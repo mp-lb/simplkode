@@ -97,6 +97,7 @@ Simplicity wins over parity: Simplcode leans on what each harness does natively,
 | Call            | What it does                                                                        |
 | --------------- | ----------------------------------------------------------------------------------- |
 | `start`         | Starts a session from `{ prompt, model, access? }` and returns its id.              |
+| `import`        | Starts a session from an existing Claude conversation; see [Importing](#importing). |
 | `send`          | Sends a follow-up prompt; while the agent works, it steers it.                      |
 | `stop`          | Stops the agent's current work. The session stays open.                             |
 | `respond`       | Answers an approval or the agent's questions.                                       |
@@ -159,12 +160,20 @@ Everything about chats lives in one data folder: `~/Documents/Simplcode` for the
 - Logs, caches, settings and secrets stay in the server's home in the app's config folder: they're the machine's, not the chats'.
 - Don't sync the data folder with a cloud sync tool while the app runs: a live SQLite file can be corrupted that way.
 
+## Importing
+
+`import` takes `{ transcript, model, title?, access? }`, where `transcript` is the path of a Claude Code transcript (`<session id>.jsonl`), and returns a new, idle session that carries the conversation on. Only Claude for now. It knows nothing about where the transcript came from: the [T3 Code importer](app.md#importing-from-t3-code) is one client of it.
+
+- The chat folder is made as for `start`. The transcript is copied to where Claude looks for the new session's own (`~/.claude/projects/<its work folder>/<new id>.jsonl`), with each entry's `sessionId` changed to the new id. The original is only read, so it keeps working wherever it came from, and the two copies drift apart from there.
+- The Claude adapter resumes a new thread whose conversation is already on disk (`ensureThread` in `provider-claude`), so the first prompt carries on from the copy.
+- The session's history is written straight into the engine as finished, run-less messages (`engine/writeHistory.ts`, after T3's own session importer): a notice, then what was typed and written back. Tool calls, thinking, subagents and compaction summaries aren't shown, though Claude remembers them. Times are the transcript's; the session itself is created now.
+
 ## What sits behind it
 
 The server implements the interface over the chat engine ported from T3 Code (see [t3-port.md](t3-port.md)). `apps/server/src/sessions` is the only code that touches both:
 
 - `sessionsRoute.ts` serves `GET /sessions`. Each connection signs in with a WebSocket ticket from T3's auth routes.
-- `engine/` is the engine as sessions see it: a handful of operations (launch a thread, dispatch a command, read a thread, follow its changes, list threads, providers, attachment URLs), each a few lines over the engine's own services. `makeEngine` captures those services once at startup.
+- `engine/` is the engine as sessions see it: a handful of operations (launch a thread, dispatch a command, write imported history, read a thread, follow its changes, list threads, providers, attachment URLs), each a few lines over the engine's own services. `makeEngine` captures those services once at startup.
 - `calls/` holds one file per call. They send the engine's commands (launch, dispatch, stop, respond, set model, set runtime mode).
 - `translate/` turns the engine's threads, projections and provider instances into sessions, transcripts and providers, and back. It's pure, and tested.
 - Subagent sessions are the engine's child threads (`lineage.relationshipToParent === "subagent"`). A harness's own subagents are created by their provider (`creationSource === "provider"`); delegated ones by T3's `delegated_task.request` command, which the tool server (`apps/server/src/mcp`, served at `/mcp`) sends when an agent calls `delegate_task`. The provider session manager gives each thread's provider session a credential for that server, and the Claude and OpenCode adapters register it as the `simplcode` MCP server.

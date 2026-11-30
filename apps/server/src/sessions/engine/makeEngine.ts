@@ -14,6 +14,7 @@ import { subagentChanges } from "./subagentChanges.ts";
 import { threadChanges } from "./threadChanges.ts";
 import { threadListChanges } from "./threadListChanges.ts";
 import { uploadUrl } from "./uploadUrl.ts";
+import { writeHistory } from "./writeHistory.ts";
 
 type EngineServices =
   | Effect.Services<ReturnType<typeof launchThread>>
@@ -23,6 +24,7 @@ type EngineServices =
   | Effect.Services<ReturnType<typeof nativeSubagentTask>>
   | Effect.Services<ReturnType<typeof attachmentUrl>>
   | Effect.Services<ReturnType<typeof uploadUrl>>
+  | Effect.Services<ReturnType<typeof writeHistory>>
   | Effect.Services<typeof activeThreads>
   | Effect.Services<typeof providers>
   | Stream.Services<ReturnType<typeof threadChanges>>
@@ -46,6 +48,8 @@ export const makeEngine = Effect.gen(function* () {
       run(launchThread(input)),
     dispatch: (command: Parameters<typeof dispatchCommand>[0]) =>
       run(dispatchCommand(command)),
+    writeHistory: (input: Parameters<typeof writeHistory>[0]) =>
+      run(writeHistory(input)),
     readThread: (threadId: ThreadId) => run(readThread(threadId)),
     nativeSubagent: (threadId: ThreadId) => run(nativeSubagent(threadId)),
     nativeSubagentTask: (parentThreadId: ThreadId, childThreadId: ThreadId) =>
