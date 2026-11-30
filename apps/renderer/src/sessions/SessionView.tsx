@@ -5,6 +5,7 @@ import { useAtomValue } from "jotai"
 import { type ReactNode, useState } from "react"
 import { chatWidthAtom } from "../settings/chatWidthAtom"
 import { chatWidths } from "../settings/chatWidths"
+import { SessionActions } from "./SessionActions"
 import { SessionComposer } from "./SessionComposer"
 import { useTranscript } from "./data/useTranscript"
 import { PendingRequestCard } from "./requests/PendingRequestCard"
@@ -48,6 +49,10 @@ export function SessionView({
         <h1 className="min-w-0 flex-1 truncate text-sm font-medium">
           {transcript?.session.title ?? "Session"}
         </h1>
+        {/* Labels are for top-level sessions, not subagents. */}
+        {transcript?.session.parentId === null ? (
+          <SessionActions id={id} />
+        ) : null}
         {headerEnd}
       </header>
       {/* It starts at the bottom and stays there as entries arrive. */}

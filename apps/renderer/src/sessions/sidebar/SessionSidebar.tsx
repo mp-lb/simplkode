@@ -1,5 +1,6 @@
 import type { SessionId } from "@mp-lb/simplcode-sessions"
-import { useEffect, useRef, useState } from "react"
+import { useSetAtom } from "jotai"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Sidebar, SidebarContent } from "@/components/ui/sidebar"
 import { useSessionLabels } from "../data/useSessionLabels"
@@ -7,6 +8,7 @@ import { useSessionList } from "../data/useSessionList"
 import { callSessions } from "../../server/callSessions"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
 import { useDrafts } from "../drafts/useDrafts"
+import { archiveSessionAtom } from "./archiveSessionAtom"
 import { DraftRow } from "./DraftRow"
 import { SessionRow } from "./SessionRow"
 import { SidebarSection } from "./SidebarSection"
@@ -134,6 +136,19 @@ export function SessionSidebar({
 
     archive(id, true)
   }
+
+  // The header's archive button archives the same way.
+  const setArchiveSession = useSetAtom(archiveSessionAtom)
+  const latestArchive = useRef(archiveSession)
+  useLayoutEffect(() => {
+    latestArchive.current = archiveSession
+  })
+
+  useEffect(() => {
+    setArchiveSession({ archive: (id) => latestArchive.current(id) })
+
+    return () => setArchiveSession(null)
+  }, [setArchiveSession])
 
   const confirmArchive = () => {
     if (!confirming) return
