@@ -8,10 +8,14 @@ export function RepoList({
   repos,
   onEdit,
   onAdd,
+  onNewWorktree,
+  onShowWorktrees,
 }: {
   repos: ReadonlyArray<Repo>
   onEdit: (repo: Repo) => void
   onAdd: () => void
+  onNewWorktree: (repo: Repo) => void
+  onShowWorktrees: (repo: Repo) => void
 }) {
   return (
     <div className="flex flex-col gap-3">
@@ -24,7 +28,12 @@ export function RepoList({
         >
           {repos.map((repo) => (
             <li key={repo.id} className="grid">
-              <RepoCard repo={repo} onEdit={() => onEdit(repo)} />
+              <RepoCard
+                repo={repo}
+                onEdit={() => onEdit(repo)}
+                onNewWorktree={() => onNewWorktree(repo)}
+                onShowWorktrees={() => onShowWorktrees(repo)}
+              />
             </li>
           ))}
         </ul>

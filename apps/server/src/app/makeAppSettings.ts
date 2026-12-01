@@ -1,28 +1,33 @@
+import { join } from "node:path";
 import { AppSettings, DEFAULT_REPOS_FOLDER } from "@mp-lb/simplcode-app";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as SubscriptionRef from "effect/SubscriptionRef";
+import { ServerConfig } from "../config.ts";
+import { readStoredSettings } from "./readStoredSettings.ts";
 
 const SettingsJson = Schema.fromJsonString(AppSettings);
-const defaults: AppSettings = { reposFolder: DEFAULT_REPOS_FOLDER };
 
 /**
  * The app's settings that the server needs, stored as one row of
  * `app_settings` and kept in memory so `settings` can follow them.
- * Unreadable settings fall back to the defaults.
+ * Unreadable or missing settings fall back to the defaults; worktrees
+ * default to `worktrees` in the app's data folder.
  */
 export const makeAppSettings = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
+  const { dataDir } = yield* ServerConfig;
+  const defaults: AppSettings = {
+    reposFolder: DEFAULT_REPOS_FOLDER,
+    worktreesFolder: join(dataDir, "worktrees"),
+  };
 
   const rows = yield* sql<{ readonly settingsJson: string }>`
     SELECT settings_json AS "settingsJson" FROM app_settings WHERE id = 1
   `;
-  const stored = rows[0]
-    ? Schema.decodeUnknownOption(SettingsJson)(rows[0].settingsJson)
-    : undefined;
   const current = yield* SubscriptionRef.make<AppSettings>(
-    stored && stored._tag === "Some" ? stored.value : defaults,
+    readStoredSettings(rows[0]?.settingsJson, defaults),
   );
 
   const save = (settings: AppSettings) =>

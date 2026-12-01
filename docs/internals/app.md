@@ -108,6 +108,29 @@ Because the server acts on it, it's stored on the server with the app's other se
 
 The slug is the folder's name, and the local path is `<repos folder>/<name>` as the user wrote the folder. The repos dialog lists them under the repos, those that can be added first with an Add button and an **Add all**, the rest with their reason; a missing folder says so, with a link to change it. The list is looked up when the dialog opens and again whenever the repos change.
 
+### Worktrees
+
+The app makes and cleans up worktrees of the user's repos, so several agents can work on one repo at once. It isn't tied to sessions yet: for now each repo card has **New worktree** and **Worktrees** buttons.
+
+The worktrees folder is a server-side setting (`worktreesFolder`, Settings > Repos). It defaults to `worktrees` in the app's data folder: `~/Documents/Simplcode/worktrees`, or `~/Documents/Simplcode Dev/worktrees` for a dev build, which keeps a dev build's worktrees apart. The server fills the default in, and settings saved before it existed get it too (`readStoredSettings.ts`). A worktree lives at `<worktrees folder>/<repo slug>/<name>`.
+
+| Call             | What it does                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------- |
+| `worktrees`      | A repo's linked worktrees, wherever they are, each with its state and whether it's in the folder. |
+| `createWorktree` | Adds one on a new branch named after it, from what the repo has checked out.                      |
+| `removeWorktree` | Removes one in the worktrees folder, keeping its branch. Refuses a dirty one unless forced.       |
+| `openWorktree`   | Opens one in the system's file manager (the server runs `open`, `explorer` or `xdg-open`).        |
+
+The server's part is in `apps/server/src/app/worktrees/`, on top of `packages/git` (`listWorktrees`, `addWorktree`, `removeWorktree`, `isDirty`). Cleaning up follows the same rules as Berth's:
+
+- A worktree is `clean`, `dirty` (`git status --porcelain --ignore-submodules=none` lists something: modified, staged or untracked files; ignored ones such as `node_modules` don't count, as with `git worktree remove`), `missing` (its folder is gone, so only Git's record is left) or `locked`. One whose status can't be read counts as dirty.
+- The app only removes worktrees inside its worktrees folder. Others (another tool's, say) are listed, marked "Not Simplcode's", and left alone.
+- Removing runs `git worktree remove`, which checks again and also drops Git's record; a missing one just loses its record. Its branch is kept, so no commits are lost. A locked one is never removed.
+- In the dialog, a clean or missing worktree is removed with one click; a dirty one asks first ("Discard changes and remove") and then forces.
+- Removing the last worktree of a repo removes its now-empty folder in the worktrees folder.
+
+New worktrees start from the repo checkout's `HEAD`, with nothing fetched first.
+
 ## The sidebar
 
 **Pinned** chats come first, then the rest, and **snoozed** and **archived** sit at the bottom of the sidebar, out of the way; when the sections outgrow the sidebar, they all scroll together. The tag filter, when on, applies to all of it (drafts aside). Each heading expands and collapses, and the app remembers which are collapsed (archived starts collapsed). Empty headings other than idle are hidden.

@@ -5,6 +5,7 @@ import type { DraftsStore } from "./makeDrafts.ts";
 import type { AppSettingsStore } from "./makeAppSettings.ts";
 import { findRepos } from "./repos/findRepos.ts";
 import type { ReposStore } from "./repos/makeRepos.ts";
+import { worktreeHandlers } from "./worktrees/worktreeHandlers.ts";
 import type { SessionImportsStore } from "./makeSessionImports.ts";
 import type { SessionLabelsStore } from "./makeSessionLabels.ts";
 
@@ -31,6 +32,7 @@ export const appHandlers = (deps: {
     deleteDraft: ({ id }) => deps.drafts.remove(id),
     settings: () => deps.settings.changes,
     saveSettings: ({ settings }) => deps.settings.save(settings),
+    ...worktreeHandlers(deps),
     repos: () => deps.repos.changes,
     saveRepo: ({ id, content }) => deps.repos.save(id, content),
     deleteRepo: ({ id }) => deps.repos.remove(id),

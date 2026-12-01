@@ -9,6 +9,8 @@ import { Repo, RepoContent } from "./Repo.ts";
 import { RepoError } from "./RepoError.ts";
 import { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
 import { T3Chat } from "./T3Chat.ts";
+import { Worktree } from "./Worktree.ts";
+import { WorktreeError } from "./WorktreeError.ts";
 import { Tag } from "./Tag.ts";
 import { UtcTimestamp } from "./UtcTimestamp.ts";
 
@@ -101,6 +103,38 @@ export const AppRpcs = RpcGroup.make(
    */
   Rpc.make("findRepos", {
     success: FoundRepos,
+  }),
+  /** A repo's linked worktrees, wherever they are. */
+  Rpc.make("worktrees", {
+    payload: { repoId: Schema.NonEmptyString },
+    success: Schema.Array(Worktree),
+    error: WorktreeError,
+  }),
+  /**
+   * Adds a worktree of a repo at `<worktrees folder>/<repo slug>/<name>`, on
+   * a new branch `name` starting from what the repo has checked out.
+   */
+  Rpc.make("createWorktree", {
+    payload: { repoId: Schema.NonEmptyString, name: Tag },
+    success: Worktree,
+    error: WorktreeError,
+  }),
+  /**
+   * Removes one of a repo's worktrees in the worktrees folder, keeping its
+   * branch. It refuses one with changes unless `force`, and a locked one.
+   */
+  Rpc.make("removeWorktree", {
+    payload: {
+      repoId: Schema.NonEmptyString,
+      path: Schema.String,
+      force: Schema.Boolean,
+    },
+    error: WorktreeError,
+  }),
+  /** Opens one of a repo's worktrees in the system's file manager. */
+  Rpc.make("openWorktree", {
+    payload: { repoId: Schema.NonEmptyString, path: Schema.String },
+    error: WorktreeError,
   }),
   /** Deletes a repo. */
   Rpc.make("deleteRepo", {

@@ -15,14 +15,20 @@ import { RepoForm } from "./RepoForm"
 import { RepoList } from "./RepoList"
 import { useFoundRepos } from "./useFoundRepos"
 import { useRepos } from "./useRepos"
+import { NewWorktreeDialog } from "./worktrees/NewWorktreeDialog"
+import { WorktreesDialog } from "./worktrees/WorktreesDialog"
 
 /** What the dialog shows: the list, or the form for a new repo or one being edited. */
 type View = { kind: "list" } | { kind: "form"; repo: Repo | null }
+
+/** A repo's worktree dialog open over the repos, if any. */
+type WorktreeView = { kind: "new" | "list"; repo: Repo } | null
 
 /** Lists the user's repos and adds, edits and deletes them. */
 export function ReposDialog() {
   const [open, setOpen] = useAtom(openDialogAtom)
   const [view, setView] = useState<View>({ kind: "list" })
+  const [worktreeView, setWorktreeView] = useState<WorktreeView>(null)
   const repos = useRepos()
   const folder = useAppSettings()?.reposFolder ?? null
   // Only looked up while the dialog is open.
@@ -52,6 +58,10 @@ export function ReposDialog() {
               repos={repos}
               onEdit={(repo) => setView({ kind: "form", repo })}
               onAdd={() => setView({ kind: "form", repo: null })}
+              onNewWorktree={(repo) => setWorktreeView({ kind: "new", repo })}
+              onShowWorktrees={(repo) =>
+                setWorktreeView({ kind: "list", repo })
+              }
             />
             <FoundRepoList found={found} />
           </>
@@ -65,6 +75,24 @@ export function ReposDialog() {
             />
           </div>
         )}
+        {worktreeView?.kind === "new" ? (
+          <NewWorktreeDialog
+            repo={worktreeView.repo}
+            onClose={() => setWorktreeView(null)}
+            onCreated={() =>
+              setWorktreeView({ kind: "list", repo: worktreeView.repo })
+            }
+          />
+        ) : null}
+        {worktreeView?.kind === "list" ? (
+          <WorktreesDialog
+            repo={worktreeView.repo}
+            onClose={() => setWorktreeView(null)}
+            onNew={() =>
+              setWorktreeView({ kind: "new", repo: worktreeView.repo })
+            }
+          />
+        ) : null}
       </DialogContent>
     </Dialog>
   )

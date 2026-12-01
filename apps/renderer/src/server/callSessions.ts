@@ -1,4 +1,4 @@
-import { RepoError } from "@mp-lb/simplcode-app"
+import { RepoError, WorktreeError } from "@mp-lb/simplcode-app"
 import { SessionError } from "@mp-lb/simplcode-sessions"
 import * as Cause from "effect/Cause"
 import * as Effect from "effect/Effect"
@@ -18,7 +18,11 @@ export async function callSessions<A>(
 
   const error = Cause.squash(exit.cause)
 
-  if (error instanceof SessionError || error instanceof RepoError)
+  if (
+    error instanceof SessionError ||
+    error instanceof RepoError ||
+    error instanceof WorktreeError
+  )
     return { ok: false, message: error.message }
 
   console.error("Sessions call failed", exit.cause)

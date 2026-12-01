@@ -14,5 +14,11 @@ export const AppSettings = Schema.Struct({
   reposFolder: Schema.NonEmptyString.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_REPOS_FOLDER)),
   ),
+  /**
+   * The folder the app keeps worktrees in, as `<folder>/<repo slug>/<name>`.
+   * It defaults to `worktrees` in the app's data folder (`~/Documents/Simplcode`,
+   * or `Simplcode Dev` for a dev build); the server fills that in.
+   */
+  worktreesFolder: Schema.NonEmptyString,
 });
 export type AppSettings = typeof AppSettings.Type;

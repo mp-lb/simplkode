@@ -17,3 +17,5 @@ export { T3Chat } from "./T3Chat.ts";
 export { Tag } from "./Tag.ts";
 export { tagPattern } from "./tagPattern.ts";
 export { UtcTimestamp } from "./UtcTimestamp.ts";
+export { Worktree } from "./Worktree.ts";
+export { WorktreeError } from "./WorktreeError.ts";

@@ -11,3 +11,5 @@ Every dialog picks one of three sizes with `DialogContent`'s `size` prop (`apps/
 | `full` | The window less a 2rem margin (1rem when narrow) | Managing lots of things at once                       | Repos                                |
 
 `sm` and `md` grow with their content up to the window less 4rem, then scroll; `full` always fills its space and scrolls inside. Narrow content inside a `full` dialog (a form, say) keeps its own max width rather than stretching. A dialog may still set its height or layout (Settings has a fixed height and a sidebar), but not its width.
+
+The dialog lays its children out in a single grid column that can shrink below its content (`grid-cols-[minmax(0,1fr)]`), so long text such as a path truncates instead of widening the dialog. A button that shouldn't stretch across it takes `justify-self-start`.

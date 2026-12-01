@@ -1,16 +1,30 @@
-import { DEFAULT_REPOS_FOLDER } from "@mp-lb/simplcode-app"
+import type { AppSettings } from "@mp-lb/simplcode-app"
 import { useState } from "react"
 import { Input } from "@/components/ui/input"
 import { useAppSettings } from "../appSettings/useAppSettings"
 import { useSaveAppSettings } from "../appSettings/useSaveAppSettings"
 import { SettingRow } from "./SettingRow"
 
-/** Where repos live. Saves when the field loses focus or on Enter; blank keeps what was there. */
-export function ReposFolderSetting() {
+/**
+ * A folder among the server-side settings, typed as a path (`~` is the
+ * home folder). Saves when the field loses focus or on Enter; blank keeps
+ * what was there.
+ */
+export function FolderSetting({
+  setting,
+  label,
+  description,
+  placeholder,
+}: {
+  setting: "reposFolder" | "worktreesFolder"
+  label: string
+  description: string
+  placeholder: string
+}) {
   const settings = useAppSettings()
   const save = useSaveAppSettings()
   const [editing, setEditing] = useState<string | null>(null)
-  const stored = settings?.reposFolder ?? ""
+  const stored = settings?.[setting] ?? ""
   const value = editing ?? stored
 
   const commit = () => {
@@ -18,18 +32,15 @@ export function ReposFolderSetting() {
     const folder = editing.trim()
     setEditing(null)
     if (folder !== "" && folder !== stored)
-      save({ ...settings, reposFolder: folder })
+      save({ ...settings, [setting]: folder } satisfies AppSettings)
   }
 
   return (
-    <SettingRow
-      label="Repos folder"
-      description="Where your repos live; ~ is your home folder. New repos go in <folder>/<slug>."
-    >
+    <SettingRow label={label} description={description}>
       <Input
-        aria-label="Repos folder"
-        placeholder={DEFAULT_REPOS_FOLDER}
-        className="w-56"
+        aria-label={label}
+        placeholder={placeholder}
+        className="w-72"
         disabled={!settings}
         value={value}
         onChange={(event) => setEditing(event.target.value)}
