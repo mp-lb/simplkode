@@ -3,7 +3,7 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as SubscriptionRef from "effect/SubscriptionRef";
-import { remoteProblem } from "./remoteProblem.ts";
+import { repoTypes } from "./repoTypes.ts";
 
 type Row = {
   readonly id: string;
@@ -78,7 +78,7 @@ export const makeRepos = Effect.gen(function* () {
           reason: "slug_taken",
           message: `Another repo has the slug ${content.slug}.`,
         });
-      const problem = remoteProblem(content.type, content.remoteUrl);
+      const problem = repoTypes[content.type].remoteProblem(content.remoteUrl);
       if (problem !== null)
         return yield* new RepoError({
           reason: "remote_mismatch",

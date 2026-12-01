@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "nodes": [
     {
+      "name": "@mp-lb/simplcode-app",
+      "dependencies": [
+        "@mp-lb/simplcode-sessions"
+      ]
+    },
+    {
       "name": "@mp-lb/simplcode-contracts",
       "dependencies": []
     },
@@ -18,6 +24,10 @@
     },
     {
       "name": "@mp-lb/simplcode-effect-acp",
+      "dependencies": []
+    },
+    {
+      "name": "@mp-lb/simplcode-git",
       "dependencies": []
     },
     {
@@ -76,8 +86,22 @@
     {
       "name": "@mp-lb/simplcode-renderer",
       "dependencies": [
+        "@mp-lb/simplcode-app",
         "@mp-lb/simplcode-core",
         "@mp-lb/simplcode-sessions"
+      ]
+    },
+    {
+      "name": "@mp-lb/simplcode-repo-core",
+      "dependencies": [
+        "@mp-lb/simplcode-app"
+      ]
+    },
+    {
+      "name": "@mp-lb/simplcode-repo-github",
+      "dependencies": [
+        "@mp-lb/simplcode-git",
+        "@mp-lb/simplcode-repo-core"
       ]
     },
     {
@@ -93,6 +117,7 @@
     {
       "name": "@mp-lb/simplcode-server",
       "dependencies": [
+        "@mp-lb/simplcode-app",
         "@mp-lb/simplcode-contracts",
         "@mp-lb/simplcode-effect-acp",
         "@mp-lb/simplcode-provider-acp",
@@ -101,6 +126,8 @@
         "@mp-lb/simplcode-provider-core",
         "@mp-lb/simplcode-provider-opencode",
         "@mp-lb/simplcode-provider-testing",
+        "@mp-lb/simplcode-repo-core",
+        "@mp-lb/simplcode-repo-github",
         "@mp-lb/simplcode-secret-provider-core",
         "@mp-lb/simplcode-sessions",
         "@mp-lb/simplcode-shared"

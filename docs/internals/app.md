@@ -72,7 +72,7 @@ The app keeps a list of the user's code repositories (`Repo` in `packages/app`, 
 - `type`: how and where its code is stored. A type is specific (`github` is Git on GitHub, not just Git), so the app knows how to clone, sync and link it, and each type does the same job of storing a project. Only `github` for now, the default, with nothing in the UI. Type ids are train_case; labels like "GitHub" are only for display;
 - `tags`: tags under the same rules as a session's (`Tag`), duplicates dropped.
 
-The schema only checks the shape. Saving applies the business rules and fails with a `RepoError`: `slug_taken` when another repo has the slug, and `remote_mismatch` when the remote doesn't fit the type (`remoteProblem.ts`; a `github` remote must be on github.com over https, ssh or git and name an owner and a repo). The form checks the slug and that the remote is a URL before saving, and shows the server's message otherwise.
+The schema only checks the shape. Saving applies the business rules and fails with a `RepoError`: `slug_taken` when another repo has the slug, and `remote_mismatch` when the remote doesn't fit the type (the repo type's `remoteProblem`; a `github` remote must be on github.com over https, ssh or git and name an owner and a repo). The form checks the slug and that the remote is a URL before saving, and shows the server's message otherwise.
 
 | Call         | What it does                                             |
 | ------------ | -------------------------------------------------------- |
@@ -82,6 +82,17 @@ The schema only checks the shape. Saving applies the business rules and fails wi
 
 The toolbar's repos button, next to keyboard shortcuts, opens the repos dialog (`apps/renderer/src/repos/`): a list sorted by slug, where clicking one edits it (Delete asks once more) and **Add repo** adds one. Its tags use the same field as a session's tag editor. Repos aren't linked to sessions yet.
 
+### Repo types and Git
+
+Repo types follow the providers' pattern: a contract package, one package per type, and the server registering them.
+
+- `packages/repo-core` (`@mp-lb/simplcode-repo-core`): the contract, `RepoTypeDriver`. A type has its id and label, says whether a remote URL is one of its addresses (`remoteProblem`), and recognizes a standard checkout of its own in a folder (`recognize`). Every type does the same job, storing a project; tighter integrations (such as CI) are out of scope.
+- `packages/repo-github` (`@mp-lb/simplcode-repo-github`): GitHub. Everything about repos that's GitHub's own lives here.
+- `packages/git` (`@mp-lb/simplcode-git`): Git on this machine, which repo types build on. It's a plain library rather than a plugin, as Git is the one version control system in sight. It runs whichever `git` the inherited PATH finds (Homebrew's, the system's, Git for Windows; the desktop app prepares a login shell's PATH for the server) and never installs one: a missing Git fails as `GitError` `not_installed`, which a folder then shows as its reason. Commands never wait on a prompt (`GIT_TERMINAL_PROMPT=0`) and time out after 10 seconds by default.
+- `apps/server/src/app/repos/repoTypes.ts` registers every type by id; the record's type makes each id in `RepoType` need a driver. Types import from repo-core, git and app, never from the server, as `pnpm lint`'s module dependency check enforces.
+
+A new type (say GitLab) is a new `repo-<name>` package implementing `RepoTypeDriver`, its id added to `RepoType`, and its driver registered in `repoTypes.ts`.
+
 ### The repos folder
 
 The repos folder is where the user's repos live, and the app is built around it. It's always set: `~/Work` until the user picks another in Settings > Repos (`DEFAULT_REPOS_FOLDER`), and it may not exist yet. `~` means the home folder on every OS, Windows included: the server expands it (`repos/expandHome.ts`). A new repo's local path follows `<folder>/<slug>` as its slug is typed, until the path is edited.
@@ -90,13 +101,12 @@ Because the server acts on it, it's stored on the server with the app's other se
 
 ### Adding repos from the folder
 
-`findRepos` lists the repos folder's folders that aren't repos yet (hidden ones left out), each with the repo it would be added as or why it can't be (`repos/findRepos.ts`, `repos/inspectRepoFolder.ts`). Only a standard GitHub checkout passes:
+`findRepos` lists the repos folder's folders that aren't repos yet (hidden ones left out), each with the repo it would be added as or why it can't be (`repos/findRepos.ts`, `repos/inspectRepoFolder.ts`). Its name must work as a slug that no repo has, and then a repo type must recognize it (`recognize`); the first that does gives its type. For GitHub, only a standard checkout passes:
 
-- its name works as a slug, and no repo has that slug;
 - it has its own `.git` folder (not a worktree or submodule);
 - `git remote get-url origin` gives a GitHub repo's address. Git's short SSH form (`git@github.com:acme/app.git`) is stored as a URL (`ssh://git@github.com/acme/app.git`).
 
-The slug is the folder's name, the local path is `<repos folder>/<name>` as the user wrote the folder, and the type is `github`. The repos dialog lists them under the repos, those that can be added first with an Add button and an **Add all**, the rest with their reason; a missing folder says so, with a link to change it. The list is looked up when the dialog opens and again whenever the repos change.
+The slug is the folder's name, and the local path is `<repos folder>/<name>` as the user wrote the folder. The repos dialog lists them under the repos, those that can be added first with an Add button and an **Add all**, the rest with their reason; a missing folder says so, with a link to change it. The list is looked up when the dialog opens and again whenever the repos change.
 
 ## The sidebar
 

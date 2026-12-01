@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Repo } from "@mp-lb/simplcode-app";
+import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vitest";
 import { findRepos } from "./findRepos.ts";
 
@@ -40,10 +41,12 @@ describe("findRepos", () => {
     writeFileSync(join(root, "worktree", ".git"), "gitdir: elsewhere");
     writeFileSync(join(root, "file.txt"), "");
 
-    const found = await findRepos(`${root}/`, [
-      added("done", join(root, "done")),
-      added("taken", "/somewhere/else"),
-    ]);
+    const found = await Effect.runPromise(
+      findRepos(`${root}/`, [
+        added("done", join(root, "done")),
+        added("taken", "/somewhere/else"),
+      ]),
+    );
 
     expect(found.exists).toBe(true);
     const byName = Object.fromEntries(found.repos.map((r) => [r.name, r]));
@@ -76,7 +79,7 @@ describe("findRepos", () => {
   });
 
   it("finds nothing in a folder that doesn't exist", async () => {
-    expect(await findRepos("/no/such/folder", [])).toEqual({
+    expect(await Effect.runPromise(findRepos("/no/such/folder", []))).toEqual({
       folder: "/no/such/folder",
       exists: false,
       repos: [],

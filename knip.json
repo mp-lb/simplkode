@@ -42,6 +42,11 @@
       "project": ["src/**/*.ts"],
       "includeEntryExports": false
     },
+    "packages/git": {
+      "entry": ["src/**/*.test.ts"],
+      "project": ["src/**/*.ts"],
+      "includeEntryExports": false
+    },
     "packages/app": {
       "project": ["src/**/*.ts"],
       "includeEntryExports": false

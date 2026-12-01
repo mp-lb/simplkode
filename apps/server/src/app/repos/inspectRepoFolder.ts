@@ -1,59 +1,53 @@
-import { stat } from "node:fs/promises";
-import { join } from "node:path";
 import { tagPattern, type FoundRepo } from "@mp-lb/simplcode-app";
-import { gitOrigin } from "./gitOrigin.ts";
-import { githubRemoteProblem } from "./githubRemoteProblem.ts";
-import { sshRemoteToUrl } from "./sshRemoteToUrl.ts";
+import * as Effect from "effect/Effect";
+import { repoTypes } from "./repoTypes.ts";
 
-const isUrl = (value: string) => {
-  try {
-    new URL(value);
-    return true;
-  } catch {
-    return false;
-  }
-};
-
-const cannot = (name: string, problem: string): FoundRepo => ({
-  name,
-  repo: null,
-  problem,
-});
+const drivers = Object.values(repoTypes);
 
 /**
  * The repo folder `name` (at `path`, written `localPath` as the user would)
- * would be added as, or why it can't be. Only a standard GitHub checkout
- * passes: its own `.git` folder (not a worktree or submodule) and an
- * `origin` naming a GitHub repo. Its name becomes the slug.
+ * would be added as, or why it can't be. Its name becomes the slug, and its
+ * type is the first repo type that recognizes it; when none does, it says
+ * why (the one type's reason, while there's only one).
  */
-export async function inspectRepoFolder(
+export const inspectRepoFolder = (
   name: string,
   path: string,
   localPath: string,
-): Promise<FoundRepo> {
-  if (!tagPattern.test(name))
-    return cannot(
+): Effect.Effect<FoundRepo> =>
+  Effect.gen(function* () {
+    if (!tagPattern.test(name))
+      return {
+        name,
+        repo: null,
+        problem:
+          "Its name can't be a slug: use only letters, numbers, underscores and hyphens.",
+      };
+
+    const problems: Array<string> = [];
+    for (const driver of drivers) {
+      const recognized = yield* Effect.result(driver.recognize(path));
+      if (recognized._tag === "Success")
+        return {
+          name,
+          repo: {
+            slug: name,
+            localPath,
+            remoteUrl: recognized.success.remoteUrl,
+            type: driver.type,
+            tags: [],
+          },
+          problem: null,
+        };
+      problems.push(recognized.failure.message);
+    }
+
+    return {
       name,
-      "Its name can't be a slug: use only letters, numbers, underscores and hyphens.",
-    );
-
-  const git = await stat(join(path, ".git")).catch(() => null);
-  if (!git) return cannot(name, "It isn't a Git repo.");
-  if (!git.isDirectory())
-    return cannot(name, "It's a Git worktree or submodule, not a checkout.");
-
-  const origin = await gitOrigin(path);
-  if (!origin) return cannot(name, "It has no origin remote.");
-
-  const remoteUrl = sshRemoteToUrl(origin);
-  if (!isUrl(remoteUrl))
-    return cannot(name, `Its origin isn't a URL: ${origin}`);
-  const problem = githubRemoteProblem(remoteUrl);
-  if (problem) return cannot(name, problem);
-
-  return {
-    name,
-    repo: { slug: name, localPath, remoteUrl, type: "github", tags: [] },
-    problem: null,
-  };
-}
+      repo: null,
+      problem:
+        problems.length === 1
+          ? (problems[0] ?? null)
+          : `It isn't a ${drivers.map((d) => d.label).join(" or ")} checkout.`,
+    };
+  });

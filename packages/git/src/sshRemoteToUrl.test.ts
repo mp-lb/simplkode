@@ -6,6 +6,7 @@ describe("sshRemoteToUrl", () => {
     expect(sshRemoteToUrl("git@github.com:acme/app.git")).toBe(
       "ssh://git@github.com/acme/app.git",
     );
+
     expect(sshRemoteToUrl("github.com:acme/app")).toBe(
       "ssh://github.com/acme/app",
     );
@@ -15,6 +16,7 @@ describe("sshRemoteToUrl", () => {
     expect(sshRemoteToUrl("https://github.com/acme/app")).toBe(
       "https://github.com/acme/app",
     );
+
     expect(sshRemoteToUrl("ssh://git@github.com/acme/app.git")).toBe(
       "ssh://git@github.com/acme/app.git",
     );
