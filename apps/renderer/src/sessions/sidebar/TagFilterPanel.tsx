@@ -1,5 +1,11 @@
 import { useAtom } from "jotai"
 import { Button } from "@/components/ui/button"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 import { isMac } from "../../shortcuts/isMac"
 import { clickTag, noTagFilter } from "./tagFilter"
@@ -25,42 +31,56 @@ export function TagFilterPanel({
   return (
     <div className="flex flex-col gap-2 border-b px-3 py-2">
       <div className="flex items-start gap-1">
-        <div className="flex min-w-0 flex-1 flex-wrap gap-1">
-          {tags.map((tag) => {
-            const shown = state.included.includes(tag)
-            const hidden = state.excluded.includes(tag)
+        {/* The keys show on hover, after a pause, rather than as text. */}
+        <TooltipProvider delay={600}>
+          <div className="flex min-w-0 flex-1 flex-wrap gap-1">
+            {tags.map((tag) => {
+              const shown = state.included.includes(tag)
+              const hidden = state.excluded.includes(tag)
 
-            return (
-              <Button
-                key={tag}
-                size="xs"
-                variant={shown ? "default" : hidden ? "destructive" : "outline"}
-                aria-label={`${tag}: ${shown ? "shown" : hidden ? "hidden" : "not filtered"}`}
-                className={cn(hidden && "line-through")}
-                onClick={(event) =>
-                  setState((current) => ({
-                    ...current,
-                    ...clickTag(
-                      current,
-                      tag,
-                      // ⌘-click adds, as in Finder (Ctrl-click opens the
-                      // context menu on macOS); Ctrl elsewhere.
-                      (isMac() ? event.metaKey : event.ctrlKey)
-                        ? "add"
-                        : event.shiftKey
-                          ? "hide"
-                          : "only"
-                    ),
-                    // Deselecting everything later leaves it open.
-                    open: true,
-                  }))
-                }
-              >
-                {tag}
-              </Button>
-            )
-          })}
-        </div>
+              return (
+                <Tooltip key={tag}>
+                  <TooltipTrigger
+                    render={
+                      <Button
+                        size="xs"
+                        variant={
+                          shown ? "default" : hidden ? "destructive" : "outline"
+                        }
+                        aria-label={`${tag}: ${shown ? "shown" : hidden ? "hidden" : "not filtered"}`}
+                        className={cn(hidden && "line-through")}
+                        onClick={(event) =>
+                          setState((current) => ({
+                            ...current,
+                            ...clickTag(
+                              current,
+                              tag,
+                              // ⌘-click adds, as in Finder (Ctrl-click opens the
+                              // context menu on macOS); Ctrl elsewhere.
+                              (isMac() ? event.metaKey : event.ctrlKey)
+                                ? "add"
+                                : event.shiftKey
+                                  ? "hide"
+                                  : "only"
+                            ),
+                            // Deselecting everything later leaves it open.
+                            open: true,
+                          }))
+                        }
+                      />
+                    }
+                  >
+                    {tag}
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    {isMac() ? "⌘" : "Ctrl"}-click to add to selection,
+                    shift-click to hide
+                  </TooltipContent>
+                </Tooltip>
+              )
+            })}
+          </div>
+        </TooltipProvider>
         {/* Clearing is the only way to close it while it filters. */}
         <Button
           size="xs"
@@ -89,9 +109,6 @@ export function TagFilterPanel({
           ))}
         </div>
       ) : null}
-      <p className="text-xs text-muted-foreground">
-        {isMac() ? "⌘" : "Ctrl"}-click to add to selection, shift-click to hide
-      </p>
     </div>
   )
 }
