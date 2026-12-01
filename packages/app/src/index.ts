@@ -5,7 +5,7 @@
 export { AppRpcs } from "./AppRpcs.ts";
 export { makeAppClient, type AppClient } from "./makeAppClient.ts";
 export { Draft, DraftAttachment, DraftContent } from "./Draft.ts";
-export { SessionLabels } from "./SessionLabels.ts";
+export { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
 export { T3Chat } from "./T3Chat.ts";
 export { Tag } from "./Tag.ts";
 export { tagPattern } from "./tagPattern.ts";

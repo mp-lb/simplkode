@@ -26,6 +26,7 @@ const label = (
     pinnedAt,
     tags: [],
     readAt: null,
+    notes: "",
   },
 ]
 

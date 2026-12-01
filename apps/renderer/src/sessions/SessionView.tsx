@@ -4,6 +4,7 @@ import { useAtomValue } from "jotai"
 import { type ReactNode, useState } from "react"
 import { chatWidthAtom } from "../settings/chatWidthAtom"
 import { chatWidths } from "../settings/chatWidths"
+import { SessionNotes } from "./notes/SessionNotes"
 import { SessionActions } from "./SessionActions"
 import { useMarkRead } from "./useMarkRead"
 import { SessionComposer } from "./SessionComposer"
@@ -44,21 +45,27 @@ export function SessionView({
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
-      <header className="flex h-10 min-w-0 shrink-0 items-center gap-2 border-b px-4">
-        {headerStart}
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          <h1 className="min-w-0 truncate text-sm font-medium">
-            {transcript?.session.title ?? "Session"}
-          </h1>
+      {/* Two rows when the session has notes: the title row, then them. */}
+      <header className="shrink-0 border-b">
+        <div className="flex h-10 min-w-0 items-center gap-2 px-4">
+          {headerStart}
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <h1 className="min-w-0 truncate text-sm font-medium">
+              {transcript?.session.title ?? "Session"}
+            </h1>
+            {transcript?.session.parentId === null ? (
+              <SessionTags id={id} />
+            ) : null}
+          </div>
+          {/* Labels are for top-level sessions, not subagents. */}
           {transcript?.session.parentId === null ? (
-            <SessionTags id={id} />
+            <SessionActions id={id} />
           ) : null}
+          {headerEnd}
         </div>
-        {/* Labels are for top-level sessions, not subagents. */}
         {transcript?.session.parentId === null ? (
-          <SessionActions id={id} />
+          <SessionNotes id={id} />
         ) : null}
-        {headerEnd}
       </header>
       <SessionTranscript
         key={id}

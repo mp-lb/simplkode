@@ -6,5 +6,6 @@ export const sameLabels = (a: SessionLabels, b: SessionLabels) =>
   a.archived === b.archived &&
   a.pinnedAt === b.pinnedAt &&
   a.readAt === b.readAt &&
+  a.notes === b.notes &&
   a.tags.length === b.tags.length &&
   a.tags.every((tag, index) => tag === b.tags[index]);

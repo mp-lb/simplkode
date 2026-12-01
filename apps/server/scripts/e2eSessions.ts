@@ -3,7 +3,7 @@
 // stopping, a harness's own subagent (and stopping one), a delegated subagent
 // and resuming a session after a server restart, and exits non-zero if any of
 // them misbehaves. It also restarts the server mid-turn and checks the turn
-// carries on, checks the app's session labels (snooze, archive, pin), drafts,
+// carries on, checks the app's session labels (snooze, archive, pin, notes), drafts,
 // uploads and import records are kept, and imports a Claude conversation into a new
 // session that carries it on, and serves an image on disk to clients.
 //
@@ -772,6 +772,16 @@ const sessionLabels = (_client: SessionsClient, model: ModelChoice) =>
           JSON.stringify(archivedPin),
         );
         yield* app.archive({ id, archived: false });
+        yield* app.setNotes({ id, notes: "Waiting on the client's reply." });
+        const noted = yield* labelsOf(app);
+        yield* check(
+          "notes are stored",
+          noted.some(
+            (l) => l.id === id && l.notes === "Waiting on the client's reply.",
+          ),
+          JSON.stringify(noted),
+        );
+        yield* app.setNotes({ id, notes: "  " });
         yield* app.markRead({ id, read: true });
         const read = yield* labelsOf(app);
         yield* check(

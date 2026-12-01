@@ -12,6 +12,7 @@ type Row = {
   readonly pinnedAt: string | null;
   readonly tags: string;
   readonly readAt: string | null;
+  readonly notes: string;
 };
 
 const none = (id: SessionId): SessionLabels => ({
@@ -21,6 +22,7 @@ const none = (id: SessionId): SessionLabels => ({
   pinnedAt: null,
   tags: [],
   readAt: null,
+  notes: "",
 });
 
 /**
@@ -34,7 +36,7 @@ export const makeSessionLabels = Effect.gen(function* () {
 
   const rows = yield* sql<Row>`
     SELECT session_id AS "sessionId", snoozed_until AS "snoozedUntil", archived,
-      pinned_at AS "pinnedAt", tags, read_at AS "readAt"
+      pinned_at AS "pinnedAt", tags, read_at AS "readAt", notes
     FROM app_session_labels
   `;
   const all = yield* SubscriptionRef.make<ReadonlyArray<SessionLabels>>(
@@ -45,6 +47,7 @@ export const makeSessionLabels = Effect.gen(function* () {
       pinnedAt: row.pinnedAt,
       tags: JSON.parse(row.tags) as Array<string>,
       readAt: row.readAt,
+      notes: row.notes,
     })),
   );
 
@@ -63,21 +66,23 @@ export const makeSessionLabels = Effect.gen(function* () {
       yield* empty
         ? sql`DELETE FROM app_session_labels WHERE session_id = ${id}`
         : sql`
-            INSERT INTO app_session_labels (session_id, snoozed_until, archived, pinned_at, tags, read_at)
+            INSERT INTO app_session_labels (session_id, snoozed_until, archived, pinned_at, tags, read_at, notes)
             VALUES (
               ${id},
               ${labels.snoozedUntil},
               ${labels.archived ? 1 : 0},
               ${labels.pinnedAt},
               ${JSON.stringify(labels.tags)},
-              ${labels.readAt}
+              ${labels.readAt},
+              ${labels.notes}
             )
             ON CONFLICT (session_id) DO UPDATE SET
               snoozed_until = excluded.snoozed_until,
               archived = excluded.archived,
               pinned_at = excluded.pinned_at,
               tags = excluded.tags,
-              read_at = excluded.read_at
+              read_at = excluded.read_at,
+              notes = excluded.notes
           `;
       yield* SubscriptionRef.update(all, (labelsNow) => [
         ...labelsNow.filter((other) => other.id !== id),
@@ -118,6 +123,12 @@ export const makeSessionLabels = Effect.gen(function* () {
             }
           : { ...current, pinnedAt: null },
       ),
+    /** Replaces a session's notes; blank notes clear them. */
+    setNotes: (id: SessionId, notes: string) =>
+      update(id, (current) => ({
+        ...current,
+        notes: notes.trim() === "" ? "" : notes,
+      })),
     /** Marks a session read now, or unread. */
     markRead: (id: SessionId, read: boolean) =>
       update(id, (current) => ({

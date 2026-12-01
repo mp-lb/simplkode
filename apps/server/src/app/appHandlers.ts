@@ -18,6 +18,7 @@ export const appHandlers = (deps: {
     pin: ({ id, pinned }) => deps.labels.pin(id, pinned),
     markRead: ({ id, read }) => deps.labels.markRead(id, read),
     setTags: ({ id, tags }) => deps.labels.setTags(id, tags),
+    setNotes: ({ id, notes }) => deps.labels.setNotes(id, notes),
     drafts: () => deps.drafts.changes,
     saveDraft: ({ id, content }) => deps.drafts.save(id, content),
     deleteDraft: ({ id }) => deps.drafts.remove(id),

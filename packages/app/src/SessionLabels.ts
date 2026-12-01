@@ -3,6 +3,9 @@ import * as Schema from "effect/Schema";
 import { Tag } from "./Tag.ts";
 import { UtcTimestamp } from "./UtcTimestamp.ts";
 
+/** How long a session's notes may be. */
+export const NOTES_MAX_LENGTH = 500;
+
 /**
  * The app's own labels for a session. The sessions interface never sees
  * them: they only decide where the app shows the session.
@@ -22,5 +25,7 @@ export const SessionLabels = Schema.Struct({
    * since (the session's `lastReplyAt`) makes it unread.
    */
   readAt: Schema.NullOr(UtcTimestamp),
+  /** The user's own plain-text notes on the session, for their reference; empty for none. */
+  notes: Schema.String.check(Schema.isMaxLength(NOTES_MAX_LENGTH)),
 });
 export type SessionLabels = typeof SessionLabels.Type;

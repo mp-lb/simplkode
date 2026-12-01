@@ -25,6 +25,7 @@ Snoozed, archived and pinned are exclusive: snoozing unarchives and unpins a ses
 | `snooze`       | Snoozes a session until a time, or wakes it with null.                              |
 | `archive`      | Archives or unarchives a session.                                                   |
 | `markRead`     | Marks a session read (now) or unread.                                               |
+| `setNotes`     | Replaces a session's notes (up to 500 characters).                                  |
 | `pin`          | Pins or unpins a session.                                                           |
 | `setTags`      | Replaces a session's tags, dropping duplicates.                                     |
 | `recordImport` | Records where an imported session came from; archives earlier imports of it.        |
@@ -51,6 +52,10 @@ A draft is a message not sent yet: a new chat's first prompt (`sessionId` null) 
 - Edits save after a short pause, and at once when the composer goes (`drafts/useSaveDraft.ts`). Attachments are saved once uploaded; the sessions interface keeps prepared uploads across restarts (`session_uploads`), so a draft's attachments can still be sent.
 
 Planned: a tool agents call to create drafts (a task written up for you to review and start later).
+
+### Notes
+
+Each session can carry the user's own notes: plain text, up to 500 characters, for their reference (the agent never sees them). The header's notes button opens them for editing in place; while a session has notes, its header has a second row under a divider showing them, and clicking them edits them. Clicking away or Ctrl/⌘+Enter saves, Escape cancels; saving blank notes clears them. They're a label (`notes`, set with `setNotes`), next to tags (`sessions/notes/`).
 
 ## The sidebar
 

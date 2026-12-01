@@ -4,6 +4,7 @@ import {
   AlarmClock,
   Archive,
   ArchiveRestore,
+  NotebookPen,
   Pin,
   PinOff,
   Sun,
@@ -33,14 +34,16 @@ import { formatWake } from "./sidebar/formatWake"
 import { isSnoozed } from "./sidebar/isSnoozed"
 import { snoozeChoices } from "./sidebar/snoozeChoices"
 import { useNow } from "./sidebar/useNow"
+import { notesEditorAtom } from "./notes/notesEditorAtom"
 import { tagEditorAtom } from "./tags/tagEditorAtom"
 
-/** Tags, pin, snooze and archive buttons for the open session's header. */
+/** Tags, notes, pin, snooze and archive buttons for the open session's header. */
 export function SessionActions({ id }: { id: SessionId }) {
   const connection = useSessionsConnection()
   const labels = useSessionLabels().get(id)
   const archiveSession = useAtomValue(archiveSessionAtom)
   const editTags = useSetAtom(tagEditorAtom)
+  const editNotes = useSetAtom(notesEditorAtom)
   const pinned = labels?.pinnedAt != null
   const archived = labels?.archived === true
 
@@ -59,6 +62,9 @@ export function SessionActions({ id }: { id: SessionId }) {
     <div className="flex items-center gap-0.5">
       <ActionButton label="Tags" onClick={() => editTags(id)}>
         <Tag />
+      </ActionButton>
+      <ActionButton label="Notes" onClick={() => editNotes(id)}>
+        <NotebookPen />
       </ActionButton>
       <ActionButton
         label={pinned ? "Unpin" : "Pin"}

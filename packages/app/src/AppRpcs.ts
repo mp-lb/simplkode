@@ -3,7 +3,7 @@ import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
 import * as Schema from "effect/Schema";
 import { Draft, DraftContent } from "./Draft.ts";
-import { SessionLabels } from "./SessionLabels.ts";
+import { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
 import { T3Chat } from "./T3Chat.ts";
 import { Tag } from "./Tag.ts";
 import { UtcTimestamp } from "./UtcTimestamp.ts";
@@ -29,6 +29,13 @@ export const AppRpcs = RpcGroup.make(
   /** Pins a session to the top, which also wakes and unarchives it, or unpins it. */
   Rpc.make("pin", {
     payload: { id: SessionId, pinned: Schema.Boolean },
+  }),
+  /** Replaces a session's notes (plain text, up to 500 characters; empty clears them). */
+  Rpc.make("setNotes", {
+    payload: {
+      id: SessionId,
+      notes: Schema.String.check(Schema.isMaxLength(NOTES_MAX_LENGTH)),
+    },
   }),
   /** Marks a session read (now) or unread. */
   Rpc.make("markRead", {
