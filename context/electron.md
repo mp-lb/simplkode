@@ -16,7 +16,7 @@ Preserve the configured Electron Kit integration: window state, renderer-failure
 Anything run from a checkout (`app.isPackaged` false) is a dev build. `apps/desktop/src/devBuild/` gives it its own identity before the app is ready, so it runs beside the installed release without sharing state or a dock entry:
 
 - app name `Simplcode Dev` (`Simplcode Dev (<instance>)` for other Zap instances) and its own `userData` folder;
-- window title `<name> · <branch>`, the amber DEV icon from `apps/desktop/dev-assets/` (not packaged), and an amber strip in the renderer showing the branch and instance;
+- window title `<name> · <branch>`, the amber DEV icon from `apps/desktop/dev-assets/` (not packaged), and a DEV badge in the toolbar;
 - a separate taskbar identity: on Linux it sets the Wayland app id / window class to `simplcode-dev[-<instance>]` and writes a hidden matching entry to `~/.local/share/applications/` so the dock shows the dev icon; on Windows it sets its own AppUserModelID; on macOS it sets the dock icon;
 - updates are off (Electron Kit skips checks when unpackaged, and the dialog says so).
 

@@ -61,15 +61,15 @@ Each session can carry the user's own notes: plain text, up to 500 characters, f
 
 At the top come chats that **need attention**, then **pinned** chats, then the rest. The tag filter, when on, applies to all of it (drafts aside). Each heading expands and collapses, and the app remembers which are collapsed (archived starts collapsed). Empty headings other than idle are hidden.
 
-| Section         | Holds                                                               | Order                           |
-| --------------- | ------------------------------------------------------------------- | ------------------------------- |
-| Needs attention | Sessions waiting on the user, or unread and stopped, even if pinned | Waiting first, then most recent |
-| Pinned          | Pinned sessions, even if running                                    | Order pinned                    |
-| Drafts          | Drafts of new chats (see [Drafts](#drafts))                         | Most recently edited first      |
-| Idle            | Everything else, including sessions whose last turn failed          | Most recently active first      |
-| Working         | Sessions whose agent is running                                     | Most recently active first      |
-| Snoozed         | Sessions whose snooze hasn't ended, even if running                 | Soonest to wake first           |
-| Archived        | Archived sessions, even if running                                  | Most recently active first      |
+| Section         | Holds                                                                 | Order                           |
+| --------------- | --------------------------------------------------------------------- | ------------------------------- |
+| Needs attention | Sessions waiting on the user, or unread and stopped (not pinned ones) | Waiting first, then most recent |
+| Pinned          | Pinned sessions, even if running or needing attention                 | Order pinned                    |
+| Drafts          | Drafts of new chats (see [Drafts](#drafts))                           | Most recently edited first      |
+| Idle            | Everything else, including sessions whose last turn failed            | Most recently active first      |
+| Working         | Sessions whose agent is running                                       | Most recently active first      |
+| Snoozed         | Sessions whose snooze hasn't ended, even if running                   | Soonest to wake first           |
+| Archived        | Archived sessions, even if running                                    | Most recently active first      |
 
 A session goes to the first section that fits, in the order archived, snoozed, pinned, needs attention, working, idle. A pin is where the user put a chat, so it beats sorting by state: a pinned chat never moves, its row shows when it needs attention, and the Pinned heading gets a dot while any of its chats do; the filter's shortcut count includes them too. The sidebar wakes itself when the next snooze ends, so the session moves back without a refresh.
 
