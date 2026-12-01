@@ -41,6 +41,8 @@ export function SessionComposer({
 
   return (
     <MessageComposer
+      // Opening a chat puts the cursor in its message box.
+      autoFocus
       // Starts again once the drafts load, with this chat's reply draft.
       key={drafts.byId === null ? "loading" : "loaded"}
       initial={draft}

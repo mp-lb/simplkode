@@ -27,6 +27,7 @@ import { sortIntoSections } from "./sortIntoSections"
 import { stepChat } from "./stepChat"
 import { stepSection } from "./stepSection"
 import { useSidebarShortcuts } from "./useSidebarShortcuts"
+import { focusChat } from "../../shortcuts/focusChat"
 
 type SessionSidebarProps = {
   selectedId: SessionId | null
@@ -134,24 +135,13 @@ export function SessionSidebar({
   // shows it until the selection moves out.
   const listed = () => shown.flatMap(({ id }) => rows(id))
 
-  // A chat picked with the keyboard takes the focus, as well as the selection.
-  const focusSelected = useRef(false)
-
-  const focusRow = (id: string) => {
-    const row = document.querySelector(`[data-session-id="${id}"]`)
-    row?.scrollIntoView({ block: "nearest" })
-    row
-      ?.querySelector<HTMLElement>('[data-sidebar="menu-button"]')
-      ?.focus({ preventScroll: true })
-  }
-
   const select = (id: string) =>
     id.startsWith("draft:") ? onSelectDraft(id) : onSelect(id as SessionId)
 
+  // The chat it opens puts the cursor in its message box.
   function selectByKey(id: string) {
-    if (id === selected) return focusRow(id)
-    focusSelected.current = true
-    select(id)
+    if (id === selected) focusChat()
+    else select(id)
   }
 
   const archive = (id: SessionId, archived: boolean) => {
@@ -226,13 +216,9 @@ export function SessionSidebar({
     },
   })
 
-  // Keeps the selected chat in view, and focuses it when the keyboard picked it.
+  // Keeps the selected chat in view.
   useEffect(() => {
-    if (!selected) return
-    if (focusSelected.current) {
-      focusSelected.current = false
-      focusRow(selected)
-    } else
+    if (selected)
       document
         .querySelector(`[data-session-id="${selected}"]`)
         ?.scrollIntoView({ block: "nearest" })

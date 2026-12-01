@@ -1,26 +1,15 @@
-import { focusChat } from "../../shortcuts/focusChat"
 import { useShortcut } from "../../shortcuts/useShortcut"
 
-/**
- * Whether the sidebar has the keyboard: focus is in it, or nowhere. When the
- * chat doesn't have focus, the sidebar does.
- */
-const sidebarHasKeys = () => {
-  const active = document.activeElement
-
-  return (
-    active === null ||
-    active === document.body ||
-    active.closest('[data-focus-area="sidebar"]') !== null
-  )
+// Not behind a dialog: its own keys come first.
+const notInDialog = {
+  ignoreEventWhen: () =>
+    document.querySelector('[data-slot="dialog-content"]') !== null,
 }
 
-const notForSidebar = { ignoreEventWhen: () => !sidebarHasKeys() }
-
 /**
- * The sidebar's own shortcuts: moving between chats and sections, archiving
- * a chat, editing its tags, and going to the chat. They work while focus is in the sidebar or
- * nowhere, and act on the selected chat.
+ * The chats' shortcuts: moving between chats and sections, and archiving,
+ * pinning or tagging the selected chat. Each takes a modifier, so they work
+ * while typing in the message box.
  */
 export function useSidebarShortcuts(actions: {
   stepChat: (step: 1 | -1) => void
@@ -29,18 +18,11 @@ export function useSidebarShortcuts(actions: {
   pin: () => void
   editTags: () => void
 }) {
-  useShortcut("nextChat", () => actions.stepChat(1), notForSidebar)
-  useShortcut("previousChat", () => actions.stepChat(-1), notForSidebar)
-  useShortcut("nextSection", () => actions.stepSection(1), notForSidebar)
-  useShortcut("previousSection", () => actions.stepSection(-1), notForSidebar)
-  useShortcut("archiveChat", actions.archive, notForSidebar)
-  useShortcut("pinChat", actions.pin, notForSidebar)
-  useShortcut("tagChat", actions.editTags, notForSidebar)
-  useShortcut("openChat", focusChat, {
-    // Section headings and menus open with Enter themselves.
-    ignoreEventWhen: (event) =>
-      !sidebarHasKeys() ||
-      (event.target instanceof Element &&
-        event.target.hasAttribute("aria-expanded")),
-  })
+  useShortcut("nextChat", () => actions.stepChat(1), notInDialog)
+  useShortcut("previousChat", () => actions.stepChat(-1), notInDialog)
+  useShortcut("nextSection", () => actions.stepSection(1), notInDialog)
+  useShortcut("previousSection", () => actions.stepSection(-1), notInDialog)
+  useShortcut("archiveChat", actions.archive, notInDialog)
+  useShortcut("pinChat", actions.pin, notInDialog)
+  useShortcut("tagChat", actions.editTags, notInDialog)
 }

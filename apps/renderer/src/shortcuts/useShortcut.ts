@@ -3,10 +3,10 @@ import { type Options, useHotkeys } from "react-hotkeys-hook"
 import { type ShortcutId, shortcuts } from "./shortcuts"
 
 /**
- * Runs `callback` on a shortcut. Shortcuts that work anywhere (and the
- * chat's) fire even while typing; the sidebar's never do. Narrow where one
- * fires with `options` (such as `ignoreEventWhen`), or by giving the
- * returned ref to an element so it fires only while focus is inside it.
+ * Runs `callback` on a shortcut, even while typing (every shortcut takes a
+ * modifier). Narrow where one fires with `options`, such as `ignoreEventWhen`,
+ * or by giving the returned ref to an element so it fires only while focus
+ * is inside it.
  */
 export function useShortcut<T extends HTMLElement>(
   id: ShortcutId,
@@ -25,7 +25,8 @@ export function useShortcut<T extends HTMLElement>(
     () => latest.current(),
     {
       preventDefault: true,
-      enableOnFormTags: shortcut.area !== "sidebar",
+      // Every shortcut takes a modifier, so it can work while typing.
+      enableOnFormTags: true,
       ...options,
     },
     []

@@ -77,7 +77,7 @@ A session goes to the first section that fits, in the order archived, snoozed, p
 
 A session is unread when its agent has finished a turn since the user last read it: the session's `lastReplyAt` (from the sessions interface: when its latest run finished) is after its `readAt` label. That catches an agent that ends its turn with a question, which "waiting" alone misses, and also one that just says it's done; opening the chat clears it either way. An unread session shows a dot, and needs attention once it has stopped working. Opening a session marks it read, and keeps marking it while it's open (`useMarkRead.ts`); its row menu also marks it read or unread (`markRead`). Imported chats start read, and turning this on marked every existing session read.
 
-Each row's menu snoozes (1 hour, 3 hours, tomorrow morning, next week), pins or unpins, and archives or unarchives the session; `p` pins or unpins the selected chat, and `t` edits its tags. With the keyboard, `mod+a` archives the selected chat at once, or unarchives an archived one; the modifier keeps it from happening by accident, so there's no confirmation. Archiving moves the selection to the next chat outside the archive first.
+Each row's menu snoozes (1 hour, 3 hours, tomorrow morning, next week), pins or unpins, and archives or unarchives the session; `mod+p`, `mod+t` and `mod+e` do the same for the selected chat (see the shortcuts below), with no confirmation. Archiving moves the selection to the next chat outside the archive first.
 
 ### Filtering by tag
 
@@ -87,10 +87,7 @@ Tags work like tabs: clicking one shows just that tag (clicking it again, while 
 
 ### Focus
 
-Which pane is active isn't stored anywhere: it's the browser's focus, so it follows the web's own rules (Tab, clicks, screen readers) and can't fall out of sync. There are two states, not three: when the chat doesn't have focus, the sidebar has the keyboard, even if focus is nowhere (say, after a click on the toolbar).
-
-- **Sidebar.** Its keys (`j`, `k`, Tab between sections, `a`, Enter) work while focus is in it or nowhere, and act on the selected chat, not on whichever element has focus. A chat picked with the keyboard also takes the focus, so focus moves into the sidebar properly. `mod+1` and Escape from the chat focus the selected chat. The sidebar keeps its dark background, so the selected chat's highlight stands out; the selected chat is also the focused one, so it has no separate focus outline.
-- **Chat.** It has the lighter background while it has focus. Moving to it, by `mod+2`, Enter or `l` from the sidebar, or a click on its empty space or text, puts the cursor in the message box. Dragging to select text keeps the focus in the chat. Typing while focus is on a chat control that isn't a text field (such as the send button) goes to the message box; Space and Enter still press the control. The code is `sessions/sidebar/useSidebarShortcuts.ts`, `shortcuts/useTypeToCompose.ts` and `sessions/focusChatOnClick.ts`.
+There's almost always a message box on screen, so plain keys always type and every shortcut takes a modifier. The cursor stays in the message box: switching chats (by keyboard or a click in the sidebar) puts it there, a click on the chat's empty space or text puts it there, and typing while focus is somewhere that doesn't take text (after a click on the toolbar, say) jumps to it. Text fields, dialogs and menus keep their own typing (`shortcuts/useTypeToCompose.ts`, `sessions/focusChatOnClick.ts`). The chat pane has the lighter background while it has focus.
 
 ## The toolbar and keyboard shortcuts
 
@@ -98,9 +95,9 @@ A toolbar runs across the top of the window, and it is also the title bar: the w
 
 Shortcuts use [react-hotkeys-hook](https://react-hotkeys-hook.vercel.app). `mod` is ⌘ on macOS and Ctrl elsewhere. Every shortcut is listed once, in `apps/renderer/src/shortcuts/shortcuts.ts`, which both the handlers and the shortcuts dialog read; add new ones there.
 
-- **Anywhere** (even while typing): focus the sidebar (`mod+1`) or the chat (`mod+2`), new chat (`mod+n`), show shortcuts (`mod+/`), settings (`mod+,`).
-- **In the sidebar**, while it has focus: `j`/`k` (or the arrows) move between chats, opening each, and carry on into collapsed sections; Tab and Shift+Tab move between sections. A collapsed section shows as open while one of its chats is selected, and folds again when the selection leaves it; `mod+a` archives the chat (or unarchives an archived one); Enter or `l` goes to the chat.
-- **In the chat**: Escape goes back to the sidebar. Otherwise the chat is for typing.
+- **Chats**: `mod+j`/`mod+k` move to the next and previous chat (into collapsed sections too, which show as open while one of their chats is selected); `mod+shift+j`/`mod+shift+k` move between sections; `mod+e` archives the selected chat or unarchives it (not `mod+a`, which selects all in the message box); `mod+p` pins or unpins it; `mod+t` edits its tags.
+- **App**: new chat (`mod+n`), show shortcuts (`mod+/`), settings (`mod+,`).
+- Every shortcut works while typing, but not behind a dialog.
 
 ## Importing from T3 Code
 

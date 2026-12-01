@@ -1,11 +1,9 @@
 import type { DraftAttachment } from "@mp-lb/simplcode-app"
 import type { AttachmentId } from "@mp-lb/simplcode-sessions"
 import { ArrowUp, Square } from "lucide-react"
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
+import { type ReactNode, useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import { focusSidebar } from "../../shortcuts/focusSidebar"
-import { useShortcut } from "../../shortcuts/useShortcut"
 import { draftAttachments } from "../attachments/draftAttachments"
 import { readyAttachmentIds } from "../attachments/readyAttachmentIds"
 import { useComposerAttachments } from "../attachments/useComposerAttachments"
@@ -39,8 +37,7 @@ type MessageComposerProps = {
 }
 
 /**
- * The message box: Enter sends, Shift+Enter adds a line, Escape goes back to
- * the sidebar. Files can be attached, pasted or dropped; sending waits until
+ * The message box: Enter sends, Shift+Enter adds a line. Files can be attached, pasted or dropped; sending waits until
  * they've uploaded.
  */
 export function MessageComposer({
@@ -58,20 +55,7 @@ export function MessageComposer({
   const [text, setText] = useState(initial?.text ?? "")
   const [sending, setSending] = useState(false)
 
-  const escapeRef = useShortcut<HTMLTextAreaElement>(
-    "backToSidebar",
-    focusSidebar
-  )
-
   const box = useRef<HTMLTextAreaElement | null>(null)
-
-  const ref = useCallback(
-    (element: HTMLTextAreaElement | null) => {
-      box.current = element
-      escapeRef(element)
-    },
-    [escapeRef]
-  )
 
   // The box may start disabled while it connects, so focus it once enabled.
   useEffect(() => {
@@ -147,7 +131,7 @@ export function MessageComposer({
         }}
       />
       <Textarea
-        ref={ref}
+        ref={box}
         aria-label="Message"
         // The same text size and padding as a sent message.
         className="max-h-60 min-h-12 resize-none border-0 px-3 py-2 text-sm shadow-none focus-visible:ring-0 md:text-sm"

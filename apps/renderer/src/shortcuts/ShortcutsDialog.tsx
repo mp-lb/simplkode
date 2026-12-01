@@ -10,9 +10,8 @@ import { formatKeys } from "./formatKeys"
 import { type ShortcutArea, shortcuts } from "./shortcuts"
 
 const areas: ReadonlyArray<{ area: ShortcutArea; title: string }> = [
-  { area: "anywhere", title: "Anywhere" },
-  { area: "sidebar", title: "In the sidebar" },
-  { area: "chat", title: "In the chat" },
+  { area: "chats", title: "Chats" },
+  { area: "app", title: "App" },
 ]
 
 /** Lists every keyboard shortcut, grouped by where it works. */

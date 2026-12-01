@@ -1,5 +1,8 @@
-/** Where a shortcut works: anywhere in the window, or while an area has focus. */
-export type ShortcutArea = "anywhere" | "sidebar" | "chat"
+/**
+ * How the shortcuts dialog groups a shortcut. Every shortcut works anywhere,
+ * even while typing: each takes a modifier, so plain keys always type.
+ */
+export type ShortcutArea = "app" | "chats"
 
 type Shortcut = {
   /** react-hotkeys-hook keys; `mod` is ⌘ on macOS and Ctrl elsewhere, `,` separates alternatives. */
@@ -10,59 +13,44 @@ type Shortcut = {
 
 /** Every keyboard shortcut, so the shortcuts dialog and the handlers agree. */
 export const shortcuts = {
-  focusSidebar: {
-    keys: "mod+1",
-    description: "Focus the sidebar",
-    area: "anywhere",
-  },
-  focusChat: { keys: "mod+2", description: "Focus the chat", area: "anywhere" },
-  newChat: { keys: "mod+n", description: "New chat", area: "anywhere" },
+  newChat: { keys: "mod+n", description: "New chat", area: "app" },
   showShortcuts: {
     keys: "mod+slash",
     description: "Show keyboard shortcuts",
-    area: "anywhere",
+    area: "app",
   },
   openSettings: {
     keys: "mod+comma",
     description: "Open settings",
-    area: "anywhere",
+    area: "app",
   },
-  nextChat: { keys: "j,down", description: "Next chat", area: "sidebar" },
-  previousChat: {
-    keys: "k,up",
-    description: "Previous chat",
-    area: "sidebar",
+  nextChat: { keys: "mod+j", description: "Next chat", area: "chats" },
+  previousChat: { keys: "mod+k", description: "Previous chat", area: "chats" },
+  nextSection: {
+    keys: "mod+shift+j",
+    description: "Next section",
+    area: "chats",
   },
-  nextSection: { keys: "tab", description: "Next section", area: "sidebar" },
   previousSection: {
-    keys: "shift+tab",
+    keys: "mod+shift+k",
     description: "Previous section",
-    area: "sidebar",
+    area: "chats",
   },
+  // Not mod+a, which selects all in the message box.
   archiveChat: {
-    keys: "mod+a",
+    keys: "mod+e",
     description: "Archive or unarchive the chat",
-    area: "sidebar",
+    area: "chats",
   },
   pinChat: {
-    keys: "p",
+    keys: "mod+p",
     description: "Pin or unpin the chat",
-    area: "sidebar",
+    area: "chats",
   },
   tagChat: {
-    keys: "t",
+    keys: "mod+t",
     description: "Edit the chat's tags",
-    area: "sidebar",
-  },
-  openChat: {
-    keys: "enter,l",
-    description: "Go to the chat",
-    area: "sidebar",
-  },
-  backToSidebar: {
-    keys: "escape",
-    description: "Back to the sidebar",
-    area: "chat",
+    area: "chats",
   },
 } satisfies Record<string, Shortcut>
 

@@ -37,7 +37,8 @@ export function TagFilterPanel({
             {tags.length === 0 ? (
               <p className="py-0.5 text-xs text-muted-foreground">
                 No tags yet. Tag a chat with the tag button in its header, or
-                press T with it selected, to filter by tags.
+                press {isMac() ? "⌘" : "Ctrl"}+T with it selected, to filter by
+                tags.
               </p>
             ) : null}
             {tags.map((tag) => {

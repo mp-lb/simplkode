@@ -2,7 +2,6 @@ import { useSetAtom } from "jotai"
 import { useEffect, useLayoutEffect, useRef } from "react"
 import { openDialogAtom } from "../toolbar/openDialogAtom"
 import { focusChat } from "./focusChat"
-import { focusSidebar } from "./focusSidebar"
 import { newChatAtom } from "./newChatAtom"
 import { useShortcut } from "./useShortcut"
 import { useTypeToCompose } from "./useTypeToCompose"
@@ -31,8 +30,6 @@ export function GlobalShortcuts({ onNewChat }: { onNewChat: () => void }) {
     return () => setNewChat(null)
   }, [setNewChat])
 
-  useShortcut("focusSidebar", focusSidebar)
-  useShortcut("focusChat", focusChat)
   useShortcut("newChat", () => {
     latest.current()
     focusChat()
