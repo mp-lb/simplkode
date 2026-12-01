@@ -12,7 +12,7 @@ import { tagEditorAtom } from "../tags/tagEditorAtom"
 import { useAllTags } from "../tags/useAllTags"
 import { isFiltering, matchesTagFilter, type TagFilter } from "./tagFilter"
 import { tagFilterAtom } from "./tagFilterAtom"
-import { HiddenAttentionNotice } from "./HiddenAttentionNotice"
+import { FilteredInbox } from "./FilteredInbox"
 import { TagFilterPanel } from "./TagFilterPanel"
 import { archiveSessionAtom } from "./archiveSessionAtom"
 import { DraftRow } from "./DraftRow"
@@ -82,7 +82,7 @@ export function SessionSidebar({
   const sorted = sortIntoSections(useSessionList(), labels, now)
 
   // The tag filter applies to every section (drafts have no tags and are
-  // left alone); what it hides that needs the user is counted, not lost.
+  // left alone); the filtered inbox reaches what it hides.
   const passes = (session: Session) => shows(labels.get(session.id)?.tags ?? [])
 
   const sections = Object.fromEntries(
@@ -91,10 +91,6 @@ export function SessionSidebar({
       sorted[id].filter(passes),
     ])
   ) as unknown as Record<SectionId, ReadonlyArray<Session>>
-
-  const hiddenAttention = sorted.attention.filter(
-    (session) => !passes(session)
-  ).length
 
   const drafts = [...(useDrafts().byId?.values() ?? [])]
     // Drafts have no tags; the filter leaves them alone, so none go missing.
@@ -302,8 +298,13 @@ export function SessionSidebar({
         {allTags.length > 0 && (tagFilterState.open || isFiltering(filter)) ? (
           <TagFilterPanel tags={allTags} filtering={isFiltering(filter)} />
         ) : null}
-        {isFiltering(filter) && hiddenAttention > 0 ? (
-          <HiddenAttentionNotice count={hiddenAttention} />
+        {/* While filtering, what it hides from the top stays one click away. */}
+        {isFiltering(filter) ? (
+          <FilteredInbox
+            attention={sorted.attention.filter((session) => !passes(session))}
+            pinned={sorted.pinned.filter((session) => !passes(session))}
+            onSelect={onSelect}
+          />
         ) : null}
         <ScrollArea className="min-h-0 flex-1">
           {shownTop.map(renderSection)}
