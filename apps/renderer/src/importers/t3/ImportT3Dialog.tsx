@@ -137,7 +137,7 @@ export function ImportT3Dialog({
         else if (!importing) close()
       }}
     >
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent size="md">
         <DialogHeader>
           <DialogTitle>Import from T3 Code</DialogTitle>
           <DialogDescription>

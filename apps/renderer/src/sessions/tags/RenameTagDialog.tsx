@@ -34,7 +34,7 @@ export function RenameTagDialog() {
         if (!open) setTag(null)
       }}
     >
-      <DialogContent className="sm:max-w-sm">
+      <DialogContent size="sm">
         {tag !== null ? (
           <RenameForm key={tag} tag={tag} onDone={() => setTag(null)} />
         ) : null}

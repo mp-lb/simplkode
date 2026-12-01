@@ -39,7 +39,7 @@ export function ReposDialog() {
         if (!next) setView({ kind: "list" })
       }}
     >
-      <DialogContent className="max-h-[calc(100vh-4rem)] overflow-y-auto sm:max-w-md">
+      <DialogContent size="full">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription className="sr-only">
@@ -56,12 +56,14 @@ export function ReposDialog() {
             <FoundRepoList found={found} />
           </>
         ) : (
-          <RepoForm
-            key={view.repo?.id ?? "new"}
-            repo={view.repo}
-            repos={repos}
-            onDone={() => setView({ kind: "list" })}
-          />
+          <div className="w-full max-w-md">
+            <RepoForm
+              key={view.repo?.id ?? "new"}
+              repo={view.repo}
+              repos={repos}
+              onDone={() => setView({ kind: "list" })}
+            />
+          </div>
         )}
       </DialogContent>
     </Dialog>

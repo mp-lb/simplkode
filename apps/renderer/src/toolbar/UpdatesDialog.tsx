@@ -42,7 +42,7 @@ export function UpdatesDialog() {
       open={openDialog === "updates"}
       onOpenChange={(next) => setOpenDialog(next ? "updates" : null)}
     >
-      <DialogContent>
+      <DialogContent size="sm">
         <DialogHeader>
           <DialogTitle>Updates</DialogTitle>
           <DialogDescription>

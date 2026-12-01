@@ -23,7 +23,7 @@ export function ShortcutsDialog() {
       open={open === "shortcuts"}
       onOpenChange={(next) => setOpen(next ? "shortcuts" : null)}
     >
-      <DialogContent className="sm:max-w-md">
+      <DialogContent size="sm">
         <DialogHeader>
           <DialogTitle>Keyboard shortcuts</DialogTitle>
         </DialogHeader>

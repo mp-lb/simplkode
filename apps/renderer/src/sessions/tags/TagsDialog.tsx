@@ -25,7 +25,7 @@ export function TagsDialog({
         if (!next) onClose()
       }}
     >
-      <DialogContent className="sm:max-w-md">
+      <DialogContent size="sm">
         <DialogHeader>
           <DialogTitle>Tags</DialogTitle>
         </DialogHeader>

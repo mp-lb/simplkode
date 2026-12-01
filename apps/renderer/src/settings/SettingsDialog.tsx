@@ -23,7 +23,10 @@ export function SettingsDialog() {
       open={open === "settings"}
       onOpenChange={(next) => setOpen(next ? "settings" : null)}
     >
-      <DialogContent className="flex h-[min(32rem,calc(100vh-4rem))] gap-0 p-0 sm:max-w-2xl">
+      <DialogContent
+        size="md"
+        className="flex h-[min(32rem,calc(100vh-4rem))] gap-0 overflow-hidden p-0"
+      >
         <SettingsNav value={sectionId} onChange={setSectionId} />
         <div className="flex min-w-0 flex-1 flex-col overflow-y-auto p-6">
           <DialogTitle className="text-sm font-medium">
