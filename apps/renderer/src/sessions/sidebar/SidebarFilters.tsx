@@ -6,10 +6,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { formatKeys } from "../../shortcuts/formatKeys"
-import { shortcuts } from "../../shortcuts/shortcuts"
 import { useShortcut } from "../../shortcuts/useShortcut"
-import { isMac } from "../../shortcuts/isMac"
+import { useShortcutLabel } from "../../shortcuts/useShortcutLabel"
 import { chatSearchAtom } from "./chatSearchAtom"
 import { noTagFilter } from "./tagFilter"
 import { tagFilterAtom } from "./tagFilterAtom"
@@ -39,6 +37,8 @@ export function SidebarFilters({
   }
 
   useShortcut("clearFilters", clear)
+  const clearKeys = useShortcutLabel("clearFilters")
+  const searchKeys = useShortcutLabel("searchChats")
 
   return (
     <div className="flex flex-col gap-2 border-b px-3 py-2">
@@ -49,7 +49,9 @@ export function SidebarFilters({
             type="search"
             data-chat-search
             value={search}
-            placeholder={`Search chats (${isMac() ? "⌘" : "Ctrl"}+F)`}
+            placeholder={
+              searchKeys ? `Search chats (${searchKeys})` : "Search chats"
+            }
             aria-label="Search chats"
             className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
             onChange={(event) => setSearch(event.target.value)}
@@ -78,10 +80,7 @@ export function SidebarFilters({
             </TooltipTrigger>
             <TooltipContent>
               Clear filters
-              <span className="text-muted-foreground">
-                {" "}
-                {formatKeys(shortcuts.clearFilters.keys)[0]?.join(" ")}
-              </span>
+              <span className="text-muted-foreground"> {clearKeys}</span>
             </TooltipContent>
           </Tooltip>
         ) : null}

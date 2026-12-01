@@ -1,19 +1,22 @@
 import { useLayoutEffect, useRef } from "react"
 import { type Options, useHotkeys } from "react-hotkeys-hook"
 import { type ShortcutId, shortcuts } from "./shortcuts"
+import { useShortcutBinding } from "./useShortcutBinding"
 
 /**
- * Runs `callback` on a shortcut, even while typing (every shortcut takes a
- * modifier). Narrow where one fires with `options`, such as `ignoreEventWhen`,
- * or by giving the returned ref to an element so it fires only while focus
- * is inside it.
+ * Runs `callback` on a shortcut, in the scheme that's on; a shortcut the
+ * scheme doesn't have does nothing. Shortcuts with a modifier work even
+ * while typing. Narrow where one fires with `options`, such as
+ * `ignoreEventWhen`, or by giving the returned ref to an element so it
+ * fires only while focus is inside it.
  */
 export function useShortcut<T extends HTMLElement>(
   id: ShortcutId,
   callback: (event: KeyboardEvent) => void,
   options: Options = {}
 ) {
-  const shortcut = shortcuts[id]
+  const binding = useShortcutBinding(id)
+  const whileTyping = "whileTyping" in shortcuts[id] ? false : true
   // The latest callback runs, without registering the keys again.
   const latest = useRef(callback)
   useLayoutEffect(() => {
@@ -21,14 +24,14 @@ export function useShortcut<T extends HTMLElement>(
   })
 
   return useHotkeys<T>(
-    shortcut.keys,
+    binding?.keys ?? "",
     (event) => latest.current(event),
     {
       preventDefault: true,
-      // Every shortcut takes a modifier, so it can work while typing.
-      enableOnFormTags: true,
+      enableOnFormTags: whileTyping,
       ...options,
+      enabled: binding === null ? false : (options.enabled ?? true),
     },
-    []
+    [binding]
   )
 }

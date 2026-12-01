@@ -1,18 +1,22 @@
 import type { FoundRepo, FoundRepos, RepoContent } from "@mp-lb/simplcode-app"
-import { useSetAtom } from "jotai"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { openDialogAtom } from "../toolbar/openDialogAtom"
 import { FoundRepoRow } from "./FoundRepoRow"
 import { useRepoActions } from "./useRepoActions"
 
 /**
  * The repos folder's folders that aren't repos yet: those that can be added
- * first, each with an Add button, and an Add all for them together.
+ * first, each with an Add button, and an Add all for them together. When
+ * the folder doesn't exist, `onChangeFolder` (if given) offers to change it.
  */
-export function FoundRepoList({ found }: { found: FoundRepos | null }) {
+export function FoundRepoList({
+  found,
+  onChangeFolder,
+}: {
+  found: FoundRepos | null
+  onChangeFolder?: () => void
+}) {
   const actions = useRepoActions()
-  const setOpenDialog = useSetAtom(openDialogAtom)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
 
@@ -21,14 +25,19 @@ export function FoundRepoList({ found }: { found: FoundRepos | null }) {
   if (!found.exists)
     return (
       <p className="text-muted-foreground">
-        {found.folder} doesn't exist yet.{" "}
-        <Button
-          variant="link"
-          className="h-auto p-0"
-          onClick={() => setOpenDialog("settings")}
-        >
-          Change the repos folder
-        </Button>
+        {found.folder} doesn't exist yet.
+        {onChangeFolder ? (
+          <>
+            {" "}
+            <Button
+              variant="link"
+              className="h-auto p-0"
+              onClick={onChangeFolder}
+            >
+              Change the repos folder
+            </Button>
+          </>
+        ) : null}
       </p>
     )
 

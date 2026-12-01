@@ -1,5 +1,5 @@
 import { useSetAtom } from "jotai"
-import { Ellipsis, Import, RefreshCw } from "lucide-react"
+import { Bug, Ellipsis, Import, RefreshCw, WandSparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -47,6 +47,14 @@ export function ToolbarOverflowMenu() {
         <DropdownMenuItem onClick={() => setOpenDialog("importT3")}>
           <Import />
           Import from T3 Code
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setOpenDialog("wizard")}>
+          <WandSparkles />
+          Setup wizard
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setOpenDialog("debug")}>
+          <Bug />
+          Debug
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

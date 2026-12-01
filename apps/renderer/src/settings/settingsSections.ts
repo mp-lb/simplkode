@@ -1,6 +1,7 @@
-import { FolderGit2, MessageSquare, Palette } from "lucide-react"
+import { FolderGit2, Keyboard, MessageSquare, Palette } from "lucide-react"
 import { AppearanceSettings } from "./AppearanceSettings"
 import { ChatSettings } from "./ChatSettings"
+import { KeyboardSettings } from "./KeyboardSettings"
 import { ReposSettings } from "./ReposSettings"
 
 /** The settings dialog's sidebar, in order. */
@@ -12,6 +13,12 @@ export const settingsSections = [
     Content: AppearanceSettings,
   },
   { id: "chat", label: "Chat", icon: MessageSquare, Content: ChatSettings },
+  {
+    id: "keyboard",
+    label: "Keyboard",
+    icon: Keyboard,
+    Content: KeyboardSettings,
+  },
   { id: "repos", label: "Repos", icon: FolderGit2, Content: ReposSettings },
 ] as const
 

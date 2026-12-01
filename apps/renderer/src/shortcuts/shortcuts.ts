@@ -1,96 +1,134 @@
-/**
- * How the shortcuts dialog groups a shortcut. Every shortcut works anywhere,
- * even while typing: each takes a modifier, so plain keys always type.
- */
+import type { ShortcutScheme } from "./shortcutSchemes"
+
+/** How the shortcuts dialog groups a shortcut. */
 export type ShortcutArea = "app" | "chats"
 
-type Shortcut = {
+/** A shortcut's keys in one scheme. */
+export type ShortcutBinding = {
   /** react-hotkeys-hook keys; `mod` is ⌘ on macOS and Ctrl elsewhere, `,` separates alternatives. */
   readonly keys: string
   /** How the shortcuts dialog shows the keys, when not `keys` itself. */
   readonly shownKeys?: string
+}
+
+type Shortcut = {
   readonly description: string
   readonly area: ShortcutArea
+  /**
+   * The shortcut's keys in each scheme. A scheme without one doesn't have
+   * the shortcut. Pro has them all.
+   */
+  readonly bindings: { readonly pro: ShortcutBinding } & Partial<
+    Record<ShortcutScheme, ShortcutBinding>
+  >
+  /**
+   * Whether it also works while typing. Shortcuts with a modifier do, so
+   * plain keys always type; a plain-key shortcut must say false.
+   */
+  readonly whileTyping?: false
 }
 
 /** Every keyboard shortcut, so the shortcuts dialog and the handlers agree. */
 export const shortcuts = {
-  newChat: { keys: "mod+n", description: "New chat", area: "app" },
+  newChat: {
+    description: "New chat",
+    area: "app",
+    bindings: { pro: { keys: "mod+n" }, simple: { keys: "mod+n" } },
+  },
   showShortcuts: {
-    keys: "mod+slash",
     description: "Show keyboard shortcuts",
     area: "app",
+    bindings: { pro: { keys: "mod+slash" }, simple: { keys: "mod+slash" } },
   },
-  openRepos: { keys: "mod+g", description: "Open repos", area: "app" },
+  openRepos: {
+    description: "Open repos",
+    area: "app",
+    bindings: { pro: { keys: "mod+g" } },
+  },
   openSettings: {
-    keys: "mod+comma",
     description: "Open settings",
     area: "app",
+    bindings: { pro: { keys: "mod+comma" }, simple: { keys: "mod+comma" } },
   },
-  nextChat: { keys: "mod+j", description: "Next chat", area: "chats" },
-  previousChat: { keys: "mod+k", description: "Previous chat", area: "chats" },
+  toggleDarkMode: {
+    description: "Switch between light and dark",
+    area: "app",
+    bindings: { pro: { keys: "d" } },
+    whileTyping: false,
+  },
+  nextChat: {
+    description: "Next chat",
+    area: "chats",
+    bindings: { pro: { keys: "mod+j" } },
+  },
+  previousChat: {
+    description: "Previous chat",
+    area: "chats",
+    bindings: { pro: { keys: "mod+k" } },
+  },
   nextSection: {
-    keys: "mod+shift+j",
     description: "Next section",
     area: "chats",
+    bindings: { pro: { keys: "mod+shift+j" } },
   },
   previousSection: {
-    keys: "mod+shift+k",
     description: "Previous section",
     area: "chats",
+    bindings: { pro: { keys: "mod+shift+k" } },
   },
   // Not mod+a, which selects all in the message box.
   archiveChat: {
-    keys: "mod+e",
     description: "Archive or unarchive the chat",
     area: "chats",
+    bindings: { pro: { keys: "mod+e" } },
   },
   pinChat: {
-    keys: "mod+p",
     description: "Pin or unpin the chat",
     area: "chats",
+    bindings: { pro: { keys: "mod+p" } },
   },
   // Ctrl on every platform: ⌘M minimises the window on macOS.
   cycleTagFilter: {
-    keys: "ctrl+m",
     description: "Filter by the next tag",
     area: "chats",
+    bindings: { pro: { keys: "ctrl+m" } },
   },
   cycleTagFilterBack: {
-    keys: "ctrl+shift+m",
     description: "Filter by the previous tag",
     area: "chats",
+    bindings: { pro: { keys: "ctrl+shift+m" } },
   },
   filterByTagNumber: {
-    keys: "mod+1,mod+2,mod+3,mod+4,mod+5",
-    shownKeys: "mod+1–5",
     description: "Filter by one of the first five tags",
     area: "chats",
+    bindings: {
+      pro: { keys: "mod+1,mod+2,mod+3,mod+4,mod+5", shownKeys: "mod+1–5" },
+    },
   },
   clearFilters: {
-    keys: "mod+u",
     description: "Clear the filters",
     area: "chats",
+    bindings: { pro: { keys: "mod+u" } },
   },
   searchChats: {
-    keys: "mod+f",
     description: "Search chats",
     area: "chats",
+    bindings: { pro: { keys: "mod+f" }, simple: { keys: "mod+f" } },
   },
   renameChat: {
-    keys: "mod+r",
     description: "Rename the chat",
     area: "chats",
+    bindings: { pro: { keys: "mod+r" } },
   },
   notesChat: {
-    keys: "mod+i",
     description: "Edit the chat's notes",
     area: "chats",
+    bindings: { pro: { keys: "mod+i" } },
   },
   tagChat: {
-    keys: "mod+t",
     description: "Edit the chat's tags",
     area: "chats",
+    bindings: { pro: { keys: "mod+t" } },
   },
 } satisfies Record<string, Shortcut>
 

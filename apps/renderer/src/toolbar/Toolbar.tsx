@@ -6,17 +6,19 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { DebugDialog } from "../debug/DebugDialog"
 import { ReposDialog } from "../repos/ReposDialog"
-import { formatKeys } from "../shortcuts/formatKeys"
 import { ShortcutsDialog } from "../shortcuts/ShortcutsDialog"
 import { newChatAtom } from "../shortcuts/newChatAtom"
-import { type ShortcutId, shortcuts } from "../shortcuts/shortcuts"
+import type { ShortcutId } from "../shortcuts/shortcuts"
+import { useShortcutLabel } from "../shortcuts/useShortcutLabel"
 import { DevBadge } from "./DevBadge"
 import { openDialogAtom } from "./openDialogAtom"
 import { SettingsDialog } from "../settings/SettingsDialog"
 import { ToolbarOverflowMenu } from "./ToolbarOverflowMenu"
 import { UpdateReadyButton } from "./UpdateReadyButton"
 import { UpdatesDialog } from "./UpdatesDialog"
+import { SetupWizardDialog } from "../wizard/SetupWizardDialog"
 
 /**
  * The window's title bar: app-wide things, left-aligned. It's also where the
@@ -71,6 +73,8 @@ export function Toolbar() {
       <ShortcutsDialog />
       <ReposDialog />
       <SettingsDialog />
+      <SetupWizardDialog />
+      <DebugDialog />
     </header>
   )
 }
@@ -86,9 +90,7 @@ function ToolbarButton({
   onClick: () => void
   children: React.ReactNode
 }) {
-  const keys = shortcut
-    ? (formatKeys(shortcuts[shortcut].keys)[0]?.join(" ") ?? "")
-    : ""
+  const keys = useShortcutLabel(shortcut)
 
   return (
     <Tooltip>

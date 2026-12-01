@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 import { isMac } from "../../shortcuts/isMac"
+import { useShortcutBinding } from "../../shortcuts/useShortcutBinding"
 import { TagContextMenu } from "../tags/TagContextMenu"
 import { clickTag, NUMBERED_TAGS } from "./tagFilter"
 import { tagFilterAtom } from "./tagFilterAtom"
@@ -60,6 +61,7 @@ export function TagFilterPanel({
 
   const [searching, setSearching] = useState(false)
   const mod = isMac() ? "⌘" : "Ctrl"
+  const numberKeys = useShortcutBinding("filterByTagNumber") !== null
 
   const onTagClick = (tag: string, event: MouseEvent) =>
     setState((current) => ({
@@ -120,7 +122,9 @@ export function TagFilterPanel({
                     </TooltipTrigger>
                   </TagContextMenu>
                   <TooltipContent>
-                    {index < NUMBERED_TAGS ? `${mod}+${index + 1}. ` : null}
+                    {numberKeys && index < NUMBERED_TAGS
+                      ? `${mod}+${index + 1}. `
+                      : null}
                     {mod}-click to add to selection, shift-click to hide
                   </TooltipContent>
                 </Tooltip>

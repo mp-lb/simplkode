@@ -63,7 +63,10 @@ export function ReposDialog() {
                 setWorktreeView({ kind: "list", repo })
               }
             />
-            <FoundRepoList found={found} />
+            <FoundRepoList
+              found={found}
+              onChangeFolder={() => setOpen("settings")}
+            />
           </>
         ) : (
           <div className="w-full max-w-md">
