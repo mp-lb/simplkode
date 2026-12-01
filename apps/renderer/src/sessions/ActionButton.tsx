@@ -6,7 +6,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 
-/** An icon button for a header, its label in a tooltip. */
+/** An icon button for a header, its label in a tooltip below it. */
 export function ActionButton({
   label,
   onClick,
@@ -30,7 +30,8 @@ export function ActionButton({
       >
         {children}
       </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
+      {/* Below: these buttons sit in headers at the top of the window. */}
+      <TooltipContent side="bottom">{label}</TooltipContent>
     </Tooltip>
   )
 }

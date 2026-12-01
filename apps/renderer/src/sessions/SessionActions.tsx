@@ -92,7 +92,7 @@ export function SessionActions({ id }: { id: SessionId }) {
           >
             <AlarmClock />
           </TooltipTrigger>
-          <TooltipContent>
+          <TooltipContent side="bottom">
             {snoozed && labels?.snoozedUntil
               ? `Snoozed until ${formatWake(labels.snoozedUntil, new Date(now))}`
               : "Snooze"}
