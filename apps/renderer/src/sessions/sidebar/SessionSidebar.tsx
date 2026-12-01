@@ -48,7 +48,7 @@ type SessionSidebarProps = {
   onSelectDraft: (id: string) => void
 }
 
-// Pins first; archived sits at the bottom, out of the way.
+// Pins first; snoozed and archived sit at the bottom, out of the way.
 const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
   { id: "pinned", title: "Pinned" },
   { id: "drafts", title: "Drafts" },
@@ -73,8 +73,9 @@ export function SessionSidebar({
   onSelect,
   onSelectDraft,
 }: SessionSidebarProps) {
-  const { tags: allTags, counts: tagCounts } = useFilterTags()
   const labels = useSessionLabels()
+  const now = useNow((now) => nextWake(labels, now))
+  const { tags: allTags, counts: tagCounts } = useFilterTags(now)
   const [tagFilterState, setTagFilter] = useAtom(tagFilterAtom)
 
   // A picked tag no chat has any more doesn't filter.
@@ -102,7 +103,6 @@ export function SessionSidebar({
   }, [labelsLoaded, stale, allTags, setTagFilter])
 
   const shows = (tags: ReadonlyArray<string>) => matchesTagFilter(tags, filter)
-  const now = useNow((now) => nextWake(labels, now))
 
   const sorted = sortIntoSections(useSessionList(), labels, now)
 
@@ -158,6 +158,10 @@ export function SessionSidebar({
   const shown = SECTIONS.filter(
     ({ id }) => id === "idle" || rows(id).length > 0
   )
+
+  const bottomSection = shown.find(
+    ({ id }) => id === "snoozed" || id === "archived"
+  )?.id
 
   const sectionOf = (id: string | null) =>
     shown.find((section) => id !== null && rows(section.id).includes(id))?.id ??
@@ -300,7 +304,8 @@ export function SessionSidebar({
   const renderSection = ({ id, title }: { id: SectionId; title: string }) => (
     <SidebarSection
       key={id}
-      className={id === "archived" ? "mt-auto" : ""}
+      // Snoozed and archived sit at the bottom, out of the way.
+      className={id === bottomSection ? "mt-auto" : ""}
       title={title}
       count={rows(id).length}
       // A pinned chat that needs attention stays in Pinned; its heading says so.

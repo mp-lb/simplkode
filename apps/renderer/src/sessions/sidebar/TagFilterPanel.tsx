@@ -111,9 +111,12 @@ export function TagFilterPanel({
                       }
                     >
                       {tag}
-                      <span className="tabular-nums opacity-60">
-                        {counts.get(tag)}
-                      </span>
+                      {/* None for a tag only snoozed chats have. */}
+                      {counts.get(tag) ? (
+                        <span className="tabular-nums opacity-60">
+                          {counts.get(tag)}
+                        </span>
+                      ) : null}
                     </TooltipTrigger>
                   </TagContextMenu>
                   <TooltipContent>
@@ -156,7 +159,7 @@ export function TagFilterPanel({
                         >
                           {tag}
                           <CommandShortcut className="tabular-nums">
-                            {counts.get(tag)}
+                            {counts.get(tag) || null}
                           </CommandShortcut>
                         </CommandItem>
                       ))}

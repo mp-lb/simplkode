@@ -1,14 +1,21 @@
 import type { SessionLabels } from "@mp-lb/simplcode-app"
+import { isSnoozed } from "./isSnoozed"
 
-/** How many chats that aren't archived have each tag. */
+/**
+ * How many chats in use have each tag: archived ones are left out (their
+ * tags too), and snoozed ones keep their tags offered but don't count.
+ */
 export function countTags(
-  labels: Iterable<SessionLabels>
+  labels: Iterable<SessionLabels>,
+  now: number
 ): ReadonlyMap<string, number> {
   const counts = new Map<string, number>()
 
   for (const label of labels) {
     if (label.archived) continue
-    for (const tag of label.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1)
+    const counted = isSnoozed(label, now) ? 0 : 1
+    for (const tag of label.tags)
+      counts.set(tag, (counts.get(tag) ?? 0) + counted)
   }
 
   return counts
