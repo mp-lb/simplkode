@@ -772,6 +772,20 @@ const sessionLabels = (_client: SessionsClient, model: ModelChoice) =>
           JSON.stringify(archivedPin),
         );
         yield* app.archive({ id, archived: false });
+        yield* app.markRead({ id, read: true });
+        const read = yield* labelsOf(app);
+        yield* check(
+          "marking read stores when",
+          read.some((l) => l.id === id && l.readAt !== null),
+          JSON.stringify(read),
+        );
+        yield* app.markRead({ id, read: false });
+        const unread = yield* labelsOf(app);
+        yield* check(
+          "marking unread clears it",
+          !unread.some((l) => l.id === id && l.readAt !== null),
+          JSON.stringify(unread),
+        );
         const older = "import-e2e-1" as SessionId;
         const newer = "import-e2e-2" as SessionId;
         yield* app.recordImport({ id: older, source: "t3:e2e" });
@@ -780,7 +794,7 @@ const sessionLabels = (_client: SessionsClient, model: ModelChoice) =>
         yield* check(
           "importing a chat again archives the earlier copy",
           imports.some((l) => l.id === older && l.archived) &&
-            !imports.some((l) => l.id === newer),
+            !imports.some((l) => l.id === newer && l.archived),
           JSON.stringify(imports),
         );
       }),
@@ -846,6 +860,16 @@ const importConversation = (client: SessionsClient, model: ModelChoice) =>
     );
     // Claude itself appends bookkeeping to the original after its turn, so
     // check only that nothing of the new session went there.
+    const listed = yield* client.list().pipe(Stream.runHead);
+    const importedSession =
+      listed._tag === "Some"
+        ? listed.value.find((one) => one.id === id)
+        : undefined;
+    yield* check(
+      "the session list says when the agent last replied",
+      importedSession?.lastReplyAt != null,
+      JSON.stringify(importedSession),
+    );
     yield* check(
       "the original transcript is left to the original session",
       !readFileSync(source, "utf8").includes(id),

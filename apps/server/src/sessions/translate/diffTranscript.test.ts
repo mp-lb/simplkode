@@ -28,6 +28,7 @@ const transcript = (
     access: "full",
     parentId: null,
     takesMessages: true,
+    lastReplyAt: null,
     createdAt: "2026-11-28T00:00:00.000Z",
     updatedAt: "2026-11-28T00:00:00.000Z",
   },

@@ -17,5 +17,10 @@ export const SessionLabels = Schema.Struct({
   pinnedAt: Schema.NullOr(UtcTimestamp),
   /** The user's tags for the session, in the order added. Independent of the other labels. */
   tags: Schema.Array(Tag),
+  /**
+   * When the user last read the session, or null if never: an agent reply
+   * since (the session's `lastReplyAt`) makes it unread.
+   */
+  readAt: Schema.NullOr(UtcTimestamp),
 });
 export type SessionLabels = typeof SessionLabels.Type;

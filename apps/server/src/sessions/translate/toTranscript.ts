@@ -40,6 +40,11 @@ export const toTranscript = (
     undefined,
   );
 
+  const entries = projection.visibleTurnItems.flatMap((row): Entry[] => {
+    const entry = toEntry(row.item, attachmentUrl);
+    return entry === null ? [] : [entry];
+  });
+
   return {
     session: {
       id: SessionId.make(thread.id),
@@ -54,13 +59,14 @@ export const toTranscript = (
       model: toModelChoice(thread.modelSelection),
       access: runtimeModeToAccess(thread.runtimeMode),
       ...toSessionLineage(thread),
+      // As the thread list reports it: when the latest run finished.
+      lastReplyAt: latestRun?.completedAt
+        ? DateTime.formatIso(latestRun.completedAt)
+        : null,
       createdAt: DateTime.formatIso(thread.createdAt),
       updatedAt: DateTime.formatIso(thread.updatedAt),
     },
-    entries: projection.visibleTurnItems.flatMap((row): Entry[] => {
-      const entry = toEntry(row.item, attachmentUrl);
-      return entry === null ? [] : [entry];
-    }),
+    entries,
     requests,
   };
 };

@@ -11,6 +11,7 @@ type Row = {
   readonly archived: number;
   readonly pinnedAt: string | null;
   readonly tags: string;
+  readonly readAt: string | null;
 };
 
 const none = (id: SessionId): SessionLabels => ({
@@ -19,6 +20,7 @@ const none = (id: SessionId): SessionLabels => ({
   archived: false,
   pinnedAt: null,
   tags: [],
+  readAt: null,
 });
 
 /**
@@ -32,7 +34,7 @@ export const makeSessionLabels = Effect.gen(function* () {
 
   const rows = yield* sql<Row>`
     SELECT session_id AS "sessionId", snoozed_until AS "snoozedUntil", archived,
-      pinned_at AS "pinnedAt", tags
+      pinned_at AS "pinnedAt", tags, read_at AS "readAt"
     FROM app_session_labels
   `;
   const all = yield* SubscriptionRef.make<ReadonlyArray<SessionLabels>>(
@@ -42,6 +44,7 @@ export const makeSessionLabels = Effect.gen(function* () {
       archived: row.archived === 1,
       pinnedAt: row.pinnedAt,
       tags: JSON.parse(row.tags) as Array<string>,
+      readAt: row.readAt,
     })),
   );
 
@@ -60,19 +63,21 @@ export const makeSessionLabels = Effect.gen(function* () {
       yield* empty
         ? sql`DELETE FROM app_session_labels WHERE session_id = ${id}`
         : sql`
-            INSERT INTO app_session_labels (session_id, snoozed_until, archived, pinned_at, tags)
+            INSERT INTO app_session_labels (session_id, snoozed_until, archived, pinned_at, tags, read_at)
             VALUES (
               ${id},
               ${labels.snoozedUntil},
               ${labels.archived ? 1 : 0},
               ${labels.pinnedAt},
-              ${JSON.stringify(labels.tags)}
+              ${JSON.stringify(labels.tags)},
+              ${labels.readAt}
             )
             ON CONFLICT (session_id) DO UPDATE SET
               snoozed_until = excluded.snoozed_until,
               archived = excluded.archived,
               pinned_at = excluded.pinned_at,
-              tags = excluded.tags
+              tags = excluded.tags,
+              read_at = excluded.read_at
           `;
       yield* SubscriptionRef.update(all, (labelsNow) => [
         ...labelsNow.filter((other) => other.id !== id),
@@ -113,6 +118,12 @@ export const makeSessionLabels = Effect.gen(function* () {
             }
           : { ...current, pinnedAt: null },
       ),
+    /** Marks a session read now, or unread. */
+    markRead: (id: SessionId, read: boolean) =>
+      update(id, (current) => ({
+        ...current,
+        readAt: read ? new Date().toISOString() : null,
+      })),
     /** Replaces a session's tags, keeping the first of any duplicates. */
     setTags: (id: SessionId, tags: ReadonlyArray<string>) =>
       update(id, (current) => ({ ...current, tags: [...new Set(tags)] })),

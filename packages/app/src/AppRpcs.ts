@@ -30,6 +30,10 @@ export const AppRpcs = RpcGroup.make(
   Rpc.make("pin", {
     payload: { id: SessionId, pinned: Schema.Boolean },
   }),
+  /** Marks a session read (now) or unread. */
+  Rpc.make("markRead", {
+    payload: { id: SessionId, read: Schema.Boolean },
+  }),
   /** Replaces a session's tags. Duplicates are dropped; the other labels are left alone. */
   Rpc.make("setTags", {
     payload: { id: SessionId, tags: Schema.Array(Tag) },

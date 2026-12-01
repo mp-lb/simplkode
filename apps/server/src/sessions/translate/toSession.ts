@@ -19,6 +19,9 @@ export const toSession = (thread: ThreadShell): Session => ({
   model: toModelChoice(thread.modelSelection),
   access: runtimeModeToAccess(thread.runtimeMode),
   ...toSessionLineage(thread),
+  lastReplyAt: thread.latestRunCompletedAt
+    ? DateTime.formatIso(thread.latestRunCompletedAt)
+    : null,
   createdAt: DateTime.formatIso(thread.createdAt),
   updatedAt: DateTime.formatIso(thread.updatedAt),
 });

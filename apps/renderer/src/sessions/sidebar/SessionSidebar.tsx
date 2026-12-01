@@ -12,6 +12,7 @@ import { tagEditorAtom } from "../tags/tagEditorAtom"
 import { useAllTags } from "../tags/useAllTags"
 import { isFiltering, matchesTagFilter, type TagFilter } from "./tagFilter"
 import { tagFilterAtom } from "./tagFilterAtom"
+import { HiddenAttentionNotice } from "./HiddenAttentionNotice"
 import { TagFilterPanel } from "./TagFilterPanel"
 import { archiveSessionAtom } from "./archiveSessionAtom"
 import { DraftRow } from "./DraftRow"
@@ -34,13 +35,13 @@ type SessionSidebarProps = {
   onSelectDraft: (id: string) => void
 }
 
-// The top of the sidebar: always shown, and never filtered by tag.
+// The top of the sidebar, above a divider: what needs the user, then pins.
 const TOP: ReadonlyArray<{ id: SectionId; title: string }> = [
-  { id: "waiting", title: "Waiting for input" },
+  { id: "attention", title: "Needs attention" },
   { id: "pinned", title: "Pinned" },
 ]
 
-// The rest, below a divider, which the tag filter applies to.
+// The rest, below the divider.
 const REST: ReadonlyArray<{ id: SectionId; title: string }> = [
   { id: "drafts", title: "Drafts" },
   { id: "idle", title: "Idle" },
@@ -80,18 +81,20 @@ export function SessionSidebar({
 
   const sorted = sortIntoSections(useSessionList(), labels, now)
 
-  // The tag filter applies to the sections below the divider only.
-  const sections: Record<SectionId, ReadonlyArray<Session>> = {
-    ...sorted,
-    ...Object.fromEntries(
-      REST.map(({ id }) => [
-        id,
-        sorted[id].filter((session) =>
-          shows(labels.get(session.id)?.tags ?? [])
-        ),
-      ])
-    ),
-  }
+  // The tag filter applies to every section (drafts have no tags and are
+  // left alone); what it hides that needs the user is counted, not lost.
+  const passes = (session: Session) => shows(labels.get(session.id)?.tags ?? [])
+
+  const sections = Object.fromEntries(
+    (Object.keys(sorted) as Array<SectionId>).map((id) => [
+      id,
+      sorted[id].filter(passes),
+    ])
+  ) as unknown as Record<SectionId, ReadonlyArray<Session>>
+
+  const hiddenAttention = sorted.attention.filter(
+    (session) => !passes(session)
+  ).length
 
   const drafts = [...(useDrafts().byId?.values() ?? [])]
     // Drafts have no tags; the filter leaves them alone, so none go missing.
@@ -294,15 +297,17 @@ export function SessionSidebar({
       className="group/chats w-full border-r-0 bg-background outline-none"
     >
       <SidebarContent className="gap-0 overflow-hidden">
+        {/* Filters the whole sidebar. Open while it filters: clearing is the
+            only way to close it. */}
+        {allTags.length > 0 && (tagFilterState.open || isFiltering(filter)) ? (
+          <TagFilterPanel tags={allTags} filtering={isFiltering(filter)} />
+        ) : null}
+        {isFiltering(filter) && hiddenAttention > 0 ? (
+          <HiddenAttentionNotice count={hiddenAttention} />
+        ) : null}
         <ScrollArea className="min-h-0 flex-1">
           {shownTop.map(renderSection)}
           {shownTop.length > 0 ? <div className="mt-2 border-t" /> : null}
-          {/* Tops the filtered half. Open while it filters: clearing is the
-              only way to close it. */}
-          {allTags.length > 0 &&
-          (tagFilterState.open || isFiltering(filter)) ? (
-            <TagFilterPanel tags={allTags} filtering={isFiltering(filter)} />
-          ) : null}
           {shownRest.map(renderSection)}
         </ScrollArea>
       </SidebarContent>

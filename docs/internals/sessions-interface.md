@@ -161,6 +161,8 @@ Everything about chats lives in one data folder: `~/Documents/Simplcode` for the
 - Logs, caches, settings and secrets stay in the server's home in the app's config folder: they're the machine's, not the chats'.
 - Don't sync the data folder with a cloud sync tool while the app runs: a live SQLite file can be corrupted that way.
 
+Sessions report `lastReplyAt`: when the agent last finished a turn (its latest run's end), for clients that track what the user has read.
+
 ## Importing
 
 `import` takes `{ transcript, model, title?, access? }`, where `transcript` is the path of a Claude Code transcript (`<session id>.jsonl`), and returns a new, idle session that carries the conversation on. Only Claude for now. It knows nothing about where the transcript came from: the [T3 Code importer](app.md#importing-from-t3-code) is one client of it.

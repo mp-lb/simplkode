@@ -21,6 +21,8 @@ export const Session = Schema.Struct({
    * (such as Claude's Agent tool), which only its provider drives.
    */
   takesMessages: Schema.Boolean,
+  /** When the agent last finished a turn (replied, asked, or stopped), or null if it never has. */
+  lastReplyAt: Schema.NullOr(Schema.String),
   createdAt: Schema.String,
   updatedAt: Schema.String,
 });

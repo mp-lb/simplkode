@@ -10,6 +10,8 @@ import {
   Pencil,
   Pin,
   PinOff,
+  Mail,
+  MailOpen,
   Sun,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -31,6 +33,7 @@ import { callSessions } from "../../server/callSessions"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
 import { formatWake } from "./formatWake"
 import { isSnoozed } from "./isSnoozed"
+import { isUnread } from "./isUnread"
 import { snoozeChoices } from "./snoozeChoices"
 import { Spinner } from "@/components/Spinner"
 
@@ -60,6 +63,7 @@ export function SessionRow({
   const snoozed = isSnoozed(labels, now)
   const archived = labels?.archived === true
   const pinned = labels?.pinnedAt != null
+  const unread = isUnread(session, labels)
 
   const snooze = (until: Date | null) => {
     if (connection)
@@ -69,6 +73,11 @@ export function SessionRow({
           until: until?.toISOString() ?? null,
         })
       )
+  }
+
+  const markRead = (read: boolean) => {
+    if (connection)
+      void callSessions(connection.app.markRead({ id: session.id, read }))
   }
 
   const pin = (value: boolean) => {
@@ -98,6 +107,12 @@ export function SessionRow({
           snoozed && "pr-20!"
         )}
       >
+        {unread ? (
+          <span
+            aria-label="Unread"
+            className="size-1.5 shrink-0 rounded-full bg-primary"
+          />
+        ) : null}
         {hasDraft ? (
           <Pencil
             aria-label="Reply drafted"
@@ -163,6 +178,17 @@ export function SessionRow({
                 Wake now
               </DropdownMenuItem>
             ) : null}
+            {unread ? (
+              <DropdownMenuItem onClick={() => markRead(true)}>
+                <MailOpen />
+                Mark as read
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem onClick={() => markRead(false)}>
+                <Mail />
+                Mark as unread
+              </DropdownMenuItem>
+            )}
             {pinned ? (
               <DropdownMenuItem onClick={() => pin(false)}>
                 <PinOff />

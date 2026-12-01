@@ -42,7 +42,7 @@ export function useCollapsedSections() {
   const collapsed: ReadonlySet<SectionId> = new Set(
     (
       [
-        "waiting",
+        "attention",
         "pinned",
         "drafts",
         "idle",

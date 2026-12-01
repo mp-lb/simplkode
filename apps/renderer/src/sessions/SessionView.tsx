@@ -5,6 +5,7 @@ import { type ReactNode, useState } from "react"
 import { chatWidthAtom } from "../settings/chatWidthAtom"
 import { chatWidths } from "../settings/chatWidths"
 import { SessionActions } from "./SessionActions"
+import { useMarkRead } from "./useMarkRead"
 import { SessionComposer } from "./SessionComposer"
 import { SessionTranscript } from "./SessionTranscript"
 import { SessionTags } from "./tags/SessionTags"
@@ -35,6 +36,7 @@ export function SessionView({
   headerEnd,
 }: SessionViewProps) {
   const transcript = useTranscript(id)
+  useMarkRead(id, transcript?.session.lastReplyAt ?? null)
   const { respond, responding } = useRespond(id)
   const [error, setError] = useState<string | null>(null)
   const request = transcript?.requests[0]

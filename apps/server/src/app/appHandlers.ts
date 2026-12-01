@@ -16,6 +16,7 @@ export const appHandlers = (deps: {
     snooze: ({ id, until }) => deps.labels.snooze(id, until),
     archive: ({ id, archived }) => deps.labels.archive(id, archived),
     pin: ({ id, pinned }) => deps.labels.pin(id, pinned),
+    markRead: ({ id, read }) => deps.labels.markRead(id, read),
     setTags: ({ id, tags }) => deps.labels.setTags(id, tags),
     drafts: () => deps.drafts.changes,
     saveDraft: ({ id, content }) => deps.drafts.save(id, content),
@@ -23,6 +24,8 @@ export const appHandlers = (deps: {
     recordImport: ({ id, source }) =>
       Effect.gen(function* () {
         const earlier = yield* deps.imports.record(id, source);
+        // Its history is old news: an imported chat starts read.
+        yield* deps.labels.markRead(id, true);
         yield* Effect.forEach(
           earlier,
           (old) => deps.labels.archive(old, true),
