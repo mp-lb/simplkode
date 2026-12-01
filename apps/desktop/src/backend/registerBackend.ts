@@ -10,8 +10,11 @@ import { startBackend } from "./startBackend";
  */
 export const registerBackend = async () => {
   const backend = await startBackend({
-    // Development runs the server from source; Electron's Node strips types.
-    entry: join(__dirname, "../../server/src/simplcode/main.ts"),
+    // The packaged app runs the bundled server (tsup.config.ts); development
+    // runs it from source, as Electron's Node strips types.
+    entry: app.isPackaged
+      ? join(__dirname, "server.mjs")
+      : join(__dirname, "../../server/src/simplcode/main.ts"),
     home: join(app.getPath("userData"), "server"),
     // ~/Documents/Simplcode, or ~/Documents/Simplcode Dev for a dev build.
     dataDir: join(app.getPath("documents"), app.getName()),
