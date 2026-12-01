@@ -8,7 +8,7 @@ type Sections = Record<SectionId, ReadonlyArray<Session>>
 
 /**
  * Sorts sessions into the sidebar's sections: archived first, then snoozed,
- * needing attention (waiting on the user, or unread), pinned, working (the
+ * pinned, needing attention (waiting on the user, or unread), working (the
  * agent is running), and the rest are idle. `sessions` arrive most recently active first, and keep that
  * order, except pinned sessions, which keep the order they were pinned in,
  * and snoozed ones, which wake soonest first.
@@ -32,15 +32,16 @@ export function sortIntoSections(
   for (const session of sessions) {
     const label = labels.get(session.id)
 
-    // Attention comes before pinned: a chat that needs the user shows there.
+    // A pin is where the user put a chat, so it beats sorting by state:
+    // pinned chats stay in Pinned even when they need attention.
     const section: SectionId = label?.archived
       ? "archived"
       : isSnoozed(label, now)
         ? "snoozed"
-        : needsAttention(session, label)
-          ? "attention"
-          : label?.pinnedAt
-            ? "pinned"
+        : label?.pinnedAt
+          ? "pinned"
+          : needsAttention(session, label)
+            ? "attention"
             : session.status === "running"
               ? "working"
               : "idle"

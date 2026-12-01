@@ -96,7 +96,7 @@ describe("sortIntoSections", () => {
     expect(ids(sections.working)).toEqual([])
   })
 
-  it("puts a waiting session in attention, even when pinned, but not when snoozed", () => {
+  it("keeps a pinned session in pinned even when it needs attention, and a snoozed one in snoozed", () => {
     const sections = sortIntoSections(
       [session("pinned", "waiting"), session("snoozed", "waiting")],
       new Map([
@@ -106,8 +106,8 @@ describe("sortIntoSections", () => {
       now
     )
 
-    expect(ids(sections.attention)).toEqual(["pinned"])
-    expect(ids(sections.pinned)).toEqual([])
+    expect(ids(sections.pinned)).toEqual(["pinned"])
+    expect(ids(sections.attention)).toEqual([])
     expect(ids(sections.snoozed)).toEqual(["snoozed"])
   })
 

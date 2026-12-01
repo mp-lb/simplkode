@@ -15,12 +15,15 @@ import { cn } from "@/lib/utils"
 export function SidebarSection({
   title,
   count,
+  alert = false,
   collapsed,
   onToggle,
   children,
 }: {
   title: string
   count: number
+  /** Marks the heading while something in it needs the user. */
+  alert?: boolean
   collapsed: boolean
   onToggle: () => void
   children: ReactNode
@@ -34,7 +37,13 @@ export function SidebarSection({
         className="w-full cursor-pointer gap-1 hover:text-sidebar-foreground"
       >
         {title}
-        <span className="ml-auto tabular-nums">{count}</span>
+        {alert ? (
+          <span
+            aria-label="Something here needs attention"
+            className="ml-auto size-1.5 rounded-full bg-primary"
+          />
+        ) : null}
+        <span className={cn("tabular-nums", !alert && "ml-auto")}>{count}</span>
         <ChevronDown
           className={cn("transition-transform", collapsed && "-rotate-90")}
         />

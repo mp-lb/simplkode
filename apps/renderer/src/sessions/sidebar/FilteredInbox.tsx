@@ -19,14 +19,19 @@ import {
 export function FilteredInbox({
   attention,
   pinned,
+  pinnedNeedingAttention,
   onSelect,
 }: {
   /** Every chat that needs attention. */
   attention: ReadonlyArray<Session>
   /** Every pinned chat. */
   pinned: ReadonlyArray<Session>
+  /** How many pinned chats need attention: they count, though listed as pinned. */
+  pinnedNeedingAttention: number
   onSelect: (id: SessionId) => void
 }) {
+  const needingAttention = attention.length + pinnedNeedingAttention
+
   return (
     <div className="border-b">
       <DropdownMenu>
@@ -39,10 +44,10 @@ export function FilteredInbox({
           }
         >
           <span className="flex-1">Needs attention & pinned</span>
-          {attention.length > 0 ? (
+          {needingAttention > 0 ? (
             <>
               <span className="text-sidebar-foreground tabular-nums">
-                {attention.length}
+                {needingAttention}
               </span>
               <span
                 aria-label="Something needs attention"

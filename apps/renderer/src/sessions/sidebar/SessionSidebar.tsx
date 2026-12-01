@@ -17,6 +17,7 @@ import { TagFilterPanel } from "./TagFilterPanel"
 import { archiveSessionAtom } from "./archiveSessionAtom"
 import { DraftRow } from "./DraftRow"
 import { SessionRow } from "./SessionRow"
+import { needsAttention } from "./needsAttention"
 import { SidebarSection } from "./SidebarSection"
 import { useCollapsedSections } from "./useCollapsedSections"
 import { useNow } from "./useNow"
@@ -242,6 +243,13 @@ export function SessionSidebar({
       key={id}
       title={title}
       count={rows(id).length}
+      // A pinned chat that needs attention stays in Pinned; its heading says so.
+      alert={
+        id === "pinned" &&
+        sections.pinned.some((session) =>
+          needsAttention(session, labels.get(session.id))
+        )
+      }
       collapsed={!isOpen(id)}
       onToggle={() => toggleSection(id)}
     >
@@ -294,6 +302,11 @@ export function SessionSidebar({
         {isFiltering(filter) ? (
           <FilteredInbox
             attention={sorted.attention}
+            pinnedNeedingAttention={
+              sorted.pinned.filter((session) =>
+                needsAttention(session, labels.get(session.id))
+              ).length
+            }
             pinned={sorted.pinned}
             onSelect={onSelect}
           />

@@ -71,7 +71,7 @@ At the top come chats that **need attention**, then **pinned** chats, then the r
 | Snoozed         | Sessions whose snooze hasn't ended, even if running                 | Soonest to wake first           |
 | Archived        | Archived sessions, even if running                                  | Most recently active first      |
 
-A session goes to the first section that fits, in the order archived, snoozed, needs attention, pinned, working, idle. The sidebar wakes itself when the next snooze ends, so the session moves back without a refresh.
+A session goes to the first section that fits, in the order archived, snoozed, pinned, needs attention, working, idle. A pin is where the user put a chat, so it beats sorting by state: a pinned chat never moves, its row shows when it needs attention, and the Pinned heading gets a dot while any of its chats do; the filter's shortcut count includes them too. The sidebar wakes itself when the next snooze ends, so the session moves back without a refresh.
 
 ### Read and unread
 
