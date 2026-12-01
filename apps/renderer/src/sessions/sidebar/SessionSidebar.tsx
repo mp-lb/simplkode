@@ -326,10 +326,11 @@ export function SessionSidebar({
         {tagFilterState.open || isFiltering(filter) ? (
           <TagFilterPanel tags={allTags} counts={tagCounts} />
         ) : null}
-        {/* While filtering, the inbox and pins stay one click away. */}
+        {/* While filtering, chats needing attention stay one click away. */}
         {isFiltering(filter) ? (
           <FilteredInbox
-            attention={sorted.idle
+            // Pinned ones too; snoozed and archived ones can wait.
+            attention={[...sorted.pinned, ...sorted.idle]
               .filter((session) =>
                 needsAttention(session, labels.get(session.id))
               )
@@ -339,12 +340,6 @@ export function SessionSidebar({
                   Number(b.status === "waiting") -
                   Number(a.status === "waiting")
               )}
-            pinnedNeedingAttention={
-              sorted.pinned.filter((session) =>
-                needsAttention(session, labels.get(session.id))
-              ).length
-            }
-            pinned={sorted.pinned}
             onSelect={onSelect}
           />
         ) : null}
