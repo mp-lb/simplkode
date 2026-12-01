@@ -122,13 +122,22 @@ export const make = Effect.gen(function* () {
     milliseconds: Duration.toMillis(DESKTOP_BOOTSTRAP_TTL),
   });
 
-  const isDesktopBootstrapToken = Effect.fnUntraced(function* (credential: string) {
-    const expected = config.desktopBootstrapToken;
+  const matches = (credential: string, expected: string | undefined) => {
     if (expected === undefined || expected.length === 0) return false;
-    if (DateTime.isGreaterThanOrEqualTo(yield* DateTime.now, bootstrapExpiresAt)) return false;
     const given = utf8(credential);
     const wanted = utf8(expected);
     return given.length === wanted.length && Mac.timingSafeEqual(given, wanted);
+  };
+
+  // Simplcode: in browser development (web mode with a Vite URL), the renderer signs in with
+  // SIMPLCODE_DEV_AUTH_TOKEN, a fixed local secret that doesn't expire.
+  const devAuthToken =
+    config.devAuthToken === undefined ? undefined : Redacted.value(config.devAuthToken);
+
+  const isDesktopBootstrapToken = Effect.fnUntraced(function* (credential: string) {
+    if (matches(credential, devAuthToken)) return true;
+    if (DateTime.isGreaterThanOrEqualTo(yield* DateTime.now, bootstrapExpiresAt)) return false;
+    return matches(credential, config.desktopBootstrapToken);
   });
 
   const exchangeBootstrapCredentialForAccessToken: EnvironmentAuth["Service"]["exchangeBootstrapCredentialForAccessToken"] =

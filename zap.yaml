@@ -2,7 +2,7 @@ project: simplcode
 profiles:
   default:
     env-files: [.env.local, .env]
-    services: [renderer]
+    services: [server, renderer]
   desktop:
     env-files: [.env.local, .env]
     services: [renderer, desktop]
@@ -12,11 +12,15 @@ profiles:
 homepage: http://localhost:${RENDERER_PORT}
 ports:
   - RENDERER_PORT
+  - SERVER_PORT
   - LANDING_PAGE_PORT
 links:
   - name: landing-page
     url: http://localhost:${LANDING_PAGE_PORT}
 native:
+  server:
+    cmd: pnpm --filter @mp-lb/simplcode-server dev --port ${SERVER_PORT} --renderer-url http://localhost:${RENDERER_PORT}
+    env: "*"
   renderer:
     cmd: pnpm --filter @mp-lb/simplcode-renderer dev --host 0.0.0.0 --port ${RENDERER_PORT} --strictPort
     env: "*"
@@ -60,6 +64,11 @@ tasks:
   setup:
     cmds:
       - pnpm install
+      - zap task dev-token
+  dev-token:
+    desc: Create the browser dev sign-in token in .env if it's missing
+    cmds:
+      - grep -q '^VITE_SIMPLCODE_DEV_AUTH_TOKEN=' .env 2>/dev/null || echo "VITE_SIMPLCODE_DEV_AUTH_TOKEN=$(openssl rand -hex 32)" >> .env
   build:
     cmds:
       - pnpm build
@@ -94,3 +103,4 @@ tasks:
     cmds:
       - pnpm install
       - cp "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.env" . 2>/dev/null || true
+      - zap task dev-token

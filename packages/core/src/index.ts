@@ -7,3 +7,4 @@ export {
   type BuildInfo,
   type DevBuildInfo,
 } from "./buildInfoSchema";
+export { exchangeBootstrapToken } from "./exchangeBootstrapToken";

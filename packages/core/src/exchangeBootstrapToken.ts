@@ -6,10 +6,14 @@ const bootstrapTokenType =
 
 const accessTokenType = "urn:ietf:params:oauth:token-type:access_token";
 
-/** Trades the bootstrap token for a bearer token the renderer can use. */
+/**
+ * Trades a sign-in token (the desktop app's one-time bootstrap token, or the
+ * browser dev token) for a bearer token the renderer can use.
+ */
 export const exchangeBootstrapToken = async (
   httpBaseUrl: string,
   token: string,
+  clientLabel: string,
 ) => {
   const response = await fetch(`${httpBaseUrl}/oauth/token`, {
     method: "POST",
@@ -19,7 +23,7 @@ export const exchangeBootstrapToken = async (
       subject_token: token,
       subject_token_type: bootstrapTokenType,
       requested_token_type: accessTokenType,
-      client_label: "Simplcode desktop",
+      client_label: clientLabel,
     }),
   });
 

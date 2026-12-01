@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import type { Writable } from "node:stream";
-import { exchangeBootstrapToken } from "./exchangeBootstrapToken";
+import { exchangeBootstrapToken } from "@mp-lb/simplcode-core";
 import { findFreePort } from "./findFreePort";
 import { renderBootstrap } from "./renderBootstrap";
 import { waitForServer } from "./waitForServer";
@@ -47,7 +47,7 @@ export const startBackend = async (input: {
   );
 
   const bearerToken = Promise.race([waitForServer(httpBaseUrl), exited]).then(
-    () => exchangeBootstrapToken(httpBaseUrl, token),
+    () => exchangeBootstrapToken(httpBaseUrl, token, "Simplcode desktop"),
   );
 
   // Logged here; the renderer sees the rejection when it asks for the token.

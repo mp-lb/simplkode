@@ -163,7 +163,7 @@ Read `fm read shad.md --store mp-lb/augmentations` for registry installation and
 
 This project uses Electron. Keep main-process, preload and renderer responsibilities separate. Preserve `nodeIntegration: false`, `contextIsolation: true`, and sandboxing; expose narrow validated preload APIs instead of raw IPC.
 
-The window loads the bundled renderer from `dist/renderer` when packaged, and `DESKTOP_DEV_URL` (the renderer's Vite dev server, set in `.env.local`) in development. There is no hosted frontend, so no offline recovery page is needed. The default Zap profile runs only the renderer; the `desktop` profile (`zap --profile desktop up`) also runs a local Electron dev build. A source build does not refresh an already packaged app: use the configured packaging task and verify the packaged result.
+The window loads the bundled renderer from `dist/renderer` when packaged, and `DESKTOP_DEV_URL` (the renderer's Vite dev server, set in `.env.local`) in development. There is no hosted frontend, so no offline recovery page is needed. The default Zap profile runs the app in a browser (see Local development); the `desktop` profile (`zap --profile desktop up`) runs a local Electron dev build instead. A source build does not refresh an already packaged app: use the configured packaging task and verify the packaged result.
 
 Local unsigned packaging, signing and release distribution are different operations. Follow the project's delivery instructions for releases, authentication handoff, offline recovery and updates.
 
@@ -191,11 +191,15 @@ ArcNet's managed `.github/workflows/release-desktop.yaml` builds signed and nota
 
 There is no local dev instance to keep running. The normal loop is: make changes, validate them, commit and push to `main`. Every push releases the desktop app (see Releases), and the installed Simplcode offers the update. That is how changes reach the user.
 
-The Electron dev build still exists (`zap --profile desktop up`, with its own data in `~/Documents/Simplcode Dev`), but don't start it unless the user asks. The default Zap profile runs only the renderer's Vite server, which shows nothing useful on its own.
+### Browser development
+
+`zap up` runs Simplcode in a browser: the `server` service (`apps/server/scripts/dev/serveBrowserDev.ts`) and the renderer's Vite server. Open the Zap homepage. Without Electron, the renderer uses a stand-in bridge (`apps/renderer/src/browserDev/`) that connects to that server and signs in with `VITE_SIMPLCODE_DEV_AUTH_TOKEN`, a random local secret in the ignored `.env` (`zap task dev-token` creates it; `setup` and `worktree-setup` run it). The token stops other web pages from driving the local server, which runs agents. Chats live in `~/Documents/Simplcode Dev` (`Simplcode Dev (<instance>)` for other Zap instances). Renderer changes hot-reload; server changes need `zap restart server`. Neither touches the installed app.
+
+The Electron dev build still exists (`zap --profile desktop up`, sharing that data folder), but don't start it unless the user asks, and never alongside `server`: both would lock the same data.
 
 ### Test against your own server
 
-Start your own server with `apps/server/scripts/dev/startDevServer.ts` (a temporary home and its own port), and point a browser (`agent-browser start`) at the renderer's dev server with a stand-in `window.simplcode` bridge (`build`, `server`, `updater` and `titleBar`). The end-to-end checks do the same: `pnpm --filter @mp-lb/simplcode-server e2e`, narrowed with `E2E_SCENARIOS`.
+For automated checks, start a throwaway server with `apps/server/scripts/dev/startDevServer.ts` (a temporary home and its own port), as the end-to-end checks do: `pnpm --filter @mp-lb/simplcode-server e2e`, narrowed with `E2E_SCENARIOS`.
 
 ### Moving chats from the dev build
 
