@@ -21,6 +21,7 @@ export const shortcuts = {
     description: "Show keyboard shortcuts",
     area: "app",
   },
+  openRepos: { keys: "mod+g", description: "Open repos", area: "app" },
   openSettings: {
     keys: "mod+comma",
     description: "Open settings",

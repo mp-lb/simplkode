@@ -80,7 +80,7 @@ The schema only checks the shape. Saving applies the business rules and fails wi
 | `saveRepo`   | Creates or replaces a repo, or fails with a `RepoError`. |
 | `deleteRepo` | Deletes a repo.                                          |
 
-The toolbar's repos button, next to keyboard shortcuts, opens the repos dialog (`apps/renderer/src/repos/`), a full-size dialog: the repos as cards in a grid, sorted by slug, where clicking one edits it. Each card shows the slug, local path and tags, and always has room for three rows of tags; a card with more grows, and the others in its row stretch to match (`RepoCard.tsx`) (Delete asks once more) and **Add repo** adds one. Its tags use the same field as a session's tag editor. Repos aren't linked to sessions yet.
+The toolbar's repos button, next to keyboard shortcuts, or `mod+g` opens the repos dialog (`apps/renderer/src/repos/`), a full-size dialog: the repos as cards in a grid, sorted by slug, where clicking one edits it. Each card shows the slug, local path and tags, and always has room for three rows of tags; a card with more grows, and the others in its row stretch to match (`RepoCard.tsx`) (Delete asks once more) and **Add repo** adds one. Its tags use the same field as a session's tag editor. Repos aren't linked to sessions yet.
 
 ### Repo types and Git
 
@@ -148,7 +148,7 @@ A toolbar runs across the top of the window, and it is also the title bar: the w
 Shortcuts use [react-hotkeys-hook](https://react-hotkeys-hook.vercel.app). `mod` is ⌘ on macOS and Ctrl elsewhere. Every shortcut is listed once, in `apps/renderer/src/shortcuts/shortcuts.ts`, which both the handlers and the shortcuts dialog read; add new ones there.
 
 - **Chats**: `mod+j`/`mod+k` move to the next and previous chat (into collapsed sections too, which show as open while one of their chats is selected); `mod+shift+j`/`mod+shift+k` move between sections; `mod+e` archives the selected chat or unarchives it (not `mod+a`, which selects all in the message box); `mod+p` pins or unpins it; `mod+t` edits its tags; `mod+i` edits its notes; `mod+r` renames it in its header, where the title becomes a field as wide as its text (up to `max-w-sm`), with a green confirm and a cancel button (Enter confirms, Escape cancels; `sessions/title/SessionHeading.tsx`); `ctrl+m` (Ctrl everywhere, as ⌘M minimises on macOS) cycles the tag filter like tabs, opening it: hidden tags are cleared, several shown tags narrow to the first of them, one moves to the next (wrapping round), and none starts at the first tag; `ctrl+shift+m` cycles backwards. Cycling covers every tag, so it brings overflow tags out one by one. `mod+1` to `mod+5` pick the tag with that number, as a click on it does.
-- **App**: new chat (`mod+n`), show shortcuts (`mod+/`), settings (`mod+,`).
+- **App**: new chat (`mod+n`), show shortcuts (`mod+/`), repos (`mod+g`), settings (`mod+,`).
 - Every shortcut works while typing, but not behind a dialog.
 
 ## Importing from T3 Code

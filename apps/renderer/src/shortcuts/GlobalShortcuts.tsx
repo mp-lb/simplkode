@@ -36,6 +36,7 @@ export function GlobalShortcuts({ onNewChat }: { onNewChat: () => void }) {
   })
 
   useShortcut("showShortcuts", () => setOpenDialog("shortcuts"))
+  useShortcut("openRepos", () => setOpenDialog("repos"))
   useShortcut("openSettings", () => setOpenDialog("settings"))
   useTypeToCompose()
 

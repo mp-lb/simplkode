@@ -52,7 +52,11 @@ export function Toolbar() {
       >
         <Keyboard />
       </ToolbarButton>
-      <ToolbarButton label="Repos" onClick={() => setOpenDialog("repos")}>
+      <ToolbarButton
+        label="Repos"
+        shortcut="openRepos"
+        onClick={() => setOpenDialog("repos")}
+      >
         <FolderGit2 />
       </ToolbarButton>
       <ToolbarButton
