@@ -7,6 +7,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandShortcut,
 } from "@/components/ui/command"
 import {
   Popover,
@@ -36,9 +37,12 @@ import { tagFilterAtom } from "./tagFilterAtom"
  */
 export function TagFilterPanel({
   tags,
+  counts,
 }: {
   /** Most used first (rankTags). */
   tags: ReadonlyArray<string>
+  /** How many chats have each tag, shown after it. */
+  counts: ReadonlyMap<string, number>
 }) {
   const [state, setState] = useAtom(tagFilterAtom)
   const included = state.included.filter((tag) => tags.includes(tag))
@@ -115,6 +119,9 @@ export function TagFilterPanel({
                       }
                     >
                       {tag}
+                      <span className="tabular-nums opacity-60">
+                        {counts.get(tag)}
+                      </span>
                     </TooltipTrigger>
                   </TagContextMenu>
                   <TooltipContent>
@@ -156,6 +163,9 @@ export function TagFilterPanel({
                           }}
                         >
                           {tag}
+                          <CommandShortcut className="tabular-nums">
+                            {counts.get(tag)}
+                          </CommandShortcut>
                         </CommandItem>
                       ))}
                     </CommandList>

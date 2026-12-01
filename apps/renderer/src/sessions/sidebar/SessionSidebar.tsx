@@ -68,7 +68,7 @@ export function SessionSidebar({
   onSelect,
   onSelectDraft,
 }: SessionSidebarProps) {
-  const allTags = useFilterTags()
+  const { tags: allTags, counts: tagCounts } = useFilterTags()
   const labels = useSessionLabels()
   const [tagFilterState, setTagFilter] = useAtom(tagFilterAtom)
 
@@ -324,7 +324,7 @@ export function SessionSidebar({
         {/* Filters the whole sidebar. Open while it filters: clearing is the
             only way to close it. */}
         {tagFilterState.open || isFiltering(filter) ? (
-          <TagFilterPanel tags={allTags} />
+          <TagFilterPanel tags={allTags} counts={tagCounts} />
         ) : null}
         {/* While filtering, the inbox and pins stay one click away. */}
         {isFiltering(filter) ? (

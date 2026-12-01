@@ -1,7 +1,7 @@
 import type { SessionLabels } from "@mp-lb/simplcode-app"
 import type { SessionId } from "@mp-lb/simplcode-sessions"
 import { describe, expect, it } from "vitest"
-import { rankTags } from "./rankTags"
+import { countTags, rankTags } from "./rankTags"
 
 const label = (tags: string[], archived = false): SessionLabels => ({
   id: "s" as SessionId,
@@ -13,19 +13,30 @@ const label = (tags: string[], archived = false): SessionLabels => ({
   notes: "",
 })
 
+describe("countTags", () => {
+  it("counts the chats with each tag, leaving out archived ones", () => {
+    const counts = countTags([
+      label(["a", "b"]),
+      label(["a"]),
+      label(["a", "old"], true),
+    ])
+
+    expect([...counts]).toEqual([
+      ["a", 2],
+      ["b", 1],
+    ])
+  })
+})
+
 describe("rankTags", () => {
   it("puts the most used tags first, then sorts alphabetically", () => {
-    expect(
-      rankTags([
-        label(["wip", "bug"]),
-        label(["wip"]),
-        label(["api", "bug"]),
-        label(["zed"]),
-      ])
-    ).toEqual(["bug", "wip", "api", "zed"])
-  })
+    const counts = countTags([
+      label(["wip", "bug"]),
+      label(["wip"]),
+      label(["api", "bug"]),
+      label(["zed"]),
+    ])
 
-  it("leaves out archived chats", () => {
-    expect(rankTags([label(["old"], true), label(["new"])])).toEqual(["new"])
+    expect(rankTags(counts)).toEqual(["bug", "wip", "api", "zed"])
   })
 })
