@@ -10,7 +10,6 @@ import {
   Sun,
   Tag,
 } from "lucide-react"
-import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -28,6 +27,7 @@ import {
 } from "@/components/ui/tooltip"
 import { callSessions } from "../server/callSessions"
 import { useSessionsConnection } from "../server/useSessionsConnection"
+import { ActionButton } from "./ActionButton"
 import { useSessionLabels } from "./data/useSessionLabels"
 import { archiveSessionAtom } from "./sidebar/archiveSessionAtom"
 import { formatWake } from "./sidebar/formatWake"
@@ -144,33 +144,5 @@ export function SessionActions({ id }: { id: SessionId }) {
         {archived ? <ArchiveRestore /> : <Archive />}
       </ActionButton>
     </div>
-  )
-}
-
-function ActionButton({
-  label,
-  onClick,
-  children,
-}: {
-  label: string
-  onClick: () => void
-  children: ReactNode
-}) {
-  return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            aria-label={label}
-            onClick={onClick}
-          />
-        }
-      >
-        {children}
-      </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
-    </Tooltip>
   )
 }

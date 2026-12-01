@@ -10,6 +10,7 @@ import { supportedAccess } from "./access/supportedAccess"
 import { MessageComposer } from "./composer/MessageComposer"
 import { SaveDefaultsBanner } from "./SaveDefaultsBanner"
 import { useProviders } from "./data/useProviders"
+import { DraftHeader, type DraftLabels } from "./drafts/DraftHeader"
 import { draftIds } from "./drafts/draftIds"
 import { useDrafts } from "./drafts/useDrafts"
 import { useSaveDraft } from "./drafts/useSaveDraft"
@@ -19,10 +20,11 @@ import { resolveDraftModel } from "./model/resolveDraftModel"
 import { toModelOptions } from "./model/toModelOptions"
 
 /**
- * A new chat's composer. Its first edit makes it a draft, kept until it's
- * sent; sending it starts the session. A model or access level picked here
- * is kept with the draft, and becomes the default for new chats only if the
- * user says so; otherwise it sends with the defaults.
+ * A new chat's heading and composer. Its first edit makes it a draft, kept
+ * until it's sent; sending it starts the session, then gives it the draft's
+ * tags, notes and pin. A model or access level picked here is kept with the
+ * draft, and becomes the default for new chats only if the user says so;
+ * otherwise it sends with the defaults.
  */
 export function DraftComposer({
   draftId,
@@ -58,7 +60,16 @@ export function DraftComposer({
     attachments: saved?.attachments ?? [],
     model: saved?.model ?? null,
     access: saved?.access ?? null,
+    tags: saved?.tags ?? [],
+    notes: saved?.notes ?? "",
+    pinned: saved?.pinned ?? false,
   })
+
+  const [labels, setLabels] = useState<DraftLabels>(() => ({
+    tags: saved?.tags ?? [],
+    notes: saved?.notes ?? "",
+    pinned: saved?.pinned ?? false,
+  }))
 
   const [picked, setPicked] = useState({
     model: saved?.model ?? null,
@@ -81,12 +92,33 @@ export function DraftComposer({
     schedule(id.current, content.current)
   }
 
+  // The new chat gets the draft's labels once it exists.
+  const applyLabels = (
+    session: SessionId,
+    { tags, notes, pinned }: DraftLabels
+  ) => {
+    if (!connection) return
+    const { app } = connection
+
+    if (tags.length > 0) void callSessions(app.setTags({ id: session, tags }))
+    if (notes.trim() !== "")
+      void callSessions(app.setNotes({ id: session, notes }))
+    if (pinned) void callSessions(app.pin({ id: session, pinned: true }))
+  }
+
   // A model or access level picked here is for this chat; this offers to
   // keep it for future chats too.
   const [offerDefaults, setOfferDefaults] = useState(false)
 
   return (
     <>
+      <DraftHeader
+        labels={labels}
+        onChange={(change) => {
+          setLabels((current) => ({ ...current, ...change }))
+          saveEdit(change)
+        }}
+      />
       <MessageComposer
         autoFocus
         initial={{
@@ -145,6 +177,7 @@ export function DraftComposer({
 
           cancel()
           if (id.current) drafts.remove(id.current)
+          applyLabels(result.value, content.current)
           onStarted(result.value)
 
           return true

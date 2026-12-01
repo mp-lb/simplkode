@@ -1,6 +1,7 @@
 import type { SessionLabels } from "@mp-lb/simplcode-app";
 import type { SessionId } from "@mp-lb/simplcode-sessions";
 import * as Effect from "effect/Effect";
+import * as Semaphore from "effect/Semaphore";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as SubscriptionRef from "effect/SubscriptionRef";
 import { sameLabels } from "./sameLabels.ts";
@@ -51,6 +52,10 @@ export const makeSessionLabels = Effect.gen(function* () {
     })),
   );
 
+  // One change at a time: each reads the labels, stores them, then
+  // publishes them, so two at once would lose one.
+  const lock = yield* Semaphore.make(1);
+
   /** Applies `change` to a session's current labels and stores the result. */
   const update = (
     id: SessionId,
@@ -88,7 +93,7 @@ export const makeSessionLabels = Effect.gen(function* () {
         ...labelsNow.filter((other) => other.id !== id),
         ...(empty ? [] : [labels]),
       ]);
-    }).pipe(Effect.orDie);
+    }).pipe(lock.withPermits(1), Effect.orDie);
 
   return {
     changes: SubscriptionRef.changes(all),

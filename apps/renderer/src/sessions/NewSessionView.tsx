@@ -21,10 +21,11 @@ export function NewSessionView({
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-4 p-6">
-      {/* A draft is a new session being written, so it keeps this heading. */}
-      <h1 className="text-lg font-medium">New session</h1>
-      {/* A saved draft opens once the drafts have loaded. */}
-      {draftId && byId === null ? null : (
+      {/* A saved draft opens once the drafts have loaded; the composer has
+          the heading. */}
+      {draftId && byId === null ? (
+        <h1 className="text-lg font-medium">New session</h1>
+      ) : (
         <DraftComposer
           draftId={draftId}
           onDraftCreated={onDraftCreated}

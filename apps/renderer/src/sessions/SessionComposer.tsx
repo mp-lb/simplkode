@@ -53,6 +53,9 @@ export function SessionComposer({
           ...edit,
           model: null,
           access: null,
+          tags: [],
+          notes: "",
+          pinned: false,
         })
       }
       placeholder={busy ? "Steer the agent…" : "Reply…"}

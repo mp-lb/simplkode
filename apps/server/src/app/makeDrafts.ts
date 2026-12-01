@@ -1,6 +1,7 @@
 import {
   Draft,
   DraftAttachment,
+  Tag,
   type DraftContent,
 } from "@mp-lb/simplcode-app";
 import { ModelChoice } from "@mp-lb/simplcode-sessions";
@@ -17,19 +18,26 @@ type Row = {
   readonly attachmentsJson: string;
   readonly modelJson: string | null;
   readonly access: string | null;
+  readonly tagsJson: string;
+  readonly notes: string;
+  readonly pinned: number;
   readonly createdAt: string;
   readonly updatedAt: string;
 };
 
 const Attachments = Schema.fromJsonString(Schema.Array(DraftAttachment));
 const Model = Schema.fromJsonString(ModelChoice);
+const Tags = Schema.fromJsonString(Schema.Array(Tag));
 const decodeDraft = Schema.decodeUnknownSync(Draft);
 
 const isEmpty = (content: DraftContent) =>
   content.text.trim() === "" &&
   content.attachments.length === 0 &&
   content.model === null &&
-  content.access === null;
+  content.access === null &&
+  content.tags.length === 0 &&
+  content.notes.trim() === "" &&
+  !content.pinned;
 
 /**
  * The app's drafts, stored in `app_drafts` and kept in memory so `drafts`
@@ -41,6 +49,7 @@ export const makeDrafts = Effect.gen(function* () {
   const rows = yield* sql<Row>`
     SELECT id, session_id AS "sessionId", title, text,
       attachments_json AS "attachmentsJson", model_json AS "modelJson", access,
+      tags_json AS "tagsJson", notes, pinned,
       created_at AS "createdAt", updated_at AS "updatedAt"
     FROM app_drafts
   `;
@@ -61,6 +70,9 @@ export const makeDrafts = Effect.gen(function* () {
                 ? null
                 : Schema.decodeUnknownSync(Model)(row.modelJson),
             access: row.access,
+            tags: Schema.decodeUnknownSync(Tags)(row.tagsJson),
+            notes: row.notes,
+            pinned: row.pinned === 1,
             createdAt: row.createdAt,
             updatedAt: row.updatedAt,
           }),
@@ -95,7 +107,7 @@ export const makeDrafts = Effect.gen(function* () {
       yield* sql`
         INSERT INTO app_drafts (
           id, session_id, title, text, attachments_json, model_json, access,
-          created_at, updated_at
+          tags_json, notes, pinned, created_at, updated_at
         ) VALUES (
           ${id},
           ${draft.sessionId},
@@ -104,6 +116,9 @@ export const makeDrafts = Effect.gen(function* () {
           ${Schema.encodeSync(Attachments)(draft.attachments)},
           ${draft.model === null ? null : Schema.encodeSync(Model)(draft.model)},
           ${draft.access},
+          ${Schema.encodeSync(Tags)(draft.tags)},
+          ${draft.notes},
+          ${draft.pinned ? 1 : 0},
           ${draft.createdAt},
           ${draft.updatedAt}
         )
@@ -114,6 +129,9 @@ export const makeDrafts = Effect.gen(function* () {
           attachments_json = excluded.attachments_json,
           model_json = excluded.model_json,
           access = excluded.access,
+          tags_json = excluded.tags_json,
+          notes = excluded.notes,
+          pinned = excluded.pinned,
           updated_at = excluded.updated_at
       `;
       yield* SubscriptionRef.update(all, (drafts) => [

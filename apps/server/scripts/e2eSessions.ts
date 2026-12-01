@@ -653,6 +653,9 @@ const sessionLabels = (_client: SessionsClient, model: ModelChoice) =>
             attachments: [],
             model,
             access: null,
+            tags: ["billing"],
+            notes: "For Friday",
+            pinned: true,
           },
         });
         yield* app.saveDraft({
@@ -664,6 +667,9 @@ const sessionLabels = (_client: SessionsClient, model: ModelChoice) =>
             attachments: [],
             model: null,
             access: null,
+            tags: [],
+            notes: "",
+            pinned: false,
           },
         });
         // An attachment uploaded before a restart can be sent after it.
@@ -706,7 +712,10 @@ const sessionLabels = (_client: SessionsClient, model: ModelChoice) =>
             (draft) =>
               draft.id === "draft:e2e" &&
               draft.text === "Write up the billing task" &&
-              draft.model?.model === model.model,
+              draft.model?.model === model.model &&
+              draft.tags.join() === "billing" &&
+              draft.notes === "For Friday" &&
+              draft.pinned,
           ) && !drafts.some((draft) => draft.id === "draft:empty"),
           JSON.stringify(drafts),
         );
@@ -796,6 +805,30 @@ const sessionLabels = (_client: SessionsClient, model: ModelChoice) =>
           ),
           JSON.stringify(noted),
         );
+        // A new chat gets its draft's labels in three calls at once.
+        yield* Effect.all(
+          [
+            app.setTags({ id: other, tags: ["together"] }),
+            app.setNotes({ id: other, notes: "Set together" }),
+            app.pin({ id: other, pinned: true }),
+          ],
+          { concurrency: "unbounded" },
+        );
+        const together = yield* labelsOf(app);
+        yield* check(
+          "label changes made at once all stick",
+          together.some(
+            (l) =>
+              l.id === other &&
+              l.tags.join() === "together" &&
+              l.notes === "Set together" &&
+              l.pinnedAt !== null,
+          ),
+          JSON.stringify(together),
+        );
+        yield* app.setTags({ id: other, tags: [] });
+        yield* app.setNotes({ id: other, notes: "" });
+        yield* app.pin({ id: other, pinned: false });
         yield* app.setNotes({ id, notes: "  " });
         yield* app.markRead({ id, read: true });
         const read = yield* labelsOf(app);

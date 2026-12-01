@@ -40,7 +40,7 @@ The session header shows a chat's tags as chips after its title, and its tag but
 
 ## Drafts
 
-A draft is a message not sent yet: a new chat's first prompt (`sessionId` null) or a reply to a chat. It holds a `title` (null shows the start of its text), the `text`, its uploaded `attachments`, and optionally a `model` and `access` level; null ones are picked when it's sent, so a draft you type doesn't freeze today's model, while one an agent writes can carry its suggestion. The server keeps `createdAt` and `updatedAt`. Sending a draft is the sessions interface's `start` or `send`; drafts live in the app layer (`app_drafts`, `makeDrafts.ts`), not the sessions interface.
+A draft is a message not sent yet: a new chat's first prompt (`sessionId` null) or a reply to a chat. It holds a `title` (null shows the start of its text), the `text`, its uploaded `attachments`, and optionally a `model` and `access` level; null ones are picked when it's sent, so a draft you type doesn't freeze today's model, while one an agent writes can carry its suggestion. A new chat's draft also holds the `tags`, `notes` and `pinned` the chat starts with (a reply draft leaves them empty). The server keeps `createdAt` and `updatedAt`. Sending a draft is the sessions interface's `start` or `send`; drafts live in the app layer (`app_drafts`, `makeDrafts.ts`), not the sessions interface.
 
 | Call          | What it does                                                 |
 | ------------- | ------------------------------------------------------------ |
@@ -48,7 +48,9 @@ A draft is a message not sent yet: a new chat's first prompt (`sessionId` null) 
 | `saveDraft`   | Creates or replaces a draft; saving an empty one deletes it. |
 | `deleteDraft` | Deletes a draft, as once it's sent.                          |
 
-- A new chat becomes a draft on its first edit (typing, attaching, or picking a model or access level) and is listed under Drafts in the sidebar, newest first; sending it starts the chat and deletes the draft. Its id is `draft:<uuid>`.
+- A new chat becomes a draft on its first edit (typing, attaching, picking a model or access level, or giving it tags, notes or a pin) and is listed under Drafts in the sidebar, newest first; sending it starts the chat and deletes the draft. Its id is `draft:<uuid>`.
+- A new chat's heading has buttons for its tags, notes and pin, in line with the right of the composer, its tags as chips (each with a × to remove it), and its notes below (`drafts/DraftHeader.tsx`, using the same `tags/TagsDialog.tsx` and `notes/NotesRow.tsx` as a session). Once sending starts the chat, the client gives it those labels (`setTags`, `setNotes`, `pin`). The server makes label changes one at a time, so these calls, sent together, all stick.
+- While the sidebar filters by tag, a new chat suggests those tags as one dashed chip: one click adds them all, and each can then be removed. It's always opt-in.
 - A chat's reply box keeps what's typed as its reply draft (`reply:<session id>`), so switching chats loses nothing; a pencil marks chats with one.
 - Edits save after a short pause, and at once when the composer goes (`drafts/useSaveDraft.ts`). Attachments are saved once uploaded; the sessions interface keeps prepared uploads across restarts (`session_uploads`), so a draft's attachments can still be sent.
 

@@ -1,31 +1,27 @@
 import { tagPattern } from "@mp-lb/simplcode-app"
-import type { SessionId } from "@mp-lb/simplcode-sessions"
 import { Plus, X } from "lucide-react"
 import { useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
-import { callSessions } from "../../server/callSessions"
-import { useSessionsConnection } from "../../server/useSessionsConnection"
-import { useSessionLabels } from "../data/useSessionLabels"
 import { addTag } from "./addTag"
 import { useAllTags } from "./useAllTags"
 
 /**
- * A session's tags: remove one with its ×, add one by typing it and pressing
- * Enter, or by picking a tag another chat has. Changes save at once.
+ * Edits a list of tags: remove one with its ×, add one by typing it and
+ * pressing Enter, or by picking a tag another chat has. Each change goes to
+ * `onChange` at once. For a session's tags, or a draft's.
  */
-export function TagEditor({ id }: { id: SessionId }) {
-  const connection = useSessionsConnection()
-  const tags = useSessionLabels().get(id)?.tags ?? []
+export function TagsField({
+  tags,
+  onChange: save,
+}: {
+  tags: ReadonlyArray<string>
+  onChange: (tags: ReadonlyArray<string>) => void
+}) {
   const allTags = useAllTags()
   const [text, setText] = useState("")
   const typed = text.trim()
   const invalid = typed !== "" && !tagPattern.test(typed)
-
-  const save = (next: ReadonlyArray<string>) => {
-    if (connection)
-      void callSessions(connection.app.setTags({ id, tags: next }))
-  }
 
   const suggestions = allTags.filter(
     (tag) =>

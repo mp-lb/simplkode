@@ -5,6 +5,8 @@ import {
   SessionId,
 } from "@mp-lb/simplcode-sessions";
 import * as Schema from "effect/Schema";
+import { NOTES_MAX_LENGTH } from "./SessionLabels.ts";
+import { Tag } from "./Tag.ts";
 import { UtcTimestamp } from "./UtcTimestamp.ts";
 
 /** An attachment in a draft: its upload, and what the composer shows for it. */
@@ -27,6 +29,10 @@ export const DraftContent = Schema.Struct({
   model: Schema.NullOr(ModelChoice),
   /** The access level to send with, or null for whatever is picked when it's sent. */
   access: Schema.NullOr(Access),
+  /** Labels for the chat it starts, applied once it's sent; a reply draft leaves them empty. */
+  tags: Schema.Array(Tag),
+  notes: Schema.String.check(Schema.isMaxLength(NOTES_MAX_LENGTH)),
+  pinned: Schema.Boolean,
 });
 export type DraftContent = typeof DraftContent.Type;
 
