@@ -11,8 +11,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 
 /**
- * While the tag filter is on, a stash of what it leaves out from the top of
- * the sidebar: chats that need attention and pinned ones. A row says how
+ * While the tag filter is on, a shortcut to every chat that needs attention
+ * and every pinned one, whether the filter shows them or not. A row says how
  * many need attention (with a dot while any do) and opens a menu of them;
  * picking one opens it and closes the menu, and the filter stays as it was.
  */
@@ -21,9 +21,9 @@ export function FilteredInbox({
   pinned,
   onSelect,
 }: {
-  /** Chats needing attention that the filter hides. */
+  /** Every chat that needs attention. */
   attention: ReadonlyArray<Session>
-  /** Pinned chats that the filter hides. */
+  /** Every pinned chat. */
   pinned: ReadonlyArray<Session>
   onSelect: (id: SessionId) => void
 }) {
@@ -38,7 +38,7 @@ export function FilteredInbox({
             />
           }
         >
-          <span className="flex-1">Outside this filter</span>
+          <span className="flex-1">Needs attention & pinned</span>
           {attention.length > 0 ? (
             <>
               <span className="text-sidebar-foreground tabular-nums">
@@ -100,7 +100,7 @@ export function FilteredInbox({
           ) : null}
           {attention.length + pinned.length === 0 ? (
             <DropdownMenuLabel>
-              Everything that needs attention or is pinned is in view.
+              Nothing needs attention, and nothing is pinned.
             </DropdownMenuLabel>
           ) : null}
         </DropdownMenuContent>

@@ -298,11 +298,11 @@ export function SessionSidebar({
         {allTags.length > 0 && (tagFilterState.open || isFiltering(filter)) ? (
           <TagFilterPanel tags={allTags} filtering={isFiltering(filter)} />
         ) : null}
-        {/* While filtering, what it hides from the top stays one click away. */}
+        {/* While filtering, the inbox and pins stay one click away. */}
         {isFiltering(filter) ? (
           <FilteredInbox
-            attention={sorted.attention.filter((session) => !passes(session))}
-            pinned={sorted.pinned.filter((session) => !passes(session))}
+            attention={sorted.attention}
+            pinned={sorted.pinned}
             onSelect={onSelect}
           />
         ) : null}
