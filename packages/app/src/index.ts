@@ -3,7 +3,8 @@
  * the app knows about sessions (such as snoozes) that sessions don't.
  */
 export { AppRpcs } from "./AppRpcs.ts";
-export { AppSettings } from "./AppSettings.ts";
+export { AppSettings, DEFAULT_REPOS_FOLDER } from "./AppSettings.ts";
+export { FoundRepo, FoundRepos } from "./FoundRepo.ts";
 export { makeAppClient, type AppClient } from "./makeAppClient.ts";
 export { Draft, DraftAttachment, DraftContent } from "./Draft.ts";
 export { Repo, RepoContent } from "./Repo.ts";

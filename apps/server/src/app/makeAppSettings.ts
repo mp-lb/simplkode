@@ -1,11 +1,11 @@
-import { AppSettings } from "@mp-lb/simplcode-app";
+import { AppSettings, DEFAULT_REPOS_FOLDER } from "@mp-lb/simplcode-app";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as SubscriptionRef from "effect/SubscriptionRef";
 
 const SettingsJson = Schema.fromJsonString(AppSettings);
-const defaults: AppSettings = { reposFolder: null };
+const defaults: AppSettings = { reposFolder: DEFAULT_REPOS_FOLDER };
 
 /**
  * The app's settings that the server needs, stored as one row of
@@ -35,7 +35,11 @@ export const makeAppSettings = Effect.gen(function* () {
       yield* SubscriptionRef.set(current, settings);
     }).pipe(Effect.orDie);
 
-  return { changes: SubscriptionRef.changes(current), save };
+  return {
+    changes: SubscriptionRef.changes(current),
+    get: SubscriptionRef.get(current),
+    save,
+  };
 });
 
 export type AppSettingsStore = Effect.Success<typeof makeAppSettings>;

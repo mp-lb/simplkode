@@ -3,6 +3,7 @@ import * as Effect from "effect/Effect";
 import { findT3Chats } from "../importers/t3/findT3Chats.ts";
 import type { DraftsStore } from "./makeDrafts.ts";
 import type { AppSettingsStore } from "./makeAppSettings.ts";
+import { findRepos } from "./repos/findRepos.ts";
 import type { ReposStore } from "./repos/makeRepos.ts";
 import type { SessionImportsStore } from "./makeSessionImports.ts";
 import type { SessionLabelsStore } from "./makeSessionLabels.ts";
@@ -33,6 +34,12 @@ export const appHandlers = (deps: {
     repos: () => deps.repos.changes,
     saveRepo: ({ id, content }) => deps.repos.save(id, content),
     deleteRepo: ({ id }) => deps.repos.remove(id),
+    findRepos: () =>
+      Effect.gen(function* () {
+        const { reposFolder } = yield* deps.settings.get;
+        const repos = yield* deps.repos.get;
+        return yield* Effect.promise(() => findRepos(reposFolder, repos));
+      }),
     recordImport: ({ id, source }) =>
       Effect.gen(function* () {
         const earlier = yield* deps.imports.record(id, source);

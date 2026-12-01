@@ -84,7 +84,19 @@ The toolbar's repos button, next to keyboard shortcuts, opens the repos dialog (
 
 ### The repos folder
 
-The repos folder (such as `~/Work`) is where the user's repos live, and the app is built around it: a new repo's local path follows `<folder>/<slug>` as its slug is typed, until the path is edited. It's set in Settings > Repos, and the repos dialog asks for it while it's unset. Because the server will act on it (cloning, for one), it's stored on the server with the app's other server-side settings (`AppSettings`, `app_settings`, `makeAppSettings.ts`), read with `settings` and replaced with `saveSettings`, not in the renderer's local storage like the appearance settings.
+The repos folder is where the user's repos live, and the app is built around it. It's always set: `~/Work` until the user picks another in Settings > Repos (`DEFAULT_REPOS_FOLDER`), and it may not exist yet. `~` means the home folder on every OS, Windows included: the server expands it (`repos/expandHome.ts`). A new repo's local path follows `<folder>/<slug>` as its slug is typed, until the path is edited.
+
+Because the server acts on it, it's stored on the server with the app's other server-side settings (`AppSettings`, `app_settings`, `makeAppSettings.ts`), read with `settings` and replaced with `saveSettings`, not in the renderer's local storage like the appearance settings.
+
+### Adding repos from the folder
+
+`findRepos` lists the repos folder's folders that aren't repos yet (hidden ones left out), each with the repo it would be added as or why it can't be (`repos/findRepos.ts`, `repos/inspectRepoFolder.ts`). Only a standard GitHub checkout passes:
+
+- its name works as a slug, and no repo has that slug;
+- it has its own `.git` folder (not a worktree or submodule);
+- `git remote get-url origin` gives a GitHub repo's address. Git's short SSH form (`git@github.com:acme/app.git`) is stored as a URL (`ssh://git@github.com/acme/app.git`).
+
+The slug is the folder's name, the local path is `<repos folder>/<name>` as the user wrote the folder, and the type is `github`. The repos dialog lists them under the repos, those that can be added first with an Add button and an **Add all**, the rest with their reason; a missing folder says so, with a link to change it. The list is looked up when the dialog opens and again whenever the repos change.
 
 ## The sidebar
 

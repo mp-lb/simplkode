@@ -3,6 +3,7 @@ import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
 import * as Schema from "effect/Schema";
 import { AppSettings } from "./AppSettings.ts";
+import { FoundRepos } from "./FoundRepo.ts";
 import { Draft, DraftContent } from "./Draft.ts";
 import { Repo, RepoContent } from "./Repo.ts";
 import { RepoError } from "./RepoError.ts";
@@ -93,6 +94,13 @@ export const AppRpcs = RpcGroup.make(
   Rpc.make("saveRepo", {
     payload: { id: Schema.NonEmptyString, content: RepoContent },
     error: RepoError,
+  }),
+  /**
+   * The folders in the repos folder that aren't repos yet, each with the
+   * repo it would be added as (read from its Git origin) or why it can't be.
+   */
+  Rpc.make("findRepos", {
+    success: FoundRepos,
   }),
   /** Deletes a repo. */
   Rpc.make("deleteRepo", {

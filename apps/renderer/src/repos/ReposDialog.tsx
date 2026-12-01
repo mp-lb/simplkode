@@ -9,9 +9,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { openDialogAtom } from "../toolbar/openDialogAtom"
-import { NoReposFolderHint } from "./NoReposFolderHint"
+import { useAppSettings } from "../appSettings/useAppSettings"
+import { FoundRepoList } from "./FoundRepoList"
 import { RepoForm } from "./RepoForm"
 import { RepoList } from "./RepoList"
+import { useFoundRepos } from "./useFoundRepos"
 import { useRepos } from "./useRepos"
 
 /** What the dialog shows: the list, or the form for a new repo or one being edited. */
@@ -22,6 +24,9 @@ export function ReposDialog() {
   const [open, setOpen] = useAtom(openDialogAtom)
   const [view, setView] = useState<View>({ kind: "list" })
   const repos = useRepos()
+  const folder = useAppSettings()?.reposFolder ?? null
+  // Only looked up while the dialog is open.
+  const found = useFoundRepos(repos, open === "repos" ? folder : null)
 
   const title =
     view.kind === "list" ? "Repos" : view.repo ? view.repo.slug : "Add repo"
@@ -34,20 +39,22 @@ export function ReposDialog() {
         if (!next) setView({ kind: "list" })
       }}
     >
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[calc(100vh-4rem)] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription className="sr-only">
             The code repositories Simplcode knows about.
           </DialogDescription>
         </DialogHeader>
-        <NoReposFolderHint />
         {view.kind === "list" ? (
-          <RepoList
-            repos={repos}
-            onEdit={(repo) => setView({ kind: "form", repo })}
-            onAdd={() => setView({ kind: "form", repo: null })}
-          />
+          <>
+            <RepoList
+              repos={repos}
+              onEdit={(repo) => setView({ kind: "form", repo })}
+              onAdd={() => setView({ kind: "form", repo: null })}
+            />
+            <FoundRepoList found={found} />
+          </>
         ) : (
           <RepoForm
             key={view.repo?.id ?? "new"}

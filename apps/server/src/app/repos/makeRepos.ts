@@ -126,7 +126,12 @@ export const makeRepos = Effect.gen(function* () {
       ]);
     });
 
-  return { changes: SubscriptionRef.changes(all), save, remove };
+  return {
+    changes: SubscriptionRef.changes(all),
+    get: SubscriptionRef.get(all),
+    save,
+    remove,
+  };
 });
 
 export type ReposStore = Effect.Success<typeof makeRepos>;
