@@ -54,7 +54,7 @@ Planned: a tool agents call to create drafts (a task written up for you to revie
 
 ## The sidebar
 
-At the top come chats that **need attention**, then **pinned** chats; below a divider, the rest. The tag filter, when on, applies to all of it (drafts aside). Each heading expands and collapses, and the app remembers which are collapsed (archived starts collapsed). Empty headings other than idle are hidden.
+At the top come chats that **need attention**, then **pinned** chats, then the rest. The tag filter, when on, applies to all of it (drafts aside). Each heading expands and collapses, and the app remembers which are collapsed (archived starts collapsed). Empty headings other than idle are hidden.
 
 | Section         | Holds                                                               | Order                           |
 | --------------- | ------------------------------------------------------------------- | ------------------------------- |

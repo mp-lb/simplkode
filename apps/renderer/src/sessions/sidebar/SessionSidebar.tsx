@@ -35,14 +35,10 @@ type SessionSidebarProps = {
   onSelectDraft: (id: string) => void
 }
 
-// The top of the sidebar, above a divider: what needs the user, then pins.
-const TOP: ReadonlyArray<{ id: SectionId; title: string }> = [
+// What needs the user first, then pins, then the rest.
+const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
   { id: "attention", title: "Needs attention" },
   { id: "pinned", title: "Pinned" },
-]
-
-// The rest, below the divider.
-const REST: ReadonlyArray<{ id: SectionId; title: string }> = [
   { id: "drafts", title: "Drafts" },
   { id: "idle", title: "Idle" },
   { id: "working", title: "Working" },
@@ -113,13 +109,9 @@ export function SessionSidebar({
   const { collapsed, setCollapsed, toggle } = useCollapsedSections()
   const connection = useSessionsConnection()
 
-  const shownTop = TOP.filter(({ id }) => rows(id).length > 0)
-
-  const shownRest = REST.filter(
+  const shown = SECTIONS.filter(
     ({ id }) => id === "idle" || rows(id).length > 0
   )
-
-  const shown = [...shownTop, ...shownRest]
 
   const sectionOf = (id: string | null) =>
     shown.find((section) => id !== null && rows(section.id).includes(id))?.id ??
@@ -307,9 +299,7 @@ export function SessionSidebar({
           />
         ) : null}
         <ScrollArea className="min-h-0 flex-1">
-          {shownTop.map(renderSection)}
-          {shownTop.length > 0 ? <div className="mt-2 border-t" /> : null}
-          {shownRest.map(renderSection)}
+          {shown.map(renderSection)}
         </ScrollArea>
       </SidebarContent>
     </Sidebar>
