@@ -19,6 +19,10 @@ The chats are almost never gone: they're in `~/Documents/Simplcode Dev/state.sql
   `setsid nohup sh -c "sleep 45; pkill -f 'apps/server/src/simplcode/main[.]ts'; cd <repo> && zap restart desktop" >/dev/null 2>&1 </dev/null &`
 - **The server runs, but the sidebar is empty.** Usually the renderer hot-reloaded schema changes that the running server doesn't have yet. The other cause is a new migration that failed (look for `SqlError`); fix the migration first. Fix: `zap restart desktop`, delayed as above.
 
+### Moving chats to the installed app
+
+The installed app keeps its own chats in `~/Documents/Simplcode`. Don't move the dev data folder there: each chat's working folder is inside it, and Claude files its transcript by that path, so moved chats can't resume. Move chats one at a time instead: `pnpm --filter @mp-lb/simplcode-server move-dev-chats` lists the dev app's chats, and `move-dev-chats <id> ...` imports those into the installed app with their tags, notes and pin (quit the installed app first; the dev app is only read). It skips chats that are running, and moving one again replaces the earlier copy.
+
 ### Test against your own server
 
 Don't test against the dev app. Start your own server with `apps/server/scripts/dev/startDevServer.ts` (a temporary home and its own port), and point a browser (`agent-browser start`) at the renderer's dev server with a stand-in `window.simplcode` bridge (`build`, `server`, `updater` and `titleBar`). The end-to-end checks do the same: `pnpm --filter @mp-lb/simplcode-server e2e`, narrowed with `E2E_SCENARIOS`.
