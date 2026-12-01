@@ -2,6 +2,9 @@ project: simplcode
 profiles:
   default:
     env-files: [.env.local, .env]
+    services: [renderer]
+  desktop:
+    env-files: [.env.local, .env]
     services: [renderer, desktop]
   landing:
     env-files: [.env.local, .env]

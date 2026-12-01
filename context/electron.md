@@ -2,7 +2,7 @@
 
 This project uses Electron. Keep main-process, preload and renderer responsibilities separate. Preserve `nodeIntegration: false`, `contextIsolation: true`, and sandboxing; expose narrow validated preload APIs instead of raw IPC.
 
-The window loads the bundled renderer from `dist/renderer` when packaged, and `DESKTOP_DEV_URL` (the renderer's Vite dev server, set in `.env.local`) in development. There is no hosted frontend, so no offline recovery page is needed. The default Zap profile runs the renderer and desktop services. A source build does not refresh an already packaged app: use the configured packaging task and verify the packaged result.
+The window loads the bundled renderer from `dist/renderer` when packaged, and `DESKTOP_DEV_URL` (the renderer's Vite dev server, set in `.env.local`) in development. There is no hosted frontend, so no offline recovery page is needed. The default Zap profile runs only the renderer; the `desktop` profile (`zap --profile desktop up`) also runs a local Electron dev build. A source build does not refresh an already packaged app: use the configured packaging task and verify the packaged result.
 
 Local unsigned packaging, signing and release distribution are different operations. Follow the project's delivery instructions for releases, authentication handoff, offline recovery and updates.
 
