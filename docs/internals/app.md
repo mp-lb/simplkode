@@ -139,7 +139,7 @@ Right-clicking a tag, in the filter or a chat's header, opens its menu: add to o
 
 ### Focus
 
-There's almost always a message box on screen, so plain keys always type and every shortcut takes a modifier. The cursor stays in the message box: switching chats (by keyboard or a click in the sidebar) puts it there, a click on the chat's empty space or text puts it there, and typing while focus is somewhere that doesn't take text (after a click on the toolbar, say) jumps to it. Text fields, dialogs and menus keep their own typing (`shortcuts/useTypeToCompose.ts`, `sessions/focusChatOnClick.ts`). The chat pane has the lighter background while it has focus.
+There's almost always a message box on screen, so plain keys always type and every shortcut takes a modifier. The cursor stays in the message box: switching chats (by keyboard or a click in the sidebar) puts it there, a click on the chat's empty space or text puts it there, and typing while focus is somewhere that doesn't take text (after a click on the toolbar, say) jumps to it. Text fields, dialogs and menus keep their own typing (`shortcuts/useTypeToCompose.ts`, `sessions/focusChatOnClick.ts`).
 
 ## The toolbar and keyboard shortcuts
 

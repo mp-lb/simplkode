@@ -60,10 +60,10 @@ export function SessionsScreen() {
           <SidebarInset
             data-focus-area="chat"
             // Focusable, so a click anywhere in it (even to select text) keeps
-            // the focus in this pane; the lighter background marks the pane with focus.
+            // the focus in this pane; a click puts the cursor in the message box.
             tabIndex={-1}
             onClick={focusChatOnClick}
-            className="h-full min-h-0 min-w-0 outline-none focus-within:bg-sidebar"
+            className="h-full min-h-0 min-w-0 outline-none"
           >
             {selectedId ? (
               <SessionWithSubagents
