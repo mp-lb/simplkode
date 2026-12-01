@@ -8,6 +8,7 @@ const label = (tags: string[], archived = false): SessionLabels => ({
   snoozedUntil: null,
   archived,
   pinnedAt: null,
+  pinPosition: null,
   tags,
   readAt: null,
   notes: "",

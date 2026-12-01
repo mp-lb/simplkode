@@ -764,6 +764,13 @@ const sessionLabels = (_client: SessionsClient, model: ModelChoice) =>
           pinnedLabels.some((l) => l.id === id && l.pinnedAt !== null),
           JSON.stringify(pinnedLabels),
         );
+        yield* app.movePin({ id, position: -5 });
+        const moved = yield* labelsOf(app);
+        yield* check(
+          "a pinned session can be moved among the pinned",
+          moved.some((l) => l.id === id && l.pinPosition === -5),
+          JSON.stringify(moved),
+        );
         yield* app.archive({ id, archived: false });
         const replied = yield* labelsOf(app);
         yield* check(

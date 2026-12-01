@@ -35,6 +35,7 @@ import { sortIntoSections } from "./sortIntoSections"
 import { stepChat } from "./stepChat"
 import { stepSection } from "./stepSection"
 import { useSidebarShortcuts } from "./useSidebarShortcuts"
+import { usePinDrag } from "./usePinDrag"
 import { focusChat } from "../../shortcuts/focusChat"
 
 type SessionSidebarProps = {
@@ -284,6 +285,8 @@ export function SessionSidebar({
         ?.scrollIntoView({ block: "nearest" })
   }, [selected])
 
+  const pinDrag = usePinDrag(sections.pinned, labels)
+
   const renderSection = ({ id, title }: { id: SectionId; title: string }) => (
     <SidebarSection
       key={id}
@@ -317,6 +320,17 @@ export function SessionSidebar({
       {sections[id].map((session) => (
         <SessionRow
           key={session.id}
+          // Only pinned chats are in an order of the user's choosing.
+          {...(id === "pinned"
+            ? {
+                drag: {
+                  props: pinDrag.rowProps(session.id),
+                  edge:
+                    pinDrag.drop?.id === session.id ? pinDrag.drop.edge : null,
+                  dragged: pinDrag.dragging === session.id,
+                },
+              }
+            : {})}
           session={session}
           hasDraft={replyDrafts.has(session.id)}
           onArchive={() => archiveSession(session.id)}

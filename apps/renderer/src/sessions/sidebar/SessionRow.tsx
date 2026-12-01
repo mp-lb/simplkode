@@ -13,6 +13,7 @@ import {
   MailOpen,
   Sun,
 } from "lucide-react"
+import type { HTMLAttributes } from "react"
 import { cn } from "@/lib/utils"
 import {
   DropdownMenu,
@@ -47,6 +48,7 @@ export function SessionRow({
   hasDraft,
   onArchive,
   onSelect,
+  drag,
 }: {
   session: Session
   labels: SessionLabels | undefined
@@ -57,6 +59,12 @@ export function SessionRow({
   /** Archives the chat, moving the selection off it first. */
   onArchive: () => void
   onSelect: () => void
+  /** For pinned chats: dragging to reorder, and where a dragged one would land. */
+  drag?: {
+    readonly props: HTMLAttributes<HTMLLIElement>
+    readonly edge: "above" | "below" | null
+    readonly dragged: boolean
+  }
 }) {
   const connection = useSessionsConnection()
   const snoozed = isSnoozed(labels, now)
@@ -92,7 +100,18 @@ export function SessionRow({
   }
 
   return (
-    <SidebarMenuItem data-session-id={session.id}>
+    <SidebarMenuItem
+      data-session-id={session.id}
+      {...drag?.props}
+      className={cn(
+        drag?.dragged && "opacity-50",
+        // A line where the dragged chat would land.
+        drag?.edge &&
+          "after:pointer-events-none after:absolute after:inset-x-2 after:h-0.5 after:bg-primary",
+        drag?.edge === "above" && "after:-top-px",
+        drag?.edge === "below" && "after:-bottom-px"
+      )}
+    >
       <SidebarMenuButton
         isActive={selected}
         onClick={onSelect}

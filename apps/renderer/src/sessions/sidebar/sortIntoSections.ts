@@ -1,6 +1,7 @@
 import type { SessionLabels } from "@mp-lb/simplcode-app"
 import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
 import { isSnoozed } from "./isSnoozed"
+import { isUnread } from "./isUnread"
 import type { SectionId } from "./SectionId"
 
 type Sections = Record<SectionId, ReadonlyArray<Session>>
@@ -8,10 +9,10 @@ type Sections = Record<SectionId, ReadonlyArray<Session>>
 /**
  * Sorts sessions into the sidebar's sections: archived first, then snoozed,
  * pinned, working (the agent is running), and the rest are idle, including
- * those that need the user (their rows say so). `sessions` arrive most
- * recently active first, and keep that
- * order, except pinned sessions, which keep the order they were pinned in,
- * and snoozed ones, which wake soonest first.
+ * those that need the user. Pinned sessions are in the order the user put
+ * them in, snoozed ones wake soonest first, and the rest are newest first by
+ * when they were made, so replies don't reshuffle them; in idle, sessions
+ * waiting on the user come first, then unread ones.
  */
 export function sortIntoSections(
   sessions: ReadonlyArray<Session>,
@@ -45,14 +46,33 @@ export function sortIntoSections(
     sections[section].push(session)
   }
 
-  const by =
-    (time: (labels: SessionLabels | undefined) => string | null) =>
-    (a: Session, b: Session) =>
-      Date.parse(time(labels.get(a.id)) ?? "") -
-      Date.parse(time(labels.get(b.id)) ?? "")
+  // Newest first by when they were made, so a reply doesn't move a chat.
+  const newest = (a: Session, b: Session) =>
+    (b.createdAt ?? "").localeCompare(a.createdAt ?? "")
 
-  sections.pinned.sort(by((label) => label?.pinnedAt ?? null))
-  sections.snoozed.sort(by((label) => label?.snoozedUntil ?? null))
+  // What needs the user comes first: waiting on them, then unread.
+  const urgency = (session: Session) =>
+    session.status === "waiting"
+      ? 0
+      : isUnread(session, labels.get(session.id))
+        ? 1
+        : 2
+
+  sections.idle.sort((a, b) => urgency(a) - urgency(b) || newest(a, b))
+  sections.working.sort(newest)
+  sections.archived.sort(newest)
+  // The pinned are in the order the user put them in.
+  sections.pinned.sort(
+    (a, b) =>
+      (labels.get(a.id)?.pinPosition ?? 0) -
+      (labels.get(b.id)?.pinPosition ?? 0)
+  )
+
+  sections.snoozed.sort(
+    (a, b) =>
+      Date.parse(labels.get(a.id)?.snoozedUntil ?? "") -
+      Date.parse(labels.get(b.id)?.snoozedUntil ?? "")
+  )
 
   return sections
 }

@@ -11,6 +11,7 @@ import Migration0007 from "./Migrations/007_AppRead.ts";
 import Migration0008 from "./Migrations/008_AppNotes.ts";
 import Migration0006 from "./Migrations/006_AppTags.ts";
 import Migration0009 from "./Migrations/009_DraftLabels.ts";
+import Migration0010 from "./Migrations/010_PinPositions.ts";
 
 // Simplcode: T3 Code's migration history is collapsed into one baseline. Add
 // schema changes as new entries after it.
@@ -24,6 +25,7 @@ const migrationEntries = [
   [7, "AppRead", Migration0007],
   [8, "AppNotes", Migration0008],
   [9, "DraftLabels", Migration0009],
+  [10, "PinPositions", Migration0010],
 ] as const;
 
 export const migrationManifest = migrationEntries.map(([id, name]) => [id, name] as const);

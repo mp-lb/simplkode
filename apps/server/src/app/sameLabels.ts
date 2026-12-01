@@ -5,6 +5,7 @@ export const sameLabels = (a: SessionLabels, b: SessionLabels) =>
   a.snoozedUntil === b.snoozedUntil &&
   a.archived === b.archived &&
   a.pinnedAt === b.pinnedAt &&
+  a.pinPosition === b.pinPosition &&
   a.readAt === b.readAt &&
   a.notes === b.notes &&
   a.tags.length === b.tags.length &&

@@ -9,8 +9,9 @@ const now = Date.parse("2026-11-30T12:00:00.000Z")
 const session = (
   id: string,
   status: Session["status"] = "idle",
-  lastReplyAt: string | null = null
-) => ({ id: id as SessionId, status, lastReplyAt }) as Session
+  lastReplyAt: string | null = null,
+  createdAt = "2026-11-30T00:00:00.000Z"
+) => ({ id: id as SessionId, status, lastReplyAt, createdAt }) as Session
 
 const label = (
   id: string,
@@ -24,6 +25,7 @@ const label = (
     snoozedUntil,
     archived,
     pinnedAt,
+    pinPosition: pinnedAt === null ? null : Date.parse(pinnedAt),
     tags: [],
     readAt: null,
     notes: "",
@@ -40,7 +42,8 @@ describe("sortIntoSections", () => {
       now
     )
 
-    expect(ids(sections.idle)).toEqual(["a", "c"])
+    // Waiting on the user comes first.
+    expect(ids(sections.idle)).toEqual(["c", "a"])
     expect(ids(sections.working)).toEqual(["b"])
   })
 
@@ -132,7 +135,8 @@ describe("sortIntoSections", () => {
     )
 
     expect(ids(sections.working)).toEqual(["busy"])
-    expect(ids(sections.idle)).toEqual(["unread", "seen", "blocked"])
+    // Waiting, then unread, then the rest.
+    expect(ids(sections.idle)).toEqual(["blocked", "unread", "seen"])
   })
 })
 
@@ -147,5 +151,18 @@ describe("nextWake", () => {
 
     expect(nextWake(labels, now)).toBe(Date.parse("2026-11-30T13:00:00.000Z"))
     expect(nextWake(new Map(), now)).toBeNull()
+  })
+
+  it("puts the newest chats first, by when they were made", () => {
+    const sections = sortIntoSections(
+      [
+        session("old", "idle", null, "2026-11-01T00:00:00.000Z"),
+        session("new", "idle", null, "2026-11-29T00:00:00.000Z"),
+      ],
+      new Map(),
+      now
+    )
+
+    expect(ids(sections.idle)).toEqual(["new", "old"])
   })
 })

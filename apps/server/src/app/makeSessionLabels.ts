@@ -11,6 +11,7 @@ type Row = {
   readonly snoozedUntil: string | null;
   readonly archived: number;
   readonly pinnedAt: string | null;
+  readonly pinPosition: number | null;
   readonly tags: string;
   readonly readAt: string | null;
   readonly notes: string;
@@ -21,6 +22,7 @@ const none = (id: SessionId): SessionLabels => ({
   snoozedUntil: null,
   archived: false,
   pinnedAt: null,
+  pinPosition: null,
   tags: [],
   readAt: null,
   notes: "",
@@ -37,7 +39,7 @@ export const makeSessionLabels = Effect.gen(function* () {
 
   const rows = yield* sql<Row>`
     SELECT session_id AS "sessionId", snoozed_until AS "snoozedUntil", archived,
-      pinned_at AS "pinnedAt", tags, read_at AS "readAt", notes
+      pinned_at AS "pinnedAt", pin_position AS "pinPosition", tags, read_at AS "readAt", notes
     FROM app_session_labels
   `;
   const all = yield* SubscriptionRef.make<ReadonlyArray<SessionLabels>>(
@@ -46,6 +48,7 @@ export const makeSessionLabels = Effect.gen(function* () {
       snoozedUntil: row.snoozedUntil,
       archived: row.archived === 1,
       pinnedAt: row.pinnedAt,
+      pinPosition: row.pinPosition,
       tags: JSON.parse(row.tags) as Array<string>,
       readAt: row.readAt,
       notes: row.notes,
@@ -59,24 +62,27 @@ export const makeSessionLabels = Effect.gen(function* () {
   /** Applies `change` to a session's current labels and stores the result. */
   const update = (
     id: SessionId,
-    change: (current: SessionLabels) => SessionLabels,
+    change: (
+      current: SessionLabels,
+      others: ReadonlyArray<SessionLabels>,
+    ) => SessionLabels,
   ) =>
     Effect.gen(function* () {
-      const current =
-        (yield* SubscriptionRef.get(all)).find((other) => other.id === id) ??
-        none(id);
-      const labels = change(current);
+      const everyone = yield* SubscriptionRef.get(all);
+      const current = everyone.find((other) => other.id === id) ?? none(id);
+      const labels = change(current, everyone);
       if (sameLabels(current, labels)) return;
       const empty = sameLabels(labels, none(id));
       yield* empty
         ? sql`DELETE FROM app_session_labels WHERE session_id = ${id}`
         : sql`
-            INSERT INTO app_session_labels (session_id, snoozed_until, archived, pinned_at, tags, read_at, notes)
+            INSERT INTO app_session_labels (session_id, snoozed_until, archived, pinned_at, pin_position, tags, read_at, notes)
             VALUES (
               ${id},
               ${labels.snoozedUntil},
               ${labels.archived ? 1 : 0},
               ${labels.pinnedAt},
+              ${labels.pinPosition},
               ${JSON.stringify(labels.tags)},
               ${labels.readAt},
               ${labels.notes}
@@ -85,6 +91,7 @@ export const makeSessionLabels = Effect.gen(function* () {
               snoozed_until = excluded.snoozed_until,
               archived = excluded.archived,
               pinned_at = excluded.pinned_at,
+              pin_position = excluded.pin_position,
               tags = excluded.tags,
               read_at = excluded.read_at,
               notes = excluded.notes
@@ -107,26 +114,51 @@ export const makeSessionLabels = Effect.gen(function* () {
               snoozedUntil: until,
               archived: false,
               pinnedAt: null,
+              pinPosition: null,
             },
       ),
     /** Archiving or unarchiving a session wakes it; archiving also unpins it. */
     archive: (id: SessionId, archived: boolean) =>
       update(id, (current) =>
         archived
-          ? { ...current, snoozedUntil: null, archived: true, pinnedAt: null }
+          ? {
+              ...current,
+              snoozedUntil: null,
+              archived: true,
+              pinnedAt: null,
+              pinPosition: null,
+            }
           : { ...current, snoozedUntil: null, archived: false },
       ),
-    /** Pinning a session wakes and unarchives it; pinning again keeps its place. */
+    /**
+     * Pinning a session wakes and unarchives it and puts it last among the
+     * pinned; pinning again keeps its place.
+     */
     pin: (id: SessionId, pinned: boolean) =>
-      update(id, (current) =>
+      update(id, (current, others) =>
         pinned
           ? {
               ...current,
               snoozedUntil: null,
               archived: false,
               pinnedAt: current.pinnedAt ?? new Date().toISOString(),
+              pinPosition:
+                current.pinPosition ??
+                Math.max(
+                  0,
+                  ...others.flatMap((other) =>
+                    other.pinPosition === null ? [] : [other.pinPosition],
+                  ),
+                ) + 1,
             }
-          : { ...current, pinnedAt: null },
+          : { ...current, pinnedAt: null, pinPosition: null },
+      ),
+    /** Moves a pinned session among the pinned; one that isn't pinned stays as it is. */
+    movePin: (id: SessionId, position: number) =>
+      update(id, (current) =>
+        current.pinnedAt === null
+          ? current
+          : { ...current, pinPosition: position },
       ),
     /** Replaces a session's notes; blank notes clear them. */
     setNotes: (id: SessionId, notes: string) =>

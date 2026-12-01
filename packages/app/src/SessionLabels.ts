@@ -18,6 +18,12 @@ export const SessionLabels = Schema.Struct({
   archived: Schema.Boolean,
   /** When the user pinned the session to the top, or null when it isn't pinned. */
   pinnedAt: Schema.NullOr(UtcTimestamp),
+  /**
+   * Where a pinned session sits among the pinned, lowest first, or null when
+   * it isn't pinned. Any number: moving one between two others puts it
+   * between their positions, so the order holds whatever is filtered out.
+   */
+  pinPosition: Schema.NullOr(Schema.Number),
   /** The user's tags for the session, in the order added. Independent of the other labels. */
   tags: Schema.Array(Tag),
   /**

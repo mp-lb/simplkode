@@ -13,7 +13,8 @@ Each session can carry three labels:
 - `snoozedUntil`: when its snooze ends, as an ISO 8601 timestamp in UTC, or null. That's all a snooze is: no start time or duration is kept. Snoozing for 2 hours stores now plus 2 hours; "Tomorrow morning" stores 9:00 tomorrow in the user's time zone, converted to UTC. A snooze whose time has passed counts as none, so nothing has to clear it.
 - `archived`: whether the user has put the session away, like an archived email. Archived sessions stay in the sidebar's Archived section. (T3 Code calls this settled; archive is the more familiar word, so Simplcode has only archive.)
 
-- `pinnedAt`: when the user pinned the session to the top, as an ISO 8601 timestamp in UTC, or null. Pinned sessions keep the order they were pinned in.
+- `pinnedAt`: when the user pinned the session to the top, as an ISO 8601 timestamp in UTC, or null.
+- `pinPosition`: where a pinned session sits among the pinned, lowest first, or null when it isn't pinned. A new pin goes last. Dragging one between two others gives it a position between theirs (`sidebar/pinPositionBetween.ts`), so chats a filter hides keep their places and the order still holds once the filter is off.
 
 - `tags`: the user's tags for the session, in the order added. A tag holds only letters, numbers, underscores and hyphens (`Tag` in `packages/app`). There's no tag registry: the list of all tags is worked out from every session's tags (`sessions/tags/useAllTags.ts`), so a tag exists while some session has it.
 
@@ -28,6 +29,7 @@ Snoozed, archived and pinned are exclusive: snoozing unarchives and unpins a ses
 | `renameTag`    | Renames a tag on every session, merging duplicates.                                 |
 | `setNotes`     | Replaces a session's notes (up to 500 characters).                                  |
 | `pin`          | Pins or unpins a session.                                                           |
+| `movePin`      | Moves a pinned session to a position among the pinned.                              |
 | `setTags`      | Replaces a session's tags, dropping duplicates.                                     |
 | `recordImport` | Records where an imported session came from; archives earlier imports of it.        |
 | `t3Chats`      | T3 Code's importable chats (see [Importing from T3 Code](#importing-from-t3-code)). |
@@ -64,14 +66,14 @@ Each session can carry the user's own notes: plain text, up to 500 characters, f
 
 **Pinned** chats come first, then the rest, and **archived** sits at the bottom of the sidebar, out of the way; when the sections outgrow the sidebar, they all scroll together. The tag filter, when on, applies to all of it (drafts aside). Each heading expands and collapses, and the app remembers which are collapsed (archived starts collapsed). Empty headings other than idle are hidden.
 
-| Section  | Holds                                                                          | Order                      |
-| -------- | ------------------------------------------------------------------------------ | -------------------------- |
-| Pinned   | Pinned sessions, even if running or needing attention                          | Order pinned               |
-| Drafts   | Drafts of new chats (see [Drafts](#drafts))                                    | Most recently edited first |
-| Idle     | Everything else, including sessions needing the user or whose last turn failed | Most recently active first |
-| Working  | Sessions whose agent is running                                                | Most recently active first |
-| Snoozed  | Sessions whose snooze hasn't ended, even if running                            | Soonest to wake first      |
-| Archived | Archived sessions, even if running                                             | Most recently active first |
+| Section  | Holds                                                                          | Order                                |
+| -------- | ------------------------------------------------------------------------------ | ------------------------------------ |
+| Pinned   | Pinned sessions, even if running or needing attention                          | Dragged into                         |
+| Drafts   | Drafts of new chats (see [Drafts](#drafts))                                    | Most recently edited first           |
+| Idle     | Everything else, including sessions needing the user or whose last turn failed | Waiting, unread, then newest created |
+| Working  | Sessions whose agent is running                                                | Newest created first                 |
+| Snoozed  | Sessions whose snooze hasn't ended, even if running                            | Soonest to wake first                |
+| Archived | Archived sessions, even if running                                             | Newest created first                 |
 
 A session goes to the first section that fits, in the order archived, snoozed, pinned, working, idle. A chat needs attention while it waits on the user (an approval or a question) or, once stopped, while it's unread (`needsAttention.ts`). It stays where it is, and its row shows a dot before the title: a normal one while it waits on the user, a smaller one while it's unread. A pin is where the user put a chat, so it beats sorting by state: a pinned chat never moves, and the Pinned heading gets a dot while any of its chats do; the filter's Needs attention shortcut lists them too. The sidebar wakes itself when the next snooze ends, so the session moves back without a refresh.
 

@@ -30,6 +30,10 @@ export const AppRpcs = RpcGroup.make(
   Rpc.make("pin", {
     payload: { id: SessionId, pinned: Schema.Boolean },
   }),
+  /** Moves a pinned session to `position` among the pinned (see `pinPosition`). */
+  Rpc.make("movePin", {
+    payload: { id: SessionId, position: Schema.Finite },
+  }),
   /**
    * Renames a tag on every session that has it, archived ones included.
    * Renaming to a tag a session already has merges the two.
