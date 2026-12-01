@@ -16,14 +16,14 @@ Clients keep their own representation of sessions, and everything that's about m
 
 The test for where a feature goes: could a client do it correctly using only the public calls? If so, it belongs to the client. If it needs to know what's inside (the provider's own files, the engine's records, running turns), it belongs here.
 
-| Feature                    | Where      | Why                                                                                                                          |
-| -------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Snooze, settle, archive    | The client | They're labels. The desktop app keeps them itself (see [app.md](app.md)).                                                    |
-| Folders for organising     | The client | Also just a label per session.                                                                                               |
-| Delete (planned)           | Here       | Only the server knows everything to remove: running work, child sessions, the engine's records and the provider's own files. |
-| Rewind (planned)           | Here       | It needs the provider's checkpoints.                                                                                         |
-| Queue management (planned) | Here       | The engine owns the queue.                                                                                                   |
-| Provider setup (planned)   | Here       | Sign-in, limits and installs are provider details.                                                                           |
+| Feature                  | Where      | Why                                                                                                                          |
+| ------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Snooze, settle, archive  | The client | They're labels. The desktop app keeps them itself (see [app.md](app.md)).                                                    |
+| Folders for organising   | The client | Also just a label per session.                                                                                               |
+| Delete (planned)         | Here       | Only the server knows everything to remove: running work, child sessions, the engine's records and the provider's own files. |
+| Rewind (planned)         | Here       | It needs the provider's checkpoints.                                                                                         |
+| Queue management         | Here       | The engine owns the queue.                                                                                                   |
+| Provider setup (planned) | Here       | Sign-in, limits and installs are provider details.                                                                           |
 
 The server owns its storage, set once when it starts (its home folder), not per session.
 
@@ -98,7 +98,9 @@ Simplicity wins over parity: Simplcode leans on what each harness does natively,
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `start`         | Starts a session from `{ prompt, model, access? }` and returns its id.                                                             |
 | `import`        | Starts a session from an existing Claude conversation; see [Importing](#importing).                                                |
-| `send`          | Sends a follow-up prompt; while the agent works, it steers it.                                                                     |
+| `send`          | Sends a follow-up prompt; while the agent works, it steers it, or queues it with `delivery: "queue"`.                              |
+| `unqueue`       | Removes a queued prompt without sending it.                                                                                        |
+| `sendNow`       | Sends a queued prompt now: into the current turn, or as a new turn when there's none.                                              |
 | `stop`          | Stops the agent's current work. The session stays open.                                                                            |
 | `respond`       | Answers an approval or the agent's questions.                                                                                      |
 | `update`        | Changes the model or access level from the next turn, or renames the session (`title`, at most 120 characters).                    |
@@ -119,7 +121,7 @@ The protocol is an Effect RPC group, `SessionsRpcs`, so the server and every cli
 - **Access:** `ask`, `edits`, `auto` or `full`.
 - **Scope** (planned): the whole system, the repos folder, or chosen folders.
 - **Folders** (planned): optional absolute paths the agent works in. They're required only when the scope is chosen folders.
-- **Transcript:** the session summary, its entries (`user`, `assistant`, `thinking`, `tool`, `notice`) and the requests the agent is waiting on (`approval` or `questions`).
+- **Transcript:** the session summary, its entries (`user`, `assistant`, `thinking`, `tool`, `notice`), the requests the agent is waiting on (`approval` or `questions`) and its queue (prompts waiting for the current turn to end, next first).
 - **Subagent session:** a session another session started. Its `Session` has `parentId` (its parent's id; null for a top-level session) and `takesMessages` (false for a harness's own subagent, true for a delegated one). In the parent's transcript, a subagent is a `tool` entry of kind `agent` whose `childSessionId` names the subagent's session.
 
 ## Subagent sessions

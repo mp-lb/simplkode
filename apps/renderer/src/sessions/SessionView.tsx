@@ -5,6 +5,7 @@ import { type ReactNode, useRef, useState } from "react"
 import { chatWidthAtom } from "../settings/chatWidthAtom"
 import { chatWidths } from "../settings/chatWidths"
 import type { ComposerHandle } from "./composer/ComposerHandle"
+import { SessionQueue } from "./composer/SessionQueue"
 import { useComposerBridge } from "./composer/useComposerBridge"
 import { SessionNotes } from "./notes/SessionNotes"
 import { SessionActions } from "./SessionActions"
@@ -49,6 +50,10 @@ export function SessionView({
   // The feed changes the composer's draft only through this.
   const composerRef = useRef<ComposerHandle | null>(null)
   const composer = useComposerBridge(composerRef)
+
+  const history = (transcript?.entries ?? []).flatMap((entry) =>
+    entry.type === "user" && entry.text !== "" ? [entry.text] : []
+  )
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
@@ -106,10 +111,19 @@ export function SessionView({
             {error}
           </p>
         ) : null}
+        {transcript ? (
+          <SessionQueue
+            id={id}
+            queue={transcript.queue}
+            composer={composer}
+            onError={setError}
+          />
+        ) : null}
         {transcript === null ? null : transcript.session.takesMessages ? (
           <SessionComposer
             ref={composerRef}
             session={transcript.session}
+            history={history}
             onError={setError}
           />
         ) : (

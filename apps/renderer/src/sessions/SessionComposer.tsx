@@ -1,4 +1,4 @@
-import type { Session } from "@mp-lb/simplcode-sessions"
+import type { AttachmentId, Delivery, Session } from "@mp-lb/simplcode-sessions"
 import type { Ref } from "react"
 import { callSessions } from "../server/callSessions"
 import { useSessionsConnection } from "../server/useSessionsConnection"
@@ -20,10 +20,13 @@ import { useSessionCall } from "./useSessionCall"
  */
 export function SessionComposer({
   session,
+  history,
   onError,
   ref,
 }: {
   session: Session
+  /** Prompts sent earlier, oldest first. */
+  history: readonly string[]
   onError: (message: string | null) => void
   ref?: Ref<ComposerHandle>
 }) {
@@ -42,6 +45,33 @@ export function SessionComposer({
   const draft = drafts.byId?.get(draftId)
 
   const call = useSessionCall(onError)
+
+  const send = async (
+    text: string,
+    attachments: AttachmentId[],
+    delivery: Delivery
+  ) => {
+    if (!connection) return false
+
+    const sent = await call(
+      connection.client.send({
+        id: session.id,
+        prompt: { text, attachments },
+        delivery,
+      })
+    )
+
+    // Replying brings a snoozed or archived session back, and uses up its draft.
+    if (sent) {
+      cancel()
+      drafts.remove(draftId)
+      void callSessions(
+        connection.app.archive({ id: session.id, archived: false })
+      )
+    }
+
+    return sent
+  }
 
   return (
     <MessageComposer
@@ -92,27 +122,9 @@ export function SessionComposer({
       onStop={() => {
         if (connection) void call(connection.client.stop({ id: session.id }))
       }}
-      onSend={async (text, attachments) => {
-        if (!connection) return false
-
-        const sent = await call(
-          connection.client.send({
-            id: session.id,
-            prompt: { text, attachments },
-          })
-        )
-
-        // Replying brings a snoozed or archived session back, and uses up its draft.
-        if (sent) {
-          cancel()
-          drafts.remove(draftId)
-          void callSessions(
-            connection.app.archive({ id: session.id, archived: false })
-          )
-        }
-
-        return sent
-      }}
+      history={history}
+      onSend={(text, attachments) => send(text, attachments, "steer")}
+      onQueue={(text, attachments) => send(text, attachments, "queue")}
     />
   )
 }

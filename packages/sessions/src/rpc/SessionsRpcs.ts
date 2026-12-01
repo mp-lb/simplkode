@@ -1,6 +1,7 @@
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
 import * as Schema from "effect/Schema";
+import { Delivery } from "../prompt/Delivery.ts";
 import { Prompt } from "../prompt/Prompt.ts";
 import { Upload } from "../prompt/Upload.ts";
 import { UploadRequest } from "../prompt/UploadRequest.ts";
@@ -12,6 +13,7 @@ import { Access } from "../session/Access.ts";
 import { Session } from "../session/Session.ts";
 import { SessionId } from "../session/SessionId.ts";
 import { SessionTitle } from "../session/SessionTitle.ts";
+import { QueuedPromptId } from "../transcript/QueuedPromptId.ts";
 import { TranscriptEvent } from "../transcript/TranscriptEvent.ts";
 import { SessionError } from "./SessionError.ts";
 
@@ -46,9 +48,26 @@ export const SessionsRpcs = RpcGroup.make(
     success: SessionId,
     error: SessionError,
   }),
-  /** Sends a follow-up prompt. While the agent works, it steers the agent. */
+  /**
+   * Sends a follow-up prompt. While the agent works, it steers the agent, or
+   * waits for the next turn with `delivery: "queue"`.
+   */
   Rpc.make("send", {
-    payload: { id: SessionId, prompt: Prompt },
+    payload: {
+      id: SessionId,
+      prompt: Prompt,
+      delivery: Schema.optional(Delivery),
+    },
+    error: SessionError,
+  }),
+  /** Removes a prompt from the queue without sending it. */
+  Rpc.make("unqueue", {
+    payload: { id: SessionId, queuedId: QueuedPromptId },
+    error: SessionError,
+  }),
+  /** Sends a queued prompt now: into the current turn, or as a new one. */
+  Rpc.make("sendNow", {
+    payload: { id: SessionId, queuedId: QueuedPromptId },
     error: SessionError,
   }),
   /** Stops the agent's current work. The session stays open for more prompts. */

@@ -1,6 +1,6 @@
 import type { DraftAttachment } from "@mp-lb/simplcode-app"
 import type { AttachmentId } from "@mp-lb/simplcode-sessions"
-import { ArrowUp, Square } from "lucide-react"
+import { ArrowUp, ListPlus, Square } from "lucide-react"
 import {
   type ReactNode,
   type Ref,
@@ -11,6 +11,12 @@ import {
 } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import { formatKeys } from "../../shortcuts/formatKeys"
 import { draftAttachments } from "../attachments/draftAttachments"
 import { readyAttachmentIds } from "../attachments/readyAttachmentIds"
 import { useComposerAttachments } from "../attachments/useComposerAttachments"
@@ -42,7 +48,14 @@ type MessageComposerProps = {
     readonly attachments: DraftAttachment[]
   }) => void
   onSend: (text: string, attachments: AttachmentId[]) => Promise<boolean>
+  /**
+   * Sends as the next turn instead of steering, while `running`. Offered as a
+   * button and as Mod+Enter.
+   */
+  onQueue?: (text: string, attachments: AttachmentId[]) => Promise<boolean>
   onStop?: () => void
+  /** Prompts sent earlier, oldest first. Up in an empty box brings back the last. */
+  history?: readonly string[]
   /** Lets the session view (and through it, the feed) change the draft. */
   ref?: Ref<ComposerHandle> | undefined
 }
@@ -61,7 +74,9 @@ export function MessageComposer({
   initial,
   onEdit,
   onSend,
+  onQueue,
   onStop,
+  history = [],
   ref,
 }: MessageComposerProps) {
   const [text, setText] = useState(initial?.text ?? "")
@@ -112,6 +127,10 @@ export function MessageComposer({
       setText((current) => appendBlock(current, block))
     },
     focus: () => requestAnimationFrame(focusAtEnd),
+    addFiles: (files) => {
+      edited.current = true
+      add(files)
+    },
   }))
 
   const ready = readyAttachmentIds(attachments)
@@ -122,13 +141,15 @@ export function MessageComposer({
     ready !== null &&
     (text.trim() !== "" || ready.length > 0)
 
-  const send = async () => {
+  const queueing = running && onQueue !== undefined
+
+  const send = async (deliver = onSend) => {
     if (!canSend) return
 
     setSending(true)
 
     try {
-      if (await onSend(text.trim(), ready)) {
+      if (await deliver(text.trim(), ready)) {
         setText("")
         clear()
       }
@@ -184,7 +205,17 @@ export function MessageComposer({
         onKeyDown={(event) => {
           if (event.key === "Enter" && !event.shiftKey) {
             event.preventDefault()
-            void send()
+            const queue = (event.metaKey || event.ctrlKey) && queueing
+            void send(queue ? onQueue : onSend)
+          }
+
+          // Like a shell: Up in an empty box brings back the last prompt.
+          const last = history.at(-1)
+
+          if (event.key === "ArrowUp" && text === "" && last !== undefined) {
+            event.preventDefault()
+            edited.current = true
+            setText(last)
           }
         }}
       />
@@ -199,6 +230,27 @@ export function MessageComposer({
         {leadingControls}
         <div className="flex-1" />
         {trailingControls}
+        {queueing ? (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="outline"
+                  aria-label="Queue"
+                  disabled={!canSend}
+                  onClick={() => void send(onQueue)}
+                />
+              }
+            >
+              <ListPlus />
+            </TooltipTrigger>
+            <TooltipContent>
+              Queue for the next turn ({formatKeys("mod+enter")[0]?.join("+")})
+            </TooltipContent>
+          </Tooltip>
+        ) : null}
         {running && onStop ? (
           <Button
             type="button"

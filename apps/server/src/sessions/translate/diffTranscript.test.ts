@@ -1,5 +1,6 @@
 import {
   ProviderId,
+  QueuedPromptId,
   SessionId,
   type Entry,
   type Transcript,
@@ -34,6 +35,7 @@ const transcript = (
   },
   entries,
   requests: [],
+  queue: [],
 });
 
 describe("diffTranscript", () => {
@@ -74,6 +76,22 @@ describe("diffTranscript", () => {
 
     expect(diffTranscript(previous, next)).toEqual([
       { type: "snapshot", transcript: next },
+    ]);
+  });
+
+  it("sends the whole queue when it changes", () => {
+    const previous = transcript([]);
+    const queue = [
+      {
+        id: QueuedPromptId.make("r2"),
+        text: "Then this",
+        attachmentNames: [],
+        at: "2026-11-28T00:00:00.000Z",
+      },
+    ];
+
+    expect(diffTranscript(previous, { ...previous, queue })).toEqual([
+      { type: "queue", queue },
     ]);
   });
 

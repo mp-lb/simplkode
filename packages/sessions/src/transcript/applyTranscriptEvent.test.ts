@@ -4,6 +4,7 @@ import type { Transcript } from "./Transcript.ts";
 import { applyTranscriptEvent } from "./applyTranscriptEvent.ts";
 import { SessionId } from "../session/SessionId.ts";
 import { ProviderId } from "../provider/ProviderId.ts";
+import { QueuedPromptId } from "./QueuedPromptId.ts";
 
 const session = {
   id: SessionId.make("s1"),
@@ -30,6 +31,7 @@ const snapshot: Transcript = {
   session,
   entries: [assistant("Hel", true)],
   requests: [],
+  queue: [],
 };
 
 describe("applyTranscriptEvent", () => {
@@ -86,5 +88,20 @@ describe("applyTranscriptEvent", () => {
       applyTranscriptEvent(snapshot, { type: "requests", requests: [] })
         ?.requests,
     ).toEqual([]);
+  });
+
+  it("replaces the queue", () => {
+    const queue = [
+      {
+        id: QueuedPromptId.make("r2"),
+        text: "Then this",
+        attachmentNames: ["notes.md"],
+        at: "2026-11-28T00:00:00.000Z",
+      },
+    ];
+
+    expect(
+      applyTranscriptEvent(snapshot, { type: "queue", queue })?.queue,
+    ).toBe(queue);
   });
 });

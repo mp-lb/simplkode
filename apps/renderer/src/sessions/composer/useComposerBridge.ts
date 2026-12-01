@@ -13,6 +13,7 @@ export function useComposerBridge(
       setText: (text) => composer.current?.setText(text),
       insertText: (text) => composer.current?.insertText(text),
       focus: () => composer.current?.focus(),
+      addFiles: (files) => composer.current?.addFiles(files),
     }),
     [composer]
   )

@@ -28,6 +28,8 @@ export const diffTranscript = (
   });
   if (!same(previous.requests, next.requests))
     events.push({ type: "requests", requests: next.requests });
+  if (!same(previous.queue, next.queue))
+    events.push({ type: "queue", queue: next.queue });
 
   return events;
 };

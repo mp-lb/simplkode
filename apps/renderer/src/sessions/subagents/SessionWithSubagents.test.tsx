@@ -49,6 +49,7 @@ const transcript = (
   },
   entries,
   requests: [],
+  queue: [],
 })
 
 const transcripts: Record<string, Transcript> = {

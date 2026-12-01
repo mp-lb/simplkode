@@ -12,6 +12,7 @@ const transcript = (status: SessionStatus, entries: Entry[]): Transcript =>
     session: { id: SessionId.make("s"), status },
     entries,
     requests: [],
+    queue: [],
   }) as unknown as Transcript
 
 const prompt: Entry = {

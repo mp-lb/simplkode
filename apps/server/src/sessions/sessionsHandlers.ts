@@ -5,8 +5,10 @@ import { listSessions } from "./calls/listSessions.ts";
 import { prepareUpload } from "./calls/prepareUpload.ts";
 import { respondToRequest } from "./calls/respondToRequest.ts";
 import { sendPrompt } from "./calls/sendPrompt.ts";
+import { sendQueuedNow } from "./calls/sendQueuedNow.ts";
 import { startSession } from "./calls/startSession.ts";
 import { stopSession } from "./calls/stopSession.ts";
+import { unqueuePrompt } from "./calls/unqueuePrompt.ts";
 import { updateSession } from "./calls/updateSession.ts";
 import { watchProviders } from "./calls/watchProviders.ts";
 import { watchSession } from "./calls/watchSession.ts";
@@ -18,6 +20,8 @@ export const sessionsHandlers = (deps: SessionsDeps) =>
     start: (input) => startSession(deps, input),
     import: (input) => importSession(deps, input),
     send: (input) => sendPrompt(deps, input),
+    unqueue: (input) => unqueuePrompt(deps, input),
+    sendNow: (input) => sendQueuedNow(deps, input),
     stop: (input) => stopSession(deps, input),
     respond: (input) => respondToRequest(deps, input),
     update: (input) => updateSession(deps, input),

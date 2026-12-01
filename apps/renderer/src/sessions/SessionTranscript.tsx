@@ -36,7 +36,19 @@ export function SessionTranscript({
   useJumpOnSend(transcript?.entries, jumpToLatest)
 
   return (
-    <div className="relative min-h-0 flex-1">
+    <div
+      className="relative min-h-0 flex-1"
+      // Files dropped on the feed go to the composer, as in T3 Code.
+      onDragOver={(event) => {
+        if (event.dataTransfer.types.includes("Files")) event.preventDefault()
+      }}
+      onDrop={(event) => {
+        if (event.dataTransfer.files.length === 0) return
+        event.preventDefault()
+        composer.addFiles([...event.dataTransfer.files])
+        composer.focus()
+      }}
+    >
       <ScrollArea className="h-full">
         <div
           ref={contentRef}

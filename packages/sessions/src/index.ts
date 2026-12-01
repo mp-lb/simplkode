@@ -4,6 +4,7 @@
  */
 export { Attachment } from "./prompt/Attachment.ts";
 export { AttachmentId } from "./prompt/AttachmentId.ts";
+export { Delivery } from "./prompt/Delivery.ts";
 export { Prompt } from "./prompt/Prompt.ts";
 export { Upload } from "./prompt/Upload.ts";
 export { UploadRequest } from "./prompt/UploadRequest.ts";
@@ -32,6 +33,8 @@ export { applyTranscriptEvent } from "./transcript/applyTranscriptEvent.ts";
 export { AssistantEntry } from "./transcript/AssistantEntry.ts";
 export { Entry } from "./transcript/Entry.ts";
 export { NoticeEntry } from "./transcript/NoticeEntry.ts";
+export { QueuedPrompt } from "./transcript/QueuedPrompt.ts";
+export { QueuedPromptId } from "./transcript/QueuedPromptId.ts";
 export { ThinkingEntry } from "./transcript/ThinkingEntry.ts";
 export { ToolEntry } from "./transcript/ToolEntry.ts";
 export { ToolKind } from "./transcript/ToolKind.ts";

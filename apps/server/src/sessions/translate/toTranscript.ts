@@ -14,6 +14,7 @@ import { runtimeModeToAccess } from "./runtimeModeToAccess.ts";
 import { toEntry } from "./toEntry.ts";
 import { toModelChoice } from "./toModelChoice.ts";
 import { toPendingRequests } from "./toPendingRequests.ts";
+import { toQueue } from "./toQueue.ts";
 import { toSessionLineage } from "./toSessionLineage.ts";
 import { toSessionStatus } from "./toSessionStatus.ts";
 import { toSubagentSessionStatus } from "./toSubagentSessionStatus.ts";
@@ -68,5 +69,6 @@ export const toTranscript = (
     },
     entries,
     requests,
+    queue: toQueue(projection),
   };
 };

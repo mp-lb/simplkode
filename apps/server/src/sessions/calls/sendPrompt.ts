@@ -1,4 +1,4 @@
-import type { Prompt, SessionId } from "@mp-lb/simplcode-sessions";
+import type { Delivery, Prompt, SessionId } from "@mp-lb/simplcode-sessions";
 import { ThreadId } from "@mp-lb/simplcode-contracts";
 import * as Effect from "effect/Effect";
 import { newIds } from "../newIds.ts";
@@ -8,10 +8,17 @@ import { refuseNativeSubagent } from "./refuseNativeSubagent.ts";
 import { refusePlanCommand } from "./refusePlanCommand.ts";
 import { resolveAttachments } from "./resolveAttachments.ts";
 
-/** Sends a follow-up; while the agent works, the engine steers it. */
+/**
+ * Sends a follow-up. While the agent works, the engine steers it, or queues
+ * it as the next turn when asked to.
+ */
 export const sendPrompt = (
   deps: SessionsDeps,
-  input: { readonly id: SessionId; readonly prompt: Prompt },
+  input: {
+    readonly id: SessionId;
+    readonly prompt: Prompt;
+    readonly delivery?: Delivery | undefined;
+  },
 ) =>
   Effect.gen(function* () {
     yield* refusePlanCommand(input.prompt);
@@ -29,7 +36,14 @@ export const sendPrompt = (
       messageId: newIds.message(),
       text: input.prompt.text,
       attachments,
-      deliveryIntent: "auto",
-      dispatchMode: { type: "start_immediately" },
+      ...(input.delivery === "queue"
+        ? {
+            explicitQueue: true as const,
+            dispatchMode: { type: "queue_after_active" as const },
+          }
+        : {
+            deliveryIntent: "auto" as const,
+            dispatchMode: { type: "start_immediately" as const },
+          }),
     });
   });

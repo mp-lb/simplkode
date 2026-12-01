@@ -12,6 +12,7 @@ export const applyTranscriptEvent = (
     return { ...transcript, session: event.session };
   if (event.type === "requests")
     return { ...transcript, requests: event.requests };
+  if (event.type === "queue") return { ...transcript, queue: event.queue };
 
   const index = transcript.entries.findIndex(
     (entry) => entry.id === event.entry.id,
