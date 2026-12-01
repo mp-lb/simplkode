@@ -287,7 +287,7 @@ export function SessionSidebar({
       <SidebarContent className="gap-0 overflow-hidden">
         {/* Filters the whole sidebar. Open while it filters: clearing is the
             only way to close it. */}
-        {allTags.length > 0 && (tagFilterState.open || isFiltering(filter)) ? (
+        {tagFilterState.open || isFiltering(filter) ? (
           <TagFilterPanel tags={allTags} filtering={isFiltering(filter)} />
         ) : null}
         {/* While filtering, the inbox and pins stay one click away. */}

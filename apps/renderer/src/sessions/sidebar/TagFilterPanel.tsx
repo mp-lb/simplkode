@@ -34,6 +34,12 @@ export function TagFilterPanel({
         {/* The keys show on hover, after a pause, rather than as text. */}
         <TooltipProvider delay={600}>
           <div className="flex min-w-0 flex-1 flex-wrap gap-1">
+            {tags.length === 0 ? (
+              <p className="py-0.5 text-xs text-muted-foreground">
+                No tags yet. Tag a chat with the tag button in its header, or
+                press T with it selected, to filter by tags.
+              </p>
+            ) : null}
             {tags.map((tag) => {
               const shown = state.included.includes(tag)
               const hidden = state.excluded.includes(tag)

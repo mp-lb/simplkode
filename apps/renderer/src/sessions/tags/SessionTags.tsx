@@ -1,10 +1,17 @@
 import type { SessionId } from "@mp-lb/simplcode-sessions"
+import { useSetAtom } from "jotai"
 import { Badge } from "@/components/ui/badge"
 import { useSessionLabels } from "../data/useSessionLabels"
+import { filterByTag } from "../sidebar/tagFilter"
+import { tagFilterAtom } from "../sidebar/tagFilterAtom"
 
-/** A session's tags as chips, for beside its title. */
+/**
+ * A session's tags as chips, for beside its title. Clicking one filters the
+ * sidebar by it: just that tag, or added to a filter that's already on.
+ */
 export function SessionTags({ id }: { id: SessionId }) {
   const tags = useSessionLabels().get(id)?.tags ?? []
+  const setTagFilter = useSetAtom(tagFilterAtom)
 
   if (tags.length === 0) return null
 
@@ -15,7 +22,22 @@ export function SessionTags({ id }: { id: SessionId }) {
     >
       {tags.map((tag) => (
         <li key={tag}>
-          <Badge variant="secondary">{tag}</Badge>
+          <button
+            type="button"
+            title={`Filter by ${tag}`}
+            className="cursor-pointer"
+            onClick={() =>
+              setTagFilter((current) => ({
+                ...current,
+                ...filterByTag(current, tag),
+                open: true,
+              }))
+            }
+          >
+            <Badge variant="secondary" className="hover:bg-secondary/70">
+              {tag}
+            </Badge>
+          </button>
         </li>
       ))}
     </ul>

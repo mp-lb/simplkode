@@ -69,3 +69,13 @@ export function clickTag(
         : { ...filter, included, excluded: [...excluded, tag] }
   }
 }
+
+/**
+ * Filters by `tag` from elsewhere (such as a session's tag chips): with no
+ * filter on, shows just that tag; with one on, adds it to those shown.
+ */
+export function filterByTag(filter: TagFilter, tag: string): TagFilter {
+  if (!isFiltering(filter)) return clickTag(filter, tag, "only")
+
+  return filter.included.includes(tag) ? filter : clickTag(filter, tag, "add")
+}

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest"
-import { clickTag, matchesTagFilter, noTagFilter } from "./tagFilter"
+import {
+  clickTag,
+  filterByTag,
+  matchesTagFilter,
+  noTagFilter,
+} from "./tagFilter"
 
 const chat = ["bug", "client-x"]
 
@@ -68,5 +73,26 @@ describe("clickTag", () => {
       included: [],
       excluded: ["bug"],
     })
+  })
+})
+
+describe("filterByTag", () => {
+  it("shows just the tag with no filter on", () => {
+    expect(filterByTag(noTagFilter, "bug").included).toEqual(["bug"])
+  })
+
+  it("adds the tag to a filter that's on, showing it if it was hidden", () => {
+    const on = { ...noTagFilter, included: ["wip"], excluded: ["bug"] }
+    expect(filterByTag(on, "client")).toMatchObject({
+      included: ["wip", "client"],
+      excluded: ["bug"],
+    })
+
+    expect(filterByTag(on, "bug")).toMatchObject({
+      included: ["wip", "bug"],
+      excluded: [],
+    })
+
+    expect(filterByTag(on, "wip")).toBe(on)
   })
 })
