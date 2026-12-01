@@ -1,8 +1,9 @@
-import { Repo, Tag, type RepoContent } from "@mp-lb/simplcode-app";
+import { Repo, RepoError, Tag, type RepoContent } from "@mp-lb/simplcode-app";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as SubscriptionRef from "effect/SubscriptionRef";
+import { remoteProblem } from "./remoteProblem.ts";
 
 type Row = {
   readonly id: string;
@@ -20,8 +21,8 @@ const decodeRepo = Schema.decodeUnknownSync(Repo);
 
 /**
  * The repos the user has told the app about, stored in `app_repos` and kept
- * in memory so `repos` can follow them. The table keeps slugs unique,
- * ignoring case; the app checks before saving.
+ * in memory so `repos` can follow them. Saving checks that the slug is
+ * no other repo's (ignoring case) and the remote URL fits the type.
  */
 export const makeRepos = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
@@ -61,12 +62,36 @@ export const makeRepos = Effect.gen(function* () {
       );
     }).pipe(Effect.orDie);
 
+  const check = (
+    id: string,
+    content: RepoContent,
+    repos: ReadonlyArray<Repo>,
+  ) =>
+    Effect.gen(function* () {
+      const slug = content.slug.toLowerCase();
+      if (
+        repos.some(
+          (other) => other.id !== id && other.slug.toLowerCase() === slug,
+        )
+      )
+        return yield* new RepoError({
+          reason: "slug_taken",
+          message: `Another repo has the slug ${content.slug}.`,
+        });
+      const problem = remoteProblem(content.type, content.remoteUrl);
+      if (problem !== null)
+        return yield* new RepoError({
+          reason: "remote_mismatch",
+          message: problem,
+        });
+    });
+
   const save = (id: string, content: RepoContent) =>
     Effect.gen(function* () {
+      const repos = yield* SubscriptionRef.get(all);
+      yield* check(id, content, repos);
       const now = new Date().toISOString();
-      const current = (yield* SubscriptionRef.get(all)).find(
-        (repo) => repo.id === id,
-      );
+      const current = repos.find((repo) => repo.id === id);
       const repo: Repo = {
         id,
         ...content,
@@ -74,7 +99,7 @@ export const makeRepos = Effect.gen(function* () {
         createdAt: current?.createdAt ?? now,
         updatedAt: now,
       };
-      yield* sql`
+      yield* Effect.orDie(sql`
         INSERT INTO app_repos (
           id, slug, local_path, remote_url, type, tags_json, created_at, updated_at
         ) VALUES (
@@ -94,12 +119,12 @@ export const makeRepos = Effect.gen(function* () {
           type = excluded.type,
           tags_json = excluded.tags_json,
           updated_at = excluded.updated_at
-      `;
+      `);
       yield* SubscriptionRef.update(all, (repos) => [
         ...repos.filter((other) => other.id !== id),
         repo,
       ]);
-    }).pipe(Effect.orDie);
+    });
 
   return { changes: SubscriptionRef.changes(all), save, remove };
 });

@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { openDialogAtom } from "../toolbar/openDialogAtom"
+import { NoReposFolderHint } from "./NoReposFolderHint"
 import { RepoForm } from "./RepoForm"
 import { RepoList } from "./RepoList"
 import { useRepos } from "./useRepos"
@@ -40,6 +41,7 @@ export function ReposDialog() {
             The code repositories Simplcode knows about.
           </DialogDescription>
         </DialogHeader>
+        <NoReposFolderHint />
         {view.kind === "list" ? (
           <RepoList
             repos={repos}

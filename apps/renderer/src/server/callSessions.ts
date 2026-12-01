@@ -1,3 +1,4 @@
+import { RepoError } from "@mp-lb/simplcode-app"
 import { SessionError } from "@mp-lb/simplcode-sessions"
 import * as Cause from "effect/Cause"
 import * as Effect from "effect/Effect"
@@ -7,7 +8,7 @@ export type CallResult<A> =
   | { readonly ok: true; readonly value: A }
   | { readonly ok: false; readonly message: string }
 
-/** Runs a sessions call, turning its failure into a message for the user. */
+/** Runs a sessions or app call, turning its failure into a message for the user. */
 export async function callSessions<A>(
   call: Effect.Effect<A, unknown>
 ): Promise<CallResult<A>> {
@@ -17,7 +18,7 @@ export async function callSessions<A>(
 
   const error = Cause.squash(exit.cause)
 
-  if (error instanceof SessionError)
+  if (error instanceof SessionError || error instanceof RepoError)
     return { ok: false, message: error.message }
 
   console.error("Sessions call failed", exit.cause)

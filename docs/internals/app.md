@@ -64,21 +64,27 @@ Each session can carry the user's own notes: plain text, up to 500 characters, f
 
 ## Repos
 
-The app keeps a list of the user's code repositories (`Repo` in `packages/app`, `app_repos`, `makeRepos.ts`). Each has:
+The app keeps a list of the user's code repositories (`Repo` in `packages/app`, `app_repos`, `apps/server/src/app/repos/`). Each has:
 
-- `slug`: its short name, with the same characters a tag may hold, unique among repos ignoring case (the form checks, and the table enforces it);
+- `slug`: its short name, with the same characters a tag may hold, unique among repos ignoring case;
 - `localPath`: where it's checked out on this machine;
-- `remoteUrl`: where it's pushed to;
-- `type`: where it's hosted. Only `GitHub` for now, the default, with nothing in the UI;
+- `remoteUrl`: where it's pushed to, which must be a URL;
+- `type`: how and where its code is stored. A type is specific (`github` is Git on GitHub, not just Git), so the app knows how to clone, sync and link it, and each type does the same job of storing a project. Only `github` for now, the default, with nothing in the UI. Type ids are train_case; labels like "GitHub" are only for display;
 - `tags`: tags under the same rules as a session's (`Tag`), duplicates dropped.
 
-| Call         | What it does                |
-| ------------ | --------------------------- |
-| `repos`      | A live list of every repo.  |
-| `saveRepo`   | Creates or replaces a repo. |
-| `deleteRepo` | Deletes a repo.             |
+The schema only checks the shape. Saving applies the business rules and fails with a `RepoError`: `slug_taken` when another repo has the slug, and `remote_mismatch` when the remote doesn't fit the type (`remoteProblem.ts`; a `github` remote must be on github.com over https, ssh or git and name an owner and a repo). The form checks the slug and that the remote is a URL before saving, and shows the server's message otherwise.
+
+| Call         | What it does                                             |
+| ------------ | -------------------------------------------------------- |
+| `repos`      | A live list of every repo.                               |
+| `saveRepo`   | Creates or replaces a repo, or fails with a `RepoError`. |
+| `deleteRepo` | Deletes a repo.                                          |
 
 The toolbar's repos button, next to keyboard shortcuts, opens the repos dialog (`apps/renderer/src/repos/`): a list sorted by slug, where clicking one edits it (Delete asks once more) and **Add repo** adds one. Its tags use the same field as a session's tag editor. Repos aren't linked to sessions yet.
+
+### The repos folder
+
+The repos folder (such as `~/Work`) is where the user's repos live, and the app is built around it: a new repo's local path follows `<folder>/<slug>` as its slug is typed, until the path is edited. It's set in Settings > Repos, and the repos dialog asks for it while it's unset. Because the server will act on it (cloning, for one), it's stored on the server with the app's other server-side settings (`AppSettings`, `app_settings`, `makeAppSettings.ts`), read with `settings` and replaced with `saveSettings`, not in the renderer's local storage like the appearance settings.
 
 ## The sidebar
 

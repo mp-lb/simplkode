@@ -3,7 +3,9 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { DialogFooter } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
+import { useAppSettings } from "../appSettings/useAppSettings"
 import { TagsField } from "../sessions/tags/TagsField"
+import { defaultLocalPath } from "./defaultLocalPath"
 import { RepoField } from "./RepoField"
 import type { RepoFormValues } from "./RepoFormValues"
 import { repoFormProblems } from "./repoFormProblems"
@@ -17,7 +19,8 @@ const blank: RepoFormValues = {
 }
 
 /**
- * Adds a repo, or edits or deletes `repo`. Problems show once saving is
+ * Adds a repo, or edits or deletes `repo`. A new repo's local path follows
+ * `<repos folder>/<slug>` until it's edited. Problems show once saving is
  * tried; `onDone` runs once it's saved, deleted or cancelled.
  */
 export function RepoForm({
@@ -31,12 +34,21 @@ export function RepoForm({
 }) {
   const actions = useRepoActions()
   const [id] = useState(() => repo?.id ?? crypto.randomUUID())
+  const reposFolder = useAppSettings()?.reposFolder ?? null
   const [values, setValues] = useState<RepoFormValues>(repo ?? blank)
+  // A new repo's path follows its slug until the user types their own.
+  const [pathEdited, setPathEdited] = useState(repo !== null)
+
+  const localPath = pathEdited
+    ? values.localPath
+    : defaultLocalPath(reposFolder, values.slug)
+
+  const current = { ...values, localPath }
   const [tried, setTried] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
 
-  const problems = tried ? repoFormProblems(values, id, repos) : {}
+  const problems = tried ? repoFormProblems(current, id, repos) : {}
 
   const set = (field: keyof RepoFormValues) => (value: string) =>
     setValues((current) => ({ ...current, [field]: value }))
@@ -53,14 +65,14 @@ export function RepoForm({
       onSubmit={(event) => {
         event.preventDefault()
         setTried(true)
-        if (Object.keys(repoFormProblems(values, id, repos)).length > 0) return
+        if (Object.keys(repoFormProblems(current, id, repos)).length > 0) return
         void finish(
           actions.save(id, {
-            slug: values.slug.trim(),
-            localPath: values.localPath.trim(),
-            remoteUrl: values.remoteUrl.trim(),
-            type: "GitHub",
-            tags: values.tags,
+            slug: current.slug.trim(),
+            localPath: current.localPath.trim(),
+            remoteUrl: current.remoteUrl.trim(),
+            type: "github",
+            tags: current.tags,
           })
         )
       }}
@@ -77,10 +89,13 @@ export function RepoForm({
       <RepoField
         id="repo-local-path"
         label="Local path"
-        placeholder="~/Work/my-app"
-        value={values.localPath}
+        placeholder={defaultLocalPath(reposFolder, "my-app") || "~/Work/my-app"}
+        value={localPath}
         problem={problems.localPath}
-        onChange={set("localPath")}
+        onChange={(value) => {
+          setPathEdited(true)
+          set("localPath")(value)
+        }}
       />
       <RepoField
         id="repo-remote-url"

@@ -1,5 +1,6 @@
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
+import { RemoteUrl } from "./RemoteUrl.ts";
 import { RepoSlug } from "./RepoSlug.ts";
 import { RepoType } from "./RepoType.ts";
 import { Tag } from "./Tag.ts";
@@ -12,10 +13,10 @@ export const RepoContent = Schema.Struct({
   /** Where it's checked out on this machine. */
   localPath: Schema.NonEmptyString,
   /** Where it's pushed to, such as `https://github.com/acme/app`. */
-  remoteUrl: Schema.NonEmptyString,
-  /** Where it's hosted; GitHub when left out. */
+  remoteUrl: RemoteUrl,
+  /** How and where its code is stored; `github` when left out. */
   type: RepoType.pipe(
-    Schema.withDecodingDefault(Effect.succeed("GitHub" as const)),
+    Schema.withDecodingDefault(Effect.succeed("github" as const)),
   ),
   /** The user's tags for it, in the order added, following the same rules as a session's. */
   tags: Schema.Array(Tag),

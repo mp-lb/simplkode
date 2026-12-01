@@ -12,7 +12,7 @@ const values = {
 const repo: Repo = {
   id: "1",
   ...values,
-  type: "GitHub",
+  type: "github",
   createdAt: "2026-12-01T00:00:00.000Z",
   updatedAt: "2026-12-01T00:00:00.000Z",
 }
@@ -44,6 +44,12 @@ describe("repoFormProblems", () => {
     expect(repoFormProblems({ ...values, slug: "APP" }, "2", [repo]).slug).toBe(
       "Another repo has this slug."
     )
+  })
+
+  it("wants the remote to be a URL", () => {
+    expect(
+      repoFormProblems({ ...values, remoteUrl: "acme/app" }, "2", []).remoteUrl
+    ).toBe("Use a URL, such as https://github.com/acme/app.")
   })
 
   it("lets a repo keep its own slug", () => {
