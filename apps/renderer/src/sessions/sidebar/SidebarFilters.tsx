@@ -1,6 +1,14 @@
 import { useAtom, useSetAtom } from "jotai"
 import { Search } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import { formatKeys } from "../../shortcuts/formatKeys"
+import { shortcuts } from "../../shortcuts/shortcuts"
+import { useShortcut } from "../../shortcuts/useShortcut"
 import { isMac } from "../../shortcuts/isMac"
 import { chatSearchAtom } from "./chatSearchAtom"
 import { noTagFilter } from "./tagFilter"
@@ -9,7 +17,8 @@ import { TagFilterPanel } from "./TagFilterPanel"
 
 /**
  * The top of the sidebar, always there: a search box, then the tag filter
- * when any chat has tags. Clear, shown while anything filters, clears both.
+ * when any chat has tags. Clear (mod+u), shown while anything filters,
+ * clears both.
  */
 export function SidebarFilters({
   tags,
@@ -23,6 +32,13 @@ export function SidebarFilters({
 }) {
   const [search, setSearch] = useAtom(chatSearchAtom)
   const setTagFilter = useSetAtom(tagFilterAtom)
+
+  const clear = () => {
+    setSearch("")
+    setTagFilter(noTagFilter)
+  }
+
+  useShortcut("clearFilters", clear)
 
   return (
     <div className="flex flex-col gap-2 border-b px-3 py-2">
@@ -47,17 +63,27 @@ export function SidebarFilters({
           />
         </label>
         {filtering ? (
-          <Button
-            size="xs"
-            variant="ghost"
-            className="shrink-0 text-muted-foreground"
-            onClick={() => {
-              setSearch("")
-              setTagFilter(noTagFilter)
-            }}
-          >
-            Clear
-          </Button>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  size="xs"
+                  variant="ghost"
+                  className="shrink-0 text-muted-foreground"
+                  onClick={clear}
+                />
+              }
+            >
+              Clear
+            </TooltipTrigger>
+            <TooltipContent>
+              Clear filters
+              <span className="text-muted-foreground">
+                {" "}
+                {formatKeys(shortcuts.clearFilters.keys)[0]?.join(" ")}
+              </span>
+            </TooltipContent>
+          </Tooltip>
         ) : null}
       </div>
       <TagFilterPanel tags={tags} counts={counts} />

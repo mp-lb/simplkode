@@ -66,6 +66,11 @@ export const shortcuts = {
     description: "Filter by one of the first five tags",
     area: "chats",
   },
+  clearFilters: {
+    keys: "mod+u",
+    description: "Clear the filters",
+    area: "chats",
+  },
   searchChats: {
     keys: "mod+f",
     description: "Search chats",
