@@ -4,7 +4,6 @@ import {
   AlarmClock,
   Archive,
   ArchiveRestore,
-  CircleAlert,
   CircleX,
   Ellipsis,
   Pencil,
@@ -107,7 +106,14 @@ export function SessionRow({
           snoozed && "pr-20!"
         )}
       >
-        {unread ? (
+        {/* Needing the user: a dot while it waits on them, a smaller one
+            while its last reply is unread. */}
+        {session.status === "waiting" ? (
+          <span
+            aria-label="Waiting for you"
+            className="size-2 shrink-0 rounded-full bg-primary"
+          />
+        ) : unread ? (
           <span
             aria-label="Unread"
             className="size-1.5 shrink-0 rounded-full bg-primary"
@@ -131,11 +137,6 @@ export function SessionRow({
             </span>
           ) : session.status === "running" ? (
             <Spinner label="Working" className="mx-0.5 size-4" />
-          ) : session.status === "waiting" ? (
-            <CircleAlert
-              aria-label="Waiting for you"
-              className="mx-0.5 size-4 text-amber-600"
-            />
           ) : session.status === "failed" ? (
             <CircleX
               aria-label="The last turn failed"

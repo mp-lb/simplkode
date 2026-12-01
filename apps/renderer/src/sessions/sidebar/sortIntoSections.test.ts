@@ -33,16 +33,15 @@ const label = (
 const ids = (sessions: ReadonlyArray<Session>) => sessions.map((s) => s.id)
 
 describe("sortIntoSections", () => {
-  it("puts running sessions in working, waiting ones in attention, and the rest in idle", () => {
+  it("puts running sessions in working and the rest, waiting ones too, in idle", () => {
     const sections = sortIntoSections(
       [session("a"), session("b", "running"), session("c", "waiting")],
       new Map(),
       now
     )
 
-    expect(ids(sections.idle)).toEqual(["a"])
+    expect(ids(sections.idle)).toEqual(["a", "c"])
     expect(ids(sections.working)).toEqual(["b"])
-    expect(ids(sections.attention)).toEqual(["c"])
   })
 
   it("puts snoozed sessions first, soonest to wake first, even while running", () => {
@@ -107,11 +106,11 @@ describe("sortIntoSections", () => {
     )
 
     expect(ids(sections.pinned)).toEqual(["pinned"])
-    expect(ids(sections.attention)).toEqual([])
+    expect(ids(sections.idle)).toEqual([])
     expect(ids(sections.snoozed)).toEqual(["snoozed"])
   })
 
-  it("puts unread sessions that stopped in attention, waiting ones first", () => {
+  it("keeps unread sessions in idle, or working while they run", () => {
     const read = "2026-11-30T11:00:00.000Z"
     const reply = "2026-11-30T11:30:00.000Z"
 
@@ -132,9 +131,8 @@ describe("sortIntoSections", () => {
       now
     )
 
-    expect(ids(sections.attention)).toEqual(["blocked", "unread"])
     expect(ids(sections.working)).toEqual(["busy"])
-    expect(ids(sections.idle)).toEqual(["seen"])
+    expect(ids(sections.idle)).toEqual(["unread", "seen", "blocked"])
   })
 })
 

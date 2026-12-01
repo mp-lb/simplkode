@@ -42,9 +42,8 @@ type SessionSidebarProps = {
   onSelectDraft: (id: string) => void
 }
 
-// What needs the user first, then pins, then the rest.
+// Pins first; archived sits at the bottom, out of the way.
 const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
-  { id: "attention", title: "Needs attention" },
   { id: "pinned", title: "Pinned" },
   { id: "drafts", title: "Drafts" },
   { id: "idle", title: "Idle" },
@@ -256,6 +255,7 @@ export function SessionSidebar({
   const renderSection = ({ id, title }: { id: SectionId; title: string }) => (
     <SidebarSection
       key={id}
+      className={id === "archived" ? "mt-auto" : ""}
       title={title}
       count={rows(id).length}
       // A pinned chat that needs attention stays in Pinned; its heading says so.
@@ -316,7 +316,16 @@ export function SessionSidebar({
         {/* While filtering, the inbox and pins stay one click away. */}
         {isFiltering(filter) ? (
           <FilteredInbox
-            attention={sorted.attention}
+            attention={sorted.idle
+              .filter((session) =>
+                needsAttention(session, labels.get(session.id))
+              )
+              // Chats blocked on the user first: they're likelier to be stuck.
+              .sort(
+                (a, b) =>
+                  Number(b.status === "waiting") -
+                  Number(a.status === "waiting")
+              )}
             pinnedNeedingAttention={
               sorted.pinned.filter((session) =>
                 needsAttention(session, labels.get(session.id))
@@ -327,7 +336,11 @@ export function SessionSidebar({
           />
         ) : null}
         <ScrollArea className="min-h-0 flex-1">
-          {shown.map(renderSection)}
+          {/* At least as tall as the sidebar, so archived can sit at its
+              bottom; when the sections outgrow it, they all scroll together. */}
+          <div className="flex min-h-full flex-col">
+            {shown.map(renderSection)}
+          </div>
         </ScrollArea>
       </SidebarContent>
     </Sidebar>

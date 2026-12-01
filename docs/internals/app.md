@@ -60,29 +60,28 @@ Each session can carry the user's own notes: plain text, up to 500 characters, f
 
 ## The sidebar
 
-At the top come chats that **need attention**, then **pinned** chats, then the rest. The tag filter, when on, applies to all of it (drafts aside). Each heading expands and collapses, and the app remembers which are collapsed (archived starts collapsed). Empty headings other than idle are hidden.
+**Pinned** chats come first, then the rest, and **archived** sits at the bottom of the sidebar, out of the way; when the sections outgrow the sidebar, they all scroll together. The tag filter, when on, applies to all of it (drafts aside). Each heading expands and collapses, and the app remembers which are collapsed (archived starts collapsed). Empty headings other than idle are hidden.
 
-| Section         | Holds                                                                 | Order                           |
-| --------------- | --------------------------------------------------------------------- | ------------------------------- |
-| Needs attention | Sessions waiting on the user, or unread and stopped (not pinned ones) | Waiting first, then most recent |
-| Pinned          | Pinned sessions, even if running or needing attention                 | Order pinned                    |
-| Drafts          | Drafts of new chats (see [Drafts](#drafts))                           | Most recently edited first      |
-| Idle            | Everything else, including sessions whose last turn failed            | Most recently active first      |
-| Working         | Sessions whose agent is running                                       | Most recently active first      |
-| Snoozed         | Sessions whose snooze hasn't ended, even if running                   | Soonest to wake first           |
-| Archived        | Archived sessions, even if running                                    | Most recently active first      |
+| Section  | Holds                                                                          | Order                      |
+| -------- | ------------------------------------------------------------------------------ | -------------------------- |
+| Pinned   | Pinned sessions, even if running or needing attention                          | Order pinned               |
+| Drafts   | Drafts of new chats (see [Drafts](#drafts))                                    | Most recently edited first |
+| Idle     | Everything else, including sessions needing the user or whose last turn failed | Most recently active first |
+| Working  | Sessions whose agent is running                                                | Most recently active first |
+| Snoozed  | Sessions whose snooze hasn't ended, even if running                            | Soonest to wake first      |
+| Archived | Archived sessions, even if running                                             | Most recently active first |
 
-A session goes to the first section that fits, in the order archived, snoozed, pinned, needs attention, working, idle. A pin is where the user put a chat, so it beats sorting by state: a pinned chat never moves, its row shows when it needs attention, and the Pinned heading gets a dot while any of its chats do; the filter's shortcut count includes them too. The sidebar wakes itself when the next snooze ends, so the session moves back without a refresh.
+A session goes to the first section that fits, in the order archived, snoozed, pinned, working, idle. A chat needs attention while it waits on the user (an approval or a question) or, once stopped, while it's unread (`needsAttention.ts`). It stays where it is, and its row shows a dot before the title: a normal one while it waits on the user, a smaller one while it's unread. A pin is where the user put a chat, so it beats sorting by state: a pinned chat never moves, and the Pinned heading gets a dot while any of its chats do; the filter's shortcut count includes them too. The sidebar wakes itself when the next snooze ends, so the session moves back without a refresh.
 
 ### Read and unread
 
-A session is unread when its agent has finished a turn since the user last read it: the session's `lastReplyAt` (from the sessions interface: when its latest run finished) is after its `readAt` label. That catches an agent that ends its turn with a question, which "waiting" alone misses, and also one that just says it's done; opening the chat clears it either way. An unread session shows a dot, and needs attention once it has stopped working. Opening a session marks it read, and keeps marking it while it's open (`useMarkRead.ts`); its row menu also marks it read or unread (`markRead`). Imported chats start read, and turning this on marked every existing session read.
+A session is unread when its agent has finished a turn since the user last read it: the session's `lastReplyAt` (from the sessions interface: when its latest run finished) is after its `readAt` label. That catches an agent that ends its turn with a question, which "waiting" alone misses, and also one that just says it's done; opening the chat clears it either way. An unread session shows a small dot, and needs attention once it has stopped working. Opening a session marks it read, and keeps marking it while it's open (`useMarkRead.ts`); its row menu also marks it read or unread (`markRead`). Imported chats start read, and turning this on marked every existing session read.
 
 Each row's menu snoozes (1 hour, 3 hours, tomorrow morning, next week), pins or unpins, and archives or unarchives the session; `mod+p`, `mod+t` and `mod+e` do the same for the selected chat (see the shortcuts below), with no confirmation. Archiving moves the selection to the next chat outside the archive first.
 
 ### Filtering by tag
 
-The toolbar's filter button opens the tag filter at the top of the sidebar (with no tags yet, it says how to add one), and it filters the whole sidebar, pinned chats and those needing attention included: a filter is for focus, and a chat that should always show can have the tag. Drafts have no tags, so the filter leaves them alone. While the filter is on, a **Needs attention & pinned** row under it is a shortcut to every chat that needs attention and every pinned chat, whether the filter shows them or not. It shows how many need attention, with a dot while any do, and opens a menu of them; picking one opens it and closes the menu, and the filter stays as it was (`sidebar/FilteredInbox.tsx`).
+The toolbar's filter button opens the tag filter at the top of the sidebar (with no tags yet, it says how to add one), and it filters the whole sidebar, pinned chats and those needing attention included: a filter is for focus, and a chat that should always show can have the tag. Drafts have no tags, so the filter leaves them alone. While the filter is on, a **Needs attention & pinned** row under it is a shortcut to every chat that needs attention (waiting ones first) and every pinned chat, whether the filter shows them or not. It shows how many need attention, with a dot while any do, and opens a menu of them; picking one opens it and closes the menu, and the filter stays as it was (`sidebar/FilteredInbox.tsx`).
 
 Tags work like tabs: clicking one shows just that tag (clicking it again, while it's the only one picked, clears the filter); ⌘-click (Ctrl-click elsewhere) adds a tag or takes it out, as multi-select does in Finder; shift-click hides chats with a tag (struck through) or stops hiding them. Hovering a tag for a moment shows these keys in a tooltip. Clicking a tag in a session's header filters by it too: just that tag with no filter on, or added to the tags shown when one is. A chat shows when it has none of the hidden tags and, if any are shown, any of them, or all of them once two or more are shown and **All of them** is picked. The panel stays open while it filters: its one button reads **Clear** then, and clearing is the only way to close it. The filter offers the tags of chats that aren't archived (`sidebar/useFilterTags.ts`): a tag only archived chats have disappears from it, and leaves the selection too, say once its last chat is archived. The filter is remembered on this machine (`sidebar/tagFilterAtom.ts`).
 

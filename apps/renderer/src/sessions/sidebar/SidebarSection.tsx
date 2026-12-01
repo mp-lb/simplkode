@@ -16,6 +16,7 @@ export function SidebarSection({
   title,
   count,
   alert = false,
+  className,
   collapsed,
   onToggle,
   children,
@@ -24,12 +25,13 @@ export function SidebarSection({
   count: number
   /** Marks the heading while something in it needs the user. */
   alert?: boolean
+  className?: string
   collapsed: boolean
   onToggle: () => void
   children: ReactNode
 }) {
   return (
-    <SidebarGroup className="py-1">
+    <SidebarGroup className={cn("py-1", className)}>
       <SidebarGroupLabel
         render={<button type="button" />}
         aria-expanded={!collapsed}
