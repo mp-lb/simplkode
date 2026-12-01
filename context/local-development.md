@@ -12,10 +12,6 @@ The Electron dev build still exists (`zap --profile desktop up`, sharing that da
 
 For automated checks, start a throwaway server with `apps/server/scripts/dev/startDevServer.ts` (a temporary home and its own port), as the end-to-end checks do: `pnpm --filter @mp-lb/simplcode-server e2e`, narrowed with `E2E_SCENARIOS`.
 
-### Moving chats from the dev build
-
-`pnpm --filter @mp-lb/simplcode-server move-dev-chats` lists the dev build's chats, and `move-dev-chats <id> ...` imports those into the installed app (`~/Documents/Simplcode`) with their tags, notes and pin. Quit the installed app first; the dev data is only read. Don't move the dev data folder itself: chats can't resume from a moved folder.
-
 ### Other agents share this checkout
 
 Several agents may work in this checkout at once. Commit only your own files (`git commit -- <paths>`), leave others' uncommitted work alone, and `git pull --rebase --autostash` before pushing.
