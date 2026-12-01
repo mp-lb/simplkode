@@ -35,8 +35,8 @@ importers:
         specifier: 0.67.1
         version: 0.67.1
       '@mp-lb/arcnet':
-        specifier: 0.7.36
-        version: 0.7.36
+        specifier: 0.7.37
+        version: 0.7.37
       '@mp-lb/fssstack-config':
         specifier: 0.3.1
         version: 0.3.1(@typescript-eslint/parser@8.59.3(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-config-next@16.4.6(@typescript-eslint/parser@8.59.3(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(prettier@3.8.3)(typescript@5.9.3)
@@ -1703,8 +1703,8 @@ packages:
     resolution: {integrity: sha512-rgR9yxSaAJ+bcsi/XroT/S2AfPiIWloXAnrdfYSCms9ivVju0ishu/wW0J21Ho6+ZOR1r7RyeRbjiRuF87ix5Q==}
     engines: {node: '>=20'}
 
-  '@mp-lb/arcnet@0.7.36':
-    resolution: {integrity: sha512-kSlEdP/Hrr7zbEnvN+G3wYdro3Drw5G5Ps3DNAxXiqQmUJeSX0Z2D46LfoI1idd5r9f34iqX2O0wpx/4AByAZw==}
+  '@mp-lb/arcnet@0.7.37':
+    resolution: {integrity: sha512-5hLVR9BUJDExNVV0Kl42/MfcYzIH0flMlpS79SCly8SnrV34Y06CDKA9XqvDpC+wqQ8nb24aIWhzftds0RPSXw==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -8266,7 +8266,7 @@ snapshots:
       '@modelcontextprotocol/core': 2.4.0
       zod: 4.4.3
 
-  '@mp-lb/arcnet@0.7.36':
+  '@mp-lb/arcnet@0.7.37':
     dependencies:
       '@mp-lb/code-signing': 0.1.1
       '@mp-lb/forum-secrets': 0.2.7
