@@ -1,6 +1,7 @@
 import { ScrollArea } from "@/components/ui/scroll-area"
 import type { SessionId, Transcript } from "@mp-lb/simplcode-sessions"
 import { cn } from "cn"
+import type { ComposerHandle } from "./composer/ComposerHandle"
 import { SessionFeed } from "./feed/SessionFeed"
 import { JumpToLatestButton } from "./scroll/JumpToLatestButton"
 import { useJumpOnSend } from "./scroll/useJumpOnSend"
@@ -10,6 +11,8 @@ type SessionTranscriptProps = {
   id: SessionId
   /** Null until the transcript's snapshot arrives. */
   transcript: Transcript | null
+  /** The session's composer, for the feed. */
+  composer: ComposerHandle
   /** The chat width's class. */
   maxWidth: string
   openSessionId: SessionId | null
@@ -24,6 +27,7 @@ type SessionTranscriptProps = {
 export function SessionTranscript({
   id,
   transcript,
+  composer,
   maxWidth,
   openSessionId,
   onOpenSession,
@@ -41,6 +45,7 @@ export function SessionTranscript({
           {transcript ? (
             <SessionFeed
               transcript={transcript}
+              composer={composer}
               openSessionId={openSessionId}
               onOpenSession={onOpenSession}
             />

@@ -1,9 +1,11 @@
 import type { SessionId } from "@mp-lb/simplcode-sessions"
 import { cn } from "cn"
 import { useAtomValue } from "jotai"
-import { type ReactNode, useState } from "react"
+import { type ReactNode, useRef, useState } from "react"
 import { chatWidthAtom } from "../settings/chatWidthAtom"
 import { chatWidths } from "../settings/chatWidths"
+import type { ComposerHandle } from "./composer/ComposerHandle"
+import { useComposerBridge } from "./composer/useComposerBridge"
 import { SessionNotes } from "./notes/SessionNotes"
 import { SessionActions } from "./SessionActions"
 import { SessionOverflowMenu } from "./SessionOverflowMenu"
@@ -44,6 +46,9 @@ export function SessionView({
   const [error, setError] = useState<string | null>(null)
   const request = transcript?.requests[0]
   const maxWidth = chatWidths[useAtomValue(chatWidthAtom)].className
+  // The feed changes the composer's draft only through this.
+  const composerRef = useRef<ComposerHandle | null>(null)
+  const composer = useComposerBridge(composerRef)
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
@@ -76,6 +81,7 @@ export function SessionView({
         key={id}
         id={id}
         transcript={transcript}
+        composer={composer}
         maxWidth={maxWidth}
         openSessionId={openSessionId}
         onOpenSession={onOpenSession}
@@ -101,7 +107,11 @@ export function SessionView({
           </p>
         ) : null}
         {transcript === null ? null : transcript.session.takesMessages ? (
-          <SessionComposer session={transcript.session} onError={setError} />
+          <SessionComposer
+            ref={composerRef}
+            session={transcript.session}
+            onError={setError}
+          />
         ) : (
           <NativeSubagentBar session={transcript.session} onError={setError} />
         )}

@@ -1,14 +1,23 @@
 import type { DraftAttachment } from "@mp-lb/simplcode-app"
 import type { AttachmentId } from "@mp-lb/simplcode-sessions"
 import { ArrowUp, Square } from "lucide-react"
-import { type ReactNode, useEffect, useRef, useState } from "react"
+import {
+  type ReactNode,
+  type Ref,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { draftAttachments } from "../attachments/draftAttachments"
 import { readyAttachmentIds } from "../attachments/readyAttachmentIds"
 import { useComposerAttachments } from "../attachments/useComposerAttachments"
+import { appendBlock } from "./appendBlock"
 import { AttachButton } from "./AttachButton"
 import { AttachmentStrip } from "./AttachmentStrip"
+import type { ComposerHandle } from "./ComposerHandle"
 
 type MessageComposerProps = {
   placeholder: string
@@ -34,6 +43,8 @@ type MessageComposerProps = {
   }) => void
   onSend: (text: string, attachments: AttachmentId[]) => Promise<boolean>
   onStop?: () => void
+  /** Lets the session view (and through it, the feed) change the draft. */
+  ref?: Ref<ComposerHandle> | undefined
 }
 
 /**
@@ -51,6 +62,7 @@ export function MessageComposer({
   onEdit,
   onSend,
   onStop,
+  ref,
 }: MessageComposerProps) {
   const [text, setText] = useState(initial?.text ?? "")
   const [sending, setSending] = useState(false)
@@ -81,6 +93,26 @@ export function MessageComposer({
     // uploaded is rebuilt each render; its ids are what change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, uploadedKey])
+
+  const focusAtEnd = () => {
+    const element = box.current
+    if (!element) return
+    element.focus()
+    element.setSelectionRange(element.value.length, element.value.length)
+  }
+
+  // Changes from outside count as edits, so they're saved to the draft too.
+  useImperativeHandle(ref, () => ({
+    setText: (next) => {
+      edited.current = true
+      setText(next)
+    },
+    insertText: (block) => {
+      edited.current = true
+      setText((current) => appendBlock(current, block))
+    },
+    focus: () => requestAnimationFrame(focusAtEnd),
+  }))
 
   const ready = readyAttachmentIds(attachments)
 

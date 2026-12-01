@@ -1,8 +1,10 @@
 import type { Session } from "@mp-lb/simplcode-sessions"
+import type { Ref } from "react"
 import { callSessions } from "../server/callSessions"
 import { useSessionsConnection } from "../server/useSessionsConnection"
 import { AccessPicker } from "./access/AccessPicker"
 import { supportedAccess } from "./access/supportedAccess"
+import type { ComposerHandle } from "./composer/ComposerHandle"
 import { MessageComposer } from "./composer/MessageComposer"
 import { useProviders } from "./data/useProviders"
 import { draftIds } from "./drafts/draftIds"
@@ -19,9 +21,11 @@ import { useSessionCall } from "./useSessionCall"
 export function SessionComposer({
   session,
   onError,
+  ref,
 }: {
   session: Session
   onError: (message: string | null) => void
+  ref?: Ref<ComposerHandle>
 }) {
   const connection = useSessionsConnection()
   const providers = useProviders()
@@ -41,6 +45,7 @@ export function SessionComposer({
 
   return (
     <MessageComposer
+      ref={ref}
       // Opening a chat puts the cursor in its message box.
       autoFocus
       // Starts again once the drafts load, with this chat's reply draft.
