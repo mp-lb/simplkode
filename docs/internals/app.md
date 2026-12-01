@@ -97,7 +97,7 @@ A toolbar runs across the top of the window, and it is also the title bar: the w
 
 Shortcuts use [react-hotkeys-hook](https://react-hotkeys-hook.vercel.app). `mod` is ⌘ on macOS and Ctrl elsewhere. Every shortcut is listed once, in `apps/renderer/src/shortcuts/shortcuts.ts`, which both the handlers and the shortcuts dialog read; add new ones there.
 
-- **Chats**: `mod+j`/`mod+k` move to the next and previous chat (into collapsed sections too, which show as open while one of their chats is selected); `mod+shift+j`/`mod+shift+k` move between sections; `mod+e` archives the selected chat or unarchives it (not `mod+a`, which selects all in the message box); `mod+p` pins or unpins it; `mod+t` edits its tags; `ctrl+m` (Ctrl everywhere, as ⌘M minimises on macOS) cycles the tag filter like tabs, opening it: hidden tags are cleared, several shown tags narrow to the first of them, one moves to the next (wrapping round), and none starts at the first tag.
+- **Chats**: `mod+j`/`mod+k` move to the next and previous chat (into collapsed sections too, which show as open while one of their chats is selected); `mod+shift+j`/`mod+shift+k` move between sections; `mod+e` archives the selected chat or unarchives it (not `mod+a`, which selects all in the message box); `mod+p` pins or unpins it; `mod+t` edits its tags; `ctrl+m` (Ctrl everywhere, as ⌘M minimises on macOS) cycles the tag filter like tabs, opening it: hidden tags are cleared, several shown tags narrow to the first of them, one moves to the next (wrapping round), and none starts at the first tag; `ctrl+shift+m` cycles backwards.
 - **App**: new chat (`mod+n`), show shortcuts (`mod+/`), settings (`mod+,`).
 - Every shortcut works while typing, but not behind a dialog.
 

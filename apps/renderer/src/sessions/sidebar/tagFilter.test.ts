@@ -116,6 +116,16 @@ describe("cycleTagFilter", () => {
     expect(cycleTagFilter(several, tags).included).toEqual(["client"])
   })
 
+  it("goes backwards, starting at the last tag", () => {
+    const on = (...included: string[]) => ({ ...noTagFilter, included })
+    expect(cycleTagFilter(noTagFilter, tags, -1).included).toEqual(["wip"])
+    expect(cycleTagFilter(on("bug"), tags, -1).included).toEqual(["wip"])
+    expect(cycleTagFilter(on("client"), tags, -1).included).toEqual(["bug"])
+    expect(cycleTagFilter(on("bug", "client"), tags, -1).included).toEqual([
+      "client",
+    ])
+  })
+
   it("clears hidden tags as if they'd never been set", () => {
     const hidden = { ...noTagFilter, included: ["client"], excluded: ["bug"] }
     expect(cycleTagFilter(hidden, tags)).toMatchObject({

@@ -227,10 +227,10 @@ export function SessionSidebar({
         )
     },
     // Cycles the tag filter like tabs, opening it.
-    cycleTagFilter: () =>
+    cycleTagFilter: (step) =>
       setTagFilter((current) => ({
         ...current,
-        ...cycleTagFilter(current, allTags),
+        ...cycleTagFilter(current, allTags, step),
         open: true,
       })),
     editTags: () => {

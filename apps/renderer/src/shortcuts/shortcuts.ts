@@ -53,6 +53,11 @@ export const shortcuts = {
     description: "Filter by the next tag",
     area: "chats",
   },
+  cycleTagFilterBack: {
+    keys: "ctrl+shift+m",
+    description: "Filter by the previous tag",
+    area: "chats",
+  },
   tagChat: {
     keys: "mod+t",
     description: "Edit the chat's tags",

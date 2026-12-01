@@ -17,7 +17,7 @@ export function useSidebarShortcuts(actions: {
   archive: () => void
   pin: () => void
   editTags: () => void
-  cycleTagFilter: () => void
+  cycleTagFilter: (step: 1 | -1) => void
 }) {
   useShortcut("nextChat", () => actions.stepChat(1), notInDialog)
   useShortcut("previousChat", () => actions.stepChat(-1), notInDialog)
@@ -26,5 +26,10 @@ export function useSidebarShortcuts(actions: {
   useShortcut("archiveChat", actions.archive, notInDialog)
   useShortcut("pinChat", actions.pin, notInDialog)
   useShortcut("tagChat", actions.editTags, notInDialog)
-  useShortcut("cycleTagFilter", actions.cycleTagFilter, notInDialog)
+  useShortcut("cycleTagFilter", () => actions.cycleTagFilter(1), notInDialog)
+  useShortcut(
+    "cycleTagFilterBack",
+    () => actions.cycleTagFilter(-1),
+    notInDialog
+  )
 }
