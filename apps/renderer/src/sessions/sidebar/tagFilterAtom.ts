@@ -1,12 +1,10 @@
 import { atomWithStorage } from "jotai/utils"
 import { noTagFilter, type TagFilter } from "./tagFilter"
 
-/**
- * The sidebar's tag filter and whether its panel is open, remembered on this
- * machine. The toolbar's filter button and the sidebar share it.
- */
-export const tagFilterAtom = atomWithStorage<
-  TagFilter & { readonly open: boolean }
->("simplcode:tag-filter", { ...noTagFilter, open: false }, undefined, {
-  getOnInit: true,
-})
+/** The sidebar's tag filter, remembered on this machine. */
+export const tagFilterAtom = atomWithStorage<TagFilter>(
+  "simplcode:tag-filter",
+  noTagFilter,
+  undefined,
+  { getOnInit: true }
+)

@@ -34,7 +34,6 @@ export function TagContextMenu({
     setFilter((current) => ({
       ...current,
       ...clickTag(current, tag, action),
-      open: true,
     }))
 
   return (

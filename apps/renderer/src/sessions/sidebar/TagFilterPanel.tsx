@@ -23,11 +23,11 @@ import {
 import { cn } from "@/lib/utils"
 import { isMac } from "../../shortcuts/isMac"
 import { TagContextMenu } from "../tags/TagContextMenu"
-import { clickTag, noTagFilter, NUMBERED_TAGS } from "./tagFilter"
+import { clickTag, NUMBERED_TAGS } from "./tagFilter"
 import { tagFilterAtom } from "./tagFilterAtom"
 
 /**
- * The tag filter, at the top of the sidebar while open. Tags work like tabs:
+ * The tag filter, in the sidebar's filters. Tags work like tabs:
  * a click shows just that tag, ⌘/Ctrl-click adds one, and shift-click hides
  * chats with one (struck through). Tags come most used first; the first
  * five show, on mod+1 to mod+5, and so does any picked tag. The rest are
@@ -49,8 +49,6 @@ export function TagFilterPanel({
 
   const picked = (tag: string) =>
     state.included.includes(tag) || state.excluded.includes(tag)
-
-  const activeCount = tags.filter(picked).length
 
   const shownTags = tags.filter(
     (tag, index) => index < NUMBERED_TAGS || picked(tag)
@@ -77,23 +75,17 @@ export function TagFilterPanel({
             ? "hide"
             : "only"
       ),
-      // Deselecting everything later leaves it open.
-      open: true,
     }))
 
+  // Without tags there's nothing to filter by.
+  if (tags.length === 0) return null
+
   return (
-    <div className="flex flex-col gap-2 border-b px-3 py-2">
+    <div className="flex flex-col gap-2">
       <div className="flex items-start gap-1">
         {/* The keys show on hover, after a pause, rather than as text. */}
         <TooltipProvider delay={600}>
           <div className="flex min-w-0 flex-1 flex-wrap gap-1">
-            {tags.length === 0 ? (
-              <p className="py-0.5 text-xs text-muted-foreground">
-                No tags yet. Tag a chat with the tag button in its header, or
-                press {isMac() ? "⌘" : "Ctrl"}+T with it selected, to filter by
-                tags.
-              </p>
-            ) : null}
             {shownTags.map((tag, index) => {
               const shown = state.included.includes(tag)
               const hidden = state.excluded.includes(tag)
@@ -175,24 +167,6 @@ export function TagFilterPanel({
             ) : null}
           </div>
         </TooltipProvider>
-        {/* Clearing is the only way to close it while it filters: with one
-            tag on, clicking it again clears it, so the button waits for two. */}
-        {activeCount === 1 ? null : (
-          <Button
-            size="xs"
-            variant="ghost"
-            className="shrink-0 text-muted-foreground"
-            onClick={() =>
-              setState((current) => ({
-                ...current,
-                ...noTagFilter,
-                open: false,
-              }))
-            }
-          >
-            {activeCount > 1 ? "Clear" : "Close"}
-          </Button>
-        )}
       </div>
       {included.length >= 2 ? (
         <div className="flex items-center gap-1">

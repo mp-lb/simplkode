@@ -1,5 +1,5 @@
 import { useAtomValue, useSetAtom } from "jotai"
-import { Keyboard, ListFilter, Plus, Settings } from "lucide-react"
+import { Keyboard, Plus, Settings } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Tooltip,
@@ -9,8 +9,6 @@ import {
 import { formatKeys } from "../shortcuts/formatKeys"
 import { ShortcutsDialog } from "../shortcuts/ShortcutsDialog"
 import { newChatAtom } from "../shortcuts/newChatAtom"
-import { isFiltering } from "../sessions/sidebar/tagFilter"
-import { tagFilterAtom } from "../sessions/sidebar/tagFilterAtom"
 import { type ShortcutId, shortcuts } from "../shortcuts/shortcuts"
 import { DevBadge } from "./DevBadge"
 import { openDialogAtom } from "./openDialogAtom"
@@ -27,8 +25,6 @@ import { UpdatesDialog } from "./UpdatesDialog"
 export function Toolbar() {
   const setOpenDialog = useSetAtom(openDialogAtom)
   const newChat = useAtomValue(newChatAtom)
-  const setTagFilter = useSetAtom(tagFilterAtom)
-  const filtering = isFiltering(useAtomValue(tagFilterAtom))
 
   return (
     <header
@@ -48,18 +44,6 @@ export function Toolbar() {
         <Plus />
       </ToolbarButton>
       <UpdateReadyButton />
-      <ToolbarButton
-        label={filtering ? "Filter by tag (on)" : "Filter by tag"}
-        // While it filters, the panel stays open; only Clear closes it.
-        onClick={() =>
-          setTagFilter((current) => ({
-            ...current,
-            open: isFiltering(current) ? true : !current.open,
-          }))
-        }
-      >
-        <ListFilter className={filtering ? "text-primary" : undefined} />
-      </ToolbarButton>
       <ToolbarButton
         label="Keyboard shortcuts"
         shortcut="showShortcuts"

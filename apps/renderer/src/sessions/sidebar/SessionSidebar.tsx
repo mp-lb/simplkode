@@ -1,5 +1,5 @@
 import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
-import { useAtom, useSetAtom } from "jotai"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { useEffect, useLayoutEffect, useRef } from "react"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Sidebar, SidebarContent } from "@/components/ui/sidebar"
@@ -19,7 +19,9 @@ import {
 } from "./tagFilter"
 import { tagFilterAtom } from "./tagFilterAtom"
 import { FilteredInbox } from "./FilteredInbox"
-import { TagFilterPanel } from "./TagFilterPanel"
+import { SidebarFilters } from "./SidebarFilters"
+import { chatSearchAtom } from "./chatSearchAtom"
+import { matchesSearch } from "./matchesSearch"
 import { archiveSessionAtom } from "./archiveSessionAtom"
 import { DraftRow } from "./DraftRow"
 import { SessionRow } from "./SessionRow"
@@ -101,9 +103,22 @@ export function SessionSidebar({
 
   const sorted = sortIntoSections(useSessionList(), labels, now)
 
-  // The tag filter applies to every section (drafts have no tags and are
-  // left alone); the filtered inbox reaches what it hides.
-  const passes = (session: Session) => shows(labels.get(session.id)?.tags ?? [])
+  const search = useAtomValue(chatSearchAtom)
+  const filtering = isFiltering(filter) || search.trim() !== ""
+
+  // The filters apply to every section (drafts have no tags, so only the
+  // search applies to them); the filtered inbox reaches what they hide.
+  const passes = (session: Session) => {
+    const label = labels.get(session.id)
+
+    return (
+      shows(label?.tags ?? []) &&
+      matchesSearch(
+        [session.title, label?.notes, ...(label?.tags ?? [])],
+        search
+      )
+    )
+  }
 
   const sections = Object.fromEntries(
     (Object.keys(sorted) as Array<SectionId>).map((id) => [
@@ -113,8 +128,12 @@ export function SessionSidebar({
   ) as unknown as Record<SectionId, ReadonlyArray<Session>>
 
   const drafts = [...(useDrafts().byId?.values() ?? [])]
-    // Drafts have no tags; the filter leaves them alone, so none go missing.
-    .filter((draft) => draft.sessionId === null)
+    // Drafts have no tags; only the search hides them.
+    .filter(
+      (draft) =>
+        draft.sessionId === null &&
+        matchesSearch([draft.title, draft.text], search)
+    )
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 
   const replyDrafts = new Set(
@@ -228,24 +247,24 @@ export function SessionSidebar({
         )
     },
     // Cycles the tag filter like tabs, through every tag (overflow ones
-    // too: a picked tag always shows), opening it.
+    // too: a picked tag always shows).
     cycleTagFilter: (step) =>
       setTagFilter((current) => ({
         ...current,
         ...cycleTagFilter(current, allTags, step),
-        open: true,
       })),
     // Like clicking the tag with that number: just it, or none if it's the
-    // only one picked. Opens the filter.
+    // only one picked.
     filterByTagNumber: (number) => {
       const tag = allTags[number - 1]
       if (tag)
         setTagFilter((current) => ({
           ...current,
           ...clickTag(current, tag, "only"),
-          open: true,
         }))
     },
+    focusSearch: () =>
+      document.querySelector<HTMLInputElement>("[data-chat-search]")?.focus(),
     editTags: () => {
       if (selectedId) editTags(selectedId)
     },
@@ -321,13 +340,13 @@ export function SessionSidebar({
       className="group/chats w-full border-r-0 bg-background outline-none"
     >
       <SidebarContent className="gap-0 overflow-hidden">
-        {/* Filters the whole sidebar. Open while it filters: clearing is the
-            only way to close it. */}
-        {tagFilterState.open || isFiltering(filter) ? (
-          <TagFilterPanel tags={allTags} counts={tagCounts} />
-        ) : null}
+        <SidebarFilters
+          tags={allTags}
+          counts={tagCounts}
+          filtering={filtering}
+        />
         {/* While filtering, chats needing attention stay one click away. */}
-        {isFiltering(filter) ? (
+        {filtering ? (
           <FilteredInbox
             // Pinned ones too; snoozed and archived ones can wait.
             attention={[...sorted.pinned, ...sorted.idle]

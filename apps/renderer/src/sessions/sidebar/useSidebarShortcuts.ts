@@ -17,6 +17,7 @@ export function useSidebarShortcuts(actions: {
   archive: () => void
   pin: () => void
   editTags: () => void
+  focusSearch: () => void
   cycleTagFilter: (step: 1 | -1) => void
   /** Filters by the tag with this number (1 to 5) in the filter. */
   filterByTagNumber: (number: number) => void
@@ -28,6 +29,7 @@ export function useSidebarShortcuts(actions: {
   useShortcut("archiveChat", actions.archive, notInDialog)
   useShortcut("pinChat", actions.pin, notInDialog)
   useShortcut("tagChat", actions.editTags, notInDialog)
+  useShortcut("searchChats", actions.focusSearch, notInDialog)
   useShortcut("cycleTagFilter", () => actions.cycleTagFilter(1), notInDialog)
   useShortcut(
     "cycleTagFilterBack",

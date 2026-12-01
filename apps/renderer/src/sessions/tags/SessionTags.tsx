@@ -33,7 +33,6 @@ export function SessionTags({ id }: { id: SessionId }) {
                 setTagFilter((current) => ({
                   ...current,
                   ...filterByTag(current, tag),
-                  open: true,
                 }))
               }
             >
