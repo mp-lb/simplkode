@@ -11,6 +11,14 @@ If your chat lives in the dev app, its server runs you. Restarting the `desktop`
   `setsid nohup sh -c 'sleep 45; cd <repo> && zap restart desktop' >/dev/null 2>&1 </dev/null &`
 - **Never wipe the dev data** (`~/Documents/Simplcode Dev`) without asking: chats live there, possibly the one you're in.
 
+### If the dev app shows no chats
+
+The chats are almost never gone: they're in `~/Documents/Simplcode Dev/state.sqlite`. Read `zap logs desktop --no-follow` and look for one of two causes.
+
+- **`ServerAlreadyRunningError`, then `The local server exited (code 78)`.** A server left behind by an earlier window still holds the data lock. The window stops its server only when it quits cleanly (`before-quit`). When the window dies some other way, such as a logout dropping its Wayland connection or a crash, the server keeps running. zap then respawns the window, and every new one fails against that lock. Quitting the window doesn't help while that server lives. Fix: stop every dev server, then restart, delayed as above:
+  `setsid nohup sh -c "sleep 45; pkill -f 'apps/server/src/simplcode/main[.]ts'; cd <repo> && zap restart desktop" >/dev/null 2>&1 </dev/null &`
+- **The server runs, but the sidebar is empty.** Usually the renderer hot-reloaded schema changes that the running server doesn't have yet. The other cause is a new migration that failed (look for `SqlError`); fix the migration first. Fix: `zap restart desktop`, delayed as above.
+
 ### Test against your own server
 
 Don't test against the dev app. Start your own server with `apps/server/scripts/dev/startDevServer.ts` (a temporary home and its own port), and point a browser (`agent-browser start`) at the renderer's dev server with a stand-in `window.simplcode` bridge (`build`, `server`, `updater` and `titleBar`). The end-to-end checks do the same: `pnpm --filter @mp-lb/simplcode-server e2e`, narrowed with `E2E_SCENARIOS`.
