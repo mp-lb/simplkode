@@ -185,7 +185,7 @@ Main passes the build identity (`buildInfoSchema` in `packages/core`) to the san
 
 ### Releases
 
-ArcNet's managed `.github/workflows/release-desktop.yaml` builds signed and notarized macOS arm64 (DMG/ZIP), Linux x64 (DEB/RPM) and Windows x64 (NSIS) installers when manually dispatched on `main`. It publishes tag `simplcode-desktop-v<version>` to `mp-lb/releases` and updates the feed at `https://raw.githubusercontent.com/mp-lb/releases/main/feeds/simplcode/`, which `apps/desktop/src/setupUpdates.ts` uses. Bump `apps/desktop/package.json#version` before each release. The landing page reads `feeds/simplcode/release.json` through `apps/landing-page/lib/getDesktopDownloads.ts`. Verify with `pnpm exec arcnet desktop verify --repository mp-lb/releases --tag <tag> --linux --windows`.
+ArcNet's managed `.github/workflows/release-desktop.yaml` builds signed and notarized macOS arm64 (DMG/ZIP), Linux x64 (DEB/RPM) and Windows x64 (NSIS) installers on every push to `main` (manual dispatch also works). It publishes tag `simplcode-desktop-v<version>` to `mp-lb/releases` and updates the feed at `https://raw.githubusercontent.com/mp-lb/releases/main/feeds/simplcode/`, which `apps/desktop/src/setupUpdates.ts` uses. Do not bump the version for releases: ArcNet adds the workflow run number to the patch in `apps/desktop/package.json#version` (so `0.1.2` in run 15 releases `0.1.17`); change only major or minor there. A newer push replaces a queued release. The landing page reads `feeds/simplcode/release.json` through `apps/landing-page/lib/getDesktopDownloads.ts`. Verify with `pnpm exec arcnet desktop verify --repository mp-lb/releases --tag <tag> --linux --windows`.
 
 ## Local development
 
@@ -236,7 +236,7 @@ These delivery sources are distinct from local `.env` secrets and `.env.local` n
 
 ## Desktop releases
 
-Desktop release support is available even when this project has no Electron app. The managed desktop workflow is installed during setup and skips when no app exists; do not add signing consumers to ordinary validation merely for readiness. When adding Electron, follow `fm read desktop-releases.md --store mp-lb/arcnet` for app metadata and release credentials; the existing workflow discovers the app at runtime. When adopting ArcNet with an existing desktop app, preserve its custom release workflow. Desktop releases do not require hosted services. Electron Kit and the FSS Stack extension own runtime integration.
+Desktop release support is available even when this project has no Electron app. The managed desktop workflow is installed during setup and skips when no app exists; do not add signing consumers to ordinary validation merely for readiness. When adding Electron, follow `fm read desktop-releases.md --store mp-lb/arcnet` for app metadata and release credentials; the existing workflow discovers the app at runtime and releases it on every push to `main`, versioned from the run number. When adopting ArcNet with an existing desktop app, preserve its custom release workflow. Desktop releases do not require hosted services. Electron Kit and the FSS Stack extension own runtime integration.
 
 
 ## Delivery
