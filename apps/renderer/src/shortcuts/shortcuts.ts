@@ -47,6 +47,12 @@ export const shortcuts = {
     description: "Pin or unpin the chat",
     area: "chats",
   },
+  // Ctrl on every platform: ⌘M minimises the window on macOS.
+  cycleTagFilter: {
+    keys: "ctrl+m",
+    description: "Filter by the next tag",
+    area: "chats",
+  },
   tagChat: {
     keys: "mod+t",
     description: "Edit the chat's tags",

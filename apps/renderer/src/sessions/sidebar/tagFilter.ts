@@ -79,3 +79,25 @@ export function filterByTag(filter: TagFilter, tag: string): TagFilter {
 
   return filter.included.includes(tag) ? filter : clickTag(filter, tag, "add")
 }
+
+/**
+ * The next filter when cycling through tags like tabs: hidden tags are
+ * cleared; several shown tags narrow to the first of them (in `tags`'
+ * order); one shown tag moves to the next tag, wrapping round; none starts
+ * at the first tag.
+ */
+export function cycleTagFilter(
+  filter: TagFilter,
+  tags: ReadonlyArray<string>
+): TagFilter {
+  const shown = tags.filter((tag) => filter.included.includes(tag))
+  const first = shown[0] ?? tags[0]
+  if (first === undefined) return { ...filter, included: [], excluded: [] }
+
+  const next =
+    shown.length === 1
+      ? (tags[(tags.indexOf(first) + 1) % tags.length] ?? first)
+      : first
+
+  return { ...filter, included: [next], excluded: [] }
+}

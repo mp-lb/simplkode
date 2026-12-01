@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
   clickTag,
+  cycleTagFilter,
   filterByTag,
   matchesTagFilter,
   noTagFilter,
@@ -94,5 +95,36 @@ describe("filterByTag", () => {
     })
 
     expect(filterByTag(on, "wip")).toBe(on)
+  })
+})
+
+describe("cycleTagFilter", () => {
+  const tags = ["bug", "client", "wip"]
+
+  it("starts at the first tag", () => {
+    expect(cycleTagFilter(noTagFilter, tags).included).toEqual(["bug"])
+  })
+
+  it("moves one shown tag to the next, wrapping round", () => {
+    const on = (tag: string) => ({ ...noTagFilter, included: [tag] })
+    expect(cycleTagFilter(on("bug"), tags).included).toEqual(["client"])
+    expect(cycleTagFilter(on("wip"), tags).included).toEqual(["bug"])
+  })
+
+  it("narrows several shown tags to the first of them", () => {
+    const several = { ...noTagFilter, included: ["wip", "client"] }
+    expect(cycleTagFilter(several, tags).included).toEqual(["client"])
+  })
+
+  it("clears hidden tags as if they'd never been set", () => {
+    const hidden = { ...noTagFilter, included: ["client"], excluded: ["bug"] }
+    expect(cycleTagFilter(hidden, tags)).toMatchObject({
+      included: ["wip"],
+      excluded: [],
+    })
+
+    expect(
+      cycleTagFilter({ ...noTagFilter, excluded: ["bug"] }, tags)
+    ).toMatchObject({ included: ["bug"], excluded: [] })
   })
 })

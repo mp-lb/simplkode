@@ -7,8 +7,8 @@ const notInDialog = {
 }
 
 /**
- * The chats' shortcuts: moving between chats and sections, and archiving,
- * pinning or tagging the selected chat. Each takes a modifier, so they work
+ * The chats' shortcuts: moving between chats and sections, archiving,
+ * pinning or tagging the selected chat, and cycling the tag filter. Each takes a modifier, so they work
  * while typing in the message box.
  */
 export function useSidebarShortcuts(actions: {
@@ -17,6 +17,7 @@ export function useSidebarShortcuts(actions: {
   archive: () => void
   pin: () => void
   editTags: () => void
+  cycleTagFilter: () => void
 }) {
   useShortcut("nextChat", () => actions.stepChat(1), notInDialog)
   useShortcut("previousChat", () => actions.stepChat(-1), notInDialog)
@@ -25,4 +26,5 @@ export function useSidebarShortcuts(actions: {
   useShortcut("archiveChat", actions.archive, notInDialog)
   useShortcut("pinChat", actions.pin, notInDialog)
   useShortcut("tagChat", actions.editTags, notInDialog)
+  useShortcut("cycleTagFilter", actions.cycleTagFilter, notInDialog)
 }

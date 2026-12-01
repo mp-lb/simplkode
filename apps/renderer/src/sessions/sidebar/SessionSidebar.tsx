@@ -1,5 +1,5 @@
 import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
-import { useAtomValue, useSetAtom } from "jotai"
+import { useAtom, useSetAtom } from "jotai"
 import { useEffect, useLayoutEffect, useRef } from "react"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Sidebar, SidebarContent } from "@/components/ui/sidebar"
@@ -10,7 +10,12 @@ import { useSessionsConnection } from "../../server/useSessionsConnection"
 import { useDrafts } from "../drafts/useDrafts"
 import { tagEditorAtom } from "../tags/tagEditorAtom"
 import { useAllTags } from "../tags/useAllTags"
-import { isFiltering, matchesTagFilter, type TagFilter } from "./tagFilter"
+import {
+  cycleTagFilter,
+  isFiltering,
+  matchesTagFilter,
+  type TagFilter,
+} from "./tagFilter"
 import { tagFilterAtom } from "./tagFilterAtom"
 import { FilteredInbox } from "./FilteredInbox"
 import { TagFilterPanel } from "./TagFilterPanel"
@@ -64,7 +69,7 @@ export function SessionSidebar({
   onSelectDraft,
 }: SessionSidebarProps) {
   const allTags = useAllTags()
-  const tagFilterState = useAtomValue(tagFilterAtom)
+  const [tagFilterState, setTagFilter] = useAtom(tagFilterAtom)
 
   // A picked tag no chat has any more doesn't filter.
   const filter: TagFilter = {
@@ -205,6 +210,13 @@ export function SessionSidebar({
           })
         )
     },
+    // Cycles the tag filter like tabs, opening it.
+    cycleTagFilter: () =>
+      setTagFilter((current) => ({
+        ...current,
+        ...cycleTagFilter(current, allTags),
+        open: true,
+      })),
     editTags: () => {
       if (selectedId) editTags(selectedId)
     },
