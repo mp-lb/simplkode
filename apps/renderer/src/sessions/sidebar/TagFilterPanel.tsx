@@ -1,5 +1,18 @@
 import { useAtom } from "jotai"
+import { type MouseEvent, useState } from "react"
 import { Button } from "@/components/ui/button"
+import {
+  Command,
+  CommandEmpty,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import {
   Tooltip,
   TooltipContent,
@@ -9,25 +22,60 @@ import {
 import { cn } from "@/lib/utils"
 import { isMac } from "../../shortcuts/isMac"
 import { TagContextMenu } from "../tags/TagContextMenu"
-import { clickTag, noTagFilter } from "./tagFilter"
+import { clickTag, noTagFilter, NUMBERED_TAGS } from "./tagFilter"
 import { tagFilterAtom } from "./tagFilterAtom"
 
 /**
  * The tag filter, at the top of the sidebar while open. Tags work like tabs:
  * a click shows just that tag, ⌘/Ctrl-click adds one, and shift-click hides
- * chats with one (struck through). With two or
- * more shown, All or Any says whether chats need all of them or one.
+ * chats with one (struck through). Tags come most used first; the first
+ * five show, on mod+1 to mod+5, and so does any picked tag. The rest are
+ * behind a +N button that searches them: picking one adds it to the
+ * selection, so it shows until it leaves the selection. With two or more
+ * shown, All or Any says whether chats need all of them or one.
  */
 export function TagFilterPanel({
   tags,
-  filtering,
 }: {
+  /** Most used first (rankTags). */
   tags: ReadonlyArray<string>
-  /** Whether any tag currently filters; the panel stays open until it's cleared. */
-  filtering: boolean
 }) {
   const [state, setState] = useAtom(tagFilterAtom)
   const included = state.included.filter((tag) => tags.includes(tag))
+
+  const picked = (tag: string) =>
+    state.included.includes(tag) || state.excluded.includes(tag)
+
+  const activeCount = tags.filter(picked).length
+
+  const shownTags = tags.filter(
+    (tag, index) => index < NUMBERED_TAGS || picked(tag)
+  )
+
+  const overflow = tags.filter(
+    (tag, index) => index >= NUMBERED_TAGS && !picked(tag)
+  )
+
+  const [searching, setSearching] = useState(false)
+  const mod = isMac() ? "⌘" : "Ctrl"
+
+  const onTagClick = (tag: string, event: MouseEvent) =>
+    setState((current) => ({
+      ...current,
+      ...clickTag(
+        current,
+        tag,
+        // ⌘-click adds, as in Finder (Ctrl-click opens the context menu on
+        // macOS); Ctrl elsewhere.
+        (isMac() ? event.metaKey : event.ctrlKey)
+          ? "add"
+          : event.shiftKey
+            ? "hide"
+            : "only"
+      ),
+      // Deselecting everything later leaves it open.
+      open: true,
+    }))
 
   return (
     <div className="flex flex-col gap-2 border-b px-3 py-2">
@@ -42,7 +90,7 @@ export function TagFilterPanel({
                 tags.
               </p>
             ) : null}
-            {tags.map((tag) => {
+            {shownTags.map((tag, index) => {
               const shown = state.included.includes(tag)
               const hidden = state.excluded.includes(tag)
 
@@ -62,24 +110,7 @@ export function TagFilterPanel({
                           }
                           aria-label={`${tag}: ${shown ? "shown" : hidden ? "hidden" : "not filtered"}`}
                           className={cn(hidden && "line-through")}
-                          onClick={(event) =>
-                            setState((current) => ({
-                              ...current,
-                              ...clickTag(
-                                current,
-                                tag,
-                                // ⌘-click adds, as in Finder (Ctrl-click opens the
-                                // context menu on macOS); Ctrl elsewhere.
-                                (isMac() ? event.metaKey : event.ctrlKey)
-                                  ? "add"
-                                  : event.shiftKey
-                                    ? "hide"
-                                    : "only"
-                              ),
-                              // Deselecting everything later leaves it open.
-                              open: true,
-                            }))
-                          }
+                          onClick={(event) => onTagClick(tag, event)}
                         />
                       }
                     >
@@ -87,25 +118,71 @@ export function TagFilterPanel({
                     </TooltipTrigger>
                   </TagContextMenu>
                   <TooltipContent>
-                    {isMac() ? "⌘" : "Ctrl"}-click to add to selection,
-                    shift-click to hide
+                    {index < NUMBERED_TAGS ? `${mod}+${index + 1}. ` : null}
+                    {mod}-click to add to selection, shift-click to hide
                   </TooltipContent>
                 </Tooltip>
               )
             })}
+            {overflow.length > 0 ? (
+              <Popover open={searching} onOpenChange={setSearching}>
+                <PopoverTrigger
+                  render={
+                    <Button
+                      size="xs"
+                      variant="ghost"
+                      aria-label={`${overflow.length} more ${overflow.length === 1 ? "tag" : "tags"}`}
+                      className="text-muted-foreground"
+                    />
+                  }
+                >
+                  +{overflow.length}
+                </PopoverTrigger>
+                <PopoverContent align="start" className="w-56 p-0">
+                  <Command>
+                    <CommandInput placeholder="Find a tag" />
+                    <CommandList>
+                      <CommandEmpty>No tags found.</CommandEmpty>
+                      {overflow.map((tag) => (
+                        <CommandItem
+                          key={tag}
+                          value={tag}
+                          onSelect={() => {
+                            setSearching(false)
+                            setState((current) => ({
+                              ...current,
+                              ...clickTag(current, tag, "add"),
+                            }))
+                          }}
+                        >
+                          {tag}
+                        </CommandItem>
+                      ))}
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
+            ) : null}
           </div>
         </TooltipProvider>
-        {/* Clearing is the only way to close it while it filters. */}
-        <Button
-          size="xs"
-          variant="ghost"
-          className="shrink-0 text-muted-foreground"
-          onClick={() =>
-            setState((current) => ({ ...current, ...noTagFilter, open: false }))
-          }
-        >
-          {filtering ? "Clear" : "Close"}
-        </Button>
+        {/* Clearing is the only way to close it while it filters: with one
+            tag on, clicking it again clears it, so the button waits for two. */}
+        {activeCount === 1 ? null : (
+          <Button
+            size="xs"
+            variant="ghost"
+            className="shrink-0 text-muted-foreground"
+            onClick={() =>
+              setState((current) => ({
+                ...current,
+                ...noTagFilter,
+                open: false,
+              }))
+            }
+          >
+            {activeCount > 1 ? "Clear" : "Close"}
+          </Button>
+        )}
       </div>
       {included.length >= 2 ? (
         <div className="flex items-center gap-1">

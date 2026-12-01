@@ -7,6 +7,8 @@ export type ShortcutArea = "app" | "chats"
 type Shortcut = {
   /** react-hotkeys-hook keys; `mod` is ⌘ on macOS and Ctrl elsewhere, `,` separates alternatives. */
   readonly keys: string
+  /** How the shortcuts dialog shows the keys, when not `keys` itself. */
+  readonly shownKeys?: string
   readonly description: string
   readonly area: ShortcutArea
 }
@@ -56,6 +58,12 @@ export const shortcuts = {
   cycleTagFilterBack: {
     keys: "ctrl+shift+m",
     description: "Filter by the previous tag",
+    area: "chats",
+  },
+  filterByTagNumber: {
+    keys: "mod+1,mod+2,mod+3,mod+4,mod+5",
+    shownKeys: "mod+1–5",
+    description: "Filter by one of the first five tags",
     area: "chats",
   },
   tagChat: {

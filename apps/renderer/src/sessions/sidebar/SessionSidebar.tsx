@@ -11,6 +11,7 @@ import { useDrafts } from "../drafts/useDrafts"
 import { tagEditorAtom } from "../tags/tagEditorAtom"
 import { useFilterTags } from "./useFilterTags"
 import {
+  clickTag,
   cycleTagFilter,
   isFiltering,
   matchesTagFilter,
@@ -226,13 +227,25 @@ export function SessionSidebar({
           })
         )
     },
-    // Cycles the tag filter like tabs, opening it.
+    // Cycles the tag filter like tabs, through every tag (overflow ones
+    // too: a picked tag always shows), opening it.
     cycleTagFilter: (step) =>
       setTagFilter((current) => ({
         ...current,
         ...cycleTagFilter(current, allTags, step),
         open: true,
       })),
+    // Like clicking the tag with that number: just it, or none if it's the
+    // only one picked. Opens the filter.
+    filterByTagNumber: (number) => {
+      const tag = allTags[number - 1]
+      if (tag)
+        setTagFilter((current) => ({
+          ...current,
+          ...clickTag(current, tag, "only"),
+          open: true,
+        }))
+    },
     editTags: () => {
       if (selectedId) editTags(selectedId)
     },
@@ -311,7 +324,7 @@ export function SessionSidebar({
         {/* Filters the whole sidebar. Open while it filters: clearing is the
             only way to close it. */}
         {tagFilterState.open || isFiltering(filter) ? (
-          <TagFilterPanel tags={allTags} filtering={isFiltering(filter)} />
+          <TagFilterPanel tags={allTags} />
         ) : null}
         {/* While filtering, the inbox and pins stay one click away. */}
         {isFiltering(filter) ? (

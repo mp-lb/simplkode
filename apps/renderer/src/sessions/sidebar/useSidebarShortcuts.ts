@@ -8,7 +8,7 @@ const notInDialog = {
 
 /**
  * The chats' shortcuts: moving between chats and sections, archiving,
- * pinning or tagging the selected chat, and cycling the tag filter. Each takes a modifier, so they work
+ * pinning or tagging the selected chat, and cycling or picking the tag filter. Each takes a modifier, so they work
  * while typing in the message box.
  */
 export function useSidebarShortcuts(actions: {
@@ -18,6 +18,8 @@ export function useSidebarShortcuts(actions: {
   pin: () => void
   editTags: () => void
   cycleTagFilter: (step: 1 | -1) => void
+  /** Filters by the tag with this number (1 to 5) in the filter. */
+  filterByTagNumber: (number: number) => void
 }) {
   useShortcut("nextChat", () => actions.stepChat(1), notInDialog)
   useShortcut("previousChat", () => actions.stepChat(-1), notInDialog)
@@ -30,6 +32,14 @@ export function useSidebarShortcuts(actions: {
   useShortcut(
     "cycleTagFilterBack",
     () => actions.cycleTagFilter(-1),
+    notInDialog
+  )
+
+  useShortcut(
+    "filterByTagNumber",
+    // By the key's place, so it's the same on any keyboard layout.
+    (event) =>
+      actions.filterByTagNumber(Number(event.code.replace("Digit", ""))),
     notInDialog
   )
 }

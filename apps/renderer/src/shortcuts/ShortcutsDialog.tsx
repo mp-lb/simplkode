@@ -39,7 +39,11 @@ export function ShortcutsDialog() {
                 >
                   <span>{shortcut.description}</span>
                   <span className="flex items-center gap-1 text-muted-foreground">
-                    {formatKeys(shortcut.keys).map((combo, index) => (
+                    {formatKeys(
+                      "shownKeys" in shortcut
+                        ? shortcut.shownKeys
+                        : shortcut.keys
+                    ).map((combo, index) => (
                       <span key={index} className="flex items-center gap-1">
                         {index > 0 ? <span>or</span> : null}
                         {combo.map((key) => (

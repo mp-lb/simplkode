@@ -10,7 +10,7 @@ import { type ShortcutId, shortcuts } from "./shortcuts"
  */
 export function useShortcut<T extends HTMLElement>(
   id: ShortcutId,
-  callback: () => void,
+  callback: (event: KeyboardEvent) => void,
   options: Options = {}
 ) {
   const shortcut = shortcuts[id]
@@ -22,7 +22,7 @@ export function useShortcut<T extends HTMLElement>(
 
   return useHotkeys<T>(
     shortcut.keys,
-    () => latest.current(),
+    (event) => latest.current(event),
     {
       preventDefault: true,
       // Every shortcut takes a modifier, so it can work while typing.

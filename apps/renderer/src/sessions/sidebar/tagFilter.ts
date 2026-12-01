@@ -107,3 +107,6 @@ export function cycleTagFilter(
 
   return { ...filter, included: [next], excluded: [] }
 }
+
+/** How many tags the filter shows, each on mod+1 to mod+5; the rest overflow into a menu. */
+export const NUMBERED_TAGS = 5
