@@ -1,5 +1,5 @@
 import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
-import { ChevronDown, CircleAlert, Pin } from "lucide-react"
+import { ChevronDown } from "lucide-react"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -64,17 +64,6 @@ export function FilteredInbox({
                   <span className="min-w-0 flex-1 truncate">
                     {session.title}
                   </span>
-                  {session.status === "waiting" ? (
-                    <CircleAlert
-                      aria-label="Waiting for you"
-                      className="text-amber-600"
-                    />
-                  ) : (
-                    <span
-                      aria-label="Unread"
-                      className="size-1.5 shrink-0 rounded-full bg-primary"
-                    />
-                  )}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuGroup>
@@ -93,7 +82,6 @@ export function FilteredInbox({
                   <span className="min-w-0 flex-1 truncate">
                     {session.title}
                   </span>
-                  <Pin aria-label="Pinned" className="text-muted-foreground" />
                 </DropdownMenuItem>
               ))}
             </DropdownMenuGroup>
