@@ -8,18 +8,27 @@ import { toModelSelection } from "../translate/toModelSelection.ts";
 import { dispatch } from "./dispatch.ts";
 import { refuseNativeSubagent } from "./refuseNativeSubagent.ts";
 
-/** Changes a session's model or access level from its next turn. */
+/** Changes a session's model or access level from its next turn, or renames it. */
 export const updateSession = (
   deps: SessionsDeps,
   input: {
     readonly id: SessionId;
     readonly model?: ModelChoice | undefined;
     readonly access?: Access | undefined;
+    readonly title?: string | undefined;
   },
 ) =>
   Effect.gen(function* () {
     const threadId = ThreadId.make(input.id);
-    yield* refuseNativeSubagent(deps, input.id, "change its model or access");
+    if (input.model !== undefined || input.access !== undefined)
+      yield* refuseNativeSubagent(deps, input.id, "change its model or access");
+    if (input.title !== undefined)
+      yield* dispatch(deps, {
+        type: "thread.metadata.update",
+        commandId: newIds.command(),
+        threadId,
+        title: input.title,
+      });
     if (input.model !== undefined)
       yield* dispatch(deps, {
         type: "thread.model-selection.set",

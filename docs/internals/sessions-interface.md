@@ -101,7 +101,7 @@ Simplicity wins over parity: Simplcode leans on what each harness does natively,
 | `send`          | Sends a follow-up prompt; while the agent works, it steers it.                                                                     |
 | `stop`          | Stops the agent's current work. The session stays open.                                                                            |
 | `respond`       | Answers an approval or the agent's questions.                                                                                      |
-| `update`        | Changes the model or access level from the next turn.                                                                              |
+| `update`        | Changes the model or access level from the next turn, or renames the session (`title`, at most 120 characters).                    |
 | `list`          | A live list of every top-level session. Subagent sessions stay out.                                                                |
 | `watch`         | A live transcript: a snapshot, then each change. `applyTranscriptEvent` folds them.                                                |
 | `providers`     | A live list of the providers on this machine and their models.                                                                     |
@@ -128,7 +128,7 @@ Subagent sessions use the same calls as any session, with these differences:
 
 - `list` leaves them out. Clients find them through the parent's transcript.
 - `watch` works on them like any session. A harness's own subagent has no runs of its own, so its status comes from its parent's record of the task: `running` while the task runs, `idle` once it completes, fails or is stopped.
-- `send` and `update` work on a delegated subagent. On a harness's own subagent they fail with a `rejected` `SessionError`, because only its provider drives it.
+- `send` and `update` work on a delegated subagent. On a harness's own subagent they fail (renaming aside) with a `rejected` `SessionError`, because only its provider drives it.
 - `stop` on a delegated subagent stops its session's work, as for any session. On a harness's own subagent it stops that subagent through its parent. Stopping a parent also stops the subagents it delegated.
 - `respond` answers requests where they are: a delegated subagent asks in its own session, and a harness's own subagent asks through its parent.
 - A follow-up the user sends a finished delegated subagent counts as a new task of the parent's, so its result also goes back to the parent, as in T3 Code.

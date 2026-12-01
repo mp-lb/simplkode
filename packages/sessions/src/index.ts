@@ -23,6 +23,10 @@ export { SessionsRpcs } from "./rpc/SessionsRpcs.ts";
 export { Access } from "./session/Access.ts";
 export { Session } from "./session/Session.ts";
 export { SessionId } from "./session/SessionId.ts";
+export {
+  SESSION_TITLE_MAX_LENGTH,
+  SessionTitle,
+} from "./session/SessionTitle.ts";
 export { SessionStatus } from "./session/SessionStatus.ts";
 export { applyTranscriptEvent } from "./transcript/applyTranscriptEvent.ts";
 export { AssistantEntry } from "./transcript/AssistantEntry.ts";

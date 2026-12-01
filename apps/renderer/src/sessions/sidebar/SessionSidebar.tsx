@@ -9,6 +9,8 @@ import { callSessions } from "../../server/callSessions"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
 import { useDrafts } from "../drafts/useDrafts"
 import { tagEditorAtom } from "../tags/tagEditorAtom"
+import { notesEditorAtom } from "../notes/notesEditorAtom"
+import { renameAtom } from "../title/renameAtom"
 import { useFilterTags } from "./useFilterTags"
 import {
   clickTag,
@@ -222,6 +224,8 @@ export function SessionSidebar({
   }, [setArchiveSession])
 
   const editTags = useSetAtom(tagEditorAtom)
+  const rename = useSetAtom(renameAtom)
+  const editNotes = useSetAtom(notesEditorAtom)
 
   useSidebarShortcuts({
     stepChat: (step) => {
@@ -266,6 +270,12 @@ export function SessionSidebar({
     },
     focusSearch: () =>
       document.querySelector<HTMLInputElement>("[data-chat-search]")?.focus(),
+    rename: () => {
+      if (selectedId) rename(selectedId)
+    },
+    editNotes: () => {
+      if (selectedId) editNotes(selectedId)
+    },
     editTags: () => {
       if (selectedId) editTags(selectedId)
     },

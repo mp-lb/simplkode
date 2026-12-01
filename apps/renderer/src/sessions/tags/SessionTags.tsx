@@ -23,12 +23,12 @@ export function SessionTags({ id }: { id: SessionId }) {
       className="flex min-w-0 shrink items-center gap-1 overflow-hidden"
     >
       {tags.map((tag) => (
-        <li key={tag}>
+        <li key={tag} className="flex">
           <TagContextMenu tag={tag}>
             <button
               type="button"
               title={`Filter by ${tag}`}
-              className="cursor-pointer"
+              className="flex cursor-pointer items-center"
               onClick={() =>
                 setTagFilter((current) => ({
                   ...current,

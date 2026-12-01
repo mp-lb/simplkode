@@ -71,6 +71,16 @@ export const shortcuts = {
     description: "Search chats",
     area: "chats",
   },
+  renameChat: {
+    keys: "mod+r",
+    description: "Rename the chat",
+    area: "chats",
+  },
+  notesChat: {
+    keys: "mod+i",
+    description: "Edit the chat's notes",
+    area: "chats",
+  },
   tagChat: {
     keys: "mod+t",
     description: "Edit the chat's tags",

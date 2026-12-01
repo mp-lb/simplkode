@@ -11,6 +11,7 @@ import { RequestResponse } from "../requests/RequestResponse.ts";
 import { Access } from "../session/Access.ts";
 import { Session } from "../session/Session.ts";
 import { SessionId } from "../session/SessionId.ts";
+import { SessionTitle } from "../session/SessionTitle.ts";
 import { TranscriptEvent } from "../transcript/TranscriptEvent.ts";
 import { SessionError } from "./SessionError.ts";
 
@@ -60,12 +61,13 @@ export const SessionsRpcs = RpcGroup.make(
     payload: { id: SessionId, requestId: RequestId, response: RequestResponse },
     error: SessionError,
   }),
-  /** Changes the model or access level; applies from the next turn. */
+  /** Changes the model or access level, from the next turn, or renames the session. */
   Rpc.make("update", {
     payload: {
       id: SessionId,
       model: Schema.optional(ModelChoice),
       access: Schema.optional(Access),
+      title: Schema.optional(SessionTitle),
     },
     error: SessionError,
   }),
