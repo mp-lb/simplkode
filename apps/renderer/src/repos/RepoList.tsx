@@ -1,9 +1,9 @@
 import type { Repo } from "@mp-lb/simplcode-app"
 import { Plus } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { RepoCard } from "./RepoCard"
 
-/** Every repo, each opening its editor on a click, and a button to add one. */
+/** Every repo as a card, each opening its editor on a click, and a button to add one. */
 export function RepoList({
   repos,
   onEdit,
@@ -18,26 +18,13 @@ export function RepoList({
       {repos.length === 0 ? (
         <p className="text-muted-foreground">No repos yet.</p>
       ) : (
-        <ul aria-label="Repos" className="flex flex-col">
+        <ul
+          aria-label="Repos"
+          className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-3"
+        >
           {repos.map((repo) => (
-            <li key={repo.id}>
-              <button
-                type="button"
-                className="flex w-full flex-col gap-1 px-2 py-1.5 text-left hover:bg-muted"
-                onClick={() => onEdit(repo)}
-              >
-                <span className="flex flex-wrap items-center gap-1">
-                  <span className="font-medium">{repo.slug}</span>
-                  {repo.tags.map((tag) => (
-                    <Badge key={tag} variant="secondary">
-                      {tag}
-                    </Badge>
-                  ))}
-                </span>
-                <span className="truncate text-muted-foreground">
-                  {repo.localPath}
-                </span>
-              </button>
+            <li key={repo.id} className="grid">
+              <RepoCard repo={repo} onEdit={() => onEdit(repo)} />
             </li>
           ))}
         </ul>
