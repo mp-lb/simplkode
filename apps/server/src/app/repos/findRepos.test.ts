@@ -26,7 +26,7 @@ const added = (slug: string, localPath: string): Repo => ({
 });
 
 describe("findRepos", () => {
-  it("lists what's in the folder and why some can't be added", async () => {
+  it("lists the folder's Git repos and why some can't be added", async () => {
     const root = mkdtempSync(join(tmpdir(), "simplcode-repos-"));
     gitRepo(join(root, "https-app"), "https://github.com/acme/https-app.git");
     gitRepo(join(root, "ssh-app"), "git@github.com:acme/ssh-app.git");
@@ -35,7 +35,7 @@ describe("findRepos", () => {
     gitRepo(join(root, "done"), "https://github.com/acme/done");
     gitRepo(join(root, "taken"), "https://github.com/acme/taken");
     mkdirSync(join(root, "plain"));
-    mkdirSync(join(root, "bad name"));
+    gitRepo(join(root, "bad name"), "https://github.com/acme/bad");
     mkdirSync(join(root, ".hidden"));
     mkdirSync(join(root, "worktree"));
     writeFileSync(join(root, "worktree", ".git"), "gitdir: elsewhere");
@@ -55,7 +55,6 @@ describe("findRepos", () => {
       "gitlab-app",
       "https-app",
       "no-origin",
-      "plain",
       "ssh-app",
       "taken",
       "worktree",
@@ -72,7 +71,6 @@ describe("findRepos", () => {
     );
     expect(byName["gitlab-app"]?.problem).toMatch(/github\.com/);
     expect(byName["no-origin"]?.problem).toBe("It has no origin remote.");
-    expect(byName["plain"]?.problem).toBe("It isn't a Git repo.");
     expect(byName["bad name"]?.problem).toMatch(/slug/);
     expect(byName["taken"]?.problem).toBe("Another repo has the slug taken.");
     expect(byName["worktree"]?.problem).toMatch(/worktree/);

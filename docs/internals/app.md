@@ -101,7 +101,7 @@ Because the server acts on it, it's stored on the server with the app's other se
 
 ### Adding repos from the folder
 
-`findRepos` lists the repos folder's folders that aren't repos yet (hidden ones left out), each with the repo it would be added as or why it can't be (`repos/findRepos.ts`, `repos/inspectRepoFolder.ts`). Its name must work as a slug that no repo has, and then a repo type must recognize it (`recognize`); the first that does gives its type. For GitHub, only a standard checkout passes:
+`findRepos` lists the repos folder's folders that aren't repos yet (hidden ones and ones that aren't Git repos left out), each with the repo it would be added as or why it can't be (`repos/findRepos.ts`, `repos/inspectRepoFolder.ts`). Its name must work as a slug that no repo has, and then a repo type must recognize it (`recognize`); the first that does gives its type. For GitHub, only a standard checkout passes:
 
 - it has its own `.git` folder (not a worktree or submodule);
 - `git remote get-url origin` gives a GitHub repo's address. Git's short SSH form (`git@github.com:acme/app.git`) is stored as a URL (`ssh://git@github.com/acme/app.git`).

@@ -23,6 +23,7 @@
     "@mp-lb/simplcode-app": "workspace:*",
     "@mp-lb/simplcode-contracts": "workspace:*",
     "@mp-lb/simplcode-effect-acp": "workspace:*",
+    "@mp-lb/simplcode-git": "workspace:*",
     "@mp-lb/simplcode-provider-acp": "workspace:*",
     "@mp-lb/simplcode-provider-antigravity": "workspace:*",
     "@mp-lb/simplcode-provider-claude": "workspace:*",

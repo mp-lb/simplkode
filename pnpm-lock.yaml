@@ -307,6 +307,9 @@ importers:
       '@mp-lb/simplcode-effect-acp':
         specifier: workspace:*
         version: link:../../packages/effect-acp
+      '@mp-lb/simplcode-git':
+        specifier: workspace:*
+        version: link:../../packages/git
       '@mp-lb/simplcode-provider-acp':
         specifier: workspace:*
         version: link:../../packages/provider-acp

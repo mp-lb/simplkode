@@ -1,6 +1,7 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import type { FoundRepo, FoundRepos, Repo } from "@mp-lb/simplcode-app";
+import { checkoutKind } from "@mp-lb/simplcode-git";
 import * as Effect from "effect/Effect";
 import { expandHome } from "./expandHome.ts";
 import { inspectRepoFolder } from "./inspectRepoFolder.ts";
@@ -8,7 +9,8 @@ import { inspectRepoFolder } from "./inspectRepoFolder.ts";
 /**
  * The folders in `folder` (the repos folder as set, such as `~/Work`) that
  * aren't among `repos`, each with the repo it would be added as or why it
- * can't be. Hidden folders are left out; a missing folder finds nothing.
+ * can't be. Hidden folders and folders that aren't Git repos are left
+ * out; a missing folder finds nothing.
  */
 export const findRepos = (folder: string, repos: ReadonlyArray<Repo>) =>
   Effect.gen(function* () {
@@ -23,10 +25,21 @@ export const findRepos = (folder: string, repos: ReadonlyArray<Repo>) =>
     const slugs = new Set(repos.map((repo) => repo.slug.toLowerCase()));
     const base = folder.replace(/[/\\]+$/, "");
 
+    const candidates = entries
+      .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
+      .filter((entry) => !added.has(join(root, entry.name)));
+    const gitFolders = yield* Effect.filter(
+      candidates,
+      (entry) =>
+        Effect.map(
+          checkoutKind(join(root, entry.name)),
+          (kind) => kind !== "none",
+        ),
+      { concurrency: 8 },
+    );
+
     const found = yield* Effect.forEach(
-      entries
-        .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
-        .filter((entry) => !added.has(join(root, entry.name))),
+      gitFolders,
       (entry): Effect.Effect<FoundRepo> => {
         if (slugs.has(entry.name.toLowerCase()))
           return Effect.succeed({

@@ -120,6 +120,7 @@
         "@mp-lb/simplcode-app",
         "@mp-lb/simplcode-contracts",
         "@mp-lb/simplcode-effect-acp",
+        "@mp-lb/simplcode-git",
         "@mp-lb/simplcode-provider-acp",
         "@mp-lb/simplcode-provider-antigravity",
         "@mp-lb/simplcode-provider-claude",
