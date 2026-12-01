@@ -772,6 +772,21 @@ const sessionLabels = (_client: SessionsClient, model: ModelChoice) =>
           JSON.stringify(archivedPin),
         );
         yield* app.archive({ id, archived: false });
+        const other = "labels-e2e-other" as SessionId;
+        yield* app.setTags({ id, tags: ["bug", "client"] });
+        yield* app.setTags({ id: other, tags: ["bugs"] });
+        yield* app.renameTag({ from: "bug", to: "bugs" });
+        const renamed = yield* labelsOf(app);
+        yield* check(
+          "renaming a tag renames it everywhere, merging duplicates",
+          renamed.some(
+            (l) => l.id === id && l.tags.join(",") === "bugs,client",
+          ) &&
+            renamed.some((l) => l.id === other && l.tags.join(",") === "bugs"),
+          JSON.stringify(renamed),
+        );
+        yield* app.setTags({ id, tags: [] });
+        yield* app.setTags({ id: other, tags: [] });
         yield* app.setNotes({ id, notes: "Waiting on the client's reply." });
         const noted = yield* labelsOf(app);
         yield* check(

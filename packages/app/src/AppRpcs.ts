@@ -30,6 +30,13 @@ export const AppRpcs = RpcGroup.make(
   Rpc.make("pin", {
     payload: { id: SessionId, pinned: Schema.Boolean },
   }),
+  /**
+   * Renames a tag on every session that has it, archived ones included.
+   * Renaming to a tag a session already has merges the two.
+   */
+  Rpc.make("renameTag", {
+    payload: { from: Tag, to: Tag },
+  }),
   /** Replaces a session's notes (plain text, up to 500 characters; empty clears them). */
   Rpc.make("setNotes", {
     payload: {

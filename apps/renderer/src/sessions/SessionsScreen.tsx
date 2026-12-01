@@ -9,6 +9,7 @@ import { NewSessionView } from "./NewSessionView"
 import { SessionSidebar } from "./sidebar/SessionSidebar"
 import { SessionWithSubagents } from "./subagents/SessionWithSubagents"
 import { useSubagentTrail } from "./subagents/useSubagentTrail"
+import { RenameTagDialog } from "./tags/RenameTagDialog"
 import { TagsDialog } from "./tags/TagsDialog"
 import { ImportT3Dialog } from "../importers/t3/ImportT3Dialog"
 
@@ -45,6 +46,7 @@ export function SessionsScreen() {
         <GlobalShortcuts onNewChat={() => selectSession(null)} />
         <ImportT3Dialog onImported={selectSession} />
         <TagsDialog />
+        <RenameTagDialog />
         <ResizableSidebarLayout
           sidebar={
             <SessionSidebar

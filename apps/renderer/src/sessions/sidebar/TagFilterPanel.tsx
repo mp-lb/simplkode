@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 import { isMac } from "../../shortcuts/isMac"
+import { TagContextMenu } from "../tags/TagContextMenu"
 import { clickTag, noTagFilter } from "./tagFilter"
 import { tagFilterAtom } from "./tagFilterAtom"
 
@@ -47,38 +48,44 @@ export function TagFilterPanel({
 
               return (
                 <Tooltip key={tag}>
-                  <TooltipTrigger
-                    render={
-                      <Button
-                        size="xs"
-                        variant={
-                          shown ? "default" : hidden ? "destructive" : "outline"
-                        }
-                        aria-label={`${tag}: ${shown ? "shown" : hidden ? "hidden" : "not filtered"}`}
-                        className={cn(hidden && "line-through")}
-                        onClick={(event) =>
-                          setState((current) => ({
-                            ...current,
-                            ...clickTag(
-                              current,
-                              tag,
-                              // ⌘-click adds, as in Finder (Ctrl-click opens the
-                              // context menu on macOS); Ctrl elsewhere.
-                              (isMac() ? event.metaKey : event.ctrlKey)
-                                ? "add"
-                                : event.shiftKey
-                                  ? "hide"
-                                  : "only"
-                            ),
-                            // Deselecting everything later leaves it open.
-                            open: true,
-                          }))
-                        }
-                      />
-                    }
-                  >
-                    {tag}
-                  </TooltipTrigger>
+                  <TagContextMenu tag={tag}>
+                    <TooltipTrigger
+                      render={
+                        <Button
+                          size="xs"
+                          variant={
+                            shown
+                              ? "default"
+                              : hidden
+                                ? "destructive"
+                                : "outline"
+                          }
+                          aria-label={`${tag}: ${shown ? "shown" : hidden ? "hidden" : "not filtered"}`}
+                          className={cn(hidden && "line-through")}
+                          onClick={(event) =>
+                            setState((current) => ({
+                              ...current,
+                              ...clickTag(
+                                current,
+                                tag,
+                                // ⌘-click adds, as in Finder (Ctrl-click opens the
+                                // context menu on macOS); Ctrl elsewhere.
+                                (isMac() ? event.metaKey : event.ctrlKey)
+                                  ? "add"
+                                  : event.shiftKey
+                                    ? "hide"
+                                    : "only"
+                              ),
+                              // Deselecting everything later leaves it open.
+                              open: true,
+                            }))
+                          }
+                        />
+                      }
+                    >
+                      {tag}
+                    </TooltipTrigger>
+                  </TagContextMenu>
                   <TooltipContent>
                     {isMac() ? "⌘" : "Ctrl"}-click to add to selection,
                     shift-click to hide

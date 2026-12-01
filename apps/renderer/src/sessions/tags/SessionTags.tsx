@@ -4,10 +4,12 @@ import { Badge } from "@/components/ui/badge"
 import { useSessionLabels } from "../data/useSessionLabels"
 import { filterByTag } from "../sidebar/tagFilter"
 import { tagFilterAtom } from "../sidebar/tagFilterAtom"
+import { TagContextMenu } from "./TagContextMenu"
 
 /**
  * A session's tags as chips, for beside its title. Clicking one filters the
  * sidebar by it: just that tag, or added to a filter that's already on.
+ * Right-clicking one opens its menu (TagContextMenu).
  */
 export function SessionTags({ id }: { id: SessionId }) {
   const tags = useSessionLabels().get(id)?.tags ?? []
@@ -22,22 +24,24 @@ export function SessionTags({ id }: { id: SessionId }) {
     >
       {tags.map((tag) => (
         <li key={tag}>
-          <button
-            type="button"
-            title={`Filter by ${tag}`}
-            className="cursor-pointer"
-            onClick={() =>
-              setTagFilter((current) => ({
-                ...current,
-                ...filterByTag(current, tag),
-                open: true,
-              }))
-            }
-          >
-            <Badge variant="secondary" className="hover:bg-secondary/70">
-              {tag}
-            </Badge>
-          </button>
+          <TagContextMenu tag={tag}>
+            <button
+              type="button"
+              title={`Filter by ${tag}`}
+              className="cursor-pointer"
+              onClick={() =>
+                setTagFilter((current) => ({
+                  ...current,
+                  ...filterByTag(current, tag),
+                  open: true,
+                }))
+              }
+            >
+              <Badge variant="secondary" className="hover:bg-secondary/70">
+                {tag}
+              </Badge>
+            </button>
+          </TagContextMenu>
         </li>
       ))}
     </ul>

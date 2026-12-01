@@ -135,6 +135,29 @@ export const makeSessionLabels = Effect.gen(function* () {
         ...current,
         readAt: read ? new Date().toISOString() : null,
       })),
+    /** Renames a tag on every session that has it, in one transaction; a duplicate merges. */
+    renameTag: (from: string, to: string) =>
+      Effect.gen(function* () {
+        if (from === to) return;
+        const tagged = (yield* SubscriptionRef.get(all)).filter((labels) =>
+          labels.tags.includes(from),
+        );
+        yield* sql.withTransaction(
+          Effect.forEach(
+            tagged,
+            (labels) =>
+              update(labels.id, (current) => ({
+                ...current,
+                tags: [
+                  ...new Set(
+                    current.tags.map((tag) => (tag === from ? to : tag)),
+                  ),
+                ],
+              })),
+            { discard: true },
+          ),
+        );
+      }).pipe(Effect.orDie),
     /** Replaces a session's tags, keeping the first of any duplicates. */
     setTags: (id: SessionId, tags: ReadonlyArray<string>) =>
       update(id, (current) => ({ ...current, tags: [...new Set(tags)] })),

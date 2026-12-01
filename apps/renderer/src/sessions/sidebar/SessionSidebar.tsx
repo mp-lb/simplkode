@@ -9,7 +9,7 @@ import { callSessions } from "../../server/callSessions"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
 import { useDrafts } from "../drafts/useDrafts"
 import { tagEditorAtom } from "../tags/tagEditorAtom"
-import { useAllTags } from "../tags/useAllTags"
+import { useFilterTags } from "./useFilterTags"
 import {
   cycleTagFilter,
   isFiltering,
@@ -68,7 +68,8 @@ export function SessionSidebar({
   onSelect,
   onSelectDraft,
 }: SessionSidebarProps) {
-  const allTags = useAllTags()
+  const allTags = useFilterTags()
+  const labels = useSessionLabels()
   const [tagFilterState, setTagFilter] = useAtom(tagFilterAtom)
 
   // A picked tag no chat has any more doesn't filter.
@@ -78,8 +79,24 @@ export function SessionSidebar({
     excluded: tagFilterState.excluded.filter((tag) => allTags.includes(tag)),
   }
 
+  // A picked tag that no unarchived chat has any more leaves the filter
+  // (say, once its last chat is archived). Not before the labels load.
+  const labelsLoaded = labels.size > 0
+
+  const stale = [...tagFilterState.included, ...tagFilterState.excluded].some(
+    (tag) => !allTags.includes(tag)
+  )
+
+  useEffect(() => {
+    if (labelsLoaded && stale)
+      setTagFilter((current) => ({
+        ...current,
+        included: current.included.filter((tag) => allTags.includes(tag)),
+        excluded: current.excluded.filter((tag) => allTags.includes(tag)),
+      }))
+  }, [labelsLoaded, stale, allTags, setTagFilter])
+
   const shows = (tags: ReadonlyArray<string>) => matchesTagFilter(tags, filter)
-  const labels = useSessionLabels()
   const now = useNow((now) => nextWake(labels, now))
 
   const sorted = sortIntoSections(useSessionList(), labels, now)
