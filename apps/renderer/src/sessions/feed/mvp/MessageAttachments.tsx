@@ -1,6 +1,6 @@
 import type { Attachment } from "@mp-lb/simplcode-sessions"
 import { FileText } from "lucide-react"
-import { useSessionsConnection } from "../../server/useSessionsConnection"
+import { useSessionsConnection } from "../../../server/useSessionsConnection"
 
 /** The images and files sent with a prompt. */
 export function MessageAttachments({

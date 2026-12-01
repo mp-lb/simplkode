@@ -1,15 +1,15 @@
 import { ScrollArea } from "@/components/ui/scroll-area"
-import type { Entry, SessionId } from "@mp-lb/simplcode-sessions"
+import type { SessionId, Transcript } from "@mp-lb/simplcode-sessions"
 import { cn } from "cn"
+import { SessionFeed } from "./feed/SessionFeed"
 import { JumpToLatestButton } from "./scroll/JumpToLatestButton"
 import { useJumpOnSend } from "./scroll/useJumpOnSend"
 import { useScrollFollow } from "./scroll/useScrollFollow"
-import { TimelineRow } from "./timeline/TimelineRow"
 
 type SessionTranscriptProps = {
   id: SessionId
   /** Null until the transcript's snapshot arrives. */
-  entries: readonly Entry[] | undefined
+  transcript: Transcript | null
   /** The chat width's class. */
   maxWidth: string
   openSessionId: SessionId | null
@@ -23,13 +23,13 @@ type SessionTranscriptProps = {
  */
 export function SessionTranscript({
   id,
-  entries,
+  transcript,
   maxWidth,
   openSessionId,
   onOpenSession,
 }: SessionTranscriptProps) {
   const { contentRef, following, jumpToLatest } = useScrollFollow(id)
-  useJumpOnSend(entries, jumpToLatest)
+  useJumpOnSend(transcript?.entries, jumpToLatest)
 
   return (
     <div className="relative min-h-0 flex-1">
@@ -38,14 +38,13 @@ export function SessionTranscript({
           ref={contentRef}
           className={cn("mx-auto flex w-full flex-col gap-3 p-4", maxWidth)}
         >
-          {entries?.map((entry) => (
-            <TimelineRow
-              key={entry.id}
-              entry={entry}
+          {transcript ? (
+            <SessionFeed
+              transcript={transcript}
               openSessionId={openSessionId}
               onOpenSession={onOpenSession}
             />
-          ))}
+          ) : null}
         </div>
       </ScrollArea>
       {following ? null : <JumpToLatestButton onClick={jumpToLatest} />}

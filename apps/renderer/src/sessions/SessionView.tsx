@@ -6,6 +6,7 @@ import { chatWidthAtom } from "../settings/chatWidthAtom"
 import { chatWidths } from "../settings/chatWidths"
 import { SessionNotes } from "./notes/SessionNotes"
 import { SessionActions } from "./SessionActions"
+import { SessionOverflowMenu } from "./SessionOverflowMenu"
 import { useMarkRead } from "./useMarkRead"
 import { SessionComposer } from "./SessionComposer"
 import { SessionTranscript } from "./SessionTranscript"
@@ -64,6 +65,7 @@ export function SessionView({
           {transcript?.session.parentId === null ? (
             <SessionActions id={id} />
           ) : null}
+          <SessionOverflowMenu />
           {headerEnd}
         </div>
         {transcript?.session.parentId === null ? (
@@ -73,7 +75,7 @@ export function SessionView({
       <SessionTranscript
         key={id}
         id={id}
-        entries={transcript?.entries}
+        transcript={transcript}
         maxWidth={maxWidth}
         openSessionId={openSessionId}
         onOpenSession={onOpenSession}

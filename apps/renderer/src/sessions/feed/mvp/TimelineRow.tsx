@@ -1,5 +1,5 @@
 import type { Entry, SessionId } from "@mp-lb/simplcode-sessions"
-import { SubagentRow } from "../subagents/SubagentRow"
+import { SubagentRow } from "../../subagents/SubagentRow"
 import { AssistantMessage } from "./AssistantMessage"
 import { NoticeRow } from "./NoticeRow"
 import { ThinkingRow } from "./ThinkingRow"

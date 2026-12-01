@@ -11,7 +11,10 @@
     "lib": ["ES2023", "ES2024.Promise", "ESNext.Disposable", "DOM", "DOM.Iterable"],
     "types": ["vite/client", "node"],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      // Files ported from T3 Code's web app keep its paths (see the feed).
+      "~/*": ["./src/sessions/feed/t3like/*"],
+      "gt-react": ["./src/sessions/feed/t3like/i18n/gtReact.tsx"]
     }
   },
   "include": ["src"]

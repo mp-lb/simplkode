@@ -8,6 +8,7 @@
 @import "@fontsource/spectral/400.css";
 @import "@fontsource/spectral/500.css";
 @import "@fontsource/spectral/600.css";
+@import "./sessions/feed/t3like/liveActivity.css";
 
 @custom-variant dark (&:is(.dark *));
 
