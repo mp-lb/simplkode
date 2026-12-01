@@ -6,6 +6,7 @@ import { RpcServer } from "effect/rpc";
 import { rpcSocket } from "../rpcSocket.ts";
 import { appHandlers } from "./appHandlers.ts";
 import { makeDrafts } from "./makeDrafts.ts";
+import { makeRepos } from "./makeRepos.ts";
 import { makeSessionImports } from "./makeSessionImports.ts";
 import { makeSessionLabels } from "./makeSessionLabels.ts";
 
@@ -18,8 +19,9 @@ export const appRoute = Layer.unwrap(
     const labels = yield* makeSessionLabels;
     const imports = yield* makeSessionImports;
     const drafts = yield* makeDrafts;
+    const repos = yield* makeRepos;
     const handlers = AppRpcs.toLayer(
-      Effect.succeed(appHandlers({ labels, imports, drafts })),
+      Effect.succeed(appHandlers({ labels, imports, drafts, repos })),
     );
 
     return HttpRouter.add(

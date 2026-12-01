@@ -2,6 +2,7 @@ import { AppRpcs } from "@mp-lb/simplcode-app";
 import * as Effect from "effect/Effect";
 import { findT3Chats } from "../importers/t3/findT3Chats.ts";
 import type { DraftsStore } from "./makeDrafts.ts";
+import type { ReposStore } from "./makeRepos.ts";
 import type { SessionImportsStore } from "./makeSessionImports.ts";
 import type { SessionLabelsStore } from "./makeSessionLabels.ts";
 
@@ -10,6 +11,7 @@ export const appHandlers = (deps: {
   readonly labels: SessionLabelsStore;
   readonly imports: SessionImportsStore;
   readonly drafts: DraftsStore;
+  readonly repos: ReposStore;
 }) =>
   AppRpcs.of({
     labels: () => deps.labels.changes,
@@ -24,6 +26,9 @@ export const appHandlers = (deps: {
     drafts: () => deps.drafts.changes,
     saveDraft: ({ id, content }) => deps.drafts.save(id, content),
     deleteDraft: ({ id }) => deps.drafts.remove(id),
+    repos: () => deps.repos.changes,
+    saveRepo: ({ id, content }) => deps.repos.save(id, content),
+    deleteRepo: ({ id }) => deps.repos.remove(id),
     recordImport: ({ id, source }) =>
       Effect.gen(function* () {
         const earlier = yield* deps.imports.record(id, source);

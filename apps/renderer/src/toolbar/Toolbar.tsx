@@ -1,11 +1,12 @@
 import { useAtomValue, useSetAtom } from "jotai"
-import { Keyboard, Plus, Settings } from "lucide-react"
+import { FolderGit2, Keyboard, Plus, Settings } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { ReposDialog } from "../repos/ReposDialog"
 import { formatKeys } from "../shortcuts/formatKeys"
 import { ShortcutsDialog } from "../shortcuts/ShortcutsDialog"
 import { newChatAtom } from "../shortcuts/newChatAtom"
@@ -51,6 +52,9 @@ export function Toolbar() {
       >
         <Keyboard />
       </ToolbarButton>
+      <ToolbarButton label="Repos" onClick={() => setOpenDialog("repos")}>
+        <FolderGit2 />
+      </ToolbarButton>
       <ToolbarButton
         label="Settings"
         shortcut="openSettings"
@@ -61,6 +65,7 @@ export function Toolbar() {
       <ToolbarOverflowMenu />
       <UpdatesDialog />
       <ShortcutsDialog />
+      <ReposDialog />
       <SettingsDialog />
     </header>
   )

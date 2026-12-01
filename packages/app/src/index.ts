@@ -5,6 +5,9 @@
 export { AppRpcs } from "./AppRpcs.ts";
 export { makeAppClient, type AppClient } from "./makeAppClient.ts";
 export { Draft, DraftAttachment, DraftContent } from "./Draft.ts";
+export { Repo, RepoContent } from "./Repo.ts";
+export { RepoSlug } from "./RepoSlug.ts";
+export { RepoType } from "./RepoType.ts";
 export { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
 export { T3Chat } from "./T3Chat.ts";
 export { Tag } from "./Tag.ts";

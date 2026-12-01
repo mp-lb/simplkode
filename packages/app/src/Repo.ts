@@ -1,0 +1,32 @@
+import * as Effect from "effect/Effect";
+import * as Schema from "effect/Schema";
+import { RepoSlug } from "./RepoSlug.ts";
+import { RepoType } from "./RepoType.ts";
+import { Tag } from "./Tag.ts";
+import { UtcTimestamp } from "./UtcTimestamp.ts";
+
+/** What the user says about a repo; the server keeps the times. */
+export const RepoContent = Schema.Struct({
+  /** Its short name, unique among repos (ignoring case). */
+  slug: RepoSlug,
+  /** Where it's checked out on this machine. */
+  localPath: Schema.NonEmptyString,
+  /** Where it's pushed to, such as `https://github.com/acme/app`. */
+  remoteUrl: Schema.NonEmptyString,
+  /** Where it's hosted; GitHub when left out. */
+  type: RepoType.pipe(
+    Schema.withDecodingDefault(Effect.succeed("GitHub" as const)),
+  ),
+  /** The user's tags for it, in the order added, following the same rules as a session's. */
+  tags: Schema.Array(Tag),
+});
+export type RepoContent = typeof RepoContent.Type;
+
+/** A code repository the user has told the app about. */
+export const Repo = Schema.Struct({
+  id: Schema.NonEmptyString,
+  ...RepoContent.fields,
+  createdAt: UtcTimestamp,
+  updatedAt: UtcTimestamp,
+});
+export type Repo = typeof Repo.Type;

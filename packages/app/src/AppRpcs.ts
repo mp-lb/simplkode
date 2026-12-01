@@ -3,6 +3,7 @@ import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
 import * as Schema from "effect/Schema";
 import { Draft, DraftContent } from "./Draft.ts";
+import { Repo, RepoContent } from "./Repo.ts";
 import { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
 import { T3Chat } from "./T3Chat.ts";
 import { Tag } from "./Tag.ts";
@@ -67,6 +68,19 @@ export const AppRpcs = RpcGroup.make(
   }),
   /** Deletes a draft, as once it's sent. */
   Rpc.make("deleteDraft", {
+    payload: { id: Schema.NonEmptyString },
+  }),
+  /** Every repo, re-sent whenever any changes. */
+  Rpc.make("repos", {
+    success: Schema.Array(Repo),
+    stream: true,
+  }),
+  /** Creates or replaces repo `id`. Its slug must not be another repo's (ignoring case). */
+  Rpc.make("saveRepo", {
+    payload: { id: Schema.NonEmptyString, content: RepoContent },
+  }),
+  /** Deletes a repo. */
+  Rpc.make("deleteRepo", {
     payload: { id: Schema.NonEmptyString },
   }),
   /**

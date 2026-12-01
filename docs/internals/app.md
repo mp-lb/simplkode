@@ -62,6 +62,24 @@ Planned: a tool agents call to create drafts (a task written up for you to revie
 
 Each session can carry the user's own notes: plain text, up to 500 characters, for their reference (the agent never sees them). The header's notes button opens them for editing in place; while a session has notes, its header has a second row under a divider showing them, and clicking them edits them. Clicking away or Ctrl/⌘+Enter saves, Escape cancels; saving blank notes clears them. They're a label (`notes`, set with `setNotes`), next to tags (`sessions/notes/`).
 
+## Repos
+
+The app keeps a list of the user's code repositories (`Repo` in `packages/app`, `app_repos`, `makeRepos.ts`). Each has:
+
+- `slug`: its short name, with the same characters a tag may hold, unique among repos ignoring case (the form checks, and the table enforces it);
+- `localPath`: where it's checked out on this machine;
+- `remoteUrl`: where it's pushed to;
+- `type`: where it's hosted. Only `GitHub` for now, the default, with nothing in the UI;
+- `tags`: tags under the same rules as a session's (`Tag`), duplicates dropped.
+
+| Call         | What it does                |
+| ------------ | --------------------------- |
+| `repos`      | A live list of every repo.  |
+| `saveRepo`   | Creates or replaces a repo. |
+| `deleteRepo` | Deletes a repo.             |
+
+The toolbar's repos button, next to keyboard shortcuts, opens the repos dialog (`apps/renderer/src/repos/`): a list sorted by slug, where clicking one edits it (Delete asks once more) and **Add repo** adds one. Its tags use the same field as a session's tag editor. Repos aren't linked to sessions yet.
+
 ## The sidebar
 
 **Pinned** chats come first, then the rest, and **archived** sits at the bottom of the sidebar, out of the way; when the sections outgrow the sidebar, they all scroll together. The tag filter, when on, applies to all of it (drafts aside). Each heading expands and collapses, and the app remembers which are collapsed (archived starts collapsed). Empty headings other than idle are hidden.
@@ -97,7 +115,7 @@ There's almost always a message box on screen, so plain keys always type and eve
 
 ## The toolbar and keyboard shortcuts
 
-A toolbar runs across the top of the window, and it is also the title bar: the window has no system title bar, the toolbar is where the window is dragged from, and the system's window buttons are drawn over its far end (traffic lights at its start on macOS), in colours that follow light and dark mode (`apps/desktop/src/titleBar.ts`). The toolbar keeps clear of them with the `titlebar-area-*` CSS environment variables. Everything in it is left-aligned: a dev build's DEV badge (with its branch), new chat (the same as `mod+n`; the sidebar has no header), updates (check, download and install; a "Restart to update" button appears once one is downloaded), the T3 Code import, keyboard shortcuts and settings (a placeholder).
+A toolbar runs across the top of the window, and it is also the title bar: the window has no system title bar, the toolbar is where the window is dragged from, and the system's window buttons are drawn over its far end (traffic lights at its start on macOS), in colours that follow light and dark mode (`apps/desktop/src/titleBar.ts`). The toolbar keeps clear of them with the `titlebar-area-*` CSS environment variables. Everything in it is left-aligned: a dev build's DEV badge (with its branch), new chat (the same as `mod+n`; the sidebar has no header), updates (check, download and install; a "Restart to update" button appears once one is downloaded), the T3 Code import, keyboard shortcuts, repos (see [Repos](#repos)) and settings (a placeholder).
 
 Shortcuts use [react-hotkeys-hook](https://react-hotkeys-hook.vercel.app). `mod` is ⌘ on macOS and Ctrl elsewhere. Every shortcut is listed once, in `apps/renderer/src/shortcuts/shortcuts.ts`, which both the handlers and the shortcuts dialog read; add new ones there.
 

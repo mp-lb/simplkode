@@ -9,14 +9,16 @@ import { useAllTags } from "./useAllTags"
 /**
  * Edits a list of tags: remove one with its ×, add one by typing it and
  * pressing Enter, or by picking a tag another chat has. Each change goes to
- * `onChange` at once. For a session's tags, or a draft's.
+ * `onChange` at once. For a session's tags, a draft's or a repo's.
  */
 export function TagsField({
   tags,
   onChange: save,
+  autoFocus = true,
 }: {
   tags: ReadonlyArray<string>
   onChange: (tags: ReadonlyArray<string>) => void
+  autoFocus?: boolean
 }) {
   const allTags = useAllTags()
   const [text, setText] = useState("")
@@ -51,7 +53,7 @@ export function TagsField({
       ) : null}
       <div className="flex flex-col gap-1">
         <Input
-          autoFocus
+          autoFocus={autoFocus}
           placeholder="Add a tag"
           aria-label="Add a tag"
           aria-invalid={invalid}
