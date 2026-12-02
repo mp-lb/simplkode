@@ -1,4 +1,5 @@
 import { SessionsRpcs } from "@mp-lb/simplcode-sessions";
+import { askModel } from "./calls/askModel.ts";
 import { fileUrl } from "./calls/fileUrl.ts";
 import { importSession } from "./calls/importSession.ts";
 import { listSessions } from "./calls/listSessions.ts";
@@ -30,4 +31,5 @@ export const sessionsHandlers = (deps: SessionsDeps) =>
     providers: () => watchProviders(deps),
     prepareUpload: (input) => prepareUpload(deps, input),
     fileUrl: (input) => fileUrl(deps, input),
+    ask: (input) => askModel(deps, input),
   });

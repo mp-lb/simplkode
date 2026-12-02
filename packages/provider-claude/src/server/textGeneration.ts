@@ -169,6 +169,7 @@ export const makeClaudeTextGeneration = Effect.fn("makeClaudeTextGeneration")(fu
     cwd,
     prompt,
     outputSchema: outputSchemaJson,
+    jsonSchema,
     modelSelection,
     attachments,
   }: TextGenerationOperations.Request<S>): Effect.fn.Return<
@@ -177,7 +178,7 @@ export const makeClaudeTextGeneration = Effect.fn("makeClaudeTextGeneration")(fu
     S["DecodingServices"] | Scope.Scope
   > {
     const workingDirectory =
-      operation === "generateThreadTitle"
+      operation === "generateThreadTitle" || operation === "generateJson"
         ? yield* fileSystem
             .makeTempDirectoryScoped({ prefix: "simplcode-claude-title-" })
             .pipe(
@@ -193,7 +194,7 @@ export const makeClaudeTextGeneration = Effect.fn("makeClaudeTextGeneration")(fu
     };
     const jsonSchemaStr = yield* encodeJsonForOperation(
       operation,
-      toJsonSchemaObject(outputSchemaJson),
+      jsonSchema ?? toJsonSchemaObject(outputSchemaJson),
       "Failed to encode structured output schema.",
     );
     const caps = getClaudeCatalogModelCapabilities(catalog, resolvedModelSelection.model);

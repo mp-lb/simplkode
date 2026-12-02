@@ -19,6 +19,8 @@ export interface Request<S extends Schema.Top> {
   readonly cwd: string;
   readonly prompt: string;
   readonly outputSchema: S;
+  /** Sent to models that take a schema in place of `outputSchema`'s own JSON Schema. */
+  readonly jsonSchema?: Record<string, unknown> | undefined;
   readonly modelSelection: ModelSelection;
   readonly attachments?: ReadonlyArray<ChatAttachment> | undefined;
 }
@@ -80,7 +82,21 @@ export function fromRunner(name: string, run: Runner): ProviderTextGeneration {
     };
   });
 
+  const generateJson: ProviderTextGeneration["generateJson"] = Effect.fn(
+    `${name}.generateJson`,
+  )(function* (input) {
+    return yield* run({
+      operation: "generateJson",
+      cwd: input.cwd,
+      modelSelection: input.modelSelection,
+      prompt: input.prompt,
+      outputSchema: Schema.Unknown,
+      jsonSchema: input.jsonSchema,
+    });
+  });
+
   return {
     generateThreadTitle,
+    generateJson,
   } satisfies ProviderTextGeneration;
 }

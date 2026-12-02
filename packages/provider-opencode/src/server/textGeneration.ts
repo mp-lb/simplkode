@@ -18,7 +18,7 @@ import * as OpenCodeServerOwner from "./OpenCodeServerOwner.ts";
 
 const GENERATION_TIMEOUT = "3 minutes";
 
-const OpenCodeTextGenerationOperation = Schema.Literals(["generateThreadTitle"]);
+const OpenCodeTextGenerationOperation = Schema.Literals(["generateThreadTitle", "generateJson"]);
 
 const openCodeTextGenerationErrorContext = {
   operation: OpenCodeTextGenerationOperation,

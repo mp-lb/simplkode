@@ -215,6 +215,11 @@ function selectOpenCodeRuntimeTextGeneration(
         v1: v1.generateThreadTitle(input),
         v2: v2.generateThreadTitle(input),
       }),
+    generateJson: (input) =>
+      byOpenCodeRuntime(resolve, {
+        v1: v1.generateJson(input),
+        v2: v2.generateJson(input),
+      }),
   };
 }
 

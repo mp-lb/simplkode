@@ -24,7 +24,7 @@ export class TextGeneration extends Context.Service<TextGeneration, ProviderText
   "simplcode/textGeneration/TextGeneration",
 ) {}
 
-type TextGenerationOp = "generateThreadTitle";
+type TextGenerationOp = "generateThreadTitle" | "generateJson";
 
 const resolveInstance = (
   registry: ProviderInstanceRegistry.ProviderInstanceRegistry["Service"],
@@ -139,6 +139,11 @@ export const make = Effect.gen(function* () {
         input.modelSelection,
         (textGeneration, modelSelection) =>
           textGeneration.generateThreadTitle({ ...input, modelSelection }),
+      );
+    }),
+    generateJson: Effect.fn("TextGeneration.generateJson")(function (input) {
+      return generate("generateJson", input.modelSelection, (textGeneration, modelSelection) =>
+        textGeneration.generateJson({ ...input, modelSelection }),
       );
     }),
   });

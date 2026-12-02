@@ -109,6 +109,7 @@ Simplicity wins over parity: Simplcode leans on what each harness does natively,
 | `providers`     | A live list of the providers on this machine and their models.                                                                     |
 | `prepareUpload` | Prepares an attachment; the client then POSTs its bytes to the returned URL. Prepared uploads are kept across restarts until sent. |
 | `fileUrl`       | A short-lived URL for an image or video on this machine, such as a screenshot an agent mentions by path. Other files are refused.  |
+| `ask`           | Asks a model a one-off question outside any session and returns its JSON answer, held to a JSON Schema where the provider can be.  |
 
 Planned: `delete` stops a session and removes it with its subagents, the engine's records and the provider's saved files. `start` and `update` take optional `scope` and `folders`, sessions report them, and providers list the scopes they support. Providers also get calls to sign in and out, report usage limits, and install or update their CLI. A call rewinds a session to an earlier message, optionally restoring files where the provider can, and providers say whether they can restore files.
 

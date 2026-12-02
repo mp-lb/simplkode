@@ -124,6 +124,21 @@ export const SessionsRpcs = RpcGroup.make(
     success: Schema.String,
     error: SessionError,
   }),
+  /**
+   * Asks a model a one-off question, outside any session, and returns its
+   * answer: JSON matching `schema` (a JSON Schema). The prompt should also
+   * describe that JSON, as not every provider can be held to a schema.
+   * Without a model, the server's text generation model answers.
+   */
+  Rpc.make("ask", {
+    payload: {
+      prompt: Schema.NonEmptyString,
+      schema: Schema.Record(Schema.String, Schema.Unknown),
+      model: Schema.optional(ModelChoice),
+    },
+    success: Schema.Unknown,
+    error: SessionError,
+  }),
   /** Prepares an attachment; the client then sends its bytes to the upload URL. */
   Rpc.make("prepareUpload", {
     payload: UploadRequest,

@@ -5,6 +5,7 @@ import { activeThreads } from "./activeThreads.ts";
 import { attachmentUrl } from "./attachmentUrl.ts";
 import { dispatchCommand } from "./dispatchCommand.ts";
 import { fileUrl } from "./fileUrl.ts";
+import { generateJson } from "./generateJson.ts";
 import { launchThread } from "./launchThread.ts";
 import { nativeSubagent } from "./nativeSubagent.ts";
 import { nativeSubagentTask } from "./nativeSubagentTask.ts";
@@ -27,6 +28,7 @@ type EngineServices =
   | Effect.Services<ReturnType<typeof fileUrl>>
   | Effect.Services<ReturnType<typeof uploadUrl>>
   | Effect.Services<ReturnType<typeof writeHistory>>
+  | Effect.Services<ReturnType<typeof generateJson>>
   | Effect.Services<typeof activeThreads>
   | Effect.Services<typeof providers>
   | Stream.Services<ReturnType<typeof threadChanges>>
@@ -72,5 +74,7 @@ export const makeEngine = Effect.gen(function* () {
     attachmentUrl: (id: Parameters<typeof attachmentUrl>[0]) =>
       run(attachmentUrl(id)),
     fileUrl: (path: string) => run(fileUrl(path)),
+    generateJson: (input: Parameters<typeof generateJson>[0]) =>
+      run(generateJson(input)),
   };
 });
