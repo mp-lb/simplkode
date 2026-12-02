@@ -1,9 +1,9 @@
-/** What the organizer is told until the user writes their own instructions. */
-export const DEFAULT_ORGANIZER_INSTRUCTIONS = `Give each agent a short, fun, lowercase label I'll remember,
-like "cli chaos", "http 403 incident" or "frontend bonanza".
+import { composeOrganizerInstructions } from "./composeOrganizerInstructions.ts";
+import { organizerLabelStyles } from "./organizerLabelStyles.ts";
+import { organizerTagSchemes } from "./organizerTagSchemes.ts";
 
-Tag each agent with the kind of work it is:
-- incident: something is broken in production
-- bug: a bug from the backlog
-- feature: building something new
-- review: reviewing someone else's code`;
+/** What the organizer is told until the user writes their own: playful labels, tagged by type of work. */
+export const DEFAULT_ORGANIZER_INSTRUCTIONS = composeOrganizerInstructions(
+  organizerLabelStyles[1].text,
+  organizerTagSchemes[0].text,
+);

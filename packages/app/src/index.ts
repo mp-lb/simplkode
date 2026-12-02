@@ -8,7 +8,10 @@ export {
   DEFAULT_REPOS_FOLDER,
   ORGANIZER_INSTRUCTIONS_MAX_LENGTH,
 } from "./AppSettings.ts";
+export { composeOrganizerInstructions } from "./composeOrganizerInstructions.ts";
 export { DEFAULT_ORGANIZER_INSTRUCTIONS } from "./defaultOrganizerInstructions.ts";
+export { organizerLabelStyles } from "./organizerLabelStyles.ts";
+export { organizerTagSchemes } from "./organizerTagSchemes.ts";
 export { FoundRepo, FoundRepos } from "./FoundRepo.ts";
 export { makeAppClient, type AppClient } from "./makeAppClient.ts";
 export { Draft, DraftAttachment, DraftContent } from "./Draft.ts";

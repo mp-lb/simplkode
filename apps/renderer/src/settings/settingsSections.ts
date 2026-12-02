@@ -1,4 +1,11 @@
-import { FolderGit2, Keyboard, MessageSquare, Palette } from "lucide-react"
+import {
+  FolderGit2,
+  Keyboard,
+  MessageSquare,
+  Palette,
+  Tags,
+} from "lucide-react"
+import { OrganizerSettings } from "../organizer/OrganizerSettings"
 import { AppearanceSettings } from "./AppearanceSettings"
 import { ChatSettings } from "./ChatSettings"
 import { KeyboardSettings } from "./KeyboardSettings"
@@ -18,6 +25,12 @@ export const settingsSections = [
     label: "Keyboard",
     icon: Keyboard,
     Content: KeyboardSettings,
+  },
+  {
+    id: "organization",
+    label: "Organization",
+    icon: Tags,
+    Content: OrganizerSettings,
   },
   { id: "repos", label: "Repos", icon: FolderGit2, Content: ReposSettings },
 ] as const

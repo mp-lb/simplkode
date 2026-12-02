@@ -160,7 +160,9 @@ The organizer names and tags new sessions in the background, so a long list of a
 - **No clashes.** The prompt lists the other sessions' titles and the tags in use, so labels differ and tags are reused. A label another session has anyway gets a number (`cli chaos 2`).
 - **Tidying.** Labels are one line, at most 40 characters, cut at a word; tags must be valid tags, at most five, spelled as an existing tag when one matches ignoring case.
 
-The user's instructions are the `organizerInstructions` app setting (up to 4,000 characters), set in the setup wizard and in Settings. Until changed, they're `DEFAULT_ORGANIZER_INSTRUCTIONS` in `packages/app`; blank leaves labels plain and tags to ones already in use.
+The user's instructions are the `organizerInstructions` app setting (up to 4,000 characters). Until changed, they're `DEFAULT_ORGANIZER_INSTRUCTIONS` in `packages/app`: playful labels, tagged by type of work. Blank leaves labels plain and tags to ones already in use.
+
+They're edited in the setup wizard's last step ("How should we organize your agents?") and in Settings > Organization, both `apps/renderer/src/organizer/OrganizerSettings.tsx`: presets for how labels read (`organizerLabelStyles`: plain, playful, pirate, sci-fi) and what tags mean (`organizerTagSchemes`: type of work, clients, teams and projects, none), above the text itself. The first paragraph is the labels' and the rest the tags', so each preset replaces only its own part and keeps what the user wrote in the other; a preset shows as picked while its text is there unchanged. Typing saves after a pause, and Reset goes back to the default.
 
 ## The sidebar
 
