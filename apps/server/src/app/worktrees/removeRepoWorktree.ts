@@ -5,11 +5,14 @@ import { removeWorktree } from "@mp-lb/simplcode-git";
 import * as Effect from "effect/Effect";
 import { expandHome } from "../repos/expandHome.ts";
 import { findRepoWorktree } from "./findRepoWorktree.ts";
+import { isInside } from "./isInside.ts";
+import { resolveFolder } from "./resolveFolder.ts";
 import { gitFailure } from "./gitFailure.ts";
 
 /**
- * Removes `repo`'s worktree at `path`, keeping its branch, then its repo's
- * folder in the worktrees folder if that's left empty. Only worktrees in
+ * Removes `repo`'s worktree at `path`, keeping its branch, then the folder
+ * it was in if that's left empty. Nothing here depends on the repo's
+ * current slug: Git lists the worktree by the path it was made at. Only worktrees in
  * the worktrees folder are removed; a locked one never is, and one with
  * changes only with `force`. Git checks again as it removes.
  */
@@ -40,5 +43,10 @@ export const removeRepoWorktree = (
     yield* removeWorktree(expandHome(repo.localPath), path, force).pipe(
       Effect.mapError(gitFailure),
     );
-    yield* Effect.promise(() => rmdir(dirname(path)).catch(() => undefined));
+    // The folder it was in, named after the repo's slug when it was made
+    // (whatever the slug is now), goes once it's empty; never the worktrees
+    // folder itself.
+    const parent = dirname(path);
+    if (isInside(yield* resolveFolder(worktreesFolder), parent))
+      yield* Effect.promise(() => rmdir(parent).catch(() => undefined));
   });

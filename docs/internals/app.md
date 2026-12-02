@@ -131,7 +131,7 @@ The server's part is in `apps/server/src/app/worktrees/`, on top of `packages/gi
 - The app only removes worktrees inside its worktrees folder. Others (another tool's, say) are listed, marked "Not Simplcode's", and left alone.
 - Removing runs `git worktree remove`, which checks again and also drops Git's record; a missing one just loses its record. Its branch is kept, so no commits are lost. A locked one is never removed.
 - In the dialog, a clean or missing worktree is removed with one click; a dirty one asks first ("Discard changes and remove") and then forces.
-- Removing the last worktree of a repo removes its now-empty folder in the worktrees folder.
+- The repo's slug is only used to name a new worktree's folder. After that nothing depends on it: Git lists each worktree by the path it was made at, "managed" means anywhere in the worktrees folder, and removing a worktree removes the folder it was in once that's empty (never the worktrees folder itself). So renaming a repo leaves its worktrees working, and their old-named folder goes with the last of them.
 
 New worktrees start from the repo checkout's `HEAD`, with nothing fetched first.
 

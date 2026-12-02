@@ -85,6 +85,41 @@ describe("repo worktrees", () => {
     expect(existsSync(path)).toBe(false);
   });
 
+  it("keeps working after the repo's slug changes, and tidies the old folder", async () => {
+    const { repo, folder } = setup();
+    const { path } = await run(createRepoWorktree(repo, "old", folder));
+    const renamed: Repo = { ...repo, slug: "renamed" };
+
+    const [listed] = await run(listRepoWorktrees(renamed, folder));
+    expect(listed).toMatchObject({ path, managed: true, state: "clean" });
+    expect(path).toBe(join(realpathSync(folder), "app", "old"));
+
+    await run(removeRepoWorktree(renamed, path, false, folder));
+    expect(existsSync(join(realpathSync(folder), "app"))).toBe(false);
+    expect(existsSync(folder)).toBe(true);
+  });
+
+  it("never removes the worktrees folder itself", async () => {
+    const { checkout, repo, folder } = setup();
+    await run(createRepoWorktree(repo, "keep", folder));
+    const loose = join(realpathSync(folder), "loose");
+    execFileSync("git", ["worktree", "add", "-q", "-b", "loose", loose], {
+      cwd: checkout,
+    });
+    await run(
+      removeRepoWorktree(
+        repo,
+        join(realpathSync(folder), "app", "keep"),
+        false,
+        folder,
+      ),
+    );
+
+    await run(removeRepoWorktree(repo, loose, false, folder));
+    expect(existsSync(loose)).toBe(false);
+    expect(existsSync(folder)).toBe(true);
+  });
+
   it("lists worktrees elsewhere but leaves them be", async () => {
     const { checkout, repo, folder } = setup();
     const elsewhere = join(temp(), "theirs");
