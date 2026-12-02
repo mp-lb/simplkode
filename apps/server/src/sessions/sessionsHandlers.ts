@@ -11,6 +11,7 @@ import { startSession } from "./calls/startSession.ts";
 import { stopSession } from "./calls/stopSession.ts";
 import { unqueuePrompt } from "./calls/unqueuePrompt.ts";
 import { updateSession } from "./calls/updateSession.ts";
+import { watchFeed } from "./calls/watchFeed.ts";
 import { watchProviders } from "./calls/watchProviders.ts";
 import { watchSession } from "./calls/watchSession.ts";
 import type { SessionsDeps } from "./SessionsDeps.ts";
@@ -28,6 +29,7 @@ export const sessionsHandlers = (deps: SessionsDeps) =>
     update: (input) => updateSession(deps, input),
     list: () => listSessions(deps),
     watch: (input) => watchSession(deps, input),
+    watchFeed: (input) => watchFeed(deps, input),
     providers: () => watchProviders(deps),
     prepareUpload: (input) => prepareUpload(deps, input),
     fileUrl: (input) => fileUrl(deps, input),

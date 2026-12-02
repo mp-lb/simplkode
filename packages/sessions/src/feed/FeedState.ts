@@ -1,0 +1,25 @@
+import {
+  ExecutionNode,
+  PlanArtifact,
+  ProjectedTurnItem,
+  Run,
+  RunAttempt,
+} from "@mp-lb/simplcode-contracts";
+import * as Schema from "effect/Schema";
+
+/**
+ * What the T3-like feed is built from: the parts of the engine's thread that
+ * T3 Code's client turns into its timeline (`session-logic.ts`). Unlike the
+ * rest of this interface it uses the engine's own types, so T3's feed code
+ * ports as is. Only the feed may use it; see docs/internals/t3-port.md.
+ */
+export const FeedState = Schema.Struct({
+  visibleTurnItems: Schema.Array(ProjectedTurnItem),
+  runs: Schema.Array(Run),
+  attempts: Schema.Array(RunAttempt),
+  nodes: Schema.Array(ExecutionNode),
+  plans: Schema.Array(PlanArtifact),
+  /** Fetchable URLs for the turn items' attachments, by attachment id. */
+  attachmentUrls: Schema.Record(Schema.String, Schema.String),
+});
+export type FeedState = typeof FeedState.Type;

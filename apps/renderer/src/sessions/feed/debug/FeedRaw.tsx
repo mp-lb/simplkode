@@ -1,21 +1,26 @@
 import type { FeedProps } from "../FeedProps"
+import { useFeedState } from "../t3like/useFeedState"
 import { DebugLog } from "./DebugLog"
 
-/** Debug view: the session and each transcript entry as the server sent it. */
+/**
+ * Debug view: what the T3-like feed is built from, as the server sends it.
+ * Each turn item is one record; the runs and the rest follow.
+ */
 export function FeedRaw({ transcript }: FeedProps) {
+  const feed = useFeedState(transcript.session.id)
+  if (feed === null) return null
+
+  const { visibleTurnItems, ...structure } = feed
   return (
     <>
-      <DebugLog label="session" value={transcript.session} />
-      {transcript.entries.map((entry) => (
+      {visibleTurnItems.map((row) => (
         <DebugLog
-          key={entry.id}
-          label={`${entry.type} ${entry.id}`}
-          value={entry}
+          key={row.item.id}
+          label={`${row.item.type} ${row.item.id}`}
+          value={row}
         />
       ))}
-      {transcript.requests.length > 0 ? (
-        <DebugLog label="requests" value={transcript.requests} />
-      ) : null}
+      <DebugLog label="runs, attempts, nodes, plans" value={structure} />
     </>
   )
 }

@@ -2,6 +2,9 @@
  * Simplcode's sessions interface: the one way clients start, drive and watch
  * agent chat sessions. Nothing here knows how the server runs them.
  */
+export { applyFeedEvent } from "./feed/applyFeedEvent.ts";
+export { FeedEvent } from "./feed/FeedEvent.ts";
+export { FeedState } from "./feed/FeedState.ts";
 export { Attachment } from "./prompt/Attachment.ts";
 export { AttachmentId } from "./prompt/AttachmentId.ts";
 export { Delivery } from "./prompt/Delivery.ts";

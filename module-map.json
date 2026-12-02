@@ -136,7 +136,9 @@
     },
     {
       "name": "@mp-lb/simplcode-sessions",
-      "dependencies": []
+      "dependencies": [
+        "@mp-lb/simplcode-contracts"
+      ]
     },
     {
       "name": "@mp-lb/simplcode-shared",

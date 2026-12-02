@@ -4,28 +4,17 @@ import {
   type Transcript,
   type TranscriptEvent,
 } from "@mp-lb/simplcode-sessions";
-import {
-  ThreadId,
-  type ChatAttachment,
-  type ThreadProjection,
-} from "@mp-lb/simplcode-contracts";
+import { ThreadId, type ChatAttachment } from "@mp-lb/simplcode-contracts";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import { nativeSubagentParent } from "../engine/nativeSubagentParent.ts";
 import type { SessionsDeps } from "../SessionsDeps.ts";
 import { diffTranscript } from "../translate/diffTranscript.ts";
 import { toTranscript } from "../translate/toTranscript.ts";
+import { attachmentUrlCache } from "./attachmentUrlCache.ts";
 import { batchWithin } from "./batchWithin.ts";
 import { readSubagentStatus } from "./readSubagentStatus.ts";
 import { sessionChanges } from "./sessionChanges.ts";
-
-// Asset URLs expire after an hour; mint a new one when less than this is left.
-const URL_REFRESH_MARGIN_MS = 5 * 60_000;
-
-const attachmentsIn = (projection: ThreadProjection) =>
-  projection.visibleTurnItems.flatMap((row) =>
-    row.item.type === "user_message" ? row.item.attachments : [],
-  );
 
 /**
  * A session's transcript: a snapshot, then what changed. Each burst of engine
@@ -39,39 +28,10 @@ export const watchSession = (
 ): Stream.Stream<TranscriptEvent, SessionError> =>
   Stream.suspend(() => {
     const threadId = ThreadId.make(input.id);
-    const urls = new Map<
-      string,
-      { readonly url: string; readonly expiresAt: number }
-    >();
+    const urls = attachmentUrlCache(deps);
     let previous: Transcript | null = null;
     let sequence = 0;
     let parentThreadId: ThreadId | null = null;
-
-    const mintUrls = (projection: ThreadProjection) =>
-      Effect.forEach(
-        attachmentsIn(projection).filter((attachment) => {
-          const cached = urls.get(attachment.id);
-          return (
-            cached === undefined ||
-            cached.expiresAt - Date.now() < URL_REFRESH_MARGIN_MS
-          );
-        }),
-        (attachment) =>
-          deps.engine.attachmentUrl(attachment.id).pipe(
-            Effect.tap((result) =>
-              Effect.sync(() =>
-                urls.set(attachment.id, {
-                  url: result.relativeUrl,
-                  expiresAt: result.expiresAt,
-                }),
-              ),
-            ),
-            Effect.catchCause((cause) =>
-              Effect.logWarning("Attachment URL unavailable", cause),
-            ),
-          ),
-        { discard: true },
-      );
 
     const read = deps.engine.readThread(threadId).pipe(
       Effect.mapError(
@@ -81,7 +41,7 @@ export const watchSession = (
             message: `No session ${input.id}.`,
           }),
       ),
-      Effect.tap((thread) => mintUrls(thread.projection)),
+      Effect.tap((thread) => urls.mint(thread.projection)),
       // Read the task after the thread, so changes after `sequence` cover it.
       Effect.flatMap((thread) => {
         parentThreadId = nativeSubagentParent(thread.projection.thread);
@@ -93,7 +53,7 @@ export const watchSession = (
         sequence = readThrough;
         const next = toTranscript(
           projection,
-          (attachment: ChatAttachment) => urls.get(attachment.id)?.url ?? "",
+          (attachment: ChatAttachment) => urls.url(attachment.id),
           subagentStatus,
         );
         const events = diffTranscript(previous, next);

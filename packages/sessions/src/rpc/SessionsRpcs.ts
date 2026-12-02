@@ -1,6 +1,7 @@
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
 import * as Schema from "effect/Schema";
+import { FeedEvent } from "../feed/FeedEvent.ts";
 import { Delivery } from "../prompt/Delivery.ts";
 import { Prompt } from "../prompt/Prompt.ts";
 import { Upload } from "../prompt/Upload.ts";
@@ -106,6 +107,16 @@ export const SessionsRpcs = RpcGroup.make(
   Rpc.make("watch", {
     payload: { id: SessionId },
     success: TranscriptEvent,
+    error: SessionError,
+    stream: true,
+  }),
+  /**
+   * What the T3-like feed is built from: a snapshot, then each change. It uses
+   * the engine's types, unlike the rest of this interface; see `FeedState`.
+   */
+  Rpc.make("watchFeed", {
+    payload: { id: SessionId },
+    success: FeedEvent,
     error: SessionError,
     stream: true,
   }),

@@ -106,6 +106,7 @@ Simplicity wins over parity: Simplcode leans on what each harness does natively,
 | `update`        | Changes the model or access level from the next turn, or renames the session (`title`, at most 120 characters).                                                                       |
 | `list`          | A live list of every top-level session. Subagent sessions stay out.                                                                                                                   |
 | `watch`         | A live transcript: a snapshot, then each change. `applyTranscriptEvent` folds them.                                                                                                   |
+| `watchFeed`     | What the T3-like feed is built from, live, in the engine's own types; see [t3-port.md](t3-port.md).                                                                                   |
 | `providers`     | A live list of the providers on this machine and their models.                                                                                                                        |
 | `prepareUpload` | Prepares an attachment; the client then POSTs its bytes to the returned URL. Prepared uploads are kept across restarts until sent.                                                    |
 | `fileUrl`       | A short-lived URL for an image or video on this machine, such as a screenshot an agent mentions by path. Other files are refused.                                                     |
@@ -187,7 +188,7 @@ The server implements the interface over the chat engine ported from T3 Code (se
 
 The engine itself (`apps/server/src/engine`) is grouped by concern: commands and their dispatch, threads, runs and turns, provider sessions, recovery, subagents, runtime requests, checkpoints, storage, effects and read models. [engine.md](engine.md) describes the layout, the life of a command and the life of a turn.
 
-Nothing from the engine (projects, threads, runs, environments, provider instances, runtime modes) crosses the interface. The engine's concepts stay inside the server, where it can be shrunk or replaced without touching clients.
+Nothing from the engine (projects, threads, runs, environments, provider instances, runtime modes) crosses the interface, except `watchFeed`: the T3-like feed reads the engine's turn items, runs, attempts, nodes and plans as they are, so T3's feed code ports unchanged. The engine's concepts stay inside the server, where it can be shrunk or replaced without touching clients.
 
 Providers plug in beneath the engine through one contract, defined in `packages/provider-core`: a driver that builds instances, each with a status snapshot, an adapter that runs turns, and optionally sign-in and usage. Each provider is its own package (`packages/provider-claude`, `provider-opencode`, `provider-antigravity`) and never imports the server; the server only registers them and runs the shared plumbing. The contract, the layout and each adapter's behaviour and quirks are documented in [providers/](providers/README.md). A provider's id is its driver's (`claude`, `opencode`, `antigravity`); only each driver's default instance is offered.
 
