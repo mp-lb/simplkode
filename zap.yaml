@@ -9,11 +9,18 @@ profiles:
   landing:
     env-files: [.env.local, .env]
     services: [landing-page]
+  # Remote control, local only: the relay and the phone page, on the network
+  # so a phone on the same Wi-Fi can reach them (see packages/remote-bridge).
+  remote:
+    env-files: [.env.local, .env]
+    services: [remote-relay, remote-web]
 homepage: http://localhost:${RENDERER_PORT}
 ports:
   - RENDERER_PORT
   - SERVER_PORT
   - LANDING_PAGE_PORT
+  - REMOTE_RELAY_PORT
+  - REMOTE_WEB_PORT
 links:
   - name: landing-page
     url: http://localhost:${LANDING_PAGE_PORT}
@@ -30,6 +37,12 @@ native:
     depends-on: [renderer]
   landing-page:
     cmd: pnpm --filter @mp-lb/simplcode-landing-page dev
+    env: "*"
+  remote-relay:
+    cmd: pnpm --filter @mp-lb/simplcode-remote-relay dev --host 0.0.0.0 --port ${REMOTE_RELAY_PORT}
+    env: "*"
+  remote-web:
+    cmd: PORT=${REMOTE_WEB_PORT} pnpm --filter @mp-lb/simplcode-remote-web dev
     env: "*"
 tasks:
   scripts:

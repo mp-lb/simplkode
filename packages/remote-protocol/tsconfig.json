@@ -1,0 +1,7 @@
+{
+  // Runs in Node (the bridge, the relay's tests) and in browsers (the phone
+  // page): only web-standard globals, no Node imports in src.
+  "extends": "../../etc/tsconfig.t3-port.json",
+  "compilerOptions": { "lib": ["ESNext", "DOM"], "types": ["node"] },
+  "include": ["src"]
+}
