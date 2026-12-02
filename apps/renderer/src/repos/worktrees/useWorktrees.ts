@@ -1,4 +1,4 @@
-import type { Worktree } from "@mp-lb/simplcode-app"
+import type { RepoId, Worktree } from "@mp-lb/simplcode-app"
 import { useCallback, useEffect, useState } from "react"
 import { callSessions } from "../../server/callSessions"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
@@ -9,7 +9,7 @@ type Worktrees =
   | { readonly kind: "loaded"; readonly worktrees: ReadonlyArray<Worktree> }
 
 /** A repo's worktrees, looked up on mount and again on `refresh`. */
-export function useWorktrees(repoId: string) {
+export function useWorktrees(repoId: RepoId) {
   const connection = useSessionsConnection()
   const [state, setState] = useState<Worktrees>({ kind: "loading" })
   const [version, setVersion] = useState(0)

@@ -1,4 +1,10 @@
-import { Repo, RepoError, Tag, type RepoContent } from "@mp-lb/simplcode-app";
+import {
+  Repo,
+  RepoError,
+  RepoId,
+  Tag,
+  type RepoContent,
+} from "@mp-lb/simplcode-app";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
@@ -86,24 +92,14 @@ export const makeRepos = Effect.gen(function* () {
         });
     });
 
-  const save = (id: string, content: RepoContent) =>
+  /** Writes `repo` to the table and the live list, adding or replacing it. */
+  const write = (repo: Repo) =>
     Effect.gen(function* () {
-      const repos = yield* SubscriptionRef.get(all);
-      yield* check(id, content, repos);
-      const now = new Date().toISOString();
-      const current = repos.find((repo) => repo.id === id);
-      const repo: Repo = {
-        id,
-        ...content,
-        tags: [...new Set(content.tags)],
-        createdAt: current?.createdAt ?? now,
-        updatedAt: now,
-      };
       yield* Effect.orDie(sql`
         INSERT INTO app_repos (
           id, slug, local_path, remote_url, type, tags_json, created_at, updated_at
         ) VALUES (
-          ${id},
+          ${repo.id},
           ${repo.slug},
           ${repo.localPath},
           ${repo.remoteUrl},
@@ -121,15 +117,52 @@ export const makeRepos = Effect.gen(function* () {
           updated_at = excluded.updated_at
       `);
       yield* SubscriptionRef.update(all, (repos) => [
-        ...repos.filter((other) => other.id !== id),
+        ...repos.filter((other) => other.id !== repo.id),
         repo,
       ]);
+    });
+
+  /** Adds a repo with a new id, and gives it back. */
+  const create = (content: RepoContent) =>
+    Effect.gen(function* () {
+      const id = RepoId.make(crypto.randomUUID());
+      yield* check(id, content, yield* SubscriptionRef.get(all));
+      const now = new Date().toISOString();
+      const repo: Repo = {
+        id,
+        ...content,
+        tags: [...new Set(content.tags)],
+        createdAt: now,
+        updatedAt: now,
+      };
+      yield* write(repo);
+      return repo;
+    });
+
+  /** Replaces what repo `id` says, keeping its id and when it was added. */
+  const update = (id: RepoId, content: RepoContent) =>
+    Effect.gen(function* () {
+      const repos = yield* SubscriptionRef.get(all);
+      const current = repos.find((repo) => repo.id === id);
+      if (!current)
+        return yield* new RepoError({
+          reason: "not_found",
+          message: "That repo no longer exists.",
+        });
+      yield* check(id, content, repos);
+      yield* write({
+        ...current,
+        ...content,
+        tags: [...new Set(content.tags)],
+        updatedAt: new Date().toISOString(),
+      });
     });
 
   return {
     changes: SubscriptionRef.changes(all),
     get: SubscriptionRef.get(all),
-    save,
+    create,
+    update,
     remove,
   };
 });

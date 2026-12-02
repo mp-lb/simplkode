@@ -1,5 +1,6 @@
 import { SessionId } from "@mp-lb/simplcode-sessions";
 import * as Schema from "effect/Schema";
+import { RepoId } from "./RepoId.ts";
 import { Tag } from "./Tag.ts";
 import { UtcTimestamp } from "./UtcTimestamp.ts";
 
@@ -26,6 +27,8 @@ export const SessionLabels = Schema.Struct({
   pinPosition: Schema.NullOr(Schema.Number),
   /** The user's tags for the session, in the order added. Independent of the other labels. */
   tags: Schema.Array(Tag),
+  /** The repos the session works on, by id, in the order added; any number of them. */
+  repoIds: Schema.Array(RepoId),
   /**
    * When the user last read the session, or null if never: an agent reply
    * since (the session's `lastReplyAt`) makes it unread.

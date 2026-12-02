@@ -1,4 +1,9 @@
-import { type Repo, RemoteUrl, tagPattern } from "@mp-lb/simplcode-app"
+import {
+  type Repo,
+  type RepoId,
+  RemoteUrl,
+  tagPattern,
+} from "@mp-lb/simplcode-app"
 import * as Schema from "effect/Schema"
 import type { RepoFormValues } from "./RepoFormValues"
 
@@ -7,14 +12,14 @@ const isRemoteUrl = Schema.is(RemoteUrl)
 export type RepoFormProblems = Partial<Record<keyof RepoFormValues, string>>
 
 /**
- * What stops `values` being saved as repo `id`: a slug that's empty, has
+ * What stops `values` being saved as repo `id` (null for a new one): a slug that's empty, has
  * other characters than a tag may, or is another repo's (ignoring case), and
  * an empty local path, and a remote URL that isn't a URL. Whether the
  * remote fits the repo's type is the server's to check.
  */
 export function repoFormProblems(
   values: RepoFormValues,
-  id: string,
+  id: RepoId | null,
   repos: ReadonlyArray<Repo>
 ): RepoFormProblems {
   const problems: RepoFormProblems = {}

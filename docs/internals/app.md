@@ -17,8 +17,9 @@ Each session can carry three labels:
 - `pinPosition`: where a pinned session sits among the pinned, lowest first, or null when it isn't pinned. A new pin goes last. Dragging one between two others gives it a position between theirs (`sidebar/pinPositionBetween.ts`), so chats a filter hides keep their places and the order still holds once the filter is off.
 
 - `tags`: the user's tags for the session, in the order added. A tag holds only letters, numbers, underscores and hyphens (`Tag` in `packages/app`). There's no tag registry: the list of all tags is worked out from every session's tags (`sessions/tags/useAllTags.ts`), so a tag exists while some session has it.
+- `repoIds`: the repos the session works on, by id, in the order added; any number of them (`setRepos`). Deleting a repo takes it off every session (`forgetRepo` in `makeSessionLabels.ts`).
 
-Snoozed, archived and pinned are exclusive: snoozing unarchives and unpins a session, archiving wakes and unpins it, and pinning wakes and unarchives it. Replying to a session clears a snooze or an archive, which brings it back to idle (or keeps it pinned). Tags are independent of all three, and none of them changes a session's tags.
+Snoozed, archived and pinned are exclusive: snoozing unarchives and unpins a session, archiving wakes and unpins it, and pinning wakes and unarchives it. Replying to a session clears a snooze or an archive, which brings it back to idle (or keeps it pinned). Tags and repos are independent of all three, and none of them changes a session's tags or repos.
 
 | Call           | What it does                                                                        |
 | -------------- | ----------------------------------------------------------------------------------- |
@@ -31,6 +32,7 @@ Snoozed, archived and pinned are exclusive: snoozing unarchives and unpins a ses
 | `pin`          | Pins or unpins a session.                                                           |
 | `movePin`      | Moves a pinned session to a position among the pinned.                              |
 | `setTags`      | Replaces a session's tags, dropping duplicates.                                     |
+| `setRepos`     | Replaces the repos a session works on, dropping duplicates.                         |
 | `recordImport` | Records where an imported session came from; archives earlier imports of it.        |
 | `t3Chats`      | T3 Code's importable chats (see [Importing from T3 Code](#importing-from-t3-code)). |
 
@@ -65,6 +67,8 @@ Each session can carry the user's own notes: plain text, up to 500 characters, f
 ## Repos
 
 The app keeps a list of the user's code repositories (`Repo` in `packages/app`, `app_repos`, `apps/server/src/app/repos/`). Each has:
+
+- `id`: a UUID (`RepoId`) the server gives it when it's added, which never changes, so sessions can link to it;
 
 - `slug`: its short name, with the same characters a tag may hold, unique among repos ignoring case;
 - `localPath`: where it's checked out on this machine;

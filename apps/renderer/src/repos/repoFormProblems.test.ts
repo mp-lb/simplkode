@@ -1,4 +1,4 @@
-import type { Repo } from "@mp-lb/simplcode-app"
+import { type Repo, RepoId } from "@mp-lb/simplcode-app"
 import { describe, expect, it } from "vitest"
 import { repoFormProblems } from "./repoFormProblems"
 
@@ -10,7 +10,7 @@ const values = {
 }
 
 const repo: Repo = {
-  id: "1",
+  id: RepoId.make("00000000-0000-4000-8000-000000000001"),
   ...values,
   type: "github",
   createdAt: "2026-12-01T00:00:00.000Z",
@@ -19,7 +19,7 @@ const repo: Repo = {
 
 describe("repoFormProblems", () => {
   it("accepts a complete repo", () => {
-    expect(repoFormProblems(values, "2", [])).toEqual({})
+    expect(repoFormProblems(values, null, [])).toEqual({})
   })
 
   it("asks for every field", () => {
@@ -27,7 +27,7 @@ describe("repoFormProblems", () => {
       Object.keys(
         repoFormProblems(
           { slug: " ", localPath: "", remoteUrl: "", tags: [] },
-          "2",
+          null,
           []
         )
       )
@@ -35,24 +35,24 @@ describe("repoFormProblems", () => {
   })
 
   it("keeps slugs to a tag's characters", () => {
-    expect(repoFormProblems({ ...values, slug: "my app" }, "2", []).slug).toBe(
+    expect(repoFormProblems({ ...values, slug: "my app" }, null, []).slug).toBe(
       "Use only letters, numbers, underscores and hyphens."
     )
   })
 
   it("rejects another repo's slug in any case", () => {
-    expect(repoFormProblems({ ...values, slug: "APP" }, "2", [repo]).slug).toBe(
-      "Another repo has this slug."
-    )
+    expect(
+      repoFormProblems({ ...values, slug: "APP" }, null, [repo]).slug
+    ).toBe("Another repo has this slug.")
   })
 
   it("wants the remote to be a URL", () => {
     expect(
-      repoFormProblems({ ...values, remoteUrl: "acme/app" }, "2", []).remoteUrl
+      repoFormProblems({ ...values, remoteUrl: "acme/app" }, null, []).remoteUrl
     ).toBe("Use a URL, such as https://github.com/acme/app.")
   })
 
   it("lets a repo keep its own slug", () => {
-    expect(repoFormProblems(values, "1", [repo])).toEqual({})
+    expect(repoFormProblems(values, repo.id, [repo])).toEqual({})
   })
 })

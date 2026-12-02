@@ -7,6 +7,7 @@ import { FoundRepos } from "./FoundRepo.ts";
 import { Draft, DraftContent } from "./Draft.ts";
 import { Repo, RepoContent } from "./Repo.ts";
 import { RepoError } from "./RepoError.ts";
+import { RepoId } from "./RepoId.ts";
 import { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
 import { T3Chat } from "./T3Chat.ts";
 import { Worktree } from "./Worktree.ts";
@@ -62,6 +63,10 @@ export const AppRpcs = RpcGroup.make(
   Rpc.make("setTags", {
     payload: { id: SessionId, tags: Schema.Array(Tag) },
   }),
+  /** Replaces the repos a session works on. Duplicates are dropped; the other labels are left alone. */
+  Rpc.make("setRepos", {
+    payload: { id: SessionId, repoIds: Schema.Array(RepoId) },
+  }),
   /** Every draft, re-sent whenever any changes. */
   Rpc.make("drafts", {
     success: Schema.Array(Draft),
@@ -90,11 +95,17 @@ export const AppRpcs = RpcGroup.make(
     stream: true,
   }),
   /**
-   * Creates or replaces repo `id`. Fails if its slug is another repo's
+   * Adds a repo, giving it a new id. Fails if its slug is another repo's
    * (ignoring case) or its remote URL doesn't fit its type.
    */
-  Rpc.make("saveRepo", {
-    payload: { id: Schema.NonEmptyString, content: RepoContent },
+  Rpc.make("createRepo", {
+    payload: { content: RepoContent },
+    success: Repo,
+    error: RepoError,
+  }),
+  /** Replaces what a repo says, keeping its id. Fails as `createRepo` does, or if there's no such repo. */
+  Rpc.make("updateRepo", {
+    payload: { id: RepoId, content: RepoContent },
     error: RepoError,
   }),
   /**
@@ -106,7 +117,7 @@ export const AppRpcs = RpcGroup.make(
   }),
   /** A repo's linked worktrees, wherever they are. */
   Rpc.make("worktrees", {
-    payload: { repoId: Schema.NonEmptyString },
+    payload: { repoId: RepoId },
     success: Schema.Array(Worktree),
     error: WorktreeError,
   }),
@@ -115,7 +126,7 @@ export const AppRpcs = RpcGroup.make(
    * a new branch `name` starting from what the repo has checked out.
    */
   Rpc.make("createWorktree", {
-    payload: { repoId: Schema.NonEmptyString, name: Tag },
+    payload: { repoId: RepoId, name: Tag },
     success: Worktree,
     error: WorktreeError,
   }),
@@ -125,7 +136,7 @@ export const AppRpcs = RpcGroup.make(
    */
   Rpc.make("removeWorktree", {
     payload: {
-      repoId: Schema.NonEmptyString,
+      repoId: RepoId,
       path: Schema.String,
       force: Schema.Boolean,
     },
@@ -133,12 +144,12 @@ export const AppRpcs = RpcGroup.make(
   }),
   /** Opens one of a repo's worktrees in the system's file manager. */
   Rpc.make("openWorktree", {
-    payload: { repoId: Schema.NonEmptyString, path: Schema.String },
+    payload: { repoId: RepoId, path: Schema.String },
     error: WorktreeError,
   }),
   /** Deletes a repo. */
   Rpc.make("deleteRepo", {
-    payload: { id: Schema.NonEmptyString },
+    payload: { id: RepoId },
   }),
   /**
    * Records that session `id` was imported from `source` (such as

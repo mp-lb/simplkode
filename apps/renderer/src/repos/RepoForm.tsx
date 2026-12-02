@@ -1,4 +1,4 @@
-import type { Repo } from "@mp-lb/simplcode-app"
+import type { Repo, RepoContent } from "@mp-lb/simplcode-app"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { DialogFooter } from "@/components/ui/dialog"
@@ -33,7 +33,7 @@ export function RepoForm({
   onDone: () => void
 }) {
   const actions = useRepoActions()
-  const [id] = useState(() => repo?.id ?? crypto.randomUUID())
+  const id = repo?.id ?? null
   const reposFolder = useAppSettings()?.reposFolder ?? null
   const [values, setValues] = useState<RepoFormValues>(repo ?? blank)
   // A new repo's path follows its slug until the user types their own.
@@ -66,14 +66,17 @@ export function RepoForm({
         event.preventDefault()
         setTried(true)
         if (Object.keys(repoFormProblems(current, id, repos)).length > 0) return
+
+        const content: RepoContent = {
+          slug: current.slug.trim(),
+          localPath: current.localPath.trim(),
+          remoteUrl: current.remoteUrl.trim(),
+          type: "github",
+          tags: current.tags,
+        }
+
         void finish(
-          actions.save(id, {
-            slug: current.slug.trim(),
-            localPath: current.localPath.trim(),
-            remoteUrl: current.remoteUrl.trim(),
-            type: "github",
-            tags: current.tags,
-          })
+          repo ? actions.update(repo.id, content) : actions.create(content)
         )
       }}
     >

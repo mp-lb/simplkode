@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Repo } from "@mp-lb/simplcode-app";
+import { RepoId, type Repo } from "@mp-lb/simplcode-app";
 import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vitest";
 import { createRepoWorktree } from "./createRepoWorktree.ts";
@@ -30,7 +30,7 @@ const setup = () => {
     { cwd: checkout },
   );
   const repo: Repo = {
-    id: "1",
+    id: RepoId.make(crypto.randomUUID()),
     slug: "app",
     localPath: checkout,
     remoteUrl: "https://github.com/acme/app",

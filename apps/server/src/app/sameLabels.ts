@@ -9,4 +9,6 @@ export const sameLabels = (a: SessionLabels, b: SessionLabels) =>
   a.readAt === b.readAt &&
   a.notes === b.notes &&
   a.tags.length === b.tags.length &&
-  a.tags.every((tag, index) => tag === b.tags[index]);
+  a.tags.every((tag, index) => tag === b.tags[index]) &&
+  a.repoIds.length === b.repoIds.length &&
+  a.repoIds.every((repoId, index) => repoId === b.repoIds[index]);

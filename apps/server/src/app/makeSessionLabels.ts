@@ -1,4 +1,4 @@
-import type { SessionLabels } from "@mp-lb/simplcode-app";
+import type { RepoId, SessionLabels } from "@mp-lb/simplcode-app";
 import type { SessionId } from "@mp-lb/simplcode-sessions";
 import * as Effect from "effect/Effect";
 import * as Semaphore from "effect/Semaphore";
@@ -13,6 +13,7 @@ type Row = {
   readonly pinnedAt: string | null;
   readonly pinPosition: number | null;
   readonly tags: string;
+  readonly repoIds: string;
   readonly readAt: string | null;
   readonly notes: string;
 };
@@ -24,6 +25,7 @@ const none = (id: SessionId): SessionLabels => ({
   pinnedAt: null,
   pinPosition: null,
   tags: [],
+  repoIds: [],
   readAt: null,
   notes: "",
 });
@@ -32,14 +34,15 @@ const none = (id: SessionId): SessionLabels => ({
  * The app's labels for every session, stored in `app_session_labels` and
  * kept in memory so `labels` can follow them. A session with no labels has
  * no row. A session is snoozed, archived or pinned, at most one of them;
- * its tags are independent of those.
+ * its tags and repos are independent of those.
  */
 export const makeSessionLabels = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
 
   const rows = yield* sql<Row>`
     SELECT session_id AS "sessionId", snoozed_until AS "snoozedUntil", archived,
-      pinned_at AS "pinnedAt", pin_position AS "pinPosition", tags, read_at AS "readAt", notes
+      pinned_at AS "pinnedAt", pin_position AS "pinPosition", tags, repo_ids AS "repoIds",
+      read_at AS "readAt", notes
     FROM app_session_labels
   `;
   const all = yield* SubscriptionRef.make<ReadonlyArray<SessionLabels>>(
@@ -50,6 +53,7 @@ export const makeSessionLabels = Effect.gen(function* () {
       pinnedAt: row.pinnedAt,
       pinPosition: row.pinPosition,
       tags: JSON.parse(row.tags) as Array<string>,
+      repoIds: JSON.parse(row.repoIds) as Array<RepoId>,
       readAt: row.readAt,
       notes: row.notes,
     })),
@@ -76,7 +80,7 @@ export const makeSessionLabels = Effect.gen(function* () {
       yield* empty
         ? sql`DELETE FROM app_session_labels WHERE session_id = ${id}`
         : sql`
-            INSERT INTO app_session_labels (session_id, snoozed_until, archived, pinned_at, pin_position, tags, read_at, notes)
+            INSERT INTO app_session_labels (session_id, snoozed_until, archived, pinned_at, pin_position, tags, repo_ids, read_at, notes)
             VALUES (
               ${id},
               ${labels.snoozedUntil},
@@ -84,6 +88,7 @@ export const makeSessionLabels = Effect.gen(function* () {
               ${labels.pinnedAt},
               ${labels.pinPosition},
               ${JSON.stringify(labels.tags)},
+              ${JSON.stringify(labels.repoIds)},
               ${labels.readAt},
               ${labels.notes}
             )
@@ -93,6 +98,7 @@ export const makeSessionLabels = Effect.gen(function* () {
               pinned_at = excluded.pinned_at,
               pin_position = excluded.pin_position,
               tags = excluded.tags,
+              repo_ids = excluded.repo_ids,
               read_at = excluded.read_at,
               notes = excluded.notes
           `;
@@ -198,6 +204,30 @@ export const makeSessionLabels = Effect.gen(function* () {
     /** Replaces a session's tags, keeping the first of any duplicates. */
     setTags: (id: SessionId, tags: ReadonlyArray<string>) =>
       update(id, (current) => ({ ...current, tags: [...new Set(tags)] })),
+    /** Replaces the repos a session works on, keeping the first of any duplicates. */
+    setRepos: (id: SessionId, repoIds: ReadonlyArray<RepoId>) =>
+      update(id, (current) => ({
+        ...current,
+        repoIds: [...new Set(repoIds)],
+      })),
+    /** Takes a deleted repo off every session that works on it, in one transaction. */
+    forgetRepo: (repoId: RepoId) =>
+      Effect.gen(function* () {
+        const linked = (yield* SubscriptionRef.get(all)).filter((labels) =>
+          labels.repoIds.includes(repoId),
+        );
+        yield* sql.withTransaction(
+          Effect.forEach(
+            linked,
+            (labels) =>
+              update(labels.id, (current) => ({
+                ...current,
+                repoIds: current.repoIds.filter((other) => other !== repoId),
+              })),
+            { discard: true },
+          ),
+        );
+      }).pipe(Effect.orDie),
   };
 });
 

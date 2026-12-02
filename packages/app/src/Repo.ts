@@ -1,6 +1,7 @@
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { RemoteUrl } from "./RemoteUrl.ts";
+import { RepoId } from "./RepoId.ts";
 import { RepoSlug } from "./RepoSlug.ts";
 import { RepoType } from "./RepoType.ts";
 import { Tag } from "./Tag.ts";
@@ -25,7 +26,7 @@ export type RepoContent = typeof RepoContent.Type;
 
 /** A code repository the user has told the app about. */
 export const Repo = Schema.Struct({
-  id: Schema.NonEmptyString,
+  id: RepoId,
   ...RepoContent.fields,
   createdAt: UtcTimestamp,
   updatedAt: UtcTimestamp,

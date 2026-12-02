@@ -1,3 +1,4 @@
+import type { RepoId } from "@mp-lb/simplcode-app"
 import { useMemo } from "react"
 import { type CallResult, callSessions } from "../../server/callSessions"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
@@ -8,7 +9,7 @@ const notConnected = Promise.resolve<CallResult<never>>({
 })
 
 /** Creates, removes and opens one repo's worktrees on the local server. */
-export function useWorktreeActions(repoId: string) {
+export function useWorktreeActions(repoId: RepoId) {
   const connection = useSessionsConnection()
 
   return useMemo(

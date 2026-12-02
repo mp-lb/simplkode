@@ -18,6 +18,7 @@ const label = (
   tags,
   readAt: null,
   notes: "",
+  repoIds: [],
 })
 
 describe("countTags", () => {

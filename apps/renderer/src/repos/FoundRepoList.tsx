@@ -53,7 +53,7 @@ export function FoundRepoList({
     setFailure(null)
 
     for (const repo of repos) {
-      const result = await actions.save(crypto.randomUUID(), repo)
+      const result = await actions.create(repo)
       if (!result.ok) setFailure(`${repo.slug}: ${result.message}`)
     }
 

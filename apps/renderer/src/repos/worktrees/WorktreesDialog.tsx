@@ -78,7 +78,11 @@ export function WorktreesDialog({
             ))}
           </ul>
         )}
-        <Button variant="outline" className="justify-self-start" onClick={onNew}>
+        <Button
+          variant="outline"
+          className="justify-self-start"
+          onClick={onNew}
+        >
           <Plus />
           New worktree
         </Button>

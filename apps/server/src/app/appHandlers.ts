@@ -25,6 +25,7 @@ export const appHandlers = (deps: {
     movePin: ({ id, position }) => deps.labels.movePin(id, position),
     markRead: ({ id, read }) => deps.labels.markRead(id, read),
     setTags: ({ id, tags }) => deps.labels.setTags(id, tags),
+    setRepos: ({ id, repoIds }) => deps.labels.setRepos(id, repoIds),
     renameTag: ({ from, to }) => deps.labels.renameTag(from, to),
     setNotes: ({ id, notes }) => deps.labels.setNotes(id, notes),
     drafts: () => deps.drafts.changes,
@@ -34,8 +35,10 @@ export const appHandlers = (deps: {
     saveSettings: ({ settings }) => deps.settings.save(settings),
     ...worktreeHandlers(deps),
     repos: () => deps.repos.changes,
-    saveRepo: ({ id, content }) => deps.repos.save(id, content),
-    deleteRepo: ({ id }) => deps.repos.remove(id),
+    createRepo: ({ content }) => deps.repos.create(content),
+    updateRepo: ({ id, content }) => deps.repos.update(id, content),
+    deleteRepo: ({ id }) =>
+      Effect.andThen(deps.repos.remove(id), deps.labels.forgetRepo(id)),
     findRepos: () =>
       Effect.gen(function* () {
         const { reposFolder } = yield* deps.settings.get;

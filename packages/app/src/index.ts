@@ -10,6 +10,7 @@ export { Draft, DraftAttachment, DraftContent } from "./Draft.ts";
 export { Repo, RepoContent } from "./Repo.ts";
 export { RemoteUrl } from "./RemoteUrl.ts";
 export { RepoError } from "./RepoError.ts";
+export { RepoId } from "./RepoId.ts";
 export { RepoSlug } from "./RepoSlug.ts";
 export { RepoType } from "./RepoType.ts";
 export { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
