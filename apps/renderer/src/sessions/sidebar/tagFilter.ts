@@ -82,9 +82,10 @@ export function filterByTag(filter: TagFilter, tag: string): TagFilter {
 
 /**
  * The next filter when cycling through tags like tabs, forwards (`step` 1)
- * or backwards (-1): hidden tags are cleared; several shown tags narrow to
- * the first of them (in `tags`' order; the last, going backwards); one
- * shown tag moves to the next tag, wrapping round; none starts at the first
+ * or backwards (-1), with "no filter" as a stop between the last tag and
+ * the first: hidden tags are cleared; several shown tags narrow to the first
+ * of them (in `tags`' order; the last, going backwards); one shown tag moves
+ * to the next tag, or past the end to no filter; none starts at the first
  * tag (the last, going backwards).
  */
 export function cycleTagFilter(
@@ -93,19 +94,17 @@ export function cycleTagFilter(
   step: 1 | -1 = 1
 ): TagFilter {
   const shown = tags.filter((tag) => filter.included.includes(tag))
+  const cleared = { ...filter, included: [], excluded: [] }
 
   const start =
     step === 1 ? (shown[0] ?? tags[0]) : (shown.at(-1) ?? tags.at(-1))
 
-  if (start === undefined) return { ...filter, included: [], excluded: [] }
+  if (start === undefined) return cleared
+  if (shown.length !== 1) return { ...cleared, included: [start] }
 
-  const next =
-    shown.length === 1
-      ? (tags[(tags.indexOf(start) + step + tags.length) % tags.length] ??
-        start)
-      : start
+  const next = tags[tags.indexOf(start) + step]
 
-  return { ...filter, included: [next], excluded: [] }
+  return next === undefined ? cleared : { ...cleared, included: [next] }
 }
 
 /** How many tags the filter shows, each on mod+1 to mod+5; the rest overflow into a menu. */

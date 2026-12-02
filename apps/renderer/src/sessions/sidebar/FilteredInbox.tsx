@@ -4,21 +4,20 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
 /**
- * While the tag filter is on, a shortcut to every chat that needs attention,
- * whether the filter shows it or not. A row says how many (with a dot while
- * any do) and opens a menu of them; picking one opens it and closes the
- * menu, and the filter stays as it was.
+ * While filtering, a shortcut to the chats that need attention but the
+ * filter hides. A row says how many and opens a menu of them; picking one
+ * opens it and closes the menu, and the filter stays as it was. The sidebar
+ * leaves it out when there are none.
  */
 export function FilteredInbox({
   attention,
   onSelect,
 }: {
-  /** Every chat that needs attention, pinned ones included. */
+  /** The hidden chats that need attention; never empty. */
   attention: ReadonlyArray<Session>
   onSelect: (id: SessionId) => void
 }) {
@@ -34,17 +33,13 @@ export function FilteredInbox({
           }
         >
           <span className="flex-1">Needs attention</span>
-          {attention.length > 0 ? (
-            <>
-              <span className="text-sidebar-foreground tabular-nums">
-                {attention.length}
-              </span>
-              <span
-                aria-label="Something needs attention"
-                className="size-1.5 rounded-full bg-primary"
-              />
-            </>
-          ) : null}
+          <span className="text-sidebar-foreground tabular-nums">
+            {attention.length}
+          </span>
+          <span
+            aria-label="Something needs attention"
+            className="size-1.5 rounded-full bg-primary"
+          />
           <ChevronDown className="size-3.5" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-60">
@@ -56,9 +51,6 @@ export function FilteredInbox({
               <span className="min-w-0 flex-1 truncate">{session.title}</span>
             </DropdownMenuItem>
           ))}
-          {attention.length === 0 ? (
-            <DropdownMenuLabel>Nothing needs attention.</DropdownMenuLabel>
-          ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

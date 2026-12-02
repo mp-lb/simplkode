@@ -105,10 +105,10 @@ describe("cycleTagFilter", () => {
     expect(cycleTagFilter(noTagFilter, tags).included).toEqual(["bug"])
   })
 
-  it("moves one shown tag to the next, wrapping round", () => {
+  it("moves one shown tag to the next, then past the last to no filter", () => {
     const on = (tag: string) => ({ ...noTagFilter, included: [tag] })
     expect(cycleTagFilter(on("bug"), tags).included).toEqual(["client"])
-    expect(cycleTagFilter(on("wip"), tags).included).toEqual(["bug"])
+    expect(cycleTagFilter(on("wip"), tags).included).toEqual([])
   })
 
   it("narrows several shown tags to the first of them", () => {
@@ -119,7 +119,7 @@ describe("cycleTagFilter", () => {
   it("goes backwards, starting at the last tag", () => {
     const on = (...included: string[]) => ({ ...noTagFilter, included })
     expect(cycleTagFilter(noTagFilter, tags, -1).included).toEqual(["wip"])
-    expect(cycleTagFilter(on("bug"), tags, -1).included).toEqual(["wip"])
+    expect(cycleTagFilter(on("bug"), tags, -1).included).toEqual([])
     expect(cycleTagFilter(on("client"), tags, -1).included).toEqual(["bug"])
     expect(cycleTagFilter(on("bug", "client"), tags, -1).included).toEqual([
       "client",

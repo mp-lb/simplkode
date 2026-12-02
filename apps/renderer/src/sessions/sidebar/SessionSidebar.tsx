@@ -123,6 +123,21 @@ export function SessionSidebar({
     )
   }
 
+  // Chats needing attention that the filters hide: pinned ones too; snoozed
+  // and archived ones can wait. Chats blocked on the user first: they're
+  // likelier to be stuck.
+  const hiddenAttention = filtering
+    ? [...sorted.pinned, ...sorted.idle]
+        .filter(
+          (session) =>
+            !passes(session) && needsAttention(session, labels.get(session.id))
+        )
+        .sort(
+          (a, b) =>
+            Number(b.status === "waiting") - Number(a.status === "waiting")
+        )
+    : []
+
   const sections = Object.fromEntries(
     (Object.keys(sorted) as Array<SectionId>).map((id) => [
       id,
@@ -374,22 +389,10 @@ export function SessionSidebar({
           counts={tagCounts}
           filtering={filtering}
         />
-        {/* While filtering, chats needing attention stay one click away. */}
-        {filtering ? (
-          <FilteredInbox
-            // Pinned ones too; snoozed and archived ones can wait.
-            attention={[...sorted.pinned, ...sorted.idle]
-              .filter((session) =>
-                needsAttention(session, labels.get(session.id))
-              )
-              // Chats blocked on the user first: they're likelier to be stuck.
-              .sort(
-                (a, b) =>
-                  Number(b.status === "waiting") -
-                  Number(a.status === "waiting")
-              )}
-            onSelect={onSelect}
-          />
+        {/* While filtering, chats needing attention that the filter hides
+            stay one click away. */}
+        {hiddenAttention.length > 0 ? (
+          <FilteredInbox attention={hiddenAttention} onSelect={onSelect} />
         ) : null}
         <ScrollArea className="min-h-0 flex-1">
           {/* At least as tall as the sidebar, so archived can sit at its
