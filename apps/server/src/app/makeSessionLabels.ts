@@ -110,6 +110,8 @@ export const makeSessionLabels = Effect.gen(function* () {
 
   return {
     changes: SubscriptionRef.changes(all),
+    /** Every session's labels now. */
+    current: SubscriptionRef.get(all),
     /** Snoozing a session unarchives and unpins it; a null `until` wakes it. */
     snooze: (id: SessionId, until: string | null) =>
       update(id, (current) =>
@@ -204,6 +206,18 @@ export const makeSessionLabels = Effect.gen(function* () {
     /** Replaces a session's tags, keeping the first of any duplicates. */
     setTags: (id: SessionId, tags: ReadonlyArray<string>) =>
       update(id, (current) => ({ ...current, tags: [...new Set(tags)] })),
+    /** Adds tags to a session's own, skipping any it has already, ignoring case. */
+    addTags: (id: SessionId, tags: ReadonlyArray<string>) =>
+      update(id, (current) => {
+        const had = new Set(current.tags.map((tag) => tag.toLowerCase()));
+        return {
+          ...current,
+          tags: [
+            ...current.tags,
+            ...tags.filter((tag) => !had.has(tag.toLowerCase())),
+          ],
+        };
+      }),
     /** Replaces the repos a session works on; a repo listed twice keeps its first entry. */
     setRepos: (id: SessionId, repos: ReadonlyArray<SessionRepo>) =>
       update(id, (current) => ({

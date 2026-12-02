@@ -94,22 +94,22 @@ Simplicity wins over parity: Simplcode leans on what each harness does natively,
 
 ## The calls
 
-| Call            | What it does                                                                                                                       |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `start`         | Starts a session from `{ prompt, model, access?, instructions? }` and returns its id. Instructions go to its working folder.       |
-| `import`        | Starts a session from an existing Claude conversation; see [Importing](#importing).                                                |
-| `send`          | Sends a follow-up prompt; while the agent works, it steers it, or queues it with `delivery: "queue"`.                              |
-| `unqueue`       | Removes a queued prompt without sending it.                                                                                        |
-| `sendNow`       | Sends a queued prompt now: into the current turn, or as a new turn when there's none.                                              |
-| `stop`          | Stops the agent's current work. The session stays open.                                                                            |
-| `respond`       | Answers an approval or the agent's questions.                                                                                      |
-| `update`        | Changes the model or access level from the next turn, or renames the session (`title`, at most 120 characters).                    |
-| `list`          | A live list of every top-level session. Subagent sessions stay out.                                                                |
-| `watch`         | A live transcript: a snapshot, then each change. `applyTranscriptEvent` folds them.                                                |
-| `providers`     | A live list of the providers on this machine and their models.                                                                     |
-| `prepareUpload` | Prepares an attachment; the client then POSTs its bytes to the returned URL. Prepared uploads are kept across restarts until sent. |
-| `fileUrl`       | A short-lived URL for an image or video on this machine, such as a screenshot an agent mentions by path. Other files are refused.  |
-| `ask`           | Asks a model a one-off question outside any session and returns its JSON answer, held to a JSON Schema where the provider can be.  |
+| Call            | What it does                                                                                                                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `start`         | Starts a session from `{ prompt, model, access?, instructions? }` and returns its id. Instructions go to its working folder. Its title is the prompt's first line; clients rename it. |
+| `import`        | Starts a session from an existing Claude conversation; see [Importing](#importing).                                                                                                   |
+| `send`          | Sends a follow-up prompt; while the agent works, it steers it, or queues it with `delivery: "queue"`.                                                                                 |
+| `unqueue`       | Removes a queued prompt without sending it.                                                                                                                                           |
+| `sendNow`       | Sends a queued prompt now: into the current turn, or as a new turn when there's none.                                                                                                 |
+| `stop`          | Stops the agent's current work. The session stays open.                                                                                                                               |
+| `respond`       | Answers an approval or the agent's questions.                                                                                                                                         |
+| `update`        | Changes the model or access level from the next turn, or renames the session (`title`, at most 120 characters).                                                                       |
+| `list`          | A live list of every top-level session. Subagent sessions stay out.                                                                                                                   |
+| `watch`         | A live transcript: a snapshot, then each change. `applyTranscriptEvent` folds them.                                                                                                   |
+| `providers`     | A live list of the providers on this machine and their models.                                                                                                                        |
+| `prepareUpload` | Prepares an attachment; the client then POSTs its bytes to the returned URL. Prepared uploads are kept across restarts until sent.                                                    |
+| `fileUrl`       | A short-lived URL for an image or video on this machine, such as a screenshot an agent mentions by path. Other files are refused.                                                     |
+| `ask`           | Asks a model a one-off question outside any session and returns its JSON answer, held to a JSON Schema where the provider can be.                                                     |
 
 Planned: `delete` stops a session and removes it with its subagents, the engine's records and the provider's saved files. `start` and `update` take optional `scope` and `folders`, sessions report them, and providers list the scopes they support. Providers also get calls to sign in and out, report usage limits, and install or update their CLI. A call rewinds a session to an earlier message, optionally restoring files where the provider can, and providers say whether they can restore files.
 

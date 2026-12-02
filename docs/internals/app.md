@@ -149,6 +149,19 @@ The server's part is in `apps/server/src/app/worktrees/`, on top of `packages/gi
 
 New worktrees start from the repo checkout's `HEAD`, with nothing fetched first.
 
+## The organizer
+
+The organizer names and tags new sessions in the background, so a long list of agents stays easy to scan (`apps/server/src/app/organizer/`). It's a client of the sessions interface like any other: it reads sessions with `list` and `watch`, renames them with `update`, and asks a model with `ask` (the server's text generation model). The model titling the engine ported from T3 Code is off for sessions started with `start`.
+
+- **When it looks.** Whenever the sessions change, each top-level session created since the organizer started (`app_organizer_start`), not imported and not finished with, gets a look, one at a time, after a 2 second settle (so an import is recorded as one first). A look does nothing until the session has a prompt the organizer hasn't read.
+- **Passing.** The model answers `{ ready, label, tags }`. While the conversation doesn't say what the agent is for (a greeting, an unexplained link), it passes, and the organizer waits for the next prompt. By the third prompt it must decide. A failed or unreadable answer also waits for the next prompt.
+- **Once, then stable.** Once it decides, it's done with that session for good (`app_organizer`), even if the topic changes later: a name you've come to know stays put.
+- **The user wins.** It renames the session only if its title is still the one it had when first seen; it adds its tags to the user's, never removing any.
+- **No clashes.** The prompt lists the other sessions' titles and the tags in use, so labels differ and tags are reused. A label another session has anyway gets a number (`cli chaos 2`).
+- **Tidying.** Labels are one line, at most 40 characters, cut at a word; tags must be valid tags, at most five, spelled as an existing tag when one matches ignoring case.
+
+The user's instructions are the `organizerInstructions` app setting (up to 4,000 characters), set in the setup wizard and in Settings. Until changed, they're `DEFAULT_ORGANIZER_INSTRUCTIONS` in `packages/app`; blank leaves labels plain and tags to ones already in use.
+
 ## The sidebar
 
 **Pinned** chats come first, then the rest, and **snoozed** and **archived** sit at the bottom of the sidebar, out of the way; when the sections outgrow the sidebar, they all scroll together. The tag filter, when on, applies to all of it (drafts aside). Each heading expands and collapses, and the app remembers which are collapsed (archived starts collapsed). Empty headings other than idle are hidden.

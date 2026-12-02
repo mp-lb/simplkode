@@ -1,8 +1,12 @@
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
+import { DEFAULT_ORGANIZER_INSTRUCTIONS } from "./defaultOrganizerInstructions.ts";
 
 /** Where repos live until the user picks somewhere else. `~` is the home folder on every OS. */
 export const DEFAULT_REPOS_FOLDER = "~/Work";
+
+/** How long the organizer's instructions may be. */
+export const ORGANIZER_INSTRUCTIONS_MAX_LENGTH = 4000;
 
 /** The app's settings that the server needs too, not just this window. */
 export const AppSettings = Schema.Struct({
@@ -20,5 +24,14 @@ export const AppSettings = Schema.Struct({
    * or `Simplcode Dev` for a dev build); the server fills that in.
    */
   worktreesFolder: Schema.NonEmptyString,
+  /**
+   * How the organizer should label and tag new sessions, in the user's own
+   * words; blank leaves it to the organizer's own judgement.
+   */
+  organizerInstructions: Schema.String.check(
+    Schema.isMaxLength(ORGANIZER_INSTRUCTIONS_MAX_LENGTH),
+  ).pipe(
+    Schema.withDecodingDefault(Effect.succeed(DEFAULT_ORGANIZER_INSTRUCTIONS)),
+  ),
 });
 export type AppSettings = typeof AppSettings.Type;

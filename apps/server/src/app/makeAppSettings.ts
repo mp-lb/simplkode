@@ -1,5 +1,9 @@
 import { join } from "node:path";
-import { AppSettings, DEFAULT_REPOS_FOLDER } from "@mp-lb/simplcode-app";
+import {
+  AppSettings,
+  DEFAULT_ORGANIZER_INSTRUCTIONS,
+  DEFAULT_REPOS_FOLDER,
+} from "@mp-lb/simplcode-app";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
@@ -21,6 +25,7 @@ export const makeAppSettings = Effect.gen(function* () {
   const defaults: AppSettings = {
     reposFolder: DEFAULT_REPOS_FOLDER,
     worktreesFolder: join(dataDir, "worktrees"),
+    organizerInstructions: DEFAULT_ORGANIZER_INSTRUCTIONS,
   };
 
   const rows = yield* sql<{ readonly settingsJson: string }>`

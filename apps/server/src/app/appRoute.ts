@@ -10,6 +10,12 @@ import { makeAppSettings } from "./makeAppSettings.ts";
 import { makeRepos } from "./repos/makeRepos.ts";
 import { makeSessionImports } from "./makeSessionImports.ts";
 import { makeSessionLabels } from "./makeSessionLabels.ts";
+import { makeEngine } from "../sessions/engine/makeEngine.ts";
+import { makeUploads } from "../sessions/makeUploads.ts";
+import { makeOrganizerSessions } from "./organizer/makeOrganizerSessions.ts";
+import { makeOrganizerStore } from "./organizer/makeOrganizerStore.ts";
+import { runOrganizer } from "./organizer/runOrganizer.ts";
+import * as ServerRuntimeStartup from "../serverRuntimeStartup.ts";
 
 /**
  * `GET /app`: the desktop app's own calls over a WebSocket, signed in like
@@ -22,6 +28,24 @@ export const appRoute = Layer.unwrap(
     const drafts = yield* makeDrafts;
     const repos = yield* makeRepos;
     const settings = yield* makeAppSettings;
+    // The organizer labels and tags new sessions in the background, through
+    // the sessions interface's own calls.
+    const startup = yield* ServerRuntimeStartup.ServerRuntimeStartup;
+    yield* Effect.forkScoped(
+      Effect.andThen(
+        startup.awaitCommandReady,
+        runOrganizer({
+          sessions: makeOrganizerSessions({
+            engine: yield* makeEngine,
+            uploads: yield* makeUploads,
+          }),
+          store: yield* makeOrganizerStore,
+          labels,
+          settings,
+          imports,
+        }),
+      ).pipe(Effect.catchCause(Effect.logError)),
+    );
     const handlers = AppRpcs.toLayer(
       Effect.succeed(appHandlers({ labels, imports, drafts, repos, settings })),
     );

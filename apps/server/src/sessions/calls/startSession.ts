@@ -57,7 +57,9 @@ export const startSession = (
           firstLine(input.prompt.text, 80) ||
           attachments[0]?.name ||
           "New session",
-        generateTitle: true,
+        // No model titles it: clients rename sessions themselves (the desktop
+        // app's organizer does, using `ask`).
+        generateTitle: false,
         modelSelection: toModelSelection(input.model),
         runtimeMode: accessToRuntimeMode(input.access ?? "full"),
         interactionMode: "default",

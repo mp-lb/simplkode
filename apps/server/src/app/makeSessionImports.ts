@@ -17,6 +17,14 @@ export const makeSessionImports = Effect.gen(function* () {
       Effect.map((rows) => new Set(rows.map((row) => row.source))),
       Effect.orDie,
     ),
+    /** Whether a session was imported. */
+    isImported: (id: SessionId) =>
+      sql<{ readonly found: number }>`
+        SELECT 1 AS found FROM app_session_imports WHERE session_id = ${id}
+      `.pipe(
+        Effect.map((rows) => rows.length > 0),
+        Effect.orDie,
+      ),
     /** Records `id` as imported from `source`; returns the earlier imports of it. */
     record: (id: SessionId, source: string) =>
       sql
