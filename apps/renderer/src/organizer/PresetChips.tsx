@@ -21,7 +21,7 @@ export function PresetChips({
         <Button
           key={preset.id}
           size="sm"
-          variant={picked === preset.id ? "secondary" : "outline"}
+          variant={picked === preset.id ? "default" : "outline"}
           aria-pressed={picked === preset.id}
           disabled={disabled}
           onClick={() => onPick(preset.text)}
