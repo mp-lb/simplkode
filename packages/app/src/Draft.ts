@@ -5,6 +5,7 @@ import {
   SessionId,
 } from "@mp-lb/simplcode-sessions";
 import * as Schema from "effect/Schema";
+import { RepoId } from "./RepoId.ts";
 import { NOTES_MAX_LENGTH } from "./SessionLabels.ts";
 import { Tag } from "./Tag.ts";
 import { UtcTimestamp } from "./UtcTimestamp.ts";
@@ -33,6 +34,10 @@ export const DraftContent = Schema.Struct({
   tags: Schema.Array(Tag),
   notes: Schema.String.check(Schema.isMaxLength(NOTES_MAX_LENGTH)),
   pinned: Schema.Boolean,
+  /** The repos the chat it starts works on; a reply draft leaves them empty. */
+  repoIds: Schema.Array(RepoId),
+  /** Whether the chat works in a new worktree of each repo, rather than its checkout. */
+  worktrees: Schema.Boolean,
 });
 export type DraftContent = typeof DraftContent.Type;
 

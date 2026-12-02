@@ -5,10 +5,12 @@ import * as Schema from "effect/Schema";
 import { AppSettings } from "./AppSettings.ts";
 import { FoundRepos } from "./FoundRepo.ts";
 import { Draft, DraftContent } from "./Draft.ts";
+import { PreparedRepos } from "./PreparedRepos.ts";
 import { Repo, RepoContent } from "./Repo.ts";
 import { RepoError } from "./RepoError.ts";
 import { RepoId } from "./RepoId.ts";
 import { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
+import { SessionRepo } from "./SessionRepo.ts";
 import { T3Chat } from "./T3Chat.ts";
 import { Worktree } from "./Worktree.ts";
 import { WorktreeError } from "./WorktreeError.ts";
@@ -63,9 +65,23 @@ export const AppRpcs = RpcGroup.make(
   Rpc.make("setTags", {
     payload: { id: SessionId, tags: Schema.Array(Tag) },
   }),
-  /** Replaces the repos a session works on. Duplicates are dropped; the other labels are left alone. */
+  /**
+   * Replaces the repos a session works on. A repo listed twice keeps its
+   * first entry; the other labels are left alone.
+   */
   Rpc.make("setRepos", {
-    payload: { id: SessionId, repoIds: Schema.Array(RepoId) },
+    payload: { id: SessionId, repos: Schema.Array(SessionRepo) },
+  }),
+  /**
+   * Gets repos ready for a new session: with `worktrees`, makes a worktree
+   * of each (all on one new branch name); otherwise uses their checkouts.
+   * Gives back the session's repos and instructions for the agent saying
+   * where they are, to pass to `start`.
+   */
+  Rpc.make("prepareSessionRepos", {
+    payload: { repoIds: Schema.Array(RepoId), worktrees: Schema.Boolean },
+    success: PreparedRepos,
+    error: WorktreeError,
   }),
   /** Every draft, re-sent whenever any changes. */
   Rpc.make("drafts", {

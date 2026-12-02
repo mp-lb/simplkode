@@ -28,6 +28,13 @@ export const SessionsRpcs = RpcGroup.make(
       prompt: Prompt,
       model: ModelChoice,
       access: Schema.optional(Access),
+      /**
+       * Standing instructions for the agent, beside its own (say, which
+       * folders to work in). Not part of the prompt: they're written to the
+       * session's working folder as `AGENTS.md` and `CLAUDE.md`, which the
+       * agent harnesses read for themselves.
+       */
+      instructions: Schema.optional(Schema.String),
     },
     success: SessionId,
     error: SessionError,

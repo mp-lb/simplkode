@@ -1,6 +1,6 @@
-import type { DraftContent } from "@mp-lb/simplcode-app"
+import type { DraftContent, SessionRepo } from "@mp-lb/simplcode-app"
 import type { Access, ModelChoice, SessionId } from "@mp-lb/simplcode-sessions"
-import { useAtom } from "jotai"
+import { useAtom, useSetAtom } from "jotai"
 import { useRef, useState } from "react"
 import { callSessions } from "../server/callSessions"
 import { useSessionsConnection } from "../server/useSessionsConnection"
@@ -18,11 +18,15 @@ import { ModelPicker } from "./model/ModelPicker"
 import { lastModelAtom } from "./model/lastModelAtom"
 import { resolveDraftModel } from "./model/resolveDraftModel"
 import { toModelOptions } from "./model/toModelOptions"
+import { DraftRepos } from "./repos/DraftRepos"
+import { lastReposAtom, type RepoSelection } from "./repos/lastReposAtom"
+import { startWithRepos } from "./repos/startWithRepos"
 
 /**
- * A new chat's heading and composer. Its first edit makes it a draft, kept
- * until it's sent; sending it starts the session, then gives it the draft's
- * tags, notes and pin. A model or access level picked here is kept with the
+ * A new chat's heading, repos and composer. Its first edit makes it a draft,
+ * kept until it's sent; sending it gets its repos ready (making worktrees if
+ * asked), starts the session with instructions saying where they are, then
+ * gives it the draft's tags, notes, pin and repos. A model or access level picked here is kept with the
  * draft, and becomes the default for new chats only if the user says so;
  * otherwise it sends with the defaults.
  */
@@ -44,6 +48,7 @@ export function DraftComposer({
   const options = toModelOptions(providers ?? [])
   const [lastModel, setLastModel] = useAtom(lastModelAtom)
   const [lastAccess, setLastAccess] = useAtom(lastAccessAtom)
+  const setLastRepos = useSetAtom(lastReposAtom)
 
   // Its id from the first edit, without waiting for the parent to re-render.
   const id = useRef(draftId)
@@ -63,7 +68,14 @@ export function DraftComposer({
     tags: saved?.tags ?? [],
     notes: saved?.notes ?? "",
     pinned: saved?.pinned ?? false,
+    repoIds: saved?.repoIds ?? [],
+    worktrees: saved?.worktrees ?? false,
   })
+
+  const [repos, setRepos] = useState<RepoSelection>(() => ({
+    repoIds: saved?.repoIds ?? [],
+    worktrees: saved?.worktrees ?? false,
+  }))
 
   const [labels, setLabels] = useState<DraftLabels>(() => ({
     tags: saved?.tags ?? [],
@@ -95,11 +107,14 @@ export function DraftComposer({
   // The new chat gets the draft's labels once it exists.
   const applyLabels = (
     session: SessionId,
-    { tags, notes, pinned }: DraftLabels
+    { tags, notes, pinned }: DraftLabels,
+    sessionRepos: ReadonlyArray<SessionRepo>
   ) => {
     if (!connection) return
     const { app } = connection
 
+    if (sessionRepos.length > 0)
+      void callSessions(app.setRepos({ id: session, repos: sessionRepos }))
     if (tags.length > 0) void callSessions(app.setTags({ id: session, tags }))
     if (notes.trim() !== "")
       void callSessions(app.setNotes({ id: session, notes }))
@@ -117,6 +132,13 @@ export function DraftComposer({
         onChange={(change) => {
           setLabels((current) => ({ ...current, ...change }))
           saveEdit(change)
+        }}
+      />
+      <DraftRepos
+        selection={repos}
+        onChange={(selection) => {
+          setRepos(selection)
+          saveEdit(selection)
         }}
       />
       <MessageComposer
@@ -161,13 +183,12 @@ export function DraftComposer({
 
           onError(null)
 
-          const result = await callSessions(
-            connection.client.start({
-              prompt: { text, attachments },
-              model,
-              access,
-            })
-          )
+          const result = await startWithRepos(connection, {
+            prompt: { text, attachments },
+            model,
+            access,
+            repos,
+          })
 
           if (!result.ok) {
             onError(result.message)
@@ -177,8 +198,9 @@ export function DraftComposer({
 
           cancel()
           if (id.current) drafts.remove(id.current)
-          applyLabels(result.value, content.current)
-          onStarted(result.value)
+          if (repos.repoIds.length > 0) setLastRepos(repos)
+          applyLabels(result.value.session, content.current, result.value.repos)
+          onStarted(result.value.session)
 
           return true
         }}

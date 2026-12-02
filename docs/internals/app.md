@@ -17,7 +17,7 @@ Each session can carry three labels:
 - `pinPosition`: where a pinned session sits among the pinned, lowest first, or null when it isn't pinned. A new pin goes last. Dragging one between two others gives it a position between theirs (`sidebar/pinPositionBetween.ts`), so chats a filter hides keep their places and the order still holds once the filter is off.
 
 - `tags`: the user's tags for the session, in the order added. A tag holds only letters, numbers, underscores and hyphens (`Tag` in `packages/app`). There's no tag registry: the list of all tags is worked out from every session's tags (`sessions/tags/useAllTags.ts`), so a tag exists while some session has it.
-- `repoIds`: the repos the session works on, by id, in the order added; any number of them (`setRepos`). Deleting a repo takes it off every session (`forgetRepo` in `makeSessionLabels.ts`).
+- `repos`: the repos the session works on, in the order added; any number of them (`setRepos`). Each is `{ id, worktree }`: `worktree` is null to work in the repo's own checkout, or the full path of a worktree, kept as it was made so it holds if the repo is renamed. Deleting a repo takes it off every session (`forgetRepo` in `makeSessionLabels.ts`).
 
 Snoozed, archived and pinned are exclusive: snoozing unarchives and unpins a session, archiving wakes and unpins it, and pinning wakes and unarchives it. Replying to a session clears a snooze or an archive, which brings it back to idle (or keeps it pinned). Tags and repos are independent of all three, and none of them changes a session's tags or repos.
 
@@ -32,7 +32,7 @@ Snoozed, archived and pinned are exclusive: snoozing unarchives and unpins a ses
 | `pin`          | Pins or unpins a session.                                                           |
 | `movePin`      | Moves a pinned session to a position among the pinned.                              |
 | `setTags`      | Replaces a session's tags, dropping duplicates.                                     |
-| `setRepos`     | Replaces the repos a session works on, dropping duplicates.                         |
+| `setRepos`     | Replaces the repos a session works on; a repo listed twice keeps its first entry.   |
 | `recordImport` | Records where an imported session came from; archives earlier imports of it.        |
 | `t3Chats`      | T3 Code's importable chats (see [Importing from T3 Code](#importing-from-t3-code)). |
 
@@ -57,6 +57,20 @@ A draft is a message not sent yet: a new chat's first prompt (`sessionId` null) 
 - While the sidebar filters by tag, a new chat suggests those tags as one dashed chip: one click adds them all, and each can then be removed. It's always opt-in.
 - A chat's reply box keeps what's typed as its reply draft (`reply:<session id>`), so switching chats loses nothing; a pencil marks chats with one.
 - Edits save after a short pause, and at once when the composer goes (`drafts/useSaveDraft.ts`). Attachments are saved once uploaded; the sessions interface keeps prepared uploads across restarts (`session_uploads`), so a draft's attachments can still be sent.
+
+### Repos in a new chat
+
+A new chat picks the repos it works on above its message box (`sessions/repos/DraftRepos.tsx`): each is a chip (a branch icon when it'll be in a worktree), **Add repo** opens a search of the other repos (`RepoPicker.tsx`, a command list in a popover), and once one is picked a toggle says whether to work in new worktrees. The UI doesn't mix the two: it's worktrees for all of a chat's repos or none, kept in the draft as `repoIds` and `worktrees`. Picking a repo makes the chat a draft.
+
+The last new chat's repos are remembered on this machine (`lastReposAtom.ts`). A new chat doesn't start with them; while it has none it offers them as one dashed chip ("berth, forum in worktrees"), taken in one click.
+
+Sending it (`startWithRepos.ts`):
+
+1. `prepareSessionRepos` gets the repos ready on the server (`apps/server/src/app/sessionRepos/`): with worktrees, it makes a worktree of each, all named the same (`wt-xxxx`, and so on one branch name); otherwise it uses their checkouts. It returns the session's repos and instructions telling the agent where they are (`repoInstructions.ts`): each repo's slug, remote and path, and for a worktree its branch and a note to leave the main checkout alone.
+2. The sessions interface's `start` takes those instructions (see [the sessions interface](sessions-interface.md#calls)), so the agent knows where to work without them being part of the user's message.
+3. The new chat gets its repos with `setRepos`, beside its tags, notes and pin.
+
+If a worktree can't be made, nothing starts and the error shows; worktrees made before it stay, and show in the repo's worktrees. A chat's header shows its repos as chips after its title (`SessionRepos.tsx`), each with its path as a tooltip.
 
 Planned: a tool agents call to create drafts (a task written up for you to review and start later).
 

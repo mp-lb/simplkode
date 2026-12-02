@@ -96,7 +96,7 @@ Simplicity wins over parity: Simplcode leans on what each harness does natively,
 
 | Call            | What it does                                                                                                                       |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `start`         | Starts a session from `{ prompt, model, access? }` and returns its id.                                                             |
+| `start`         | Starts a session from `{ prompt, model, access?, instructions? }` and returns its id. Instructions go to its working folder.       |
 | `import`        | Starts a session from an existing Claude conversation; see [Importing](#importing).                                                |
 | `send`          | Sends a follow-up prompt; while the agent works, it steers it, or queues it with `delivery: "queue"`.                              |
 | `unqueue`       | Removes a queued prompt without sending it.                                                                                        |
@@ -137,7 +137,7 @@ Subagent sessions use the same calls as any session, with these differences:
 
 ## Folders
 
-Every agent CLI needs a working folder, so each session gets one inside its chat folder (see [Where state lives](#where-state-lives)). `start` creates the chat folder, then launches the session's thread straight into its `work/` folder: the thread and its first run are created in one engine command, with no preparation step. Until scope and folders are built, users mention projects in the prompt and the agent finds them.
+Every agent CLI needs a working folder, so each session gets one inside its chat folder (see [Where state lives](#where-state-lives)). `start` creates the chat folder, then launches the session's thread straight into its `work/` folder: the thread and its first run are created in one engine command, with no preparation step. `start`'s optional `instructions` are written there as `AGENTS.md` and `CLAUDE.md` (`chats/writeInstructions.ts`), the files agent harnesses read standing instructions from, so they reach the agent without being part of the prompt. The app uses them to say which repos a chat works on and where (see [Repos in a new chat](app.md#repos-in-a-new-chat)). Until scope and folders are built, that's how an agent learns where to work.
 
 ## Where state lives
 

@@ -6,6 +6,7 @@ import type { AppSettingsStore } from "./makeAppSettings.ts";
 import { findRepos } from "./repos/findRepos.ts";
 import type { ReposStore } from "./repos/makeRepos.ts";
 import { worktreeHandlers } from "./worktrees/worktreeHandlers.ts";
+import { prepareSessionRepos } from "./sessionRepos/prepareSessionRepos.ts";
 import type { SessionImportsStore } from "./makeSessionImports.ts";
 import type { SessionLabelsStore } from "./makeSessionLabels.ts";
 
@@ -25,7 +26,18 @@ export const appHandlers = (deps: {
     movePin: ({ id, position }) => deps.labels.movePin(id, position),
     markRead: ({ id, read }) => deps.labels.markRead(id, read),
     setTags: ({ id, tags }) => deps.labels.setTags(id, tags),
-    setRepos: ({ id, repoIds }) => deps.labels.setRepos(id, repoIds),
+    setRepos: ({ id, repos }) => deps.labels.setRepos(id, repos),
+    prepareSessionRepos: ({ repoIds, worktrees }) =>
+      Effect.gen(function* () {
+        const repos = yield* deps.repos.get;
+        const { worktreesFolder } = yield* deps.settings.get;
+        return yield* prepareSessionRepos({
+          repos,
+          repoIds,
+          worktrees,
+          worktreesFolder,
+        });
+      }),
     renameTag: ({ from, to }) => deps.labels.renameTag(from, to),
     setNotes: ({ id, notes }) => deps.labels.setNotes(id, notes),
     drafts: () => deps.drafts.changes,
