@@ -3,6 +3,7 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { useEffect, useLayoutEffect, useRef } from "react"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Sidebar, SidebarContent } from "@/components/ui/sidebar"
+import { useRepos } from "../../repos/useRepos"
 import { useSessionLabels } from "../data/useSessionLabels"
 import { useSessionList } from "../data/useSessionList"
 import { callSessions } from "../../server/callSessions"
@@ -74,6 +75,8 @@ export function SessionSidebar({
   onSelectDraft,
 }: SessionSidebarProps) {
   const labels = useSessionLabels()
+  // Each row's repos by slug; repos deleted since are left out.
+  const repoSlugs = new Map(useRepos().map((repo) => [repo.id, repo.slug]))
   const now = useNow((now) => nextWake(labels, now))
   const { tags: allTags, counts: tagCounts } = useFilterTags(now)
   const [tagFilterState, setTagFilter] = useAtom(tagFilterAtom)
@@ -358,6 +361,10 @@ export function SessionSidebar({
             <DraftRow
               key={draft.id}
               draft={draft}
+              repos={draft.repoIds.flatMap((repoId) => {
+                const slug = repoSlugs.get(repoId)
+                return slug ? [{ slug, worktree: draft.worktrees }] : []
+              })}
               selected={draft.id === selectedDraftId}
               onSelect={() => onSelectDraft(draft.id)}
               // Deleting the open draft leaves a fresh new chat.
@@ -385,6 +392,10 @@ export function SessionSidebar({
           hasDraft={replyDrafts.has(session.id)}
           onArchive={() => archiveSession(session.id)}
           labels={labels.get(session.id)}
+          repos={(labels.get(session.id)?.repos ?? []).flatMap((link) => {
+            const slug = repoSlugs.get(link.id)
+            return slug ? [{ slug, worktree: link.worktree !== null }] : []
+          })}
           now={now}
           selected={session.id === selectedId}
           onSelect={() => onSelect(session.id)}

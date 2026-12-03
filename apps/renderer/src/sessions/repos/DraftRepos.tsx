@@ -1,6 +1,6 @@
 import type { RepoId } from "@mp-lb/simplcode-app"
 import { useAtomValue } from "jotai"
-import { GitBranch, History } from "lucide-react"
+import { Folders, History } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { useRepos } from "../../repos/useRepos"
@@ -84,7 +84,7 @@ export function DraftRepos({
             onChange({ ...selection, worktrees: !selection.worktrees })
           }
         >
-          <GitBranch />
+          <Folders />
           {selection.worktrees ? "In worktrees" : "Use worktrees"}
         </Button>
       ) : null}

@@ -1,9 +1,10 @@
-import { FolderGit2, GitBranch, X } from "lucide-react"
+import { X } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { RepoIcon } from "./RepoIcon"
 
 /**
- * A repo a chat works on: a branch icon for a worktree, a repo icon for its
- * checkout, and a × to remove it when `onRemove` is given.
+ * A repo a chat works on, with its icon for a worktree or its checkout (RepoIcon),
+ * and a × to remove it when `onRemove` is given.
  */
 export function RepoChip({
   slug,
@@ -26,7 +27,7 @@ export function RepoChip({
         (worktree ? `${slug}, in a new worktree` : `${slug}, in its checkout`)
       }
     >
-      {worktree ? <GitBranch /> : <FolderGit2 />}
+      <RepoIcon worktree={worktree} />
       {slug}
       {onRemove ? (
         <button

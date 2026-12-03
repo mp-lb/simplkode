@@ -7,16 +7,20 @@ import {
 } from "@/components/ui/sidebar"
 import { draftTitle } from "../drafts/draftTitle"
 import { useDrafts } from "../drafts/useDrafts"
+import type { RowRepo } from "./RowRepo"
 import { RowTitle } from "./RowTitle"
 
 /** A draft of a new chat in the sidebar, with a button to delete it for good. */
 export function DraftRow({
   draft,
+  repos,
   selected,
   onSelect,
   onDeleted,
 }: {
   draft: Draft
+  /** The repos it will work on, as the row shows them. */
+  repos: readonly RowRepo[]
   selected: boolean
   onSelect: () => void
   /** Called after the draft is deleted, so an open one can be closed. */
@@ -32,7 +36,7 @@ export function DraftRow({
         // As a chat's row: the selection shows by its background alone.
         className="h-12 focus-visible:ring-0 data-active:font-normal"
       >
-        <RowTitle title={draftTitle(draft)} tags={draft.tags} />
+        <RowTitle title={draftTitle(draft)} repos={repos} tags={draft.tags} />
       </SidebarMenuButton>
       <SidebarMenuAction
         aria-label="Delete draft"

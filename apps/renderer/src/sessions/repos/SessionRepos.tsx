@@ -4,8 +4,8 @@ import { useSessionLabels } from "../data/useSessionLabels"
 import { RepoChip } from "./RepoChip"
 
 /**
- * The repos a session works on, as chips for beside its title: a branch
- * icon for one in a worktree. Repos deleted since are left out.
+ * The repos a session works on, as chips for beside its title, each
+ * showing whether it is in a worktree. Repos deleted since are left out.
  */
 export function SessionRepos({ id }: { id: SessionId }) {
   const links = useSessionLabels().get(id)?.repos ?? []

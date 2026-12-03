@@ -1,9 +1,10 @@
 import { tagPattern } from "@mp-lb/simplcode-app"
-import { Plus, X } from "lucide-react"
+import { Plus } from "lucide-react"
 import { useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { addTag } from "./addTag"
+import { TagChip } from "./TagChip"
 import { useAllTags } from "./useAllTags"
 
 /**
@@ -36,17 +37,10 @@ export function TagsField({
         <ul aria-label="Tags" className="flex flex-wrap gap-1">
           {tags.map((tag) => (
             <li key={tag}>
-              <Badge variant="secondary" className="pr-0.5">
-                {tag}
-                <button
-                  type="button"
-                  aria-label={`Remove ${tag}`}
-                  className="flex items-center opacity-60 hover:opacity-100"
-                  onClick={() => save(tags.filter((other) => other !== tag))}
-                >
-                  <X />
-                </button>
-              </Badge>
+              <TagChip
+                tag={tag}
+                onRemove={() => save(tags.filter((other) => other !== tag))}
+              />
             </li>
           ))}
         </ul>

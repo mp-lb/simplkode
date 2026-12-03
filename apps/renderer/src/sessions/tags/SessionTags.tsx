@@ -1,9 +1,9 @@
 import type { SessionId } from "@mp-lb/simplcode-sessions"
 import { useSetAtom } from "jotai"
-import { Badge } from "@/components/ui/badge"
 import { useSessionLabels } from "../data/useSessionLabels"
 import { filterByTag } from "../sidebar/tagFilter"
 import { tagFilterAtom } from "../sidebar/tagFilterAtom"
+import { TagChip } from "./TagChip"
 import { TagContextMenu } from "./TagContextMenu"
 
 /**
@@ -36,9 +36,7 @@ export function SessionTags({ id }: { id: SessionId }) {
                 }))
               }
             >
-              <Badge variant="secondary" className="hover:bg-secondary/70">
-                {tag}
-              </Badge>
+              <TagChip tag={tag} className="hover:bg-secondary/70" />
             </button>
           </TagContextMenu>
         </li>

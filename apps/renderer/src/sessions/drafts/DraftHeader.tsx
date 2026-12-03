@@ -1,11 +1,12 @@
 import { useAtomValue } from "jotai"
-import { NotebookPen, Pin, PinOff, Plus, Tag, X } from "lucide-react"
+import { NotebookPen, Pin, PinOff, Plus, Tag } from "lucide-react"
 import { useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { ActionButton } from "../ActionButton"
 import { NotesRow } from "../notes/NotesRow"
 import { tagFilterAtom } from "../sidebar/tagFilterAtom"
 import { addTag } from "../tags/addTag"
+import { TagChip } from "../tags/TagChip"
 import { TagsDialog } from "../tags/TagsDialog"
 
 /** The labels a draft gives the chat it starts. */
@@ -49,21 +50,14 @@ export function DraftHeader({
         >
           {labels.tags.map((tag) => (
             <li key={tag}>
-              <Badge variant="secondary" className="pr-0.5">
-                {tag}
-                <button
-                  type="button"
-                  aria-label={`Remove ${tag}`}
-                  className="flex items-center opacity-60 hover:opacity-100"
-                  onClick={() =>
-                    onChange({
-                      tags: labels.tags.filter((other) => other !== tag),
-                    })
-                  }
-                >
-                  <X />
-                </button>
-              </Badge>
+              <TagChip
+                tag={tag}
+                onRemove={() =>
+                  onChange({
+                    tags: labels.tags.filter((other) => other !== tag),
+                  })
+                }
+              />
             </li>
           ))}
           {suggested.length > 0 ? (

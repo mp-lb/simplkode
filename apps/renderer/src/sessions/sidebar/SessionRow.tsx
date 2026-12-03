@@ -34,6 +34,7 @@ import { useSessionsConnection } from "../../server/useSessionsConnection"
 import { formatWake } from "./formatWake"
 import { isSnoozed } from "./isSnoozed"
 import { isUnread } from "./isUnread"
+import type { RowRepo } from "./RowRepo"
 import { RowTitle } from "./RowTitle"
 import { snoozeChoices } from "./snoozeChoices"
 import { Spinner } from "@/components/Spinner"
@@ -44,6 +45,7 @@ import { Spinner } from "@/components/Spinner"
 export function SessionRow({
   session,
   labels,
+  repos,
   now,
   selected,
   hasDraft,
@@ -53,6 +55,8 @@ export function SessionRow({
 }: {
   session: Session
   labels: SessionLabels | undefined
+  /** The repos it works on, as the row shows them. */
+  repos: readonly RowRepo[]
   now: number
   selected: boolean
   /** Whether a reply is drafted in this chat. */
@@ -126,26 +130,34 @@ export function SessionRow({
           snoozed && "pr-20!"
         )}
       >
-        {/* Needing the user: a dot while it waits on them, a smaller one
-            while its last reply is unread. */}
-        {session.status === "waiting" ? (
-          <span
-            aria-label="Waiting for you"
-            className="size-2 shrink-0 rounded-full bg-primary"
-          />
-        ) : unread ? (
-          <span
-            aria-label="Unread"
-            className="size-1.5 shrink-0 rounded-full bg-primary"
-          />
-        ) : null}
-        {hasDraft ? (
-          <Pencil
-            aria-label="Reply drafted"
-            className="size-3.5! text-muted-foreground"
-          />
-        ) : null}
-        <RowTitle title={session.title} tags={labels?.tags ?? []} />
+        <RowTitle
+          title={session.title}
+          repos={repos}
+          tags={labels?.tags ?? []}
+          leading={
+            <>
+              {/* Needing the user: a dot while it waits on them, a smaller
+                  one while its last reply is unread. */}
+              {session.status === "waiting" ? (
+                <span
+                  aria-label="Waiting for you"
+                  className="size-2 shrink-0 rounded-full bg-primary"
+                />
+              ) : unread ? (
+                <span
+                  aria-label="Unread"
+                  className="size-1.5 shrink-0 rounded-full bg-primary"
+                />
+              ) : null}
+              {hasDraft ? (
+                <Pencil
+                  aria-label="Reply drafted"
+                  className="size-3.5! shrink-0 text-muted-foreground"
+                />
+              ) : null}
+            </>
+          }
+        />
       </SidebarMenuButton>
       {
         // In the same place as the row's menu button, which takes its place
