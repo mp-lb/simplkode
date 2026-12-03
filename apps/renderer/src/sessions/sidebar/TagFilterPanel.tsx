@@ -1,5 +1,5 @@
 import { useAtom } from "jotai"
-import { Pin } from "lucide-react"
+import { Folder, Pin } from "lucide-react"
 import { type MouseEvent, useState } from "react"
 import { Button } from "@/components/ui/button"
 import {
@@ -38,19 +38,23 @@ import { usePinnedTagDrag } from "./usePinnedTagDrag"
  * selection, so it shows until it leaves the selection. With two or more
  * shown, All or Any says whether chats need all of them or one. Pinned
  * tags (from the tag's right-click menu) come first, marked with a pin, and
- * stay even with no chats; drag them to reorder.
+ * stay even with no chats; drag them to reorder. A chat's repos count as
+ * its tags: their slugs come next, marked with a folder, before other tags.
  */
 export function TagFilterPanel({
   tags,
   counts,
   pinned,
+  repos,
 }: {
-  /** Pinned first, then most used (rankTags). */
+  /** Pinned first, then repos, then most used (rankTags). */
   tags: ReadonlyArray<string>
   /** How many chats have each tag, shown after it. */
   counts: ReadonlyMap<string, number>
   /** The pinned tags, in order; they lead `tags`. */
   pinned: ReadonlyArray<string>
+  /** Which tags are repos' slugs. */
+  repos: ReadonlySet<string>
 }) {
   const [state, setState] = useAtom(tagFilterAtom)
   const included = state.included.filter((tag) => tags.includes(tag))
@@ -100,11 +104,12 @@ export function TagFilterPanel({
               const shown = state.included.includes(tag)
               const hidden = state.excluded.includes(tag)
               const isPinned = pinned.includes(tag)
+              const isRepo = repos.has(tag)
               const dropEdge = drag.drop?.tag === tag ? drag.drop.edge : null
 
               return (
                 <Tooltip key={tag}>
-                  <TagContextMenu tag={tag}>
+                  <TagContextMenu tag={tag} repo={isRepo}>
                     <TooltipTrigger
                       render={
                         <Button
@@ -116,7 +121,7 @@ export function TagFilterPanel({
                                 ? "destructive"
                                 : "outline"
                           }
-                          aria-label={`${tag}${isPinned ? " (pinned)" : ""}: ${shown ? "shown" : hidden ? "hidden" : "not filtered"}`}
+                          aria-label={`${tag}${isRepo ? " (repo)" : ""}${isPinned ? " (pinned)" : ""}: ${shown ? "shown" : hidden ? "hidden" : "not filtered"}`}
                           className={cn(
                             hidden && "line-through",
                             drag.dragging === tag && "opacity-50",
@@ -133,6 +138,9 @@ export function TagFilterPanel({
                     >
                       {isPinned ? (
                         <Pin aria-hidden className="size-3 opacity-60" />
+                      ) : null}
+                      {isRepo ? (
+                        <Folder aria-hidden className="size-3 opacity-60" />
                       ) : null}
                       {tag}
                       {/* None for a tag only snoozed chats, or none, have. */}
@@ -183,6 +191,9 @@ export function TagFilterPanel({
                             }))
                           }}
                         >
+                          {repos.has(tag) ? (
+                            <Folder aria-hidden className="opacity-60" />
+                          ) : null}
                           {tag}
                           <CommandShortcut className="tabular-nums">
                             {counts.get(tag) || null}

@@ -27,19 +27,19 @@ export function RowTitle({
         <span className="truncate text-sm font-medium">{title}</span>
       </span>
       {repos.length > 0 || tags.length > 0 ? (
-        <span className="flex min-w-0 items-center gap-2 overflow-hidden text-xs whitespace-nowrap text-muted-foreground">
+        <span className="flex min-w-0 items-center gap-2 overflow-hidden text-[13px] whitespace-nowrap text-muted-foreground">
           {repos.map((repo) => (
             <span key={repo.slug} className="inline-flex items-center gap-0.5">
               <RepoIcon
                 worktree={repo.worktree}
-                className="size-3! text-muted-foreground/60"
+                className="size-3.5! text-muted-foreground/60"
               />
               {repo.slug}
             </span>
           ))}
           {tags.map((tag) => (
             <span key={tag} className="inline-flex items-center gap-0.5">
-              <Hash className="size-3! text-muted-foreground/60" />
+              <Hash className="size-3.5! text-muted-foreground/60" />
               {tag}
             </span>
           ))}

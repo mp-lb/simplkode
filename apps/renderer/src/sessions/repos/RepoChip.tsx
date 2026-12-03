@@ -14,6 +14,7 @@ export function RepoChip({
   worktree,
   suggested = false,
   title,
+  className,
   onRemove,
 }: {
   slug: string
@@ -21,12 +22,17 @@ export function RepoChip({
   suggested?: boolean
   /** Its tooltip; by default, whether it'll be in a new worktree or the checkout. */
   title?: string
+  className?: string
   onRemove?: () => void
 }) {
   return (
     <Badge
       variant="secondary"
-      className={cn(onRemove && "pr-0.5", suggested && suggestedChip)}
+      className={cn(
+        onRemove && "pr-0.5",
+        suggested && suggestedChip,
+        className
+      )}
       title={
         title ??
         (worktree ? `${slug}, in a new worktree` : `${slug}, in its checkout`)

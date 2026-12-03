@@ -12,6 +12,7 @@ import { useDrafts } from "../drafts/useDrafts"
 import { tagEditorAtom } from "../tags/tagEditorAtom"
 import { notesEditorAtom } from "../notes/notesEditorAtom"
 import { renameAtom } from "../title/renameAtom"
+import { chatFilterTags } from "./chatFilterTags"
 import { useFilterTags } from "./useFilterTags"
 import {
   clickTag,
@@ -90,6 +91,7 @@ export function SessionSidebar({
     tags: allTags,
     counts: tagCounts,
     pinned: pinnedTags,
+    repos: repoTags,
   } = useFilterTags(now)
 
   const [tagFilterState, setTagFilter] = useAtom(tagFilterAtom)
@@ -126,16 +128,14 @@ export function SessionSidebar({
   const filtering = isFiltering(filter) || search.trim() !== ""
 
   // The search and the tags apply to every section (drafts have no tags, so
-  // only the search applies to them).
+  // only the search applies to them). A chat's repos count as its tags.
   const passes = (session: Session) => {
     const label = labels.get(session.id)
+    const tags = chatFilterTags(label, reposById)
 
     return (
-      shows(label?.tags ?? []) &&
-      matchesSearch(
-        [session.title, label?.notes, ...(label?.tags ?? [])],
-        search
-      )
+      shows(tags) &&
+      matchesSearch([session.title, label?.notes, ...tags], search)
     )
   }
 
@@ -159,6 +159,7 @@ export function SessionSidebar({
     )
 
   const { byId: draftsById, remove: removeDraft } = useDrafts()
+
   const drafts = [...(draftsById?.values() ?? [])]
     // Drafts have no tags; only the search hides them.
     .filter(
@@ -244,6 +245,7 @@ export function SessionSidebar({
   // rather than staying on a chat the filter may hide.
   const filterKey = JSON.stringify(filter)
   const previousFilterKey = useRef<string | null>(null)
+
   const restartSelection = () => {
     const first = firstChat(
       shown.map(({ id }) => ({
@@ -509,6 +511,7 @@ export function SessionSidebar({
           tags={allTags}
           counts={tagCounts}
           pinned={pinnedTags}
+          repos={repoTags}
           filtering={filtering}
         />
         <ScrollArea className="min-h-0 flex-1">

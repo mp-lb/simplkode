@@ -75,3 +75,18 @@ describe("rankTags with pinned tags", () => {
     expect(rankTags(counts, ["empty", "bug"])).toEqual(["empty", "bug", "wip"])
   })
 })
+
+describe("rankTags with repos", () => {
+  it("puts repos after pinned tags and before other tags", () => {
+    const counts = countTags(
+      [label(["wip", "app"]), label(["wip"]), label(["api"])],
+      now
+    )
+
+    expect(rankTags(counts, ["api"], new Set(["app"]))).toEqual([
+      "api",
+      "app",
+      "wip",
+    ])
+  })
+})

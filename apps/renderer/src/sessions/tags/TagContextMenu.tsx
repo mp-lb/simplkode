@@ -18,14 +18,18 @@ import { useSavePinnedTags } from "./useSavePinnedTags"
  * A tag's right-click menu, wherever the tag shows (the filter, a chat's
  * header): what the modifier clicks do (add to or remove from the filter's
  * selection, filter it out or stop), then pinning it to the front of the
- * filter (while there's room) and renaming it. A plain click, which shows
- * just this tag, isn't in it.
+ * filter (while there's room) and renaming it. A repo's slug, which counts
+ * as a tag, can't be renamed here. A plain click, which shows just this
+ * tag, isn't in it.
  */
 export function TagContextMenu({
   tag,
+  repo = false,
   children,
 }: {
   tag: string
+  /** Whether it's a repo's slug rather than a tag of the user's. */
+  repo?: boolean
   /** The tag's chip, which the menu opens on. */
   children: ReactElement
 }) {
@@ -64,7 +68,9 @@ export function TagContextMenu({
               ? "Pin"
               : "Pin (unpin one first)"}
         </ContextMenuItem>
-        <ContextMenuItem onClick={() => rename(tag)}>Rename…</ContextMenuItem>
+        {repo ? null : (
+          <ContextMenuItem onClick={() => rename(tag)}>Rename…</ContextMenuItem>
+        )}
       </ContextMenuContent>
     </ContextMenu>
   )

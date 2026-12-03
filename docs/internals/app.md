@@ -46,12 +46,16 @@ A session with no labels and no tags has no row in `app_session_labels`. Import 
 
 The session header shows a chat's tags as chips after its title, and its tag button opens the tag editor (`sessions/tags/TagsDialog.tsx`); `t` in the sidebar opens it for the selected chat. In the editor, Enter adds the typed tag, × removes one, and the other chats' tags are offered to add with a click. A tag that differs only in case from one the chat has isn't added again. Changes save at once.
 
+### Repos as tags
+
+A chat's repos count as its tags: the tag filter matches a chat by its repos' slugs as well as its own tags (`sidebar/chatFilterTags.ts`), and the search finds them too. Nothing is stored: a repo's slug is a tag while some chat in use works on it. In the filter, repos come after the pinned tags and before other tags, each marked with a folder; they can be pinned like any tag (the pinned list is just strings), but not renamed from the tag's menu. While the filter picks a repo, a new chat offers it under **Repos** rather than **Tags**.
+
 ### Pinned tags
 
 The user can pin up to five tags (`MAX_PINNED_TAGS`, as many as the tag filter shows) to the front of the sidebar's tag filter. They're one list for the whole app, in the user's order (`PinnedTags` in `packages/app`, one row of `app_pinned_tags`, `makePinnedTags.ts`), not a label on any session. Unlike other tags, a pinned tag stays in the filter while no chat has it, with no count.
 
 - A tag's right-click menu pins or unpins it (`tags/TagContextMenu.tsx`); a new pin goes last, and with five pinned, Pin is disabled until one is unpinned.
-- In the filter, pinned tags come first, each marked with a pin, then the rest by use (`sidebar/rankTags.ts`). So they take the number keys first, and with five pinned every other tag is in the +N menu.
+- In the filter, pinned tags come first, each marked with a pin, then repos, then the rest, each by use (`sidebar/rankTags.ts`). So they take the number keys first, and with five pinned every other tag is in the +N menu.
 - Dragging a pinned tag onto another reorders them (`sidebar/usePinnedTagDrag.ts`); other tags don't drag.
 - Renaming a pinned tag keeps it pinned in place. The [organizer](#the-organizer) counts pinned tags as in use, so it can give them to new chats.
 
@@ -88,7 +92,7 @@ The session doesn't exist until every step is done. Kick-offs run above any one 
 
 If a step fails, nothing more runs. The server removes the worktrees it made, and their branches, then reports the failure. The card offers **Edit** (unlock the draft) and **Try again**. **Cancel** interrupts the call: the server kills the running command and cleans up in the same way. If the session itself fails to start after setup, its worktrees stay and show in the repo's worktrees.
 
-A chat's header shows its repos as chips after its title (`SessionRepos.tsx`), each with its path as a tooltip.
+A chat's header shows its repos as chips after its title (`SessionRepos.tsx`). Clicking one opens a popover (`RepoPopover.tsx`): the repo's type, whether the chat works in a worktree (and on which branch, looked up with `worktrees`) or in the checkout, the worktree and checkout folders (opening in the file manager), the remote (opening in the browser), and a button to filter chats by the repo. Right-clicking a folder or the remote copies it.
 
 Planned: a tool agents call to create drafts (a task written up for you to review and start later).
 

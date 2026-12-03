@@ -1,9 +1,10 @@
 import { useAtomValue } from "jotai"
 import { Plus } from "lucide-react"
 import { useState } from "react"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { useRepos } from "../../repos/useRepos"
 import { DraftSection } from "../draftSetup/DraftSection"
+import { FilterSuggestion } from "../draftSetup/FilterSuggestion"
 import { tagFilterAtom } from "../sidebar/tagFilterAtom"
 import { addTag } from "./addTag"
 import { TagChip } from "./TagChip"
@@ -12,7 +13,8 @@ import { TagsDialog } from "./TagsDialog"
 /**
  * The tags a new chat will start with: each as a chip (greyed while
  * they're the organizer's suggestion) and "Add tag". While the sidebar
- * filters by tag, it offers those tags in one click.
+ * filters by tag, it offers those tags in one click; repos the filter picks
+ * are offered with the repos instead (DraftRepos).
  */
 export function DraftTags({
   tags,
@@ -27,10 +29,11 @@ export function DraftTags({
   // Once taken, the filter's suggestion stays gone, so removing one of its tags sticks.
   const [filterTaken, setFilterTaken] = useState(false)
   const filtered = useAtomValue(tagFilterAtom).included
+  const repoSlugs = new Set(useRepos().map((repo) => repo.slug))
 
   const fromFilter = filterTaken
     ? []
-    : filtered.filter((tag) => !tags.includes(tag))
+    : filtered.filter((tag) => !tags.includes(tag) && !repoSlugs.has(tag))
 
   return (
     <DraftSection
@@ -40,19 +43,14 @@ export function DraftTags({
       actions={
         <>
           {fromFilter.length > 0 ? (
-            <Badge
-              variant="outline"
-              render={<button type="button" />}
+            <FilterSuggestion
+              names={fromFilter}
               title="Add the tags you're filtering by"
-              className="cursor-pointer border-dashed text-muted-foreground hover:bg-muted hover:text-foreground"
-              onClick={() => {
+              onTake={() => {
                 setFilterTaken(true)
                 onChange(fromFilter.reduce(addTag, tags))
               }}
-            >
-              <Plus />
-              {fromFilter.join(", ")}
-            </Badge>
+            />
           ) : null}
           <Button
             size="xs"

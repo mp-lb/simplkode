@@ -1,28 +1,16 @@
 import type { SessionLabels } from "@mp-lb/simplcode-app"
 import type { Session } from "@mp-lb/simplcode-sessions"
-import {
-  AlarmClock,
-  Archive,
-  ArchiveRestore,
-  CircleX,
-  Ellipsis,
-  Pencil,
-  Pin,
-  PinOff,
-  Mail,
-  MailOpen,
-  Sun,
-  TriangleAlert,
-} from "lucide-react"
+import { CircleX, Ellipsis, Pencil, TriangleAlert } from "lucide-react"
 import type { HTMLAttributes } from "react"
 import { cn } from "@/lib/utils"
 import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu"
+import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
@@ -30,14 +18,13 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import { callSessions } from "../../server/callSessions"
-import { useSessionsConnection } from "../../server/useSessionsConnection"
 import { formatWake } from "./formatWake"
 import { isSnoozed } from "./isSnoozed"
 import { isUnread } from "./isUnread"
 import type { RowRepo } from "./RowRepo"
 import { RowTitle } from "./RowTitle"
-import { snoozeChoices } from "./snoozeChoices"
+import { contextKit, dropdownKit } from "./menuKits"
+import { SessionMenuItems } from "./SessionMenuItems"
 import { Spinner } from "@/components/Spinner"
 
 /**
@@ -72,38 +59,18 @@ export function SessionRow({
     readonly dragged: boolean
   }
 }) {
-  const connection = useSessionsConnection()
   const snoozed = isSnoozed(labels, now)
-  const archived = labels?.archived === true
-  const pinned = labels?.pinnedAt != null
   const unread = isUnread(session, labels)
 
-  const snooze = (until: Date | null) => {
-    if (connection)
-      void callSessions(
-        connection.app.snooze({
-          id: session.id,
-          until: until?.toISOString() ?? null,
-        })
-      )
-  }
-
-  const markRead = (read: boolean) => {
-    if (connection)
-      void callSessions(connection.app.markRead({ id: session.id, read }))
-  }
-
-  const pin = (value: boolean) => {
-    if (connection)
-      void callSessions(connection.app.pin({ id: session.id, pinned: value }))
-  }
-
-  const archive = (value: boolean) => {
-    if (connection)
-      void callSessions(
-        connection.app.archive({ id: session.id, archived: value })
-      )
-  }
+  const menuItems = (kit: typeof dropdownKit) => (
+    <SessionMenuItems
+      kit={kit}
+      session={session}
+      labels={labels}
+      now={now}
+      onArchive={onArchive}
+    />
+  )
 
   return (
     <SidebarMenuItem
@@ -118,48 +85,58 @@ export function SessionRow({
         drag?.edge === "below" && "after:-bottom-px"
       )}
     >
-      <SidebarMenuButton
-        isActive={selected}
-        onClick={onSelect}
-        // The selected chat shows only by its background: no outline (it's
-        // also the focused row, so the background shows focus too). Taller
-        // than a plain menu row, for its tags under the title.
-        className={cn(
-          "h-12 focus-visible:ring-0 data-active:font-normal",
-          // Room for a snooze's wake time, so the title shortens instead of
-          // running under it.
-          snoozed && "pr-20!"
-        )}
-      >
-        <RowTitle
-          title={session.title}
-          repos={repos}
-          tags={labels?.tags ?? []}
-          leading={
-            <>
-              {/* Needing the user: a dot while it waits on them, a smaller
+      {/* Right-click anywhere on the row for the same menu as its "…". */}
+      <ContextMenu>
+        <ContextMenuTrigger
+          render={
+            <SidebarMenuButton
+              isActive={selected}
+              onClick={onSelect}
+              // The selected chat shows only by its background: no outline (it's
+              // also the focused row, so the background shows focus too). Taller
+              // than a plain menu row, for its tags under the title.
+              className={cn(
+                "h-12 focus-visible:ring-0 data-active:font-normal",
+                // Room for a snooze's wake time, so the title shortens instead of
+                // running under it.
+                snoozed && "pr-20!"
+              )}
+            >
+              <RowTitle
+                title={session.title}
+                repos={repos}
+                tags={labels?.tags ?? []}
+                leading={
+                  <>
+                    {/* Needing the user: a dot while it waits on them, a smaller
                   one while its last reply is unread. */}
-              {session.status === "waiting" ? (
-                <span
-                  aria-label="Waiting for you"
-                  className="size-2 shrink-0 rounded-full bg-primary"
-                />
-              ) : unread ? (
-                <span
-                  aria-label="Unread"
-                  className="size-1.5 shrink-0 rounded-full bg-primary"
-                />
-              ) : null}
-              {hasDraft ? (
-                <Pencil
-                  aria-label="Reply drafted"
-                  className="size-3.5! shrink-0 text-muted-foreground"
-                />
-              ) : null}
-            </>
+                    {session.status === "waiting" ? (
+                      <span
+                        aria-label="Waiting for you"
+                        className="size-2 shrink-0 rounded-full bg-primary"
+                      />
+                    ) : unread ? (
+                      <span
+                        aria-label="Unread"
+                        className="size-1.5 shrink-0 rounded-full bg-primary"
+                      />
+                    ) : null}
+                    {hasDraft ? (
+                      <Pencil
+                        aria-label="Reply drafted"
+                        className="size-3.5! shrink-0 text-muted-foreground"
+                      />
+                    ) : null}
+                  </>
+                }
+              />
+            </SidebarMenuButton>
           }
         />
-      </SidebarMenuButton>
+        <ContextMenuContent className="w-48">
+          {menuItems(contextKit)}
+        </ContextMenuContent>
+      </ContextMenu>
       {
         // In the same place as the row's menu button, which takes its place
         // while the pointer is on the row or the menu is open.
@@ -200,58 +177,7 @@ export function SessionRow({
             <Ellipsis />
           </DropdownMenuTrigger>
           <DropdownMenuContent side="right" align="start" className="w-48">
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>Snooze until</DropdownMenuLabel>
-              {snoozeChoices.map((choice) => (
-                <DropdownMenuItem
-                  key={choice.label}
-                  onClick={() => snooze(choice.until(new Date()))}
-                >
-                  <AlarmClock />
-                  {choice.label}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            {snoozed ? (
-              <DropdownMenuItem onClick={() => snooze(null)}>
-                <Sun />
-                Wake now
-              </DropdownMenuItem>
-            ) : null}
-            {unread ? (
-              <DropdownMenuItem onClick={() => markRead(true)}>
-                <MailOpen />
-                Mark as read
-              </DropdownMenuItem>
-            ) : (
-              <DropdownMenuItem onClick={() => markRead(false)}>
-                <Mail />
-                Mark as unread
-              </DropdownMenuItem>
-            )}
-            {pinned ? (
-              <DropdownMenuItem onClick={() => pin(false)}>
-                <PinOff />
-                Unpin
-              </DropdownMenuItem>
-            ) : (
-              <DropdownMenuItem onClick={() => pin(true)}>
-                <Pin />
-                Pin
-              </DropdownMenuItem>
-            )}
-            {archived ? (
-              <DropdownMenuItem onClick={() => archive(false)}>
-                <ArchiveRestore />
-                Unarchive
-              </DropdownMenuItem>
-            ) : (
-              <DropdownMenuItem onClick={onArchive}>
-                <Archive />
-                Archive
-              </DropdownMenuItem>
-            )}
+            {menuItems(dropdownKit)}
           </DropdownMenuContent>
         </DropdownMenu>
       }

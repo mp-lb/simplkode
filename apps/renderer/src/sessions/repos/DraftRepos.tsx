@@ -1,9 +1,13 @@
 import { repoTypeTraits, type RepoId } from "@mp-lb/simplcode-app"
+import { useAtomValue } from "jotai"
 import { Folders } from "lucide-react"
+import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { useRepos } from "../../repos/useRepos"
 import { DraftSection } from "../draftSetup/DraftSection"
+import { FilterSuggestion } from "../draftSetup/FilterSuggestion"
+import { tagFilterAtom } from "../sidebar/tagFilterAtom"
 import { suggestedChip } from "../draftSetup/suggestedChip"
 import { RepoChip } from "./RepoChip"
 import { RepoPicker } from "./RepoPicker"
@@ -13,7 +17,9 @@ import type { RepoSelection } from "./RepoSelection"
  * The repos a new chat will work on: each as a chip, an "Add repo" search,
  * and, once there's one that can have worktrees, whether to work in new
  * worktrees (one that can't is used in place). The chips and the toggle
- * are greyed while they're the organizer's suggestion.
+ * are greyed while they're the organizer's suggestion. While the sidebar
+ * filters by repos (a repo's slug counts as a tag), it offers them in one
+ * click.
  */
 export function DraftRepos({
   selection,
@@ -33,6 +39,13 @@ export function DraftRepos({
   const picked = selection.repoIds.flatMap((id) => byId.get(id) ?? [])
   const canWorktree = picked.some((repo) => repoTypeTraits[repo.type].worktrees)
   const unpicked = repos.filter((repo) => !selection.repoIds.includes(repo.id))
+  // Once taken, the filter's suggestion stays gone, so removing one of its repos sticks.
+  const [filterTaken, setFilterTaken] = useState(false)
+  const filtered = useAtomValue(tagFilterAtom).included
+
+  const fromFilter = filterTaken
+    ? []
+    : unpicked.filter((repo) => filtered.includes(repo.slug))
 
   return (
     <DraftSection
@@ -41,6 +54,19 @@ export function DraftRepos({
       isEmpty={picked.length === 0}
       actions={
         <>
+          {fromFilter.length > 0 ? (
+            <FilterSuggestion
+              names={fromFilter.map((repo) => repo.slug)}
+              title="Add the repos you're filtering by"
+              onTake={() => {
+                setFilterTaken(true)
+                onRepoIdsChange([
+                  ...selection.repoIds,
+                  ...fromFilter.map((repo) => repo.id),
+                ])
+              }}
+            />
+          ) : null}
           {unpicked.length > 0 ? (
             <RepoPicker
               repos={unpicked}
