@@ -18,8 +18,8 @@ export const wizardSteps = [
     Content: ReposStep,
   },
   {
-    id: "organizer",
-    title: "How should we organize your agents?",
+    id: "preparation",
+    title: "How should we prepare your agents?",
     description:
       "Simplcode names and tags each new agent for you, so hundreds of them stay easy to tell apart. Pick a starting point, then make it your own.",
     Content: OrganizerSettings,

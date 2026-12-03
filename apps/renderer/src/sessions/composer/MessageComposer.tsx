@@ -31,10 +31,10 @@ type MessageComposerProps = {
   /** Puts the cursor in the box when it appears, as for a new chat. */
   autoFocus?: boolean
   disabled?: boolean
-  /** Names the send button, as "Kick off" for a new chat; an arrow icon otherwise. */
+  /** Names the send button, as "Launch" for a new chat; an arrow icon otherwise. */
   sendLabel?: string
-  /** The send button's icon beside `sendLabel`; an arrow by default. */
-  sendIcon?: ReactNode
+  /** What `sendLabel` says while sending, if it should change. */
+  sendingLabel?: string
   running?: boolean
   /** Controls beside the attach button, such as the access mode. */
   leadingControls?: ReactNode
@@ -74,7 +74,7 @@ export function MessageComposer({
   autoFocus = false,
   disabled = false,
   sendLabel,
-  sendIcon,
+  sendingLabel,
   running = false,
   leadingControls,
   trailingControls,
@@ -276,11 +276,11 @@ export function MessageComposer({
             aria-busy={sending}
             disabled={!canSend && !sending}
           >
-            {sendLabel}
+            {sending ? (sendingLabel ?? sendLabel) : sendLabel}
             {sending ? (
               <Spinner label="Sending" className="size-4" />
             ) : (
-              (sendIcon ?? <ArrowUp />)
+              <ArrowUp />
             )}
           </Button>
         ) : (

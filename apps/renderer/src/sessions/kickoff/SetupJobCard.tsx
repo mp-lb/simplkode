@@ -10,8 +10,8 @@ import type { SetupJob } from "./SetupJob"
 import { SetupStepRow } from "./SetupStepRow"
 
 const titles: Record<SetupJob["phase"], string> = {
-  running: "Kicking off",
-  failed: "Kick-off failed",
+  running: "Launching",
+  failed: "Launch failed",
   started: "Started",
 }
 
@@ -32,7 +32,7 @@ export function SetupJobCard({
   onRetry: () => void
 }) {
   return (
-    <Card aria-live="polite" aria-label="Kick-off">
+    <Card aria-live="polite" aria-label="Launch">
       <CardHeader>
         <CardTitle>{titles[job.phase]}</CardTitle>
       </CardHeader>

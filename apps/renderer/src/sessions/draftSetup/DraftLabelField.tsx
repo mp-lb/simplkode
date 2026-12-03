@@ -40,7 +40,7 @@ export function DraftLabelField({
       />
       {organizing ? (
         <Sparkles
-          aria-label="Organizing"
+          aria-label="Preparing"
           className="size-4 shrink-0 animate-pulse text-muted-foreground"
         />
       ) : null}

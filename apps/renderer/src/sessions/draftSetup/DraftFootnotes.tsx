@@ -2,8 +2,8 @@ import { useOpenSettings } from "../../settings/useOpenSettings"
 
 /**
  * Good-to-know links under a new chat's message box, kept quiet: for now,
- * one to the organizer's settings, which decide how its suggestions are
- * made.
+ * one to the preparation settings, which decide how new chats are filled
+ * in automatically.
  */
 export function DraftFootnotes() {
   const openSettings = useOpenSettings()
@@ -13,9 +13,9 @@ export function DraftFootnotes() {
       <button
         type="button"
         className="underline underline-offset-2 hover:text-foreground"
-        onClick={() => openSettings("organization")}
+        onClick={() => openSettings("preparation")}
       >
-        Change how suggestions are made
+        Change how agents are prepared
       </button>
     </div>
   )

@@ -66,7 +66,7 @@ export function OrganizerSettings() {
         onPick={(paragraph) => commit(joinInstructions(labels, paragraph))}
       />
       <Textarea
-        aria-label="Organizer instructions"
+        aria-label="Preparation instructions"
         className="min-h-40 font-mono"
         maxLength={ORGANIZER_INSTRUCTIONS_MAX_LENGTH}
         placeholder="Leave blank for plain labels, tagged only with tags you already use."

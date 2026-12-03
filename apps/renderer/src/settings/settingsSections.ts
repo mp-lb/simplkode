@@ -29,8 +29,8 @@ export const settingsSections = [
     Content: KeyboardSettings,
   },
   {
-    id: "organization",
-    label: "Organization",
+    id: "preparation",
+    label: "Preparation",
     icon: Tags,
     Content: OrganizerSettings,
   },

@@ -6,7 +6,6 @@ import type {
   SessionId,
 } from "@mp-lb/simplcode-sessions"
 import { useAtom } from "jotai"
-import { Check } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { useSessionsConnection } from "../server/useSessionsConnection"
 import { AccessPicker } from "./access/AccessPicker"
@@ -45,11 +44,11 @@ const confirmAll = (setup: DraftSetup, label: string) =>
  * A new chat being set up: its label, repos, tags and message. Its first
  * edit makes it a draft, kept until its session starts. As the message is
  * written, the organizer picks the label, repos, tags and worktrees the
- * user hasn't set (greyed until they take them over). Kicking off before
- * the organizer has caught up waits for it ("Organizing"), puts its picks
- * on the page, and asks to confirm them with the same button ("Confirm");
- * otherwise it kicks off at once. A chat needs a label: without one, the
- * label field asks for it. Then the draft locks and the kick-off shows under it: its repos get ready, and
+ * user hasn't set (greyed until they take them over). This is preparation.
+ * A chat needs a label: until it has one, the button says "Prepare", and
+ * clicking it waits for preparation to catch up ("Preparing"), then asks
+ * for a label in the label field if there's still none. With a label it
+ * says "Launch", and launches. Then the draft locks and the kick-off shows under it: its repos get ready, and
  * only then does the session start; once it has, this opens it. A model
  * or access level picked here is kept with the draft, and becomes the
  * default for new chats only if the user says so.
@@ -101,12 +100,6 @@ export function DraftComposer({
     notes: saved?.notes ?? "",
     pinned: saved?.pinned ?? false,
   }))
-
-  // Kicking off before the organizer caught up: waiting for it, then
-  // showing its picks for the user to confirm with the same button.
-  const [kickoffStep, setKickoffStep] = useState<
-    "ready" | "organizing" | "confirm"
-  >("ready")
 
   const [labelMissing, setLabelMissing] = useState(false)
   const labelRef = useRef<HTMLInputElement>(null)
@@ -230,14 +223,9 @@ export function DraftComposer({
                 : "What should we work on?"
           }
           disabled={!connection || !model || job !== undefined}
-          sendLabel={
-            kickoffStep === "organizing"
-              ? "Organizing"
-              : kickoffStep === "confirm"
-                ? "Confirm"
-                : "Kick off"
-          }
-          sendIcon={kickoffStep === "confirm" ? <Check /> : undefined}
+          // Clicked without a label, it waits on preparation as it sends.
+          sendLabel={setup.label?.trim() ? "Launch" : "Prepare"}
+          sendingLabel="Preparing"
           trailingControls={
             <>
               <AccessPicker
@@ -261,8 +249,6 @@ export function DraftComposer({
             </>
           }
           onEdit={(edit) => {
-            // A changed message has to be organized (and confirmed) again.
-            if (edit.text !== text) setKickoffStep("ready")
             setText(edit.text)
             saveEdit(edit)
           }}
@@ -272,26 +258,20 @@ export function DraftComposer({
             // The draft keeps what was typed until its session starts.
             flush()
 
-            // Too early: wait for the organizer, then let the user check its picks.
-            if (kickoffStep !== "confirm" && organizer.busy) {
-              setKickoffStep("organizing")
+            // "Prepare": wait for preparation to pick a label, which turns
+            // the button into "Launch"; ask for one if it can't.
+            if (!current().label?.trim()) {
               await organizer.settle()
-              setKickoffStep("confirm")
+
+              if (!current().label?.trim()) {
+                setLabelMissing(true)
+                labelRef.current?.focus()
+              }
 
               return false
             }
 
-            setKickoffStep("ready")
-            const label = current().label?.trim()
-
-            if (!label) {
-              setLabelMissing(true)
-              labelRef.current?.focus()
-
-              return false
-            }
-
-            kickOffWith(label, { text, attachments })
+            kickOffWith(current().label!.trim(), { text, attachments })
 
             return false
           }}
