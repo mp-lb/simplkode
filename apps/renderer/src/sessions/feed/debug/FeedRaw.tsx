@@ -20,7 +20,10 @@ export function FeedRaw({ transcript }: FeedProps) {
           value={row}
         />
       ))}
-      <DebugLog label="runs, attempts, nodes, plans" value={structure} />
+      <DebugLog
+        label="thread, runs, attempts, nodes, plans, provider records"
+        value={structure}
+      />
     </>
   )
 }

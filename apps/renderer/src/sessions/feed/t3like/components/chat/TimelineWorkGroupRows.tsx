@@ -2,14 +2,15 @@ import { tickTextContent } from "~/lib/tickTextContent";
 import { observeVisibleAnimation } from "../../lib/visibleAnimation";
 import { T } from "gt-react";
 import { Minimize2Icon } from "lucide-react";
-import type { TimelineRow } from "../../rows/TimelineRow";
+import { type MessagesTimelineRow as TimelineRow } from "./MessagesTimeline.logic";
 import { ActivityShimmerOverlay } from "./TimelineRowParts";
 import { formatWorkingTimerNow } from "./TimelineWorkGroupRows.logic";
 
 // Modified from T3 Code: only the working row so far. Work groups, the live
 // thinking row and their disclosure come in later slices of the feed port.
 // Worktree setup is cut (sessions have no worktrees), and the row's own
-// `compacting` flag is the only compaction signal until the transcript has one.
+// `compacting` flag is the only compaction signal until the row context
+// (timelineRowContext.ts, which names `TimelineRow`) is ported.
 
 function WorkingTimer({ createdAt }: { createdAt: string }) {
   return (
