@@ -50,12 +50,6 @@ export const shortcuts = {
     area: "app",
     bindings: { pro: { keys: "mod+comma" }, simple: { keys: "mod+comma" } },
   },
-  toggleDarkMode: {
-    description: "Switch between light and dark",
-    area: "app",
-    bindings: { pro: { keys: "d" } },
-    whileTyping: false,
-  },
   nextChat: {
     description: "Next chat",
     area: "chats",
