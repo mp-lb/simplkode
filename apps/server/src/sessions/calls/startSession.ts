@@ -15,11 +15,14 @@ import { accessToRuntimeMode } from "../translate/accessToRuntimeMode.ts";
 import { firstLine } from "../translate/firstLine.ts";
 import { toModelSelection } from "../translate/toModelSelection.ts";
 import { refusePlanCommand } from "./refusePlanCommand.ts";
+import { refuseRelativeFolders } from "./refuseRelativeFolders.ts";
 import { resolveAttachments } from "./resolveAttachments.ts";
 
 /**
  * Starts a session in its own chat folder (see chats/createChatFolder.ts),
- * with any instructions written where its agent reads them.
+ * with any instructions written where its agent reads them. Its `folders`
+ * are recorded there too, and become its agent's extra working folders on
+ * every turn (see engine/providerSessions/RuntimePolicy.ts).
  */
 export const startSession = (
   deps: SessionsDeps,
@@ -28,11 +31,13 @@ export const startSession = (
     readonly model: ModelChoice;
     readonly access?: Access | undefined;
     readonly instructions?: string | undefined;
+    readonly folders?: ReadonlyArray<string> | undefined;
     readonly title?: string | undefined;
   },
 ) =>
   Effect.gen(function* () {
     yield* refusePlanCommand(input.prompt);
+    yield* refuseRelativeFolders(input.folders);
     const attachments = yield* resolveAttachments(
       deps,
       input.prompt.attachments,
@@ -44,6 +49,7 @@ export const startSession = (
       provider: input.model.provider,
       sessionId: SessionId.make(threadId),
       createdAt: new Date().toISOString(),
+      folders: input.folders,
     });
     if (input.instructions?.trim())
       yield* writeInstructions(folder, input.instructions);

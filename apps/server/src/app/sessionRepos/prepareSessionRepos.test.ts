@@ -66,6 +66,7 @@ describe("prepareSessionRepos", () => {
     expect(outputOf(events)).toContain("oops");
     expect(existsSync(worktree)).toBe(true);
     expect(ready.prepared.instructions).toContain(worktree);
+    expect(ready.prepared.folders).toEqual([worktree]);
   });
 
   it("cleans up the worktree and its branch when the setup command fails", async () => {
@@ -112,6 +113,7 @@ describe("prepareSessionRepos", () => {
     const ready = events.at(-1);
     if (ready?._tag !== "ready") throw new Error("not ready");
     expect(ready.prepared.repos).toEqual([{ id: repo.id, worktree: null }]);
+    expect(ready.prepared.folders).toEqual([repo.localPath]);
   });
 
   it("fails without making anything when a repo is gone", async () => {

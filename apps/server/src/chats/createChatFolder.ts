@@ -8,11 +8,12 @@ import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 
 /** The version of `chat.json`'s shape. Raise it when the shape changes. */
-const CHAT_FILE_VERSION = 1;
+const CHAT_FILE_VERSION = 2;
 
 /**
  * Makes a chat's folder, `chats/<provider>/<session id>/`:
- * - `chat.json`: what the chat is (written once);
+ * - `chat.json`: what the chat is (written once), including the folders
+ *   it works in besides its own (see `readChatFolders`);
  * - `work/`: the agent's working folder;
  * - `attachments/`: what was sent in the chat;
  * - `claude.jsonl`: for Claude, a link to Claude's own transcript.
@@ -23,6 +24,8 @@ export const createChatFolder = (input: {
   readonly provider: ProviderId;
   readonly sessionId: SessionId;
   readonly createdAt: string;
+  /** Absolute paths the agent works in besides its own folder: the chat's repos. */
+  readonly folders?: ReadonlyArray<string> | undefined;
 }) =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
@@ -42,6 +45,7 @@ export const createChatFolder = (input: {
           id: input.sessionId,
           provider: input.provider,
           createdAt: input.createdAt,
+          folders: input.folders ?? [],
         },
         null,
         2,

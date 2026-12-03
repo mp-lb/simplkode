@@ -90,7 +90,8 @@ async function prepare(
 /**
  * Kicks off a draft: the server gets its repos ready (worktrees and setup
  * commands), reporting each step, and only then does the session start,
- * with instructions saying where the repos are, and get the draft's labels.
+ * working in the repos' folders, with instructions saying where they are,
+ * and get the draft's labels.
  * Gives the new session, or null if a step failed or it was cancelled.
  */
 export async function runKickoff(
@@ -112,6 +113,7 @@ export async function runKickoff(
       access: input.access,
       title: input.label,
       ...(prepared.instructions ? { instructions: prepared.instructions } : {}),
+      ...(prepared.folders.length > 0 ? { folders: prepared.folders } : {}),
     })
   )
 

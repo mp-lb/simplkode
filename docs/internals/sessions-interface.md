@@ -60,17 +60,20 @@ Why: T3 Code snapshotted the folder after every turn into hidden git refs, which
 
 ### Permissions follow Claude Code
 
-Claude Code is the reference. Its full-access mode can write anywhere on the machine, and so can Simplcode's by default. Permissions are two separate settings:
+Claude Code is the reference. Its full-access mode can write anywhere on the machine, and so can Simplcode's by default.
 
-- **Access:** how much the agent asks before acting (`ask`, `edits`, `auto` or `full`).
-- **Scope** (planned): where the agent may change things:
-  - the whole system (the default);
-  - the repos folder;
-  - chosen folders.
+A session works in its own folder plus its **folders** (`start`'s `folders`: for the app, the chat's repos). The harness treats them all as its workspace, the way Claude Code treats its working directory and `--add-dir` folders. Picking repos means "work here". There's no separate setting to fence the agent in: the **access** level decides how much it asks, and what it asks about depends on whether a change is inside the workspace:
 
-Scope fences writes, not reads, because agents need to read docs, configs and other projects. It's a hard fence: a write outside scope is refused even under `ask`. Access only decides prompting inside the fence.
+| Access  | Inside its folder and the chat's repos                         | Elsewhere on the machine                       |
+| ------- | -------------------------------------------------------------- | ---------------------------------------------- |
+| `ask`   | Asks before edits and commands.                                | Asks before edits and commands.                |
+| `edits` | File edits go through; commands ask.                           | File edits ask; commands ask.                  |
+| `auto`  | The provider approves routine actions and asks about the rest. | The same; the provider decides what's routine. |
+| `full`  | Never asks.                                                    | Never asks.                                    |
 
-Each provider declares which access levels and scopes it can enforce, and clients only offer those. Claude can enforce all three scopes: it blocks writes outside the working folders in its file tools, and runs shell commands in its sandbox. Other providers may offer only the whole system.
+Reading is never limited, because agents need to read docs, configs and other projects. A chat with no repos works in its own folder alone, so under `edits` an edit anywhere else asks.
+
+The folders reach providers as the workspace's extra roots (`workspace.extraRoots` in the runtime policy): Claude gets them as additional directories, OpenCode allows them as its own (its `edit` rule still decides whether edits ask) and Antigravity counts changes there as inside the workspace. Under `edits`, Claude's shell commands still ask, but a command that's approved can write anywhere; Claude's sandbox could hold commands to the workspace too (see [Known limits](#known-limits)).
 
 ### The repos folder (planned)
 
@@ -94,26 +97,26 @@ Simplicity wins over parity: Simplcode leans on what each harness does natively,
 
 ## The calls
 
-| Call            | What it does                                                                                                                                                                                |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `start`         | Starts a session from `{ prompt, model, access?, instructions?, title? }` and returns its id. Instructions go to its working folder. Its title is `title`, or else the prompt's first line. |
-| `import`        | Starts a session from an existing Claude conversation; see [Importing](#importing).                                                                                                         |
-| `send`          | Sends a follow-up prompt; while the agent works, it steers it, or queues it with `delivery: "queue"`.                                                                                       |
-| `unqueue`       | Removes a queued prompt without sending it.                                                                                                                                                 |
-| `sendNow`       | Sends a queued prompt now: into the current turn, or as a new turn when there's none.                                                                                                       |
-| `stop`          | Stops the agent's current work. The session stays open.                                                                                                                                     |
-| `respond`       | Answers an approval or the agent's questions.                                                                                                                                               |
-| `answerSecret`  | Answers or declines a secret the agent asked for in a card; see [Secrets](#secrets).                                                                                                        |
-| `update`        | Changes the model or access level from the next turn, or renames the session (`title`, at most 120 characters).                                                                             |
-| `list`          | A live list of every top-level session. Subagent sessions stay out.                                                                                                                         |
-| `watch`         | A live transcript: a snapshot, then each change. `applyTranscriptEvent` folds them.                                                                                                         |
-| `watchFeed`     | What the T3-like feed is built from, live, in the engine's own types; see [t3-port.md](t3-port.md).                                                                                         |
-| `providers`     | A live list of the providers on this machine and their models.                                                                                                                              |
-| `prepareUpload` | Prepares an attachment; the client then POSTs its bytes to the returned URL. Prepared uploads are kept across restarts until sent.                                                          |
-| `fileUrl`       | A short-lived URL for an image or video on this machine, such as a screenshot an agent mentions by path. Other files are refused.                                                           |
-| `ask`           | Asks a model a one-off question outside any session and returns its JSON answer, held to a JSON Schema where the provider can be.                                                           |
+| Call            | What it does                                                                                                                                                                                                                                                                                             |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `start`         | Starts a session from `{ prompt, model, access?, instructions?, folders?, title? }` and returns its id. Instructions go to its working folder; `folders` (absolute paths) join its workspace, see [Permissions](#permissions-follow-claude-code). Its title is `title`, or else the prompt's first line. |
+| `import`        | Starts a session from an existing Claude conversation; see [Importing](#importing).                                                                                                                                                                                                                      |
+| `send`          | Sends a follow-up prompt; while the agent works, it steers it, or queues it with `delivery: "queue"`.                                                                                                                                                                                                    |
+| `unqueue`       | Removes a queued prompt without sending it.                                                                                                                                                                                                                                                              |
+| `sendNow`       | Sends a queued prompt now: into the current turn, or as a new turn when there's none.                                                                                                                                                                                                                    |
+| `stop`          | Stops the agent's current work. The session stays open.                                                                                                                                                                                                                                                  |
+| `respond`       | Answers an approval or the agent's questions.                                                                                                                                                                                                                                                            |
+| `answerSecret`  | Answers or declines a secret the agent asked for in a card; see [Secrets](#secrets).                                                                                                                                                                                                                     |
+| `update`        | Changes the model or access level from the next turn, or renames the session (`title`, at most 120 characters).                                                                                                                                                                                          |
+| `list`          | A live list of every top-level session. Subagent sessions stay out.                                                                                                                                                                                                                                      |
+| `watch`         | A live transcript: a snapshot, then each change. `applyTranscriptEvent` folds them.                                                                                                                                                                                                                      |
+| `watchFeed`     | What the T3-like feed is built from, live, in the engine's own types; see [t3-port.md](t3-port.md).                                                                                                                                                                                                      |
+| `providers`     | A live list of the providers on this machine and their models.                                                                                                                                                                                                                                           |
+| `prepareUpload` | Prepares an attachment; the client then POSTs its bytes to the returned URL. Prepared uploads are kept across restarts until sent.                                                                                                                                                                       |
+| `fileUrl`       | A short-lived URL for an image or video on this machine, such as a screenshot an agent mentions by path. Other files are refused.                                                                                                                                                                        |
+| `ask`           | Asks a model a one-off question outside any session and returns its JSON answer, held to a JSON Schema where the provider can be.                                                                                                                                                                        |
 
-Planned: `delete` stops a session and removes it with its subagents, the engine's records and the provider's saved files. `start` and `update` take optional `scope` and `folders`, sessions report them, and providers list the scopes they support. Providers also get calls to sign in and out, report usage limits, and install or update their CLI. A call rewinds a session to an earlier message, optionally restoring files where the provider can, and providers say whether they can restore files.
+Planned: `delete` stops a session and removes it with its subagents, the engine's records and the provider's saved files. Sessions report their folders. Providers also get calls to sign in and out, report usage limits, and install or update their CLI. A call rewinds a session to an earlier message, optionally restoring files where the provider can, and providers say whether they can restore files.
 
 The protocol is an Effect RPC group, `SessionsRpcs`, so the server and every client share one typed definition. `makeSessionsClient(sessionsSocketUrl({ httpBaseUrl, bearerToken }))` gives a typed client (`client.start(...)`, `client.watch(...)`) that reconnects on its own.
 
@@ -122,8 +125,7 @@ The protocol is an Effect RPC group, `SessionsRpcs`, so the server and every cli
 - **Prompt:** text plus uploaded attachment ids.
 - **Model:** `{ provider, model }`, such as `{ provider: "claude", model: "claude-opus-5-5" }`.
 - **Access:** `ask`, `edits`, `auto` or `full`.
-- **Scope** (planned): the whole system, the repos folder, or chosen folders.
-- **Folders** (planned): optional absolute paths the agent works in. They're required only when the scope is chosen folders.
+- **Folders:** optional absolute paths the agent works in besides its own folder, such as the chat's repos. Its harness treats them as its workspace.
 - **Transcript:** the session summary, its entries (`user`, `assistant`, `thinking`, `tool`, `notice`), the requests the agent is waiting on (`approval` or `questions`) and its queue (prompts waiting for the current turn to end, next first).
 - **Subagent session:** a session another session started. Its `Session` has `parentId` (its parent's id; null for a top-level session) and `takesMessages` (false for a harness's own subagent, true for a delegated one). In the parent's transcript, a subagent is a `tool` entry of kind `agent` whose `childSessionId` names the subagent's session.
 
@@ -148,7 +150,7 @@ Subagent sessions use the same calls as any session, with these differences:
 
 ## Folders
 
-Every agent CLI needs a working folder, so each session gets one inside its chat folder (see [Where state lives](#where-state-lives)). `start` creates the chat folder, then launches the session's thread straight into its `work/` folder: the thread and its first run are created in one engine command, with no preparation step. `start`'s optional `instructions` are written there as `AGENTS.md` and `CLAUDE.md` (`chats/writeInstructions.ts`), the files agent harnesses read standing instructions from, so they reach the agent without being part of the prompt. The app uses them to say which repos a chat works on and where (see [Repos in a new chat](app.md#repos-in-a-new-chat)). Until scope and folders are built, that's how an agent learns where to work.
+Every agent CLI needs a working folder, so each session gets one inside its chat folder (see [Where state lives](#where-state-lives)). `start` creates the chat folder, then launches the session's thread straight into its `work/` folder: the thread and its first run are created in one engine command, with no preparation step. `start`'s optional `instructions` are written there as `AGENTS.md` and `CLAUDE.md` (`chats/writeInstructions.ts`), the files agent harnesses read standing instructions from, so they reach the agent without being part of the prompt. The app uses them to say which repos a chat works on and where (see [Repos in a new chat](app.md#repos-in-a-new-chat)), and passes the same repos as `folders`. Those are recorded in the chat's `chat.json`; on every turn the engine's runtime policy (`engine/providerSessions/RuntimePolicy.ts`) reads them back (`chats/readChatFolders.ts`) and hands them to the provider, so they apply from the first turn and after restarts and resumes. Delegated subagents run in their parent's folder, so they share its repos. The chat's own folder stays the agent's working directory.
 
 ## Where state lives
 
@@ -161,7 +163,7 @@ Everything about chats lives in one data folder: `~/Documents/Simplcode` for the
   chats/
     claude/
       <session id>/
-        chat.json           what the chat is: version, id, provider, created time (written once)
+        chat.json           what the chat is: version, id, provider, created time, folders (written once)
         claude.jsonl        a link to Claude's own transcript
         attachments/        what was sent in the chat
         work/               the agent's working folder
@@ -206,4 +208,6 @@ Providers plug in beneath the engine through one contract, defined in `packages/
 - Antigravity doesn't get the tool server yet, so its agents can't delegate or ask for secrets. T3 attached it through the Agent Client Protocol's MCP support, which Simplcode's ACP adapter no longer has.
 
 - A transcript shows a thread's most recent history window, as T3's own snapshots do.
-- Under `full` access an agent can write anywhere your user account can, until scope is built.
+- Under `full` access an agent can write anywhere your user account can.
+- Under `edits`, Claude asks before shell commands, but an approved command (`echo > file`) can write outside the workspace. Claude's sandbox would hold commands to the workspace; it isn't on yet.
+- A session's folders are set when it starts; `update` can't change them yet.

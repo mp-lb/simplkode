@@ -1,10 +1,11 @@
 // Simplcode dev tool (not from T3 Code): runs real sessions through the
-// sessions interface covering an image attachment, an approval, a question,
-// stopping, a harness's own subagent (and stopping one), a delegated subagent
-// and resuming a session after a server restart, and exits non-zero if any of
-// them misbehaves. It also restarts the server mid-turn and checks the turn
-// carries on, checks the app's session labels (snooze, archive, pin, notes), drafts,
-// uploads and import records are kept, and imports a Claude conversation into a new
+// sessions interface covering an image attachment, an approval, a chat's
+// repos as its agent's working folders, a question, stopping, a harness's own
+// subagent (and stopping one), a delegated subagent and resuming a session
+// after a server restart, and exits non-zero if any of them misbehaves. It
+// also restarts the server mid-turn and checks the turn carries on, checks
+// the app's session labels (snooze, archive, pin, notes), drafts, uploads and
+// import records are kept, and imports a Claude conversation into a new
 // session that carries it on, and serves an image on disk to clients.
 //
 //   pnpm --filter @mp-lb/simplcode-server e2e [provider] [model]
@@ -1061,6 +1062,100 @@ const localImage = (client: SessionsClient, _model: ModelChoice) =>
     yield* check("other files are refused", refused, "notes.txt got a URL");
   });
 
+/**
+ * Writes `file` with the agent's file tool under `edits` access, and says
+ * whether it asked first. An approval is denied, so nothing is written then.
+ */
+const editAsks = (
+  client: SessionsClient,
+  model: ModelChoice,
+  file: string,
+  folders?: ReadonlyArray<string>,
+) =>
+  Effect.gen(function* () {
+    const id = yield* client.start({
+      prompt: {
+        text: `Use your file writing tool (not a shell command) to create the file ${file} containing exactly: hello. Don't try any other way if it's refused. Then reply with exactly: done`,
+        attachments: [],
+      },
+      model,
+      access: "edits",
+      ...(folders === undefined ? {} : { folders }),
+    });
+    const waiting = yield* followSession(
+      client,
+      id,
+      (t) => t.requests.length > 0 || isFinished(t),
+    );
+    const request = waiting.requests[0];
+    if (request?.type === "approval") {
+      yield* client.respond({
+        id,
+        requestId: request.id,
+        response: { type: "approval", decision: "deny" },
+      });
+      yield* followSession(client, id, isFinished);
+    }
+    return { id, asked: request?.type === "approval" };
+  });
+
+// A chat's repos are its agent's working folders: under `edits`, edits there
+// go through without asking, and edits outside the chat and its repos ask.
+const repoFolders = (client: SessionsClient, model: ModelChoice) =>
+  Effect.gen(function* () {
+    console.log("\n# repo folders");
+    const repo = mkdtempSync(join(tmpdir(), "simplcode-repo-"));
+    const outside = mkdtempSync(join(tmpdir(), "simplcode-outside-"));
+
+    const inRepo = yield* editAsks(client, model, join(repo, "inside.txt"), [
+      repo,
+    ]);
+    const chatFile = join(
+      home,
+      "userdata",
+      "chats",
+      model.provider,
+      inRepo.id,
+      "chat.json",
+    );
+    yield* check(
+      "chat.json records the chat's folders",
+      JSON.stringify(JSON.parse(readFileSync(chatFile, "utf8")).folders) ===
+        JSON.stringify([repo]),
+      readFileSync(chatFile, "utf8"),
+    );
+    yield* check("an edit in a repo doesn't ask", !inRepo.asked, "it asked");
+    yield* check(
+      "the edit in the repo was made",
+      existsSync(join(repo, "inside.txt")),
+      readdirSync(repo).join(", "),
+    );
+
+    const elsewhere = yield* editAsks(
+      client,
+      model,
+      join(outside, "outside.txt"),
+      [repo],
+    );
+    yield* check(
+      "an edit outside the chat and its repos asks",
+      elsewhere.asked,
+      "it didn't ask",
+    );
+    yield* check(
+      "a denied edit outside isn't made",
+      !existsSync(join(outside, "outside.txt")),
+      "outside.txt exists",
+    );
+
+    const noRepos = yield* editAsks(client, model, join(repo, "no-repos.txt"));
+    yield* check(
+      "without repos, an edit in that folder asks",
+      noRepos.asked,
+      "it didn't ask",
+    );
+  });
+
 const program = Effect.gen(function* () {
   const client = yield* makeSessionsClient(
     sessionsSocketUrl({
@@ -1073,6 +1168,7 @@ const program = Effect.gen(function* () {
   for (const scenario of [
     imageAttachment,
     approval,
+    repoFolders,
     question,
     stop,
     subagent,

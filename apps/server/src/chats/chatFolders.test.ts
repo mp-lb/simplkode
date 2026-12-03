@@ -43,10 +43,11 @@ describe("chat folders", () => {
         NodeFS.readFileSync(NodePath.join(folder, "chat.json"), "utf8"),
       ),
     ).toEqual({
-      version: 1,
+      version: 2,
       id: sessionId,
       provider: "claude",
       createdAt: "2026-11-30T09:00:00.000Z",
+      folders: [],
     });
     expect(NodeFS.readlinkSync(NodePath.join(folder, "claude.jsonl"))).toMatch(
       new RegExp(

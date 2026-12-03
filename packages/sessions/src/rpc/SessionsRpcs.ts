@@ -37,6 +37,13 @@ export const SessionsRpcs = RpcGroup.make(
        * agent harnesses read for themselves.
        */
       instructions: Schema.optional(Schema.String),
+      /**
+       * Absolute paths of folders the agent works in besides its own (say,
+       * the repos it works on). Its harness treats them as part of its
+       * workspace: under `edits`, file edits there go through without
+       * asking, while edits elsewhere ask. Reading is never limited to them.
+       */
+      folders: Schema.optional(Schema.Array(Schema.String)),
       /** Its title; the start of the prompt when left out. */
       title: Schema.optional(Schema.NonEmptyString),
     },
