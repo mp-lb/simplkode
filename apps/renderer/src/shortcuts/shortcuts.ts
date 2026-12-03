@@ -76,6 +76,11 @@ export const shortcuts = {
     area: "chats",
     bindings: { pro: { keys: "mod+bracketright" } },
   },
+  nextAttention: {
+    description: "Next chat needing attention",
+    area: "chats",
+    bindings: { pro: { keys: "mod+y" } },
+  },
   nextSection: {
     description: "Next section",
     area: "chats",

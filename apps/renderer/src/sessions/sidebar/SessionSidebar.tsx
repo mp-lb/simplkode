@@ -239,7 +239,10 @@ export function SessionSidebar({
 
   // The sections the keys move through: open ones, so stepping never opens
   // a collapsed one (Archived can hold hundreds of chats).
-  const openShown = () => shown.filter(({ id }) => isOpen(id))
+  // Not Needs attention: a chat there leaves it once opened, so stepping
+  // quickly through it would skip about; mod+y reaches it instead.
+  const openShown = () =>
+    shown.filter(({ id }) => id !== "attention" && isOpen(id))
 
   // A new tag filter is a new list: the selection starts afresh in it,
   // rather than staying on a chat the filter may hide.
@@ -337,6 +340,12 @@ export function SessionSidebar({
   useSidebarShortcuts({
     stepChat: (step) => {
       const next = stepChat(listed(), selected, step)
+      if (next) selectByKey(next)
+    },
+    // The first chat needing attention other than the selected one, open or
+    // collapsed.
+    nextAttention: () => {
+      const next = rows("attention").find((id) => id !== selected)
       if (next) selectByKey(next)
     },
     jumpChat: (end) => {

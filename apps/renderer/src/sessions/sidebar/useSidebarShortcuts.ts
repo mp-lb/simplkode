@@ -8,7 +8,7 @@ const notInDialog = {
 
 /**
  * The chats' shortcuts: moving between chats and sections, jumping to the
- * first or last chat,
+ * first or last chat or to one needing attention,
  * collapsing or expanding the selected chat's section, archiving,
  * pinning or tagging the selected chat, and cycling or picking the tag filter. Each takes a modifier, so they work
  * while typing in the message box.
@@ -16,6 +16,7 @@ const notInDialog = {
 export function useSidebarShortcuts(actions: {
   stepChat: (step: 1 | -1) => void
   jumpChat: (end: "first" | "last") => void
+  nextAttention: () => void
   stepSection: (step: 1 | -1) => void
   toggleSection: () => void
   archive: () => void
@@ -30,6 +31,7 @@ export function useSidebarShortcuts(actions: {
 }) {
   useShortcut("nextChat", () => actions.stepChat(1), notInDialog)
   useShortcut("previousChat", () => actions.stepChat(-1), notInDialog)
+  useShortcut("nextAttention", actions.nextAttention, notInDialog)
   useShortcut("firstChat", () => actions.jumpChat("first"), notInDialog)
   useShortcut("lastChat", () => actions.jumpChat("last"), notInDialog)
   useShortcut("nextSection", () => actions.stepSection(1), notInDialog)
