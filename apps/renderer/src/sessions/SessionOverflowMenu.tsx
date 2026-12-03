@@ -3,23 +3,19 @@ import { Ellipsis } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { feedViewAtom } from "./feed/feedViewAtom"
 import { type FeedView, feedViews } from "./feed/feedViews"
-import { scrollDebugAtom } from "./scroll/scrollDebugAtom"
 
-/** The session header's last button: less common options, such as the feed and debug overlays. */
+/** The session header's last button: less common options, such as the feed. */
 export function SessionOverflowMenu() {
   const [view, setView] = useAtom(feedViewAtom)
-  const [scrollDebug, setScrollDebug] = useAtom(scrollDebugAtom)
 
   return (
     <DropdownMenu>
@@ -46,16 +42,6 @@ export function SessionOverflowMenu() {
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuRadioGroup>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>Debug</DropdownMenuLabel>
-          <DropdownMenuCheckboxItem
-            checked={scrollDebug}
-            onCheckedChange={setScrollDebug}
-          >
-            Scroll follow
-          </DropdownMenuCheckboxItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>

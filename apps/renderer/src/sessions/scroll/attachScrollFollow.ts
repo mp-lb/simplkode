@@ -1,5 +1,4 @@
 import { distanceToBottom } from "./distanceToBottom"
-import type { FollowChange } from "./FollowChange"
 import { nextFollow } from "./nextFollow"
 import type { ScrollPlace } from "./ScrollPlace"
 import { watchScrollIntent } from "./watchScrollIntent"
@@ -9,7 +8,7 @@ type ScrollFollowOptions = {
   content: HTMLElement
   /** Where to start: at the bottom, or back where the person left it. */
   place: ScrollPlace
-  onFollowChange: (change: FollowChange) => void
+  onFollowChange: (following: boolean) => void
   onPlaceChange: (place: ScrollPlace) => void
 }
 
@@ -40,10 +39,10 @@ export function attachScrollFollow({
   // against this too keeps that growth from counting as the person leaving.
   let settledHeight = viewport.scrollHeight
 
-  const setFollowing = (next: boolean, reason: string) => {
+  const setFollowing = (next: boolean) => {
     if (next === following) return
     following = next
-    onFollowChange({ following: next, reason, at: Date.now() })
+    onFollowChange(next)
   }
 
   const toBottom = () => {
@@ -70,14 +69,7 @@ export function attachScrollFollow({
       distanceToBottom(viewport, settledHeight)
     )
 
-    const next = nextFollow(following, { distance, intent: current })
-    const by = intent.source() ?? "the app or a layout change"
-    setFollowing(
-      next,
-      next
-        ? `came back to the bottom (${Math.round(distance)}px), by ${by}`
-        : `left the bottom (${Math.round(distance)}px), by ${by}`
-    )
+    setFollowing(nextFollow(following, { distance, intent: current }))
 
     onPlaceChange(
       following
@@ -102,7 +94,7 @@ export function attachScrollFollow({
     /** Back to the newest entry, following again. */
     jumpToLatest: () => {
       restoring = null
-      setFollowing(true, "jump to latest")
+      setFollowing(true)
       onPlaceChange({ follow: "following" })
       toBottom()
     },
