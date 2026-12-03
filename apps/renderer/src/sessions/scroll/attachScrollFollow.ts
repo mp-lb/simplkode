@@ -1,5 +1,5 @@
+import { distanceToBottom } from "./distanceToBottom"
 import type { FollowChange } from "./FollowChange"
-import { isAtBottom } from "./isAtBottom"
 import { nextFollow } from "./nextFollow"
 import type { ScrollPlace } from "./ScrollPlace"
 import { watchScrollIntent } from "./watchScrollIntent"
@@ -35,6 +35,10 @@ export function attachScrollFollow({
   let following = place.follow === "following"
   // A released place waits for enough content to scroll back to it.
   let restoring = place.follow === "released" ? place.scrollTop : null
+  // The content's height when this last kept up with it. Content can grow
+  // between a scroll and its event, before following catches up; measuring
+  // against this too keeps that growth from counting as the person leaving.
+  let settledHeight = viewport.scrollHeight
 
   const setFollowing = (next: boolean, reason: string) => {
     if (next === following) return
@@ -61,11 +65,18 @@ export function attachScrollFollow({
       restoring = null
     }
 
-    const atBottom = isAtBottom(viewport)
+    const distance = Math.min(
+      distanceToBottom(viewport),
+      distanceToBottom(viewport, settledHeight)
+    )
+
+    const next = nextFollow(following, { distance, intent: current })
     const by = intent.source() ?? "the app or a layout change"
     setFollowing(
-      nextFollow(following, { atBottom, intent: current }),
-      atBottom ? `reached the bottom, by ${by}` : `left the bottom, by ${by}`
+      next,
+      next
+        ? `came back to the bottom (${Math.round(distance)}px), by ${by}`
+        : `left the bottom (${Math.round(distance)}px), by ${by}`
     )
 
     onPlaceChange(
@@ -78,6 +89,7 @@ export function attachScrollFollow({
   const observer = new ResizeObserver(() => {
     if (restoring !== null) restore(restoring)
     else if (following) toBottom()
+    settledHeight = viewport.scrollHeight
   })
 
   if (restoring !== null) restore(restoring)
