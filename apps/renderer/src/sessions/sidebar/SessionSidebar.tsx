@@ -37,6 +37,7 @@ import { useNow } from "./useNow"
 import { nextWake } from "./nextWake"
 import type { SectionId } from "./SectionId"
 import { sortIntoSections } from "./sortIntoSections"
+import { firstChat } from "./firstChat"
 import { stepChat } from "./stepChat"
 import { stepSection } from "./stepSection"
 import { useSidebarShortcuts } from "./useSidebarShortcuts"
@@ -238,6 +239,37 @@ export function SessionSidebar({
   // The sections the keys move through: open ones, so stepping never opens
   // a collapsed one (Archived can hold hundreds of chats).
   const openShown = () => shown.filter(({ id }) => isOpen(id))
+
+  // A new tag filter is a new list: the selection starts afresh in it,
+  // rather than staying on a chat the filter may hide.
+  const filterKey = JSON.stringify(filter)
+  const previousFilterKey = useRef<string | null>(null)
+  const restartSelection = () => {
+    const first = firstChat(
+      shown.map(({ id }) => ({
+        id,
+        rows: rows(id),
+        open: !collapsed.has(id),
+      }))
+    )
+
+    if (first) select(first)
+    else onSelect(null)
+  }
+
+  const latestRestart = useRef(restartSelection)
+  useLayoutEffect(() => {
+    latestRestart.current = restartSelection
+  })
+
+  // From once the labels load: the filter only takes in its tags once
+  // they're known, which isn't the user changing it.
+  useEffect(() => {
+    if (!labelsLoaded || filterKey === previousFilterKey.current) return
+    const changed = previousFilterKey.current !== null
+    previousFilterKey.current = filterKey
+    if (changed) latestRestart.current()
+  }, [filterKey, labelsLoaded])
 
   // Every chat in an open section, in sidebar order.
   const listed = () => openShown().flatMap(({ id }) => rows(id))

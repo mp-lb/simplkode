@@ -6,10 +6,10 @@ import { stepSection } from "./stepSection"
 const ids = ["a", "b", "c"] as SessionId[]
 
 describe("stepChat", () => {
-  it("moves one chat and stops at the ends", () => {
+  it("moves one chat and wraps round at the ends", () => {
     expect(stepChat(ids, ids[0]!, 1)).toBe("b")
-    expect(stepChat(ids, ids[2]!, 1)).toBe("c")
-    expect(stepChat(ids, ids[0]!, -1)).toBe("a")
+    expect(stepChat(ids, ids[2]!, 1)).toBe("a")
+    expect(stepChat(ids, ids[0]!, -1)).toBe("c")
   })
 
   it("starts at the top going down and the bottom going up", () => {
