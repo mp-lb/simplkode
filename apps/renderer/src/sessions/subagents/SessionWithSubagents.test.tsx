@@ -2,7 +2,7 @@ import type { AppClient } from "@mp-lb/simplcode-app"
 import {
   ProviderId,
   SessionId,
-  type Entry,
+  type FeedState,
   type SessionsClient,
   type Transcript,
 } from "@mp-lb/simplcode-sessions"
@@ -11,6 +11,8 @@ import * as Stream from "effect/Stream"
 import { useState } from "react"
 import { describe, expect, it } from "vitest"
 import { sessionsConnectionContext } from "../../server/sessionsConnectionContext"
+import { makeRun, makeTurnItem } from "../feed/t3like/testing/feedFixtures"
+import { makeFeedState } from "../feed/t3like/testing/makeFeedState"
 import { SessionWithSubagents } from "./SessionWithSubagents"
 import { openInTrail } from "./subagentTrail"
 
@@ -19,22 +21,10 @@ const nativeId = SessionId.make("native")
 const delegatedId = SessionId.make("delegated")
 const grandchildId = SessionId.make("grandchild")
 
-const agentEntry = (id: string, title: string, child: SessionId): Entry => ({
-  id,
-  at: "2026-11-29T00:00:00.000Z",
-  type: "tool",
-  kind: "agent",
-  title,
-  detail: "done",
-  status: "done",
-  childSessionId: child,
-})
-
 const transcript = (
   id: SessionId,
   title: string,
-  options: { parentId: SessionId | null; takesMessages: boolean },
-  entries: Entry[]
+  options: { parentId: SessionId | null; takesMessages: boolean }
 ): Transcript => ({
   session: {
     id,
@@ -47,44 +37,67 @@ const transcript = (
     createdAt: "2026-11-29T00:00:00.000Z",
     updatedAt: "2026-11-29T00:00:00.000Z",
   },
-  entries,
+  entries: [],
   requests: [],
   queue: [],
 })
 
 const transcripts: Record<string, Transcript> = {
-  [parentId]: transcript(
+  [parentId]: transcript(parentId, "Parent", {
+    parentId: null,
+    takesMessages: true,
+  }),
+  [nativeId]: transcript(nativeId, "Native child", {
     parentId,
-    "Parent",
-    { parentId: null, takesMessages: true },
-    [
-      agentEntry("a", "Native task", nativeId),
-      agentEntry("b", "Delegated task", delegatedId),
-    ]
-  ),
-  [nativeId]: transcript(
-    nativeId,
-    "Native child",
-    { parentId, takesMessages: false },
-    []
-  ),
-  [delegatedId]: transcript(
-    delegatedId,
-    "Delegated child",
-    { parentId, takesMessages: true },
-    [agentEntry("c", "Nested task", grandchildId)]
-  ),
-  [grandchildId]: transcript(
-    grandchildId,
-    "Grandchild",
-    { parentId: delegatedId, takesMessages: true },
-    []
-  ),
+    takesMessages: false,
+  }),
+  [delegatedId]: transcript(delegatedId, "Delegated child", {
+    parentId,
+    takesMessages: true,
+  }),
+  [grandchildId]: transcript(grandchildId, "Grandchild", {
+    parentId: delegatedId,
+    takesMessages: true,
+  }),
+}
+
+// The feed shows a session's subagents as rows that open them.
+const subagentItem = (second: number, title: string, child: SessionId) =>
+  makeTurnItem(second, {
+    id: `i-${child}`,
+    type: "subagent",
+    title,
+    subagentId: `node-${child}`,
+    origin: "provider_native",
+    driver: "claudeAgent",
+    providerInstanceId: "claudeAgent",
+    childThreadId: child,
+    prompt: title,
+    result: "done",
+  })
+
+const feeds: Record<string, FeedState> = {
+  [parentId]: makeFeedState({
+    runs: [makeRun({ status: "completed" })],
+    visibleTurnItems: [
+      subagentItem(1, "Native task", nativeId),
+      subagentItem(2, "Delegated task", delegatedId),
+    ],
+  }),
+  [delegatedId]: makeFeedState({
+    runs: [makeRun({ status: "completed" })],
+    visibleTurnItems: [subagentItem(1, "Nested task", grandchildId)],
+  }),
 }
 
 const client = {
   watch: ({ id }: { id: SessionId }) =>
     Stream.make({ type: "snapshot" as const, transcript: transcripts[id]! }),
+  watchFeed: ({ id }: { id: SessionId }) =>
+    Stream.make({
+      type: "snapshot" as const,
+      state: feeds[id] ?? makeFeedState(),
+    }),
   providers: () => Stream.make([]),
 } as unknown as SessionsClient
 
@@ -114,13 +127,17 @@ function Harness() {
 
 const pane = () => screen.getByRole("complementary", { name: "Subagent" })
 
+/** Opens one of the parent's two subagents, which the feed groups. */
+const openFromParent = async (title: string) => {
+  fireEvent.click(await screen.findByRole("button", { name: "2 subagents" }))
+  fireEvent.click(await screen.findByRole("button", { name: `Open ${title}` }))
+}
+
 describe("SessionWithSubagents", () => {
   it("opens a harness's own subagent read-only beside its parent", async () => {
     render(<Harness />)
 
-    fireEvent.click(
-      await screen.findByRole("button", { name: "Open subagent: Native task" })
-    )
+    await openFromParent("Native task")
 
     expect(await within(pane()).findByText("Native child")).toBeVisible()
     expect(
@@ -138,17 +155,13 @@ describe("SessionWithSubagents", () => {
   it("lets a delegated subagent take messages and opens its own subagents", async () => {
     render(<Harness />)
 
-    fireEvent.click(
-      await screen.findByRole("button", {
-        name: "Open subagent: Delegated task",
-      })
-    )
+    await openFromParent("Delegated task")
 
     expect(await within(pane()).findByText("Delegated child")).toBeVisible()
     expect(within(pane()).getByLabelText("Message")).toBeVisible()
 
     fireEvent.click(
-      within(pane()).getByRole("button", { name: "Open subagent: Nested task" })
+      await within(pane()).findByRole("button", { name: "Open Nested task" })
     )
 
     expect(await within(pane()).findByText("Grandchild")).toBeVisible()
