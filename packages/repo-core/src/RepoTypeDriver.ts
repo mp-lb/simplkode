@@ -5,21 +5,25 @@ import type { RepoNotRecognized } from "./RepoNotRecognized.ts";
 /**
  * One repo type: how and where a repo's code is stored, such as Git on
  * GitHub. Each type does the same job, storing a project, in its own way.
- * Its package implements this and never imports the server, which
- * registers every type (see `apps/server/src/app/repos/repoTypes.ts`).
+ * A type with its own dependencies (such as Git) implements this in its own
+ * package, which never imports the server; the server registers every type
+ * (see `apps/server/src/app/repos/repoTypes.ts`).
  */
 export interface RepoTypeDriver {
   /** The type's id, as repos store it. */
   readonly type: RepoType;
-  /** The type's name for the user, such as `GitHub`. */
-  readonly label: string;
-  /** Why `remoteUrl` isn't a repo of this type's address, or null if it is. */
-  readonly remoteProblem: (remoteUrl: string) => string | null;
+  /**
+   * Why `remoteUrl` (null for none) doesn't fit a repo of this type, or
+   * null if it does.
+   */
+  readonly remoteProblem: (remoteUrl: string | null) => string | null;
   /**
    * The remote URL of the checkout at `folder`, if it's a standard checkout
-   * of this type; otherwise why it isn't. Anything unusual fails.
+   * of this type; otherwise why it isn't. Anything unusual fails. Left out
+   * for a type that's only added by hand, such as a plain folder, which
+   * any folder would be.
    */
-  readonly recognize: (
+  readonly recognize?: (
     folder: string,
   ) => Effect.Effect<{ readonly remoteUrl: string }, RepoNotRecognized>;
 }

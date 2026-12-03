@@ -2,6 +2,7 @@ import {
   type Repo,
   type RepoId,
   RemoteUrl,
+  repoTypeTraits,
   tagPattern,
 } from "@mp-lb/simplcode-app"
 import * as Schema from "effect/Schema"
@@ -14,8 +15,9 @@ export type RepoFormProblems = Partial<Record<keyof RepoFormValues, string>>
 /**
  * What stops `values` being saved as repo `id` (null for a new one): a slug that's empty, has
  * other characters than a tag may, or is another repo's (ignoring case), and
- * an empty local path, and a remote URL that isn't a URL. Whether the
- * remote fits the repo's type is the server's to check.
+ * an empty local path, and, for a type with a remote, a remote URL that
+ * isn't a URL. Whether the remote fits the repo's type is the server's to
+ * check.
  */
 export function repoFormProblems(
   values: RepoFormValues,
@@ -38,6 +40,7 @@ export function repoFormProblems(
   if (values.localPath.trim() === "")
     problems.localPath = "Give its local path."
   const remoteUrl = values.remoteUrl.trim()
+  if (!repoTypeTraits[values.type].remote) return problems
   if (remoteUrl === "") problems.remoteUrl = "Give its remote URL."
   else if (!isRemoteUrl(remoteUrl))
     problems.remoteUrl = "Use a URL, such as https://github.com/acme/app."

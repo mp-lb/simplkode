@@ -1,14 +1,21 @@
-import { tagPattern, type FoundRepo } from "@mp-lb/simplcode-app";
+import {
+  repoTypeTraits,
+  tagPattern,
+  type FoundRepo,
+} from "@mp-lb/simplcode-app";
 import * as Effect from "effect/Effect";
 import { repoTypes } from "./repoTypes.ts";
 
-const drivers = Object.values(repoTypes);
+const drivers = Object.values(repoTypes).flatMap((driver) =>
+  driver.recognize ? [{ type: driver.type, recognize: driver.recognize }] : [],
+);
 
 /**
  * The repo folder `name` (at `path`, written `localPath` as the user would)
  * would be added as, or why it can't be. Its name becomes the slug, and its
  * type is the first repo type that recognizes it; when none does, it says
- * why (the one type's reason, while there's only one).
+ * why (the one type's reason, while there's only one). Types only added by
+ * hand, such as a plain folder, aren't tried.
  */
 export const inspectRepoFolder = (
   name: string,
@@ -49,6 +56,6 @@ export const inspectRepoFolder = (
       problem:
         problems.length === 1
           ? (problems[0] ?? null)
-          : `It isn't a ${drivers.map((d) => d.label).join(" or ")} checkout.`,
+          : `It isn't a ${drivers.map((d) => repoTypeTraits[d.type].label).join(" or ")} checkout.`,
     };
   });

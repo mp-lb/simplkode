@@ -1,4 +1,4 @@
-import type { RepoId } from "@mp-lb/simplcode-app"
+import { repoTypeTraits, type RepoId } from "@mp-lb/simplcode-app"
 import { useAtomValue } from "jotai"
 import { Folders, History } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
@@ -10,8 +10,9 @@ import { RepoPicker } from "./RepoPicker"
 
 /**
  * The repos a new chat will work on, above its message box: each as a chip,
- * an "Add repo" search, and, once there's one, whether to work in new
- * worktrees. With none picked, it offers the last chat's repos in one click.
+ * an "Add repo" search, and, once there's one that can have worktrees,
+ * whether to work in new worktrees (one that can't is used in place). With
+ * none picked, it offers the last chat's repos in one click.
  */
 export function DraftRepos({
   selection,
@@ -24,6 +25,7 @@ export function DraftRepos({
   const last = useAtomValue(lastReposAtom)
   const byId = new Map(repos.map((repo) => [repo.id, repo]))
   const picked = selection.repoIds.flatMap((id) => byId.get(id) ?? [])
+  const canWorktree = picked.some((repo) => repoTypeTraits[repo.type].worktrees)
   const unpicked = repos.filter((repo) => !selection.repoIds.includes(repo.id))
 
   // Last time's repos that still exist.
@@ -43,7 +45,7 @@ export function DraftRepos({
         <RepoChip
           key={repo.id}
           slug={repo.slug}
-          worktree={selection.worktrees}
+          worktree={selection.worktrees && repoTypeTraits[repo.type].worktrees}
           onRemove={() =>
             setRepoIds(selection.repoIds.filter((id) => id !== repo.id))
           }
@@ -73,7 +75,7 @@ export function DraftRepos({
           onPick={(repo) => setRepoIds([...selection.repoIds, repo.id])}
         />
       ) : null}
-      {picked.length > 0 ? (
+      {canWorktree ? (
         <Button
           size="xs"
           variant={selection.worktrees ? "secondary" : "ghost"}

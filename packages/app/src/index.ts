@@ -23,6 +23,7 @@ export { RepoError } from "./RepoError.ts";
 export { RepoId } from "./RepoId.ts";
 export { RepoSlug } from "./RepoSlug.ts";
 export { RepoType } from "./RepoType.ts";
+export { repoTypeTraits, type RepoTypeTraits } from "./repoTypeTraits.ts";
 export { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
 export { SessionRepo } from "./SessionRepo.ts";
 export { SetupEvent } from "./SetupEvent.ts";

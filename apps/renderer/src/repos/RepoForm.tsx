@@ -1,4 +1,8 @@
-import type { Repo, RepoContent } from "@mp-lb/simplcode-app"
+import {
+  repoTypeTraits,
+  type Repo,
+  type RepoContent,
+} from "@mp-lb/simplcode-app"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { DialogFooter } from "@/components/ui/dialog"
@@ -9,9 +13,11 @@ import { defaultLocalPath } from "./defaultLocalPath"
 import { RepoField } from "./RepoField"
 import type { RepoFormValues } from "./RepoFormValues"
 import { repoFormProblems } from "./repoFormProblems"
+import { RepoTypeField } from "./RepoTypeField"
 import { useRepoActions } from "./useRepoActions"
 
 const blank: RepoFormValues = {
+  type: "github",
   slug: "",
   localPath: "",
   remoteUrl: "",
@@ -36,7 +42,12 @@ export function RepoForm({
   const actions = useRepoActions()
   const id = repo?.id ?? null
   const reposFolder = useAppSettings()?.reposFolder ?? null
-  const [values, setValues] = useState<RepoFormValues>(repo ?? blank)
+
+  const [values, setValues] = useState<RepoFormValues>(
+    repo ? { ...repo, remoteUrl: repo.remoteUrl ?? "" } : blank
+  )
+
+  const { remote: hasRemote, worktrees } = repoTypeTraits[values.type]
   // A new repo's path follows its slug until the user types their own.
   const [pathEdited, setPathEdited] = useState(repo !== null)
 
@@ -51,8 +62,10 @@ export function RepoForm({
 
   const problems = tried ? repoFormProblems(current, id, repos) : {}
 
-  const set = (field: keyof RepoFormValues) => (value: string) =>
-    setValues((current) => ({ ...current, [field]: value }))
+  const set =
+    (field: "slug" | "localPath" | "remoteUrl" | "setupCommand") =>
+    (value: string) =>
+      setValues((current) => ({ ...current, [field]: value }))
 
   const finish = async (call: Promise<{ ok: boolean; message?: string }>) => {
     const result = await call
@@ -71,10 +84,11 @@ export function RepoForm({
         const content: RepoContent = {
           slug: current.slug.trim(),
           localPath: current.localPath.trim(),
-          remoteUrl: current.remoteUrl.trim(),
-          type: "github",
+          remoteUrl: hasRemote ? current.remoteUrl.trim() : null,
+          type: current.type,
           tags: current.tags,
-          setupCommand: current.setupCommand.trim(),
+          // Setup runs only in worktrees; a type without them keeps none.
+          setupCommand: worktrees ? current.setupCommand.trim() : "",
         }
 
         void finish(
@@ -82,6 +96,10 @@ export function RepoForm({
         )
       }}
     >
+      <RepoTypeField
+        value={values.type}
+        onChange={(type) => setValues((current) => ({ ...current, type }))}
+      />
       <RepoField
         id="repo-slug"
         label="Slug"
@@ -102,23 +120,27 @@ export function RepoForm({
           set("localPath")(value)
         }}
       />
-      <RepoField
-        id="repo-remote-url"
-        label="Remote URL"
-        placeholder="https://github.com/acme/my-app"
-        value={values.remoteUrl}
-        problem={problems.remoteUrl}
-        onChange={set("remoteUrl")}
-      />
-      <RepoField
-        id="repo-setup-command"
-        label="Worktree setup command"
-        placeholder="pnpm install"
-        hint="Runs in each new worktree before the agent starts. Leave it empty to skip setup."
-        value={values.setupCommand}
-        problem={undefined}
-        onChange={set("setupCommand")}
-      />
+      {hasRemote ? (
+        <RepoField
+          id="repo-remote-url"
+          label="Remote URL"
+          placeholder="https://github.com/acme/my-app"
+          value={values.remoteUrl}
+          problem={problems.remoteUrl}
+          onChange={set("remoteUrl")}
+        />
+      ) : null}
+      {worktrees ? (
+        <RepoField
+          id="repo-setup-command"
+          label="Worktree setup command"
+          placeholder="pnpm install"
+          hint="Runs in each new worktree before the agent starts. Leave it empty to skip setup."
+          value={values.setupCommand}
+          problem={undefined}
+          onChange={set("setupCommand")}
+        />
+      ) : null}
       <div className="flex flex-col gap-1.5">
         <Label>Tags</Label>
         <TagsField

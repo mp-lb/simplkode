@@ -26,8 +26,10 @@ import { SidebarFilters } from "./SidebarFilters"
 import { chatSearchAtom } from "./chatSearchAtom"
 import { matchesSearch } from "./matchesSearch"
 import { archiveSessionAtom } from "./archiveSessionAtom"
+import { draftRowRepos } from "./draftRowRepos"
 import { DraftRow } from "./DraftRow"
 import { SessionRow } from "./SessionRow"
+import { sessionRowRepos } from "./sessionRowRepos"
 import { needsAttention } from "./needsAttention"
 import { SidebarSection } from "./SidebarSection"
 import { useCollapsedSections } from "./useCollapsedSections"
@@ -75,8 +77,8 @@ export function SessionSidebar({
   onSelectDraft,
 }: SessionSidebarProps) {
   const labels = useSessionLabels()
-  // Each row's repos by slug; repos deleted since are left out.
-  const repoSlugs = new Map(useRepos().map((repo) => [repo.id, repo.slug]))
+  // Each row's repos; repos deleted since are left out.
+  const reposById = new Map(useRepos().map((repo) => [repo.id, repo]))
   const now = useNow((now) => nextWake(labels, now))
 
   const {
@@ -367,10 +369,7 @@ export function SessionSidebar({
             <DraftRow
               key={draft.id}
               draft={draft}
-              repos={draft.repoIds.flatMap((repoId) => {
-                const slug = repoSlugs.get(repoId)
-                return slug ? [{ slug, worktree: draft.worktrees }] : []
-              })}
+              repos={draftRowRepos(draft, reposById)}
               selected={draft.id === selectedDraftId}
               onSelect={() => onSelectDraft(draft.id)}
               // Deleting the open draft leaves a fresh new chat.
@@ -398,10 +397,7 @@ export function SessionSidebar({
           hasDraft={replyDrafts.has(session.id)}
           onArchive={() => archiveSession(session.id)}
           labels={labels.get(session.id)}
-          repos={(labels.get(session.id)?.repos ?? []).flatMap((link) => {
-            const slug = repoSlugs.get(link.id)
-            return slug ? [{ slug, worktree: link.worktree !== null }] : []
-          })}
+          repos={sessionRowRepos(labels.get(session.id), reposById)}
           now={now}
           selected={session.id === selectedId}
           onSelect={() => onSelect(session.id)}

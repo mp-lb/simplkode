@@ -1,5 +1,11 @@
-/** What the repo form holds while it's being edited. */
+import type { RepoType } from "@mp-lb/simplcode-app"
+
+/**
+ * What the repo form holds while it's being edited. The remote URL is kept
+ * while its type has none, so switching back brings it back.
+ */
 export type RepoFormValues = {
+  readonly type: RepoType
   readonly slug: string
   readonly localPath: string
   readonly remoteUrl: string

@@ -11,10 +11,13 @@ import { UtcTimestamp } from "./UtcTimestamp.ts";
 export const RepoContent = Schema.Struct({
   /** Its short name, unique among repos (ignoring case). */
   slug: RepoSlug,
-  /** Where it's checked out on this machine. */
+  /** Where it is on this machine: its checkout, or the folder itself. */
   localPath: Schema.NonEmptyString,
-  /** Where it's pushed to, such as `https://github.com/acme/app`. */
-  remoteUrl: RemoteUrl,
+  /**
+   * Where it's pushed to, such as `https://github.com/acme/app`; null for a
+   * type with no remote, such as a plain folder.
+   */
+  remoteUrl: Schema.NullOr(RemoteUrl),
   /** How and where its code is stored; `github` when left out. */
   type: RepoType.pipe(
     Schema.withDecodingDefault(Effect.succeed("github" as const)),

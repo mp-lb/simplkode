@@ -15,7 +15,7 @@ type Row = {
   readonly id: string;
   readonly slug: string;
   readonly localPath: string;
-  readonly remoteUrl: string;
+  readonly remoteUrl: string | null;
   readonly type: string;
   readonly tagsJson: string;
   readonly setupCommand: string;

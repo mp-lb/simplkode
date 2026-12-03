@@ -1,7 +1,10 @@
-import type { FoundRepo } from "@mp-lb/simplcode-app"
+import { repoTypeTraits, type FoundRepo } from "@mp-lb/simplcode-app"
 import { Button } from "@/components/ui/button"
 
-/** A folder that could be a repo: one click adds it, or it says why it can't be. */
+/**
+ * A folder that could be a repo: one click adds it, or it says why it can't
+ * be. Under its name: its remote, or else its type (say, a plain folder).
+ */
 export function FoundRepoRow({
   found,
   busy,
@@ -18,7 +21,9 @@ export function FoundRepoRow({
           {found.name}
         </span>
         <span className="truncate text-muted-foreground">
-          {found.repo ? found.repo.remoteUrl : found.problem}
+          {found.repo
+            ? (found.repo.remoteUrl ?? repoTypeTraits[found.repo.type].label)
+            : found.problem}
         </span>
       </span>
       {found.repo ? (

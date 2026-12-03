@@ -1,4 +1,4 @@
-import { WorktreeError, type Repo } from "@mp-lb/simplcode-app";
+import { repoTypeTraits, WorktreeError, type Repo } from "@mp-lb/simplcode-app";
 import * as Effect from "effect/Effect";
 import type { AppSettingsStore } from "../makeAppSettings.ts";
 import type { ReposStore } from "../repos/makeRepos.ts";
@@ -13,7 +13,10 @@ export const worktreeHandlers = (deps: {
   readonly repos: ReposStore;
   readonly settings: AppSettingsStore;
 }) => {
-  /** Runs `use` with the repo `repoId` and the worktrees folder. */
+  /**
+   * Runs `use` with the repo `repoId` and the worktrees folder, if it's a
+   * repo that can have worktrees.
+   */
   const withRepo = <A, E>(
     repoId: string,
     use: (repo: Repo, worktreesFolder: string) => Effect.Effect<A, E>,
@@ -24,6 +27,11 @@ export const worktreeHandlers = (deps: {
         return yield* new WorktreeError({
           reason: "not_found",
           message: "That repo no longer exists.",
+        });
+      if (!repoTypeTraits[repo.type].worktrees)
+        return yield* new WorktreeError({
+          reason: "unsupported",
+          message: `${repo.slug} can't have worktrees.`,
         });
       const { worktreesFolder } = yield* deps.settings.get;
       return yield* use(repo, worktreesFolder);

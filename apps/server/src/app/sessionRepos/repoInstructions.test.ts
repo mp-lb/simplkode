@@ -29,4 +29,19 @@ describe("repoInstructions", () => {
       "work in `/home/me/Work/docs`, the repo's own checkout",
     );
   });
+
+  it("names a plain folder without a remote", () => {
+    const text = repoInstructions([
+      {
+        slug: "notes",
+        remoteUrl: null,
+        checkout: "/home/me/notes",
+        worktree: null,
+      },
+    ]);
+
+    expect(text).toContain(
+      "- **notes**: work in `/home/me/notes`, a plain folder.",
+    );
+  });
 });

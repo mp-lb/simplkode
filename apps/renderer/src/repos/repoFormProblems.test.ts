@@ -1,8 +1,10 @@
 import { type Repo, RepoId } from "@mp-lb/simplcode-app"
 import { describe, expect, it } from "vitest"
 import { repoFormProblems } from "./repoFormProblems"
+import type { RepoFormValues } from "./RepoFormValues"
 
-const values = {
+const values: RepoFormValues = {
+  type: "github",
   slug: "app",
   localPath: "~/Work/app",
   remoteUrl: "https://github.com/acme/app",
@@ -13,7 +15,6 @@ const values = {
 const repo: Repo = {
   id: RepoId.make("00000000-0000-4000-8000-000000000001"),
   ...values,
-  type: "github",
   createdAt: "2026-12-01T00:00:00.000Z",
   updatedAt: "2026-12-01T00:00:00.000Z",
 }
@@ -28,6 +29,7 @@ describe("repoFormProblems", () => {
       Object.keys(
         repoFormProblems(
           {
+            type: "github",
             slug: " ",
             localPath: "",
             remoteUrl: "",
@@ -57,6 +59,12 @@ describe("repoFormProblems", () => {
     expect(
       repoFormProblems({ ...values, remoteUrl: "acme/app" }, null, []).remoteUrl
     ).toBe("Use a URL, such as https://github.com/acme/app.")
+  })
+
+  it("asks a plain folder for no remote", () => {
+    expect(
+      repoFormProblems({ ...values, type: "folder", remoteUrl: "" }, null, [])
+    ).toEqual({})
   })
 
   it("lets a repo keep its own slug", () => {

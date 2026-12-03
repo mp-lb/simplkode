@@ -1,6 +1,5 @@
-import type { Repo } from "@mp-lb/simplcode-app"
+import { repoTypeTraits, type Repo } from "@mp-lb/simplcode-app"
 import { Folder, FolderTree, GitBranchPlus, Globe } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -10,13 +9,15 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { getDesktop } from "../getDesktop"
+import { TagChip } from "../sessions/tags/TagChip"
 import { displayRemoteUrl } from "./displayRemoteUrl"
 import { RepoDetail } from "./RepoDetail"
 
 /**
  * One repo as a card; clicking anywhere on it opens its editor. Its folder
- * and remote open in the file manager and browser, and its buttons create
- * a worktree or show its worktrees. Its tag area
+ * and remote (if its type has one) open in the file manager and browser,
+ * and, for a type with worktrees, its buttons create a worktree or show
+ * its worktrees. Its tag area
  * always has room for three rows of tags (three 20px badges and two 4px
  * gaps), tags or not, and grows past that; the grid it sits in stretches
  * the other cards in its row to match.
@@ -32,6 +33,8 @@ export function RepoCard({
   onNewWorktree: () => void
   onShowWorktrees: () => void
 }) {
+  const traits = repoTypeTraits[repo.type]
+
   return (
     <Card
       size="sm"
@@ -57,14 +60,16 @@ export function RepoCard({
             copyLabel="Copy path"
             onOpen={() => void getDesktop()?.folders.open(repo.localPath)}
           />
-          <RepoDetail
-            icon={Globe}
-            text={displayRemoteUrl(repo.remoteUrl)}
-            title="Open in browser"
-            copyText={repo.remoteUrl}
-            copyLabel="Copy URL"
-            href={repo.remoteUrl}
-          />
+          {repo.remoteUrl !== null ? (
+            <RepoDetail
+              icon={Globe}
+              text={displayRemoteUrl(repo.remoteUrl)}
+              title="Open in browser"
+              copyText={repo.remoteUrl}
+              copyLabel="Copy URL"
+              href={repo.remoteUrl}
+            />
+          ) : null}
         </ul>
       </CardHeader>
       <CardContent className="flex-1">
@@ -74,22 +79,24 @@ export function RepoCard({
         >
           {repo.tags.map((tag) => (
             <li key={tag}>
-              <Badge variant="secondary">{tag}</Badge>
+              <TagChip tag={tag} />
             </li>
           ))}
         </ul>
       </CardContent>
       {/* Above the card's click-anywhere area, so they get their own clicks. */}
-      <CardFooter className="relative z-10 gap-1">
-        <Button size="xs" variant="outline" onClick={onNewWorktree}>
-          <GitBranchPlus />
-          New worktree
-        </Button>
-        <Button size="xs" variant="ghost" onClick={onShowWorktrees}>
-          <FolderTree />
-          Worktrees
-        </Button>
-      </CardFooter>
+      {traits.worktrees ? (
+        <CardFooter className="relative z-10 gap-1">
+          <Button size="xs" variant="outline" onClick={onNewWorktree}>
+            <GitBranchPlus />
+            New worktree
+          </Button>
+          <Button size="xs" variant="ghost" onClick={onShowWorktrees}>
+            <FolderTree />
+            Worktrees
+          </Button>
+        </CardFooter>
+      ) : null}
     </Card>
   )
 }
