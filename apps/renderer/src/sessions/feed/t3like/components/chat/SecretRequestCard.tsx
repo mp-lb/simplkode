@@ -1,0 +1,293 @@
+import {
+  secretRequestAnswerInput,
+  secretRequestDisplay,
+  secretRequestInputs,
+  secretRequestLink,
+  secretRequestPrivacyNote,
+  secretRequestValue,
+  type SecretRequestInput,
+  type SecretRequestItem,
+  type SecretRequestReply,
+} from "~/client-runtime/secretRequest";
+import {
+  type ProjectedTurnItem as OrchestrationV2ProjectedTurnItem,
+  type SecretRequestAnswerInput,
+} from "@mp-lb/simplcode-contracts";
+import { T, useGT, useMessages, Var } from "gt-react";
+import {
+  CheckIcon,
+  ExternalLinkIcon,
+  EyeIcon,
+  EyeOffIcon,
+  LockIcon,
+  MinusIcon,
+  ShieldCheckIcon,
+} from "lucide-react";
+import { useId, useRef, useState, type FormEvent } from "react";
+import { flushSync } from "react-dom";
+
+import { Button } from "../ui/button";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
+import { WorkLogRow } from "./WorkLog";
+
+// Modified from T3 Code: the card answers through `onAnswer` (the session's answerSecret call)
+// rather than T3's environment RPC, and secret provider sources are cut: every card is typed.
+
+/** Sends a card's answer; resolves to an error message for the user, or null once it worked. */
+export type SecretRequestAnswer = (input: SecretRequestAnswerInput) => Promise<string | null>;
+
+export function SecretRequestCard(props: {
+  readonly onAnswer: SecretRequestAnswer;
+  readonly item: SecretRequestItem;
+  readonly visibility: OrchestrationV2ProjectedTurnItem["visibility"];
+}) {
+  const { item } = props;
+  const messages = useMessages();
+  const display = secretRequestDisplay(item, props.visibility, messages);
+  if (display.kind === "answered" || display.kind === "pending-elsewhere") {
+    const Icon =
+      display.kind === "pending-elsewhere"
+        ? LockIcon
+        : display.outcome === "saved"
+          ? CheckIcon
+          : MinusIcon;
+    return (
+      <WorkLogRow
+        data-v2-item-type={item.type}
+        icon={<Icon className="size-3.5 text-icon-muted" aria-hidden />}
+        label={
+          <>
+            {item.label} · {display.label}
+          </>
+        }
+      />
+    );
+  }
+  return <PendingSecretRequestForm onAnswer={props.onAnswer} item={item} />;
+}
+
+function PendingSecretRequestForm(props: {
+  readonly onAnswer: SecretRequestAnswer;
+  readonly item: SecretRequestItem;
+}) {
+  const { item } = props;
+  const messages = useMessages();
+  const formId = useId();
+  const errorId = useId();
+  const privacyId = useId();
+  const multiple = item.fields !== undefined;
+  const [values, setValues] = useState<Readonly<Record<string, string>>>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // Enter and click can both submit before a render.
+  const inFlight = useRef(false);
+  const inputs = secretRequestInputs(item, messages);
+  const inputId = (index: number) => `${formId}-${index}`;
+  const describedBy = error !== null ? `${privacyId} ${errorId}` : privacyId;
+  const canSave = secretRequestAnswerInput(item, { type: "save", values }) !== null;
+
+  const send = async (reply: SecretRequestReply) => {
+    const input = secretRequestAnswerInput(item, reply);
+    if (input === null || inFlight.current) return;
+    inFlight.current = true;
+    setSubmitting(true);
+    setError(null);
+    // A password field that leaves the page with text in it can prompt to save a login,
+    // so the card is emptied before it closes; a failed answer puts the values back.
+    const typed = values;
+    setValues({});
+    const failure = await props.onAnswer(input).finally(() => {
+      inFlight.current = false;
+      setSubmitting(false);
+    });
+    if (failure === null) return;
+    setValues(typed);
+    setError(failure);
+  };
+
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void send({ type: "save", values });
+  };
+
+  const link = secretRequestLink(item);
+  const field = (input: SecretRequestInput, index: number) => (
+    <SecretRequestField
+      key={input.key}
+      id={inputId(index)}
+      input={input}
+      // A single input is labelled by the card title.
+      label={multiple ? input.label : undefined}
+      value={secretRequestValue(values, input.key)}
+      disabled={submitting}
+      invalid={error !== null}
+      describedBy={describedBy}
+      onChange={(value) => setValues((current) => ({ ...current, [input.key]: value }))}
+    />
+  );
+  const saveButton = (
+    <Button type="submit" disabled={submitting || !canSave}>
+      <T>Save securely</T>
+    </Button>
+  );
+
+  return (
+    <form
+      data-v2-item-type={item.type}
+      className="flex min-w-0 flex-col gap-3 rounded-xl border border-border/60 bg-card p-4"
+      onSubmit={onSubmit}
+      autoComplete="off"
+      // On click, not pointerdown: the mousedown that follows a pointerdown
+      // moves focus back off the input. A click that ends a text selection
+      // leaves it alone so the reason can still be copied.
+      onClick={(event) => {
+        if (!(event.target instanceof Element)) return;
+        if (event.target.closest("input, button, a")) return;
+        if (window.getSelection()?.isCollapsed === false) return;
+        const empty = inputs.findIndex((input) => !secretRequestValue(values, input.key).trim());
+        document.getElementById(inputId(Math.max(empty, 0)))?.focus();
+      }}
+    >
+      <div className="flex min-w-0 flex-col gap-1">
+        {multiple ? (
+          <p className="text-sm font-medium text-foreground">{item.label}</p>
+        ) : (
+          <label htmlFor={inputId(0)} className="text-sm font-medium text-foreground">
+            {item.label}
+          </label>
+        )}
+        {item.reason.trim() ? (
+          <p className="text-sm wrap-anywhere text-muted-foreground">{item.reason}</p>
+        ) : null}
+      </div>
+      {link !== null ? (
+        <div className="flex min-w-0 flex-col items-start gap-1.5">
+          <Button
+            variant="outline"
+            size="sm"
+            render={<a href={link.href} target="_blank" rel="noopener noreferrer" />}
+          >
+            <T>
+              Open <Var>{link.host}</Var>
+            </T>
+            <ExternalLinkIcon aria-hidden />
+          </Button>
+          {/* A link found in the reason is already shown there. */}
+          {item.url !== undefined ? (
+            <p className="font-mono text-xs wrap-anywhere text-muted-foreground">{item.url}</p>
+          ) : null}
+        </div>
+      ) : null}
+      {multiple ? (
+        <div className="flex min-w-0 flex-col gap-2.5">{inputs.map(field)}</div>
+      ) : (
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="min-w-0 flex-1">{inputs.map(field)}</div>
+          {saveButton}
+        </div>
+      )}
+      {error !== null ? (
+        <p id={errorId} role="alert" className="text-xs text-destructive">
+          {error}
+        </p>
+      ) : null}
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+        <p
+          id={privacyId}
+          className="flex min-w-0 grow basis-52 items-center gap-1.5 text-xs text-muted-foreground"
+        >
+          <ShieldCheckIcon className="size-3.5 shrink-0" aria-hidden />
+          {secretRequestPrivacyNote(item, messages)}
+        </p>
+        <div className="ms-auto flex shrink-0 items-center gap-2">
+          <Button
+            type="button"
+            size="xs"
+            variant="ghost-muted"
+            disabled={submitting}
+            onClick={() => void send({ type: "decline" })}
+          >
+            <T>Decline</T>
+          </Button>
+          {multiple ? saveButton : null}
+        </div>
+      </div>
+    </form>
+  );
+}
+
+function SecretRequestField(props: {
+  readonly id: string;
+  readonly input: SecretRequestInput;
+  readonly label: string | undefined;
+  readonly value: string;
+  readonly disabled: boolean;
+  readonly invalid: boolean;
+  readonly describedBy: string;
+  readonly onChange: (value: string) => void;
+}) {
+  const { input } = props;
+  const gt = useGT();
+  const [revealed, setRevealed] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const masked = input.secret && !revealed;
+  const toggleRevealed = () => {
+    const field = inputRef.current;
+    const start = field?.selectionStart ?? null;
+    const end = field?.selectionEnd ?? null;
+    flushSync(() => setRevealed((current) => !current));
+    // After a click changes a focused input's type, Chromium moves the caret to the
+    // start unless the new type is laid out before the selection is restored.
+    field?.getBoundingClientRect();
+    field?.setSelectionRange(start, end);
+  };
+  const control = (
+    <InputGroup>
+      <InputGroupInput
+        ref={inputRef}
+        id={props.id}
+        // A CSS-masked text field still exposes its value to screen readers.
+        type={masked ? "password" : "text"}
+        autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="off"
+        spellCheck={false}
+        data-1p-ignore
+        data-lpignore="true"
+        data-bwignore
+        placeholder={input.placeholder}
+        value={props.value}
+        disabled={props.disabled}
+        aria-invalid={props.invalid || undefined}
+        aria-describedby={props.describedBy}
+        onChange={(event) => props.onChange(event.currentTarget.value)}
+      />
+      {input.secret ? (
+        <InputGroupAddon align="inline-end">
+          <Button
+            type="button"
+            size="icon-xs"
+            variant="ghost"
+            aria-label={gt("Show {label}", { label: input.label })}
+            aria-pressed={revealed}
+            disabled={props.disabled}
+            // Keep focus, and the caret, in the input.
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={toggleRevealed}
+          >
+            {revealed ? <EyeOffIcon aria-hidden /> : <EyeIcon aria-hidden />}
+          </Button>
+        </InputGroupAddon>
+      ) : null}
+    </InputGroup>
+  );
+  if (props.label === undefined) return control;
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <label htmlFor={props.id} className="text-xs font-medium text-muted-foreground">
+        {props.label}
+      </label>
+      {control}
+    </div>
+  );
+}

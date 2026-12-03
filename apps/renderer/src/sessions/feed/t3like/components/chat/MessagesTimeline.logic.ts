@@ -30,6 +30,7 @@ import {
 import {
   isStreamingMessageTextUpdate,
   isStreamingTurnItemTextUpdate,
+  timelineEntryIsPersistentResourceCard,
   workEntryDisplayIndicatesToolFailure,
   workEntryIndicatesToolSuccess,
   workEntryIndicatesToolNeutralStatus,
@@ -586,6 +587,7 @@ function deriveSupersededAttemptFolds(
       unfoldedRunIds.has(entry.attempt.runId) ||
       (entry.kind === "message" && entry.message.role === "user") ||
       (entry.kind === "event" && entry.projectedItem.item.type === "handoff") ||
+      timelineEntryIsPersistentResourceCard(entry) ||
       liveSubagentEntryIds.has(entry.id) ||
       (entry.kind === "work" && entry.entry.itemType === "system_notice")
     ) {
@@ -672,7 +674,10 @@ function timelineEntryFoldRunId(entry: TimelineEntry, runlessKey: RunId | null):
   if (entry.kind === "work") {
     return entry.entry.runId ?? runlessKey;
   }
-  if (entry.kind === "event" && entry.projectedItem.item.type === "subagent") {
+  if (
+    entry.kind === "event" &&
+    (timelineEntryIsPersistentResourceCard(entry) || entry.projectedItem.item.type === "subagent")
+  ) {
     return entry.projectedItem.item.runId ?? runlessKey;
   }
   return null;
@@ -925,6 +930,7 @@ function deriveTurnFolds(input: {
       }
       if (
         entry.id === visibleCompactionId ||
+        timelineEntryIsPersistentResourceCard(entry) ||
         input.liveSubagentEntryIds.has(entry.id) ||
         input.retainedAssistantReplyEntryIds.has(entry.id)
       ) {

@@ -9,18 +9,22 @@ import { ChevronDownIcon } from "lucide-react";
 import { cn } from "~/lib/utils";
 import { Collapsible, CollapsibleTrigger, CollapsiblePanel } from "../ui/collapsible";
 import { SubagentAvatar, SubagentElapsed, V2LifecycleRow } from "./V2LifecycleRow";
+import { SecretRequestCard } from "./SecretRequestCard";
 import { TimelineRowCtx, type TimelineRow } from "./timelineRowContext";
 import { subagentGroupTiming } from "./TimelineV2EventRow.logic";
 
 // Modified from T3 Code: live subagent state comes from the feed's turn items
-// (T3 reads its thread projection). Secret, feedback and link request cards
-// are cut with their features.
+// (T3 reads its thread projection), and secret cards answer through the
+// session. Feedback and link request cards are cut with their features.
 
 export function V2EventTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "event" }> }) {
   const ctx = use(TimelineRowCtx);
-  const { item } = row.projectedItem;
+  const { item, visibility } = row.projectedItem;
   if (item.type === "subagent" && (row.subagents?.length ?? 1) > 1) {
     return <V2SubagentGroup key={row.id} row={row} />;
+  }
+  if (item.type === "secret_request") {
+    return <SecretRequestCard onAnswer={ctx.onAnswerSecret} item={item} visibility={visibility} />;
   }
   return <V2LifecycleRow item={item} onOpenThread={ctx.onOpenThread} />;
 }

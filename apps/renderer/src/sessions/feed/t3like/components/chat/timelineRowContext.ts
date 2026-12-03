@@ -10,12 +10,14 @@ import { createContext } from "react";
 import type { PendingApproval } from "../../session-logic";
 import { type MessagesTimelineRow } from "./MessagesTimeline.logic";
 import { type TimestampFormat } from "../../timestampFormat";
+import type { SecretRequestAnswer } from "./SecretRequestCard";
 
 // Modified from T3 Code: what Simplcode's feed has. Environments, diffs, side
 // threads, worktrees, citations, forks, reverting, artifact templates, HTML
 // renders, MCP apps, find, guest views, terminals, image previews and the
 // virtualized list's scroll anchors are cut; replies go to the session's
-// composer, and the live subagents come from the feed's turn items.
+// composer, the live subagents come from the feed's turn items, and secret
+// cards answer through the session's answerSecret call.
 
 /** A subagent as the timeline reads it: the projected turn item. */
 export type TimelineSubagent = Extract<OrchestrationV2TurnItem, { type: "subagent" }>;
@@ -33,6 +35,7 @@ export interface TimelineRowSharedState {
   /** The thread's subagents, newest state first found by id. */
   subagents: ReadonlyArray<TimelineSubagent>;
   onOpenThread: (threadId: ThreadId) => void;
+  onAnswerSecret: SecretRequestAnswer;
   onToggleTurnFold: (runId: RunId) => void;
   onToggleAttemptFold: (attemptId: RunAttemptId) => void;
   onToggleWorkGroup: (groupId: string, anchorKey: string) => void;

@@ -3,6 +3,7 @@ import { SessionId } from "@mp-lb/simplcode-sessions"
 import type { FeedProps } from "../FeedProps"
 import { MessagesTimeline } from "./components/chat/MessagesTimeline"
 import { quoteReply } from "./timeline/quoteReply"
+import { useAnswerSecret } from "./timeline/useAnswerSecret"
 import { useFeedTimeline } from "./timeline/useFeedTimeline"
 import { useResolvedTheme } from "./timeline/useResolvedTheme"
 import { useFeedState } from "./useFeedState"
@@ -27,6 +28,7 @@ function FeedRows({
   const sessionId = transcript.session.id
   const timeline = useFeedTimeline(sessionId, feed, transcript.requests)
   const resolvedTheme = useResolvedTheme()
+  const answerSecret = useAnswerSecret(sessionId)
   const { runState, disclosures } = timeline
   const cwd = feed.thread.cwd ?? undefined
 
@@ -51,6 +53,7 @@ function FeedRows({
         workspaceRoot: cwd,
         subagents: timeline.subagents,
         onOpenThread: (threadId) => onOpenSession(SessionId.make(threadId)),
+        onAnswerSecret: answerSecret,
         onToggleTurnFold: disclosures.onToggleTurnFold,
         onToggleAttemptFold: disclosures.onToggleAttemptFold,
         onToggleWorkGroup: (groupId) => disclosures.onToggleWorkGroup(groupId),

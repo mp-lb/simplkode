@@ -1,0 +1,182 @@
+// Modified from T3 Code: Simplcode answers every card into files, so secret provider sources and
+// references are cut, and the session view turns failures into messages (no failure helper here).
+import {
+  secretRequestPageUrl,
+  type TurnItem as OrchestrationV2TurnItem,
+  type SecretRequestAnswerInput,
+} from "@mp-lb/simplcode-contracts";
+import { mFallback, msg } from "gt-i18n";
+import type { MFunctionType } from "gt-i18n/types";
+
+export type SecretRequestItem = Extract<
+  OrchestrationV2TurnItem,
+  { readonly type: "secret_request" }
+>;
+
+/** A `file` request lets the agent's commands read the value, so its card must not promise more. */
+export const secretRequestPrivacyNote = (
+  item: Pick<SecretRequestItem, "delivery" | "fields">,
+  resolve: MFunctionType = mFallback,
+) =>
+  item.delivery !== "file"
+    ? resolve(msg("Stored securely, never shown to the agent"))
+    : item.fields === undefined
+      ? resolve(
+          msg("Kept out of chat, in a private file this agent's commands can read for 24 hours"),
+        )
+      : resolve(
+          msg("Kept out of chat, in private files this agent's commands can read for 24 hours"),
+        );
+const SECRET_REQUEST_DEFAULT_PLACEHOLDER = msg("Paste the secret");
+
+export interface SecretRequestInput {
+  /** Key in the card's values: the field name, or "" for a request without fields. */
+  readonly key: string;
+  readonly label: string;
+  readonly placeholder: string;
+  /** Masked, with a toggle to show it. */
+  readonly secret: boolean;
+}
+
+export function secretRequestInputs(
+  item: Pick<SecretRequestItem, "label" | "placeholder" | "fields">,
+  resolve: MFunctionType = mFallback,
+): ReadonlyArray<SecretRequestInput> {
+  if (item.fields === undefined) {
+    return [
+      {
+        key: "",
+        label: item.label,
+        placeholder: item.placeholder ?? resolve(SECRET_REQUEST_DEFAULT_PLACEHOLDER),
+        secret: true,
+      },
+    ];
+  }
+  return item.fields.map((field) => ({
+    key: field.name,
+    label: field.label,
+    placeholder: field.placeholder ?? "",
+    secret: field.secret !== false,
+  }));
+}
+
+// Backticks, <angle brackets> and markdown link targets (balanced parentheses allowed) keep their
+// exact text; a bare link drops trailing sentence punctuation.
+const REASON_LINK =
+  /`(https?:\/\/[^`\s]+)`|<(https?:\/\/[^>\s]+)>|\]\((https?:\/\/(?:[^()\s]|\([^()\s]*\))+)\)|(https?:\/\/[^\s<>"'`[\]]+)/giu;
+/** Drops trailing sentence punctuation; a `)` stays when the link opened a matching `(`. */
+function trimPunctuation(link: string): string {
+  let end = link.length;
+  while (end > 0 && ".,;:!?)".includes(link[end - 1]!)) {
+    const kept = link.slice(0, end);
+    if (link[end - 1] === ")" && kept.split("(").length > kept.split(")").length - 1) break;
+    end -= 1;
+  }
+  return link.slice(0, end);
+}
+
+/** Drops a closing `*` or `_` run only when the same run opened emphasis before the link and is still open. */
+function trimEmphasis(link: string, before: string) {
+  const run = /(\*{1,3}|_{1,3})$/u.exec(link)?.[1];
+  if (run === undefined) return link;
+  const escaped = run.replaceAll("*", "\\*");
+  // Nested emphasis (`**_url_**`) opens one run right after another.
+  const opener = [...before.matchAll(new RegExp(`(?:^|[\\s(*_])${escaped}(?=\\S|$)`, "gu"))].at(-1);
+  if (opener === undefined) return link;
+  const closed = new RegExp(`\\S${escaped}(?:[\\s.,;:!?)]|$)`, "u").test(
+    before.slice(opener.index + opener[0].length),
+  );
+  return closed ? link : trimPunctuation(link.slice(0, -run.length));
+}
+
+/** The one distinct http(s) link in `reason`, for agents that put it there instead of in `url`. */
+function reasonLink(reason: string): string | undefined {
+  const raw = Array.from(reason.matchAll(REASON_LINK), (match) => {
+    const [, ticked, angled, target, bare] = match;
+    if (bare === undefined) return ticked ?? angled ?? target ?? "";
+    const before = reason.slice(0, match.index);
+    let link = trimPunctuation(bare);
+    for (let next = trimEmphasis(link, before); next !== link; next = trimEmphasis(link, before)) {
+      link = next;
+    }
+    return link;
+  });
+  // Two spellings of one page (`https://a.dev` and `https://a.dev/`) count once.
+  const links = new Set(raw.map((link) => secretRequestPageUrl(link)?.href ?? link));
+  return links.size === 1 ? [...links][0] : undefined;
+}
+
+/** Only http(s), so an agent cannot make the card open another scheme. */
+export function secretRequestLink(item: Pick<SecretRequestItem, "url" | "reason">) {
+  const raw = item.url ?? reasonLink(item.reason);
+  const url = raw === undefined ? null : secretRequestPageUrl(raw);
+  return url === null ? null : { href: url.href, host: url.host };
+}
+
+export type SecretRequestDisplay =
+  | { readonly kind: "pending" }
+  | { readonly kind: "pending-elsewhere"; readonly label: string }
+  | {
+      readonly kind: "answered";
+      readonly outcome: "saved" | "declined" | "ended";
+      readonly label: string;
+    };
+
+const PENDING_DISPLAY: SecretRequestDisplay = { kind: "pending" };
+
+/**
+ * `visibility` is the projected row's: a request inherited from another
+ * thread (a fork) can only be answered where it was asked.
+ */
+export function secretRequestDisplay(
+  item: Pick<SecretRequestItem, "secretStatus">,
+  visibility: "local" | "inherited" | "synthetic",
+  resolve: MFunctionType = mFallback,
+): SecretRequestDisplay {
+  switch (item.secretStatus) {
+    case "pending":
+      return visibility === "local"
+        ? PENDING_DISPLAY
+        : {
+            kind: "pending-elsewhere",
+            label: resolve(msg("Waiting for an answer in the original thread")),
+          };
+    case "saved":
+      return {
+        kind: "answered",
+        outcome: "saved",
+        label: resolve(msg("Saved securely and kept private")),
+      };
+    case "declined":
+      return { kind: "answered", outcome: "declined", label: resolve(msg("Declined")) };
+    case "cancelled":
+      return { kind: "answered", outcome: "ended", label: resolve(msg("Request ended")) };
+  }
+}
+
+/** A card value by input key. Own keys only: a field may be named `constructor`. */
+export const secretRequestValue = (values: Readonly<Record<string, string>>, key: string) =>
+  Object.hasOwn(values, key) ? (values[key] ?? "") : "";
+
+export type SecretRequestReply =
+  /** Keyed by `SecretRequestInput.key`. */
+  | { readonly type: "save"; readonly values: Readonly<Record<string, string>> }
+  | { readonly type: "decline" };
+
+/** Null until every input has a value. */
+export function secretRequestAnswerInput(
+  item: Pick<SecretRequestItem, "id" | "threadId" | "label" | "placeholder" | "fields">,
+  answer: SecretRequestReply,
+): SecretRequestAnswerInput | null {
+  const base = { threadId: item.threadId, turnItemId: item.id };
+  if (answer.type === "decline") return { ...base, answer: { type: "decline" } };
+  const entries = secretRequestInputs(item).map(
+    (input) => [input.key, secretRequestValue(answer.values, input.key).trim()] as const,
+  );
+  if (entries.some(([, value]) => value.length === 0)) return null;
+  if (item.fields === undefined) {
+    return { ...base, answer: { type: "save", secret: entries[0]?.[1] ?? "" } };
+  }
+
+  return { ...base, answer: { type: "save", values: Object.fromEntries(entries) } };
+}

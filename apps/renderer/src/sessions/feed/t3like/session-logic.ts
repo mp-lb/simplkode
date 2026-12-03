@@ -160,8 +160,20 @@ const STANDALONE_V2_ITEM_TYPES = new Set<OrchestrationV2ProjectedTurnItem["item"
   "handoff",
   "run_interrupt_request",
   "run_interrupt_result",
+  "secret_request",
   "subagent",
 ]);
+
+const PERSISTENT_RESOURCE_V2_ITEM_TYPES = new Set<OrchestrationV2TurnItem["type"]>([
+  // Still answerable after a steer supersedes the attempt that asked.
+  "secret_request",
+]);
+
+export function timelineEntryIsPersistentResourceCard(entry: TimelineEntry): boolean {
+  return (
+    entry.kind === "event" && PERSISTENT_RESOURCE_V2_ITEM_TYPES.has(entry.projectedItem.item.type)
+  );
+}
 
 function projectedItemCreatedAt(row: OrchestrationV2ProjectedTurnItem): string {
   return DateTime.formatIso(row.item.startedAt ?? row.item.updatedAt);

@@ -374,6 +374,16 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
+    "apps/renderer/src/sessions/feed/t3like/client-runtime/secretRequest.test.ts": {
+      "source": "packages/client-runtime/src/secretRequest.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/client-runtime/secretRequest.ts": {
+      "source": "packages/client-runtime/src/secretRequest.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
     "apps/renderer/src/sessions/feed/t3like/client-runtime/state/models.ts": {
       "source": "packages/client-runtime/src/state/models.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -486,6 +496,11 @@
     },
     "apps/renderer/src/sessions/feed/t3like/components/chat/ProviderStartingIcon.tsx": {
       "source": "apps/web/src/components/chat/ProviderStartingIcon.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/SecretRequestCard.tsx": {
+      "source": "apps/web/src/components/chat/SecretRequestCard.tsx",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
@@ -618,6 +633,16 @@
       "source": "apps/web/src/components/ui/collapsible.tsx",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/ui/input-group.tsx": {
+      "source": "apps/web/src/components/ui/input-group.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/ui/input.tsx": {
+      "source": "apps/web/src/components/ui/input.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
     },
     "apps/renderer/src/sessions/feed/t3like/components/ui/middle-truncate.test.ts": {
       "source": "apps/web/src/components/ui/middle-truncate.test.ts",
