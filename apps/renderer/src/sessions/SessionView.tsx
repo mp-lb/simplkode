@@ -14,8 +14,7 @@ import { SessionOverflowMenu } from "./SessionOverflowMenu"
 import { useMarkRead } from "./useMarkRead"
 import { SessionComposer } from "./SessionComposer"
 import { SessionTranscript } from "./SessionTranscript"
-import { SessionRepos } from "./repos/SessionRepos"
-import { SessionTags } from "./tags/SessionTags"
+import { SessionLabels } from "./SessionLabels"
 import { SessionHeading } from "./title/SessionHeading"
 import { useTranscript } from "./data/useTranscript"
 import { PendingRequestCard } from "./requests/PendingRequestCard"
@@ -70,10 +69,7 @@ export function SessionView({
               renamable={transcript?.session.parentId === null}
             />
             {transcript?.session.parentId === null ? (
-              <>
-                <SessionRepos id={id} />
-                <SessionTags id={id} />
-              </>
+              <SessionLabels id={id} />
             ) : null}
           </div>
           {/* Labels are for top-level sessions, not subagents. */}
