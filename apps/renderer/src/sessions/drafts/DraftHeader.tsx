@@ -1,5 +1,5 @@
 import { NotebookPen, Pin, PinOff } from "lucide-react"
-import { useState } from "react"
+import { type Ref, useState } from "react"
 import { ActionButton } from "../ActionButton"
 import { DraftLabelField } from "../draftSetup/DraftLabelField"
 import { NotesRow } from "../notes/NotesRow"
@@ -19,6 +19,8 @@ export function DraftHeader({
   label,
   labelSuggested,
   organizing,
+  labelMissing,
+  labelRef,
   onLabelChange,
   notes,
   pinned,
@@ -27,6 +29,8 @@ export function DraftHeader({
   label: string | null
   labelSuggested: boolean
   organizing: boolean
+  labelMissing: boolean
+  labelRef?: Ref<HTMLInputElement>
   onLabelChange: (label: string) => void
   notes: string
   pinned: boolean
@@ -41,6 +45,8 @@ export function DraftHeader({
           label={label}
           suggested={labelSuggested}
           organizing={organizing}
+          missing={labelMissing}
+          inputRef={labelRef}
           onChange={onLabelChange}
         />
         <div className="flex shrink-0 items-center gap-0.5">

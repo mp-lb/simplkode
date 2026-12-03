@@ -1,31 +1,40 @@
 import { Sparkles } from "lucide-react"
+import type { Ref } from "react"
 import { cn } from "@/lib/utils"
 
 /**
  * A new chat's label, edited in place as its heading. Greyed while it's
  * the organizer's suggestion, which may still change; typing makes it the
- * user's. A sparkle pulses while the organizer is catching up.
+ * user's. A sparkle pulses while the organizer is catching up. While
+ * `missing` (kicking off without one), its placeholder asks for it.
  */
 export function DraftLabelField({
   label,
   suggested,
   organizing,
+  missing,
+  inputRef,
   onChange,
 }: {
   label: string | null
   suggested: boolean
   organizing: boolean
+  missing: boolean
+  inputRef?: Ref<HTMLInputElement> | undefined
   onChange: (label: string) => void
 }) {
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2">
       <input
+        ref={inputRef}
         aria-label="Label"
-        placeholder="Name this agent"
+        aria-invalid={missing}
+        placeholder={missing ? "Give this agent a label" : "Name this agent"}
         value={label ?? ""}
         className={cn(
           "min-w-0 flex-1 bg-transparent text-lg font-medium outline-none placeholder:text-muted-foreground/60",
-          suggested && "text-muted-foreground"
+          suggested && "text-muted-foreground",
+          missing && "placeholder:text-destructive"
         )}
         onChange={(event) => onChange(event.target.value)}
       />

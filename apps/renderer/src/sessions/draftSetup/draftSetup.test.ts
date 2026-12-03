@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest"
 import { applyOrganization } from "./applyOrganization"
 import { clearOrganized } from "./clearOrganized"
 import type { DraftSetup } from "./DraftSetup"
-import { needsConfirming } from "./needsConfirming"
 import { setByUser } from "./setByUser"
 import { toOrganizerRequest } from "./toOrganizerRequest"
 
@@ -66,19 +65,5 @@ describe("draft setup", () => {
       repoIds: [],
       worktrees: false,
     })
-  })
-
-  it("asks to confirm until the user owns everything and there's a label", () => {
-    expect(needsConfirming(applyOrganization(blank, picks))).toBe(true)
-
-    const owned = (["tags", "repos", "worktrees"] as const).reduce(
-      (setup, field) => setByUser(setup, field, {}),
-      setByUser(blank, "label", { label: "x" })
-    )
-
-    expect(needsConfirming(owned)).toBe(false)
-    expect(needsConfirming(setByUser(owned, "label", { label: " " }))).toBe(
-      true
-    )
   })
 })

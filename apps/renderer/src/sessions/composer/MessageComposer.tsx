@@ -33,6 +33,8 @@ type MessageComposerProps = {
   disabled?: boolean
   /** Names the send button, as "Kick off" for a new chat; an arrow icon otherwise. */
   sendLabel?: string
+  /** The send button's icon beside `sendLabel`; an arrow by default. */
+  sendIcon?: ReactNode
   running?: boolean
   /** Controls beside the attach button, such as the access mode. */
   leadingControls?: ReactNode
@@ -72,6 +74,7 @@ export function MessageComposer({
   autoFocus = false,
   disabled = false,
   sendLabel,
+  sendIcon,
   running = false,
   leadingControls,
   trailingControls,
@@ -277,7 +280,7 @@ export function MessageComposer({
             {sending ? (
               <Spinner label="Sending" className="size-4" />
             ) : (
-              <ArrowUp />
+              (sendIcon ?? <ArrowUp />)
             )}
           </Button>
         ) : (
