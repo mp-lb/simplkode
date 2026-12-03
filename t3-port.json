@@ -329,7 +329,6 @@
     "packages/shared/src/t3ProjectFile.test.ts": "Projects were removed from the engine",
     "apps/server/src/assets/icns.test.ts": "Git, worktrees and source control were removed from the engine",
     "packages/contracts/src/git.test.ts": "Git, worktrees and source control were removed from the engine",
-    "packages/contracts/src/secretRequest.test.ts": "Git, worktrees and source control were removed from the engine",
     "packages/shared/src/git.test.ts": "Git, worktrees and source control were removed from the engine",
     "packages/shared/src/sourceControl.test.ts": "Git, worktrees and source control were removed from the engine",
     "packages/contracts/src/environment.test.ts": "Removed with T3's socket contract and the stubbed features (step 10)",
@@ -1862,6 +1861,11 @@
     },
     "apps/server/src/engine/runtimeRequests/RuntimeRequestService.ts": {
       "source": "apps/server/src/orchestration-v2/RuntimeRequestService.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/server/src/engine/runtimeRequests/secretRequestCommands.test.ts": {
+      "source": "apps/server/src/orchestration-v2/SecretRequestRecord.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
@@ -3685,6 +3689,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "apps/server/src/secrets/SecretRequests.test.ts": {
+      "source": "apps/server/src/secrets/SecretRequests.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
     "apps/server/src/secrets/SecretRequests.ts": {
       "source": "apps/server/src/secrets/SecretRequests.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -3919,6 +3928,11 @@
       "source": "packages/contracts/src/secretReference.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
+    },
+    "packages/contracts/src/secretRequest.test.ts": {
+      "source": "packages/contracts/src/secretRequest.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
     },
     "packages/contracts/src/secretRequest.ts": {
       "source": "packages/contracts/src/secretRequest.ts",

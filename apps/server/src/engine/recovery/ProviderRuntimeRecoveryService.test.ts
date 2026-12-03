@@ -420,6 +420,100 @@ it.effect("cancels a stale waiting run when no checkpoint capture can finish it"
 });
 
 
+it.effect(
+  "recovery closes a secret card but leaves an unread steer open",
+  () => {
+    const threadId = ThreadId.make("thread_secret_recovery");
+    const runId = RunId.make("run_secret_recovery");
+    let committedInput: Parameters<EventSink.EventSink["Service"]["commitCommand"]>[0] | null =
+      null;
+    const projection = {
+      thread: { id: threadId },
+      runtimeRequests: [],
+      providerSessions: [],
+      providerThreads: [],
+      providerTurns: [
+        { runAttemptId: RunAttemptId.make("attempt_secret_recovery"), status: "running" },
+      ],
+      runs: [
+        {
+          id: runId,
+          status: "running",
+          activeAttemptId: RunAttemptId.make("attempt_secret_recovery"),
+          providerInstanceId: ProviderInstanceId.make("codex"),
+        },
+      ],
+      attempts: [],
+      nodes: [],
+      subagents: [],
+      messages: [],
+      turnItems: [
+        {
+          id: "turn-item:secret-request:recovery",
+          threadId,
+          runId,
+          nodeId: null,
+          type: "secret_request",
+          status: "waiting",
+          secretStatus: "pending",
+          label: "GitHub token",
+          reason: "Used as GH_TOKEN.",
+        },
+        {
+          id: "turn-item:steer:recovery",
+          threadId,
+          runId,
+          nodeId: null,
+          type: "user_message",
+          status: "pending",
+          inputIntent: "steer",
+          messageId: "message:steer:recovery",
+        },
+      ],
+    } as unknown as ThreadProjection;
+    const layer = ProviderRuntimeRecovery.layer.pipe(
+      Layer.provide(ServerSettings.layerTest()),
+      Layer.provide(
+        Layer.mergeAll(
+          Layer.mock(ProjectionStore.ProjectionStore)({
+            getRecoveryThreadIds: () => Effect.succeed([threadId]),
+            getRuntimeRecoveryProjection: () => Effect.succeed(projection),
+          }),
+          Layer.mock(EventSink.EventSink)({
+            commitCommand: (input) => {
+              committedInput = input;
+              return Effect.succeed({ committed: true, cancelledEffectCount: 0 } as never);
+            },
+          }),
+          IdAllocator.layer,
+          Layer.mock(EffectWorker.OrchestrationEffectWorker)({
+            runRecoveryOnce: Effect.succeed(false),
+          }),
+          Layer.mock(EffectOutbox.EffectOutbox)({
+            listByCommandId: () => Effect.succeed([]),
+            reconcileAfterProcessLoss: Effect.succeed({ requeued: 0, cancelled: 0 }),
+          }),
+        ),
+      ),
+    );
+
+    return Effect.gen(function* () {
+      yield* (yield* ProviderRuntimeRecovery.ProviderRuntimeRecoveryService).reconcile("startup");
+      const cards = (committedInput?.events ?? []).flatMap((event) =>
+        event.type === "turn-item.updated" ? [event.payload] : [],
+      );
+      const secret = cards.find((card) => card.type === "secret_request");
+      assert.equal(secret?.status, "cancelled");
+      assert.equal(secret?.type === "secret_request" ? secret.secretStatus : null, "cancelled");
+      // Claude never reported reading the steer, so the orchestrator queues it.
+      assert.deepEqual(
+        cards.filter((card) => card.type === "user_message"),
+        [],
+      );
+    }).pipe(Effect.provide(layer));
+  },
+);
+
 it.effect.each([
   "queued",
   "starting",
