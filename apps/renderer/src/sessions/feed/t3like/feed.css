@@ -10,7 +10,8 @@
 
 :root {
   --control-radius: 0.5rem;
-  --chat-content-max-width: 46rem;
+  /* T3 caps its lane at 46rem; here the session view's column sets the width (the chat width setting). */
+  --chat-content-max-width: none;
   --app-scrollbar-width: 6px;
   --glass-blur: 12px;
   --glass-opacity: 80%;
