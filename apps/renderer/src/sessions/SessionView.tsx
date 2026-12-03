@@ -8,6 +8,7 @@ import type { ComposerHandle } from "./composer/ComposerHandle"
 import { SessionQueue } from "./composer/SessionQueue"
 import { useComposerBridge } from "./composer/useComposerBridge"
 import { SessionNotes } from "./notes/SessionNotes"
+import { SessionCleanupCard } from "./cleanup/SessionCleanupCard"
 import { SessionActions } from "./SessionActions"
 import { SessionOverflowMenu } from "./SessionOverflowMenu"
 import { useMarkRead } from "./useMarkRead"
@@ -98,6 +99,9 @@ export function SessionView({
       <div
         className={cn("mx-auto flex w-full flex-col gap-2 p-4 pt-0", maxWidth)}
       >
+        {transcript?.session.parentId === null ? (
+          <SessionCleanupCard id={id} />
+        ) : null}
         {request ? (
           <PendingRequestCard
             request={request}

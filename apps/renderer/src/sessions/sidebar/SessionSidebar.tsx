@@ -51,7 +51,7 @@ type SessionSidebarProps = {
   onSelectDraft: (id: string) => void
 }
 
-// Pins first; snoozed and archived sit at the bottom, out of the way.
+// Pins first; snoozed, cleaning up and archived sit at the bottom, out of the way.
 const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
   { id: "attention", title: "Needs attention" },
   { id: "pinned", title: "Pinned" },
@@ -59,12 +59,13 @@ const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
   { id: "idle", title: "Idle" },
   { id: "working", title: "Working" },
   { id: "snoozed", title: "Snoozed" },
+  { id: "cleanup", title: "Cleaning up" },
   { id: "archived", title: "Archived" },
 ]
 
 /**
  * Every session, and every draft of a new chat, under collapsible headings
- * (pinned, drafts, idle, working, snoozed and archived), and above the
+ * (pinned, drafts, idle, working, snoozed, cleaning up and archived), and above the
  * filters, the chats needing attention that they hide. New chats start
  * from the toolbar. Empty sections other than idle
  * hide. While it has focus, j and k move between chats, Tab between
@@ -187,16 +188,25 @@ export function SessionSidebar({
   )
 
   const bottomSection = shown.find(
-    ({ id }) => id === "snoozed" || id === "archived"
+    ({ id }) => id === "snoozed" || id === "cleanup" || id === "archived"
   )?.id
 
   const sectionOf = (id: string | null) =>
     shown.find((section) => id !== null && rows(section.id).includes(id))?.id ??
     null
 
-  // A collapsed section shows as open while one of its rows is selected.
+  // A collapsed section shows as open while one of its rows is selected, and
+  // Cleaning up while a cleanup is stuck, so the user sees it needs them.
   const selectedSection = sectionOf(selected)
-  const isOpen = (id: SectionId) => !collapsed.has(id) || id === selectedSection
+
+  const cleanupStuck = sections.cleanup.some(
+    (session) => labels.get(session.id)?.cleanup?.state === "failed"
+  )
+
+  const isOpen = (id: SectionId) =>
+    !collapsed.has(id) ||
+    id === selectedSection ||
+    (id === "cleanup" && cleanupStuck)
 
   // Collapsing the section that holds the selected chat closes it for real:
   // the chat is deselected, leaving a new chat, so nothing holds it open.
@@ -247,11 +257,14 @@ export function SessionSidebar({
 
   // Before the selected chat or draft goes away, moves the selection to the
   // next chat down (or up from the last), outside the archive, or to a new
-  // chat; so the Archived section never opens to show it.
+  // chat; so the Archived and Cleaning up sections never open to show it.
   const selectNextFrom = (id: string) => {
     if (id !== selected) return
+
     const ids = shown
-      .filter((section) => section.id !== "archived")
+      .filter(
+        (section) => section.id !== "archived" && section.id !== "cleanup"
+      )
       .flatMap((section) => rows(section.id))
 
     const index = ids.indexOf(id)
@@ -387,16 +400,18 @@ export function SessionSidebar({
   const renderSection = ({ id, title }: { id: SectionId; title: string }) => (
     <SidebarSection
       key={id}
-      // Snoozed and archived sit at the bottom, out of the way.
+      // Snoozed, cleaning up and archived sit at the bottom, out of the way.
       className={id === bottomSection ? "mt-auto" : ""}
       title={title}
       count={rows(id).length}
-      // A pinned chat that needs attention stays in Pinned; its heading says so.
+      // A pinned chat that needs attention stays in Pinned; its heading says
+      // so. So does Cleaning up's while a cleanup is stuck.
       alert={
-        id === "pinned" &&
-        sections.pinned.some((session) =>
-          needsAttention(session, labels.get(session.id))
-        )
+        (id === "pinned" &&
+          sections.pinned.some((session) =>
+            needsAttention(session, labels.get(session.id))
+          )) ||
+        (id === "cleanup" && cleanupStuck)
       }
       collapsed={!isOpen(id)}
       onToggle={() => toggleSection(id)}

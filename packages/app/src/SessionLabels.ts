@@ -1,5 +1,6 @@
 import { SessionId } from "@mp-lb/simplcode-sessions";
 import * as Schema from "effect/Schema";
+import { SessionCleanup } from "./SessionCleanup.ts";
 import { SessionRepo } from "./SessionRepo.ts";
 import { Tag } from "./Tag.ts";
 import { UtcTimestamp } from "./UtcTimestamp.ts";
@@ -37,6 +38,12 @@ export const SessionLabels = Schema.Struct({
    * since (the session's `lastReplyAt`) makes it unread.
    */
   readAt: Schema.NullOr(UtcTimestamp),
+  /**
+   * Removing its worktrees once it's archived: under way, or stuck on some
+   * of them. Null when there's nothing to clean up, and whenever it isn't
+   * archived.
+   */
+  cleanup: Schema.NullOr(SessionCleanup),
   /** The user's own plain-text notes on the session, for their reference; empty for none. */
   notes: Schema.String.check(Schema.isMaxLength(NOTES_MAX_LENGTH)),
 });

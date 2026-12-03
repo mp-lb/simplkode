@@ -5,8 +5,11 @@ const STORAGE_KEY = "simplcode.sidebar.sections"
 /** Before archiving: the collapsed sections (settled included), as a list. */
 const OLD_STORAGE_KEY = "simplcode.sidebar.collapsed"
 
-// Archived sessions are out of the way until asked for.
-const DEFAULT_COLLAPSED: ReadonlySet<SectionId> = new Set(["archived"])
+// Archived sessions, and those cleaning up, are out of the way until asked for.
+const DEFAULT_COLLAPSED: ReadonlySet<SectionId> = new Set([
+  "cleanup",
+  "archived",
+])
 
 /** The sections the user has opened (false) or closed (true); the rest keep their default. */
 type Choices = Partial<Record<SectionId, boolean>>
@@ -48,6 +51,7 @@ export function useCollapsedSections() {
         "idle",
         "working",
         "snoozed",
+        "cleanup",
         "archived",
       ] as const
     ).filter((id) => choices[id] ?? DEFAULT_COLLAPSED.has(id))

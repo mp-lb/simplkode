@@ -34,9 +34,21 @@ export const AppRpcs = RpcGroup.make(
   Rpc.make("snooze", {
     payload: { id: SessionId, until: Schema.NullOr(UtcTimestamp) },
   }),
-  /** Archives or unarchives a session. Either way it wakes; archiving also unpins it. */
+  /**
+   * Archives or unarchives a session. Either way it wakes; archiving also
+   * unpins it and starts removing its worktrees (see `cleanup` in its
+   * labels), and unarchiving stops that.
+   */
   Rpc.make("archive", {
     payload: { id: SessionId, archived: Schema.Boolean },
+  }),
+  /**
+   * Tries again to remove an archived session's worktrees. With `force`,
+   * worktrees with changes go too, and their changes are lost; their
+   * branches are always kept.
+   */
+  Rpc.make("cleanUp", {
+    payload: { id: SessionId, force: Schema.Boolean },
   }),
   /** Pins a session to the top, which also wakes and unarchives it, or unpins it. */
   Rpc.make("pin", {

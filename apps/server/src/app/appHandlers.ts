@@ -3,6 +3,7 @@ import * as Effect from "effect/Effect";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as Stream from "effect/Stream";
 import { findT3Chats } from "../importers/t3/findT3Chats.ts";
+import type { WorktreeCleanup } from "./cleanup/makeWorktreeCleanup.ts";
 import type { DraftsStore } from "./makeDrafts.ts";
 import type { AppSettingsStore } from "./makeAppSettings.ts";
 import { findRepos } from "./repos/findRepos.ts";
@@ -23,6 +24,8 @@ export const appHandlers = (deps: {
   readonly repos: ReposStore;
   readonly settings: AppSettingsStore;
   readonly pinnedTags: PinnedTagsStore;
+  /** Removes archived sessions' worktrees. */
+  readonly cleanup: WorktreeCleanup;
   /** The sessions calls the organizer asks its model through. */
   readonly organizer: OrganizerSessions;
   /** Runs the user's commands, such as repos' setup commands. */
@@ -31,7 +34,13 @@ export const appHandlers = (deps: {
   AppRpcs.of({
     labels: () => deps.labels.changes,
     snooze: ({ id, until }) => deps.labels.snooze(id, until),
-    archive: ({ id, archived }) => deps.labels.archive(id, archived),
+    // Archiving starts removing the session's worktrees; unarchiving stops it.
+    archive: ({ id, archived }) =>
+      Effect.andThen(
+        deps.labels.archive(id, archived),
+        archived ? deps.cleanup.start(id, false) : deps.cleanup.stop(id),
+      ),
+    cleanUp: ({ id, force }) => deps.cleanup.start(id, force),
     pin: ({ id, pinned }) => deps.labels.pin(id, pinned),
     movePin: ({ id, position }) => deps.labels.movePin(id, position),
     markRead: ({ id, read }) => deps.labels.markRead(id, read),

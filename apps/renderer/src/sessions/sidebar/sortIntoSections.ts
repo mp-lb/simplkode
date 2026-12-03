@@ -6,7 +6,8 @@ import type { SectionId } from "./SectionId"
 type Sections = Record<SectionId, ReadonlyArray<Session>>
 
 /**
- * Sorts sessions into the sidebar's sections: archived first, then snoozed,
+ * Sorts sessions into the sidebar's sections: archived first (cleaning up
+ * while their worktrees are being removed or couldn't be), then snoozed,
  * pinned, working (the agent is running), and the rest are idle, including
  * those that need the user. Pinned sessions are in the order the user put
  * them in, snoozed ones wake soonest first, and the rest are newest first by
@@ -28,6 +29,7 @@ export function sortIntoSections(
     idle: [],
     working: [],
     snoozed: [],
+    cleanup: [],
     archived: [],
   }
 
@@ -36,7 +38,9 @@ export function sortIntoSections(
 
     // A pin is where the user put a chat, so it beats sorting by state.
     const section: SectionId = label?.archived
-      ? "archived"
+      ? label.cleanup
+        ? "cleanup"
+        : "archived"
       : isSnoozed(label, now)
         ? "snoozed"
         : label?.pinnedAt
@@ -57,6 +61,7 @@ export function sortIntoSections(
 
   sections.idle.sort((a, b) => waiting(a) - waiting(b) || newest(a, b))
   sections.working.sort(newest)
+  sections.cleanup.sort(newest)
   sections.archived.sort(newest)
   // The pinned are in the order the user put them in.
   sections.pinned.sort(

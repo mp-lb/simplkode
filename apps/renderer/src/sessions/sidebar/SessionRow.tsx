@@ -12,6 +12,7 @@ import {
   Mail,
   MailOpen,
   Sun,
+  TriangleAlert,
 } from "lucide-react"
 import type { HTMLAttributes } from "react"
 import { cn } from "@/lib/utils"
@@ -163,7 +164,14 @@ export function SessionRow({
         // In the same place as the row's menu button, which takes its place
         // while the pointer is on the row or the menu is open.
         <span className="pointer-events-none absolute inset-y-0 right-1 flex items-center group-hover/menu-item:hidden group-has-[[aria-expanded=true]]/menu-item:hidden">
-          {snoozed && labels?.snoozedUntil ? (
+          {labels?.cleanup?.state === "failed" ? (
+            <TriangleAlert
+              aria-label="Couldn't clean up its worktrees"
+              className="mx-0.5 size-4 text-destructive"
+            />
+          ) : labels?.cleanup?.state === "cleaning" ? (
+            <Spinner label="Cleaning up" className="mx-0.5 size-4" />
+          ) : snoozed && labels?.snoozedUntil ? (
             <span className="pr-1 text-xs text-muted-foreground">
               {formatWake(labels.snoozedUntil, new Date(now))}
             </span>

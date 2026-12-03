@@ -17,6 +17,7 @@ Each session can carry three labels:
 - `pinPosition`: where a pinned session sits among the pinned, lowest first, or null when it isn't pinned. A new pin goes last. Dragging one between two others gives it a position between theirs (`sidebar/pinPositionBetween.ts`), so chats a filter hides keep their places and the order still holds once the filter is off.
 
 - `tags`: the user's tags for the session, in the order added. A tag holds only letters, numbers, underscores and hyphens (`Tag` in `packages/app`). There's no tag registry: the list of all tags is worked out from every session's tags and the [pinned tags](#pinned-tags) (`sessions/tags/useAllTags.ts`), so a tag exists while some session has it or it's pinned.
+- `cleanup`: how removing an archived session's worktrees stands (see [Cleaning up after archiving](#cleaning-up-after-archiving)): `cleaning`, `failed` with the worktrees it couldn't remove, or null. Only an archived session has one: anything that unarchives it clears it.
 - `repos`: the repos the session works on, in the order added; any number of them (`setRepos`). Each is `{ id, worktree }`: `worktree` is null to work in the repo's own checkout, or the full path of a worktree, kept as it was made so it holds if the repo is renamed. Deleting a repo takes it off every session (`forgetRepo` in `makeSessionLabels.ts`).
 
 Snoozed, archived and pinned are exclusive: snoozing unarchives and unpins a session, archiving wakes and unpins it, and pinning wakes and unarchives it. Replying to a session clears a snooze or an archive, which brings it back to idle (or keeps it pinned). Tags and repos are independent of all three, and none of them changes a session's tags or repos.
@@ -25,7 +26,8 @@ Snoozed, archived and pinned are exclusive: snoozing unarchives and unpins a ses
 | --------------- | ----------------------------------------------------------------------------------- |
 | `labels`        | A live list of every session's labels. Unlabelled sessions are left out.            |
 | `snooze`        | Snoozes a session until a time, or wakes it with null.                              |
-| `archive`       | Archives or unarchives a session.                                                   |
+| `archive`       | Archives or unarchives a session; archiving starts cleaning up its worktrees.       |
+| `cleanUp`       | Cleans up an archived session's worktrees again; `force` discards their changes.    |
 | `markRead`      | Marks a session read (now) or unread.                                               |
 | `renameTag`     | Renames a tag on every session and among the pinned tags, merging duplicates.       |
 | `pinnedTags`    | A live list of the pinned tags, in order.                                           |
@@ -170,6 +172,18 @@ The server's part is in `apps/server/src/app/worktrees/`, on top of `packages/gi
 
 New worktrees start from the repo checkout's `HEAD`, with nothing fetched first.
 
+### Cleaning up after archiving
+
+Archiving a chat that works in worktrees removes them in the background (`apps/server/src/app/cleanup/`), under the same rules as above: branches are kept, and only the app's own worktrees go.
+
+1. `archive` sets the session's `cleanup` label to `cleaning` and starts a job for it (`makeWorktreeCleanup.ts`, one per session; a new one replaces any it had). A chat with no worktrees gets none.
+2. The job removes each worktree in turn (`cleanUpWorktrees.ts`). One that's already gone, isn't the app's, or whose repo was deleted counts as done. A dirty, locked or failing one stays, as a `CleanupProblem`.
+3. With nothing left, `cleanup` goes back to null and the chat is simply archived. Otherwise it's `failed`, listing the problems.
+
+Unarchiving (by the menu, pinning, snoozing or replying) stops the job and clears `cleanup`; archiving again starts over. Jobs under way when the server stopped start again when it starts.
+
+In the sidebar, these chats sit in **Cleaning up**, above Archived, collapsed by default, with a spinner on each while it runs. A stuck one shows a warning on its row, and keeps the section open with a dot on its heading. In the chat, a card above the composer lists what's stuck (`sessions/cleanup/SessionCleanupCard.tsx`) and offers **Try again** and, for changes, **Discard changes and clean up** (`cleanUp` with `force`). To keep the changes instead, the user replies (which unarchives the chat), has the agent commit them, and archives again.
+
 ## The organizer
 
 The organizer sets up a new chat while its first message is written: it picks the label, tags, repos and whether to work in worktrees, so the chat is easy to find in a long list and starts in the right place. It only runs on the new-chat page. By the time the chat exists, all of that is settled, and nothing changes it afterwards.
@@ -187,18 +201,19 @@ They're edited in the setup wizard's last step ("How should we organize your age
 
 ## The sidebar
 
-**Pinned** chats come first, then the rest, and **snoozed** and **archived** sit at the bottom of the sidebar, out of the way; when the sections outgrow the sidebar, they all scroll together. The tag filter, when on, applies to all of it (drafts aside). Each heading expands and collapses, and the app remembers which are collapsed (archived starts collapsed). Empty headings other than idle are hidden.
+**Pinned** chats come first, then the rest, and **snoozed**, **cleaning up** and **archived** sit at the bottom of the sidebar, out of the way; when the sections outgrow the sidebar, they all scroll together. The tag filter, when on, applies to all of it (drafts aside). Each heading expands and collapses, and the app remembers which are collapsed (cleaning up and archived start collapsed). Empty headings other than idle are hidden.
 
-| Section  | Holds                                                                          | Order                                |
-| -------- | ------------------------------------------------------------------------------ | ------------------------------------ |
-| Pinned   | Pinned sessions, even if running or needing attention                          | Dragged into                         |
-| Drafts   | Drafts of new chats (see [Drafts](#drafts))                                    | Most recently edited first           |
-| Idle     | Everything else, including sessions needing the user or whose last turn failed | Waiting, unread, then newest created |
-| Working  | Sessions whose agent is running                                                | Newest created first                 |
-| Snoozed  | Sessions whose snooze hasn't ended, even if running                            | Soonest to wake first                |
-| Archived | Archived sessions, even if running                                             | Newest created first                 |
+| Section     | Holds                                                                          | Order                                |
+| ----------- | ------------------------------------------------------------------------------ | ------------------------------------ |
+| Pinned      | Pinned sessions, even if running or needing attention                          | Dragged into                         |
+| Drafts      | Drafts of new chats (see [Drafts](#drafts))                                    | Most recently edited first           |
+| Idle        | Everything else, including sessions needing the user or whose last turn failed | Waiting, unread, then newest created |
+| Working     | Sessions whose agent is running                                                | Newest created first                 |
+| Snoozed     | Sessions whose snooze hasn't ended, even if running                            | Soonest to wake first                |
+| Cleaning up | Archived sessions whose worktrees are being removed, or couldn't be            | Newest created first                 |
+| Archived    | Archived sessions, even if running                                             | Newest created first                 |
 
-A session goes to the first section that fits, in the order archived, snoozed, pinned, working, idle. A chat needs attention while it waits on the user (an approval or a question) or, once stopped, while it's unread (`needsAttention.ts`). It stays where it is, and its row shows a dot before the title: a normal one while it waits on the user, a smaller one while it's unread. A pin is where the user put a chat, so it beats sorting by state: a pinned chat never moves, and the Pinned heading gets a dot while any of its chats do; the filter's Needs attention shortcut lists them too. The sidebar wakes itself when the next snooze ends, so the session moves back without a refresh.
+A session goes to the first section that fits, in the order archived (cleaning up while it has a cleanup), snoozed, pinned, working, idle. A chat needs attention while it waits on the user (an approval or a question) or, once stopped, while it's unread (`needsAttention.ts`). It stays where it is, and its row shows a dot before the title: a normal one while it waits on the user, a smaller one while it's unread. A pin is where the user put a chat, so it beats sorting by state: a pinned chat never moves, and the Pinned heading gets a dot while any of its chats do; the filter's Needs attention shortcut lists them too. The sidebar wakes itself when the next snooze ends, so the session moves back without a refresh.
 
 ### Read and unread
 

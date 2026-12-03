@@ -30,6 +30,7 @@ const label = (
     readAt: null,
     notes: "",
     repos: [],
+    cleanup: null,
   },
 ]
 
@@ -82,6 +83,27 @@ describe("sortIntoSections", () => {
     expect(ids(sections.archived)).toEqual(["a"])
     expect(ids(sections.idle)).toEqual(["b"])
     expect(ids(sections.working)).toEqual([])
+  })
+
+  it("puts archived sessions cleaning up, or stuck doing so, in cleanup", () => {
+    const [cleaningId, cleaning] = label("cleaning", null, true)
+    const [stuckId, stuck] = label("stuck", null, true)
+
+    const sections = sortIntoSections(
+      [session("cleaning"), session("stuck"), session("done")],
+      new Map([
+        [
+          cleaningId,
+          { ...cleaning, cleanup: { state: "cleaning", problems: [] } },
+        ],
+        [stuckId, { ...stuck, cleanup: { state: "failed", problems: [] } }],
+        label("done", null, true),
+      ]),
+      now
+    )
+
+    expect(ids(sections.cleanup)).toEqual(["cleaning", "stuck"])
+    expect(ids(sections.archived)).toEqual(["done"])
   })
 
   it("puts pinned sessions first, in the order they were pinned, even while running", () => {

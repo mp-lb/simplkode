@@ -15,6 +15,7 @@ import { makeSessionLabels } from "./makeSessionLabels.ts";
 import { makeEngine } from "../sessions/engine/makeEngine.ts";
 import { makeUploads } from "../sessions/makeUploads.ts";
 import { makeOrganizerSessions } from "./organizer/makeOrganizerSessions.ts";
+import { makeWorktreeCleanup } from "./cleanup/makeWorktreeCleanup.ts";
 
 /**
  * `GET /app`: the desktop app's own calls over a WebSocket, signed in like
@@ -28,6 +29,8 @@ export const appRoute = Layer.unwrap(
     const repos = yield* makeRepos;
     const settings = yield* makeAppSettings;
     const pinnedTags = yield* makePinnedTags;
+    // Archived sessions' worktrees are removed in the background.
+    const cleanup = yield* makeWorktreeCleanup({ labels, repos, settings });
     // The organizer picks new chats' labels, tags and repos as they're
     // written, asking a model through the sessions interface's own calls.
     const organizer = makeOrganizerSessions({
@@ -44,6 +47,7 @@ export const appRoute = Layer.unwrap(
           repos,
           settings,
           pinnedTags,
+          cleanup,
           spawner,
           organizer,
         }),

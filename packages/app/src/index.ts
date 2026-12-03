@@ -8,6 +8,7 @@ export {
   DEFAULT_REPOS_FOLDER,
   ORGANIZER_INSTRUCTIONS_MAX_LENGTH,
 } from "./AppSettings.ts";
+export { CleanupProblem } from "./CleanupProblem.ts";
 export { composeOrganizerInstructions } from "./composeOrganizerInstructions.ts";
 export { DEFAULT_ORGANIZER_INSTRUCTIONS } from "./defaultOrganizerInstructions.ts";
 export { organizerLabelStyles } from "./organizerLabelStyles.ts";
@@ -28,6 +29,7 @@ export { RepoSlug } from "./RepoSlug.ts";
 export { RepoType } from "./RepoType.ts";
 export { repoTypeTraits, type RepoTypeTraits } from "./repoTypeTraits.ts";
 export { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
+export { SessionCleanup } from "./SessionCleanup.ts";
 export { SessionRepo } from "./SessionRepo.ts";
 export { SetupEvent } from "./SetupEvent.ts";
 export { SetupStep } from "./SetupStep.ts";
