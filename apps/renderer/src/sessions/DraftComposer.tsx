@@ -18,6 +18,7 @@ import { DraftHeader } from "./drafts/DraftHeader"
 import { draftIds } from "./drafts/draftIds"
 import { useDrafts } from "./drafts/useDrafts"
 import { useSaveDraft } from "./drafts/useSaveDraft"
+import { DraftFootnotes } from "./draftSetup/DraftFootnotes"
 import type { DraftSetup } from "./draftSetup/DraftSetup"
 import { isUserSet } from "./draftSetup/isUserSet"
 import { needsConfirming } from "./draftSetup/needsConfirming"
@@ -262,6 +263,7 @@ export function DraftComposer({
             return false
           }}
         />
+        <DraftFootnotes />
         {offerDefaults ? (
           <SaveDefaultsBanner
             onSave={() => {

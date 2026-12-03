@@ -1,5 +1,4 @@
 import { useAtom } from "jotai"
-import { useState } from "react"
 import {
   Dialog,
   DialogContent,
@@ -8,13 +7,14 @@ import {
 } from "@/components/ui/dialog"
 import { openDialogAtom } from "../toolbar/openDialogAtom"
 import { SettingsNav } from "./SettingsNav"
-import { type SettingsSectionId, settingsSections } from "./settingsSections"
+import { settingsSectionAtom } from "./settingsSectionAtom"
+import { settingsSections } from "./settingsSections"
 import { useSettingsSections } from "./useSettingsSections"
 
 /** App settings, one section at a time, picked from a sidebar. */
 export function SettingsDialog() {
   const [open, setOpen] = useAtom(openDialogAtom)
-  const [sectionId, setSectionId] = useState<SettingsSectionId>("appearance")
+  const [sectionId, setSectionId] = useAtom(settingsSectionAtom)
 
   const sections = useSettingsSections()
 
