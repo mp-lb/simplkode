@@ -6,10 +6,14 @@ export const toFeedState = (
   projection: ThreadProjection,
   attachmentUrls: Record<string, string>,
 ): FeedState => ({
+  thread: projection.thread,
   visibleTurnItems: projection.visibleTurnItems,
   runs: projection.runs,
   attempts: projection.attempts,
   nodes: projection.nodes,
   plans: projection.plans,
+  providerSessions: projection.providerSessions,
+  providerThreads: projection.providerThreads,
+  providerTurns: projection.providerTurns,
   attachmentUrls,
 });

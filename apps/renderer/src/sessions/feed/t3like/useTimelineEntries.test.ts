@@ -7,6 +7,7 @@ import type { FeedState } from "@mp-lb/simplcode-sessions"
 import { renderHook } from "@testing-library/react"
 import * as DateTime from "effect/DateTime"
 import { describe, expect, it } from "vitest"
+import { makeFeedState } from "./testing/makeFeedState"
 import { useTimelineEntries } from "./useTimelineEntries"
 
 const at = (second: number) =>
@@ -106,14 +107,12 @@ const reply = row(6, {
   streaming: true,
 })
 
-const feed = (visibleTurnItems: ProjectedTurnItem[]): FeedState => ({
-  visibleTurnItems,
-  runs: [],
-  attempts: [attempt],
-  nodes: [],
-  plans: [],
-  attachmentUrls: { img1: "http://localhost/img1" },
-})
+const feed = (visibleTurnItems: ProjectedTurnItem[]): FeedState =>
+  makeFeedState({
+    visibleTurnItems,
+    attempts: [attempt],
+    attachmentUrls: { img1: "http://localhost/img1" },
+  })
 
 describe("useTimelineEntries", () => {
   it("derives T3's timeline entries from the feed state", () => {

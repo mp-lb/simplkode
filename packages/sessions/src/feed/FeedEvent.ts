@@ -1,12 +1,14 @@
 import { ProjectedTurnItem } from "@mp-lb/simplcode-contracts";
 import * as Schema from "effect/Schema";
 import { FeedState } from "./FeedState.ts";
+import { FeedStructure } from "./FeedStructure.ts";
 
 /**
  * A change to a watched feed. The first event is always a `snapshot`.
  * - `items`: turn items added or changed (by `item.id`, in place), and the
  *   ids of items that left the window;
- * - `structure`: the runs, attempts, nodes and plans changed;
+ * - `structure`: the thread, its runs, attempts, nodes, plans or provider
+ *   records changed (all of them are sent);
  * - `attachmentUrls`: the attachment URLs changed.
  */
 export const FeedEvent = Schema.Union([
@@ -18,10 +20,7 @@ export const FeedEvent = Schema.Union([
   }),
   Schema.Struct({
     type: Schema.Literal("structure"),
-    runs: FeedState.fields.runs,
-    attempts: FeedState.fields.attempts,
-    nodes: FeedState.fields.nodes,
-    plans: FeedState.fields.plans,
+    ...FeedStructure.fields,
   }),
   Schema.Struct({
     type: Schema.Literal("attachmentUrls"),

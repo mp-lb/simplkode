@@ -9,15 +9,21 @@ const row = (id: string, position: number, text: string) =>
     item: { id, type: "assistant_message", text },
   }) as unknown as FeedState["visibleTurnItems"][number];
 
+const thread = { id: "t1" } as unknown as FeedState["thread"];
+
 const state = (
   rows: FeedState["visibleTurnItems"],
   runs: FeedState["runs"] = [],
 ): FeedState => ({
+  thread,
   visibleTurnItems: rows,
   runs,
   attempts: [],
   nodes: [],
   plans: [],
+  providerSessions: [],
+  providerThreads: [],
+  providerTurns: [],
   attachmentUrls: {},
 });
 
@@ -50,7 +56,30 @@ describe("diffFeed", () => {
     const next = state([], runs);
 
     expect(diffFeed(previous, next)).toEqual([
-      { type: "structure", runs, attempts: [], nodes: [], plans: [] },
+      {
+        type: "structure",
+        thread,
+        runs,
+        attempts: [],
+        nodes: [],
+        plans: [],
+        providerSessions: [],
+        providerThreads: [],
+        providerTurns: [],
+      },
+    ]);
+    expect(replay(previous, next)).toEqual(next);
+  });
+
+  it("sends the structure when a provider turn changes", () => {
+    const previous = state([]);
+    const providerTurns = [
+      { id: "p1", status: "running" },
+    ] as unknown as FeedState["providerTurns"];
+    const next = { ...state([]), providerTurns };
+
+    expect(diffFeed(previous, next)).toMatchObject([
+      { type: "structure", providerTurns },
     ]);
     expect(replay(previous, next)).toEqual(next);
   });

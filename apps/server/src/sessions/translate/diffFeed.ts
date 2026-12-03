@@ -1,4 +1,5 @@
 import type { FeedEvent, FeedState } from "@mp-lb/simplcode-sessions";
+import { toFeedStructure } from "./toFeedStructure.ts";
 
 const same = (a: unknown, b: unknown) =>
   JSON.stringify(a) === JSON.stringify(b);
@@ -26,14 +27,9 @@ export const diffFeed = (
   if (upserted.length > 0 || removed.length > 0)
     events.push({ type: "items", upserted, removed });
 
-  const { runs, attempts, nodes, plans } = next;
-  if (
-    !same(
-      [previous.runs, previous.attempts, previous.nodes, previous.plans],
-      [runs, attempts, nodes, plans],
-    )
-  )
-    events.push({ type: "structure", runs, attempts, nodes, plans });
+  const structure = toFeedStructure(next);
+  if (!same(toFeedStructure(previous), structure))
+    events.push({ type: "structure", ...structure });
 
   if (!same(previous.attachmentUrls, next.attachmentUrls))
     events.push({
