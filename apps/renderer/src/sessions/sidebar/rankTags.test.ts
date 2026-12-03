@@ -66,3 +66,11 @@ describe("rankTags", () => {
     expect(rankTags(counts)).toEqual(["bug", "wip", "api", "zed"])
   })
 })
+
+describe("rankTags with pinned tags", () => {
+  it("puts them first, in their order, even with no chats", () => {
+    const counts = countTags([label(["wip", "bug"]), label(["wip"])], now)
+
+    expect(rankTags(counts, ["empty", "bug"])).toEqual(["empty", "bug", "wip"])
+  })
+})

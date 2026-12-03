@@ -15,6 +15,7 @@ export { organizerTagSchemes } from "./organizerTagSchemes.ts";
 export { FoundRepo, FoundRepos } from "./FoundRepo.ts";
 export { makeAppClient, type AppClient } from "./makeAppClient.ts";
 export { Draft, DraftAttachment, DraftContent } from "./Draft.ts";
+export { MAX_PINNED_TAGS, PinnedTags } from "./PinnedTags.ts";
 export { PreparedRepos } from "./PreparedRepos.ts";
 export { Repo, RepoContent } from "./Repo.ts";
 export { RemoteUrl } from "./RemoteUrl.ts";

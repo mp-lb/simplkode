@@ -8,6 +8,7 @@ import { Draft, DraftContent } from "./Draft.ts";
 import { Repo, RepoContent } from "./Repo.ts";
 import { RepoError } from "./RepoError.ts";
 import { RepoId } from "./RepoId.ts";
+import { PinnedTags } from "./PinnedTags.ts";
 import { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
 import { SessionRepo } from "./SessionRepo.ts";
 import { SetupEvent } from "./SetupEvent.ts";
@@ -44,11 +45,21 @@ export const AppRpcs = RpcGroup.make(
     payload: { id: SessionId, position: Schema.Finite },
   }),
   /**
-   * Renames a tag on every session that has it, archived ones included.
-   * Renaming to a tag a session already has merges the two.
+   * Renames a tag on every session that has it, archived ones included,
+   * and among the pinned tags. Renaming to a tag a session already has
+   * merges the two.
    */
   Rpc.make("renameTag", {
     payload: { from: Tag, to: Tag },
+  }),
+  /** The pinned tags, in order, re-sent whenever they change. */
+  Rpc.make("pinnedTags", {
+    success: PinnedTags,
+    stream: true,
+  }),
+  /** Replaces the pinned tags, in order. Duplicates are dropped. */
+  Rpc.make("setPinnedTags", {
+    payload: { tags: PinnedTags },
   }),
   /** Replaces a session's notes (plain text, up to 500 characters; empty clears them). */
   Rpc.make("setNotes", {

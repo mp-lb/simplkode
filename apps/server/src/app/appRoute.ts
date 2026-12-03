@@ -8,6 +8,7 @@ import { rpcSocket } from "../rpcSocket.ts";
 import { appHandlers } from "./appHandlers.ts";
 import { makeDrafts } from "./makeDrafts.ts";
 import { makeAppSettings } from "./makeAppSettings.ts";
+import { makePinnedTags } from "./makePinnedTags.ts";
 import { makeRepos } from "./repos/makeRepos.ts";
 import { makeSessionImports } from "./makeSessionImports.ts";
 import { makeSessionLabels } from "./makeSessionLabels.ts";
@@ -29,6 +30,7 @@ export const appRoute = Layer.unwrap(
     const drafts = yield* makeDrafts;
     const repos = yield* makeRepos;
     const settings = yield* makeAppSettings;
+    const pinnedTags = yield* makePinnedTags;
     // The organizer labels and tags new sessions in the background, through
     // the sessions interface's own calls.
     const startup = yield* ServerRuntimeStartup.ServerRuntimeStartup;
@@ -43,6 +45,7 @@ export const appRoute = Layer.unwrap(
           store: yield* makeOrganizerStore,
           labels,
           settings,
+          pinnedTags,
           imports,
         }),
       ).pipe(Effect.catchCause(Effect.logError)),
@@ -50,7 +53,15 @@ export const appRoute = Layer.unwrap(
     const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
     const handlers = AppRpcs.toLayer(
       Effect.succeed(
-        appHandlers({ labels, imports, drafts, repos, settings, spawner }),
+        appHandlers({
+          labels,
+          imports,
+          drafts,
+          repos,
+          settings,
+          pinnedTags,
+          spawner,
+        }),
       ),
     );
 

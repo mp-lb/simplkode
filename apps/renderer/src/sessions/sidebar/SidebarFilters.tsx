@@ -21,10 +21,12 @@ import { TagFilterPanel } from "./TagFilterPanel"
 export function SidebarFilters({
   tags,
   counts,
+  pinned,
   filtering,
 }: {
   tags: ReadonlyArray<string>
   counts: ReadonlyMap<string, number>
+  pinned: ReadonlyArray<string>
   /** Whether the search or the tag filter hides anything. */
   filtering: boolean
 }) {
@@ -85,7 +87,7 @@ export function SidebarFilters({
           </Tooltip>
         ) : null}
       </div>
-      <TagFilterPanel tags={tags} counts={counts} />
+      <TagFilterPanel tags={tags} counts={counts} pinned={pinned} />
     </div>
   )
 }

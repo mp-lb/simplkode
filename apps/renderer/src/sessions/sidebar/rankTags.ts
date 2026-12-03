@@ -22,14 +22,18 @@ export function countTags(
 }
 
 /**
- * The tags the filter offers, most used first: those on chats that aren't
- * archived, by how many chats have them (`countTags`), then alphabetically.
- * The order decides which tags get a number key and which overflow.
+ * The tags the filter offers: the `pinned` ones first, in their order, even
+ * if no chat has them; then those on chats that aren't archived, most used
+ * first (`countTags`), then alphabetically. The order decides which tags get
+ * a number key and which overflow.
  */
 export function rankTags(
-  counts: ReadonlyMap<string, number>
+  counts: ReadonlyMap<string, number>,
+  pinned: ReadonlyArray<string> = []
 ): ReadonlyArray<string> {
-  return [...counts.keys()].sort(
-    (a, b) => counts.get(b)! - counts.get(a)! || a.localeCompare(b)
-  )
+  const ranked = [...counts.keys()]
+    .filter((tag) => !pinned.includes(tag))
+    .sort((a, b) => counts.get(b)! - counts.get(a)! || a.localeCompare(b))
+
+  return [...pinned, ...ranked]
 }

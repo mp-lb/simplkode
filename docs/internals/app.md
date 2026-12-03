@@ -16,31 +16,42 @@ Each session can carry three labels:
 - `pinnedAt`: when the user pinned the session to the top, as an ISO 8601 timestamp in UTC, or null.
 - `pinPosition`: where a pinned session sits among the pinned, lowest first, or null when it isn't pinned. A new pin goes last. Dragging one between two others gives it a position between theirs (`sidebar/pinPositionBetween.ts`), so chats a filter hides keep their places and the order still holds once the filter is off.
 
-- `tags`: the user's tags for the session, in the order added. A tag holds only letters, numbers, underscores and hyphens (`Tag` in `packages/app`). There's no tag registry: the list of all tags is worked out from every session's tags (`sessions/tags/useAllTags.ts`), so a tag exists while some session has it.
+- `tags`: the user's tags for the session, in the order added. A tag holds only letters, numbers, underscores and hyphens (`Tag` in `packages/app`). There's no tag registry: the list of all tags is worked out from every session's tags and the [pinned tags](#pinned-tags) (`sessions/tags/useAllTags.ts`), so a tag exists while some session has it or it's pinned.
 - `repos`: the repos the session works on, in the order added; any number of them (`setRepos`). Each is `{ id, worktree }`: `worktree` is null to work in the repo's own checkout, or the full path of a worktree, kept as it was made so it holds if the repo is renamed. Deleting a repo takes it off every session (`forgetRepo` in `makeSessionLabels.ts`).
 
 Snoozed, archived and pinned are exclusive: snoozing unarchives and unpins a session, archiving wakes and unpins it, and pinning wakes and unarchives it. Replying to a session clears a snooze or an archive, which brings it back to idle (or keeps it pinned). Tags and repos are independent of all three, and none of them changes a session's tags or repos.
 
-| Call           | What it does                                                                        |
-| -------------- | ----------------------------------------------------------------------------------- |
-| `labels`       | A live list of every session's labels. Unlabelled sessions are left out.            |
-| `snooze`       | Snoozes a session until a time, or wakes it with null.                              |
-| `archive`      | Archives or unarchives a session.                                                   |
-| `markRead`     | Marks a session read (now) or unread.                                               |
-| `renameTag`    | Renames a tag on every session, merging duplicates.                                 |
-| `setNotes`     | Replaces a session's notes (up to 500 characters).                                  |
-| `pin`          | Pins or unpins a session.                                                           |
-| `movePin`      | Moves a pinned session to a position among the pinned.                              |
-| `setTags`      | Replaces a session's tags, dropping duplicates.                                     |
-| `setRepos`     | Replaces the repos a session works on; a repo listed twice keeps its first entry.   |
-| `recordImport` | Records where an imported session came from; archives earlier imports of it.        |
-| `t3Chats`      | T3 Code's importable chats (see [Importing from T3 Code](#importing-from-t3-code)). |
+| Call            | What it does                                                                        |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `labels`        | A live list of every session's labels. Unlabelled sessions are left out.            |
+| `snooze`        | Snoozes a session until a time, or wakes it with null.                              |
+| `archive`       | Archives or unarchives a session.                                                   |
+| `markRead`      | Marks a session read (now) or unread.                                               |
+| `renameTag`     | Renames a tag on every session and among the pinned tags, merging duplicates.       |
+| `pinnedTags`    | A live list of the pinned tags, in order.                                           |
+| `setPinnedTags` | Replaces the pinned tags, in order, dropping duplicates (at most 5).                |
+| `setNotes`      | Replaces a session's notes (up to 500 characters).                                  |
+| `pin`           | Pins or unpins a session.                                                           |
+| `movePin`       | Moves a pinned session to a position among the pinned.                              |
+| `setTags`       | Replaces a session's tags, dropping duplicates.                                     |
+| `setRepos`      | Replaces the repos a session works on; a repo listed twice keeps its first entry.   |
+| `recordImport`  | Records where an imported session came from; archives earlier imports of it.        |
+| `t3Chats`       | T3 Code's importable chats (see [Importing from T3 Code](#importing-from-t3-code)). |
 
 A session with no labels and no tags has no row in `app_session_labels`. Import records live in `app_session_imports`.
 
 ### Tags in the app
 
 The session header shows a chat's tags as chips after its title, and its tag button opens the tag editor (`sessions/tags/TagsDialog.tsx`); `t` in the sidebar opens it for the selected chat. In the editor, Enter adds the typed tag, × removes one, and the other chats' tags are offered to add with a click. A tag that differs only in case from one the chat has isn't added again. Changes save at once.
+
+### Pinned tags
+
+The user can pin up to five tags (`MAX_PINNED_TAGS`, as many as the tag filter shows) to the front of the sidebar's tag filter. They're one list for the whole app, in the user's order (`PinnedTags` in `packages/app`, one row of `app_pinned_tags`, `makePinnedTags.ts`), not a label on any session. Unlike other tags, a pinned tag stays in the filter while no chat has it, with no count.
+
+- A tag's right-click menu pins or unpins it (`tags/TagContextMenu.tsx`); a new pin goes last, and with five pinned, Pin is disabled until one is unpinned.
+- In the filter, pinned tags come first, each marked with a pin, then the rest by use (`sidebar/rankTags.ts`). So they take the number keys first, and with five pinned every other tag is in the +N menu.
+- Dragging a pinned tag onto another reorders them (`sidebar/usePinnedTagDrag.ts`); other tags don't drag.
+- Renaming a pinned tag keeps it pinned in place. The organizer counts pinned tags as in use, so it can give them to new sessions.
 
 ## Drafts
 

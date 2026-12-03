@@ -4,6 +4,7 @@ import * as Queue from "effect/Queue";
 import * as Ref from "effect/Ref";
 import * as Stream from "effect/Stream";
 import type { AppSettingsStore } from "../makeAppSettings.ts";
+import type { PinnedTagsStore } from "../makePinnedTags.ts";
 import type { SessionImportsStore } from "../makeSessionImports.ts";
 import type { SessionLabelsStore } from "../makeSessionLabels.ts";
 import type { OrganizerStore } from "./makeOrganizerStore.ts";
@@ -23,6 +24,7 @@ export const runOrganizer = (deps: {
   readonly store: OrganizerStore;
   readonly labels: SessionLabelsStore;
   readonly settings: AppSettingsStore;
+  readonly pinnedTags: PinnedTagsStore;
   readonly imports: SessionImportsStore;
 }) =>
   Effect.gen(function* () {

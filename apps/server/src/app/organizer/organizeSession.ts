@@ -2,6 +2,7 @@ import type { Session, SessionId } from "@mp-lb/simplcode-sessions";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import type { AppSettingsStore } from "../makeAppSettings.ts";
+import type { PinnedTagsStore } from "../makePinnedTags.ts";
 import type { SessionLabelsStore } from "../makeSessionLabels.ts";
 import { buildOrganizerPrompt } from "./buildOrganizerPrompt.ts";
 import { conversationText } from "./conversationText.ts";
@@ -31,6 +32,7 @@ export const organizeSession = (
     readonly store: Pick<OrganizerStore, "track" | "record">;
     readonly labels: Pick<SessionLabelsStore, "current" | "addTags">;
     readonly settings: Pick<AppSettingsStore, "get">;
+    readonly pinnedTags: Pick<PinnedTagsStore, "get">;
   },
   id: SessionId,
   allSessions: ReadonlyArray<Session>,
@@ -49,7 +51,13 @@ export const organizeSession = (
 
     const mustDecide = prompts >= PROMPTS_BEFORE_DECIDING;
     const labels = yield* deps.labels.current;
-    const tagsInUse = [...new Set(labels.flatMap((label) => label.tags))];
+    // Pinned tags count as in use even while no session has them.
+    const tagsInUse = [
+      ...new Set([
+        ...(yield* deps.pinnedTags.get),
+        ...labels.flatMap((label) => label.tags),
+      ]),
+    ];
     const otherLabels = allSessions
       .filter((session) => session.id !== id)
       .map((session) => session.title);

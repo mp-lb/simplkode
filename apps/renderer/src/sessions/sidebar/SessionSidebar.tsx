@@ -78,7 +78,13 @@ export function SessionSidebar({
   // Each row's repos by slug; repos deleted since are left out.
   const repoSlugs = new Map(useRepos().map((repo) => [repo.id, repo.slug]))
   const now = useNow((now) => nextWake(labels, now))
-  const { tags: allTags, counts: tagCounts } = useFilterTags(now)
+
+  const {
+    tags: allTags,
+    counts: tagCounts,
+    pinned: pinnedTags,
+  } = useFilterTags(now)
+
   const [tagFilterState, setTagFilter] = useAtom(tagFilterAtom)
 
   // A picked tag no chat has any more doesn't filter.
@@ -418,6 +424,7 @@ export function SessionSidebar({
         <SidebarFilters
           tags={allTags}
           counts={tagCounts}
+          pinned={pinnedTags}
           filtering={filtering}
         />
         {/* While filtering, chats needing attention that the filter hides

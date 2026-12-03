@@ -6,6 +6,7 @@ import { findT3Chats } from "../importers/t3/findT3Chats.ts";
 import type { DraftsStore } from "./makeDrafts.ts";
 import type { AppSettingsStore } from "./makeAppSettings.ts";
 import { findRepos } from "./repos/findRepos.ts";
+import type { PinnedTagsStore } from "./makePinnedTags.ts";
 import type { ReposStore } from "./repos/makeRepos.ts";
 import { worktreeHandlers } from "./worktrees/worktreeHandlers.ts";
 import { prepareSessionRepos } from "./sessionRepos/prepareSessionRepos.ts";
@@ -19,6 +20,7 @@ export const appHandlers = (deps: {
   readonly drafts: DraftsStore;
   readonly repos: ReposStore;
   readonly settings: AppSettingsStore;
+  readonly pinnedTags: PinnedTagsStore;
   /** Runs the user's commands, such as repos' setup commands. */
   readonly spawner: ChildProcessSpawner.ChildProcessSpawner["Service"];
 }) =>
@@ -49,7 +51,13 @@ export const appHandlers = (deps: {
           deps.spawner,
         ),
       ),
-    renameTag: ({ from, to }) => deps.labels.renameTag(from, to),
+    renameTag: ({ from, to }) =>
+      Effect.andThen(
+        deps.labels.renameTag(from, to),
+        deps.pinnedTags.rename(from, to),
+      ),
+    pinnedTags: () => deps.pinnedTags.changes,
+    setPinnedTags: ({ tags }) => deps.pinnedTags.set(tags),
     setNotes: ({ id, notes }) => deps.labels.setNotes(id, notes),
     drafts: () => deps.drafts.changes,
     saveDraft: ({ id, content }) => deps.drafts.save(id, content),

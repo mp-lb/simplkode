@@ -39,6 +39,7 @@ function look(input: {
   readonly title?: string;
   readonly progress?: OrganizerProgress;
   readonly others?: ReadonlyArray<Session>;
+  readonly pinnedTags?: ReadonlyArray<string>;
 }) {
   const title = input.title ?? "fix it";
   let progress = input.progress;
@@ -83,6 +84,7 @@ function look(input: {
           organizerInstructions: "Short labels.",
         }),
       },
+      pinnedTags: { get: Effect.succeed(input.pinnedTags ?? []) },
     },
     id,
     [session(title), ...(input.others ?? [])],
@@ -150,6 +152,16 @@ describe("organizeSession", () => {
       others: [session("cli chaos", SessionId.make("s2"))],
     });
     expect(result.renames).toEqual(["cli chaos 2"]);
+  });
+
+  it("offers pinned tags as in use, even on no session", () => {
+    const result = look({
+      answer: { ready: true, label: "login bug", tags: ["bug"] },
+      prompts: ["fix the login page"],
+      pinnedTags: ["Bug"],
+    });
+    expect(result.prompts[0]).toContain("Tags in use: Bug");
+    expect(result.added).toEqual([["Bug"]]);
   });
 
   it("waits for the next prompt when the answer is unreadable", () => {

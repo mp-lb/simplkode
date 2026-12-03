@@ -9,13 +9,17 @@ import {
 } from "@/components/ui/context-menu"
 import { clickTag } from "../sidebar/tagFilter"
 import { tagFilterAtom } from "../sidebar/tagFilterAtom"
+import { canPinAnother, togglePinnedTag } from "./pinnedTagList"
 import { renameTagAtom } from "./renameTagAtom"
+import { usePinnedTags } from "./usePinnedTags"
+import { useSavePinnedTags } from "./useSavePinnedTags"
 
 /**
  * A tag's right-click menu, wherever the tag shows (the filter, a chat's
  * header): what the modifier clicks do (add to or remove from the filter's
- * selection, filter it out or stop), then renaming it. A plain click, which
- * shows just this tag, isn't in it.
+ * selection, filter it out or stop), then pinning it to the front of the
+ * filter (while there's room) and renaming it. A plain click, which shows
+ * just this tag, isn't in it.
  */
 export function TagContextMenu({
   tag,
@@ -29,6 +33,9 @@ export function TagContextMenu({
   const rename = useSetAtom(renameTagAtom)
   const shown = filter.included.includes(tag)
   const hidden = filter.excluded.includes(tag)
+  const pinnedTags = usePinnedTags()
+  const savePinnedTags = useSavePinnedTags()
+  const pinned = pinnedTags.includes(tag)
 
   const apply = (action: "add" | "hide") =>
     setFilter((current) => ({
@@ -47,6 +54,16 @@ export function TagContextMenu({
           {hidden ? "Stop filtering out" : "Filter out"}
         </ContextMenuItem>
         <ContextMenuSeparator />
+        <ContextMenuItem
+          disabled={!pinned && !canPinAnother(pinnedTags)}
+          onClick={() => savePinnedTags(togglePinnedTag(pinnedTags, tag))}
+        >
+          {pinned
+            ? "Unpin"
+            : canPinAnother(pinnedTags)
+              ? "Pin"
+              : "Pin (unpin one first)"}
+        </ContextMenuItem>
         <ContextMenuItem onClick={() => rename(tag)}>Rename…</ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>
