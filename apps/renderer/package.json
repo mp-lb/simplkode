@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "phone:dev": "vite --config vite.phone.config.ts",
+    "phone:build": "vite build --config vite.phone.config.ts",
     "typecheck": "effect-tsgo tsrs --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
     "test": "vitest run",
     "preview": "vite preview"
@@ -21,6 +23,7 @@
     "@mp-lb/simplcode-app": "workspace:*",
     "@mp-lb/simplcode-contracts": "workspace:*",
     "@mp-lb/simplcode-core": "workspace:*",
+    "@mp-lb/simplcode-remote-protocol": "workspace:*",
     "@mp-lb/simplcode-sessions": "workspace:*",
     "@mp-lb/simplcode-shared": "workspace:*",
     "@tailwindcss/vite": "^4",

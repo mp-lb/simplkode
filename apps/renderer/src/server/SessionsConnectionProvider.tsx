@@ -1,27 +1,28 @@
 import { type ReactNode, useEffect, useState } from "react"
-import type { DesktopBridge } from "../DesktopBridge"
 import type { SessionsConnection } from "./SessionsConnection"
-import { connectSessions } from "./connectSessions"
 import { sessionsConnectionContext } from "./sessionsConnectionContext"
 
 let connecting: Promise<SessionsConnection> | null = null
 
-/** Connects to the local server once and shares the connection below. */
+/**
+ * Connects to the server once, with `connect` (the window's own sockets, or
+ * the phone's through remote control), and shares the connection below.
+ */
 export function SessionsConnectionProvider({
-  server,
+  connect,
   children,
 }: {
-  server: DesktopBridge["server"]
+  connect: () => Promise<SessionsConnection>
   children: ReactNode
 }) {
   const [connection, setConnection] = useState<SessionsConnection | null>(null)
 
   useEffect(() => {
-    connecting ??= connectSessions(server)
+    connecting ??= connect()
     void connecting.then(setConnection, (error: unknown) =>
-      console.error("Couldn't connect to the local server", error)
+      console.error("Couldn't connect to the server", error)
     )
-  }, [server])
+  }, [connect])
 
   return (
     <sessionsConnectionContext.Provider value={connection}>

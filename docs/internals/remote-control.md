@@ -5,7 +5,7 @@ Use Simplcode from a phone or another device, without a VPN, Tailscale, port for
 Status: it works end to end, but only against a relay and phone page you run yourself (see [Testing it](#testing-it)). The desktop app shows nothing until both their addresses are set in the debug dialog. Not built yet:
 
 - **Hosting:** a hosted relay and phone page, probably on Cloud Run via ArcNet.
-- **The real phone UI:** today's page is a small test client.
+- **Files over the relay:** images, attachments and uploads (see [What the phone can't do](#what-the-phone-cant-do)).
 - **A standalone bridge:** a bridge in the `simplcode` CLI, which needs its own sign-in to the server.
 
 ## Pieces
@@ -15,7 +15,7 @@ Status: it works end to end, but only against a relay and phone page you run you
 | `packages/remote-protocol` | Pairing links, sealing, envelopes, the shared connection code (`connectEndpoint`, `openStreams`), and `remoteWebSocketConstructor`, for Node and browsers                     |
 | `packages/remote-relay`    | The relay: a Node WebSocket server (`ws`)                                                                                                                                     |
 | `packages/remote-bridge`   | The bridge (`startBridge`), which runs a pairing against a `RemoteAdapter`, and `simplcodeAdapter`, which connects it to Simplcode's server                                   |
-| `packages/remote-web`      | The phone page (Vite): pairs from the link, then lists chats, opens one live and sends messages, through the bridge                                                           |
+| `apps/renderer/src/phone`  | The phone page: the window's own screens, connected through the bridge (see [The phone page](#the-phone-page))                                                                |
 | `apps/desktop/src/remote`  | The bridge inside the desktop app: keeps the addresses and the pairing, runs the bridge, and gives the window `simplcode.remote`                                              |
 | `apps/renderer/src/remote` | Settings, Remote control (pair, unpair, QR code, status), shown once both addresses are set. The addresses themselves are in the debug dialog (`debug/RemoteAddressesAction`) |
 
@@ -50,11 +50,28 @@ Status: it works end to end, but only against a relay and phone page you run you
 - **The same clients as the window:** `makeSessionsClient` and `makeAppClient` take a `webSocket` constructor. The phone passes `remoteWebSocketConstructor`, a stand-in WebSocket over a stream. So the bridge doesn't understand Simplcode's API, and the phone needs no API of its own.
 - **When the other end goes:** every stream ends, and the clients retry once it's back.
 
+## The phone page
+
+The phone page is the renderer itself, built a second time from `apps/renderer/phone.html` (`vite.phone.config.ts`: served at `/` in development, written to `dist-phone/index.html`). So the phone gets the window's chat list, feed, composer, approvals and questions, new chats, labels and unread state, with nothing of its own to keep in step.
+
+- **Connecting:** `src/phone/main.tsx` reads the pairing (`storedPairing`) and connects once, outside React (`connectPhone`). `connectRemoteSessions` makes the window's sessions and app clients over `remoteWebSocketConstructor`, and `SessionsConnectionProvider` shares them as it does in the window (it takes a `connect` function, the window's or the phone's).
+- **Layout:** one pane at a time (`PhoneSessionsScreen`): the chat list, then a chat or a new one in its place. Opening a chat adds a history entry, so the phone's back gesture returns to the list. Subagents open in their parent's place (`SessionWithSubagents`' `stacked`). The session header holds back and the connection status, and leaves the labels to the list.
+- **Forgetting the computer** is in the list's ⋯ menu.
+
+### What the phone can't do
+
+Only the `/sessions` and `/app` sockets cross the relay, not the server's HTTP, so the phone's connection has no `httpBaseUrl` (it's null). With that:
+
+- images and videos in the feed say they're not available, and sent attachments show without their pictures;
+- the composer has no attach button.
+
+Carrying them would take a file stream through the bridge, and limits to go with it.
+
 ## Testing it
 
 Run the relay and the phone page on this computer and point the production app at them. Nobody else's app shows any of it.
 
-1. Start them with `zap up` in the `remote` profile. Both listen on the network, so a phone on the same Wi-Fi can reach them.
+1. Start them with `zap up` in the `remote` profile. Both listen on the network, so a phone on the same Wi-Fi can reach them. The phone page (`remote-web`) is the renderer's `phone:dev` server, so it hot-reloads renderer changes.
 2. In the installed app, open the toolbar's **More** menu, then **Debug**. Under Remote control, enter the relay (`ws://<this computer's address>:<REMOTE_RELAY_PORT>`) and the phone page (`http://<this computer's address>:<REMOTE_WEB_PORT>/`), then save.
 3. In **Settings, Remote control**, pair a phone and scan the QR code, or open the link in a browser.
 

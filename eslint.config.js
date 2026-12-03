@@ -33,5 +33,7 @@ export default [
       "./packages/**/tsconfig.json",
     ],
     tsconfigRootDir: import.meta.dirname,
+    // Like vite.config.ts, which the base config already ignores.
+    ignores: ["**/vite.*.config.ts"],
   }),
 ];

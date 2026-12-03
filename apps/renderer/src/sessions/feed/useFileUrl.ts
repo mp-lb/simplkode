@@ -20,17 +20,20 @@ export function useFileUrl(path: string): FileUrl {
     if (!connection) return
 
     let current = true
+    const { httpBaseUrl } = connection
 
     void callSessions(connection.client.fileUrl({ path })).then((issued) => {
       if (!current) return
       setResult({
         path,
-        value: issued.ok
-          ? {
-              state: "ready",
-              url: new URL(issued.value, connection.httpBaseUrl).toString(),
-            }
-          : { state: "missing", message: issued.message },
+        value: !issued.ok
+          ? { state: "missing", message: issued.message }
+          : httpBaseUrl === null
+            ? { state: "missing", message: "Not available over remote control" }
+            : {
+                state: "ready",
+                url: new URL(issued.value, httpBaseUrl).toString(),
+              },
       })
     })
 

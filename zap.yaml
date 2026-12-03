@@ -42,7 +42,7 @@ native:
     cmd: pnpm --filter @mp-lb/simplcode-remote-relay dev --host 0.0.0.0 --port ${REMOTE_RELAY_PORT}
     env: "*"
   remote-web:
-    cmd: PORT=${REMOTE_WEB_PORT} pnpm --filter @mp-lb/simplcode-remote-web dev
+    cmd: pnpm --filter @mp-lb/simplcode-renderer phone:dev --port ${REMOTE_WEB_PORT}
     env: "*"
 tasks:
   scripts:

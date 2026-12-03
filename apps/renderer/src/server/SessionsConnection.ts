@@ -6,6 +6,9 @@ export type SessionsConnection = {
   readonly client: SessionsClient
   /** The app's own calls, such as snoozing a session. */
   readonly app: AppClient
-  /** Attachment and upload URLs are relative to this. */
-  readonly httpBaseUrl: string
+  /**
+   * Attachment and upload URLs are relative to this. Null over remote
+   * control, which carries only the sockets, not the server's HTTP.
+   */
+  readonly httpBaseUrl: string | null
 }

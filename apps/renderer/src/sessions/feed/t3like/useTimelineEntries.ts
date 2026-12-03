@@ -17,13 +17,17 @@ export function useTimelineEntries(
   feed: FeedState
 ): TimelineEntry[] {
   const httpBaseUrl = useSessionsConnection()?.httpBaseUrl
+  // Over remote control (a null base) the server's HTTP isn't reachable, so
+  // attachments show without their images.
   const attachmentUrlById = useMemo(
     () =>
       new Map(
-        Object.entries(feed.attachmentUrls).map(([id, url]) => [
-          id,
-          httpBaseUrl ? new URL(url, httpBaseUrl).toString() : url,
-        ])
+        httpBaseUrl === null
+          ? []
+          : Object.entries(feed.attachmentUrls).map(([id, url]) => [
+              id,
+              httpBaseUrl ? new URL(url, httpBaseUrl).toString() : url,
+            ])
       ),
     [feed.attachmentUrls, httpBaseUrl]
   )

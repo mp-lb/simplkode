@@ -30,6 +30,8 @@ export function useComposerAttachments(
   initial: ReadonlyArray<DraftAttachment> = []
 ) {
   const connection = useSessionsConnection()
+  // Uploads go over the server's HTTP, which remote control doesn't carry.
+  const httpBaseUrl = connection?.httpBaseUrl ?? null
 
   const [attachments, setAttachments] = useState<ComposerAttachment[]>(() =>
     initial.map(restore)
@@ -47,7 +49,7 @@ export function useComposerAttachments(
 
   const add = useCallback(
     (files: ReadonlyArray<File>) => {
-      if (!connection || files.length === 0) return
+      if (!connection || httpBaseUrl === null || files.length === 0) return
 
       const added = files.map((file) => ({
         file,
@@ -60,11 +62,13 @@ export function useComposerAttachments(
       ])
 
       for (const { file, attachment } of added)
-        void uploadAttachment(connection, attachment, file).then((upload) =>
-          update(attachment.id, upload)
-        )
+        void uploadAttachment(
+          { client: connection.client, httpBaseUrl },
+          attachment,
+          file
+        ).then((upload) => update(attachment.id, upload))
     },
-    [connection, update]
+    [connection, httpBaseUrl, update]
   )
 
   // A removed upload is never sent.
@@ -100,6 +104,8 @@ export function useComposerAttachments(
     remove,
     clear,
     reset,
-    canAttach: connection !== null,
+    canAttach: httpBaseUrl !== null,
+    /** Remote control can't carry uploads, so there's nothing to offer. */
+    unavailable: connection !== null && httpBaseUrl === null,
   }
 }

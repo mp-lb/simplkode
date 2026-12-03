@@ -96,9 +96,8 @@ export function MessageComposer({
     if (autoFocus && !disabled) box.current?.focus()
   }, [autoFocus, disabled])
 
-  const { attachments, add, remove, clear, canAttach } = useComposerAttachments(
-    initial?.attachments
-  )
+  const { attachments, add, remove, clear, canAttach, unavailable } =
+    useComposerAttachments(initial?.attachments)
 
   // Reports edits, not the content the box started with. An upload counts
   // once it's finished, so the effect follows the uploaded attachments.
@@ -227,13 +226,15 @@ export function MessageComposer({
         }}
       />
       <div className="flex items-center gap-1 p-1">
-        <AttachButton
-          disabled={disabled || !canAttach}
-          onFiles={(files) => {
-            edited.current = true
-            add(files)
-          }}
-        />
+        {unavailable ? null : (
+          <AttachButton
+            disabled={disabled || !canAttach}
+            onFiles={(files) => {
+              edited.current = true
+              add(files)
+            }}
+          />
+        )}
         {leadingControls}
         <div className="flex-1" />
         {trailingControls}

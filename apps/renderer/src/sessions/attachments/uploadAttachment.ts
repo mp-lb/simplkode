@@ -1,16 +1,16 @@
-import type { SessionsConnection } from "../../server/SessionsConnection"
+import type { SessionsClient } from "@mp-lb/simplcode-sessions"
 import { callSessions } from "../../server/callSessions"
 import type { ComposerAttachment } from "./ComposerAttachment"
 import { uploadBytes } from "./uploadBytes"
 
 /** Uploads an attachment to the local server; resolves to its new state. */
 export async function uploadAttachment(
-  connection: SessionsConnection,
+  server: { readonly client: SessionsClient; readonly httpBaseUrl: string },
   attachment: ComposerAttachment,
   file: File
 ): Promise<ComposerAttachment["upload"]> {
   const prepared = await callSessions(
-    connection.client.prepareUpload({
+    server.client.prepareUpload({
       name: attachment.name,
       mimeType: file.type,
       sizeBytes: file.size,
@@ -21,7 +21,7 @@ export async function uploadAttachment(
 
   try {
     await uploadBytes({
-      url: new URL(prepared.value.uploadUrl, connection.httpBaseUrl).toString(),
+      url: new URL(prepared.value.uploadUrl, server.httpBaseUrl).toString(),
       file,
     })
   } catch (error) {

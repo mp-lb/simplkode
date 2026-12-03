@@ -68,8 +68,11 @@ export function SessionView({
               title={transcript?.session.title ?? "Session"}
               renamable={transcript?.session.parentId === null}
             />
+            {/* On a phone the title needs the room; the list shows labels. */}
             {transcript?.session.parentId === null ? (
-              <SessionLabels id={id} />
+              <div className="hidden min-w-0 sm:contents">
+                <SessionLabels id={id} />
+              </div>
             ) : null}
           </div>
           {/* Labels are for top-level sessions, not subagents. */}

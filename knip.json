@@ -26,7 +26,7 @@
       "ignoreDependencies": ["@mp-lb/simplcode-renderer"]
     },
     "apps/renderer": {
-      "entry": ["src/main.tsx", "src/**/*.test.{ts,tsx}"],
+      "entry": ["src/main.tsx", "src/phone/main.tsx", "src/**/*.test.{ts,tsx}"],
       "project": ["src/**/*.{ts,tsx,css}"],
       "ignore": ["src/components/ui/**"]
     },
@@ -39,10 +39,6 @@
     },
     "packages/remote-bridge": {
       "entry": ["src/**/*.test.ts"],
-      "project": ["src/**/*.ts"]
-    },
-    "packages/remote-web": {
-      "entry": ["src/main.ts"],
       "project": ["src/**/*.ts"]
     },
     "packages/*": {
