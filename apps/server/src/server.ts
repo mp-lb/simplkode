@@ -65,6 +65,7 @@ import * as ProviderRegistry from "./provider/ProviderRegistry.ts";
 import * as ServerEnvironment from "./environment/ServerEnvironment.ts";
 import * as AuthHttp from "./auth/http.ts";
 import * as ServerSecretStore from "./auth/ServerSecretStore.ts";
+import * as SecretRequests from "./secrets/SecretRequests.ts";
 import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
 import * as RuntimeLayer from "./engine/runtimeLayer.ts";
 import * as ThreadViewers from "./engine/threads/ThreadViewers.ts";
@@ -211,12 +212,17 @@ const layerRuntimeCoreDependencies = layerRuntimeCoreDependenciesBase.pipe(
   Layer.provideMerge(ServerSecretStore.layer),
 );
 
-const layerRuntimeDependencies = layerRuntimeCoreDependencies.pipe(
-  Layer.provideMerge(layerBackground),
-  // The same layer the event sink uses; memoized, subscriptions and batch ranking share it.
-  Layer.provideMerge(ThreadViewers.layer),
-  Layer.provideMerge(ServerLifecycleEvents.layer),
-  Layer.provide(NetService.layer),
+const layerRuntimeDependencies = SecretRequests.layer.pipe(
+  // One service for the cards agents ask with (mcp/) and the answers users give (sessions/).
+  Layer.provideMerge(
+    layerRuntimeCoreDependencies.pipe(
+      Layer.provideMerge(layerBackground),
+      // The same layer the event sink uses; memoized, subscriptions and batch ranking share it.
+      Layer.provideMerge(ThreadViewers.layer),
+      Layer.provideMerge(ServerLifecycleEvents.layer),
+      Layer.provide(NetService.layer),
+    ),
+  ),
 );
 
 const layerCommandReadiness = HttpRouter.middleware(

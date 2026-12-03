@@ -101,6 +101,20 @@ export const makeThreadRecordReads = (ctx: ProjectionSql & CanonicalProjection) 
       sql.withTransaction(effect).pipe(Effect.mapError(controlReadError(threadId))),
   );
 
+  const getRunCardRecords: ProjectionStoreShape["getRunCardRecords"] = Effect.fn(
+    "ProjectionStore.getRunCardRecords",
+  )(
+    function* (threadId, runId, nodeId, cardType) {
+      const records = yield* getRunProviderRecords(threadId, runId, nodeId);
+      const { turnItems } = yield* getThreadRecords(threadId, ["turnItems"], {
+        turnItemTypes: [cardType],
+      });
+      return { ...records, turnItems };
+    },
+    (effect, threadId, _runId, _nodeId, _cardType) =>
+      sql.withTransaction(effect).pipe(Effect.mapError(controlReadError(threadId))),
+  );
+
   const getThreadSnapshotWindow: ProjectionStoreShape["getThreadSnapshotWindow"] = (
     threadId,
     options,
@@ -167,6 +181,7 @@ export const makeThreadRecordReads = (ctx: ProjectionSql & CanonicalProjection) 
     getThreadProjection,
     getThreadRecords,
     getRunProviderRecords,
+    getRunCardRecords,
     getThreadSnapshotWindow,
   };
 };

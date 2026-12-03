@@ -28,6 +28,7 @@ import {
 import {
   activeProviderGoalForShell,
   pendingRuntimeRequestSummary,
+  secretRequestAsPendingInput,
   providerInstanceHistoryForShell,
   shellFromState,
   shellStatusFromStoredRunStatus,
@@ -164,6 +165,20 @@ export const makeThreadShellReads = (ctx: ProjectionSql) => {
                   request.created_at DESC, request.runtime_request_id DESC
                 LIMIT 1
               ) AS pending_request_payload_json,
+              (
+                SELECT secret.payload_json
+                -- Keep runs outermost so completed history is never scanned for a pending secret.
+                FROM projection_runs r
+                  INDEXED BY projection_runs_thread_status_idx
+                CROSS JOIN projection_turn_items secret
+                  INDEXED BY projection_turn_items_thread_run_idx
+                WHERE r.thread_id = t.thread_id
+                  AND r.status IN ('starting', 'running', 'waiting')
+                  AND secret.thread_id = t.thread_id AND secret.run_id = r.run_id
+                  AND secret.type = 'secret_request' AND secret.status = 'waiting'
+                ORDER BY secret.updated_at DESC, secret.turn_item_id DESC
+                LIMIT 1
+              ) AS pending_secret_request_payload_json,
               (
                 SELECT message.updated_at
                 FROM projection_messages message
@@ -385,12 +400,36 @@ export const makeThreadShellReads = (ctx: ProjectionSql) => {
         row.latest_user_authored_message_at === null
           ? null
           : DateTime.makeUnsafe(row.latest_user_authored_message_at);
-      const pendingRuntimeRequest =
+      const waitingCards = [
+        row.pending_secret_request_payload_json === null
+          ? null
+          : yield* decodeTurnItemPayload(row.pending_secret_request_payload_json),
+      ].filter((item) => item !== null);
+      let pendingRuntimeRequest =
         row.pending_request_payload_json !== null
           ? pendingRuntimeRequestSummary(
               yield* decodeRuntimeRequestPayload(row.pending_request_payload_json),
             )
           : null;
+      if (
+        (pendingRuntimeRequest === null || pendingRuntimeRequest.kind === "user_input") &&
+        waitingCards.length > 0
+      ) {
+        const waitingCard = secretRequestAsPendingInput(
+          waitingCards.toSorted(
+            (left, right) =>
+              DateTime.toEpochMillis(right.updatedAt) - DateTime.toEpochMillis(left.updatedAt),
+          )[0] ?? null,
+        );
+        if (
+          waitingCard !== null &&
+          (pendingRuntimeRequest === null ||
+            DateTime.toEpochMillis(waitingCard.createdAt) >=
+              DateTime.toEpochMillis(pendingRuntimeRequest.createdAt))
+        ) {
+          pendingRuntimeRequest = waitingCard;
+        }
+      }
       let terminalFailureItem =
         row.terminal_failure_payload_json === null
           ? null

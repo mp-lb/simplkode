@@ -62,6 +62,7 @@ import { makeMessageDispatch } from "../runs/messageDispatch.ts";
 import { makeDelegatedTaskCommands } from "../subagents/delegatedTaskCommands.ts";
 import { makeRuntimeRequestCommands } from "../runtimeRequests/runtimeRequestCommands.ts";
 import { makeCheckpointCommands } from "../checkpoints/checkpointCommands.ts";
+import { makeSecretRequestCommands } from "../runtimeRequests/secretRequestCommands.ts";
 import { makeDelegatedTaskFinalization } from "../subagents/delegatedTaskFinalization.ts";
 import { makeCommandRouter } from "./routeCommand.ts";
 import { bindCommandDispatch } from "./receiptDispatch.ts";
@@ -229,6 +230,7 @@ const makeOrchestrator = Effect.fn("engine.Orchestrator.layer")(function* () {
     ...delegatedTaskCommands,
   });
   const checkpointCommands = makeCheckpointCommands(orchestratorContext);
+  const secretRequestCommands = makeSecretRequestCommands(orchestratorContext);
   const delegatedTaskFinalization = makeDelegatedTaskFinalization({
     ...orchestratorContext,
     ...delegatedCompletionDelivery,
@@ -246,6 +248,7 @@ const makeOrchestrator = Effect.fn("engine.Orchestrator.layer")(function* () {
     ...delegatedTaskCommands,
     ...runtimeRequestCommands,
     ...checkpointCommands,
+    ...secretRequestCommands,
   });
   bindCommandDispatch({
     ...orchestratorContext,

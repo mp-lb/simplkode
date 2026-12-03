@@ -14,7 +14,9 @@ import {
   type ThreadShell,
   ProviderInstanceId,
   RunId,
+  RuntimeRequestId,
   ThreadId,
+  type TurnItem,
 } from "@mp-lb/simplcode-contracts";
 import {
   derivePendingBackgroundWork,
@@ -32,6 +34,23 @@ export function pendingRuntimeRequestSummary(
     blocking: request.responseCapability.type !== "message",
   };
 }
+
+export function secretRequestAsPendingInput(
+  item: TurnItem | null,
+): PendingRuntimeRequestSummary | null {
+  if (item?.type !== "secret_request" || item.nodeId === null) return null;
+  return {
+    id: RuntimeRequestId.make(item.id),
+    kind: "user_input",
+    createdAt: item.startedAt ?? item.updatedAt,
+    blocking: true,
+    userOnly: true,
+  };
+}
+
+/** A secret card is answered while its agent waits in the run. */
+const waitsOnUser = (item: TurnItem, liveRunIds: ReadonlySet<RunId>) =>
+  item.type === "secret_request" && item.runId !== null && liveRunIds.has(item.runId);
 
 export function threadShellFromProjection(
   projection: ThreadProjection,
@@ -59,7 +78,8 @@ export function threadShellFromProjection(
   const activityRun =
     runs.filter(isActivityRunForShell).toSorted((left, right) => right.ordinal - left.ordinal)[0] ??
     null;
-  const pendingRuntimeRequest = pendingRuntimeRequestSummary(
+  const liveRunIds = new Set(runs.filter(isActivityRunForShell).map((run) => run.id));
+  let pendingRuntimeRequest = pendingRuntimeRequestSummary(
     projection.runtimeRequests
       .filter((request) => request.status === "pending")
       .toSorted(
@@ -77,6 +97,27 @@ export function threadShellFromProjection(
     );
   const latestUserAuthoredMessageAt =
     userMessages.find((message) => message.createdBy === "user")?.updatedAt ?? null;
+  if (pendingRuntimeRequest === null || pendingRuntimeRequest.kind === "user_input") {
+    const waitingCard = secretRequestAsPendingInput(
+      projection.turnItems
+        .filter(
+          (item) =>
+            item.status === "waiting" && waitsOnUser(item, liveRunIds),
+        )
+        .toSorted(
+          (left, right) =>
+            DateTime.toEpochMillis(right.updatedAt) - DateTime.toEpochMillis(left.updatedAt),
+        )[0] ?? null,
+    );
+    if (
+      waitingCard !== null &&
+      (pendingRuntimeRequest === null ||
+        DateTime.toEpochMillis(waitingCard.createdAt) >=
+          DateTime.toEpochMillis(pendingRuntimeRequest.createdAt))
+    ) {
+      pendingRuntimeRequest = waitingCard;
+    }
+  }
   const latestUserMessage = userMessages[0] ?? null;
   const pendingBackgroundTasks = derivePendingBackgroundWork({
     latestRun,

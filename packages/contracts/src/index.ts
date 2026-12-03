@@ -23,5 +23,6 @@ export * from "./threadTitle.ts";
 export * from "./assets.ts";
 export * from "./usage.ts";
 export * from "./secretReference.ts";
+export * from "./secretRequest.ts";
 export * from "./settingsSecretValue.ts";
 export * from "./orchestratorMcp.ts";

@@ -125,6 +125,18 @@ export interface ThreadRecordReadsShape {
     ProjectionRecords<"runs" | "nodes" | "providerThreads" | "providerTurns" | "attempts">,
     ProjectionStoreError
   >;
+  /** `getRunProviderRecords` and the thread's cards of one type, read together. */
+  readonly getRunCardRecords: (
+    threadId: ThreadId,
+    runId: RunId,
+    nodeId: NodeId,
+    cardType: "secret_request",
+  ) => Effect.Effect<
+    ProjectionRecords<
+      "runs" | "nodes" | "providerThreads" | "providerTurns" | "attempts" | "turnItems"
+    >,
+    ProjectionStoreError
+  >;
   /** Context handoffs come without `history` and `delivery`; no window reader uses them. */
   readonly getThreadSnapshotWindow: (
     threadId: ThreadId,
@@ -349,6 +361,7 @@ export const layer: Layer.Layer<ProjectionStore, never, SqlClient.SqlClient> = L
     const threadShellReads = makeThreadShellReads(projectionSql);
     const projectionWriter = makeProjectionWriter(projectionSql);
     const {
+      getRunCardRecords,
       getRunProviderRecords,
       getThreadProjection,
       getThreadRecords,
@@ -431,6 +444,7 @@ export const layer: Layer.Layer<ProjectionStore, never, SqlClient.SqlClient> = L
       hasUnpairedRunInterruptRequest: readOnReader(hasUnpairedRunInterruptRequest),
       hasRunInterruptRequest: readOnReader(hasRunInterruptRequest),
       getRunProviderRecords: readOnReader(getRunProviderRecords),
+      getRunCardRecords: readOnReader(getRunCardRecords),
       isNodeStored: readOnReader(isNodeStored),
       getMessageCount: readOnReader(getMessageCount),
       getSubagentCount: readOnReader(getSubagentCount),

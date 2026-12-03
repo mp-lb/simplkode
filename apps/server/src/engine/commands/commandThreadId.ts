@@ -30,6 +30,7 @@ export function commandThreadId(command: ServerCommand): ThreadId {
     case "thread.interrupt.unresponsive":
     case "thread.stop":
     case "provider.switch":
+    case "secret_request.record":
       return command.threadId;
     case "delegated_task.request":
     case "delegated_task.wake-policy":

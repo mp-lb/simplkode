@@ -1,8 +1,11 @@
-// Modified from T3 Code: Simplcode serves only the delegation tools.
+// Modified from T3 Code: Simplcode serves only the delegation tools and request_secret, which
+// always delivers a file (no secretRef).
 import {
   OrchestratorMcpDelegateTaskInput,
   OrchestratorMcpDelegateTaskResult,
   OrchestratorMcpFailure,
+  OrchestratorMcpRequestSecretInput,
+  OrchestratorMcpRequestSecretResult,
   OrchestratorMcpTaskCancelInput,
   OrchestratorMcpTaskCancelResult,
   OrchestratorMcpTaskStatusInput,
@@ -52,4 +55,23 @@ const TaskCancelTool = Tool.make("task_cancel", {
   .annotate(Tool.Title, "Cancel delegated task")
   .annotate(Tool.Destructive, true);
 
-export const OrchestratorToolkit = Toolkit.make(DelegateTaskTool, TaskStatusTool, TaskCancelTool);
+const RequestSecretTool = Tool.make("request_secret", {
+  description:
+    'Ask for secrets in a private card, one value per single-line input; never combine values in one. Open it, don\'t offer it. Returns a file read only in its command, e.g. `adb pair <ip:port> "$(cat <file>)"`. Asked how: call now. Sign-in link: `url`. Pasted secret for child/script: `value`. Never from an old thread.',
+  parameters: OrchestratorMcpRequestSecretInput,
+  success: OrchestratorMcpRequestSecretResult,
+  failure: OrchestratorMcpFailure,
+  failureMode: "return",
+  dependencies,
+})
+  .annotate(Tool.Title, "Request a secret from the user")
+  .annotate(Tool.Destructive, false)
+  // Claude Code defers MCP tools behind ToolSearch; agents that never load this one ask in chat.
+  .annotate(Tool.Meta, { "anthropic/alwaysLoad": true });
+
+export const OrchestratorToolkit = Toolkit.make(
+  DelegateTaskTool,
+  TaskStatusTool,
+  TaskCancelTool,
+  RequestSecretTool,
+);

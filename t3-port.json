@@ -36,7 +36,8 @@
     "apps/server/src/workflows",
     "apps/server/src/scheduledTasks",
     "apps/server/src/scheduling",
-    "apps/server/src/secrets",
+    "apps/server/src/secrets/SecretCheck.ts",
+    "apps/server/src/secrets/secretProviderDefinitions.ts",
     "apps/server/src/mcpApps",
     "apps/server/src/htmlRender",
     "apps/server/src/speech",
@@ -1864,6 +1865,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
+    "apps/server/src/engine/runtimeRequests/secretRequestCommands.ts": {
+      "source": "apps/server/src/orchestration-v2/Orchestrator.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
     "apps/server/src/engine/storage/CommandReceiptStore.ts": {
       "source": "apps/server/src/orchestration-v2/CommandReceiptStore.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -3679,6 +3685,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "apps/server/src/secrets/SecretRequests.ts": {
+      "source": "apps/server/src/secrets/SecretRequests.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
     "apps/server/src/secrets/SecretResolver.ts": {
       "source": "apps/server/src/secrets/SecretResolver.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -3906,6 +3917,11 @@
     },
     "packages/contracts/src/secretReference.ts": {
       "source": "packages/contracts/src/secretReference.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/contracts/src/secretRequest.ts": {
+      "source": "packages/contracts/src/secretRequest.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },

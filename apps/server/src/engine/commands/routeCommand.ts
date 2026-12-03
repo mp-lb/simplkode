@@ -24,6 +24,7 @@ import type { MessageDispatch } from "../runs/messageDispatch.ts";
 import type { DelegatedTaskCommands } from "../subagents/delegatedTaskCommands.ts";
 import type { RuntimeRequestCommands } from "../runtimeRequests/runtimeRequestCommands.ts";
 import type { CheckpointCommands } from "../checkpoints/checkpointCommands.ts";
+import type { SecretRequestCommands } from "../runtimeRequests/secretRequestCommands.ts";
 import type { CommandOutcome } from "./Orchestrator.ts";
 
 // A later command for the first message would leave the new thread committed with no run,
@@ -60,7 +61,8 @@ export const makeCommandRouter = (
     MessageDispatch &
     DelegatedTaskCommands &
     RuntimeRequestCommands &
-    CheckpointCommands,
+    CheckpointCommands &
+    SecretRequestCommands,
 ) => {
   const {
     cancelOrphansForHeldStop,
@@ -82,6 +84,7 @@ export const makeCommandRouter = (
     dispatchRunInterrupt,
     dispatchRuntimeRequestDeliveryFail,
     dispatchRuntimeRequestRespond,
+    dispatchSecretRequestRecord,
     dispatchSubagentStop,
     dispatchThreadCreate,
     dispatchThreadDelete,
@@ -220,6 +223,9 @@ export const makeCommandRouter = (
       case "delegated_task.completion-delivery.dispose":
         updateDelegatedCompletionOnlyRunId =
           yield* dispatchDelegatedTaskCompletionDeliveryResolution(command, events);
+        break;
+      case "secret_request.record":
+        yield* dispatchSecretRequestRecord(command, events);
         break;
       default:
         return yield* dispatchUnsupported(command);

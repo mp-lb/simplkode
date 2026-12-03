@@ -1388,6 +1388,41 @@ export const WebSearchResult = Schema.Struct({
 });
 export type WebSearchResult = typeof WebSearchResult.Type;
 
+export const SecretRequestStatus = Schema.Literals([
+  "pending",
+  "saved",
+  "declined",
+  "cancelled",
+]);
+export type SecretRequestStatus = typeof SecretRequestStatus.Type;
+
+/**
+ * `file`: the value goes to an owner-only file the agent's shell commands can read.
+ * Modified from T3 Code: file delivery is the only delivery Simplcode has, so every card
+ * records it.
+ */
+export const SecretRequestDelivery = Schema.Literal("file");
+
+/** One input of a multi-value card. `secret: false` shows what the user types, such as an email. */
+export const SecretRequestField = Schema.Struct({
+  name: TrimmedNonEmptyString,
+  label: TrimmedNonEmptyString,
+  placeholder: Schema.optional(Schema.String),
+  secret: Schema.optional(Schema.Boolean),
+});
+export type SecretRequestField = typeof SecretRequestField.Type;
+
+const SecretRequestFields = {
+  type: Schema.Literal("secret_request"),
+  label: TrimmedNonEmptyString,
+  reason: Schema.String,
+  url: Schema.optional(Schema.String),
+  placeholder: Schema.optional(Schema.String),
+  delivery: Schema.optional(SecretRequestDelivery),
+  fields: Schema.optional(Schema.Array(SecretRequestField)),
+  secretStatus: SecretRequestStatus,
+} as const;
+
 export const TurnItem = Schema.Union([
   Schema.Struct({
     ...TurnItemBaseFields,
@@ -1548,6 +1583,10 @@ export const TurnItem = Schema.Union([
       "checkpoint_summary",
     ]),
     summary: Schema.optional(Schema.String),
+  }),
+  Schema.Struct({
+    ...TurnItemBaseFields,
+    ...SecretRequestFields,
   }),
   Schema.Struct({
     ...TurnItemBaseFields,
@@ -1788,6 +1827,8 @@ export const PendingRuntimeRequestSummary = Schema.Struct({
   createdAt: Schema.DateTimeUtc,
   /** False for async questions the run keeps working past. Absent from older servers. */
   blocking: Schema.optional(Schema.Boolean),
+  /** Secret cards: only the user can answer them, never a coordinating agent. */
+  userOnly: Schema.optional(Schema.Boolean),
 });
 export type PendingRuntimeRequestSummary =
   typeof PendingRuntimeRequestSummary.Type;
@@ -2184,6 +2225,10 @@ export const TurnItemJson = Schema.Union([
       "checkpoint_summary",
     ]),
     summary: Schema.optional(Schema.String),
+  }),
+  Schema.Struct({
+    ...TurnItemJsonBaseFields,
+    ...SecretRequestFields,
   }),
   Schema.Struct({
     ...TurnItemJsonBaseFields,
@@ -2600,6 +2645,25 @@ export type EngineCommand = typeof EngineCommand.Type;
 
 // Excluded from dispatchCommand so only the server can send these.
 const InternalCommand = Schema.Union([
+  /**
+   * Internal so no client can mark a request saved without the value being
+   * stored.
+   */
+  Schema.Struct({
+    type: Schema.Literal("secret_request.record"),
+    commandId: CommandId,
+    threadId: ThreadId,
+    runId: RunId,
+    nodeId: NodeId,
+    turnItemId: TurnItemId,
+    label: TrimmedNonEmptyString,
+    reason: Schema.String,
+    url: Schema.optional(Schema.String),
+    placeholder: Schema.optional(Schema.String),
+    delivery: Schema.optional(SecretRequestDelivery),
+    fields: Schema.optional(Schema.Array(SecretRequestField)),
+    secretStatus: SecretRequestStatus,
+  }),
   Schema.Struct({
     type: Schema.Literal("checkpoint.rollback.fail"),
     commandId: CommandId,
