@@ -63,7 +63,7 @@ const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
  * (pinned, drafts, idle, working, snoozed and archived). New chats start
  * from the toolbar. Empty sections other than idle
  * hide. While it has focus, j and k move between chats, Tab between
- * sections, and mod+a archives the selected chat. Moving
+ * sections, mod+l collapses the selected chat's section (and opens it again), and mod+a archives the selected chat. Moving
  * into a collapsed section shows it while a chat in it is selected;
  * collapsing the selected chat's section deselects it, for a new chat.
  */
@@ -194,6 +194,25 @@ export function SessionSidebar({
     onSelect(null)
   }
 
+  // The section the shortcut last collapsed, and the chat it deselected, so
+  // the next press opens it again and goes back to that chat.
+  const lastCollapsed = useRef<{ section: SectionId; chat: string } | null>(
+    null
+  )
+
+  const toggleCurrentSection = () => {
+    if (selectedSection && selected) {
+      lastCollapsed.current = { section: selectedSection, chat: selected }
+      return toggleSection(selectedSection)
+    }
+
+    const last = lastCollapsed.current
+    if (!last) return
+    lastCollapsed.current = null
+    setCollapsed(last.section, false)
+    if (rows(last.section).includes(last.chat)) select(last.chat)
+  }
+
   // Every chat in sidebar order, collapsed sections included: moving into one
   // shows it until the selection moves out.
   const listed = () => shown.flatMap(({ id }) => rows(id))
@@ -261,6 +280,7 @@ export function SessionSidebar({
       const first = target ? rows(target)[0] : undefined
       if (first) selectByKey(first)
     },
+    toggleSection: toggleCurrentSection,
     pin: () => {
       if (selectedId && connection)
         void callSessions(

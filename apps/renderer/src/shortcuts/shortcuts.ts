@@ -76,6 +76,11 @@ export const shortcuts = {
     area: "chats",
     bindings: { pro: { keys: "mod+shift+k" } },
   },
+  toggleSection: {
+    description: "Collapse or expand the chat's section",
+    area: "chats",
+    bindings: { pro: { keys: "mod+l" } },
+  },
   // Not mod+a, which selects all in the message box.
   archiveChat: {
     description: "Archive or unarchive the chat",

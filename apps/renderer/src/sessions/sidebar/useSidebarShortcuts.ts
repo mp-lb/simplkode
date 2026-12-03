@@ -7,13 +7,15 @@ const notInDialog = {
 }
 
 /**
- * The chats' shortcuts: moving between chats and sections, archiving,
+ * The chats' shortcuts: moving between chats and sections,
+ * collapsing or expanding the selected chat's section, archiving,
  * pinning or tagging the selected chat, and cycling or picking the tag filter. Each takes a modifier, so they work
  * while typing in the message box.
  */
 export function useSidebarShortcuts(actions: {
   stepChat: (step: 1 | -1) => void
   stepSection: (step: 1 | -1) => void
+  toggleSection: () => void
   archive: () => void
   pin: () => void
   editTags: () => void
@@ -28,6 +30,7 @@ export function useSidebarShortcuts(actions: {
   useShortcut("previousChat", () => actions.stepChat(-1), notInDialog)
   useShortcut("nextSection", () => actions.stepSection(1), notInDialog)
   useShortcut("previousSection", () => actions.stepSection(-1), notInDialog)
+  useShortcut("toggleSection", actions.toggleSection, notInDialog)
   useShortcut("archiveChat", actions.archive, notInDialog)
   useShortcut("pinChat", actions.pin, notInDialog)
   useShortcut("tagChat", actions.editTags, notInDialog)
