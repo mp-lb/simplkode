@@ -17,16 +17,19 @@ const answer = (label: string): OrganizerOutcome => ({
 })
 
 const setup = () => {
-  const calls: Array<{ text: string; resolve: (o: OrganizerOutcome) => void }> =
-    []
+  const calls: Array<{
+    text: string
+    signal: AbortSignal
+    resolve: (o: OrganizerOutcome) => void
+  }> = []
 
   const answers: Array<string | null> = []
   const failures: Array<string> = []
   const busy: Array<boolean> = []
 
   const runner = createOrganizerRunner({
-    organize: (r) =>
-      new Promise((resolve) => calls.push({ text: r.text, resolve })),
+    organize: (r, signal) =>
+      new Promise((resolve) => calls.push({ text: r.text, signal, resolve })),
     onAnswer: (picks) => answers.push(picks.label),
     onFailure: (reason) => failures.push(reason),
     onBusyChange: (b) => busy.push(b),
@@ -77,6 +80,32 @@ describe("createOrganizerRunner", () => {
 
     calls[0]!.resolve(answer("x"))
     await flush()
+    expect(settled).toBe(true)
+  })
+
+  it("cancels a call for an older message when settling, asking about the latest", async () => {
+    const { runner, calls, answers } = setup()
+    runner.update(request("hello there"))
+    await vi.advanceTimersByTimeAsync(1000)
+    runner.update(request("fix the login page"))
+
+    let settled = false
+    void runner.settle().then(() => (settled = true))
+    await flush()
+    expect(calls[0]!.signal.aborted).toBe(true)
+    expect(calls.map((c) => c.text)).toEqual([
+      "hello there",
+      "fix the login page",
+    ])
+
+    // The cancelled call's answer is ignored, even if it still arrives.
+    calls[0]!.resolve(answer("stale"))
+    await flush()
+    expect(settled).toBe(false)
+
+    calls[1]!.resolve(answer("fresh"))
+    await flush()
+    expect(answers).toEqual(["fresh"])
     expect(settled).toBe(true)
   })
 

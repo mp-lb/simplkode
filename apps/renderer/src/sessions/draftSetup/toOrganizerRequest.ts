@@ -1,13 +1,17 @@
 import type { DraftSetup } from "./DraftSetup"
 import { isUserSet } from "./isUserSet"
+import { isWorthOrganizing } from "./isWorthOrganizing"
 import type { OrganizerRequest } from "./OrganizerRequest"
 
-/** The organizer's request for a draft, or null when there's no message to go on. */
+/**
+ * The organizer's request for a draft, or null when the message doesn't
+ * say enough to go on (see `isWorthOrganizing`).
+ */
 export function toOrganizerRequest(
   setup: DraftSetup,
   text: string
 ): OrganizerRequest | null {
-  if (text.trim() === "") return null
+  if (!isWorthOrganizing(text)) return null
 
   return {
     text: text.trim(),

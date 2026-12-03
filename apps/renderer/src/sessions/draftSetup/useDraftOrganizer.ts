@@ -40,7 +40,8 @@ export function useDraftOrganizer(
     if (!connection) return
 
     const created = createOrganizerRunner({
-      organize: (request) => organizeDraftCall(connection, request),
+      organize: (request, signal) =>
+        organizeDraftCall(connection, request, signal),
       onAnswer: (picks) => answer.current(picks),
       onFailure: (reason, message) => setFailure({ reason, message }),
       onBusyChange: setBusy,

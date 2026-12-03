@@ -6,16 +6,24 @@ import type { SessionsConnection } from "../../server/SessionsConnection"
 import type { OrganizerOutcome } from "./OrganizerOutcome"
 import type { OrganizerRequest } from "./OrganizerRequest"
 
-/** Asks the server's organizer; any failure is an outcome, never a throw. */
+/**
+ * Asks the server's organizer; any failure is an outcome, never a throw.
+ * Aborting `signal` cancels the call, on the server too.
+ */
 export async function organizeDraftCall(
   connection: SessionsConnection,
-  request: OrganizerRequest
+  request: OrganizerRequest,
+  signal: AbortSignal
 ): Promise<OrganizerOutcome> {
   const exit = await Effect.runPromiseExit(
-    connection.app.organizeDraft(request)
+    connection.app.organizeDraft(request),
+    { signal }
   )
 
   if (Exit.isSuccess(exit)) return { ok: true, value: exit.value }
+
+  if (Cause.hasInterruptsOnly(exit.cause))
+    return { ok: false, reason: "unavailable", message: "Cancelled." }
 
   const error = Cause.squash(exit.cause)
 

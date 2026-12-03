@@ -13,10 +13,15 @@ const DELAY_MS = 1000
  *
  * The first failure stops it for good: the user fills things in
  * themselves. `settle` skips the wait and resolves once the latest
- * message has an answer, or there's nothing to wait for.
+ * message has an answer, or there's nothing to wait for. If the call
+ * under way is for an older message, `settle` cancels it and asks about
+ * the latest at once, so it never waits on more than one call.
  */
 export function createOrganizerRunner(options: {
-  readonly organize: (request: OrganizerRequest) => Promise<OrganizerOutcome>
+  readonly organize: (
+    request: OrganizerRequest,
+    signal: AbortSignal
+  ) => Promise<OrganizerOutcome>
   readonly onAnswer: (picks: DraftOrganization) => void
   readonly onFailure: (
     reason: OrganizerError["reason"],
@@ -29,13 +34,15 @@ export function createOrganizerRunner(options: {
   let latestKey = "null"
   let answeredKey = "null"
   let timer: ReturnType<typeof setTimeout> | null = null
-  let calling = false
+  // The call under way: its message's key and how to cancel it.
+  let calling: { key: string; controller: AbortController } | null = null
   let stopped = false
   let busy = false
   let waiters: Array<() => void> = []
 
   const isBusy = () =>
-    !stopped && (timer !== null || calling || latestKey !== answeredKey)
+    !stopped &&
+    (timer !== null || calling !== null || latestKey !== answeredKey)
 
   const refresh = () => {
     const next = isBusy()
@@ -56,11 +63,15 @@ export function createOrganizerRunner(options: {
     if (calling || stopped || latest === null) return refresh()
 
     const key = latestKey
-    calling = true
+    const controller = new AbortController()
+    const mine = { key, controller }
+    calling = mine
     refresh()
 
-    void options.organize(latest).then((outcome) => {
-      calling = false
+    void options.organize(latest, controller.signal).then((outcome) => {
+      // A call cancelled for a newer one has nothing to say.
+      if (calling !== mine) return
+      calling = null
       if (stopped) return refresh()
 
       if (!outcome.ok) {
@@ -103,8 +114,15 @@ export function createOrganizerRunner(options: {
       if (timer) {
         clearTimeout(timer)
         timer = null
-        call()
       }
+
+      // Don't wait on a call for an older message: ask about the latest now.
+      if (calling && calling.key !== latestKey) {
+        calling.controller.abort()
+        calling = null
+      }
+
+      if (!calling && latestKey !== answeredKey) call()
 
       if (!isBusy()) return Promise.resolve()
       return new Promise((resolve) => waiters.push(resolve))
@@ -115,6 +133,8 @@ export function createOrganizerRunner(options: {
       stopped = true
       if (timer) clearTimeout(timer)
       timer = null
+      calling?.controller.abort()
+      calling = null
       refresh()
     },
   }
