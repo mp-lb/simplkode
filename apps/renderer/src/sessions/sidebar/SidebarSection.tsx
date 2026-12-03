@@ -7,10 +7,12 @@ import {
   SidebarMenu,
 } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
+import { Pinstripe } from "./Pinstripe"
 
 /**
- * A sidebar heading that expands and collapses the sessions under it: its
- * title, then on the right the number of sessions and a chevron, as in T3 Code.
+ * A sidebar heading that expands and collapses the sessions under it. Its
+ * title, the number of sessions and a chevron sit centred, with a pinstripe
+ * running out to either side.
  */
 export function SidebarSection({
   title,
@@ -36,19 +38,23 @@ export function SidebarSection({
         render={<button type="button" />}
         aria-expanded={!collapsed}
         onClick={onToggle}
-        className="w-full cursor-pointer gap-1 hover:text-sidebar-foreground"
+        className="w-full cursor-pointer gap-2 hover:text-sidebar-foreground"
       >
-        {title}
-        {alert ? (
-          <span
-            aria-label="Something here needs attention"
-            className="ml-auto size-1.5 rounded-full bg-primary"
+        <Pinstripe />
+        <span className="flex shrink-0 items-center gap-1">
+          {title}
+          {alert ? (
+            <span
+              aria-label="Something here needs attention"
+              className="size-1.5 rounded-full bg-primary"
+            />
+          ) : null}
+          <span className="tabular-nums">{count}</span>
+          <ChevronDown
+            className={cn("transition-transform", collapsed && "-rotate-90")}
           />
-        ) : null}
-        <span className={cn("tabular-nums", !alert && "ml-auto")}>{count}</span>
-        <ChevronDown
-          className={cn("transition-transform", collapsed && "-rotate-90")}
-        />
+        </span>
+        <Pinstripe />
       </SidebarGroupLabel>
       {collapsed ? null : (
         <SidebarGroupContent>
