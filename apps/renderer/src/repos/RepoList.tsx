@@ -3,15 +3,20 @@ import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { RepoCard } from "./RepoCard"
 
-/** Every repo as a card, each opening its editor on a click, and a button to add one. */
+/**
+ * Every repo as a card, each opening its editor on a click, and a button to
+ * add one. `searching` says `repos` are search results, for when none match.
+ */
 export function RepoList({
   repos,
+  searching,
   onEdit,
   onAdd,
   onNewWorktree,
   onShowWorktrees,
 }: {
   repos: ReadonlyArray<Repo>
+  searching: boolean
   onEdit: (repo: Repo) => void
   onAdd: () => void
   onNewWorktree: (repo: Repo) => void
@@ -20,7 +25,9 @@ export function RepoList({
   return (
     <div className="flex flex-col gap-3">
       {repos.length === 0 ? (
-        <p className="text-muted-foreground">No repos yet.</p>
+        <p className="text-muted-foreground">
+          {searching ? "No repos match." : "No repos yet."}
+        </p>
       ) : (
         <ul
           aria-label="Repos"

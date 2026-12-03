@@ -13,6 +13,8 @@ import { useAppSettings } from "../appSettings/useAppSettings"
 import { FoundRepoList } from "./FoundRepoList"
 import { RepoForm } from "./RepoForm"
 import { RepoList } from "./RepoList"
+import { RepoSearch } from "./RepoSearch"
+import { searchRepos } from "./searchRepos"
 import { useFoundRepos } from "./useFoundRepos"
 import { useRepos } from "./useRepos"
 import { NewWorktreeDialog } from "./worktrees/NewWorktreeDialog"
@@ -29,10 +31,12 @@ export function ReposDialog() {
   const [open, setOpen] = useAtom(openDialogAtom)
   const [view, setView] = useState<View>({ kind: "list" })
   const [worktreeView, setWorktreeView] = useState<WorktreeView>(null)
+  const [query, setQuery] = useState("")
   const repos = useRepos()
   const folder = useAppSettings()?.reposFolder ?? null
   // Only looked up while the dialog is open.
   const found = useFoundRepos(repos, open === "repos" ? folder : null)
+  const matches = searchRepos(repos, found, query)
 
   const title =
     view.kind === "list" ? "Repos" : view.repo ? view.repo.slug : "Add repo"
@@ -42,7 +46,11 @@ export function ReposDialog() {
       open={open === "repos"}
       onOpenChange={(next) => {
         setOpen(next ? "repos" : null)
-        if (!next) setView({ kind: "list" })
+
+        if (!next) {
+          setView({ kind: "list" })
+          setQuery("")
+        }
       }}
     >
       <DialogContent size="full">
@@ -54,8 +62,10 @@ export function ReposDialog() {
         </DialogHeader>
         {view.kind === "list" ? (
           <>
+            <RepoSearch query={query} onChange={setQuery} />
             <RepoList
-              repos={repos}
+              repos={matches.repos}
+              searching={query.trim() !== ""}
               onEdit={(repo) => setView({ kind: "form", repo })}
               onAdd={() => setView({ kind: "form", repo: null })}
               onNewWorktree={(repo) => setWorktreeView({ kind: "new", repo })}
@@ -64,7 +74,7 @@ export function ReposDialog() {
               }
             />
             <FoundRepoList
-              found={found}
+              found={matches.found}
               onChangeFolder={() => setOpen("settings")}
             />
           </>
