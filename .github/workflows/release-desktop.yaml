@@ -1,9 +1,14 @@
-# Managed by ArcNet desktop setup v3
+# Managed by ArcNet desktop setup v4
 name: Release desktop apps
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      force:
+        description: Release even if installer inputs are unchanged
+        type: boolean
+        default: false
 permissions:
   contents: read
 # One release runs at a time. A newer push replaces a release that is still
@@ -14,6 +19,7 @@ concurrency:
 env:
   # Release version = package version with the run number added to its patch.
   ARCNET_DESKTOP_RELEASE_NUMBER: ${{ github.run_number }}
+  ARCNET_DESKTOP_FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force }}
 defaults:
   run:
     shell: bash
@@ -33,7 +39,11 @@ jobs:
         with:
           package_json_file: package.json
       - run: pnpm install --frozen-lockfile
+      # Apps whose installer inputs are unchanged since their last release are
+      # skipped: their hosted content updates by deploying, not by a binary.
       - id: apps
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: pnpm exec arcnet desktop ci --github-output "$GITHUB_OUTPUT"
 
   build:
