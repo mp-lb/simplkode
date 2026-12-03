@@ -4,6 +4,7 @@ import type { SetupJob } from "./SetupJob"
 
 const job: SetupJob = {
   input: {
+    label: "fix login",
     prompt: { text: "hi", attachments: [] },
     model: { provider: "claude", model: "opus" } as never,
     access: "full" as never,

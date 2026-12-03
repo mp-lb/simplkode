@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react"
+import { Spinner } from "@/components/Spinner"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import {
@@ -266,9 +267,18 @@ export function MessageComposer({
           </Button>
         ) : null}
         {sendLabel ? (
-          <Button type="submit" disabled={!canSend}>
+          // While sending it shows a spinner rather than greying out.
+          <Button
+            type="submit"
+            aria-busy={sending}
+            disabled={!canSend && !sending}
+          >
             {sendLabel}
-            <ArrowUp />
+            {sending ? (
+              <Spinner label="Sending" className="size-4" />
+            ) : (
+              <ArrowUp />
+            )}
           </Button>
         ) : (
           <Button

@@ -93,6 +93,7 @@ export function SessionComposer({
           pinned: false,
           repoIds: [],
           worktrees: false,
+          userSet: [],
         })
       }
       placeholder={busy ? "Steer the agent…" : "Reply…"}

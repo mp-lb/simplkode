@@ -4,7 +4,9 @@ import {
   ModelChoice,
   SessionId,
 } from "@mp-lb/simplcode-sessions";
+import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
+import { DraftField } from "./DraftField.ts";
 import { RepoId } from "./RepoId.ts";
 import { NOTES_MAX_LENGTH } from "./SessionLabels.ts";
 import { Tag } from "./Tag.ts";
@@ -22,7 +24,10 @@ export type DraftAttachment = typeof DraftAttachment.Type;
 export const DraftContent = Schema.Struct({
   /** The chat a reply draft is for, or null for a draft of a new chat. */
   sessionId: Schema.NullOr(SessionId),
-  /** A name for the draft, or null to use the start of its text. */
+  /**
+   * The chat's label (its title once started), or null to use the start of
+   * its text. The organizer picks it until the user sets it.
+   */
   title: Schema.NullOr(Schema.String),
   text: Schema.String,
   attachments: Schema.Array(DraftAttachment),
@@ -38,6 +43,14 @@ export const DraftContent = Schema.Struct({
   repoIds: Schema.Array(RepoId),
   /** Whether the chat works in a new worktree of each repo, rather than its checkout. */
   worktrees: Schema.Boolean,
+  /**
+   * Which of the label, tags, repos and worktrees the user has set. The
+   * organizer fills in the others as the message is written, and never
+   * touches these.
+   */
+  userSet: Schema.Array(DraftField).pipe(
+    Schema.withDecodingDefault(Effect.succeed([])),
+  ),
 });
 export type DraftContent = typeof DraftContent.Type;
 

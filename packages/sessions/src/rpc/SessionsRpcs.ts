@@ -36,6 +36,8 @@ export const SessionsRpcs = RpcGroup.make(
        * agent harnesses read for themselves.
        */
       instructions: Schema.optional(Schema.String),
+      /** Its title; the start of the prompt when left out. */
+      title: Schema.optional(Schema.NonEmptyString),
     },
     success: SessionId,
     error: SessionError,

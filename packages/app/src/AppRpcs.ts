@@ -5,6 +5,8 @@ import * as Schema from "effect/Schema";
 import { AppSettings } from "./AppSettings.ts";
 import { FoundRepos } from "./FoundRepo.ts";
 import { Draft, DraftContent } from "./Draft.ts";
+import { DraftOrganization } from "./DraftOrganization.ts";
+import { OrganizerError } from "./OrganizerError.ts";
 import { Repo, RepoContent } from "./Repo.ts";
 import { RepoError } from "./RepoError.ts";
 import { RepoId } from "./RepoId.ts";
@@ -84,6 +86,25 @@ export const AppRpcs = RpcGroup.make(
     payload: { repoIds: Schema.Array(RepoId), worktrees: Schema.Boolean },
     success: SetupEvent,
     stream: true,
+  }),
+  /**
+   * Asks the organizer for a new chat's label, tags, repos and whether to
+   * work in worktrees, from its
+   * message so far. It's given the user's repos, the organizer
+   * instructions, the tags in use and the most recent chats, so the label
+   * stands apart. Fields the user has set are passed as their values and
+   * come back null; the others as null.
+   */
+  Rpc.make("organizeDraft", {
+    payload: {
+      text: Schema.String,
+      label: Schema.NullOr(Schema.String),
+      tags: Schema.NullOr(Schema.Array(Tag)),
+      repoIds: Schema.NullOr(Schema.Array(RepoId)),
+      worktrees: Schema.NullOr(Schema.Boolean),
+    },
+    success: DraftOrganization,
+    error: OrganizerError,
   }),
   /** Every draft, re-sent whenever any changes. */
   Rpc.make("drafts", {

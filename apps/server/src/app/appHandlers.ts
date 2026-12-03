@@ -8,6 +8,8 @@ import type { AppSettingsStore } from "./makeAppSettings.ts";
 import { findRepos } from "./repos/findRepos.ts";
 import type { ReposStore } from "./repos/makeRepos.ts";
 import { worktreeHandlers } from "./worktrees/worktreeHandlers.ts";
+import { organizeDraft } from "./organizer/organizeDraft.ts";
+import type { OrganizerSessions } from "./organizer/OrganizerSessions.ts";
 import { prepareSessionRepos } from "./sessionRepos/prepareSessionRepos.ts";
 import type { SessionImportsStore } from "./makeSessionImports.ts";
 import type { SessionLabelsStore } from "./makeSessionLabels.ts";
@@ -19,6 +21,8 @@ export const appHandlers = (deps: {
   readonly drafts: DraftsStore;
   readonly repos: ReposStore;
   readonly settings: AppSettingsStore;
+  /** The sessions calls the organizer asks its model through. */
+  readonly organizer: OrganizerSessions;
   /** Runs the user's commands, such as repos' setup commands. */
   readonly spawner: ChildProcessSpawner.ChildProcessSpawner["Service"];
 }) =>
@@ -51,6 +55,16 @@ export const appHandlers = (deps: {
       ),
     renameTag: ({ from, to }) => deps.labels.renameTag(from, to),
     setNotes: ({ id, notes }) => deps.labels.setNotes(id, notes),
+    organizeDraft: (input) =>
+      organizeDraft(
+        {
+          sessions: deps.organizer,
+          labels: deps.labels,
+          repos: deps.repos,
+          settings: deps.settings,
+        },
+        input,
+      ),
     drafts: () => deps.drafts.changes,
     saveDraft: ({ id, content }) => deps.drafts.save(id, content),
     deleteDraft: ({ id }) => deps.drafts.remove(id),

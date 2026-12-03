@@ -28,6 +28,7 @@ export const startSession = (
     readonly model: ModelChoice;
     readonly access?: Access | undefined;
     readonly instructions?: string | undefined;
+    readonly title?: string | undefined;
   },
 ) =>
   Effect.gen(function* () {
@@ -54,11 +55,12 @@ export const startSession = (
         creationSource: "web",
         threadId,
         title:
+          input.title?.trim() ||
           firstLine(input.prompt.text, 80) ||
           attachments[0]?.name ||
           "New session",
-        // No model titles it: clients rename sessions themselves (the desktop
-        // app's organizer does, using `ask`).
+        // No model titles it: clients name sessions themselves (the desktop
+        // app's organizer picks a title before the session starts).
         generateTitle: false,
         modelSelection: toModelSelection(input.model),
         runtimeMode: accessToRuntimeMode(input.access ?? "full"),

@@ -1,0 +1,106 @@
+import {
+  OrganizerError,
+  type DraftOrganization,
+  type RepoId,
+} from "@mp-lb/simplcode-app";
+import * as Effect from "effect/Effect";
+import * as Schema from "effect/Schema";
+import type { AppSettingsStore } from "../makeAppSettings.ts";
+import type { SessionLabelsStore } from "../makeSessionLabels.ts";
+import type { ReposStore } from "../repos/makeRepos.ts";
+import { buildOrganizerPrompt } from "./buildOrganizerPrompt.ts";
+import { OrganizerAnswer } from "./OrganizerAnswer.ts";
+import { organizerAnswerJsonSchema } from "./organizerAnswerJsonSchema.ts";
+import type { OrganizerSessions } from "./OrganizerSessions.ts";
+import { pickRepoIds } from "./pickRepoIds.ts";
+import { recentChats } from "./recentChats.ts";
+import { tidyLabel } from "./tidyLabel.ts";
+import { tidyTags } from "./tidyTags.ts";
+import { uniqueLabel } from "./uniqueLabel.ts";
+
+const decodeAnswer = Schema.decodeUnknownEffect(OrganizerAnswer);
+
+/**
+ * The longest prompt the organizer sends, in characters (roughly 30,000
+ * tokens). Beyond it the organizer gives up rather than cutting context,
+ * and the user fills the chat in themselves.
+ */
+const PROMPT_MAX_LENGTH = 120_000;
+
+/**
+ * The organizer's picks for a new chat from its message so far: label,
+ * tags, repos and whether to work in worktrees. Fields
+ * the user has set (non-null in `chosen`) are context for the model, and
+ * come back null whatever it says. The label is tidied and made unlike
+ * the recent chats'; tags follow the spelling of tags in use; repos are
+ * only the user's. Fails if the prompt would be too long for the model,
+ * or the model can't be asked or its answer can't be read.
+ */
+export const organizeDraft = (
+  deps: {
+    readonly sessions: OrganizerSessions;
+    readonly labels: Pick<SessionLabelsStore, "current">;
+    readonly repos: Pick<ReposStore, "get">;
+    readonly settings: Pick<AppSettingsStore, "get">;
+  },
+  input: {
+    readonly text: string;
+    readonly label: string | null;
+    readonly tags: ReadonlyArray<string> | null;
+    readonly repoIds: ReadonlyArray<RepoId> | null;
+    readonly worktrees: boolean | null;
+  },
+) =>
+  Effect.gen(function* () {
+    const labels = yield* deps.labels.current;
+    const repos = yield* deps.repos.get;
+    const sessions = yield* deps.sessions.list;
+    const { organizerInstructions } = yield* deps.settings.get;
+    const tagsInUse = [...new Set(labels.flatMap((label) => label.tags))];
+    const recent = recentChats({ sessions, labels, repos });
+    const slug = new Map(repos.map((repo) => [repo.id, repo.slug]));
+
+    const prompt = buildOrganizerPrompt({
+          instructions: organizerInstructions,
+          message: input.text,
+          repos: repos.map((repo) => ({ slug: repo.slug, tags: repo.tags })),
+          tagsInUse,
+          recent,
+          chosen: {
+            label: input.label,
+            tags: input.tags,
+            repos: input.repoIds && input.repoIds.flatMap((id) => slug.get(id) ?? []),
+            worktrees: input.worktrees,
+          },
+        });
+    if (prompt.length > PROMPT_MAX_LENGTH)
+      return yield* new OrganizerError({
+        reason: "too_large",
+        message: "The organizer's context window overflowed: there's too much to tell it.",
+      });
+
+    const answer = yield* deps.sessions
+      .ask(prompt, organizerAnswerJsonSchema)
+      .pipe(
+        Effect.flatMap(decodeAnswer),
+        Effect.mapError(
+          (cause) =>
+            new OrganizerError({
+              reason: "unavailable",
+              message:
+                cause instanceof Error ? cause.message : "The organizer got no answer.",
+            }),
+        ),
+      );
+
+    const label = tidyLabel(answer.label);
+    return {
+      label:
+        input.label !== null || label === ""
+          ? null
+          : uniqueLabel(label, recent.map((chat) => chat.label)),
+      tags: input.tags !== null ? null : tidyTags(answer.tags, tagsInUse),
+      repoIds: input.repoIds !== null ? null : pickRepoIds(answer.repos, repos),
+      worktrees: input.worktrees !== null ? null : answer.worktrees,
+    } satisfies DraftOrganization;
+  });

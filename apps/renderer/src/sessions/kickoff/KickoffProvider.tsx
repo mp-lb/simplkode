@@ -1,8 +1,6 @@
-import { useSetAtom } from "jotai"
 import { type ReactNode, useCallback, useMemo, useRef, useState } from "react"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
 import { useDrafts } from "../drafts/useDrafts"
-import { lastReposAtom } from "../repos/lastReposAtom"
 import { type Kickoffs, KickoffContext } from "./kickoffContext"
 import type { KickoffInput } from "./KickoffInput"
 import { runKickoff } from "./runKickoff"
@@ -22,7 +20,6 @@ const without = <V,>(map: ReadonlyMap<string, V>, key: string) => {
 export function KickoffProvider({ children }: { children: ReactNode }) {
   const connection = useSessionsConnection()
   const drafts = useDrafts()
-  const setLastRepos = useSetAtom(lastReposAtom)
   const [jobs, setJobs] = useState<ReadonlyMap<string, SetupJob>>(new Map())
   const cancels = useRef(new Map<string, () => void>())
   const watchers = useRef(new Map<string, number>())
@@ -60,11 +57,10 @@ export function KickoffProvider({ children }: { children: ReactNode }) {
         if (!session) return
 
         drafts.remove(draftId)
-        if (input.repos.repoIds.length > 0) setLastRepos(input.repos)
         if (!watchers.current.get(draftId)) dismiss(draftId)
       })
     },
-    [connection, drafts, setLastRepos, dismiss]
+    [connection, drafts, dismiss]
   )
 
   const cancel = useCallback(

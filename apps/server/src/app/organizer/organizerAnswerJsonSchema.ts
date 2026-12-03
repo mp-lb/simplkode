@@ -2,10 +2,11 @@
 export const organizerAnswerJsonSchema: Record<string, unknown> = {
   type: "object",
   properties: {
-    ready: { type: "boolean" },
     label: { type: "string" },
     tags: { type: "array", items: { type: "string" } },
+    repos: { type: "array", items: { type: "string" } },
+    worktrees: { type: "boolean" },
   },
-  required: ["ready", "label", "tags"],
+  required: ["label", "tags", "repos", "worktrees"],
   additionalProperties: false,
 };
