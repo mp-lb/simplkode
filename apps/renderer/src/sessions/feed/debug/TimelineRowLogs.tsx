@@ -15,6 +15,7 @@ export function TimelineRowLogs({
     feed,
     transcript.requests
   )
+
   return (
     <>
       {rows.map((row) => (

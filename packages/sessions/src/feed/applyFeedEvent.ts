@@ -15,10 +15,18 @@ export const applyFeedEvent = (
   if (event.type === "attachmentUrls")
     return { ...state, attachmentUrls: event.attachmentUrls };
 
-  if (event.type === "structure") {
-    const { type: _type, ...structure } = event;
-    return { ...state, ...structure };
-  }
+  if (event.type === "structure")
+    return {
+      ...state,
+      thread: event.thread,
+      runs: event.runs,
+      attempts: event.attempts,
+      nodes: event.nodes,
+      plans: event.plans,
+      providerSessions: event.providerSessions,
+      providerThreads: event.providerThreads,
+      providerTurns: event.providerTurns,
+    };
 
   const removed = new Set(event.removed);
   const upserted = new Map(event.upserted.map((row) => [row.item.id, row]));
