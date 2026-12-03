@@ -20,6 +20,8 @@ export function sortIntoSections(
   now: number
 ): Sections {
   const sections: Record<SectionId, Session[]> = {
+    // What the tag filter hides; the sidebar works it out itself.
+    attention: [],
     pinned: [],
     // Drafts aren't sessions; the sidebar lists them itself.
     drafts: [],

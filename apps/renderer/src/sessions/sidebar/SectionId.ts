@@ -1,5 +1,6 @@
 /** A sidebar section. */
 export type SectionId =
+  | "attention"
   | "pinned"
   | "drafts"
   | "idle"

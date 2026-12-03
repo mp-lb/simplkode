@@ -21,7 +21,7 @@ import {
   type TagFilter,
 } from "./tagFilter"
 import { tagFilterAtom } from "./tagFilterAtom"
-import { FilteredInbox } from "./FilteredInbox"
+import { AttentionBlock } from "./AttentionBlock"
 import { SidebarFilters } from "./SidebarFilters"
 import { chatSearchAtom } from "./chatSearchAtom"
 import { matchesSearch } from "./matchesSearch"
@@ -53,6 +53,7 @@ type SessionSidebarProps = {
 
 // Pins first; snoozed and archived sit at the bottom, out of the way.
 const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
+  { id: "attention", title: "Needs attention" },
   { id: "pinned", title: "Pinned" },
   { id: "drafts", title: "Drafts" },
   { id: "idle", title: "Idle" },
@@ -63,7 +64,8 @@ const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
 
 /**
  * Every session, and every draft of a new chat, under collapsible headings
- * (pinned, drafts, idle, working, snoozed and archived). New chats start
+ * (pinned, drafts, idle, working, snoozed and archived), and above the
+ * filters, the chats needing attention that they hide. New chats start
  * from the toolbar. Empty sections other than idle
  * hide. While it has focus, j and k move between chats, Tab between
  * sections, mod+l collapses the selected chat's section (and opens it again), and mod+e archives the selected chat (or deletes the selected draft). The
@@ -121,8 +123,8 @@ export function SessionSidebar({
   const search = useAtomValue(chatSearchAtom)
   const filtering = isFiltering(filter) || search.trim() !== ""
 
-  // The filters apply to every section (drafts have no tags, so only the
-  // search applies to them); the filtered inbox reaches what they hide.
+  // The search and the tags apply to every section (drafts have no tags, so
+  // only the search applies to them).
   const passes = (session: Session) => {
     const label = labels.get(session.id)
 
@@ -135,27 +137,24 @@ export function SessionSidebar({
     )
   }
 
-  // Chats needing attention that the filters hide: pinned ones too; snoozed
-  // and archived ones can wait. Chats blocked on the user first: they're
-  // likelier to be stuck.
-  const hiddenAttention = filtering
-    ? [...sorted.pinned, ...sorted.idle]
-        .filter(
-          (session) =>
-            !passes(session) && needsAttention(session, labels.get(session.id))
-        )
-        .sort(
-          (a, b) =>
-            Number(b.status === "waiting") - Number(a.status === "waiting")
-        )
-    : []
-
   const sections = Object.fromEntries(
     (Object.keys(sorted) as Array<SectionId>).map((id) => [
       id,
       sorted[id].filter(passes),
     ])
   ) as unknown as Record<SectionId, ReadonlyArray<Session>>
+
+  // Needs attention: chats needing the user that the filters hide, so
+  // filtering never buries them. Pinned ones too; snoozed and archived ones
+  // can wait. Chats blocked on the user first: they're likelier to be stuck.
+  sections.attention = [...sorted.pinned, ...sorted.idle]
+    .filter(
+      (session) =>
+        !passes(session) && needsAttention(session, labels.get(session.id))
+    )
+    .sort(
+      (a, b) => Number(b.status === "waiting") - Number(a.status === "waiting")
+    )
 
   const { byId: draftsById, remove: removeDraft } = useDrafts()
   const drafts = [...(draftsById?.values() ?? [])]
@@ -447,32 +446,29 @@ export function SessionSidebar({
       className="group/chats w-full border-r-0 bg-background outline-none"
     >
       <SidebarContent className="gap-0 overflow-hidden">
+        {/* Above the filters, which it isn't subject to. */}
+        {rows("attention").length > 0 ? (
+          <AttentionBlock
+            count={rows("attention").length}
+            collapsed={!isOpen("attention")}
+            onToggle={() => toggleSection("attention")}
+          >
+            {sections.attention.map((session) =>
+              renderRow(session, { onSelect: () => onSelect(session.id) })
+            )}
+          </AttentionBlock>
+        ) : null}
         <SidebarFilters
           tags={allTags}
           counts={tagCounts}
           pinned={pinnedTags}
           filtering={filtering}
         />
-        {/* While filtering, chats needing attention that the filter hides
-            stay one click away. */}
-        {hiddenAttention.length > 0 ? (
-          <FilteredInbox
-            attention={hiddenAttention}
-            renderRow={(session, close) =>
-              renderRow(session, {
-                onSelect: () => {
-                  close()
-                  onSelect(session.id)
-                },
-              })
-            }
-          />
-        ) : null}
         <ScrollArea className="min-h-0 flex-1">
           {/* At least as tall as the sidebar, so archived can sit at its
               bottom; when the sections outgrow it, they all scroll together. */}
           <div className="flex min-h-full flex-col">
-            {shown.map(renderSection)}
+            {shown.filter(({ id }) => id !== "attention").map(renderSection)}
           </div>
         </ScrollArea>
       </SidebarContent>

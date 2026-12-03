@@ -41,7 +41,15 @@ export function useCollapsedSections() {
 
   const collapsed: ReadonlySet<SectionId> = new Set(
     (
-      ["pinned", "drafts", "idle", "working", "snoozed", "archived"] as const
+      [
+        "attention",
+        "pinned",
+        "drafts",
+        "idle",
+        "working",
+        "snoozed",
+        "archived",
+      ] as const
     ).filter((id) => choices[id] ?? DEFAULT_COLLAPSED.has(id))
   )
 
