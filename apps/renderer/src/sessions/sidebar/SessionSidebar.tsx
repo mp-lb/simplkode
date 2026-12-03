@@ -66,7 +66,7 @@ const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
  * (pinned, drafts, idle, working, snoozed and archived). New chats start
  * from the toolbar. Empty sections other than idle
  * hide. While it has focus, j and k move between chats, Tab between
- * sections, mod+l collapses the selected chat's section (and opens it again), and mod+a archives the selected chat. Moving
+ * sections, mod+l collapses the selected chat's section (and opens it again), and mod+e archives the selected chat (or deletes the selected draft). Moving
  * into a collapsed section shows it while a chat in it is selected;
  * collapsing the selected chat's section deselects it, for a new chat.
  */
@@ -156,7 +156,8 @@ export function SessionSidebar({
     ])
   ) as unknown as Record<SectionId, ReadonlyArray<Session>>
 
-  const drafts = [...(useDrafts().byId?.values() ?? [])]
+  const { byId: draftsById, remove: removeDraft } = useDrafts()
+  const drafts = [...(draftsById?.values() ?? [])]
     // Drafts have no tags; only the search hides them.
     .filter(
       (draft) =>
@@ -166,7 +167,7 @@ export function SessionSidebar({
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 
   const replyDrafts = new Set(
-    [...(useDrafts().byId?.values() ?? [])].flatMap((draft) =>
+    [...(draftsById?.values() ?? [])].flatMap((draft) =>
       draft.sessionId === null ? [] : [draft.sessionId]
     )
   )
@@ -241,22 +242,29 @@ export function SessionSidebar({
     if (connection) void callSessions(connection.app.archive({ id, archived }))
   }
 
-  // Archiving the selected chat moves the selection first, to the next chat
-  // down (or up from the last), outside the archive, or to a new chat; so the
-  // Archived section never opens to show it.
+  // Before the selected chat or draft goes away, moves the selection to the
+  // next chat down (or up from the last), outside the archive, or to a new
+  // chat; so the Archived section never opens to show it.
+  const selectNextFrom = (id: string) => {
+    if (id !== selected) return
+    const ids = shown
+      .filter((section) => section.id !== "archived")
+      .flatMap((section) => rows(section.id))
+
+    const index = ids.indexOf(id)
+    const next = ids[index + 1] ?? ids[index - 1] ?? null
+    if (next) selectByKey(next)
+    else onSelect(null)
+  }
+
   const archiveSession = (id: SessionId) => {
-    if (id === selectedId) {
-      const ids = shown
-        .filter((section) => section.id !== "archived")
-        .flatMap((section) => rows(section.id))
-
-      const index = ids.indexOf(id)
-      const next = ids[index + 1] ?? ids[index - 1] ?? null
-      if (next) selectByKey(next)
-      else onSelect(null)
-    }
-
+    selectNextFrom(id)
     archive(id, true)
+  }
+
+  const deleteDraft = (id: string) => {
+    selectNextFrom(id)
+    removeDraft(id)
   }
 
   // The header's archive button archives the same way.
@@ -329,8 +337,10 @@ export function SessionSidebar({
     editTags: () => {
       if (selectedId) editTags(selectedId)
     },
-    // Archives the selected chat, or brings an archived one back.
+    // Archives the selected chat, or brings an archived one back. A selected
+    // draft is deleted instead.
     archive: () => {
+      if (selectedDraftId) return deleteDraft(selectedDraftId)
       if (!selectedId) return
       if (labels.get(selectedId)?.archived) archive(selectedId, false)
       else archiveSession(selectedId)

@@ -83,7 +83,7 @@ export const shortcuts = {
   },
   // Not mod+a, which selects all in the message box.
   archiveChat: {
-    description: "Archive or unarchive the chat",
+    description: "Archive or unarchive the chat, or delete the draft",
     area: "chats",
     bindings: { pro: { keys: "mod+e" } },
   },
