@@ -1,7 +1,6 @@
 import type { SessionLabels } from "@mp-lb/simplcode-app"
 import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
 import { isSnoozed } from "./isSnoozed"
-import { isUnread } from "./isUnread"
 import type { SectionId } from "./SectionId"
 
 type Sections = Record<SectionId, ReadonlyArray<Session>>
@@ -11,8 +10,9 @@ type Sections = Record<SectionId, ReadonlyArray<Session>>
  * pinned, working (the agent is running), and the rest are idle, including
  * those that need the user. Pinned sessions are in the order the user put
  * them in, snoozed ones wake soonest first, and the rest are newest first by
- * when they were made, so replies don't reshuffle them; in idle, sessions
- * waiting on the user come first, then unread ones.
+ * when they were made, so replies and reading don't reshuffle them; in idle,
+ * sessions waiting on the user come first. Unread ones stay in place: reading
+ * one mustn't move it from under j and k.
  */
 export function sortIntoSections(
   sessions: ReadonlyArray<Session>,
@@ -50,15 +50,10 @@ export function sortIntoSections(
   const newest = (a: Session, b: Session) =>
     (b.createdAt ?? "").localeCompare(a.createdAt ?? "")
 
-  // What needs the user comes first: waiting on them, then unread.
-  const urgency = (session: Session) =>
-    session.status === "waiting"
-      ? 0
-      : isUnread(session, labels.get(session.id))
-        ? 1
-        : 2
+  // Chats waiting on the user come first; only answering moves them.
+  const waiting = (session: Session) => (session.status === "waiting" ? 0 : 1)
 
-  sections.idle.sort((a, b) => urgency(a) - urgency(b) || newest(a, b))
+  sections.idle.sort((a, b) => waiting(a) - waiting(b) || newest(a, b))
   sections.working.sort(newest)
   sections.archived.sort(newest)
   // The pinned are in the order the user put them in.

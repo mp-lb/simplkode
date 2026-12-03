@@ -114,13 +114,13 @@ describe("sortIntoSections", () => {
     expect(ids(sections.snoozed)).toEqual(["snoozed"])
   })
 
-  it("keeps unread sessions in idle, or working while they run", () => {
+  it("keeps unread sessions in idle, or working while they run, without moving them up", () => {
     const read = "2026-11-30T11:00:00.000Z"
     const reply = "2026-11-30T11:30:00.000Z"
 
     const sections = sortIntoSections(
       [
-        session("unread", "idle", reply),
+        session("unread", "idle", reply, "2026-11-29T00:00:00.000Z"),
         session("busy", "running", reply),
         session("seen", "idle", reply),
         session("blocked", "waiting"),
@@ -136,8 +136,8 @@ describe("sortIntoSections", () => {
     )
 
     expect(ids(sections.working)).toEqual(["busy"])
-    // Waiting, then unread, then the rest.
-    expect(ids(sections.idle)).toEqual(["blocked", "unread", "seen"])
+    // Waiting first; unread ones keep their place, newest first.
+    expect(ids(sections.idle)).toEqual(["blocked", "seen", "unread"])
   })
 })
 
