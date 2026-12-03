@@ -16,7 +16,8 @@ const CLAUDE_ORCHESTRATION_MCP_TOOL_WILDCARD = `mcp__${ORCHESTRATION_MCP_SERVER_
 // Keep in sync with OrchestratorToolkit Tool.Readonly annotations.
 const CLAUDE_READ_ONLY_ORCHESTRATION_MCP_ALLOWED_TOOLS: ReadonlyArray<string> = [];
 
-// task_cancel and a wait-mode delegate_task can take longer than Claude's default 60 s timeout.
+// request_secret can wait an hour, and task_cancel and a wait-mode delegate_task can take longer
+// than Claude's default 60 s timeout.
 const CLAUDE_ORCHESTRATION_MCP_TOOL_TIMEOUT_MS = 65 * 60 * 1_000;
 
 // allowedTools pre-approves calls; tools controls availability. Pre-approve Simplcode's tools for

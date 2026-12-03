@@ -50,7 +50,7 @@ Both kinds stay out of `list`: they belong to their parent. Each child reports i
 
 Why: the subagent experience is core. T3 Code had already worked out how both kinds behave together (when to wake the parent, how results are delivered, what Stop does to children), so Simplcode keeps T3's design and code rather than inventing its own.
 
-Providers that can't serve the tool server just don't get delegation. Claude and OpenCode get it. Antigravity doesn't yet (see [Known limits](#known-limits)).
+Providers that can't serve the tool server just don't get delegation (or secret requests, the server's other tool). Claude and OpenCode get it. Antigravity doesn't yet (see [Known limits](#known-limits)).
 
 ### Undo comes from the harness, not from git
 
@@ -94,23 +94,24 @@ Simplicity wins over parity: Simplcode leans on what each harness does natively,
 
 ## The calls
 
-| Call            | What it does                                                                                                                                                                          |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Call            | What it does                                                                                                                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `start`         | Starts a session from `{ prompt, model, access?, instructions?, title? }` and returns its id. Instructions go to its working folder. Its title is `title`, or else the prompt's first line. |
-| `import`        | Starts a session from an existing Claude conversation; see [Importing](#importing).                                                                                                   |
-| `send`          | Sends a follow-up prompt; while the agent works, it steers it, or queues it with `delivery: "queue"`.                                                                                 |
-| `unqueue`       | Removes a queued prompt without sending it.                                                                                                                                           |
-| `sendNow`       | Sends a queued prompt now: into the current turn, or as a new turn when there's none.                                                                                                 |
-| `stop`          | Stops the agent's current work. The session stays open.                                                                                                                               |
-| `respond`       | Answers an approval or the agent's questions.                                                                                                                                         |
-| `update`        | Changes the model or access level from the next turn, or renames the session (`title`, at most 120 characters).                                                                       |
-| `list`          | A live list of every top-level session. Subagent sessions stay out.                                                                                                                   |
-| `watch`         | A live transcript: a snapshot, then each change. `applyTranscriptEvent` folds them.                                                                                                   |
-| `watchFeed`     | What the T3-like feed is built from, live, in the engine's own types; see [t3-port.md](t3-port.md).                                                                                   |
-| `providers`     | A live list of the providers on this machine and their models.                                                                                                                        |
-| `prepareUpload` | Prepares an attachment; the client then POSTs its bytes to the returned URL. Prepared uploads are kept across restarts until sent.                                                    |
-| `fileUrl`       | A short-lived URL for an image or video on this machine, such as a screenshot an agent mentions by path. Other files are refused.                                                     |
-| `ask`           | Asks a model a one-off question outside any session and returns its JSON answer, held to a JSON Schema where the provider can be.                                                     |
+| `import`        | Starts a session from an existing Claude conversation; see [Importing](#importing).                                                                                                         |
+| `send`          | Sends a follow-up prompt; while the agent works, it steers it, or queues it with `delivery: "queue"`.                                                                                       |
+| `unqueue`       | Removes a queued prompt without sending it.                                                                                                                                                 |
+| `sendNow`       | Sends a queued prompt now: into the current turn, or as a new turn when there's none.                                                                                                       |
+| `stop`          | Stops the agent's current work. The session stays open.                                                                                                                                     |
+| `respond`       | Answers an approval or the agent's questions.                                                                                                                                               |
+| `answerSecret`  | Answers or declines a secret the agent asked for in a card; see [Secrets](#secrets).                                                                                                        |
+| `update`        | Changes the model or access level from the next turn, or renames the session (`title`, at most 120 characters).                                                                             |
+| `list`          | A live list of every top-level session. Subagent sessions stay out.                                                                                                                         |
+| `watch`         | A live transcript: a snapshot, then each change. `applyTranscriptEvent` folds them.                                                                                                         |
+| `watchFeed`     | What the T3-like feed is built from, live, in the engine's own types; see [t3-port.md](t3-port.md).                                                                                         |
+| `providers`     | A live list of the providers on this machine and their models.                                                                                                                              |
+| `prepareUpload` | Prepares an attachment; the client then POSTs its bytes to the returned URL. Prepared uploads are kept across restarts until sent.                                                          |
+| `fileUrl`       | A short-lived URL for an image or video on this machine, such as a screenshot an agent mentions by path. Other files are refused.                                                           |
+| `ask`           | Asks a model a one-off question outside any session and returns its JSON answer, held to a JSON Schema where the provider can be.                                                           |
 
 Planned: `delete` stops a session and removes it with its subagents, the engine's records and the provider's saved files. `start` and `update` take optional `scope` and `folders`, sessions report them, and providers list the scopes they support. Providers also get calls to sign in and out, report usage limits, and install or update their CLI. A call rewinds a session to an earlier message, optionally restoring files where the provider can, and providers say whether they can restore files.
 
@@ -125,6 +126,14 @@ The protocol is an Effect RPC group, `SessionsRpcs`, so the server and every cli
 - **Folders** (planned): optional absolute paths the agent works in. They're required only when the scope is chosen folders.
 - **Transcript:** the session summary, its entries (`user`, `assistant`, `thinking`, `tool`, `notice`), the requests the agent is waiting on (`approval` or `questions`) and its queue (prompts waiting for the current turn to end, next first).
 - **Subagent session:** a session another session started. Its `Session` has `parentId` (its parent's id; null for a top-level session) and `takesMessages` (false for a harness's own subagent, true for a delegated one). In the parent's transcript, a subagent is a `tool` entry of kind `agent` whose `childSessionId` names the subagent's session.
+
+## Secrets
+
+An agent that needs a password, token or code only the user has calls the tool server's `request_secret` (T3 Code's, see [t3-port.md](t3-port.md)). The feed shows a card for it (a `secret_request` turn item in `watchFeed`) with one input, or one per field for a multi-value card, a link to where the value comes from, and Save and Decline. The session counts as waiting on the user while the card is open, and the transcript shows the card as a notice ("Asked for GitHub token: saved.").
+
+`answerSecret({ id, requestId, answer })` answers it: `requestId` is the card's turn item id, and `answer` is `{ type: "save", value }` for a card with one input, `{ type: "save", values }` (by field name) for one with fields, or `{ type: "decline" }`. The values go to the server's secret store, never to the engine's records, the transcript, the feed or the logs; the card only learns that it was saved or declined. The agent's waiting call then moves each value to an owner-only file and returns its path, and the agent reads the file inside the command that needs it (`sudo -S -p '' <cmd> < "$file"`). A card that times out (10 minutes by default), whose run ends, or whose call is cut off closes as ended. Answering a card that isn't waiting any more fails as `rejected`, and one that doesn't exist as `not_found`.
+
+The files live in the server's home, beside its secret store (`secrets/files` in its state folder, `<server home>/userdata`; owner-only, with folders only the user can open), and are deleted 24 hours after they were written, by a sweep that runs when the server starts and every hour; a value still waiting in the store after 24 hours is deleted too. A secret the user already pasted in chat can go straight to such a file: the agent passes it as `value` and gets a path back, with no card.
 
 ## Subagent sessions
 
@@ -194,7 +203,7 @@ Providers plug in beneath the engine through one contract, defined in `packages/
 
 ## Known limits
 
-- Antigravity doesn't get the tool server yet, so its agents can't delegate. T3 attached it through the Agent Client Protocol's MCP support, which Simplcode's ACP adapter no longer has.
+- Antigravity doesn't get the tool server yet, so its agents can't delegate or ask for secrets. T3 attached it through the Agent Client Protocol's MCP support, which Simplcode's ACP adapter no longer has.
 
 - A transcript shows a thread's most recent history window, as T3's own snapshots do.
 - Under `full` access an agent can write anywhere your user account can, until scope is built.

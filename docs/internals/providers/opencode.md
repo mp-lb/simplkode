@@ -85,7 +85,7 @@ Tokens are counted from each step. For limits, 2.x asks the server first, then f
 
 ## Instructions
 
-Simplcode's runtime note is sent as the system prompt on every message (1.x), or stored once as a session instruction entry that's rewritten only when it changes (2.x). Simplcode's tool server (the delegation tools) is added as a remote MCP server, `simplcode` (1.x) or `simplcode-<thread>` (2.x, with permission rules that allow only the thread's own), and its delegation guidance joins the instructions. An external OpenCode server doesn't get it, since it may not reach the endpoint.
+Simplcode's runtime note is sent as the system prompt on every message (1.x), or stored once as a session instruction entry that's rewritten only when it changes (2.x). Simplcode's tool server (the delegation tools and `request_secret`) is added as a remote MCP server, `simplcode` (1.x) or `simplcode-<thread>` (2.x, with permission rules that allow only the thread's own), and its guidance for those tools joins the instructions. Not yet checked: whether OpenCode keeps a `request_secret` call open for as long as the card waits (up to 10 minutes by default). An external OpenCode server doesn't get it, since it may not reach the endpoint.
 
 ## Quirks
 
