@@ -1153,7 +1153,7 @@ export type EngineNotification = typeof EngineNotification.Type;
 
 /** Why the engine compacted a thread on its own, on the `/compact` it sent. */
 const IdleCompaction = Schema.Literals(["beforeCacheExpires", "onReturn"]);
-type IdleCompaction = typeof IdleCompaction.Type;
+export type IdleCompaction = typeof IdleCompaction.Type;
 
 export const ConversationMessage = Schema.Struct({
   notification: Schema.optional(EngineNotification),

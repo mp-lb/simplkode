@@ -1,4 +1,10 @@
+import type {
+  ThreadRunSummary,
+  ThreadRuntimeSummary,
+  ThreadStructureRuntime,
+} from "~/client-runtime/state/models";
 import { msg } from "gt-react";
+import { resolveThreadWorkingStartedAt } from "~/client-runtime/state/models";
 import {
   type ExecutionNode as OrchestrationV2ExecutionNode,
   type ProjectedTurnItem as OrchestrationV2ProjectedTurnItem,
@@ -16,13 +22,18 @@ import {
   formatReadToolLabel,
   formatSearchToolLabel,
 } from "@mp-lb/simplcode-shared/toolActivity";
-import { contextCompactionLabel } from "~/client-runtime/work-log/presentation";
+import {
+  contextCompactionLabel,
+  workEntryIndicatesToolFailure,
+} from "~/client-runtime/work-log/presentation";
 
-import { type ChatMessage } from "./types";
+import { type ChatMessage, type SessionPhase } from "./types";
 import { m, type MessageResolver } from "./i18n/messages";
 import * as DateTime from "effect/DateTime";
 import * as Equal from "effect/Equal";
 import { shallow } from "zustand/vanilla/shallow";
+
+export { workEntryDisplayIndicatesToolFailure } from "~/client-runtime/work-log/presentation";
 
 export type WorkLogToolLifecycleStatus =
   | "idle"
@@ -89,6 +100,54 @@ export type TimelineEntry = (
 ) & {
   readonly attempt?: TimelineAttempt;
 };
+
+export function workLogEntryIsToolLike(entry: WorkLogEntry): boolean {
+  return (
+    entry.tone === "tool" ||
+    entry.tone === "thinking" ||
+    entry.tone === "error" ||
+    entry.command !== undefined ||
+    entry.requestKind !== undefined
+  );
+}
+
+export function workEntryIndicatesToolSuccess(entry: WorkLogEntry): boolean {
+  if (
+    !workLogEntryIsToolLike(entry) ||
+    workEntryIndicatesToolFailure(entry) ||
+    (entry.tone === "thinking" && entry.itemType !== "reasoning")
+  ) {
+    return false;
+  }
+  const status = entry.toolLifecycleStatus;
+  return (
+    status !== "failed" &&
+    status !== "declined" &&
+    status !== "inProgress" &&
+    status !== "stopped" &&
+    status !== "idle"
+  );
+}
+
+export function workEntryIndicatesToolNeutralStatus(entry: WorkLogEntry): boolean {
+  return (
+    workLogEntryIsToolLike(entry) &&
+    !workEntryIndicatesToolFailure(entry) &&
+    !workEntryIndicatesToolSuccess(entry)
+  );
+}
+
+export function deriveActiveWorkStartedAt(
+  latestRun: Pick<
+    ThreadRunSummary,
+    "runId" | "startedAt" | "requestedAt" | "completedAt" | "status"
+  > | null,
+  runtime: Pick<ThreadRuntimeSummary, "status" | "activeRunId" | "activityStartedAt"> | null,
+  sendStartedAt: string | null,
+): string | null {
+  const startedAt = resolveThreadWorkingStartedAt({ latestRun, runtime });
+  return startedAt ?? (runtime?.activeRunId == null ? sendStartedAt : null);
+}
 
 const STANDALONE_V2_ITEM_TYPES = new Set<OrchestrationV2ProjectedTurnItem["item"]["type"]>([
   "handoff",
@@ -465,6 +524,7 @@ export function deriveTimelineEntriesFromVisibleTurnItems(
               createdBy: item.createdBy,
               creationSource: item.creationSource,
               ...(item.senderThreadId !== undefined ? { senderThreadId: item.senderThreadId } : {}),
+              ...(item.idleCompaction !== undefined ? { idleCompaction: item.idleCompaction } : {}),
             }
           : {}),
         createdAt,
@@ -539,6 +599,20 @@ export function deriveTimelineEntriesFromVisibleTurnItems(
   }
 
   return entries;
+}
+
+export function isStreamingMessageTextUpdate(previous: ChatMessage, next: ChatMessage): boolean {
+  if (
+    previous.role !== "assistant" ||
+    next.role !== "assistant" ||
+    !previous.streaming ||
+    !next.streaming
+  ) {
+    return false;
+  }
+  const { text: _previousText, updatedAt: _previousUpdatedAt, ...previousMetadata } = previous;
+  const { text: _nextText, updatedAt: _nextUpdatedAt, ...nextMetadata } = next;
+  return shallow(previousMetadata, nextMetadata);
 }
 
 function streamedTextMetadata(item: OrchestrationV2TurnItem) {
@@ -724,4 +798,11 @@ export function deriveTimelineEntriesFromVisibleTurnItemsWithState(
       return before.attempt === entry.attempt ? before : { ...entry, message: before.message };
     }),
   };
+}
+
+export function derivePhase(runtime: ThreadStructureRuntime | null): SessionPhase {
+  if (runtime === null) return "disconnected";
+  if (runtime.status === "starting" || runtime.status === "queued") return "connecting";
+  if (runtime.status === "running" || runtime.status === "waiting") return "running";
+  return "ready";
 }

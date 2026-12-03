@@ -7,6 +7,9 @@ const TrimmedNonEmptyStringSchema = TrimmedNonEmptyString;
 const RuntimeTurnState = Schema.Literals(["completed", "failed", "interrupted", "cancelled"]);
 export type RuntimeTurnState = typeof RuntimeTurnState.Type;
 
+const RuntimeItemStatus = Schema.Literals(["inProgress", "completed", "failed", "declined"]);
+export type RuntimeItemStatus = typeof RuntimeItemStatus.Type;
+
 const TOOL_LIFECYCLE_ITEM_TYPES = [
   "command_execution",
   "file_change",
@@ -19,6 +22,10 @@ const TOOL_LIFECYCLE_ITEM_TYPES = [
 
 export const ToolLifecycleItemType = Schema.Literals(TOOL_LIFECYCLE_ITEM_TYPES);
 export type ToolLifecycleItemType = typeof ToolLifecycleItemType.Type;
+
+export function isToolLifecycleItemType(value: string): value is ToolLifecycleItemType {
+  return TOOL_LIFECYCLE_ITEM_TYPES.includes(value as ToolLifecycleItemType);
+}
 
 export const ThreadTokenUsageSnapshot = Schema.Struct({
   usedTokens: NonNegativeInt,

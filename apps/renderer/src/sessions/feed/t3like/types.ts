@@ -1,4 +1,5 @@
 import type {
+  IdleCompaction as OrchestrationV2IdleCompaction,
   ChatFileAttachment as ContractChatFileAttachment,
   ChatImageAttachment as ContractChatImageAttachment,
   ChatUnknownAttachment as ContractChatUnknownAttachment,
@@ -9,6 +10,8 @@ import type {
   RunId,
   ThreadId,
 } from "@mp-lb/simplcode-contracts";
+
+export type SessionPhase = "disconnected" | "connecting" | "ready" | "running";
 
 export interface ChatImageAttachment extends ContractChatImageAttachment {
   readonly previewUrl?: string;
@@ -35,6 +38,7 @@ export interface ChatMessage {
   readonly createdBy?: OrchestrationV2Actor;
   readonly creationSource?: OrchestrationV2CreationSource;
   readonly senderThreadId?: ThreadId;
+  readonly idleCompaction?: OrchestrationV2IdleCompaction;
   readonly createdAt: string;
   readonly updatedAt: string;
   readonly inputIntent?: OrchestrationV2UserMessageInputIntent | undefined;

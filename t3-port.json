@@ -372,6 +372,31 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
+    "apps/renderer/src/sessions/feed/t3like/client-runtime/state/models.ts": {
+      "source": "packages/client-runtime/src/state/models.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/client-runtime/state/subagentRuntime.ts": {
+      "source": "packages/client-runtime/src/state/subagentRuntime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/client-runtime/state/threadExecution.ts": {
+      "source": "packages/client-runtime/src/state/threadExecution.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/client-runtime/userMessage.ts": {
+      "source": "packages/client-runtime/src/userMessage.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/client-runtime/work-log/commandLabel.ts": {
+      "source": "packages/client-runtime/src/work-log/commandLabel.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "apps/renderer/src/sessions/feed/t3like/client-runtime/work-log/presentation.ts": {
       "source": "packages/client-runtime/src/work-log/presentation.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -387,6 +412,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/MessagesTimeline.logic.ts": {
+      "source": "apps/web/src/components/chat/MessagesTimeline.logic.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
     "apps/renderer/src/sessions/feed/t3like/components/chat/TimelineRowParts.tsx": {
       "source": "apps/web/src/components/chat/TimelineRowParts.tsx",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -401,6 +431,16 @@
       "source": "apps/web/src/components/chat/TimelineWorkGroupRows.tsx",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/useTimelineRows.ts": {
+      "source": "apps/web/src/components/chat/useTimelineRows.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/filePathDisplay.ts": {
+      "source": "apps/web/src/filePathDisplay.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
     },
     "apps/renderer/src/sessions/feed/t3like/hooks/useIncrementalTimelineEntries.ts": {
       "source": "apps/web/src/hooks/useIncrementalTimelineEntries.ts",
@@ -5962,6 +6002,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
+    "packages/shared/src/fileLinks.ts": {
+      "source": "packages/shared/src/fileLinks.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
     "packages/shared/src/filePreview.test.ts": {
       "source": "packages/shared/src/filePreview.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -6089,6 +6134,11 @@
     },
     "packages/shared/src/otelEnvironment.ts": {
       "source": "packages/shared/src/otelEnvironment.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/shared/src/path.ts": {
+      "source": "packages/shared/src/path.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
