@@ -1,0 +1,69 @@
+import type { DraftOrganization, OrganizerError } from "@mp-lb/simplcode-app"
+import { useEffect, useRef, useState } from "react"
+import { useSessionsConnection } from "../../server/useSessionsConnection"
+import { createOrganizerRunner } from "./createOrganizerRunner"
+import { organizeDraftCall } from "./organizeDraftCall"
+import type { OrganizerRequest } from "./OrganizerRequest"
+
+type Failure = {
+  readonly reason: OrganizerError["reason"]
+  readonly message: string
+}
+
+// Kicking off waits at most this long for the organizer.
+const SETTLE_TIMEOUT_MS = 15_000
+
+/**
+ * The organizer for a draft being written: `update` it whenever the
+ * request changes, and its picks arrive in `onAnswer`. `busy` while it
+ * has a change to catch up on; `failure` once it has given up, after
+ * which the user fills things in themselves. `settle` waits for it to
+ * catch up (or give up), before kicking off.
+ */
+export function useDraftOrganizer(
+  onAnswer: (picks: DraftOrganization) => void
+) {
+  const connection = useSessionsConnection()
+  const [busy, setBusy] = useState(false)
+  const [failure, setFailure] = useState<Failure | null>(null)
+  const answer = useRef(onAnswer)
+
+  useEffect(() => {
+    answer.current = onAnswer
+  })
+
+  const runnerRef = useRef<ReturnType<typeof createOrganizerRunner> | null>(
+    null
+  )
+
+  useEffect(() => {
+    if (!connection) return
+
+    const created = createOrganizerRunner({
+      organize: (request, signal) =>
+        organizeDraftCall(connection, request, signal),
+      onAnswer: (picks) => answer.current(picks),
+      onFailure: (reason, message) => setFailure({ reason, message }),
+      onBusyChange: setBusy,
+    })
+
+    runnerRef.current = created
+
+    return () => {
+      created.dispose()
+      runnerRef.current = null
+    }
+  }, [connection])
+
+  return {
+    busy,
+    failure,
+    update: (request: OrganizerRequest | null) =>
+      runnerRef.current?.update(request),
+    settle: () =>
+      Promise.race([
+        runnerRef.current?.settle() ?? Promise.resolve(),
+        new Promise<void>((resolve) => setTimeout(resolve, SETTLE_TIMEOUT_MS)),
+      ]),
+  }
+}

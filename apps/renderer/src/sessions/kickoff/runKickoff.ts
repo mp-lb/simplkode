@@ -110,6 +110,7 @@ export async function runKickoff(
       prompt: input.prompt,
       model: input.model,
       access: input.access,
+      title: input.label,
       ...(prepared.instructions ? { instructions: prepared.instructions } : {}),
     })
   )

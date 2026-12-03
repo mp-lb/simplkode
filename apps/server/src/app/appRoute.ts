@@ -15,9 +15,6 @@ import { makeSessionLabels } from "./makeSessionLabels.ts";
 import { makeEngine } from "../sessions/engine/makeEngine.ts";
 import { makeUploads } from "../sessions/makeUploads.ts";
 import { makeOrganizerSessions } from "./organizer/makeOrganizerSessions.ts";
-import { makeOrganizerStore } from "./organizer/makeOrganizerStore.ts";
-import { runOrganizer } from "./organizer/runOrganizer.ts";
-import * as ServerRuntimeStartup from "../serverRuntimeStartup.ts";
 
 /**
  * `GET /app`: the desktop app's own calls over a WebSocket, signed in like
@@ -31,25 +28,12 @@ export const appRoute = Layer.unwrap(
     const repos = yield* makeRepos;
     const settings = yield* makeAppSettings;
     const pinnedTags = yield* makePinnedTags;
-    // The organizer labels and tags new sessions in the background, through
-    // the sessions interface's own calls.
-    const startup = yield* ServerRuntimeStartup.ServerRuntimeStartup;
-    yield* Effect.forkScoped(
-      Effect.andThen(
-        startup.awaitCommandReady,
-        runOrganizer({
-          sessions: makeOrganizerSessions({
-            engine: yield* makeEngine,
-            uploads: yield* makeUploads,
-          }),
-          store: yield* makeOrganizerStore,
-          labels,
-          settings,
-          pinnedTags,
-          imports,
-        }),
-      ).pipe(Effect.catchCause(Effect.logError)),
-    );
+    // The organizer picks new chats' labels, tags and repos as they're
+    // written, asking a model through the sessions interface's own calls.
+    const organizer = makeOrganizerSessions({
+      engine: yield* makeEngine,
+      uploads: yield* makeUploads,
+    });
     const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
     const handlers = AppRpcs.toLayer(
       Effect.succeed(
@@ -61,6 +45,7 @@ export const appRoute = Layer.unwrap(
           settings,
           pinnedTags,
           spawner,
+          organizer,
         }),
       ),
     );

@@ -1,6 +1,7 @@
 import {
   Draft,
   DraftAttachment,
+  DraftField,
   RepoId,
   Tag,
   type DraftContent,
@@ -24,6 +25,7 @@ type Row = {
   readonly pinned: number;
   readonly repoIdsJson: string;
   readonly worktrees: number;
+  readonly userSetJson: string;
   readonly createdAt: string;
   readonly updatedAt: string;
 };
@@ -32,10 +34,12 @@ const Attachments = Schema.fromJsonString(Schema.Array(DraftAttachment));
 const Model = Schema.fromJsonString(ModelChoice);
 const Tags = Schema.fromJsonString(Schema.Array(Tag));
 const RepoIds = Schema.fromJsonString(Schema.Array(RepoId));
+const UserSet = Schema.fromJsonString(Schema.Array(DraftField));
 const decodeDraft = Schema.decodeUnknownSync(Draft);
 
 const isEmpty = (content: DraftContent) =>
   content.text.trim() === "" &&
+  content.title === null &&
   content.attachments.length === 0 &&
   content.model === null &&
   content.access === null &&
@@ -55,7 +59,7 @@ export const makeDrafts = Effect.gen(function* () {
     SELECT id, session_id AS "sessionId", title, text,
       attachments_json AS "attachmentsJson", model_json AS "modelJson", access,
       tags_json AS "tagsJson", notes, pinned,
-      repo_ids_json AS "repoIdsJson", worktrees,
+      repo_ids_json AS "repoIdsJson", worktrees, user_set_json AS "userSetJson",
       created_at AS "createdAt", updated_at AS "updatedAt"
     FROM app_drafts
   `;
@@ -81,6 +85,7 @@ export const makeDrafts = Effect.gen(function* () {
             pinned: row.pinned === 1,
             repoIds: Schema.decodeUnknownSync(RepoIds)(row.repoIdsJson),
             worktrees: row.worktrees === 1,
+            userSet: Schema.decodeUnknownSync(UserSet)(row.userSetJson),
             createdAt: row.createdAt,
             updatedAt: row.updatedAt,
           }),
@@ -115,7 +120,8 @@ export const makeDrafts = Effect.gen(function* () {
       yield* sql`
         INSERT INTO app_drafts (
           id, session_id, title, text, attachments_json, model_json, access,
-          tags_json, notes, pinned, repo_ids_json, worktrees, created_at, updated_at
+          tags_json, notes, pinned, repo_ids_json, worktrees, user_set_json,
+          created_at, updated_at
         ) VALUES (
           ${id},
           ${draft.sessionId},
@@ -129,6 +135,7 @@ export const makeDrafts = Effect.gen(function* () {
           ${draft.pinned ? 1 : 0},
           ${Schema.encodeSync(RepoIds)(draft.repoIds)},
           ${draft.worktrees ? 1 : 0},
+          ${Schema.encodeSync(UserSet)(draft.userSet)},
           ${draft.createdAt},
           ${draft.updatedAt}
         )
@@ -144,6 +151,7 @@ export const makeDrafts = Effect.gen(function* () {
           pinned = excluded.pinned,
           repo_ids_json = excluded.repo_ids_json,
           worktrees = excluded.worktrees,
+          user_set_json = excluded.user_set_json,
           updated_at = excluded.updated_at
       `;
       yield* SubscriptionRef.update(all, (drafts) => [

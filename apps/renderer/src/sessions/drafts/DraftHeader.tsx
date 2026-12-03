@@ -1,13 +1,8 @@
-import { useAtomValue } from "jotai"
-import { NotebookPen, Pin, PinOff, Plus, Tag } from "lucide-react"
+import { NotebookPen, Pin, PinOff } from "lucide-react"
 import { useState } from "react"
-import { Badge } from "@/components/ui/badge"
 import { ActionButton } from "../ActionButton"
+import { DraftLabelField } from "../draftSetup/DraftLabelField"
 import { NotesRow } from "../notes/NotesRow"
-import { tagFilterAtom } from "../sidebar/tagFilterAtom"
-import { addTag } from "../tags/addTag"
-import { TagChip } from "../tags/TagChip"
-import { TagsDialog } from "../tags/TagsDialog"
 
 /** The labels a draft gives the chat it starts. */
 export interface DraftLabels {
@@ -17,94 +12,55 @@ export interface DraftLabels {
 }
 
 /**
- * A new chat's heading, with the tags, notes and pin it will start with:
- * its tags as chips (each with a × to remove it), then the buttons to edit
- * them, and its notes below. While the sidebar filters by tag, it suggests
- * those tags, added in one click.
+ * A new chat's heading: its label, edited in place, the buttons for its
+ * notes and pin, and its notes below.
  */
 export function DraftHeader({
-  labels,
+  label,
+  labelSuggested,
+  organizing,
+  onLabelChange,
+  notes,
+  pinned,
   onChange,
 }: {
-  labels: DraftLabels
-  onChange: (change: Partial<DraftLabels>) => void
+  label: string | null
+  labelSuggested: boolean
+  organizing: boolean
+  onLabelChange: (label: string) => void
+  notes: string
+  pinned: boolean
+  onChange: (change: Partial<Pick<DraftLabels, "notes" | "pinned">>) => void
 }) {
-  const [editingTags, setEditingTags] = useState(false)
   const [editingNotes, setEditingNotes] = useState(false)
-  // Once taken, a suggestion stays gone, so removing one of its tags sticks.
-  const [suggestionTaken, setSuggestionTaken] = useState(false)
-  const filtered = useAtomValue(tagFilterAtom).included
-
-  const suggested = suggestionTaken
-    ? []
-    : filtered.filter((tag) => !labels.tags.includes(tag))
 
   return (
     <div className="flex flex-col gap-2">
       <div className="flex min-h-8 min-w-0 items-center gap-2">
-        {/* A draft is a new session being written, so it keeps this heading. */}
-        <h1 className="shrink-0 text-lg font-medium">New session</h1>
-        <ul
-          aria-label="Tags"
-          className="flex min-w-0 flex-wrap items-center gap-1"
-        >
-          {labels.tags.map((tag) => (
-            <li key={tag}>
-              <TagChip
-                tag={tag}
-                onRemove={() =>
-                  onChange({
-                    tags: labels.tags.filter((other) => other !== tag),
-                  })
-                }
-              />
-            </li>
-          ))}
-          {suggested.length > 0 ? (
-            <li>
-              <Badge
-                variant="outline"
-                render={<button type="button" />}
-                title="Add the tags you're filtering by"
-                className="cursor-pointer border-dashed text-muted-foreground hover:bg-muted hover:text-foreground"
-                onClick={() => {
-                  setSuggestionTaken(true)
-                  onChange({ tags: suggested.reduce(addTag, labels.tags) })
-                }}
-              >
-                <Plus />
-                {suggested.join(", ")}
-              </Badge>
-            </li>
-          ) : null}
-        </ul>
-        <div className="ml-auto flex shrink-0 items-center gap-0.5">
-          <ActionButton label="Tags" onClick={() => setEditingTags(true)}>
-            <Tag />
-          </ActionButton>
+        <DraftLabelField
+          label={label}
+          suggested={labelSuggested}
+          organizing={organizing}
+          onChange={onLabelChange}
+        />
+        <div className="flex shrink-0 items-center gap-0.5">
           <ActionButton label="Notes" onClick={() => setEditingNotes(true)}>
             <NotebookPen />
           </ActionButton>
           <ActionButton
-            label={labels.pinned ? "Unpin" : "Pin"}
-            onClick={() => onChange({ pinned: !labels.pinned })}
+            label={pinned ? "Unpin" : "Pin"}
+            onClick={() => onChange({ pinned: !pinned })}
           >
-            {labels.pinned ? <PinOff /> : <Pin />}
+            {pinned ? <PinOff /> : <Pin />}
           </ActionButton>
         </div>
       </div>
       <NotesRow
         className="rounded-md border px-3"
-        notes={labels.notes}
+        notes={notes}
         editing={editingNotes}
         onEditingChange={setEditingNotes}
         onSave={(notes) => onChange({ notes })}
-      />
-      <TagsDialog
-        open={editingTags}
-        onClose={() => setEditingTags(false)}
-        tags={labels.tags}
-        onChange={(tags) => onChange({ tags })}
       />
     </div>
   )

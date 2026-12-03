@@ -96,7 +96,7 @@ Simplicity wins over parity: Simplcode leans on what each harness does natively,
 
 | Call            | What it does                                                                                                                                                                          |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `start`         | Starts a session from `{ prompt, model, access?, instructions? }` and returns its id. Instructions go to its working folder. Its title is the prompt's first line; clients rename it. |
+| `start`         | Starts a session from `{ prompt, model, access?, instructions?, title? }` and returns its id. Instructions go to its working folder. Its title is `title`, or else the prompt's first line. |
 | `import`        | Starts a session from an existing Claude conversation; see [Importing](#importing).                                                                                                   |
 | `send`          | Sends a follow-up prompt; while the agent works, it steers it, or queues it with `delivery: "queue"`.                                                                                 |
 | `unqueue`       | Removes a queued prompt without sending it.                                                                                                                                           |

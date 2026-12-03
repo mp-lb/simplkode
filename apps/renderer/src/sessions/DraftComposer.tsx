@@ -1,5 +1,10 @@
 import type { DraftContent } from "@mp-lb/simplcode-app"
-import type { Access, ModelChoice, SessionId } from "@mp-lb/simplcode-sessions"
+import type {
+  Access,
+  ModelChoice,
+  Prompt,
+  SessionId,
+} from "@mp-lb/simplcode-sessions"
 import { useAtom } from "jotai"
 import { useEffect, useRef, useState } from "react"
 import { useSessionsConnection } from "../server/useSessionsConnection"
@@ -9,27 +14,44 @@ import { supportedAccess } from "./access/supportedAccess"
 import { MessageComposer } from "./composer/MessageComposer"
 import { SaveDefaultsBanner } from "./SaveDefaultsBanner"
 import { useProviders } from "./data/useProviders"
-import { DraftHeader, type DraftLabels } from "./drafts/DraftHeader"
+import { DraftHeader } from "./drafts/DraftHeader"
 import { draftIds } from "./drafts/draftIds"
 import { useDrafts } from "./drafts/useDrafts"
 import { useSaveDraft } from "./drafts/useSaveDraft"
+import type { DraftSetup } from "./draftSetup/DraftSetup"
+import { isUserSet } from "./draftSetup/isUserSet"
+import { needsConfirming } from "./draftSetup/needsConfirming"
+import { OrganizerNotice } from "./draftSetup/OrganizerNotice"
+import { setByUser } from "./draftSetup/setByUser"
+import { useDraftSetup } from "./draftSetup/useDraftSetup"
 import { ModelPicker } from "./model/ModelPicker"
 import { lastModelAtom } from "./model/lastModelAtom"
 import { resolveDraftModel } from "./model/resolveDraftModel"
 import { toModelOptions } from "./model/toModelOptions"
+import { KickoffConfirmDialog } from "./kickoff/KickoffConfirmDialog"
 import { SetupJobCard } from "./kickoff/SetupJobCard"
 import { useKickoffs } from "./kickoff/useKickoffs"
 import { DraftRepos } from "./repos/DraftRepos"
-import type { RepoSelection } from "./repos/lastReposAtom"
+import { DraftTags } from "./tags/DraftTags"
+
+// Confirming a kick-off makes every field the user's.
+const confirmAll = (setup: DraftSetup, label: string) =>
+  (["tags", "repos", "worktrees"] as const).reduce(
+    (owned, field) => setByUser(owned, field, {}),
+    setByUser(setup, "label", { label })
+  )
 
 /**
- * A new chat's heading, repos and composer. Its first edit makes it a draft,
- * kept until its session starts. Kicking it off locks it and shows the
- * kick-off under it: its repos get ready (worktrees made and set up, if
- * asked), and only then does the session start, with the draft's labels.
- * Once it has, this opens it. A model or access level picked here is kept
- * with the draft, and becomes the default for new chats only if the user
- * says so; otherwise it kicks off with the defaults.
+ * A new chat being set up: its label, repos, tags and message. Its first
+ * edit makes it a draft, kept until its session starts. As the message is
+ * written, the organizer picks the label, repos, tags and worktrees the
+ * user hasn't set (greyed until they take them over). Kicking off waits
+ * for the organizer to catch up, then asks to confirm what it picked (and
+ * for a label, if there's none), unless the user set everything. Then the
+ * draft locks and the kick-off shows under it: its repos get ready, and
+ * only then does the session start; once it has, this opens it. A model
+ * or access level picked here is kept with the draft, and becomes the
+ * default for new chats only if the user says so.
  */
 export function DraftComposer({
   draftId,
@@ -69,18 +91,18 @@ export function DraftComposer({
     pinned: saved?.pinned ?? false,
     repoIds: saved?.repoIds ?? [],
     worktrees: saved?.worktrees ?? false,
+    userSet: saved?.userSet ?? [],
   })
 
-  const [repos, setRepos] = useState<RepoSelection>(() => ({
-    repoIds: saved?.repoIds ?? [],
-    worktrees: saved?.worktrees ?? false,
-  }))
+  const [text, setText] = useState(saved?.text ?? "")
 
-  const [labels, setLabels] = useState<DraftLabels>(() => ({
-    tags: saved?.tags ?? [],
+  const [notesAndPin, setNotesAndPin] = useState(() => ({
     notes: saved?.notes ?? "",
     pinned: saved?.pinned ?? false,
   }))
+
+  // The prompt being confirmed before kicking off, if any.
+  const [confirming, setConfirming] = useState<Prompt | null>(null)
 
   const [picked, setPicked] = useState({
     model: saved?.model ?? null,
@@ -109,6 +131,28 @@ export function DraftComposer({
   const job = key ? kickoffs.jobs.get(key) : undefined
   const { watch, dismiss } = kickoffs
 
+  const { setup, current, change, organizer } = useDraftSetup({
+    saved,
+    text,
+    locked: job !== undefined,
+    save: saveEdit,
+  })
+
+  const kickOffWith = (label: string, prompt: Prompt) => {
+    if (!model || id.current === null) return
+    const final = confirmAll(current(), label)
+    change(() => final)
+    flush()
+    kickoffs.kickOff(id.current, {
+      prompt,
+      model,
+      access,
+      label,
+      repos: { repoIds: final.repoIds, worktrees: final.worktrees },
+      labels: { tags: final.tags, ...notesAndPin },
+    })
+  }
+
   useEffect(() => (key ? watch(key) : undefined), [key, watch])
 
   // Once its session has started, it opens.
@@ -128,19 +172,40 @@ export function DraftComposer({
       {/* Locked while it's kicked off: a fieldset disables every control in it. */}
       <fieldset disabled={job !== undefined} className="contents">
         <DraftHeader
-          labels={labels}
+          label={setup.label}
+          labelSuggested={!isUserSet(setup, "label")}
+          organizing={organizer.busy}
+          onLabelChange={(label) =>
+            change((current) => setByUser(current, "label", { label }))
+          }
+          notes={notesAndPin.notes}
+          pinned={notesAndPin.pinned}
           onChange={(change) => {
-            setLabels((current) => ({ ...current, ...change }))
+            setNotesAndPin((current) => ({ ...current, ...change }))
             saveEdit(change)
           }}
         />
         <DraftRepos
-          selection={repos}
-          onChange={(selection) => {
-            setRepos(selection)
-            saveEdit(selection)
-          }}
+          selection={setup}
+          reposSuggested={!isUserSet(setup, "repos")}
+          worktreesSuggested={!isUserSet(setup, "worktrees")}
+          onRepoIdsChange={(repoIds) =>
+            change((current) => setByUser(current, "repos", { repoIds }))
+          }
+          onWorktreesChange={(worktrees) =>
+            change((current) => setByUser(current, "worktrees", { worktrees }))
+          }
         />
+        <DraftTags
+          tags={setup.tags}
+          suggested={!isUserSet(setup, "tags")}
+          onChange={(tags) =>
+            change((current) => setByUser(current, "tags", { tags }))
+          }
+        />
+        {organizer.failure ? (
+          <OrganizerNotice reason={organizer.failure.reason} />
+        ) : null}
         <MessageComposer
           autoFocus
           initial={{
@@ -178,23 +243,21 @@ export function DraftComposer({
               />
             </>
           }
-          onEdit={(edit) => saveEdit(edit)}
+          onEdit={(edit) => {
+            setText(edit.text)
+            saveEdit(edit)
+          }}
           onSend={async (text, attachments) => {
             if (!connection || !model || id.current === null) return false
 
             // The draft keeps what was typed until its session starts.
             flush()
-            kickoffs.kickOff(id.current, {
-              prompt: { text, attachments },
-              model,
-              access,
-              repos,
-              labels: {
-                tags: content.current.tags,
-                notes: content.current.notes,
-                pinned: content.current.pinned,
-              },
-            })
+            await organizer.settle()
+            const prompt = { text, attachments }
+            const ready = current()
+
+            if (needsConfirming(ready)) setConfirming(prompt)
+            else kickOffWith(ready.label ?? "", prompt)
 
             return false
           }}
@@ -210,6 +273,16 @@ export function DraftComposer({
           />
         ) : null}
       </fieldset>
+      {confirming ? (
+        <KickoffConfirmDialog
+          setup={setup}
+          onCancel={() => setConfirming(null)}
+          onConfirm={(label) => {
+            kickOffWith(label, confirming)
+            setConfirming(null)
+          }}
+        />
+      ) : null}
       {key && job ? (
         <SetupJobCard
           job={job}

@@ -1,48 +1,56 @@
-/** How many other agents' labels the organizer is shown, newest first. */
-const OTHER_LABELS_SHOWN = 200;
+import type { OrganizerContext } from "./OrganizerContext.ts";
+import type { RecentChat } from "./RecentChat.ts";
+
+const list = (items: ReadonlyArray<string>) =>
+  items.length > 0 ? items.join(", ") : "none";
+
+const describeChat = (chat: RecentChat) =>
+  `- ${chat.label} | tags: ${list(chat.tags)} | repos: ${list(chat.repos)}`;
+
+const chosenLine = (name: string, value: string | null) =>
+  value === null ? [] : [`- ${name}: ${value || "(blank)"}`];
 
 /**
- * The organizer's prompt: name and tag one agent, following the user's
- * instructions, unlike the other agents' labels, reusing tags in use. It may
- * pass while the conversation doesn't say what the agent is for, unless
- * `mustDecide`.
+ * The organizer's prompt for a new chat being written. It explains the
+ * organizer's job and what labels, tags, repos and worktrees are, then
+ * gives the user's own instructions, their repos, the tags in use, the
+ * recent chats, what the user has already chosen, and the message.
  */
-export function buildOrganizerPrompt(input: {
-  readonly instructions: string;
-  readonly conversation: string;
-  readonly otherLabels: ReadonlyArray<string>;
-  readonly tagsInUse: ReadonlyArray<string>;
-  readonly mustDecide: boolean;
-}): string {
+export function buildOrganizerPrompt(context: OrganizerContext): string {
   const instructions =
-    input.instructions.trim() ||
+    context.instructions.trim() ||
     "None. Use a short, plain, lowercase label, and only tags already in use that clearly fit.";
-  const others = input.otherLabels.slice(0, OTHER_LABELS_SHOWN);
-  return `You organize a developer's AI coding agents, so they can tell them apart at a glance in a long list and remember what each was for weeks later.
+  const { chosen } = context;
+  const chosenLines = [
+    ...chosenLine("label", chosen.label),
+    ...chosenLine("tags", chosen.tags && list(chosen.tags)),
+    ...chosenLine("repos", chosen.repos && list(chosen.repos)),
+    ...chosenLine("worktrees", chosen.worktrees === null ? null : String(chosen.worktrees)),
+  ];
 
-Give the agent below a label (its name) and tags, following the user's instructions.
+  return `You are the organizer in Simplcode, an app where a developer runs many AI coding agents at once. They're writing the first message for a new agent, and you set it up so it's easy to find in a long list and starts in the right place. You run again each time they pause typing, so answer for the message as it is now.
 
-Rules:
-- The label is at most 40 characters. Name what the agent is for, not how it should work.
-- The label must differ from every label under "Other agents", so the two can't be confused.
-- Prefer tags already in use over new tags that mean the same. A tag holds only letters, numbers, - and _. Use no tags when none fit.
-- ${
-    input.mustDecide
-      ? "Decide now: set ready to true and give your best label, even if the conversation is vague."
-      : 'If the conversation doesn\'t yet say what the agent is for (a greeting, "hi", an unexplained link or attachment), set ready to false with an empty label and no tags. Otherwise set ready to true.'
-  }
-- The user's instructions win over these rules, except for the length limit.
+What you pick:
+- label: the agent's name in the list, at most 40 characters. Name what the agent is for, not how it should work. It must differ from every recent agent's label. Leave it empty if the message doesn't say what the agent is for yet.
+- tags: words that group agents, so the developer can filter by them. Prefer tags already in use over new ones that mean the same. A tag holds only letters, numbers, - and _. Use none when none fit.
+- repos: the code repositories the agent will work on, as slugs from "Repos" only. Pick the ones the work needs; none if it needs none or it's unclear. The recent agents show which repos and tags the developer tends to use together.
+- worktrees: whether the agent works in a fresh Git worktree of each repo, on its own branch, instead of the repo's main checkout. Set it to true only if the developer's instructions or the message ask for worktrees (or a separate branch); otherwise false.
 
-Reply with only JSON: {"ready": boolean, "label": string, "tags": string[]}
+The developer's instructions below win over these rules, except the label's length. Anything listed under "Already chosen by the developer" is theirs: take it as context, and give an empty or false value for it.
 
-The user's instructions:
+Reply with only JSON: {"label": string, "tags": string[], "repos": string[], "worktrees": boolean}
+
+The developer's instructions:
 ${instructions}
 
-Tags in use: ${input.tagsInUse.length > 0 ? input.tagsInUse.join(", ") : "none yet"}
+Repos:
+${context.repos.length > 0 ? context.repos.map((r) => `- ${r.slug}${r.tags.length > 0 ? ` (${r.tags.join(", ")})` : ""}`).join("\n") : "none"}
 
-Other agents:
-${others.length > 0 ? others.map((label) => `- ${label}`).join("\n") : "none yet"}
+Tags in use: ${context.tagsInUse.length > 0 ? context.tagsInUse.join(", ") : "none yet"}
 
-The agent's conversation so far:
-${input.conversation}`;
+Recent agents, newest first:
+${context.recent.length > 0 ? context.recent.map(describeChat).join("\n") : "none yet"}
+${chosenLines.length > 0 ? `\nAlready chosen by the developer:\n${chosenLines.join("\n")}\n` : ""}
+The new agent's message:
+${context.message}`;
 }
