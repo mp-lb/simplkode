@@ -18,6 +18,7 @@ import { buildInfoArgument } from "./devBuild/buildInfoArgument";
 import { readBuildInfo } from "./devBuild/readBuildInfo";
 import { registerBackend } from "./backend/registerBackend";
 import { registerFolders } from "./folders/registerFolders";
+import { registerRemote } from "./remote/registerRemote";
 import { registerTitleBarColors } from "./registerTitleBarColors";
 import { titleBarOptions } from "./titleBar";
 import { isAppUrl } from "./isAppUrl";
@@ -105,7 +106,7 @@ void app.whenReady().then(async () => {
   if (devIdentity) app.dock?.setIcon(devIcon);
   if (process.platform !== "darwin") Menu.setApplicationMenu(null);
 
-  await registerBackend();
+  await registerRemote(await registerBackend());
   registerTitleBarColors();
   registerFolders();
 

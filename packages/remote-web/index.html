@@ -33,29 +33,35 @@
           sans-serif;
       }
       main {
-        max-width: 32rem;
+        max-width: 40rem;
         margin: 0 auto;
-        padding: 24px 16px;
+        padding: 16px;
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: 12px;
       }
       h1 {
-        font-size: 18px;
+        font-size: 17px;
         margin: 0;
       }
       p {
         margin: 0;
         color: var(--muted);
       }
+      .muted {
+        color: var(--muted);
+        font-size: 13px;
+      }
       .status {
         display: flex;
         align-items: center;
         gap: 8px;
+        font-size: 13px;
+        color: var(--muted);
       }
       .dot {
-        width: 10px;
-        height: 10px;
+        width: 9px;
+        height: 9px;
         border-radius: 50%;
         background: var(--muted);
       }
@@ -65,11 +71,69 @@
       .dot[data-status="waiting"] {
         background: #d97706;
       }
-      form {
+      ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      #paired > section {
         display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .sessions li button {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        text-align: left;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 12px 0;
+      }
+      .chat-head {
+        display: flex;
+        align-items: center;
         gap: 8px;
       }
-      input {
+      .chat-head h1 {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .entries {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-bottom: 96px;
+      }
+      .entries li {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .entries .user {
+        align-self: flex-end;
+        max-width: 85%;
+        background: var(--line);
+        padding: 8px 10px;
+      }
+      .entries .tool,
+      .entries .notice {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      #send {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        gap: 8px;
+        padding: 12px 16px;
+        background: var(--bg);
+        border-top: 1px solid var(--line);
+      }
+      textarea {
         flex: 1;
         min-width: 0;
         padding: 8px;
@@ -77,6 +141,7 @@
         color: inherit;
         background: transparent;
         border: 1px solid var(--line);
+        resize: none;
       }
       button {
         padding: 8px 12px;
@@ -86,20 +151,16 @@
         border: 1px solid var(--line);
         cursor: pointer;
       }
+      button.quiet {
+        border: 0;
+        padding: 8px 0;
+        color: var(--muted);
+        align-self: flex-start;
+      }
       button.primary {
         background: var(--accent);
         border-color: var(--accent);
         color: white;
-      }
-      ul {
-        margin: 0;
-        padding: 0;
-        list-style: none;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        font-family: ui-monospace, monospace;
-        font-size: 13px;
       }
       [hidden] {
         display: none !important;
@@ -108,31 +169,33 @@
   </head>
   <body>
     <main>
-      <h1>Simplcode remote</h1>
       <section id="unpaired" hidden>
+        <h1>Simplcode remote</h1>
         <p>
-          Not paired. On your computer, run the bridge's pair command and open
-          its link or QR code here.
+          Not paired. On your computer, open Settings, Remote control, pair a
+          phone, and scan its QR code or open its link here.
         </p>
       </section>
       <section id="paired" hidden>
-        <div class="status">
+        <header class="status">
           <span class="dot" id="dot"></span><span id="status"></span>
-        </div>
-        <section id="test" hidden>
-          <p>
-            Test the connection: messages go to your computer and come back.
-          </p>
-          <form id="send">
-            <input
-              id="message"
-              placeholder="Message"
-              autocomplete="off"
-            /><button class="primary">Send</button>
-          </form>
-          <ul id="replies"></ul>
+        </header>
+        <section id="list-view">
+          <h1>Chats</h1>
+          <ul id="sessions" class="sessions"></ul>
+          <button id="forget" class="quiet">Forget this computer</button>
         </section>
-        <button id="forget">Forget this computer</button>
+        <section id="chat-view" hidden>
+          <div class="chat-head">
+            <button id="back" class="quiet">← Chats</button>
+            <h1 id="chat-title"></h1>
+          </div>
+          <ul id="entries" class="entries"></ul>
+          <form id="send">
+            <textarea id="message" rows="2" placeholder="Message"></textarea
+            ><button class="primary">Send</button>
+          </form>
+        </section>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>

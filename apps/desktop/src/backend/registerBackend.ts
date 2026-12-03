@@ -27,4 +27,6 @@ export const registerBackend = async () => {
   ipcMain.handle(backendChannels.getBearerToken, () => backend.bearerToken);
 
   app.on("before-quit", backend.stop);
+
+  return backend;
 };

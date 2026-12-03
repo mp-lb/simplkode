@@ -2,68 +2,170 @@ import {
   connectEndpoint,
   type EndpointStatus,
   openStreams,
-  readPairingLink,
-  type RemotePairing,
-  type RemoteStream,
+  remoteWebSocketConstructor,
 } from "@mp-lb/simplcode-remote-protocol";
-
-// The phone keeps its pairing so it reconnects without the link again.
-const STORAGE_KEY = "simplcode-remote-pairing";
+import {
+  applyTranscriptEvent,
+  makeSessionsClient,
+  type Session,
+  type SessionId,
+  type SessionsClient,
+  type Transcript,
+} from "@mp-lb/simplcode-sessions";
+import * as Effect from "effect/Effect";
+import * as Fiber from "effect/Fiber";
+import * as Scope from "effect/Scope";
+import * as Stream from "effect/Stream";
+import { forgetPairing, storedPairing } from "./storedPairing.ts";
 
 const element = <T extends HTMLElement>(id: string) =>
   document.getElementById(id) as T;
 
-const savedPairing = (): RemotePairing | null => {
-  try {
-    const value = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) ?? "null",
-    ) as RemotePairing | null;
-
-    return value &&
-      typeof value.relayUrl === "string" &&
-      typeof value.key === "string"
-      ? value
-      : null;
-  } catch {
-    return null;
-  }
-};
-
-// A pairing link's key lives in the fragment; keep it, then drop it from the address bar and history.
-const fromLink = readPairingLink(location.hash);
-
-if (fromLink) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(fromLink));
-  history.replaceState(null, "", location.pathname + location.search);
-}
-
-const pairing = fromLink ?? savedPairing();
-
-// A new pairing link opened while the page is already open only changes the
-// fragment; start over so it's picked up (and dropped from the address bar).
-window.addEventListener("hashchange", () => {
-  if (readPairingLink(location.hash)) location.reload();
-});
-
-const labels: Record<EndpointStatus, string> = {
+const statusText: Record<EndpointStatus, string> = {
   connecting: "Connecting to the relay…",
   waiting: "Waiting for your computer…",
-  connected: "Connected to your computer",
+  connected: "Connected",
   replaced: "Opened in another tab or browser. Reload to use it here.",
   closed: "Disconnected",
 };
+
+const pairing = storedPairing();
 
 if (!pairing) {
   element("unpaired").hidden = false;
 } else {
   element("paired").hidden = false;
-  let echo: RemoteStream | null = null;
   const streams = openStreams((envelope) => endpoint.send(envelope));
+  let client: SessionsClient | null = null;
+  let listing: Fiber.Fiber<unknown, unknown> | null = null;
+  let watching: Fiber.Fiber<unknown, unknown> | null = null;
+  let openId: SessionId | null = null;
+  let transcript: Transcript | null = null;
 
-  const showStatus = (status: EndpointStatus) => {
-    element("dot").dataset.status = status;
-    element("status").textContent = labels[status];
-    element("test").hidden = status !== "connected";
+  const stop = (fiber: Fiber.Fiber<unknown, unknown> | null) => {
+    if (fiber) Effect.runFork(Fiber.interrupt(fiber));
+  };
+
+  const showList = (sessions: ReadonlyArray<Session>) => {
+    const list = element("sessions");
+    list.replaceChildren(
+      ...sessions
+        .filter((session) => session.parentId === null)
+        .map((session) => {
+          const item = document.createElement("li");
+          const button = document.createElement("button");
+          button.textContent = session.title || "Untitled";
+          const status = document.createElement("span");
+          status.className = "muted";
+          status.textContent = session.status === "idle" ? "" : session.status;
+          button.append(status);
+          button.addEventListener("click", () => openSession(session.id));
+          item.append(button);
+
+          return item;
+        }),
+    );
+  };
+
+  const showTranscript = () => {
+    element("chat-title").textContent = transcript?.session.title ?? "Loading…";
+    element("entries").replaceChildren(
+      ...(transcript?.entries ?? []).flatMap((entry) => {
+        const item = document.createElement("li");
+        item.className = entry.type;
+        if (
+          entry.type === "user" ||
+          entry.type === "assistant" ||
+          entry.type === "notice"
+        )
+          item.textContent = entry.text;
+        else if (entry.type === "tool")
+          item.textContent = `${entry.status === "running" ? "…" : "✓"} ${entry.title}`;
+        else return [];
+
+        return [item];
+      }),
+    );
+
+    element("entries").lastElementChild?.scrollIntoView({ block: "end" });
+  };
+
+  const watch = (id: SessionId) => {
+    stop(watching);
+    if (!client) return;
+    watching = Effect.runFork(
+      client.watch({ id }).pipe(
+        Stream.runForEach((event) =>
+          Effect.sync(() => {
+            transcript = applyTranscriptEvent(transcript, event);
+            showTranscript();
+          }),
+        ),
+      ),
+    );
+  };
+
+  const openSession = (id: SessionId) => {
+    openId = id;
+    transcript = null;
+    element("list-view").hidden = true;
+    element("chat-view").hidden = false;
+    showTranscript();
+    watch(id);
+  };
+
+  element("back").addEventListener("click", () => {
+    openId = null;
+    stop(watching);
+    watching = null;
+    element("chat-view").hidden = true;
+    element("list-view").hidden = false;
+  });
+
+  element<HTMLFormElement>("send").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const input = element<HTMLTextAreaElement>("message");
+    const text = input.value.trim();
+    if (!text || !client || !openId) return;
+    input.value = "";
+    void Effect.runPromise(
+      client.send({ id: openId, prompt: { text, attachments: [] } }),
+    ).catch((error: unknown) => {
+      input.value = text;
+      alert(`Couldn't send: ${String(error)}`);
+    });
+  });
+
+  // The sessions client dials through the bridge; it's made once and kept.
+  const connect = async () => {
+    if (!client) {
+      const scope = Effect.runSync(Scope.make());
+      client = await Effect.runPromise(
+        Scope.provide(
+          makeSessionsClient(Effect.succeed("remote:/sessions"), {
+            webSocket: remoteWebSocketConstructor(
+              streams,
+              () => endpoint.status() === "connected",
+            ),
+          }),
+          scope,
+        ),
+      );
+    }
+
+    const current = client;
+    stop(listing);
+    listing = Effect.runFork(
+      current
+        .list()
+        .pipe(
+          Stream.runForEach((sessions) =>
+            Effect.sync(() => showList(sessions)),
+          ),
+        ),
+    );
+
+    if (openId) watch(openId);
   };
 
   const endpoint = connectEndpoint({
@@ -71,37 +173,25 @@ if (!pairing) {
     role: "phone",
     onEnvelope: (envelope) => streams.receive(envelope),
     onStatus: (status) => {
-      showStatus(status);
+      element("dot").dataset.status = status;
+      element("status").textContent = statusText[status];
 
-      if (status !== "connected") {
+      if (status === "connected") void connect();
+      else {
+        stop(listing);
+        stop(watching);
+        listing = null;
+        watching = null;
         streams.dropAll("Lost the connection");
-        echo = null;
       }
     },
   });
 
-  showStatus(endpoint.status());
-
-  element<HTMLFormElement>("send").addEventListener("submit", (event) => {
-    event.preventDefault();
-    const input = element<HTMLInputElement>("message");
-    if (!input.value) return;
-    echo ??= streams.open("/echo", {
-      onMessage: (data) => {
-        const item = document.createElement("li");
-        item.textContent = `↩ ${data}`;
-        element("replies").prepend(item);
-      },
-      onClose: () => (echo = null),
-    });
-
-    echo.send(input.value);
-    input.value = "";
-  });
+  element("status").textContent = statusText[endpoint.status()];
 
   element("forget").addEventListener("click", () => {
     endpoint.close();
-    localStorage.removeItem(STORAGE_KEY);
+    forgetPairing();
     location.reload();
   });
 }

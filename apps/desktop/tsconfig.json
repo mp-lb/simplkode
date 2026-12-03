@@ -1,7 +1,9 @@
 {
   "extends": "../../etc/tsconfig.base.json",
   "compilerOptions": {
-    "types": ["node"]
+    "types": ["node"],
+    // The remote bridge's packages import with .ts paths; tsup bundles them.
+    "allowImportingTsExtensions": true
   },
   "include": ["src/**/*.ts", "tsup.config.ts"]
 }

@@ -10,7 +10,7 @@ profiles:
     env-files: [.env.local, .env]
     services: [landing-page]
   # Remote control, local only: the relay and the phone page, on the network
-  # so a phone on the same Wi-Fi can reach them (see packages/remote-bridge).
+  # so a phone on the same Wi-Fi can reach them (see docs/internals/remote-control.md).
   remote:
     env-files: [.env.local, .env]
     services: [remote-relay, remote-web]

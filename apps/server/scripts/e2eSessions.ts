@@ -10,7 +10,17 @@
 //   pnpm --filter @mp-lb/simplcode-server e2e [provider] [model]
 //
 // E2E_SCENARIOS=subagent,subagentStop runs only the named scenarios.
+// remoteControl reaches this server like a phone would: through a relay and
+// a bridge, with the same sessions and app clients the window uses.
 import { makeAppClient } from "@mp-lb/simplcode-app";
+import { simplcodeAdapter, startBridge } from "@mp-lb/simplcode-remote-bridge";
+import {
+  connectEndpoint,
+  newPairing,
+  openStreams,
+  remoteWebSocketConstructor,
+} from "@mp-lb/simplcode-remote-protocol";
+import { startRelay } from "@mp-lb/simplcode-remote-relay";
 import {
   makeSessionsClient,
   sessionsSocketUrl,
@@ -868,6 +878,82 @@ const sessionLabels = (_client: SessionsClient, model: ModelChoice) =>
   });
 
 // A Claude conversation imported into a new session carries on from where it was.
+const remoteControl = (client: SessionsClient) =>
+  Effect.gen(function* () {
+    console.log("\n# remote control");
+    const relay = yield* Effect.acquireRelease(
+      Effect.promise(() => startRelay({})),
+      (started) => Effect.promise(() => started.stop()),
+    );
+    const pairing = newPairing(relay.url);
+    yield* Effect.acquireRelease(
+      Effect.sync(() =>
+        startBridge({
+          pairing,
+          adapter: simplcodeAdapter({
+            httpBaseUrl,
+            bearerToken: async () => bearerToken,
+          }),
+        }),
+      ),
+      (bridge) => Effect.sync(() => bridge.stop()),
+    );
+    const streams = openStreams((envelope) => phone.send(envelope));
+    const phone = yield* Effect.acquireRelease(
+      Effect.sync(() =>
+        connectEndpoint({
+          pairing,
+          role: "phone",
+          onEnvelope: (envelope) => streams.receive(envelope),
+          onStatus: (status) => {
+            if (status !== "connected") streams.dropAll("Lost the computer");
+          },
+        }),
+      ),
+      (endpoint) => Effect.sync(() => endpoint.close()),
+    );
+    for (let tries = 0; phone.status() !== "connected" && tries < 100; tries++)
+      yield* Effect.sleep("50 millis");
+    const webSocket = remoteWebSocketConstructor(
+      streams,
+      () => phone.status() === "connected",
+    );
+    const remoteSessions = yield* makeSessionsClient(
+      Effect.succeed("remote:/sessions"),
+      { webSocket },
+    );
+    const remoteApp = yield* makeAppClient(Effect.succeed("remote:/app"), {
+      webSocket,
+    });
+    const direct = yield* listedIds(client);
+    const remote = yield* listedIds(remoteSessions);
+    yield* check(
+      "a phone lists the same sessions through the relay",
+      remote.length === direct.length &&
+        direct.every((id) => remote.includes(id)),
+      JSON.stringify({ direct, remote }),
+    );
+    const id = "remote-e2e" as SessionId;
+    yield* remoteApp.setNotes({ id, notes: "Written from the phone" });
+    const app = yield* makeAppClient(
+      sessionsSocketUrl({
+        httpBaseUrl,
+        bearerToken: Effect.succeed(bearerToken),
+        path: "/app",
+      }),
+    );
+    const labels = yield* app.labels().pipe(
+      Stream.runHead,
+      Effect.map((found) => (found._tag === "Some" ? found.value : [])),
+    );
+    yield* check(
+      "a phone's change reaches the server",
+      labels.some((l) => l.id === id && l.notes === "Written from the phone"),
+      JSON.stringify(labels),
+    );
+    yield* app.setNotes({ id, notes: "" });
+  }).pipe(Effect.scoped);
+
 const importConversation = (client: SessionsClient, model: ModelChoice) =>
   Effect.gen(function* () {
     console.log("\n# import a conversation");
@@ -997,6 +1083,7 @@ const program = Effect.gen(function* () {
     sessionLabels,
     importConversation,
     localImage,
+    remoteControl,
   ].filter((candidate) => only === undefined || only.includes(candidate.name)))
     yield* scenario(client, model).pipe(
       Effect.catchCause((cause) => check(scenario.name, false, String(cause))),

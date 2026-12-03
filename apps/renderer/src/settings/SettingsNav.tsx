@@ -1,17 +1,19 @@
 import { cn } from "cn"
-import { type SettingsSectionId, settingsSections } from "./settingsSections"
+import type { SettingsSectionId, settingsSections } from "./settingsSections"
 
 /** The settings dialog's sidebar of sections. */
 export function SettingsNav({
+  sections,
   value,
   onChange,
 }: {
+  sections: ReadonlyArray<(typeof settingsSections)[number]>
   value: SettingsSectionId
   onChange: (section: SettingsSectionId) => void
 }) {
   return (
     <nav className="flex w-44 shrink-0 flex-col gap-0.5 border-r bg-sidebar p-2">
-      {settingsSections.map((section) => (
+      {sections.map((section) => (
         <button
           key={section.id}
           type="button"

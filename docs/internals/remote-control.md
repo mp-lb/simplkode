@@ -1,29 +1,36 @@
 # Remote control
 
-Use Simplcode from a phone or another device, without a VPN, Tailscale, port forwarding or an account. A **relay** joins two outgoing WebSockets: one from a **bridge** beside Simplcode, one from the **phone page**. Everything between the two ends is encrypted with a key only they have, so the relay routes messages it can't read.
+Use Simplcode from a phone or another device, without a VPN, Tailscale, port forwarding or an account. A **relay** joins two outgoing WebSockets: one from a **bridge** inside the desktop app, one from the **phone page**. Everything between the two ends is encrypted with a key only they have, so the relay routes messages it can't read.
 
-Status: the self-contained pieces are built and tested, and run locally only. Not built yet:
+Status: it works end to end, but only against a relay and phone page you run yourself (see [Testing it](#testing-it)). The desktop app shows nothing until both their addresses are set in the debug dialog. Not built yet:
 
-- **Simplcode adapter:** the bridge's adapter that connects streams to Simplcode's server. Today the bridge echoes.
-- **CLI home:** the bridge's home in the `simplcode` CLI.
-- **Phone UI:** the real phone UI.
-- **Hosting:** a hosted relay, probably on Cloud Run via ArcNet.
+- **Hosting:** a hosted relay and phone page, probably on Cloud Run via ArcNet.
+- **The real phone UI:** today's page is a small test client.
+- **A standalone bridge:** a bridge in the `simplcode` CLI, which needs its own sign-in to the server.
 
 ## Pieces
 
-| Package                    | What it is                                                                                                                 |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `packages/remote-protocol` | Pairing links, sealing, envelopes and the shared connection code (`connectEndpoint`, `openStreams`), for Node and browsers |
-| `packages/remote-relay`    | The relay: a Node WebSocket server (`ws`)                                                                                  |
-| `packages/remote-bridge`   | The bridge: runs a pairing against a `RemoteAdapter`, plus `pair`, `run` and `unpair` commands for local testing           |
-| `packages/remote-web`      | The phone page (Vite): pairs from the link, shows the connection, and has an echo test                                     |
+| Where                      | What it is                                                                                                                                                                    |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/remote-protocol` | Pairing links, sealing, envelopes, the shared connection code (`connectEndpoint`, `openStreams`), and `remoteWebSocketConstructor`, for Node and browsers                     |
+| `packages/remote-relay`    | The relay: a Node WebSocket server (`ws`)                                                                                                                                     |
+| `packages/remote-bridge`   | The bridge (`startBridge`), which runs a pairing against a `RemoteAdapter`, and `simplcodeAdapter`, which connects it to Simplcode's server                                   |
+| `packages/remote-web`      | The phone page (Vite): pairs from the link, then lists chats, opens one live and sends messages, through the bridge                                                           |
+| `apps/desktop/src/remote`  | The bridge inside the desktop app: keeps the addresses and the pairing, runs the bridge, and gives the window `simplcode.remote`                                              |
+| `apps/renderer/src/remote` | Settings, Remote control (pair, unpair, QR code, status), shown once both addresses are set. The addresses themselves are in the debug dialog (`debug/RemoteAddressesAction`) |
+
+## In the desktop app
+
+- **What it keeps:** the relay's address, the phone page's address and the pairing, in `remote/remote.json` in the app's settings folder (`~/.config/Simplcode`), readable only by the user, as it holds the key.
+- **When the bridge runs:** while both addresses are set and a phone is paired. It reaches the app's own server with the app's sign-in, so it needs no credentials of its own.
+- **Changing the relay** drops the pairing: the old one can't reach the new relay, so the user pairs again.
+- **What the window gets:** `simplcode.remote` (`RemoteBridge` in `packages/core`): `getState`, `configure`, `pair`, `unpair` and `onState`.
 
 ## Pairing
 
-- **The link:** `pair` makes a pairing (the relay's address plus 32 random bytes as the key) and shows it as a link and a QR code: the phone page's address with `#r=<relay>&k=<key>`.
-- **Where the key travels:** the key is in the fragment, which browsers never send to the page's server. The page saves the pairing (local storage) and removes the fragment from the address bar and history.
-- **On the computer:** the bridge keeps the pairing in `~/.config/Simplcode/remote/pairing.json`, readable only by the user. `SIMPLCODE_REMOTE_PAIRING` overrides that path.
-- **Unpairing:** `unpair` deletes the file. Pairing again makes a new key, so an old phone can no longer connect.
+- **The link:** pairing makes a key (32 random bytes) and a link: the phone page's address with `#r=<relay>&k=<key>`. Settings shows the link and its QR code.
+- **Where the key travels:** in the link's fragment, which browsers never send to the page's server. The page saves the pairing (local storage) and removes the fragment from the address bar and history. A link opened while the page is already open starts it over.
+- **Unpairing, or pairing again,** replaces the key, so a phone paired before can't connect any more.
 
 ## Relay
 
@@ -38,14 +45,20 @@ Status: the self-contained pieces are built and tested, and run locally only. No
 
 - **Sealing:** each message is AES-256-GCM with a random IV. The sender's role is authenticated with it, so one end's messages can't be played back to it as the other's.
 - **Why noble, not the browser's crypto:** sealing uses `@noble/ciphers` and `@noble/hashes`, not `crypto.subtle`. The browser only offers `crypto.subtle` on HTTPS pages and `localhost`, and the phone page must also work over plain HTTP on a local network.
-- **Streams:** decrypted messages are envelopes that carry streams (`open`, `data`, `close`). The phone opens a stream to a path, such as `/sessions`. The bridge calls its adapter's `open(path)` and passes messages both ways.
-- **Why streams:** the bridge doesn't understand Simplcode's API. The Simplcode adapter will just open the server's own WebSockets (`/sessions`, `/app`), so the phone can use the same clients as the desktop window over a remote transport.
-- **When the other end goes:** every stream ends.
+- **Streams:** decrypted messages are envelopes that carry streams (`open`, `data`, `close`). The phone opens a stream to a path. The bridge calls its adapter's `open(path)` and passes messages both ways.
+- **The Simplcode adapter** opens the server's own WebSockets, `/sessions` and `/app`, and nothing else. It signs in like the window does, with a fresh ticket from the bearer token, and holds messages until the socket opens.
+- **The same clients as the window:** `makeSessionsClient` and `makeAppClient` take a `webSocket` constructor. The phone passes `remoteWebSocketConstructor`, a stand-in WebSocket over a stream. So the bridge doesn't understand Simplcode's API, and the phone needs no API of its own.
+- **When the other end goes:** every stream ends, and the clients retry once it's back.
 
-## Running it locally
+## Testing it
 
-1. Start the relay and the phone page with `zap up` in the `remote` profile. Both listen on the network, so a phone on the same Wi-Fi can reach them.
-2. In `packages/remote-bridge`, run `node src/main.ts pair`, then open its link or QR code on the phone. The link uses this computer's network address and the zap ports (`REMOTE_RELAY_PORT`, `REMOTE_WEB_PORT`), or 4790 and 4791.
-3. Run `node src/main.ts run`; the phone page shows it's connected, and its test box echoes through the bridge.
+Run the relay and the phone page on this computer and point the production app at them. Nobody else's app shows any of it.
 
-Tests: `vitest` in each package. `remote-bridge` runs the whole path: a real relay, a bridge and a phone end.
+1. Start them with `zap up` in the `remote` profile. Both listen on the network, so a phone on the same Wi-Fi can reach them.
+2. In the installed app, open the toolbar's **More** menu, then **Debug**. Under Remote control, enter the relay (`ws://<this computer's address>:<REMOTE_RELAY_PORT>`) and the phone page (`http://<this computer's address>:<REMOTE_WEB_PORT>/`), then save.
+3. In **Settings, Remote control**, pair a phone and scan the QR code, or open the link in a browser.
+
+Tests:
+
+- **Unit tests:** `vitest` in each remote package, and `apps/desktop/src/remote/registerRemote.test.ts`, which stubs out Electron.
+- **End to end:** `remote-bridge`'s test runs the whole path with an echo adapter. The `remoteControl` e2e scenario (`E2E_SCENARIOS=remoteControl pnpm --filter @mp-lb/simplcode-server e2e`) reaches a real server the way the phone does, with the real clients.

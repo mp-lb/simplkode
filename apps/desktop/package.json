@@ -15,8 +15,10 @@
     "package:linux-local": "pnpm build && electron-builder --linux --dir --publish never"
   },
   "devDependencies": {
+    "@mp-lb/simplcode-remote-relay": "workspace:*",
     "@mp-lb/simplcode-renderer": "workspace:*",
     "@types/node": "20.19.39",
+    "@types/qrcode": "1.5.5",
     "electron": "44.11.5",
     "electron-builder": "26.8.1",
     "tsup": "8.5.0",
@@ -79,6 +81,9 @@
   "dependencies": {
     "@mp-lb/electron-kit": "0.1.11",
     "@mp-lb/simplcode-core": "workspace:*",
-    "electron-updater": "6.8.11"
+    "@mp-lb/simplcode-remote-bridge": "workspace:*",
+    "@mp-lb/simplcode-remote-protocol": "workspace:*",
+    "electron-updater": "6.8.11",
+    "qrcode": "1.5.4"
   }
 }

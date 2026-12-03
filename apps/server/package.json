@@ -44,6 +44,9 @@
     "@anthropic-ai/sdk": "0.93.0",
     "@effect/vitest": "4.1.5",
     "@mp-lb/simplcode-provider-testing": "workspace:*",
+    "@mp-lb/simplcode-remote-bridge": "workspace:*",
+    "@mp-lb/simplcode-remote-protocol": "workspace:*",
+    "@mp-lb/simplcode-remote-relay": "workspace:*",
     "@types/node": "24.12.4",
     "@types/yauzl": "^3.4.0",
     "vitest": "5.1.1"

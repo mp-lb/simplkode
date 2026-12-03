@@ -3,9 +3,11 @@ import {
   Keyboard,
   MessageSquare,
   Palette,
+  Smartphone,
   Tags,
 } from "lucide-react"
 import { OrganizerSettings } from "../organizer/OrganizerSettings"
+import { RemoteSettings } from "../remote/RemoteSettings"
 import { AppearanceSettings } from "./AppearanceSettings"
 import { ChatSettings } from "./ChatSettings"
 import { KeyboardSettings } from "./KeyboardSettings"
@@ -33,6 +35,13 @@ export const settingsSections = [
     Content: OrganizerSettings,
   },
   { id: "repos", label: "Repos", icon: FolderGit2, Content: ReposSettings },
+  // Shown only once remote control's addresses are set (useSettingsSections).
+  {
+    id: "remote",
+    label: "Remote control",
+    icon: Smartphone,
+    Content: RemoteSettings,
+  },
 ] as const
 
 export type SettingsSectionId = (typeof settingsSections)[number]["id"]

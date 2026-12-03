@@ -9,14 +9,18 @@ import {
 import { openDialogAtom } from "../toolbar/openDialogAtom"
 import { SettingsNav } from "./SettingsNav"
 import { type SettingsSectionId, settingsSections } from "./settingsSections"
+import { useSettingsSections } from "./useSettingsSections"
 
 /** App settings, one section at a time, picked from a sidebar. */
 export function SettingsDialog() {
   const [open, setOpen] = useAtom(openDialogAtom)
   const [sectionId, setSectionId] = useState<SettingsSectionId>("appearance")
 
+  const sections = useSettingsSections()
+
+  // Falls back to the first, which is always shown, if the picked one is hidden.
   const section =
-    settingsSections.find((s) => s.id === sectionId) ?? settingsSections[0]
+    sections.find((s) => s.id === sectionId) ?? settingsSections[0]
 
   return (
     <Dialog
@@ -27,7 +31,11 @@ export function SettingsDialog() {
         size="md"
         className="flex h-[min(32rem,calc(100vh-4rem))] gap-0 overflow-hidden p-0"
       >
-        <SettingsNav value={sectionId} onChange={setSectionId} />
+        <SettingsNav
+          sections={sections}
+          value={sectionId}
+          onChange={setSectionId}
+        />
         <div className="flex min-w-0 flex-1 flex-col overflow-y-auto p-6">
           <DialogTitle className="text-sm font-medium">
             {section.label}

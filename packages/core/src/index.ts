@@ -8,3 +8,4 @@ export {
   type DevBuildInfo,
 } from "./buildInfoSchema";
 export { exchangeBootstrapToken } from "./exchangeBootstrapToken";
+export type { RemoteBridge, RemoteState } from "./RemoteState";
