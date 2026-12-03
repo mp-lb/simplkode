@@ -1,3 +1,4 @@
+import type { FollowChange } from "./FollowChange"
 import { isAtBottom } from "./isAtBottom"
 import { nextFollow } from "./nextFollow"
 import type { ScrollPlace } from "./ScrollPlace"
@@ -8,7 +9,7 @@ type ScrollFollowOptions = {
   content: HTMLElement
   /** Where to start: at the bottom, or back where the person left it. */
   place: ScrollPlace
-  onFollowChange: (following: boolean) => void
+  onFollowChange: (change: FollowChange) => void
   onPlaceChange: (place: ScrollPlace) => void
 }
 
@@ -35,10 +36,10 @@ export function attachScrollFollow({
   // A released place waits for enough content to scroll back to it.
   let restoring = place.follow === "released" ? place.scrollTop : null
 
-  const setFollowing = (next: boolean) => {
+  const setFollowing = (next: boolean, reason: string) => {
     if (next === following) return
     following = next
-    onFollowChange(next)
+    onFollowChange({ following: next, reason, at: Date.now() })
   }
 
   const toBottom = () => {
@@ -60,8 +61,11 @@ export function attachScrollFollow({
       restoring = null
     }
 
+    const atBottom = isAtBottom(viewport)
+    const by = intent.source() ?? "the app or a layout change"
     setFollowing(
-      nextFollow(following, { atBottom: isAtBottom(viewport), intent: current })
+      nextFollow(following, { atBottom, intent: current }),
+      atBottom ? `reached the bottom, by ${by}` : `left the bottom, by ${by}`
     )
 
     onPlaceChange(
@@ -86,7 +90,7 @@ export function attachScrollFollow({
     /** Back to the newest entry, following again. */
     jumpToLatest: () => {
       restoring = null
-      setFollowing(true)
+      setFollowing(true, "jump to latest")
       onPlaceChange({ follow: "following" })
       toBottom()
     },

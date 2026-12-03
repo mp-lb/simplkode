@@ -11,18 +11,23 @@ const WINDOW = 250
  * before them are the app's own.
  */
 export function watchScrollIntent(root: HTMLElement) {
-  let last: { intent: ScrollIntent; at: number } = { intent: null, at: 0 }
+  let last: { intent: ScrollIntent; source: string; at: number } = {
+    intent: null,
+    source: "",
+    at: 0,
+  }
   let pointerDown = false
 
-  const note = (intent: ScrollIntent) => {
-    last = { intent, at: performance.now() }
+  const note = (intent: ScrollIntent, source: string) => {
+    last = { intent, source, at: performance.now() }
   }
 
   const onWheel = (event: WheelEvent) => {
-    if (!event.ctrlKey) note(event.deltaY < 0 ? "up" : "down")
+    if (!event.ctrlKey)
+      note(event.deltaY < 0 ? "up" : "down", `wheel (deltaY ${event.deltaY})`)
   }
 
-  const onTouchMove = () => note("unknown")
+  const onTouchMove = () => note("unknown", "touch")
 
   const onPointerDown = () => {
     pointerDown = true
@@ -40,8 +45,8 @@ export function watchScrollIntent(root: HTMLElement) {
       (!root.contains(target) && target !== document.body)
     )
       return
-    if (UP_KEYS.has(event.key)) note("up")
-    else if (DOWN_KEYS.has(event.key)) note("down")
+    if (UP_KEYS.has(event.key)) note("up", `key ${event.key}`)
+    else if (DOWN_KEYS.has(event.key)) note("down", `key ${event.key}`)
   }
 
   root.addEventListener("wheel", onWheel, { passive: true })
@@ -51,13 +56,14 @@ export function watchScrollIntent(root: HTMLElement) {
   window.addEventListener("pointercancel", onPointerUp)
   document.addEventListener("keydown", onKeyDown)
 
+  const recent = () => performance.now() - last.at <= WINDOW
+
   return {
     current: (): ScrollIntent =>
-      pointerDown
-        ? "unknown"
-        : performance.now() - last.at <= WINDOW
-          ? last.intent
-          : null,
+      pointerDown ? "unknown" : recent() ? last.intent : null,
+    /** What the person just did, in words, for the scroll debug overlay. */
+    source: (): string | null =>
+      pointerDown ? "pointer held" : recent() ? last.source : null,
     dispose: () => {
       root.removeEventListener("wheel", onWheel)
       root.removeEventListener("touchmove", onTouchMove)

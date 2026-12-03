@@ -1,9 +1,12 @@
 import { ScrollArea } from "@/components/ui/scroll-area"
 import type { SessionId, Transcript } from "@mp-lb/simplcode-sessions"
 import { cn } from "cn"
+import { useAtomValue } from "jotai"
 import type { ComposerHandle } from "./composer/ComposerHandle"
 import { SessionFeed } from "./feed/SessionFeed"
 import { JumpToLatestButton } from "./scroll/JumpToLatestButton"
+import { ScrollDebugOverlay } from "./scroll/ScrollDebugOverlay"
+import { scrollDebugAtom } from "./scroll/scrollDebugAtom"
 import { useJumpOnSend } from "./scroll/useJumpOnSend"
 import { useScrollFollow } from "./scroll/useScrollFollow"
 
@@ -32,7 +35,8 @@ export function SessionTranscript({
   openSessionId,
   onOpenSession,
 }: SessionTranscriptProps) {
-  const { contentRef, following, jumpToLatest } = useScrollFollow(id)
+  const { contentRef, following, changes, jumpToLatest } = useScrollFollow(id)
+  const scrollDebug = useAtomValue(scrollDebugAtom)
   useJumpOnSend(transcript?.entries, jumpToLatest)
 
   return (
@@ -65,6 +69,9 @@ export function SessionTranscript({
         </div>
       </ScrollArea>
       {following ? null : <JumpToLatestButton onClick={jumpToLatest} />}
+      {scrollDebug ? (
+        <ScrollDebugOverlay following={following} changes={changes} />
+      ) : null}
     </div>
   )
 }
