@@ -392,10 +392,15 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
+    "apps/renderer/src/sessions/feed/t3like/client-runtime/work-log/commandLabel.test.ts": {
+      "source": "packages/client-runtime/src/work-log/commandLabel.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
     "apps/renderer/src/sessions/feed/t3like/client-runtime/work-log/commandLabel.ts": {
       "source": "packages/client-runtime/src/work-log/commandLabel.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "copied"
+      "status": "modified"
     },
     "apps/renderer/src/sessions/feed/t3like/client-runtime/work-log/presentation.ts": {
       "source": "packages/client-runtime/src/work-log/presentation.ts",
@@ -439,6 +444,11 @@
     },
     "apps/renderer/src/sessions/feed/t3like/components/ChatView.logic.ts": {
       "source": "apps/web/src/components/ChatView.logic.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/filePathDisplay.test.ts": {
+      "source": "apps/web/src/filePathDisplay.test.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },

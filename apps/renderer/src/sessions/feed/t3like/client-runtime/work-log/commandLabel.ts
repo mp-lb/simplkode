@@ -1,3 +1,6 @@
+// Modified from T3 Code: the command's highlight language
+// (commandHighlightLanguage) comes with the command row that highlights it.
+
 type CommandWrapper = "env" | "sudo";
 type CommandProgramContext = "exec" | "shell";
 
@@ -1417,46 +1420,4 @@ function windowsShellScriptIndex(shell: string, tokens: ReadonlyArray<string>): 
     if (!POWERSHELL_FLAGS.has(option)) return null;
   }
   return null;
-}
-
-const POWERSHELL_PROGRAMS = new Set(["powershell", "pwsh"]);
-
-const POWERSHELL_VERBS = new Set(
-  `Add Approve Assert Backup Block Build Checkpoint Clear Close Compare Complete Compress Confirm Connect Convert ConvertFrom ConvertTo Copy Debug Deny Deploy Disable Disconnect Dismount Edit Enable Enter Exit Expand Export Find ForEach Format Get Grant Group Hide Import Initialize Install Invoke Join Limit Lock Measure Merge Mount Move New Open Optimize Out Ping Pop Protect Publish Push Read Receive Redo Register Remove Rename Repair Request Reset Resize Resolve Restart Restore Resume Revoke Save Search Select Send Set Show Skip Sort Split Start Step Stop Submit Suspend Switch Sync Tee Test Trace Unblock Undo Uninstall Unlock Unprotect Unpublish Unregister Update Use Wait Watch Where Write`.split(
-    " ",
-  ),
-);
-
-function isPowerShellCmdlet(word: string): boolean {
-  const cmdlet = /^([A-Z][a-z]+(?:[A-Z][a-z]+)?)-[A-Z][A-Za-z]*$/u.exec(word);
-  return cmdlet !== null && POWERSHELL_VERBS.has(cmdlet[1]!);
-}
-
-export function commandHighlightLanguage(command: string): "powershell" | "shellscript" {
-  const program = /^(?:&\s*)?(?:"([^"]*)"|'([^']*)'|(\S+))/u.exec(command.trim());
-  const name = (program?.[1] ?? program?.[2] ?? program?.[3] ?? "")
-    .split(/[\\/]/u)
-    .at(-1)
-    ?.toLowerCase()
-    .replace(/\.exe$/u, "");
-  if (name && POWERSHELL_PROGRAMS.has(name)) return "powershell";
-  return isPowerShellScript(command) ? "powershell" : "shellscript";
-}
-
-function isPowerShellScript(command: string): boolean {
-  let rest: string | null = command.trim();
-  if (/^&\s*\S/u.test(rest)) return true;
-  for (let segment = 0; rest && segment < MAX_COMMAND_SEGMENTS; segment += 1) {
-    const { firstCommand, remainingCommand } = splitFirstShellCommand(rest);
-    const statement = firstCommand.trim();
-    if (
-      /^\$(?:env|global|local|script):/iu.test(statement) ||
-      /^\$[A-Za-z_]\w*\s+=/u.test(statement) ||
-      isPowerShellCmdlet(statement.match(/^\S+/u)?.[0] ?? "")
-    ) {
-      return true;
-    }
-    rest = remainingCommand;
-  }
-  return false;
 }
