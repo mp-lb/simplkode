@@ -28,7 +28,13 @@ function isJavaScriptReplTool(toolName: string | null | undefined): boolean {
   return toolName === "js" || toolName === "cua_repl.js" || toolName === "node_repl.js";
 }
 
-function dynamicToolSurface(toolName: string | null | undefined, input: unknown) {
+export const COMPUTER_USE_TOOL_SOURCE = {
+  key: "computer-use",
+  name: "Computer Use",
+  kind: "computer",
+} as const;
+
+export function dynamicToolSurface(toolName: string | null | undefined, input: unknown) {
   if (toolName === "cua_repl.js") return "computer" as const;
   const code = asRecord(input)?.code;
   return isJavaScriptReplTool(toolName) &&
@@ -204,7 +210,7 @@ function collectPaths(value: unknown, paths: string[], seen: Set<string>, depth:
   }
 }
 
-function collectToolFilePaths(data: unknown): string[] {
+export function collectToolFilePaths(data: unknown): string[] {
   const paths: string[] = [];
   collectPaths(data, paths, new Set<string>(), 0);
   return paths;
@@ -274,7 +280,7 @@ function toolNameToken(value: string | undefined): string | undefined {
   return trimmed.replace(/[_\s-]/gu, "").toLowerCase();
 }
 
-function classifyToolActivity(input: {
+export function classifyToolActivity(input: {
   readonly itemType?: ToolLifecycleItemType | string | null | undefined;
   readonly requestKind?: string | null | undefined;
   readonly title?: string | undefined;

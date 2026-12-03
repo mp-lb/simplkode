@@ -363,13 +363,29 @@
     "packages/contracts/src/device.test.ts": "Tests devices, which Simplcode removed.",
     "apps/server/src/engine/runs/runOutput.test.ts": "Tests structured output, which Simplcode removed.",
     "packages/contracts/src/composerContext.test.ts": "Tests T3's quote feature and composer context, which only T3's client produced.",
-    "packages/shared/src/composerContextReferences.test.ts": "Tests T3's quote feature and composer context, which only T3's client produced."
+    "packages/shared/src/composerContextReferences.test.ts": "Tests T3's quote feature and composer context, which only T3's client produced.",
+    "packages/client-runtime/src/work-log/presentation.test.ts": "Tests work-log presentation helpers the feed doesn't use yet; presentation.ts is trimmed to the compaction label until the timeline rows need the rest."
   },
   "files": {
     "apps/renderer/src/sessions/feed/t3like/client-runtime/clock.ts": {
       "source": "packages/client-runtime/src/clock.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/client-runtime/work-log/presentation.ts": {
+      "source": "packages/client-runtime/src/work-log/presentation.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/client-runtime/work-log/toolPresentation.test.ts": {
+      "source": "packages/client-runtime/src/work-log/toolPresentation.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/client-runtime/work-log/toolPresentation.ts": {
+      "source": "packages/client-runtime/src/work-log/toolPresentation.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
     },
     "apps/renderer/src/sessions/feed/t3like/components/chat/TimelineRowParts.tsx": {
       "source": "apps/web/src/components/chat/TimelineRowParts.tsx",
@@ -383,6 +399,11 @@
     },
     "apps/renderer/src/sessions/feed/t3like/components/chat/TimelineWorkGroupRows.tsx": {
       "source": "apps/web/src/components/chat/TimelineWorkGroupRows.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/hooks/useIncrementalTimelineEntries.ts": {
+      "source": "apps/web/src/hooks/useIncrementalTimelineEntries.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
@@ -405,6 +426,16 @@
       "source": "apps/web/src/lib/visibleAnimation.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
+    },
+    "apps/renderer/src/sessions/feed/t3like/session-logic.ts": {
+      "source": "apps/web/src/session-logic.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/types.ts": {
+      "source": "apps/web/src/types.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
     },
     "apps/server/scripts/acp-mock-agent.ts": {
       "source": "apps/server/scripts/acp-mock-agent.ts",
@@ -6163,6 +6194,11 @@
     },
     "packages/shared/src/toolOutput.ts": {
       "source": "packages/shared/src/toolOutput.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/shared/src/usageFormat.ts": {
+      "source": "packages/shared/src/usageFormat.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },

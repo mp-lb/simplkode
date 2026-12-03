@@ -1,0 +1,727 @@
+import { msg } from "gt-react";
+import {
+  type ExecutionNode as OrchestrationV2ExecutionNode,
+  type ProjectedTurnItem as OrchestrationV2ProjectedTurnItem,
+  type RunAttempt as OrchestrationV2RunAttempt,
+  type TurnItem as OrchestrationV2TurnItem,
+  type RunId,
+  type ToolActivitySurface,
+  type ToolActivityIcon,
+  type ToolActivitySource,
+} from "@mp-lb/simplcode-contracts";
+import { extractToolActivityPresentation } from "~/client-runtime/work-log/toolPresentation";
+import {
+  classifyToolActivity,
+  collectToolFilePaths,
+  formatReadToolLabel,
+  formatSearchToolLabel,
+} from "@mp-lb/simplcode-shared/toolActivity";
+import { contextCompactionLabel } from "~/client-runtime/work-log/presentation";
+
+import { type ChatMessage } from "./types";
+import { m, type MessageResolver } from "./i18n/messages";
+import * as DateTime from "effect/DateTime";
+import * as Equal from "effect/Equal";
+import { shallow } from "zustand/vanilla/shallow";
+
+export type WorkLogToolLifecycleStatus =
+  | "idle"
+  | "inProgress"
+  | "completed"
+  | "failed"
+  | "declined"
+  | "stopped";
+
+export interface WorkLogEntry {
+  readonly questionAnswer?: import("@mp-lb/simplcode-contracts").UserInputAttachmentAnswerPayload;
+  readonly id: string;
+  readonly createdAt: string;
+  readonly runId?: RunId | null;
+  readonly label: string;
+  readonly detail?: string;
+  readonly command?: string;
+  readonly rawCommand?: string;
+  readonly changedFiles?: ReadonlyArray<string>;
+  readonly tone: "thinking" | "tool" | "info" | "error";
+  readonly toolTitle?: string;
+  readonly toolCallId?: string;
+  readonly viewedImagePath?: string;
+  readonly toolSurface?: ToolActivitySurface;
+  readonly toolIcon?: ToolActivityIcon;
+  readonly toolSource?: ToolActivitySource;
+  readonly sourceActivityKind?: string;
+  readonly taskId?: string;
+  readonly agentRole?: string;
+  readonly toolData?: unknown;
+  readonly requestKind?: string;
+  readonly itemType?: OrchestrationV2TurnItem["type"];
+  readonly toolLifecycleStatus?: WorkLogToolLifecycleStatus;
+  readonly structuredPayload?: OrchestrationV2TurnItem;
+  readonly sourceItemType?: OrchestrationV2TurnItem["type"];
+  readonly projectedItem?: OrchestrationV2ProjectedTurnItem;
+}
+
+export type TimelineAttempt = Pick<
+  OrchestrationV2RunAttempt,
+  "id" | "runId" | "attemptOrdinal" | "rootNodeId" | "status" | "completedAt"
+>;
+
+export type TimelineEntry = (
+  | {
+      readonly id: string;
+      readonly kind: "message";
+      readonly createdAt: string;
+      readonly message: ChatMessage;
+      readonly projectedItem?: OrchestrationV2ProjectedTurnItem;
+    }
+  | {
+      readonly id: string;
+      readonly kind: "work";
+      readonly createdAt: string;
+      readonly entry: WorkLogEntry;
+    }
+  | {
+      readonly id: string;
+      readonly kind: "event";
+      readonly createdAt: string;
+      readonly projectedItem: OrchestrationV2ProjectedTurnItem;
+    }
+) & {
+  readonly attempt?: TimelineAttempt;
+};
+
+const STANDALONE_V2_ITEM_TYPES = new Set<OrchestrationV2ProjectedTurnItem["item"]["type"]>([
+  "handoff",
+  "run_interrupt_request",
+  "run_interrupt_result",
+  "subagent",
+]);
+
+function projectedItemCreatedAt(row: OrchestrationV2ProjectedTurnItem): string {
+  return DateTime.formatIso(row.item.startedAt ?? row.item.updatedAt);
+}
+
+function projectedWorkEntryStatus(
+  item: OrchestrationV2TurnItem,
+): NonNullable<WorkLogEntry["toolLifecycleStatus"]> {
+  switch (item.status) {
+    case "pending":
+    case "running":
+    case "waiting":
+      return "inProgress";
+    case "completed":
+      return "completed";
+    case "idle":
+      return "idle";
+    case "failed":
+      return "failed";
+    case "cancelled":
+    case "interrupted":
+      return "stopped";
+  }
+}
+
+function projectedWorkEntryTone(item: OrchestrationV2TurnItem): WorkLogEntry["tone"] {
+  if (item.type === "error") return "info";
+  if (item.type === "reasoning") return "thinking";
+  switch (item.type) {
+    case "command_execution":
+    case "file_change":
+    case "file_search":
+    case "web_search":
+    case "dynamic_tool":
+    case "subagent":
+    case "user_input_request":
+    case "approval_request":
+      return "tool";
+    default:
+      return "info";
+  }
+}
+
+export function providerErrorPresentation(
+  item: Extract<OrchestrationV2TurnItem, { readonly type: "error" }>,
+  resolve: MessageResolver = m,
+): { readonly label: string; readonly detail: string } {
+  if (item.retry === undefined) {
+    return {
+      label:
+        item.failure.class === "usage_limit"
+          ? resolve(msg("Usage limit reached"))
+          : item.title?.trim() || resolve(msg("Provider error")),
+      detail: item.failure.message,
+    };
+  }
+  const progress =
+    item.retry.maxAttempts === null
+      ? `${item.retry.attempt}`
+      : `${item.retry.attempt}/${item.retry.maxAttempts}`;
+  const counts = { progress, attempt: item.retry.attempt };
+  const label =
+    item.status === "running"
+      ? resolve(msg("Retrying provider ({progress})", { progress }))
+      : item.status === "completed"
+        ? resolve(
+            msg(
+              "{attempt, plural, one {Provider recovered ({progress} retries)} other {Provider recovered ({progress} retries)}}",
+            ),
+            counts,
+          )
+        : item.status === "failed"
+          ? item.failure.class === "usage_limit"
+            ? resolve(
+                msg(
+                  "{attempt, plural, one {Usage limit reached after {progress} retries} other {Usage limit reached after {progress} retries}}",
+                ),
+                counts,
+              )
+            : resolve(
+                msg(
+                  "{attempt, plural, one {Provider error after {progress} retries} other {Provider error after {progress} retries}}",
+                ),
+                counts,
+              )
+          : resolve(msg("Provider retry stopped ({progress})", { progress }));
+  const retryDelay =
+    item.status === "running" && item.retry.retryDelayMs !== null && item.retry.retryDelayMs > 0
+      ? item.retry.retryDelayMs < 1_000
+        ? ` ${resolve(msg("Retrying in {delay}ms.", { delay: item.retry.retryDelayMs }))}`
+        : ` ${resolve(
+            msg("Retrying in {delay}s.", {
+              delay: (item.retry.retryDelayMs / 1_000).toFixed(1).replace(/\.0$/u, ""),
+            }),
+          )}`
+      : "";
+  return {
+    label,
+    detail: `${item.failure.message}${retryDelay}`,
+  };
+}
+
+function projectedWorkEntry(
+  row: OrchestrationV2ProjectedTurnItem,
+  resolve: MessageResolver,
+): WorkLogEntry {
+  const { item } = row;
+  const title = item.title?.trim() || null;
+  const common = {
+    id: item.id,
+    createdAt: projectedItemCreatedAt(row),
+    runId: item.runId,
+    tone: projectedWorkEntryTone(item),
+    itemType: item.type,
+    toolLifecycleStatus: projectedWorkEntryStatus(item),
+    structuredPayload: item,
+    projectedItem: row,
+    ...extractToolActivityPresentation(item),
+  } as const;
+
+  switch (item.type) {
+    case "compaction":
+      return {
+        ...common,
+        label: contextCompactionLabel(item, resolve),
+        sourceActivityKind: "context-compaction",
+        ...(item.summary ? { detail: item.summary } : {}),
+      };
+    case "reasoning":
+      return {
+        ...common,
+        label: title ?? resolve(msg("Thinking", { $context: "status of an agent reasoning" })),
+        ...(item.text ? { detail: item.text } : {}),
+      };
+    case "command_execution":
+      return {
+        ...common,
+        label: title ?? resolve(msg("Ran command")),
+        command: item.input,
+        rawCommand: item.input,
+        toolTitle: title ?? resolve(msg("Command", { $context: "noun, a shell command tool" })),
+        toolData: item,
+      };
+    case "file_change": {
+      return {
+        ...common,
+        label:
+          title ??
+          (item.changes !== undefined && item.changes.length > 1
+            ? resolve(
+                msg("{count, plural, one {Changed {count} file} other {Changed {count} files}}"),
+                { count: item.changes.length },
+              )
+            : resolve(msg("Changed {fileName}", { fileName: item.fileName }))),
+        changedFiles: item.changes?.length
+          ? item.changes.map((change) => change.path)
+          : [item.fileName],
+        toolTitle: title ?? resolve(msg("File change", { $context: "noun, a tool title" })),
+        toolData: item,
+      };
+    }
+    case "file_search":
+      return {
+        ...common,
+        label: title ?? formatSearchToolLabel(item) ?? resolve(msg("Searched files")),
+        ...(item.pattern ? { detail: item.pattern } : {}),
+        toolTitle: title ?? resolve(msg("File search", { $context: "noun, a tool title" })),
+        toolData: item,
+      };
+    case "web_search":
+      return {
+        ...common,
+        label: title ?? resolve(msg("Searched the web")),
+        ...(item.patterns?.length ? { detail: item.patterns.join(", ") } : {}),
+        toolTitle: title ?? resolve(msg("Web search", { $context: "noun, a tool title" })),
+        toolData: item,
+      };
+    case "system_notice":
+      return {
+        ...common,
+        label: item.message,
+        ...(item.level === "info" ? {} : { sourceActivityKind: "runtime.warning" }),
+      };
+    case "error": {
+      const presentation = providerErrorPresentation(item, resolve);
+      return {
+        ...common,
+        ...presentation,
+        ...(item.failure.class === "usage_limit" && item.status !== "completed"
+          ? { sourceActivityKind: "runtime.warning" }
+          : item.retry === undefined
+            ? { sourceActivityKind: "runtime.error" }
+            : {}),
+        toolData: item,
+      };
+    }
+    case "dynamic_tool": {
+      const classified = classifyToolActivity({
+        itemType: "dynamic_tool_call",
+        data: { toolName: item.toolName ?? undefined, input: item.input },
+      });
+      const [readPath] = collectToolFilePaths({ input: item.input });
+      return {
+        ...common,
+        label:
+          title ??
+          (classified === "read"
+            ? formatReadToolLabel(readPath ?? "", 0)
+            : classified === "search"
+              ? (formatSearchToolLabel({ input: item.input }) ??
+                item.toolName ??
+                resolve(msg("Tool call", { $context: "noun" })))
+              : (item.toolName ?? resolve(msg("Tool call", { $context: "noun" })))),
+        toolTitle:
+          title ?? item.toolName ?? resolve(msg("Tool", { $context: "noun, a tool title" })),
+        toolData: { input: item.input, output: item.output },
+      };
+    }
+    case "todo_list": {
+      // Each todo update is a quiet row where the agent wrote it; it opens to every step.
+      const done = item.steps.filter((step) => step.status === "completed").length;
+      const current =
+        item.steps.find((step) => step.status === "running") ??
+        item.steps.find((step) => step.status === "pending");
+      return {
+        ...common,
+        label: current
+          ? resolve(msg("Tasks {done}/{total} · {current}"), {
+              done,
+              total: item.steps.length,
+              current: current.text,
+            })
+          : resolve(msg("Tasks {done}/{total}"), { done, total: item.steps.length }),
+      };
+    }
+    case "approval_request":
+      return {
+        ...common,
+        label: title ?? resolve(msg("Approval requested")),
+        detail: item.prompt ?? item.requestKind,
+        toolData: item,
+      };
+    case "user_input_request":
+      return {
+        ...common,
+        label:
+          title ??
+          (item.questionAnswer
+            ? resolve(msg("Answered questions"))
+            : resolve(msg("Input requested"))),
+        ...(item.questionAnswer ? { questionAnswer: item.questionAnswer } : {}),
+        toolData: item,
+      };
+    default:
+      return {
+        ...common,
+        label: title ?? item.type.replaceAll("_", " "),
+        toolData: item,
+      };
+  }
+}
+
+/** Preserve visibleTurnItems' committed order; interleave client messages by timestamp. */
+export interface TimelineEntriesInput {
+  readonly visibleTurnItems: ReadonlyArray<OrchestrationV2ProjectedTurnItem>;
+  readonly optimisticMessages: ReadonlyArray<ChatMessage>;
+  readonly anchoredMessages?: ReadonlyArray<ChatMessage>;
+  readonly attachmentUrlById?: ReadonlyMap<string, string>;
+  readonly attempts?: ReadonlyArray<OrchestrationV2RunAttempt>;
+  readonly nodes?: ReadonlyArray<OrchestrationV2ExecutionNode>;
+  readonly resolve?: MessageResolver;
+}
+
+export interface TimelineEntriesProjection {
+  readonly input: TimelineEntriesInput;
+  readonly entries: TimelineEntry[];
+}
+
+export function deriveTimelineEntriesFromVisibleTurnItems(
+  input: TimelineEntriesInput,
+): TimelineEntry[] {
+  const committedMessageIds = new Set<string>();
+  const entries: TimelineEntry[] = [];
+  const attemptByRootNodeId = new Map(
+    (input.attempts ?? []).map((attempt) => [attempt.rootNodeId, attempt] as const),
+  );
+  const nodeById = new Map((input.nodes ?? []).map((node) => [node.id, node] as const));
+
+  const resolveAttempt = (item: OrchestrationV2TurnItem): TimelineAttempt | undefined => {
+    if (item.nodeId === null || item.runId === null) return undefined;
+    let nodeId: OrchestrationV2ExecutionNode["id"] | null = item.nodeId;
+    const visited = new Set<OrchestrationV2ExecutionNode["id"]>();
+    while (nodeId !== null && !visited.has(nodeId)) {
+      visited.add(nodeId);
+      const directAttempt = attemptByRootNodeId.get(nodeId);
+      if (directAttempt?.runId === item.runId) return directAttempt;
+      const node = nodeById.get(nodeId);
+      if (node === undefined) return undefined;
+      const rootAttempt = attemptByRootNodeId.get(node.rootNodeId);
+      if (rootAttempt?.runId === item.runId) return rootAttempt;
+      nodeId = node.parentNodeId;
+    }
+    return undefined;
+  };
+
+  // An answer that started a later run stays a normal message at that run's position.
+  const foldedAnswerRunIdByMessageId = new Map<string, OrchestrationV2TurnItem["runId"]>(
+    input.visibleTurnItems.flatMap(({ item }) =>
+      item.type === "user_input_request" && item.questionAnswer
+        ? [[`async-answer:${item.questionAnswer.requestId}`, item.runId] as const]
+        : [],
+    ),
+  );
+  for (const row of input.visibleTurnItems) {
+    const { item } = row;
+    if (item.type === "checkpoint") continue;
+    if (
+      item.type === "user_message" &&
+      item.inputIntent === "queued_turn" &&
+      item.status === "pending"
+    )
+      continue;
+    if (
+      item.type === "user_message" &&
+      foldedAnswerRunIdByMessageId.get(item.messageId) === item.runId
+    )
+      continue;
+    const createdAt = projectedItemCreatedAt(row);
+    const attempt = resolveAttempt(item);
+    const attemptMetadata = attempt === undefined ? {} : { attempt };
+    if (item.type === "notification") {
+      entries.push({
+        id: item.id,
+        kind: "work",
+        createdAt,
+        entry: {
+          id: item.id,
+          createdAt,
+          runId: item.runId,
+          label: item.summary,
+          tone: "info",
+          itemType: item.type,
+          structuredPayload: item,
+          projectedItem: row,
+        },
+        ...attemptMetadata,
+      });
+      continue;
+    }
+    if (item.type === "user_message" || item.type === "assistant_message") {
+      const message: ChatMessage = {
+        id: item.messageId,
+        role: item.type === "user_message" ? "user" : "assistant",
+        text: item.text,
+        ...((item.attachments?.length ?? 0) > 0
+          ? {
+              attachments: (item.attachments ?? []).map((attachment) => {
+                const previewUrl = input.attachmentUrlById?.get(attachment.id);
+                return previewUrl ? { ...attachment, previewUrl } : attachment;
+              }),
+            }
+          : {}),
+        runId: item.runId,
+        streaming: item.type === "assistant_message" && item.streaming,
+        ...(item.type === "user_message"
+          ? {
+              createdBy: item.createdBy,
+              creationSource: item.creationSource,
+              ...(item.senderThreadId !== undefined ? { senderThreadId: item.senderThreadId } : {}),
+            }
+          : {}),
+        createdAt,
+        updatedAt: DateTime.formatIso(item.updatedAt),
+        ...(item.type === "user_message" ? { inputIntent: item.inputIntent } : {}),
+      };
+      committedMessageIds.add(message.id);
+      entries.push({
+        id: message.id,
+        kind: "message",
+        createdAt,
+        message,
+        projectedItem: row,
+        ...attemptMetadata,
+      });
+      continue;
+    }
+
+    if (STANDALONE_V2_ITEM_TYPES.has(item.type)) {
+      entries.push({
+        id: item.id,
+        kind: "event",
+        createdAt,
+        projectedItem: row,
+        ...attemptMetadata,
+      });
+      continue;
+    }
+
+    entries.push({
+      id: item.id,
+      kind: "work",
+      createdAt,
+      entry: projectedWorkEntry(row, input.resolve ?? m),
+      ...attemptMetadata,
+    });
+  }
+
+  const retainedMessageIds = new Set([
+    ...committedMessageIds,
+    ...foldedAnswerRunIdByMessageId.keys(),
+  ]);
+  for (const message of input.anchoredMessages ?? []) {
+    if (retainedMessageIds.has(message.id)) continue;
+    retainedMessageIds.add(message.id);
+    const entry: TimelineEntry = {
+      id: message.id,
+      kind: "message",
+      createdAt: message.createdAt,
+      message,
+    };
+    const insertionIndex = entries.findIndex(
+      (candidate) => candidate.createdAt > message.createdAt,
+    );
+    if (insertionIndex === -1) {
+      entries.push(entry);
+    } else {
+      entries.splice(insertionIndex, 0, entry);
+    }
+  }
+
+  for (const message of input.optimisticMessages) {
+    if (message.inputIntent !== "queued_turn" && !retainedMessageIds.has(message.id)) {
+      retainedMessageIds.add(message.id);
+      entries.push({
+        id: message.id,
+        kind: "message",
+        createdAt: message.createdAt,
+        message,
+      });
+    }
+  }
+
+  return entries;
+}
+
+function streamedTextMetadata(item: OrchestrationV2TurnItem) {
+  if ((item.type === "assistant_message" || item.type === "reasoning") && item.streaming) {
+    const { text: _text, updatedAt: _updatedAt, ...metadata } = item;
+    return metadata;
+  }
+  return null;
+}
+
+export function isStreamingTurnItemTextUpdate(
+  previous: OrchestrationV2ProjectedTurnItem,
+  next: OrchestrationV2ProjectedTurnItem,
+): boolean {
+  const { item: previousItem, ...previousSource } = previous;
+  const { item: nextItem, ...nextSource } = next;
+  const previousMetadata = streamedTextMetadata(previousItem);
+  const nextMetadata = streamedTextMetadata(nextItem);
+  if (
+    previousMetadata === null ||
+    nextMetadata === null ||
+    !shallow(previousSource, nextSource) ||
+    projectedItemCreatedAt(previous) !== projectedItemCreatedAt(next)
+  ) {
+    return false;
+  }
+  // Wire decoding recreates timestamps and attachments; compare only the changed item's metadata.
+  return Equal.equals(previousMetadata, nextMetadata);
+}
+
+/**
+ * A changed tool or work item maps to exactly one entry with the item's id.
+ * Messages and question answers take part in cross-entry dedupe, and anchored
+ * messages are placed by createdAt, so those changes rebuild.
+ */
+function canRederiveInPlace(
+  input: TimelineEntriesInput,
+  previousItem: OrchestrationV2ProjectedTurnItem,
+  item: OrchestrationV2ProjectedTurnItem,
+): boolean {
+  return (
+    item.item.id === previousItem.item.id &&
+    item.item.type === previousItem.item.type &&
+    item.item.type !== "user_message" &&
+    item.item.type !== "assistant_message" &&
+    item.item.type !== "user_input_request" &&
+    ((input.anchoredMessages?.length ?? 0) === 0 ||
+      projectedItemCreatedAt(item) === projectedItemCreatedAt(previousItem))
+  );
+}
+
+function reuseTimelineEntries(
+  input: TimelineEntriesInput,
+  previous: TimelineEntriesProjection,
+): TimelineEntry[] | null {
+  const before = previous.input;
+  if (
+    input.visibleTurnItems.length < before.visibleTurnItems.length ||
+    !shallow(input.optimisticMessages, before.optimisticMessages) ||
+    !shallow(input.anchoredMessages, before.anchoredMessages) ||
+    !shallow(input.attachmentUrlById, before.attachmentUrlById) ||
+    !shallow(input.attempts, before.attempts) ||
+    !shallow(input.nodes, before.nodes) ||
+    input.resolve !== before.resolve
+  ) {
+    return null;
+  }
+  const appended = input.visibleTurnItems.length > before.visibleTurnItems.length;
+  // Keep full projection until committed items interleave and deduplicate anchored/optimistic messages.
+  if (
+    appended &&
+    (input.optimisticMessages.length > 0 || (input.anchoredMessages?.length ?? 0) > 0)
+  ) {
+    return null;
+  }
+  // Answer rows can replace a message already present in the retained prefix.
+  if (
+    appended &&
+    input.visibleTurnItems
+      .slice(before.visibleTurnItems.length)
+      .some(
+        ({ item }) =>
+          (item.type === "user_input_request" && item.questionAnswer !== undefined) ||
+          (item.type === "user_message" && item.messageId.startsWith("async-answer:")),
+      )
+  )
+    return null;
+  const replacements = new Map<
+    OrchestrationV2ProjectedTurnItem,
+    OrchestrationV2ProjectedTurnItem
+  >();
+  const changedItems: OrchestrationV2ProjectedTurnItem[] = [];
+  for (let index = 0; index < before.visibleTurnItems.length; index += 1) {
+    const previousItem = before.visibleTurnItems[index]!;
+    const item = input.visibleTurnItems[index]!;
+    if (item === previousItem) continue;
+    // Reasoning and plan text re-derive below; only assistant text patches the message.
+    if (
+      item.item.type === "assistant_message" &&
+      isStreamingTurnItemTextUpdate(previousItem, item)
+    ) {
+      replacements.set(previousItem, item);
+      continue;
+    }
+    if (!canRederiveInPlace(input, previousItem, item)) return null;
+    changedItems.push(item);
+  }
+  // One batch keeps the attempt/node/plan lookups to a single build.
+  const rederived =
+    changedItems.length === 0
+      ? []
+      : deriveTimelineEntriesFromVisibleTurnItems({
+          ...input,
+          visibleTurnItems: changedItems,
+          optimisticMessages: [],
+          anchoredMessages: [],
+        });
+  if (
+    rederived.length !== changedItems.length ||
+    rederived.some((entry, index) => entry.id !== changedItems[index]!.item.id)
+  ) {
+    return null;
+  }
+  const rederivedEntries = new Map(rederived.map((entry) => [entry.id, entry]));
+  if (replacements.size === 0 && rederivedEntries.size === 0 && !appended) {
+    return previous.entries;
+  }
+  let rederivedCount = 0;
+  const entries = previous.entries.map((entry): TimelineEntry => {
+    const rederivedEntry = rederivedEntries.get(entry.id);
+    if (rederivedEntry !== undefined) {
+      rederivedCount += 1;
+      return rederivedEntry;
+    }
+    const row =
+      entry.kind === "message" && entry.projectedItem !== undefined
+        ? replacements.get(entry.projectedItem)
+        : undefined;
+    if (entry.kind !== "message" || row?.item.type !== "assistant_message") return entry;
+    return {
+      ...entry,
+      projectedItem: row,
+      message: {
+        ...entry.message,
+        text: row.item.text,
+        updatedAt: DateTime.formatIso(row.item.updatedAt),
+      },
+    };
+  });
+  if (rederivedCount !== rederivedEntries.size) return null;
+  if (appended) {
+    entries.push(
+      ...deriveTimelineEntriesFromVisibleTurnItems({
+        ...input,
+        visibleTurnItems: input.visibleTurnItems.slice(before.visibleTurnItems.length),
+      }),
+    );
+  }
+  return entries;
+}
+
+export function deriveTimelineEntriesFromVisibleTurnItemsWithState(
+  input: TimelineEntriesInput,
+  previous: TimelineEntriesProjection | null = null,
+): TimelineEntriesProjection {
+  const reused = previous === null ? null : reuseTimelineEntries(input, previous);
+  if (reused !== null) return { input, entries: reused };
+  const entries = deriveTimelineEntriesFromVisibleTurnItems(input);
+  if (previous === null || !shallow(input.attachmentUrlById, previous.input.attachmentUrlById)) {
+    return { input, entries };
+  }
+  const previousMessages = new Map(
+    previous.entries.flatMap((entry) =>
+      entry.kind === "message" ? [[entry.id, entry] as const] : [],
+    ),
+  );
+  return {
+    input,
+    entries: entries.map((entry) => {
+      if (entry.kind !== "message" || entry.projectedItem === undefined) return entry;
+      const before = previousMessages.get(entry.id);
+      if (before?.projectedItem !== entry.projectedItem) return entry;
+      return before.attempt === entry.attempt ? before : { ...entry, message: before.message };
+    }),
+  };
+}

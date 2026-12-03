@@ -16,6 +16,10 @@ export default defineConfig({
         import.meta.dirname,
         "./src/sessions/feed/t3like/i18n/gtReact.tsx"
       ),
+      "gt-i18n": resolve(
+        import.meta.dirname,
+        "./src/sessions/feed/t3like/i18n/gtI18n.ts"
+      ),
     },
   },
 })

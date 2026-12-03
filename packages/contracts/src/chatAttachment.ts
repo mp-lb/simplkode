@@ -180,7 +180,7 @@ const ChatUnknownAttachment = Schema.Struct({
   mimeType: TrimmedNonEmptyString.check(Schema.isMaxLength(100)),
   sizeBytes: NonNegativeInt,
 });
-type ChatUnknownAttachment = typeof ChatUnknownAttachment.Type;
+export type ChatUnknownAttachment = typeof ChatUnknownAttachment.Type;
 
 export const ChatAttachment = Schema.Union([
   ChatImageAttachment,

@@ -92,7 +92,7 @@ const ToolActivityNativeAppReference = Schema.Union([
     displayName: TrimmedNonEmptyStringSchema.check(Schema.isMaxLength(160)),
   }),
 ]);
-type ToolActivityNativeAppReference = typeof ToolActivityNativeAppReference.Type;
+export type ToolActivityNativeAppReference = typeof ToolActivityNativeAppReference.Type;
 
 export const ToolActivityIcon = Schema.Union([
   Schema.TaggedStruct("website", {

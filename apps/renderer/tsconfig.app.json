@@ -14,7 +14,9 @@
       "@/*": ["./src/*"],
       // Files ported from T3 Code's web app keep its paths (see the feed).
       "~/*": ["./src/sessions/feed/t3like/*"],
-      "gt-react": ["./src/sessions/feed/t3like/i18n/gtReact.tsx"]
+      "gt-react": ["./src/sessions/feed/t3like/i18n/gtReact.tsx"],
+      "gt-i18n": ["./src/sessions/feed/t3like/i18n/gtI18n.ts"],
+      "gt-i18n/types": ["./src/sessions/feed/t3like/i18n/gtI18n.ts"]
     }
   },
   "include": ["src"]

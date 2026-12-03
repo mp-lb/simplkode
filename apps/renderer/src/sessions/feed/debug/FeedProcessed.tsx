@@ -1,10 +1,11 @@
 import type { FeedProps } from "../FeedProps"
-import { toTimelineRows } from "../t3like/rows/toTimelineRows"
-import { DebugLog } from "./DebugLog"
+import { useFeedState } from "../t3like/useFeedState"
+import { TimelineEntryLogs } from "./TimelineEntryLogs"
 
-/** Debug view: the rows the T3-like feed builds from the transcript. */
+/** Debug view: T3's timeline entries, built from the feed data. */
 export function FeedProcessed({ transcript }: FeedProps) {
-  return toTimelineRows(transcript).map((row) => (
-    <DebugLog key={row.id} label={`${row.kind} ${row.id}`} value={row} />
-  ))
+  const feed = useFeedState(transcript.session.id)
+  if (feed === null) return null
+
+  return <TimelineEntryLogs sessionId={transcript.session.id} feed={feed} />
 }

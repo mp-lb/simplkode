@@ -13,12 +13,16 @@ export default mergeConfig(
     resolve: {
       alias: {
         "@": resolve(import.meta.dirname, "./src"),
-      // Files ported from T3 Code's web app keep its paths (see the feed).
-      "~": resolve(import.meta.dirname, "./src/sessions/feed/t3like"),
-      "gt-react": resolve(
-        import.meta.dirname,
-        "./src/sessions/feed/t3like/i18n/gtReact.tsx"
-      ),
+        // Files ported from T3 Code's web app keep its paths (see the feed).
+        "~": resolve(import.meta.dirname, "./src/sessions/feed/t3like"),
+        "gt-react": resolve(
+          import.meta.dirname,
+          "./src/sessions/feed/t3like/i18n/gtReact.tsx"
+        ),
+        "gt-i18n": resolve(
+          import.meta.dirname,
+          "./src/sessions/feed/t3like/i18n/gtI18n.ts"
+        ),
       },
     },
   })
