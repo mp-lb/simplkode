@@ -1,58 +1,54 @@
-import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
-import { ChevronDown } from "lucide-react"
+import type { Session } from "@mp-lb/simplcode-sessions"
+import { useState, type ReactNode } from "react"
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import { SidebarGroup, SidebarMenu } from "@/components/ui/sidebar"
+import { SectionHeading } from "./SectionHeading"
 
 /**
  * While filtering, a shortcut to the chats that need attention but the
- * filter hides. A row says how many and opens a menu of them; picking one
- * opens it and closes the menu, and the filter stays as it was. The sidebar
- * leaves it out when there are none.
+ * filter hides. Its heading looks like a section's, and opens the chats over
+ * the sidebar as the same rows, at the same width; picking one opens it and
+ * closes the list, and the filter stays as it was. The sidebar leaves it out
+ * when there are none.
  */
 export function FilteredInbox({
   attention,
-  onSelect,
+  renderRow,
 }: {
   /** The hidden chats that need attention; never empty. */
   attention: ReadonlyArray<Session>
-  onSelect: (id: SessionId) => void
+  /** A chat's row; `close` closes the list, for once it's picked. */
+  renderRow: (session: Session, close: () => void) => ReactNode
 }) {
+  const [open, setOpen] = useState(false)
+
   return (
-    <div className="border-b">
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <button
-              type="button"
-              className="flex w-full items-center gap-1.5 px-3 py-1.5 text-left text-xs text-muted-foreground hover:bg-muted/50 aria-expanded:bg-muted/50"
-            />
-          }
+    <SidebarGroup className="py-1">
+      <Popover open={open} onOpenChange={setOpen}>
+        <SectionHeading
+          title="Needs attention"
+          count={attention.length}
+          alert
+          open={open}
+          trigger={<PopoverTrigger />}
+        />
+        {/* As wide as the heading, which is as wide as a section's rows. */}
+        <PopoverContent
+          align="start"
+          sideOffset={0}
+          className="w-(--anchor-width) bg-background p-0"
         >
-          <span className="flex-1">Needs attention</span>
-          <span className="text-sidebar-foreground tabular-nums">
-            {attention.length}
-          </span>
-          <span
-            aria-label="Something needs attention"
-            className="size-1.5 rounded-full bg-primary"
-          />
-          <ChevronDown className="size-3.5" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-60">
-          {attention.map((session) => (
-            <DropdownMenuItem
-              key={session.id}
-              onClick={() => onSelect(session.id)}
-            >
-              <span className="min-w-0 flex-1 truncate">{session.title}</span>
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+          <SidebarMenu>
+            {attention.map((session) =>
+              renderRow(session, () => setOpen(false))
+            )}
+          </SidebarMenu>
+        </PopoverContent>
+      </Popover>
+    </SidebarGroup>
   )
 }

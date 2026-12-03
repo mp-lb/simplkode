@@ -1,6 +1,6 @@
 import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
-import { useEffect, useLayoutEffect, useRef } from "react"
+import { useEffect, useLayoutEffect, useRef, type ComponentProps } from "react"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Sidebar, SidebarContent } from "@/components/ui/sidebar"
 import { useRepos } from "../../repos/useRepos"
@@ -347,6 +347,23 @@ export function SessionSidebar({
 
   const pinDrag = usePinDrag(sections.pinned, labels)
 
+  const renderRow = (
+    session: Session,
+    row: Pick<ComponentProps<typeof SessionRow>, "onSelect" | "drag">
+  ) => (
+    <SessionRow
+      key={session.id}
+      {...row}
+      session={session}
+      hasDraft={replyDrafts.has(session.id)}
+      onArchive={() => archiveSession(session.id)}
+      labels={labels.get(session.id)}
+      repos={sessionRowRepos(labels.get(session.id), reposById)}
+      now={now}
+      selected={session.id === selectedId}
+    />
+  )
+
   const renderSection = ({ id, title }: { id: SectionId; title: string }) => (
     <SidebarSection
       key={id}
@@ -379,11 +396,11 @@ export function SessionSidebar({
             />
           ))
         : null}
-      {sections[id].map((session) => (
-        <SessionRow
-          key={session.id}
+      {sections[id].map((session) =>
+        renderRow(session, {
+          onSelect: () => onSelect(session.id),
           // Only pinned chats are in an order of the user's choosing.
-          {...(id === "pinned"
+          ...(id === "pinned"
             ? {
                 drag: {
                   props: pinDrag.rowProps(session.id),
@@ -392,17 +409,9 @@ export function SessionSidebar({
                   dragged: pinDrag.dragging === session.id,
                 },
               }
-            : {})}
-          session={session}
-          hasDraft={replyDrafts.has(session.id)}
-          onArchive={() => archiveSession(session.id)}
-          labels={labels.get(session.id)}
-          repos={sessionRowRepos(labels.get(session.id), reposById)}
-          now={now}
-          selected={session.id === selectedId}
-          onSelect={() => onSelect(session.id)}
-        />
-      ))}
+            : {}),
+        })
+      )}
     </SidebarSection>
   )
 
@@ -426,7 +435,17 @@ export function SessionSidebar({
         {/* While filtering, chats needing attention that the filter hides
             stay one click away. */}
         {hiddenAttention.length > 0 ? (
-          <FilteredInbox attention={hiddenAttention} onSelect={onSelect} />
+          <FilteredInbox
+            attention={hiddenAttention}
+            renderRow={(session, close) =>
+              renderRow(session, {
+                onSelect: () => {
+                  close()
+                  onSelect(session.id)
+                },
+              })
+            }
+          />
         ) : null}
         <ScrollArea className="min-h-0 flex-1">
           {/* At least as tall as the sidebar, so archived can sit at its
