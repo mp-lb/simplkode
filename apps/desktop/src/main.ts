@@ -17,6 +17,7 @@ import { applyDevIdentity } from "./devBuild/applyDevIdentity";
 import { buildInfoArgument } from "./devBuild/buildInfoArgument";
 import { readBuildInfo } from "./devBuild/readBuildInfo";
 import { registerBackend } from "./backend/registerBackend";
+import { registerFolders } from "./folders/registerFolders";
 import { registerTitleBarColors } from "./registerTitleBarColors";
 import { titleBarOptions } from "./titleBar";
 import { isAppUrl } from "./isAppUrl";
@@ -106,6 +107,7 @@ void app.whenReady().then(async () => {
 
   await registerBackend();
   registerTitleBarColors();
+  registerFolders();
 
   mainWindow = createMainWindow();
   keepWindowAvailable(app, mainWindow, nativeAutoUpdater);

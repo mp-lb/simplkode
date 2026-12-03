@@ -1,19 +1,22 @@
 import type { Repo } from "@mp-lb/simplcode-app"
-import { FolderTree, GitBranchPlus } from "lucide-react"
+import { Folder, FolderTree, GitBranchPlus, Globe } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { getDesktop } from "../getDesktop"
+import { displayRemoteUrl } from "./displayRemoteUrl"
+import { RepoDetail } from "./RepoDetail"
 
 /**
- * One repo as a card; clicking anywhere on it opens its editor, and its
- * buttons create a worktree or show its worktrees. Its tag area
+ * One repo as a card; clicking anywhere on it opens its editor. Its folder
+ * and remote open in the file manager and browser, and its buttons create
+ * a worktree or show its worktrees. Its tag area
  * always has room for three rows of tags (three 20px badges and two 4px
  * gaps), tags or not, and grows past that; the grid it sits in stretches
  * the other cards in its row to match.
@@ -45,7 +48,24 @@ export function RepoCard({
             {repo.slug}
           </button>
         </CardTitle>
-        <CardDescription className="truncate">{repo.localPath}</CardDescription>
+        <ul aria-label={`About ${repo.slug}`} className="flex flex-col gap-1">
+          <RepoDetail
+            icon={Folder}
+            text={repo.localPath}
+            title="Open folder"
+            copyText={repo.localPath}
+            copyLabel="Copy path"
+            onOpen={() => void getDesktop()?.folders.open(repo.localPath)}
+          />
+          <RepoDetail
+            icon={Globe}
+            text={displayRemoteUrl(repo.remoteUrl)}
+            title="Open in browser"
+            copyText={repo.remoteUrl}
+            copyLabel="Copy URL"
+            href={repo.remoteUrl}
+          />
+        </ul>
       </CardHeader>
       <CardContent className="flex-1">
         <ul

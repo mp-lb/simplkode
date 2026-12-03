@@ -4,7 +4,8 @@ import type { DesktopBridge } from "../DesktopBridge"
 /**
  * Stands in for the desktop preload when the renderer runs in a plain browser
  * during development: it talks to the server Zap runs (`server` service) and
- * signs in with the shared dev token. Updates and window buttons do nothing.
+ * signs in with the shared dev token. Updates, window buttons and opening
+ * folders do nothing.
  */
 export const createBrowserDevBridge = (input: {
   httpBaseUrl: string
@@ -37,6 +38,7 @@ export const createBrowserDevBridge = (input: {
       getStatus: async () => null,
       onStatus: () => () => undefined,
     },
+    folders: { open: async () => false },
     titleBar: { setColors: () => undefined },
   }
 }
