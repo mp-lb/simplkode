@@ -66,6 +66,16 @@ export const shortcuts = {
     area: "chats",
     bindings: { pro: { keys: "mod+k" } },
   },
+  firstChat: {
+    description: "First chat",
+    area: "chats",
+    bindings: { pro: { keys: "mod+bracketleft" } },
+  },
+  lastChat: {
+    description: "Last chat",
+    area: "chats",
+    bindings: { pro: { keys: "mod+bracketright" } },
+  },
   nextSection: {
     description: "Next section",
     area: "chats",

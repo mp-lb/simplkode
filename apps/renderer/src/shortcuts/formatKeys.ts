@@ -8,6 +8,8 @@ const names: Record<string, { mac: string; other: string }> = {
   meta: { mac: "⌘", other: "Meta" },
   slash: { mac: "/", other: "/" },
   comma: { mac: ",", other: "," },
+  bracketleft: { mac: "[", other: "[" },
+  bracketright: { mac: "]", other: "]" },
   enter: { mac: "↵", other: "Enter" },
   escape: { mac: "Esc", other: "Esc" },
   tab: { mac: "Tab", other: "Tab" },

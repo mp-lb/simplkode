@@ -66,9 +66,10 @@ const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
  * (pinned, drafts, idle, working, snoozed and archived). New chats start
  * from the toolbar. Empty sections other than idle
  * hide. While it has focus, j and k move between chats, Tab between
- * sections, mod+l collapses the selected chat's section (and opens it again), and mod+e archives the selected chat (or deletes the selected draft). Moving
- * into a collapsed section shows it while a chat in it is selected;
- * collapsing the selected chat's section deselects it, for a new chat.
+ * sections, mod+l collapses the selected chat's section (and opens it again), and mod+e archives the selected chat (or deletes the selected draft). The
+ * keys skip collapsed sections, so a long one like Archived never opens by
+ * accident; collapsing the selected chat's section deselects it, for a new
+ * chat.
  */
 export function SessionSidebar({
   selectedId,
@@ -225,9 +226,12 @@ export function SessionSidebar({
     if (rows(last.section).includes(last.chat)) select(last.chat)
   }
 
-  // Every chat in sidebar order, collapsed sections included: moving into one
-  // shows it until the selection moves out.
-  const listed = () => shown.flatMap(({ id }) => rows(id))
+  // The sections the keys move through: open ones, so stepping never opens
+  // a collapsed one (Archived can hold hundreds of chats).
+  const openShown = () => shown.filter(({ id }) => isOpen(id))
+
+  // Every chat in an open section, in sidebar order.
+  const listed = () => openShown().flatMap(({ id }) => rows(id))
 
   const select = (id: string) =>
     id.startsWith("draft:") ? onSelectDraft(id) : onSelect(id as SessionId)
@@ -289,9 +293,16 @@ export function SessionSidebar({
       const next = stepChat(listed(), selected, step)
       if (next) selectByKey(next)
     },
+    jumpChat: (end) => {
+      const ids = listed()
+      const target = end === "first" ? ids[0] : ids.at(-1)
+      if (target) selectByKey(target)
+    },
     stepSection: (step) => {
       const target = stepSection(
-        shown.filter(({ id }) => rows(id).length > 0).map(({ id }) => id),
+        openShown()
+          .filter(({ id }) => rows(id).length > 0)
+          .map(({ id }) => id),
         sectionOf(selected),
         step
       )
