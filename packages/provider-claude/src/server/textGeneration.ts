@@ -3,6 +3,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
+import { parseJsonReply } from "./parseJsonReply.ts";
 import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
@@ -46,11 +47,13 @@ const IMAGES_UNSUPPORTED =
   /image[^\n]*(?:not support|unsupported)|(?:not support|unsupported)[^\n]*image/i;
 
 const ClaudeOutputEnvelope = Schema.Struct({
-  structured_output: Schema.Unknown,
+  structured_output: Schema.optionalKey(Schema.Unknown),
+  result: Schema.optionalKey(Schema.String),
 });
 const ClaudeOutputMessage = Schema.Struct({
   type: Schema.String,
   structured_output: Schema.optionalKey(Schema.Unknown),
+  result: Schema.optionalKey(Schema.String),
 });
 const isClaudeOutputEnvelope = Schema.is(ClaudeOutputEnvelope);
 
@@ -197,6 +200,15 @@ export const makeClaudeTextGeneration = Effect.fn("makeClaudeTextGeneration")(fu
       jsonSchema ?? toJsonSchemaObject(outputSchemaJson),
       "Failed to encode structured output schema.",
     );
+    // Simplcode: a one-off JSON question (the organizer, asked as the user
+    // types) has to be quick. Claude Code's structured output costs extra
+    // model turns, and thinking adds more, so unless the model selection
+    // says otherwise it runs at low effort without thinking, and the reply
+    // is read as plain JSON (the caller validates it).
+    const quickJson = operation === "generateJson";
+    const requestPrompt = quickJson
+      ? `${prompt}\n\nReply with only a JSON value matching this JSON Schema, and no other text:\n${jsonSchemaStr}`
+      : prompt;
     const caps = getClaudeCatalogModelCapabilities(catalog, resolvedModelSelection.model);
     const descriptors = getProviderOptionDescriptors({
       caps,
@@ -237,7 +249,11 @@ export const makeClaudeTextGeneration = Effect.fn("makeClaudeTextGeneration")(fu
     const settings = {
       ...launchArgSettings,
       disableAllHooks: true,
-      ...(typeof thinking === "boolean" ? { alwaysThinkingEnabled: thinking } : {}),
+      ...(typeof thinking === "boolean"
+        ? { alwaysThinkingEnabled: thinking }
+        : quickJson
+          ? { alwaysThinkingEnabled: false }
+          : {}),
       ...(fastMode ? { fastMode: true } : {}),
       ...(typeof ultracode === "boolean" ? { ultracode } : {}),
     };
@@ -256,7 +272,7 @@ export const makeClaudeTextGeneration = Effect.fn("makeClaudeTextGeneration")(fu
             operation,
             {
               type: "user",
-              message: { role: "user", content: [{ type: "text", text: prompt }, ...imageBlocks] },
+              message: { role: "user", content: [{ type: "text", text: requestPrompt }, ...imageBlocks] },
             },
             "Failed to encode Claude CLI input.",
           )}\n`
@@ -267,7 +283,7 @@ export const makeClaudeTextGeneration = Effect.fn("makeClaudeTextGeneration")(fu
       withImages: boolean,
     ) {
       const streamJson = withImages && imageStdin !== undefined;
-      const stdin = streamJson ? imageStdin : prompt;
+      const stdin = streamJson ? imageStdin : requestPrompt;
       const managedMcpConfig = yield* hasClaudeManagedMcpConfig();
       const spawnCommand = yield* resolveSpawnCommand(
         claudeSettings.binaryPath || "claude",
@@ -276,11 +292,10 @@ export const makeClaudeTextGeneration = Effect.fn("makeClaudeTextGeneration")(fu
           ...(streamJson
             ? ["--input-format", "stream-json", "--output-format", "stream-json", "--verbose"]
             : ["--output-format", "json"]),
-          "--json-schema",
-          jsonSchemaStr,
+          ...(quickJson ? [] : ["--json-schema", jsonSchemaStr]),
           "--model",
           apiModelId,
-          ...(cliEffort ? ["--effort", cliEffort] : []),
+          ...(cliEffort ? ["--effort", cliEffort] : quickJson ? ["--effort", "low"] : []),
           "--settings",
           settingsJson,
           "--tools",
@@ -405,7 +420,9 @@ export const makeClaudeTextGeneration = Effect.fn("makeClaudeTextGeneration")(fu
       : output.findLast((message) => message.type === "result");
 
     const decodeOutput = Schema.decodeEffect(outputSchemaJson);
-    return yield* decodeOutput(envelope?.structured_output).pipe(
+    return yield* decodeOutput(
+      quickJson ? parseJsonReply(envelope?.result) : envelope?.structured_output,
+    ).pipe(
       Effect.catchTags({
         SchemaError: (cause) =>
           Effect.fail(

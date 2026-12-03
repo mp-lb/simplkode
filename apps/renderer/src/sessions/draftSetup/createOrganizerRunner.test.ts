@@ -33,6 +33,7 @@ const setup = () => {
     onAnswer: (picks) => answers.push(picks.label),
     onFailure: (reason) => failures.push(reason),
     onBusyChange: (b) => busy.push(b),
+    delayMs: 1000,
   })
 
   return { runner, calls, answers, failures, busy }
@@ -44,7 +45,7 @@ beforeEach(() => vi.useFakeTimers())
 afterEach(() => vi.useRealTimers())
 
 describe("createOrganizerRunner", () => {
-  it("waits a second after the last change", async () => {
+  it("waits for the delay after the last change", async () => {
     const { runner, calls } = setup()
     runner.update(request("f"))
     await vi.advanceTimersByTimeAsync(600)

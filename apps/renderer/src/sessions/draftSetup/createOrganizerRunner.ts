@@ -3,11 +3,11 @@ import type { OrganizerOutcome } from "./OrganizerOutcome"
 import type { OrganizerRequest } from "./OrganizerRequest"
 
 // The organizer runs once the message has been still this long.
-const DELAY_MS = 1000
+const DELAY_MS = 700
 
 /**
- * Runs the organizer as a message is written: a second after the last
- * change, one call at a time. A change made during a call runs it again
+ * Runs the organizer as a message is written: 0.7 seconds after the
+ * last change, one call at a time. A change made during a call runs it again
  * once that call ends. Every answer is passed on (the user's fields are
  * protected where it's applied), even one for an older message.
  *
