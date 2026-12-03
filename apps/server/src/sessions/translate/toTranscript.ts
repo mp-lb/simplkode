@@ -12,6 +12,7 @@ import * as DateTime from "effect/DateTime";
 import { busyStatuses } from "./busyStatuses.ts";
 import { runtimeModeToAccess } from "./runtimeModeToAccess.ts";
 import { toEntry } from "./toEntry.ts";
+import { toLastMessagedAt } from "./toLastMessagedAt.ts";
 import { toModelChoice } from "./toModelChoice.ts";
 import { toPendingRequests } from "./toPendingRequests.ts";
 import { toQueue } from "./toQueue.ts";
@@ -64,6 +65,7 @@ export const toTranscript = (
       lastReplyAt: latestRun?.completedAt
         ? DateTime.formatIso(latestRun.completedAt)
         : null,
+      lastMessagedAt: toLastMessagedAt(projection.messages),
       createdAt: DateTime.formatIso(thread.createdAt),
       updatedAt: DateTime.formatIso(thread.updatedAt),
     },

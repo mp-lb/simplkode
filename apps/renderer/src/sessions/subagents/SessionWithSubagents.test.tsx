@@ -29,6 +29,7 @@ const transcript = (
   session: {
     id,
     lastReplyAt: null,
+    lastMessagedAt: null,
     title,
     status: "idle",
     model: { provider: ProviderId.make("claude"), model: "claude-opus-5-5" },

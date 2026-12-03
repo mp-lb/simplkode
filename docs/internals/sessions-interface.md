@@ -165,7 +165,7 @@ Everything about chats lives in one data folder: `~/Documents/Simplcode` for the
 - Logs, caches, settings and secrets stay in the server's home in the app's config folder: they're the machine's, not the chats'.
 - Don't sync the data folder with a cloud sync tool while the app runs: a live SQLite file can be corrupted that way.
 
-Sessions report `lastReplyAt`: when the agent last finished a turn (its latest run's end), for clients that track what the user has read.
+Sessions report `lastReplyAt`: when the agent last finished a turn (its latest run's end), for clients that track what the user has read. They also report `lastMessagedAt`: when the user last sent a message of their own (not a wake, or an agent's message in the user's role), or null if never. The app sorts its sidebar by when the user last interacted with a chat: `lastMessagedAt`, falling back to `createdAt`.
 
 ## Importing
 

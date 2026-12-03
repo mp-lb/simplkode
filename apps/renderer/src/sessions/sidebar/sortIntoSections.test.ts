@@ -10,8 +10,16 @@ const session = (
   id: string,
   status: Session["status"] = "idle",
   lastReplyAt: string | null = null,
-  createdAt = "2026-11-30T00:00:00.000Z"
-) => ({ id: id as SessionId, status, lastReplyAt, createdAt }) as Session
+  createdAt = "2026-11-30T00:00:00.000Z",
+  lastMessagedAt: string | null = null
+) =>
+  ({
+    id: id as SessionId,
+    status,
+    lastReplyAt,
+    lastMessagedAt,
+    createdAt,
+  }) as Session
 
 const label = (
   id: string,
@@ -187,5 +195,31 @@ describe("nextWake", () => {
     )
 
     expect(ids(sections.idle)).toEqual(["new", "old"])
+  })
+
+  it("puts the chats last messaged first, falling back to when they were made", () => {
+    const sections = sortIntoSections(
+      [
+        session("new", "idle", null, "2026-11-29T00:00:00.000Z"),
+        session(
+          "messaged",
+          "idle",
+          // An agent's later reply doesn't count.
+          "2026-11-30T11:00:00.000Z",
+          "2026-11-01T00:00:00.000Z",
+          "2026-11-29T12:00:00.000Z"
+        ),
+        session(
+          "old",
+          "idle",
+          "2026-11-30T11:00:00.000Z",
+          "2026-11-02T00:00:00.000Z"
+        ),
+      ],
+      new Map(),
+      now
+    )
+
+    expect(ids(sections.idle)).toEqual(["messaged", "new", "old"])
   })
 })

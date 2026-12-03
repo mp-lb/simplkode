@@ -23,6 +23,8 @@ export const Session = Schema.Struct({
   takesMessages: Schema.Boolean,
   /** When the agent last finished a turn (replied, asked, or stopped), or null if it never has. */
   lastReplyAt: Schema.NullOr(Schema.String),
+  /** When the user last sent it a message (not a wake or an agent's), or null if they never have. */
+  lastMessagedAt: Schema.NullOr(Schema.String),
   createdAt: Schema.String,
   updatedAt: Schema.String,
 });

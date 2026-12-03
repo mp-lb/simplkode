@@ -1,6 +1,7 @@
 import type { SessionLabels } from "@mp-lb/simplcode-app"
 import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
 import { isSnoozed } from "./isSnoozed"
+import { lastInteractedAt } from "./lastInteractedAt"
 import type { SectionId } from "./SectionId"
 
 type Sections = Record<SectionId, ReadonlyArray<Session>>
@@ -10,8 +11,9 @@ type Sections = Record<SectionId, ReadonlyArray<Session>>
  * while their worktrees are being removed or couldn't be), then snoozed,
  * pinned, working (the agent is running), and the rest are idle, including
  * those that need the user. Pinned sessions are in the order the user put
- * them in, snoozed ones wake soonest first, and the rest are newest first by
- * when they were made, so replies and reading don't reshuffle them; in idle,
+ * them in, snoozed ones wake soonest first, and the rest are by when the user
+ * last interacted with them, latest first, so replies and reading don't
+ * reshuffle them; in idle,
  * sessions waiting on the user come first. Unread ones stay in place: reading
  * one mustn't move it from under j and k.
  */
@@ -52,9 +54,9 @@ export function sortIntoSections(
     sections[section].push(session)
   }
 
-  // Newest first by when they were made, so a reply doesn't move a chat.
+  // Latest interacted with first; an agent's reply doesn't move a chat.
   const newest = (a: Session, b: Session) =>
-    (b.createdAt ?? "").localeCompare(a.createdAt ?? "")
+    lastInteractedAt(b).localeCompare(lastInteractedAt(a))
 
   // Chats waiting on the user come first; only answering moves them.
   const waiting = (session: Session) => (session.status === "waiting" ? 0 : 1)

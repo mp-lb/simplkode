@@ -22,6 +22,9 @@ export const toSession = (thread: ThreadShell): Session => ({
   lastReplyAt: thread.latestRunCompletedAt
     ? DateTime.formatIso(thread.latestRunCompletedAt)
     : null,
+  lastMessagedAt: thread.latestUserAuthoredMessageAt
+    ? DateTime.formatIso(thread.latestUserAuthoredMessageAt)
+    : null,
   createdAt: DateTime.formatIso(thread.createdAt),
   updatedAt: DateTime.formatIso(thread.updatedAt),
 });
