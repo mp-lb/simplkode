@@ -7,6 +7,7 @@ const values = {
   localPath: "~/Work/app",
   remoteUrl: "https://github.com/acme/app",
   tags: [],
+  setupCommand: "",
 }
 
 const repo: Repo = {
@@ -26,7 +27,13 @@ describe("repoFormProblems", () => {
     expect(
       Object.keys(
         repoFormProblems(
-          { slug: " ", localPath: "", remoteUrl: "", tags: [] },
+          {
+            slug: " ",
+            localPath: "",
+            remoteUrl: "",
+            tags: [],
+            setupCommand: "",
+          },
           null,
           []
         )

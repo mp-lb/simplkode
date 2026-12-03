@@ -39,5 +39,5 @@ export function useSaveDraft() {
     pending.current = null
   }, [])
 
-  return { schedule, cancel }
+  return { schedule, flush, cancel }
 }

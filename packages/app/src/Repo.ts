@@ -21,6 +21,13 @@ export const RepoContent = Schema.Struct({
   ),
   /** The user's tags for it, in the order added, following the same rules as a session's. */
   tags: Schema.Array(Tag),
+  /**
+   * Shell text run in each new worktree of it before a session's agent
+   * starts, such as `pnpm install`; empty for none. Left out, it's empty.
+   */
+  setupCommand: Schema.String.pipe(
+    Schema.withDecodingDefault(Effect.succeed("")),
+  ),
 });
 export type RepoContent = typeof RepoContent.Type;
 

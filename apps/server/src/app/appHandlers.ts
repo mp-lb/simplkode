@@ -1,5 +1,7 @@
 import { AppRpcs } from "@mp-lb/simplcode-app";
 import * as Effect from "effect/Effect";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
+import * as Stream from "effect/Stream";
 import { findT3Chats } from "../importers/t3/findT3Chats.ts";
 import type { DraftsStore } from "./makeDrafts.ts";
 import type { AppSettingsStore } from "./makeAppSettings.ts";
@@ -17,6 +19,8 @@ export const appHandlers = (deps: {
   readonly drafts: DraftsStore;
   readonly repos: ReposStore;
   readonly settings: AppSettingsStore;
+  /** Runs the user's commands, such as repos' setup commands. */
+  readonly spawner: ChildProcessSpawner.ChildProcessSpawner["Service"];
 }) =>
   AppRpcs.of({
     labels: () => deps.labels.changes,
@@ -28,16 +32,23 @@ export const appHandlers = (deps: {
     setTags: ({ id, tags }) => deps.labels.setTags(id, tags),
     setRepos: ({ id, repos }) => deps.labels.setRepos(id, repos),
     prepareSessionRepos: ({ repoIds, worktrees }) =>
-      Effect.gen(function* () {
-        const repos = yield* deps.repos.get;
-        const { worktreesFolder } = yield* deps.settings.get;
-        return yield* prepareSessionRepos({
-          repos,
-          repoIds,
-          worktrees,
-          worktreesFolder,
-        });
-      }),
+      Stream.unwrap(
+        Effect.gen(function* () {
+          const repos = yield* deps.repos.get;
+          const { worktreesFolder } = yield* deps.settings.get;
+          return prepareSessionRepos({
+            repos,
+            repoIds,
+            worktrees,
+            worktreesFolder,
+          });
+        }),
+      ).pipe(
+        Stream.provideService(
+          ChildProcessSpawner.ChildProcessSpawner,
+          deps.spawner,
+        ),
+      ),
     renameTag: ({ from, to }) => deps.labels.renameTag(from, to),
     setNotes: ({ id, notes }) => deps.labels.setNotes(id, notes),
     drafts: () => deps.drafts.changes,

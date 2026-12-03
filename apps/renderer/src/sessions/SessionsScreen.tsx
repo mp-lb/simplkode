@@ -5,6 +5,7 @@ import { ResizableSidebarLayout } from "../layout/ResizableSidebarLayout"
 import { GlobalShortcuts } from "../shortcuts/GlobalShortcuts"
 import { DraftsProvider } from "./drafts/DraftsProvider"
 import { focusChatOnClick } from "./focusChatOnClick"
+import { KickoffProvider } from "./kickoff/KickoffProvider"
 import { NewSessionView } from "./NewSessionView"
 import { SessionSidebar } from "./sidebar/SessionSidebar"
 import { SessionWithSubagents } from "./subagents/SessionWithSubagents"
@@ -42,51 +43,53 @@ export function SessionsScreen() {
 
   return (
     <DraftsProvider>
-      <SidebarProvider className="min-h-0 flex-1">
-        <GlobalShortcuts onNewChat={() => selectSession(null)} />
-        <ImportT3Dialog onImported={selectSession} />
-        <SessionTagsDialog />
-        <RenameTagDialog />
-        <ResizableSidebarLayout
-          sidebar={
-            <SessionSidebar
-              selectedId={selectedId}
-              selectedDraftId={selectedId === null ? draft.id : null}
-              onSelect={selectSession}
-              onSelectDraft={selectDraft}
-            />
-          }
-        >
-          <SidebarInset
-            data-focus-area="chat"
-            // Focusable, so a click anywhere in it (even to select text) keeps
-            // the focus in this pane; a click puts the cursor in the message box.
-            tabIndex={-1}
-            onClick={focusChatOnClick}
-            className="h-full min-h-0 min-w-0 outline-none"
+      <KickoffProvider>
+        <SidebarProvider className="min-h-0 flex-1">
+          <GlobalShortcuts onNewChat={() => selectSession(null)} />
+          <ImportT3Dialog onImported={selectSession} />
+          <SessionTagsDialog />
+          <RenameTagDialog />
+          <ResizableSidebarLayout
+            sidebar={
+              <SessionSidebar
+                selectedId={selectedId}
+                selectedDraftId={selectedId === null ? draft.id : null}
+                onSelect={selectSession}
+                onSelectDraft={selectDraft}
+              />
+            }
           >
-            {selectedId ? (
-              <SessionWithSubagents
-                key={selectedId}
-                id={selectedId}
-                trail={trail}
-                onOpen={open}
-                onBack={back}
-                onClose={close}
-              />
-            ) : (
-              <NewSessionView
-                key={draft.key}
-                draftId={draft.id}
-                onDraftCreated={(id) =>
-                  setDraft((current) => ({ ...current, id }))
-                }
-                onStarted={selectSession}
-              />
-            )}
-          </SidebarInset>
-        </ResizableSidebarLayout>
-      </SidebarProvider>
+            <SidebarInset
+              data-focus-area="chat"
+              // Focusable, so a click anywhere in it (even to select text) keeps
+              // the focus in this pane; a click puts the cursor in the message box.
+              tabIndex={-1}
+              onClick={focusChatOnClick}
+              className="h-full min-h-0 min-w-0 outline-none"
+            >
+              {selectedId ? (
+                <SessionWithSubagents
+                  key={selectedId}
+                  id={selectedId}
+                  trail={trail}
+                  onOpen={open}
+                  onBack={back}
+                  onClose={close}
+                />
+              ) : (
+                <NewSessionView
+                  key={draft.key}
+                  draftId={draft.id}
+                  onDraftCreated={(id) =>
+                    setDraft((current) => ({ ...current, id }))
+                  }
+                  onStarted={selectSession}
+                />
+              )}
+            </SidebarInset>
+          </ResizableSidebarLayout>
+        </SidebarProvider>
+      </KickoffProvider>
     </DraftsProvider>
   )
 }

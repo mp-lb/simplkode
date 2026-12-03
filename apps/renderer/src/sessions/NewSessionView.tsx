@@ -1,11 +1,13 @@
 import type { SessionId } from "@mp-lb/simplcode-sessions"
-import { useState } from "react"
+import { cn } from "@/lib/utils"
 import { DraftComposer } from "./DraftComposer"
 import { useDrafts } from "./drafts/useDrafts"
+import { useKickoffs } from "./kickoff/useKickoffs"
 
 /**
- * A new chat, or a draft of one: nothing runs until the first prompt starts
- * the session.
+ * A new chat, or a draft of one: nothing runs until it's kicked off, and
+ * its session starts only once its setup is done. It sits in the middle of
+ * the page; once kicked off it moves up, making room for the kick-off below.
  */
 export function NewSessionView({
   draftId,
@@ -16,11 +18,20 @@ export function NewSessionView({
   onDraftCreated: (id: string) => void
   onStarted: (id: SessionId) => void
 }) {
-  const [error, setError] = useState<string | null>(null)
   const { byId } = useDrafts()
+  const { jobs } = useKickoffs()
+  const kickedOff = draftId !== null && jobs.has(draftId)
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-4 p-6">
+    <div className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col gap-4 overflow-y-auto p-6">
+      {/* Above and below, equal space centres it; kicked off, the space above goes. */}
+      <div
+        aria-hidden
+        className={cn(
+          "shrink-0 transition-[flex-grow] duration-500 ease-out",
+          kickedOff ? "grow-0" : "grow"
+        )}
+      />
       {/* A saved draft opens once the drafts have loaded; the composer has
           the heading. */}
       {draftId && byId === null ? (
@@ -30,14 +41,9 @@ export function NewSessionView({
           draftId={draftId}
           onDraftCreated={onDraftCreated}
           onStarted={onStarted}
-          onError={setError}
         />
       )}
-      {error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      ) : null}
+      <div aria-hidden className="shrink-0 grow" />
     </div>
   )
 }

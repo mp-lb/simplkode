@@ -5,12 +5,12 @@ import * as Schema from "effect/Schema";
 import { AppSettings } from "./AppSettings.ts";
 import { FoundRepos } from "./FoundRepo.ts";
 import { Draft, DraftContent } from "./Draft.ts";
-import { PreparedRepos } from "./PreparedRepos.ts";
 import { Repo, RepoContent } from "./Repo.ts";
 import { RepoError } from "./RepoError.ts";
 import { RepoId } from "./RepoId.ts";
 import { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
 import { SessionRepo } from "./SessionRepo.ts";
+import { SetupEvent } from "./SetupEvent.ts";
 import { T3Chat } from "./T3Chat.ts";
 import { Worktree } from "./Worktree.ts";
 import { WorktreeError } from "./WorktreeError.ts";
@@ -73,15 +73,17 @@ export const AppRpcs = RpcGroup.make(
     payload: { id: SessionId, repos: Schema.Array(SessionRepo) },
   }),
   /**
-   * Gets repos ready for a new session: with `worktrees`, makes a worktree
-   * of each (all on one new branch name); otherwise uses their checkouts.
-   * Gives back the session's repos and instructions for the agent saying
-   * where they are, to pass to `start`.
+   * Gets repos ready for a new session, reporting each step as it goes:
+   * with `worktrees`, makes a worktree of each (all on one new branch name)
+   * and runs the repo's setup command in it; otherwise uses their checkouts.
+   * Ends with the session's repos and instructions for the agent saying
+   * where they are, to pass to `start`. If a step fails, or the call is
+   * interrupted, the worktrees it made are removed.
    */
   Rpc.make("prepareSessionRepos", {
     payload: { repoIds: Schema.Array(RepoId), worktrees: Schema.Boolean },
-    success: PreparedRepos,
-    error: WorktreeError,
+    success: SetupEvent,
+    stream: true,
   }),
   /** Every draft, re-sent whenever any changes. */
   Rpc.make("drafts", {

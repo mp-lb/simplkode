@@ -64,13 +64,18 @@ A new chat picks the repos it works on above its message box (`sessions/repos/Dr
 
 The last new chat's repos are remembered on this machine (`lastReposAtom.ts`). A new chat doesn't start with them; while it has none it offers them as one dashed chip ("berth, forum in worktrees"), taken in one click.
 
-Sending it (`startWithRepos.ts`):
+Kicking it off (the **Kick off** button, `sessions/kickoff/`):
 
-1. `prepareSessionRepos` gets the repos ready on the server (`apps/server/src/app/sessionRepos/`): with worktrees, it makes a worktree of each, all named the same (`wt-xxxx`, and so on one branch name); otherwise it uses their checkouts. It returns the session's repos and instructions telling the agent where they are (`repoInstructions.ts`): each repo's slug, remote and path, and for a worktree its branch and a note to leave the main checkout alone.
-2. The sessions interface's `start` takes those instructions (see [the sessions interface](sessions-interface.md#calls)), so the agent knows where to work without them being part of the user's message.
-3. The new chat gets its repos with `setRepos`, beside its tags, notes and pin.
+1. The draft locks and moves up, and a kick-off card appears under it (`SetupJobCard.tsx`), listing each step with its status: waiting, running, done (a green check) or failed (with why).
+2. `prepareSessionRepos` gets the repos ready on the server (`apps/server/src/app/sessionRepos/`), streaming `SetupEvent`s: the plan first, then each step as it runs. With worktrees, each repo gets a worktree, all named the same (`wt-xxxx`, and so on one branch name), and then its [setup command](#repos) runs there. Without worktrees, it uses their checkouts and runs nothing. It ends with `ready`, carrying the session's repos and instructions telling the agent where they are (`repoInstructions.ts`): each repo's slug, remote and path, and for a worktree its branch and a note to leave the main checkout alone.
+3. A setup command's output (stdout and stderr, interleaved) shows live under its step, like a terminal but not interactive (`kickoff/output/`). It shows while the step runs and once it fails; otherwise it opens with a click. A step keeps only the last 200,000 characters. If the output can't be shown, the box says so and nothing else is affected.
+4. Only then does the session exist: the client starts it (the sessions interface's `start`, with the instructions, see [the sessions interface](sessions-interface.md#calls)) and gives it the draft's repos, tags, notes and pin. The draft is deleted, and the chat opens if the user is still looking at the draft.
 
-If a worktree can't be made, nothing starts and the error shows; worktrees made before it stay, and show in the repo's worktrees. A chat's header shows its repos as chips after its title (`SessionRepos.tsx`), each with its path as a tooltip.
+The session doesn't exist until every step is done. Kick-offs run above any one screen (`KickoffProvider.tsx`), so the user can look at other chats meanwhile; one that finishes then starts its session without taking them there.
+
+If a step fails, nothing more runs. The server removes the worktrees it made, and their branches, then reports the failure. The card offers **Edit** (unlock the draft) and **Try again**. **Cancel** interrupts the call: the server kills the running command and cleans up in the same way. If the session itself fails to start after setup, its worktrees stay and show in the repo's worktrees.
+
+A chat's header shows its repos as chips after its title (`SessionRepos.tsx`), each with its path as a tooltip.
 
 Planned: a tool agents call to create drafts (a task written up for you to review and start later).
 
@@ -88,7 +93,8 @@ The app keeps a list of the user's code repositories (`Repo` in `packages/app`, 
 - `localPath`: where it's checked out on this machine;
 - `remoteUrl`: where it's pushed to, which must be a URL;
 - `type`: how and where its code is stored. A type is specific (`github` is Git on GitHub, not just Git), so the app knows how to clone, sync and link it, and each type does the same job of storing a project. Only `github` for now, the default, with nothing in the UI. Type ids are train_case; labels like "GitHub" are only for display;
-- `tags`: tags under the same rules as a session's (`Tag`), duplicates dropped.
+- `tags`: tags under the same rules as a session's (`Tag`), duplicates dropped;
+- `setupCommand`: shell text run in each new worktree of it before a session's agent starts, such as `pnpm install`; empty for none. It runs in the platform's shell (`/bin/sh`, or `cmd.exe` on Windows), with the user's login-shell PATH and stdin closed. A non-zero exit fails the kick-off.
 
 The schema only checks the shape. Saving applies the business rules and fails with a `RepoError`: `slug_taken` when another repo has the slug, and `remote_mismatch` when the remote doesn't fit the type (the repo type's `remoteProblem`; a `github` remote must be on github.com over https, ssh or git and name an owner and a repo). The form checks the slug and that the remote is a URL before saving, and shows the server's message otherwise.
 
@@ -110,6 +116,10 @@ Repo types follow the providers' pattern: a contract package, one package per ty
 - `apps/server/src/app/repos/repoTypes.ts` registers every type by id; the record's type makes each id in `RepoType` need a driver. Types import from repo-core, git and app, never from the server, as `pnpm lint`'s module dependency check enforces.
 
 A new type (say GitLab) is a new `repo-<name>` package implementing `RepoTypeDriver`, its id added to `RepoType`, and its driver registered in `repoTypes.ts`.
+
+### Running the user's commands
+
+`apps/server/src/commands/runShellCommand.ts` is the one way the server runs a command the user wrote, such as a setup command. It streams the output as it comes, then how the command ended, and never fails. It builds on the server's process spawner (ported from T3 Code), which handles the OS differences once for everything: the user's login-shell PATH (loaded at startup by `fixPath`), the platform's shell, and killing the command's whole process tree when it's interrupted. If the output can't be read, it reports the exit code anyway. `packages/git` still runs `git` through its own `execFile` wrapper; moving it onto the spawner is a follow-up.
 
 ### The repos folder
 

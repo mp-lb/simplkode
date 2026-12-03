@@ -4,4 +4,5 @@ export type RepoFormValues = {
   readonly localPath: string
   readonly remoteUrl: string
   readonly tags: ReadonlyArray<string>
+  readonly setupCommand: string
 }

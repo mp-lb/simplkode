@@ -3,6 +3,7 @@
  * needs from a checkout, and adds and removes worktrees. Repo types build on it (see `repo-core`).
  */
 export { addWorktree } from "./addWorktree.ts";
+export { deleteBranch } from "./deleteBranch.ts";
 export { checkoutKind, type CheckoutKind } from "./checkoutKind.ts";
 export { GitError } from "./GitError.ts";
 export { isDirty } from "./isDirty.ts";

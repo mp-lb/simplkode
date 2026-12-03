@@ -16,6 +16,7 @@ const blank: RepoFormValues = {
   localPath: "",
   remoteUrl: "",
   tags: [],
+  setupCommand: "",
 }
 
 /**
@@ -73,6 +74,7 @@ export function RepoForm({
           remoteUrl: current.remoteUrl.trim(),
           type: "github",
           tags: current.tags,
+          setupCommand: current.setupCommand.trim(),
         }
 
         void finish(
@@ -107,6 +109,15 @@ export function RepoForm({
         value={values.remoteUrl}
         problem={problems.remoteUrl}
         onChange={set("remoteUrl")}
+      />
+      <RepoField
+        id="repo-setup-command"
+        label="Worktree setup command"
+        placeholder="pnpm install"
+        hint="Runs in each new worktree before the agent starts. Leave it empty to skip setup."
+        value={values.setupCommand}
+        problem={undefined}
+        onChange={set("setupCommand")}
       />
       <div className="flex flex-col gap-1.5">
         <Label>Tags</Label>

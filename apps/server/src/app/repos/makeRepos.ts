@@ -18,6 +18,7 @@ type Row = {
   readonly remoteUrl: string;
   readonly type: string;
   readonly tagsJson: string;
+  readonly setupCommand: string;
   readonly createdAt: string;
   readonly updatedAt: string;
 };
@@ -35,7 +36,7 @@ export const makeRepos = Effect.gen(function* () {
 
   const rows = yield* sql<Row>`
     SELECT id, slug, local_path AS "localPath", remote_url AS "remoteUrl",
-      type, tags_json AS "tagsJson",
+      type, tags_json AS "tagsJson", setup_command AS "setupCommand",
       created_at AS "createdAt", updated_at AS "updatedAt"
     FROM app_repos
   `;
@@ -50,6 +51,7 @@ export const makeRepos = Effect.gen(function* () {
             remoteUrl: row.remoteUrl,
             type: row.type,
             tags: Schema.decodeUnknownSync(Tags)(row.tagsJson),
+            setupCommand: row.setupCommand,
             createdAt: row.createdAt,
             updatedAt: row.updatedAt,
           }),
@@ -97,7 +99,8 @@ export const makeRepos = Effect.gen(function* () {
     Effect.gen(function* () {
       yield* Effect.orDie(sql`
         INSERT INTO app_repos (
-          id, slug, local_path, remote_url, type, tags_json, created_at, updated_at
+          id, slug, local_path, remote_url, type, tags_json, setup_command,
+          created_at, updated_at
         ) VALUES (
           ${repo.id},
           ${repo.slug},
@@ -105,6 +108,7 @@ export const makeRepos = Effect.gen(function* () {
           ${repo.remoteUrl},
           ${repo.type},
           ${Schema.encodeSync(Tags)(repo.tags)},
+          ${repo.setupCommand},
           ${repo.createdAt},
           ${repo.updatedAt}
         )
@@ -114,6 +118,7 @@ export const makeRepos = Effect.gen(function* () {
           remote_url = excluded.remote_url,
           type = excluded.type,
           tags_json = excluded.tags_json,
+          setup_command = excluded.setup_command,
           updated_at = excluded.updated_at
       `);
       yield* SubscriptionRef.update(all, (repos) => [

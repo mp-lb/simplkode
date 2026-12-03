@@ -24,6 +24,8 @@ export { RepoSlug } from "./RepoSlug.ts";
 export { RepoType } from "./RepoType.ts";
 export { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
 export { SessionRepo } from "./SessionRepo.ts";
+export { SetupEvent } from "./SetupEvent.ts";
+export { SetupStep } from "./SetupStep.ts";
 export { T3Chat } from "./T3Chat.ts";
 export { Tag } from "./Tag.ts";
 export { tagPattern } from "./tagPattern.ts";

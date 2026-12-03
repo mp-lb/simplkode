@@ -36,6 +36,7 @@ const setup = () => {
     remoteUrl: "https://github.com/acme/app",
     type: "github",
     tags: [],
+    setupCommand: "",
     createdAt: "2026-12-01T00:00:00.000Z",
     updatedAt: "2026-12-01T00:00:00.000Z",
   };

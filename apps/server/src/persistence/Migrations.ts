@@ -18,6 +18,7 @@ import Migration0013 from "./Migrations/013_RepoUuids.ts";
 import Migration0014 from "./Migrations/014_SessionRepos.ts";
 import Migration0015 from "./Migrations/015_SessionRepoLinks.ts";
 import Migration0016 from "./Migrations/016_Organizer.ts";
+import Migration0017 from "./Migrations/017_RepoSetupCommands.ts";
 
 // Simplcode: T3 Code's migration history is collapsed into one baseline. Add
 // schema changes as new entries after it.
@@ -38,6 +39,7 @@ const migrationEntries = [
   [14, "SessionRepos", Migration0014],
   [15, "SessionRepoLinks", Migration0015],
   [16, "Organizer", Migration0016],
+  [17, "RepoSetupCommands", Migration0017],
 ] as const;
 
 export const migrationManifest = migrationEntries.map(([id, name]) => [id, name] as const);

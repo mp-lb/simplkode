@@ -21,6 +21,7 @@ const added = (slug: string, localPath: string): Repo => ({
   remoteUrl: `https://github.com/acme/${slug}`,
   type: "github",
   tags: [],
+  setupCommand: "",
   createdAt: "2026-12-01T00:00:00.000Z",
   updatedAt: "2026-12-01T00:00:00.000Z",
 });
@@ -65,6 +66,7 @@ describe("findRepos", () => {
       remoteUrl: "https://github.com/acme/https-app.git",
       type: "github",
       tags: [],
+      setupCommand: "",
     });
     expect(byName["ssh-app"]?.repo?.remoteUrl).toBe(
       "ssh://git@github.com/acme/ssh-app.git",

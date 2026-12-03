@@ -36,6 +36,7 @@ export const inspectRepoFolder = (
             remoteUrl: recognized.success.remoteUrl,
             type: driver.type,
             tags: [],
+            setupCommand: "",
           },
           problem: null,
         };
