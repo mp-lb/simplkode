@@ -34,6 +34,7 @@ import { useSessionsConnection } from "../../server/useSessionsConnection"
 import { formatWake } from "./formatWake"
 import { isSnoozed } from "./isSnoozed"
 import { isUnread } from "./isUnread"
+import { RowTitle } from "./RowTitle"
 import { snoozeChoices } from "./snoozeChoices"
 import { Spinner } from "@/components/Spinner"
 
@@ -116,10 +117,10 @@ export function SessionRow({
         isActive={selected}
         onClick={onSelect}
         // The selected chat shows only by its background: no outline (it's
-        // also the focused row, so the background shows focus too), and the
-        // same weight as other rows, so nothing shifts as the selection moves.
+        // also the focused row, so the background shows focus too). Taller
+        // than a plain menu row, for its tags under the title.
         className={cn(
-          "focus-visible:ring-0 data-active:font-normal",
+          "h-12 focus-visible:ring-0 data-active:font-normal",
           // Room for a snooze's wake time, so the title shortens instead of
           // running under it.
           snoozed && "pr-20!"
@@ -144,7 +145,7 @@ export function SessionRow({
             className="size-3.5! text-muted-foreground"
           />
         ) : null}
-        <span className="truncate">{session.title}</span>
+        <RowTitle title={session.title} tags={labels?.tags ?? []} />
       </SidebarMenuButton>
       {
         // In the same place as the row's menu button, which takes its place

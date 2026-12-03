@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/sidebar"
 import { draftTitle } from "../drafts/draftTitle"
 import { useDrafts } from "../drafts/useDrafts"
+import { RowTitle } from "./RowTitle"
 
 /** A draft of a new chat in the sidebar, with a button to delete it for good. */
 export function DraftRow({
@@ -29,9 +30,9 @@ export function DraftRow({
         isActive={selected}
         onClick={onSelect}
         // As a chat's row: the selection shows by its background alone.
-        className="focus-visible:ring-0 data-active:font-normal"
+        className="h-12 focus-visible:ring-0 data-active:font-normal"
       >
-        <span className="truncate">{draftTitle(draft)}</span>
+        <RowTitle title={draftTitle(draft)} tags={draft.tags} />
       </SidebarMenuButton>
       <SidebarMenuAction
         aria-label="Delete draft"
