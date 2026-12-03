@@ -1,15 +1,16 @@
-import type { Entry, Transcript } from "@mp-lb/simplcode-sessions"
 import type { FeedState } from "@mp-lb/simplcode-sessions"
-import { useMemo } from "react"
+import { SessionId } from "@mp-lb/simplcode-sessions"
 import type { FeedProps } from "../FeedProps"
-import { WorkingTimelineRow } from "./components/chat/TimelineWorkGroupRows"
-import { FallbackTimelineRow } from "./FallbackTimelineRow"
+import { MessagesTimeline } from "./components/chat/MessagesTimeline"
+import { quoteReply } from "./timeline/quoteReply"
 import { useFeedTimeline } from "./timeline/useFeedTimeline"
+import { useResolvedTheme } from "./timeline/useResolvedTheme"
 import { useFeedState } from "./useFeedState"
 
 /**
  * The feed ported from T3 Code: T3's timeline rows, built from the feed
- * state. Rows whose components aren't ported yet use `FallbackTimelineRow`.
+ * state, rendered by T3's row components in a plain list inside the session
+ * view's scroll container.
  */
 export function SessionFeedT3Like(props: FeedProps) {
   const feed = useFeedState(props.transcript.session.id)
@@ -19,36 +20,41 @@ export function SessionFeedT3Like(props: FeedProps) {
 
 function FeedRows({
   transcript,
-  feed,
-  openSessionId,
+  composer,
   onOpenSession,
+  feed,
 }: FeedProps & { feed: FeedState }) {
-  const timeline = useFeedTimeline(
-    transcript.session.id,
-    feed,
-    transcript.requests
-  )
-  const entryById = useEntryById(transcript)
+  const sessionId = transcript.session.id
+  const timeline = useFeedTimeline(sessionId, feed, transcript.requests)
+  const resolvedTheme = useResolvedTheme()
+  const { runState, disclosures } = timeline
+  const cwd = feed.thread.cwd ?? undefined
 
-  return timeline.rows.map((row) =>
-    row.kind === "working" ? (
-      <WorkingTimelineRow key={row.id} row={row} />
-    ) : (
-      <FallbackTimelineRow
-        key={row.id}
-        row={row}
-        entryById={entryById}
-        timeline={timeline}
-        openSessionId={openSessionId}
-        onOpenSession={onOpenSession}
-      />
-    )
-  )
-}
-
-function useEntryById(transcript: Transcript): ReadonlyMap<string, Entry> {
-  return useMemo(
-    () => new Map(transcript.entries.map((entry) => [entry.id, entry])),
-    [transcript.entries]
+  return (
+    <MessagesTimeline
+      rows={timeline.rows}
+      pendingApprovals={timeline.pendingApprovals}
+      isWorking={runState.isWorking}
+      latestRunId={runState.latestRun?.runId ?? null}
+      providerStartingLabel={runState.providerStartingLabel}
+      providerStarting={runState.providerStarting ?? null}
+      shared={{
+        onReplyToResponse: (text) => {
+          composer.insertText(quoteReply(text))
+          composer.focus()
+        },
+        timestampFormat: "locale",
+        routeThreadKey: sessionId,
+        threadId: feed.thread.id,
+        markdownCwd: cwd,
+        resolvedTheme,
+        workspaceRoot: cwd,
+        subagents: timeline.subagents,
+        onOpenThread: (threadId) => onOpenSession(SessionId.make(threadId)),
+        onToggleTurnFold: disclosures.onToggleTurnFold,
+        onToggleAttemptFold: disclosures.onToggleAttemptFold,
+        onToggleWorkGroup: (groupId) => disclosures.onToggleWorkGroup(groupId),
+      }}
+    />
   )
 }

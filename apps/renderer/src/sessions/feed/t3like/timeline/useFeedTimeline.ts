@@ -7,6 +7,8 @@ import {
 import { useTimelineEntries } from "../useTimelineEntries"
 import type { FeedTimeline } from "./FeedTimeline"
 import { toPendingApprovalRequestIds } from "./toPendingApprovalRequestIds"
+import { toPendingApprovals } from "./toPendingApprovals"
+import { toTimelineSubagents } from "./toTimelineSubagents"
 import { useFeedRunState } from "./useFeedRunState"
 import { useTimelineDisclosures } from "./useTimelineDisclosures"
 
@@ -27,6 +29,11 @@ export function useFeedTimeline(
     () => toPendingApprovalRequestIds(requests),
     [requests]
   )
+  const pendingApprovals = useMemo(
+    () => toPendingApprovals(feed, requests),
+    [feed, requests]
+  )
+  const subagents = useMemo(() => toTimelineSubagents(feed), [feed])
 
   const rawRows = useIncrementalTimelineRows(sessionId, {
     timelineEntries,
@@ -47,5 +54,7 @@ export function useFeedTimeline(
     rows: useStableRows(rawRows, sessionId),
     runState,
     disclosures,
+    pendingApprovals,
+    subagents,
   }
 }

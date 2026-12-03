@@ -14,7 +14,7 @@ function asTrimmedString(value: unknown): string | undefined {
   return trimmed.length > 0 ? trimmed : undefined;
 }
 
-function claudeSkillInvocation(
+export function claudeSkillInvocation(
   toolName: string | null | undefined,
   input: unknown,
 ): { readonly name: string; readonly args: string | undefined } | undefined {
@@ -24,7 +24,7 @@ function claudeSkillInvocation(
   return name === undefined ? undefined : { name, args: asTrimmedString(record?.args) };
 }
 
-function isJavaScriptReplTool(toolName: string | null | undefined): boolean {
+export function isJavaScriptReplTool(toolName: string | null | undefined): boolean {
   return toolName === "js" || toolName === "cua_repl.js" || toolName === "node_repl.js";
 }
 

@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react"
-import { useFileUrl } from "./useFileUrl"
+import { useFileUrl } from "../useFileUrl"
 
 /** Whether an image source is a file on this machine rather than a URL. */
 const isLocalPath = (src: string) =>

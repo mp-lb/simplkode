@@ -16,6 +16,7 @@ import {
   type ToolActivitySource,
 } from "@mp-lb/simplcode-contracts";
 import { extractToolActivityPresentation } from "~/client-runtime/work-log/toolPresentation";
+import type { ThreadPendingApproval } from "~/client-runtime/state/threadRequests";
 import {
   classifyToolActivity,
   collectToolFilePaths,
@@ -72,6 +73,8 @@ export interface WorkLogEntry {
   readonly projectedItem?: OrchestrationV2ProjectedTurnItem;
 }
 
+export type PendingApproval = ThreadPendingApproval;
+
 export type TimelineAttempt = Pick<
   OrchestrationV2RunAttempt,
   "id" | "runId" | "attemptOrdinal" | "rootNodeId" | "status" | "completedAt"
@@ -100,6 +103,10 @@ export type TimelineEntry = (
 ) & {
   readonly attempt?: TimelineAttempt;
 };
+
+export function workEntrySignalsSevereFailure(entry: WorkLogEntry): boolean {
+  return entry.itemType === "error";
+}
 
 export function workLogEntryIsToolLike(entry: WorkLogEntry): boolean {
   return (

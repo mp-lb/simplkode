@@ -364,7 +364,9 @@
     "apps/server/src/engine/runs/runOutput.test.ts": "Tests structured output, which Simplcode removed.",
     "packages/contracts/src/composerContext.test.ts": "Tests T3's quote feature and composer context, which only T3's client produced.",
     "packages/shared/src/composerContextReferences.test.ts": "Tests T3's quote feature and composer context, which only T3's client produced.",
-    "packages/client-runtime/src/work-log/presentation.test.ts": "Tests work-log presentation helpers the feed doesn't use yet; presentation.ts is trimmed to the compaction label until the timeline rows need the rest."
+    "packages/client-runtime/src/work-log/presentation.test.ts": "Tests work-log presentation helpers the feed doesn't use yet; presentation.ts is trimmed to the compaction label until the timeline rows need the rest.",
+    "apps/web/src/components/chat/MarkdownCodeBlock.logic.test.ts": "Tests closed fence detection, which only running code blocks in a terminal used; the feed parses markdown with react-markdown rather than Words.",
+    "packages/client-runtime/src/work-log/userInput.test.ts": "Tests hiding composer context envelopes in answers; Simplcode has no composer context."
   },
   "files": {
     "apps/renderer/src/sessions/feed/t3like/client-runtime/clock.ts": {
@@ -377,6 +379,16 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
+    "apps/renderer/src/sessions/feed/t3like/client-runtime/state/subagentDisplay.test.ts": {
+      "source": "packages/client-runtime/src/state/subagentDisplay.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/client-runtime/state/subagentDisplay.ts": {
+      "source": "packages/client-runtime/src/state/subagentDisplay.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
     "apps/renderer/src/sessions/feed/t3like/client-runtime/state/subagentRuntime.ts": {
       "source": "packages/client-runtime/src/state/subagentRuntime.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -384,6 +396,16 @@
     },
     "apps/renderer/src/sessions/feed/t3like/client-runtime/state/threadExecution.ts": {
       "source": "packages/client-runtime/src/state/threadExecution.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/client-runtime/state/threadRequests.test.ts": {
+      "source": "packages/client-runtime/src/state/threadRequests.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/client-runtime/state/threadRequests.ts": {
+      "source": "packages/client-runtime/src/state/threadRequests.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
@@ -417,13 +439,113 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "apps/renderer/src/sessions/feed/t3like/client-runtime/work-log/userInput.ts": {
+      "source": "packages/client-runtime/src/work-log/userInput.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/AgentElapsed.tsx": {
+      "source": "apps/web/src/components/chat/AgentElapsed.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/ApprovalText.tsx": {
+      "source": "apps/web/src/components/chat/ApprovalText.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/MarkdownCodeBlock.logic.ts": {
+      "source": "apps/web/src/components/chat/MarkdownCodeBlock.logic.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/MarkdownCodeBlock.tsx": {
+      "source": "apps/web/src/components/chat/MarkdownCodeBlock.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/MarkdownTable.tsx": {
+      "source": "apps/web/src/components/chat/MarkdownTable.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/MessageCopyButton.tsx": {
+      "source": "apps/web/src/components/chat/MessageCopyButton.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
     "apps/renderer/src/sessions/feed/t3like/components/chat/MessagesTimeline.logic.ts": {
       "source": "apps/web/src/components/chat/MessagesTimeline.logic.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/MessagesTimeline.tsx": {
+      "source": "apps/web/src/components/chat/MessagesTimeline.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/ProviderStartingIcon.tsx": {
+      "source": "apps/web/src/components/chat/ProviderStartingIcon.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/TimelineAssistantRows.tsx": {
+      "source": "apps/web/src/components/chat/TimelineAssistantRows.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/TimelinePendingApprovalRow.tsx": {
+      "source": "apps/web/src/components/chat/TimelinePendingApprovalRow.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/timelineRowContext.ts": {
+      "source": "apps/web/src/components/chat/timelineRowContext.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
     "apps/renderer/src/sessions/feed/t3like/components/chat/TimelineRowParts.tsx": {
       "source": "apps/web/src/components/chat/TimelineRowParts.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/TimelineSystemDivider.tsx": {
+      "source": "apps/web/src/components/chat/TimelineSystemDivider.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/TimelineToolActivityIcon.tsx": {
+      "source": "apps/web/src/components/chat/TimelineToolActivityIcon.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/TimelineUserMessageRow.logic.ts": {
+      "source": "apps/web/src/components/chat/TimelineUserMessageRow.logic.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/TimelineUserMessageRow.tsx": {
+      "source": "apps/web/src/components/chat/TimelineUserMessageRow.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/TimelineV2EventRow.logic.ts": {
+      "source": "apps/web/src/components/chat/TimelineV2EventRow.logic.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/TimelineV2EventRow.tsx": {
+      "source": "apps/web/src/components/chat/TimelineV2EventRow.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/TimelineWorkEntryRow.logic.ts": {
+      "source": "apps/web/src/components/chat/TimelineWorkEntryRow.logic.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/TimelineWorkEntryRow.tsx": {
+      "source": "apps/web/src/components/chat/TimelineWorkEntryRow.tsx",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
@@ -437,13 +559,88 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/useTallEnoughToFold.ts": {
+      "source": "apps/web/src/components/chat/useTallEnoughToFold.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "apps/renderer/src/sessions/feed/t3like/components/chat/useTimelineRows.ts": {
       "source": "apps/web/src/components/chat/useTimelineRows.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/V2LifecycleRow.logic.test.ts": {
+      "source": "apps/web/src/components/chat/V2LifecycleRow.logic.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/V2LifecycleRow.logic.ts": {
+      "source": "apps/web/src/components/chat/V2LifecycleRow.logic.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/V2LifecycleRow.tsx": {
+      "source": "apps/web/src/components/chat/V2LifecycleRow.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/chat/WorkLog.tsx": {
+      "source": "apps/web/src/components/chat/WorkLog.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/ChatMarkdown.tsx": {
+      "source": "apps/web/src/components/ChatMarkdown.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
     "apps/renderer/src/sessions/feed/t3like/components/ChatView.logic.ts": {
       "source": "apps/web/src/components/ChatView.logic.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/RenderErrorBoundary.tsx": {
+      "source": "apps/web/src/components/RenderErrorBoundary.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/ui/button.tsx": {
+      "source": "apps/web/src/components/ui/button.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/ui/closing-positioner.tsx": {
+      "source": "apps/web/src/components/ui/closing-positioner.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/ui/collapsible.tsx": {
+      "source": "apps/web/src/components/ui/collapsible.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/ui/middle-truncate.test.ts": {
+      "source": "apps/web/src/components/ui/middle-truncate.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/ui/middle-truncate.tsx": {
+      "source": "apps/web/src/components/ui/middle-truncate.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/ui/popover.tsx": {
+      "source": "apps/web/src/components/ui/popover.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/ui/shared-tooltip.tsx": {
+      "source": "apps/web/src/components/ui/shared-tooltip.tsx",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/sessions/feed/t3like/components/ui/tooltip.tsx": {
+      "source": "apps/web/src/components/ui/tooltip.tsx",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
@@ -457,15 +654,55 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "copied"
     },
+    "apps/renderer/src/sessions/feed/t3like/hooks/useCopyToClipboard.ts": {
+      "source": "apps/web/src/hooks/useCopyToClipboard.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
     "apps/renderer/src/sessions/feed/t3like/hooks/useIncrementalTimelineEntries.ts": {
       "source": "apps/web/src/hooks/useIncrementalTimelineEntries.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
+    "apps/renderer/src/sessions/feed/t3like/hooks/useStableCallback.ts": {
+      "source": "apps/web/src/hooks/useStableCallback.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
     "apps/renderer/src/sessions/feed/t3like/i18n/messages.ts": {
       "source": "apps/web/src/i18n/messages.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "stub"
+    },
+    "apps/renderer/src/sessions/feed/t3like/lib/formatBytes.test.ts": {
+      "source": "apps/web/src/lib/formatBytes.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/lib/formatBytes.ts": {
+      "source": "apps/web/src/lib/formatBytes.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/sessions/feed/t3like/lib/lruCache.test.ts": {
+      "source": "apps/web/src/lib/lruCache.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/lib/lruCache.ts": {
+      "source": "apps/web/src/lib/lruCache.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/sessions/feed/t3like/lib/observeResize.ts": {
+      "source": "apps/web/src/lib/observeResize.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "apps/renderer/src/sessions/feed/t3like/lib/syntaxHighlighting.ts": {
+      "source": "apps/web/src/lib/syntaxHighlighting.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
     },
     "apps/renderer/src/sessions/feed/t3like/lib/tickTextContent.ts": {
       "source": "apps/web/src/lib/tickTextContent.ts",
@@ -484,6 +721,16 @@
     },
     "apps/renderer/src/sessions/feed/t3like/session-logic.ts": {
       "source": "apps/web/src/session-logic.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/timestampFormat.test.ts": {
+      "source": "apps/web/src/timestampFormat.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "apps/renderer/src/sessions/feed/t3like/timestampFormat.ts": {
+      "source": "apps/web/src/timestampFormat.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
@@ -6139,6 +6386,16 @@
     },
     "packages/shared/src/observability.ts": {
       "source": "packages/shared/src/observability.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/shared/src/orchestrationTiming.test.ts": {
+      "source": "packages/shared/src/orchestrationTiming.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/shared/src/orchestrationTiming.ts": {
+      "source": "packages/shared/src/orchestrationTiming.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },

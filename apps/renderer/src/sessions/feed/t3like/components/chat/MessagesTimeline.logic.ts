@@ -53,6 +53,7 @@ import {
 import type { ThreadRunSummary } from "~/client-runtime/state/models";
 import { formatDuration } from "~/lib/formatDuration";
 import { formatWorkspaceRelativePath } from "../../filePathDisplay";
+import { isHostPath } from "@mp-lb/simplcode-shared/path";
 import { m, type MessageResolver } from "../../i18n/messages";
 import {
   collectToolFilePaths,
@@ -66,9 +67,9 @@ import {
 // renders, MCP apps, sent messages, created threads and other persistent
 // resource cards, handoffs, T3's own MCP tools (their labels and hiding
 // delegation rows), find-in-thread and citations (fold lookups), and the
-// minimap. List scrolling helpers and the copy state of assistant messages
-// come with the list and row components. Simplcode's tool labels and
-// durations are English, so they take no resolver.
+// minimap, and the virtualized list's scrolling helpers. An assistant
+// message copies as written (codex directives aren't rendered). Simplcode's
+// tool labels and durations are English, so they take no resolver.
 
 export function timelineEntryRunId(entry: TimelineEntry): RunId | null {
   if (entry.kind === "message") {
@@ -120,6 +121,34 @@ function workEntryReadPaths(entry: WorkLogEntry, workspaceRoot: string | undefin
   return workEntryReadRawPaths(entry).map((filePath) =>
     formatWorkspaceRelativePath(filePath, workspaceRoot),
   );
+}
+
+export function workEntryReadOutput(
+  entry: Pick<
+    WorkLogEntry,
+    "changedFiles" | "detail" | "viewedImagePath" | "structuredPayload" | "toolData"
+  >,
+  workspaceRoot: string | undefined,
+): string | null {
+  const paths = [
+    ...new Set(
+      workEntryReadRawPaths(entry as WorkLogEntry)
+        .map((path) => {
+          const trimmed = path.trim().replaceAll("\\", "/");
+          if (!workspaceRoot || isHostPath(trimmed)) {
+            return trimmed;
+          }
+          const root = workspaceRoot.replaceAll("\\", "/").replace(/\/+$/, "");
+          const relative = trimmed.replace(/^\.\//, "").replace(/^\/+/, "");
+          return `${root}/${relative}`;
+        })
+        .filter((path) => path.length > 0),
+    ),
+  ];
+  if (paths.length > 0) {
+    return paths.join("\n");
+  }
+  return null;
 }
 
 /** Components pass `useMessages()` so the label follows a language switch. */
@@ -385,6 +414,23 @@ type MessagesTimelineRowContent =
       projectedItem: OrchestrationV2ProjectedTurnItem;
       subagents?: ReadonlyArray<OrchestrationV2ProjectedTurnItem>;
     };
+
+export function resolveAssistantMessageCopyState({
+  text,
+  showCopyButton,
+  streaming,
+}: {
+  text: string | null;
+  showCopyButton: boolean;
+  streaming: boolean;
+}) {
+  const hasText = text !== null && text.trim().length > 0;
+  const visible = showCopyButton && hasText && !streaming;
+  return {
+    text: hasText ? text : null,
+    visible,
+  };
+}
 
 export interface StableMessagesTimelineRowsState {
   byId: Map<string, MessagesTimelineRow>;

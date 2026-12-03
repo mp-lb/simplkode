@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
-import { callSessions } from "../../../server/callSessions"
-import { useSessionsConnection } from "../../../server/useSessionsConnection"
+import { callSessions } from "../../server/callSessions"
+import { useSessionsConnection } from "../../server/useSessionsConnection"
 
 type FileUrl =
   | { readonly state: "loading" }

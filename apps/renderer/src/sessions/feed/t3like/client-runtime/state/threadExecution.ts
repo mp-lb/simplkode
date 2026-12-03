@@ -16,6 +16,8 @@ import {
   type ThreadProjection as OrchestrationV2ThreadProjection,
   runWorkStartedAt as orchestrationV2RunWorkStartedAt,
   type RunId,
+  type EngineNotificationSource as OrchestrationV2NotificationSource,
+  type ThreadId,
 } from "@mp-lb/simplcode-contracts";
 import {
   backgroundWorkHoldsCompletion,
@@ -277,4 +279,22 @@ export function deriveThreadStructureRuntime(
     providerName: providerSession?.driver ?? null,
     ...threadErrorSummary(failure, sessionError),
   };
+}
+
+export function notificationChildThreadId(
+  source: OrchestrationV2NotificationSource,
+): ThreadId | undefined {
+  switch (source.kind) {
+    case "subagent":
+    case "delegated_task":
+      return source.childThreadId;
+    case "command":
+    case "monitor":
+    case "background_task":
+    case "system":
+      return undefined;
+    default:
+      source satisfies never;
+      return undefined;
+  }
 }
