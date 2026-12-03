@@ -2,6 +2,7 @@ import type { ThreadId } from "@mp-lb/simplcode-contracts";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import { activeThreads } from "./activeThreads.ts";
+import { answerSecret } from "./answerSecret.ts";
 import { attachmentUrl } from "./attachmentUrl.ts";
 import { dispatchCommand } from "./dispatchCommand.ts";
 import { fileUrl } from "./fileUrl.ts";
@@ -21,6 +22,7 @@ import { writeHistory } from "./writeHistory.ts";
 type EngineServices =
   | Effect.Services<ReturnType<typeof launchThread>>
   | Effect.Services<ReturnType<typeof dispatchCommand>>
+  | Effect.Services<ReturnType<typeof answerSecret>>
   | Effect.Services<ReturnType<typeof readThread>>
   | Effect.Services<ReturnType<typeof nativeSubagent>>
   | Effect.Services<ReturnType<typeof nativeSubagentTask>>
@@ -52,6 +54,8 @@ export const makeEngine = Effect.gen(function* () {
       run(launchThread(input)),
     dispatch: (command: Parameters<typeof dispatchCommand>[0]) =>
       run(dispatchCommand(command)),
+    answerSecret: (input: Parameters<typeof answerSecret>[0]) =>
+      run(answerSecret(input)),
     writeHistory: (input: Parameters<typeof writeHistory>[0]) =>
       run(writeHistory(input)),
     readThread: (threadId: ThreadId) => run(readThread(threadId)),

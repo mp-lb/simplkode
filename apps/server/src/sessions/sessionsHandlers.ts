@@ -1,4 +1,5 @@
 import { SessionsRpcs } from "@mp-lb/simplcode-sessions";
+import { answerSecret } from "./calls/answerSecret.ts";
 import { askModel } from "./calls/askModel.ts";
 import { fileUrl } from "./calls/fileUrl.ts";
 import { importSession } from "./calls/importSession.ts";
@@ -26,6 +27,7 @@ export const sessionsHandlers = (deps: SessionsDeps) =>
     sendNow: (input) => sendQueuedNow(deps, input),
     stop: (input) => stopSession(deps, input),
     respond: (input) => respondToRequest(deps, input),
+    answerSecret: (input) => answerSecret(deps, input),
     update: (input) => updateSession(deps, input),
     list: () => listSessions(deps),
     watch: (input) => watchSession(deps, input),

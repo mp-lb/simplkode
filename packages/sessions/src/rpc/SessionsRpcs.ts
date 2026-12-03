@@ -10,6 +10,7 @@ import { ModelChoice } from "../provider/ModelChoice.ts";
 import { Provider } from "../provider/Provider.ts";
 import { RequestId } from "../requests/RequestId.ts";
 import { RequestResponse } from "../requests/RequestResponse.ts";
+import { SecretAnswer } from "../requests/SecretAnswer.ts";
 import { Access } from "../session/Access.ts";
 import { Session } from "../session/Session.ts";
 import { SessionId } from "../session/SessionId.ts";
@@ -88,6 +89,15 @@ export const SessionsRpcs = RpcGroup.make(
   /** Answers something the agent asked. */
   Rpc.make("respond", {
     payload: { id: SessionId, requestId: RequestId, response: RequestResponse },
+    error: SessionError,
+  }),
+  /**
+   * Answers or declines a secret the agent asked for in a card (`requestId`
+   * is the card's id in the feed). The agent gets files holding the values,
+   * never the values themselves.
+   */
+  Rpc.make("answerSecret", {
+    payload: { id: SessionId, requestId: RequestId, answer: SecretAnswer },
     error: SessionError,
   }),
   /** Changes the model or access level, from the next turn, or renames the session. */

@@ -7,6 +7,7 @@ import type { ChatAttachment, TurnItem } from "@mp-lb/simplcode-contracts";
 import * as DateTime from "effect/DateTime";
 import { describeValue } from "./describeValue.ts";
 import { firstLine } from "./firstLine.ts";
+import { secretRequestNotice } from "./secretRequestNotice.ts";
 import { toAttachment } from "./toAttachment.ts";
 import { toToolStatus } from "./toToolStatus.ts";
 
@@ -134,6 +135,13 @@ export const toEntry = (
       };
     case "run_interrupt_result":
       return { ...base, type: "notice", tone: "info", text: item.message };
+    case "secret_request":
+      return {
+        ...base,
+        type: "notice",
+        tone: "info",
+        text: secretRequestNotice(item.label, item.secretStatus),
+      };
     case "compaction":
       return {
         ...base,
