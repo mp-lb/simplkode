@@ -30,6 +30,7 @@ describe("snoozeChoices", () => {
     expect(choice("lengths", "5 days").until(wednesday)).toEqual(
       new Date(2026, 11, 7, 9, 0)
     )
+
     expect(choice("lengths", "1 month").until(wednesday)).toEqual(
       new Date(2027, 0, 2, 9, 0)
     )
