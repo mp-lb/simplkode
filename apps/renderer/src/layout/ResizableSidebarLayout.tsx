@@ -1,6 +1,10 @@
 import { useAtom } from "jotai"
-import type { ReactNode } from "react"
-import { usePanelRef } from "react-resizable-panels"
+import { type MouseEvent, type ReactNode, useRef, useState } from "react"
+import {
+  type Layout,
+  type LayoutChangedMeta,
+  usePanelRef,
+} from "react-resizable-panels"
 import {
   ResizableHandle,
   ResizablePanel,
@@ -23,12 +27,35 @@ export function ResizableSidebarLayout({
   children,
 }: ResizableSidebarLayoutProps) {
   const [width, setWidth] = useAtom(sidebarWidthAtom)
+  // Frozen on mount so saving a dragged width doesn't re-register the panel.
+  const [initialWidth] = useState(() => width)
   const sidebarRef = usePanelRef()
+  const sidebarElementRef = useRef<HTMLDivElement | null>(null)
+  const mainElementRef = useRef<HTMLDivElement | null>(null)
 
-  // Saved once a resize finishes: re-rendering mid-drag would interrupt it.
-  const saveWidth = () => {
-    const size = sidebarRef.current?.getSize()
-    if (size) setWidth(Math.round(size.inPixels))
+  // Saved once a user resize finishes, computed from the committed layout
+  // percentage rather than DOM offsetWidth (which updates after this callback).
+  const saveWidth = (
+    layout: Layout,
+    { isUserInteraction }: LayoutChangedMeta
+  ) => {
+    if (!isUserInteraction || layout.sidebar === undefined) return
+
+    const totalPixels =
+      (sidebarElementRef.current?.getBoundingClientRect().width ?? 0) +
+      (mainElementRef.current?.getBoundingClientRect().width ?? 0)
+
+    if (totalPixels > 0) {
+      setWidth(Math.round((layout.sidebar / 100) * totalPixels))
+    }
+  }
+
+  const resetWidth = (event: MouseEvent) => {
+    // Stop react-resizable-panels' document dblclick handler from snapping
+    // back to defaultSize (initialWidth) instead of sidebarWidth.default.
+    event.preventDefault()
+    sidebarRef.current?.resize(sidebarWidth.default)
+    setWidth(sidebarWidth.default)
   }
 
   return (
@@ -36,7 +63,8 @@ export function ResizableSidebarLayout({
       <ResizablePanel
         id="sidebar"
         panelRef={sidebarRef}
-        defaultSize={width}
+        elementRef={sidebarElementRef}
+        defaultSize={initialWidth}
         minSize={sidebarWidth.min}
         maxSize={sidebarWidth.max}
         groupResizeBehavior="preserve-pixel-size"
@@ -46,9 +74,9 @@ export function ResizableSidebarLayout({
       <ResizableHandle
         aria-label="Resize sidebar"
         title="Drag to resize, double-click to reset"
-        onDoubleClick={() => sidebarRef.current?.resize(sidebarWidth.default)}
+        onDoubleClick={resetWidth}
       />
-      <ResizablePanel id="main" className="min-w-0">
+      <ResizablePanel id="main" elementRef={mainElementRef} className="min-w-0">
         {children}
       </ResizablePanel>
     </ResizablePanelGroup>
