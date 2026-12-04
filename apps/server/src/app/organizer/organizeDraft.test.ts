@@ -34,6 +34,7 @@ const setup = (
   const deps = {
     sessions: {
       list: Effect.succeed(sessions),
+      providers: Effect.succeed([]),
       ask: (prompt: string) => {
         prompts.push(prompt);
         return answer instanceof Error ? Effect.fail(answer) : Effect.succeed(answer);
@@ -53,6 +54,7 @@ const open = {
   tags: null,
   repoIds: null,
   worktrees: null,
+  model: null,
 };
 
 describe("organizeDraft", () => {
@@ -62,6 +64,7 @@ describe("organizeDraft", () => {
       tags: ["bugfix", "ui"],
       repos: ["BERTH", "nope"],
       worktrees: true,
+      model: null,
     });
     const result = await Effect.runPromise(organizeDraft(deps, open));
 
@@ -70,6 +73,7 @@ describe("organizeDraft", () => {
       tags: ["Bugfix", "ui"],
       repoIds: [berth.id],
       worktrees: true,
+      model: null,
     });
     expect(prompts[0]).toContain("Be playful.");
     expect(prompts[0]).toContain("- fix login | tags: Bugfix | repos: berth");
@@ -78,7 +82,7 @@ describe("organizeDraft", () => {
 
   it("counts pinned tags as in use, even on no chat", async () => {
     const { deps, prompts } = setup(
-      { label: "a", tags: ["ux"], repos: [], worktrees: false },
+      { label: "a", tags: ["ux"], repos: [], worktrees: false, model: null },
       undefined,
       ["UX"],
     );
@@ -89,7 +93,13 @@ describe("organizeDraft", () => {
   });
 
   it("leaves what the user set alone, telling the model about it", async () => {
-    const { deps, prompts } = setup({ label: "x", tags: ["y"], repos: ["forum"], worktrees: true });
+    const { deps, prompts } = setup({
+      label: "x",
+      tags: ["y"],
+      repos: ["forum"],
+      worktrees: true,
+      model: null,
+    });
     const result = await Effect.runPromise(
       organizeDraft(deps, {
         ...open,
@@ -100,22 +110,28 @@ describe("organizeDraft", () => {
       }),
     );
 
-    expect(result).toEqual({ label: null, tags: null, repoIds: null, worktrees: null });
+    expect(result).toEqual({
+      label: null,
+      tags: null,
+      repoIds: null,
+      worktrees: null,
+      model: null,
+    });
     expect(prompts[0]).toContain("Already chosen by the developer:\n- label: mine");
     expect(prompts[0]).toContain("- repos: forum");
     expect(prompts[0]).toContain("- worktrees: false");
   });
 
   it("gives no label while the message doesn't say what it's for", async () => {
-    const { deps } = setup({ label: "", tags: [], repos: [], worktrees: false });
+    const { deps } = setup({ label: "", tags: [], repos: [], worktrees: false, model: null });
     expect((await Effect.runPromise(organizeDraft(deps, open))).label).toBeNull();
   });
 
   it("leaves archived chats out of the recent ones", async () => {
-    const { deps, prompts } = setup({ label: "a", tags: [], repos: [], worktrees: false }, [
-      session("s1", "fix login", "2026-12-02"),
-      session("s2", "old thing", "2026-12-03"),
-    ]);
+    const { deps, prompts } = setup(
+      { label: "a", tags: [], repos: [], worktrees: false, model: null },
+      [session("s1", "fix login", "2026-12-02"), session("s2", "old thing", "2026-12-03")],
+    );
     deps.labels.current = Effect.succeed([labels("s1", []), labels("s2", [], true)]);
     await Effect.runPromise(organizeDraft(deps, open));
     expect(prompts[0]).not.toContain("old thing");
@@ -128,7 +144,7 @@ describe("organizeDraft", () => {
   });
 
   it("fails as too large rather than cutting context", async () => {
-    const { deps, prompts } = setup({ label: "a", tags: [], repos: [], worktrees: false });
+    const { deps, prompts } = setup({ label: "a", tags: [], repos: [], worktrees: false, model: null });
     deps.repos.get = Effect.succeed(
       Array.from({ length: 6000 }, (_, i) => repo(`repo-with-a-long-name-${i}`)),
     );

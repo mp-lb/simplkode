@@ -27,6 +27,7 @@ import { setByUser } from "./draftSetup/setByUser"
 import { useDraftSetup } from "./draftSetup/useDraftSetup"
 import { ModelPicker } from "./model/ModelPicker"
 import { lastModelAtom } from "./model/lastModelAtom"
+import { modelChoiceKey } from "./model/modelChoiceKey"
 import { resolveDraftModel } from "./model/resolveDraftModel"
 import { toModelOptions } from "./model/toModelOptions"
 import { SetupJobCard } from "./kickoff/SetupJobCard"
@@ -36,7 +37,7 @@ import { DraftTags } from "./tags/DraftTags"
 
 // Kicking off makes every field the user's.
 const confirmAll = (setup: DraftSetup, label: string) =>
-  (["tags", "repos", "worktrees"] as const).reduce(
+  (["tags", "repos", "worktrees", "model"] as const).reduce(
     (owned, field) => setByUser(owned, field, {}),
     setByUser(setup, "label", { label })
   )
@@ -44,16 +45,18 @@ const confirmAll = (setup: DraftSetup, label: string) =>
 /**
  * A new chat being set up: its label, repos, tags and message. Its first
  * edit makes it a draft, kept until its session starts. As the message is
- * written, the organizer picks the label, repos, tags and worktrees the
- * user hasn't set (greyed until they take them over). This is preparation.
- * A chat needs a label: until it has one, the button says "Prepare", and
- * clicking it waits for preparation to catch up ("Preparing"), then asks
- * for a label in the label field if there's still none. With a label it
- * says "Launch", and launches. Clearing it deletes the draft and leaves an
- * empty new chat. Then the draft locks and the kick-off shows under it: its repos get ready, and
- * only then does the session start; once it has, this opens it. A model
- * or access level picked here is kept with the draft, and becomes the
- * default for new chats only if the user says so.
+ * written, the organizer picks the label, repos, tags, worktrees and
+ * model the user hasn't set (greyed until they take them over, except the
+ * model, which just appears). This is preparation. A chat needs a label:
+ * until it has one, the button says "Prepare", and clicking it waits for
+ * preparation to catch up ("Preparing"), then asks for a label in the
+ * label field if there's still none. With a label it says "Launch", and
+ * launches. Clearing it deletes the draft and leaves an empty new chat.
+ * Then the draft locks and the kick-off shows under it: its repos get
+ * ready, and only then does the session start; once it has, this opens
+ * it. The access level is always the user's own pick, never the
+ * organizer's. A model or access level that differs from the stored
+ * default offers to become it.
  */
 export function DraftComposer({
   draftId,
@@ -109,15 +112,7 @@ export function DraftComposer({
   const [labelMissing, setLabelMissing] = useState(false)
   const labelRef = useRef<HTMLInputElement>(null)
 
-  const [picked, setPicked] = useState({
-    model: saved?.model ?? null,
-    access: saved?.access ?? null,
-  })
-
-  const model = resolveDraftModel(options, picked.model ?? lastModel)
-  const levels = supportedAccess(providers, model?.provider ?? null)
-  const wanted = picked.access ?? lastAccess
-  const access = levels.includes(wanted) ? wanted : levels[0]!
+  const [pickedAccess, setPickedAccess] = useState(saved?.access ?? null)
 
   const saveEdit = (change: Partial<DraftContent>) => {
     content.current = { ...content.current, ...change }
@@ -143,6 +138,23 @@ export function DraftComposer({
     save: saveEdit,
   })
 
+  const model = resolveDraftModel(options, setup.model ?? lastModel)
+  const levels = supportedAccess(providers, model?.provider ?? null)
+  const wanted = pickedAccess ?? lastAccess
+  const access = levels.includes(wanted) ? wanted : levels[0]!
+
+  // A model or access level that differs from the stored default offers
+  // to become it, so changing it (by the user or the organizer) is
+  // noticeable and reversible with one click.
+  const defaultModel = resolveDraftModel(options, lastModel)
+
+  const modelCustomized =
+    (model ? modelChoiceKey(model) : null) !==
+    (defaultModel ? modelChoiceKey(defaultModel) : null)
+
+  const accessCustomized = access !== lastAccess
+  const showSaveDefaults = modelCustomized || accessCustomized
+
   const kickOffWith = (label: string, prompt: Prompt) => {
     if (!model || id.current === null) return
     const final = confirmAll(current(), label)
@@ -167,10 +179,6 @@ export function DraftComposer({
       onStarted(job.session)
     }
   }, [key, job, dismiss, onStarted])
-
-  // A model or access level picked here is for this chat; this offers to
-  // keep it for future chats too.
-  const [offerDefaults, setOfferDefaults] = useState(false)
 
   return (
     <>
@@ -247,19 +255,19 @@ export function DraftComposer({
                 levels={levels}
                 value={access}
                 onChange={(level: Access) => {
-                  setPicked((current) => ({ ...current, access: level }))
+                  setPickedAccess(level)
                   saveEdit({ access: level })
-                  setOfferDefaults(true)
                 }}
               />
               <ModelPicker
                 options={options}
                 value={model}
-                onChange={(choice: ModelChoice) => {
-                  setPicked((current) => ({ ...current, model: choice }))
-                  saveEdit({ model: choice })
-                  setOfferDefaults(true)
-                }}
+                customized={modelCustomized}
+                onChange={(choice: ModelChoice) =>
+                  change((current) =>
+                    setByUser(current, "model", { model: choice })
+                  )
+                }
               />
             </>
           }
@@ -292,14 +300,12 @@ export function DraftComposer({
           }}
         />
         <DraftFootnotes />
-        {offerDefaults ? (
+        {showSaveDefaults ? (
           <SaveDefaultsBanner
             onSave={() => {
               if (model) setLastModel(model)
               setLastAccess(access)
-              setOfferDefaults(false)
             }}
-            onDismiss={() => setOfferDefaults(false)}
           />
         ) : null}
       </fieldset>

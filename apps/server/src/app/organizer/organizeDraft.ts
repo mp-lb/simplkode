@@ -3,6 +3,7 @@ import {
   type DraftOrganization,
   type RepoId,
 } from "@mp-lb/simplcode-app";
+import type { ModelChoice } from "@mp-lb/simplcode-sessions";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import type { AppSettingsStore } from "../makeAppSettings.ts";
@@ -13,6 +14,7 @@ import { buildOrganizerPrompt } from "./buildOrganizerPrompt.ts";
 import { OrganizerAnswer } from "./OrganizerAnswer.ts";
 import { organizerAnswerJsonSchema } from "./organizerAnswerJsonSchema.ts";
 import type { OrganizerSessions } from "./OrganizerSessions.ts";
+import { pickModel } from "./pickModel.ts";
 import { pickRepoIds } from "./pickRepoIds.ts";
 import { recentChats } from "./recentChats.ts";
 import { tidyLabel } from "./tidyLabel.ts";
@@ -30,12 +32,13 @@ const PROMPT_MAX_LENGTH = 120_000;
 
 /**
  * The organizer's picks for a new chat from its message so far: label,
- * tags, repos and whether to work in worktrees. Fields
+ * tags, repos, whether to work in worktrees, and the model. Fields
  * the user has set (non-null in `chosen`) are context for the model, and
  * come back null whatever it says. The label is tidied and made unlike
- * the recent chats'; tags follow the spelling of tags in use; repos are
- * only the user's. Fails if the prompt would be too long for the model,
- * or the model can't be asked or its answer can't be read.
+ * the recent chats'; tags follow the spelling of tags in use; repos and
+ * the model are only picked from what's actually available. Fails if the
+ * prompt would be too long for the model, or the model can't be asked or
+ * its answer can't be read.
  */
 export const organizeDraft = (
   deps: {
@@ -51,12 +54,16 @@ export const organizeDraft = (
     readonly tags: ReadonlyArray<string> | null;
     readonly repoIds: ReadonlyArray<RepoId> | null;
     readonly worktrees: boolean | null;
+    readonly model: ModelChoice | null;
   },
 ) =>
   Effect.gen(function* () {
     const labels = yield* deps.labels.current;
     const repos = yield* deps.repos.get;
     const sessions = yield* deps.sessions.list;
+    const providers = (yield* deps.sessions.providers).filter(
+      (provider) => provider.status === "ready",
+    );
     const { organizerInstructions } = yield* deps.settings.get;
     // Pinned tags count as in use even while no session has them.
     const tagsInUse = [
@@ -74,11 +81,17 @@ export const organizeDraft = (
           repos: repos.map((repo) => ({ slug: repo.slug, tags: repo.tags })),
           tagsInUse,
           recent,
+          providers: providers.map((provider) => ({
+            id: provider.id,
+            name: provider.name,
+            models: provider.models.map((model) => ({ id: model.id, name: model.name })),
+          })),
           chosen: {
             label: input.label,
             tags: input.tags,
             repos: input.repoIds && input.repoIds.flatMap((id) => slug.get(id) ?? []),
             worktrees: input.worktrees,
+            model: input.model,
           },
         });
     if (prompt.length > PROMPT_MAX_LENGTH)
@@ -110,5 +123,6 @@ export const organizeDraft = (
       tags: input.tags !== null ? null : tidyTags(answer.tags, tagsInUse),
       repoIds: input.repoIds !== null ? null : pickRepoIds(answer.repos, repos),
       worktrees: input.worktrees !== null ? null : answer.worktrees,
+      model: input.model !== null ? null : pickModel(answer.model, providers),
     } satisfies DraftOrganization;
   });

@@ -9,11 +9,12 @@ const request = (text: string): OrganizerRequest => ({
   tags: null,
   repoIds: null,
   worktrees: null,
+  model: null,
 })
 
 const answer = (label: string): OrganizerOutcome => ({
   ok: true,
-  value: { label, tags: [], repoIds: [], worktrees: false },
+  value: { label, tags: [], repoIds: [], worktrees: false, model: null },
 })
 
 const setup = () => {

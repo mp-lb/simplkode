@@ -17,19 +17,25 @@ import { filterModelOptions } from "./filterModelOptions"
 import { modelChoiceKey } from "./modelChoiceKey"
 
 /**
- * The composer's model picker (Forum's design): an icon button showing the
- * provider's logo, opening a searchable list of models, with a way into the
- * integration center to set up more agents.
+ * The composer's model picker (Forum's design): usually an icon button
+ * showing the provider's logo, opening a searchable list of models, with
+ * a way into the integration center to set up more agents. While
+ * `customized` (the model differs from the stored default, picked either
+ * by the user or the organizer), it expands to show the model's name,
+ * tinted so the change is noticed rather than missed.
  */
 export function ModelPicker({
   options,
   value,
   disabled = false,
+  customized = false,
   onChange,
 }: {
   options: ReadonlyArray<ModelOption>
   value: ModelChoice | null
   disabled?: boolean
+  /** Whether the model differs from the stored default. */
+  customized?: boolean
   onChange: (choice: ModelChoice) => void
 }) {
   const setOpenDialog = useSetAtom(openDialogAtom)
@@ -80,8 +86,13 @@ export function ModelPicker({
           <Button
             type="button"
             variant="ghost"
-            size="icon"
+            size={customized ? "sm" : "icon"}
             disabled={disabled}
+            className={
+              customized
+                ? "border border-amber-500/50 bg-amber-500/5 text-amber-600 hover:bg-amber-500/10 dark:text-amber-500"
+                : undefined
+            }
             aria-label={`Model: ${selected?.title ?? value?.model ?? "none"}`}
             title={
               selected
@@ -95,6 +106,7 @@ export function ModelPicker({
           providerId={selected?.providerId ?? value?.provider ?? null}
           className="size-4"
         />
+        {customized ? (selected?.title ?? value?.model ?? null) : null}
       </PopoverTrigger>
       <PopoverContent
         side="top"

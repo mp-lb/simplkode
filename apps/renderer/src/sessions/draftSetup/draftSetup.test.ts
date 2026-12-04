@@ -13,6 +13,7 @@ const blank: DraftSetup = {
   tags: [],
   repoIds: [],
   worktrees: false,
+  model: null,
   userSet: [],
 }
 
@@ -21,6 +22,7 @@ const picks = {
   tags: ["bug"],
   repoIds: [repo],
   worktrees: true,
+  model: null,
 }
 
 describe("draft setup", () => {
@@ -49,6 +51,7 @@ describe("draft setup", () => {
       tags: null,
       repoIds: null,
       worktrees: null,
+      model: null,
     })
 
     expect(toOrganizerRequest(mine, "  ")).toBeNull()

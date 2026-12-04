@@ -6,5 +6,6 @@ export const DraftField = Schema.Literals([
   "tags",
   "repos",
   "worktrees",
+  "model",
 ]);
 export type DraftField = typeof DraftField.Type;

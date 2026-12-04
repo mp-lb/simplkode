@@ -6,7 +6,16 @@ export const organizerAnswerJsonSchema: Record<string, unknown> = {
     tags: { type: "array", items: { type: "string" } },
     repos: { type: "array", items: { type: "string" } },
     worktrees: { type: "boolean" },
+    model: {
+      type: ["object", "null"],
+      properties: {
+        provider: { type: "string" },
+        model: { type: "string" },
+      },
+      required: ["provider", "model"],
+      additionalProperties: false,
+    },
   },
-  required: ["label", "tags", "repos", "worktrees"],
+  required: ["label", "tags", "repos", "worktrees", "model"],
   additionalProperties: false,
 };

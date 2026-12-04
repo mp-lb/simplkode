@@ -7,5 +7,6 @@ export const toDraftSetup = (saved: Draft | undefined): DraftSetup => ({
   tags: saved?.tags ?? [],
   repoIds: saved?.repoIds ?? [],
   worktrees: saved?.worktrees ?? false,
+  model: saved?.model ?? null,
   userSet: saved?.userSet ?? [],
 })

@@ -5,7 +5,9 @@ import type { DraftSetup } from "./DraftSetup"
 export function setByUser(
   setup: DraftSetup,
   field: DraftField,
-  change: Partial<Pick<DraftSetup, "label" | "tags" | "repoIds" | "worktrees">>
+  change: Partial<
+    Pick<DraftSetup, "label" | "tags" | "repoIds" | "worktrees" | "model">
+  >
 ): DraftSetup {
   return {
     ...setup,

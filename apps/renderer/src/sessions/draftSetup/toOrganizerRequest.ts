@@ -19,5 +19,6 @@ export function toOrganizerRequest(
     tags: isUserSet(setup, "tags") ? setup.tags : null,
     repoIds: isUserSet(setup, "repos") ? setup.repoIds : null,
     worktrees: isUserSet(setup, "worktrees") ? setup.worktrees : null,
+    model: isUserSet(setup, "model") ? setup.model : null,
   }
 }

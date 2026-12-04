@@ -30,5 +30,9 @@ export function applyOrganization(
       picks.worktrees !== null && !isUserSet(setup, "worktrees")
         ? picks.worktrees
         : setup.worktrees,
+    model:
+      picks.model !== null && !isUserSet(setup, "model")
+        ? picks.model
+        : setup.model,
   }
 }

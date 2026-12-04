@@ -1,4 +1,4 @@
-import { SessionId } from "@mp-lb/simplcode-sessions";
+import { ModelChoice, SessionId } from "@mp-lb/simplcode-sessions";
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
 import * as Schema from "effect/Schema";
@@ -122,12 +122,12 @@ export const AppRpcs = RpcGroup.make(
     stream: true,
   }),
   /**
-   * Asks the organizer for a new chat's label, tags, repos and whether to
-   * work in worktrees, from its
-   * message so far. It's given the user's repos, the organizer
-   * instructions, the tags in use and the most recent chats, so the label
-   * stands apart. Fields the user has set are passed as their values and
-   * come back null; the others as null.
+   * Asks the organizer for a new chat's label, tags, repos, whether to
+   * work in worktrees, and its model, from its message so far. It's given
+   * the user's repos, the agents installed, the organizer instructions,
+   * the tags in use and the most recent chats, so the label stands apart.
+   * Fields the user has set are passed as their values and come back null;
+   * the others as null.
    */
   Rpc.make("organizeDraft", {
     payload: {
@@ -136,6 +136,7 @@ export const AppRpcs = RpcGroup.make(
       tags: Schema.NullOr(Schema.Array(Tag)),
       repoIds: Schema.NullOr(Schema.Array(RepoId)),
       worktrees: Schema.NullOr(Schema.Boolean),
+      model: Schema.NullOr(ModelChoice),
     },
     success: DraftOrganization,
     error: OrganizerError,

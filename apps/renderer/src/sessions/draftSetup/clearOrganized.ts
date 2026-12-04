@@ -9,5 +9,6 @@ export function clearOrganized(setup: DraftSetup): DraftSetup {
     tags: isUserSet(setup, "tags") ? setup.tags : [],
     repoIds: isUserSet(setup, "repos") ? setup.repoIds : [],
     worktrees: isUserSet(setup, "worktrees") ? setup.worktrees : false,
+    model: isUserSet(setup, "model") ? setup.model : null,
   }
 }
