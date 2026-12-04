@@ -1,11 +1,13 @@
 import type { Repo } from "@mp-lb/simplcode-app"
 import { useMemo } from "react"
+import { sortRepos } from "../ordering/sortRepos"
+import { sortTags } from "../ordering/sortTags"
 import { useLiveStream } from "../server/useLiveStream"
 import { useSessionsConnection } from "../server/useSessionsConnection"
 
 const none: ReadonlyArray<Repo> = []
 
-/** Every repo the user has added, sorted by slug. */
+/** Every repo the user has added, sorted by slug, each with its tags in order. */
 export function useRepos(): ReadonlyArray<Repo> {
   const connection = useSessionsConnection()
 
@@ -17,6 +19,7 @@ export function useRepos(): ReadonlyArray<Repo> {
   return useLiveStream<ReadonlyArray<Repo>, ReadonlyArray<Repo>>(
     stream,
     none,
-    (_, repos) => [...repos].sort((a, b) => a.slug.localeCompare(b.slug))
+    (_, repos) =>
+      sortRepos(repos.map((repo) => ({ ...repo, tags: sortTags(repo.tags) })))
   )
 }

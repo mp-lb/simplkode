@@ -3,6 +3,7 @@ import { type ReactNode, useMemo, useRef } from "react"
 import { callSessions } from "../../server/callSessions"
 import { useLiveStream } from "../../server/useLiveStream"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
+import { sortTags } from "../../ordering/sortTags"
 import { type Drafts, DraftsContext } from "./draftsContext"
 
 /** Follows the app's drafts once, for every composer and the sidebar. */
@@ -17,7 +18,12 @@ export function DraftsProvider({ children }: { children: ReactNode }) {
   const byId = useLiveStream<
     ReadonlyArray<Draft>,
     ReadonlyMap<string, Draft> | null
-  >(stream, null, (_, drafts) => new Map(drafts.map((d) => [d.id, d])))
+  >(
+    stream,
+    null,
+    (_, drafts) =>
+      new Map(drafts.map((d) => [d.id, { ...d, tags: sortTags(d.tags) }]))
+  )
 
   // A deleted new-chat draft stays deleted: a save still on its way from its
   // composer (say, as it closes) is dropped. Their ids are never reused.

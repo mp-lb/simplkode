@@ -1,4 +1,5 @@
 import type { DraftOrganization } from "@mp-lb/simplcode-app"
+import { sortTags } from "../../ordering/sortTags"
 import type { DraftSetup } from "./DraftSetup"
 import { isUserSet } from "./isUserSet"
 
@@ -19,7 +20,7 @@ export function applyOrganization(
         : setup.label,
     tags:
       picks.tags !== null && !isUserSet(setup, "tags")
-        ? picks.tags
+        ? sortTags(picks.tags)
         : setup.tags,
     repoIds:
       picks.repoIds !== null && !isUserSet(setup, "repos")

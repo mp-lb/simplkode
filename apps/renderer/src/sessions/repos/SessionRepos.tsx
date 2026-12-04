@@ -5,7 +5,7 @@ import { RepoChip } from "./RepoChip"
 import { RepoPopover } from "./RepoPopover"
 
 /**
- * The repos a session works on, as chip list items for SessionLabels, each
+ * The repos a session works on, in order, as chip list items for SessionLabels, each
  * showing whether it is in a worktree. Clicking one shows its details
  * (RepoPopover). Repos deleted since are left out.
  */
@@ -13,9 +13,10 @@ export function SessionRepos({ id }: { id: SessionId }) {
   const links = useSessionLabels().get(id)?.repos ?? []
   const repos = useRepos()
 
-  const shown = links.flatMap((link) => {
-    const repo = repos.find((r) => r.id === link.id)
-    return repo ? [{ link, repo }] : []
+  // useRepos is in order, so going through it keeps the chips in order.
+  const shown = repos.flatMap((repo) => {
+    const link = links.find((l) => l.id === repo.id)
+    return link ? [{ link, repo }] : []
   })
 
   return shown.map(({ link, repo }) => (

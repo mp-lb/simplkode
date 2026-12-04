@@ -35,8 +35,8 @@ export function DraftRepos({
   onWorktreesChange: (worktrees: boolean) => void
 }) {
   const repos = useRepos()
-  const byId = new Map(repos.map((repo) => [repo.id, repo]))
-  const picked = selection.repoIds.flatMap((id) => byId.get(id) ?? [])
+  // useRepos is in order, so the picked ones are too.
+  const picked = repos.filter((repo) => selection.repoIds.includes(repo.id))
   const canWorktree = picked.some((repo) => repoTypeTraits[repo.type].worktrees)
   const unpicked = repos.filter((repo) => !selection.repoIds.includes(repo.id))
   // Once taken, the filter's suggestion stays gone, so removing one of its repos sticks.
