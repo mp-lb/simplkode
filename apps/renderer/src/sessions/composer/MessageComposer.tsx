@@ -2,6 +2,7 @@ import type { DraftAttachment } from "@mp-lb/simplcode-app"
 import type { AttachmentId } from "@mp-lb/simplcode-sessions"
 import { ArrowUp, ListPlus, Square } from "lucide-react"
 import {
+  type ComponentType,
   type ReactNode,
   type Ref,
   useEffect,
@@ -35,6 +36,8 @@ type MessageComposerProps = {
   sendLabel?: string
   /** What `sendLabel` says while sending, if it should change. */
   sendingLabel?: string
+  /** The icon beside `sendLabel`; an arrow by default. */
+  sendIcon?: ComponentType | undefined
   running?: boolean
   /** Controls beside the attach button, such as the access mode. */
   leadingControls?: ReactNode
@@ -75,6 +78,7 @@ export function MessageComposer({
   disabled = false,
   sendLabel,
   sendingLabel,
+  sendIcon: SendIcon = ArrowUp,
   running = false,
   leadingControls,
   trailingControls,
@@ -281,7 +285,7 @@ export function MessageComposer({
             {sending ? (
               <Spinner label="Sending" className="size-4" />
             ) : (
-              <ArrowUp />
+              <SendIcon />
             )}
           </Button>
         ) : (

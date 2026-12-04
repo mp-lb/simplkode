@@ -6,6 +6,7 @@ import type {
   SessionId,
 } from "@mp-lb/simplcode-sessions"
 import { useAtom } from "jotai"
+import { PenLine } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { useSessionsConnection } from "../server/useSessionsConnection"
 import { AccessPicker } from "./access/AccessPicker"
@@ -225,6 +226,7 @@ export function DraftComposer({
           disabled={!connection || !model || job !== undefined}
           // Clicked without a label, it waits on preparation as it sends.
           sendLabel={setup.label?.trim() ? "Launch" : "Prepare"}
+          sendIcon={setup.label?.trim() ? undefined : PenLine}
           sendingLabel="Preparing"
           trailingControls={
             <>
