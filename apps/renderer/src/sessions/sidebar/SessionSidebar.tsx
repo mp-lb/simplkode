@@ -45,9 +45,8 @@ import { useNow } from "./useNow"
 import { nextWake } from "./nextWake"
 import type { SectionId } from "./SectionId"
 import { sortIntoSections } from "./sortIntoSections"
-import { firstChat } from "./firstChat"
-import { stepChat } from "./stepChat"
-import { stepSection } from "./stepSection"
+import { navigableSections } from "./navigableSections"
+import { listNavigation as nav } from "../../lib/listNavigation"
 import { useSidebarShortcuts } from "./useSidebarShortcuts"
 import { usePinDrag } from "./usePinDrag"
 import { focusChat } from "../../shortcuts/focusChat"
@@ -235,6 +234,9 @@ export function SessionSidebar({
     id === selectedSection ||
     (id === "cleanup" && cleanupStuck)
 
+  const select = (id: string) =>
+    id.startsWith("draft:") ? onSelectDraft(id) : onSelect(id as SessionId)
+
   // Collapsing the section that holds the selected chat closes it for real:
   // the chat is deselected, leaving a new chat, so nothing holds it open.
   const toggleSection = (id: SectionId) => {
@@ -262,12 +264,16 @@ export function SessionSidebar({
     if (rows(last.section).includes(last.chat)) select(last.chat)
   }
 
-  // The sections the keys move through: open ones, so stepping never opens
-  // a collapsed one (Archived can hold hundreds of chats).
-  // Not Needs attention: a chat there leaves it once opened, so stepping
-  // quickly through it would skip about; mod+y reaches it instead.
-  const openShown = () =>
-    shown.filter(({ id }) => id !== "attention" && isOpen(id))
+  // The sections the selection moves through, and their chats in order.
+  // The keys count a collapsed section held open by its selected chat as
+  // open; starting afresh doesn't, as that chat may be leaving the list.
+  const navigable = (open: (id: SectionId) => boolean = isOpen) =>
+    navigableSections(
+      shown.map(({ id }) => ({ id, rows: rows(id), open: open(id) }))
+    )
+
+  const listed = (open?: (id: SectionId) => boolean) =>
+    navigable(open).flatMap((section) => section.rows)
 
   // A new tag filter is a new list: the selection starts afresh in it,
   // rather than staying on a chat the filter may hide.
@@ -275,14 +281,7 @@ export function SessionSidebar({
   const previousFilterKey = useRef<string | null>(null)
 
   const restartSelection = () => {
-    const first = firstChat(
-      shown.map(({ id }) => ({
-        id,
-        rows: rows(id),
-        open: !collapsed.has(id),
-      }))
-    )
-
+    const first = nav.getHead(listed((id) => !collapsed.has(id)))
     if (first) select(first)
     else onSelect(null)
   }
@@ -300,12 +299,6 @@ export function SessionSidebar({
     previousFilterKey.current = filterKey
     if (changed) latestRestart.current()
   }, [filterKey, labelsLoaded])
-
-  // Every chat in an open section, in sidebar order.
-  const listed = () => openShown().flatMap(({ id }) => rows(id))
-
-  const select = (id: string) =>
-    id.startsWith("draft:") ? onSelectDraft(id) : onSelect(id as SessionId)
 
   // The chat it opens puts the cursor in its message box.
   function selectByKey(id: string) {
@@ -379,7 +372,12 @@ export function SessionSidebar({
 
   useSidebarShortcuts({
     stepChat: (step) => {
-      const next = stepChat(listed(), selected, step)
+      const next = (step === 1 ? nav.getNext : nav.getPrev)(
+        listed(),
+        selected,
+        { cycle: true }
+      )
+
       if (next) selectByKey(next)
     },
     // The first chat needing attention other than the selected one, open or
@@ -391,17 +389,14 @@ export function SessionSidebar({
       selectByKey(next.id)
     },
     jumpChat: (end) => {
-      const ids = listed()
-      const target = end === "first" ? ids[0] : ids.at(-1)
+      const target = (end === "first" ? nav.getHead : nav.getTail)(listed())
       if (target) selectByKey(target)
     },
     stepSection: (step) => {
-      const target = stepSection(
-        openShown()
-          .filter(({ id }) => rows(id).length > 0)
-          .map(({ id }) => id),
+      const target = (step === 1 ? nav.getNext : nav.getPrev)(
+        navigable().map(({ id }) => id),
         sectionOf(selected),
-        step
+        { cycle: true }
       )
 
       const first = target ? rows(target)[0] : undefined
