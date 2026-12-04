@@ -1,25 +1,27 @@
-import { repoTypeTraits, type RepoId } from "@mp-lb/simplcode-app"
+import { type Repo, repoTypeTraits, type RepoId } from "@mp-lb/simplcode-app"
 import { useAtomValue } from "jotai"
 import { Folders } from "lucide-react"
-import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { useRepos } from "../../repos/useRepos"
 import { DraftSection } from "../draftSetup/DraftSection"
-import { FilterSuggestion } from "../draftSetup/FilterSuggestion"
-import { tagFilterAtom } from "../sidebar/tagFilterAtom"
+import { pickerSections } from "../draftSetup/pickerSections"
 import { suggestedChip } from "../draftSetup/suggestedChip"
+import { useRecentRepoIds } from "../recents/useRecentRepoIds"
+import { tagFilterAtom } from "../sidebar/tagFilterAtom"
 import { RepoChip } from "./RepoChip"
 import { RepoPicker } from "./RepoPicker"
 import type { RepoSelection } from "./RepoSelection"
+
+const idOf = (repo: Repo) => repo.id
 
 /**
  * The repos a new chat will work on: each as a chip, an "Add repo" search,
  * and, once there's one that can have worktrees, whether to work in new
  * worktrees (one that can't is used in place). The chips and the toggle
- * are greyed while they're the organizer's suggestion. While the sidebar
- * filters by repos (a repo's slug counts as a tag), it offers them in one
- * click.
+ * are greyed while they're the organizer's suggestion. The search offers
+ * the repos the sidebar filters by (a repo's slug counts as a tag), then
+ * recent ones, then the rest.
  */
 export function DraftRepos({
   selection,
@@ -38,14 +40,22 @@ export function DraftRepos({
   // useRepos is in order, so the picked ones are too.
   const picked = repos.filter((repo) => selection.repoIds.includes(repo.id))
   const canWorktree = picked.some((repo) => repoTypeTraits[repo.type].worktrees)
-  const unpicked = repos.filter((repo) => !selection.repoIds.includes(repo.id))
-  // Once taken, the filter's suggestion stays gone, so removing one of its repos sticks.
-  const [filterTaken, setFilterTaken] = useState(false)
   const filtered = useAtomValue(tagFilterAtom).included
+  const recentIds = useRecentRepoIds()
 
-  const fromFilter = filterTaken
-    ? []
-    : unpicked.filter((repo) => filtered.includes(repo.slug))
+  const sections = pickerSections(
+    {
+      current: repos.filter((repo) => filtered.includes(repo.slug)),
+      // A recent repo since removed has no Repo, so it drops out.
+      recent: recentIds.flatMap((id) => repos.find((r) => r.id === id) ?? []),
+      all: repos,
+    },
+    picked,
+    idOf
+  )
+
+  const pickable =
+    sections.current.length + sections.recent.length + sections.rest.length
 
   return (
     <DraftSection
@@ -54,22 +64,9 @@ export function DraftRepos({
       isEmpty={picked.length === 0}
       actions={
         <>
-          {fromFilter.length > 0 ? (
-            <FilterSuggestion
-              names={fromFilter.map((repo) => repo.slug)}
-              title="Add the repos you're filtering by"
-              onTake={() => {
-                setFilterTaken(true)
-                onRepoIdsChange([
-                  ...selection.repoIds,
-                  ...fromFilter.map((repo) => repo.id),
-                ])
-              }}
-            />
-          ) : null}
-          {unpicked.length > 0 ? (
+          {pickable > 0 ? (
             <RepoPicker
-              repos={unpicked}
+              sections={sections}
               onPick={(repo) =>
                 onRepoIdsChange([...selection.repoIds, repo.id])
               }

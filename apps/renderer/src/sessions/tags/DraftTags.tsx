@@ -1,20 +1,21 @@
 import { useAtomValue } from "jotai"
-import { Plus } from "lucide-react"
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
 import { useRepos } from "../../repos/useRepos"
 import { DraftSection } from "../draftSetup/DraftSection"
-import { FilterSuggestion } from "../draftSetup/FilterSuggestion"
+import { pickerSections } from "../draftSetup/pickerSections"
+import { useRecentTags } from "../recents/useRecentTags"
 import { tagFilterAtom } from "../sidebar/tagFilterAtom"
 import { addTag } from "./addTag"
 import { TagChip } from "./TagChip"
-import { TagsDialog } from "./TagsDialog"
+import { TagPicker } from "./TagPicker"
+import { useAllTags } from "./useAllTags"
+
+const same = (tag: string) => tag
 
 /**
  * The tags a new chat will start with: each as a chip (greyed while
- * they're the organizer's suggestion) and "Add tag". While the sidebar
- * filters by tag, it offers those tags in one click; repos the filter picks
- * are offered with the repos instead (DraftRepos).
+ * they're the organizer's suggestion) and "Add tag", which offers the tags
+ * the sidebar filters by, then recent ones, then the rest. Repos the
+ * filter picks are offered with the repos instead (DraftRepos).
  */
 export function DraftTags({
   tags,
@@ -25,15 +26,18 @@ export function DraftTags({
   suggested: boolean
   onChange: (tags: ReadonlyArray<string>) => void
 }) {
-  const [editing, setEditing] = useState(false)
-  // Once taken, the filter's suggestion stays gone, so removing one of its tags sticks.
-  const [filterTaken, setFilterTaken] = useState(false)
   const filtered = useAtomValue(tagFilterAtom).included
   const repoSlugs = new Set(useRepos().map((repo) => repo.slug))
 
-  const fromFilter = filterTaken
-    ? []
-    : filtered.filter((tag) => !tags.includes(tag) && !repoSlugs.has(tag))
+  const sections = pickerSections(
+    {
+      current: filtered.filter((tag) => !repoSlugs.has(tag)),
+      recent: useRecentTags(),
+      all: useAllTags(),
+    },
+    tags,
+    same
+  )
 
   return (
     <DraftSection
@@ -41,33 +45,11 @@ export function DraftTags({
       empty="No tags"
       isEmpty={tags.length === 0}
       actions={
-        <>
-          {fromFilter.length > 0 ? (
-            <FilterSuggestion
-              names={fromFilter}
-              title="Add the tags you're filtering by"
-              onTake={() => {
-                setFilterTaken(true)
-                onChange(fromFilter.reduce(addTag, tags))
-              }}
-            />
-          ) : null}
-          <Button
-            size="xs"
-            variant="ghost"
-            className="text-muted-foreground"
-            onClick={() => setEditing(true)}
-          >
-            <Plus />
-            Add tag
-          </Button>
-          <TagsDialog
-            open={editing}
-            onClose={() => setEditing(false)}
-            tags={tags}
-            onChange={onChange}
-          />
-        </>
+        <TagPicker
+          sections={sections}
+          picked={tags}
+          onPick={(tag) => onChange(addTag(tags, tag))}
+        />
       }
     >
       {tags.map((tag) => (
