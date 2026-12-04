@@ -66,6 +66,13 @@ export const AppRpcs = RpcGroup.make(
   Rpc.make("renameTag", {
     payload: { from: Tag, to: Tag },
   }),
+  /**
+   * Removes a tag from every session that has it, archived ones included,
+   * and from the pinned tags.
+   */
+  Rpc.make("deleteTag", {
+    payload: { tag: Tag },
+  }),
   /** The pinned tags, in order, re-sent whenever they change. */
   Rpc.make("pinnedTags", {
     success: PinnedTags,

@@ -6,7 +6,7 @@ Every dialog picks one of three sizes with `DialogContent`'s `size` prop (`apps/
 
 | Size   | Width                                            | For                                                   | Used by                              |
 | ------ | ------------------------------------------------ | ----------------------------------------------------- | ------------------------------------ |
-| `sm`   | 448px (the default)                              | A small, focused dialog: a few fields or a short list | Tags, rename tag, shortcuts, updates |
+| `sm`   | 448px (the default)                              | A small, focused dialog: a few fields or a short list | Tags, rename tag, delete tag, shortcuts, updates |
 | `md`   | 672px                                            | A bigger panel                                        | Settings, T3 Code import             |
 | `full` | The window less a 2rem margin (1rem when narrow) | Managing lots of things at once                       | Repos                                |
 

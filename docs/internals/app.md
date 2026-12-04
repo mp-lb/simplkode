@@ -30,6 +30,7 @@ Snoozed, archived and pinned are exclusive: snoozing unarchives and unpins a ses
 | `cleanUp`       | Cleans up an archived session's worktrees again; `force` discards their changes.    |
 | `markRead`      | Marks a session read (now) or unread.                                               |
 | `renameTag`     | Renames a tag on every session and among the pinned tags, merging duplicates.       |
+| `deleteTag`     | Removes a tag from every session and from the pinned tags.                          |
 | `pinnedTags`    | A live list of the pinned tags, in order.                                           |
 | `setPinnedTags` | Replaces the pinned tags, in order, dropping duplicates (at most 5).                |
 | `setNotes`      | Replaces a session's notes (up to 500 characters).                                  |
@@ -48,7 +49,7 @@ The session header shows a chat's tags as chips after its title, and its tag but
 
 ### Repos as tags
 
-A chat's repos count as its tags: the tag filter matches a chat by its repos' slugs as well as its own tags (`sidebar/chatFilterTags.ts`), and the search finds them too. Nothing is stored: a repo's slug is a tag while some chat in use works on it. In the filter, repos come after the pinned tags and before other tags, each marked with a folder; they can be pinned like any tag (the pinned list is just strings), but not renamed from the tag's menu. While the filter picks a repo, a new chat offers it under **Repos** rather than **Tags**.
+A chat's repos count as its tags: the tag filter matches a chat by its repos' slugs as well as its own tags (`sidebar/chatFilterTags.ts`), and the search finds them too. Nothing is stored: a repo's slug is a tag while some chat in use works on it. In the filter, repos come after the pinned tags and before other tags, each marked with a folder; they can be pinned like any tag (the pinned list is just strings), but not renamed or deleted from the tag's menu. While the filter picks a repo, a new chat offers it under **Repos** rather than **Tags**.
 
 ### Pinned tags
 
@@ -233,7 +234,7 @@ The top of the sidebar always holds the filters (`sidebar/SidebarFilters.tsx`): 
 
 Tags work like tabs: clicking one shows just that tag (clicking it again, while it's the only one picked, clears the filter); ⌘-click (Ctrl-click elsewhere) adds a tag or takes it out, as multi-select does in Finder; shift-click hides chats with a tag (struck through) or stops hiding them. Hovering a tag for a moment shows these keys in a tooltip. Clicking a tag in a session's header filters by it too: just that tag with no filter on, or added to the tags shown when one is. A chat shows when it has none of the hidden tags and, if any are shown, any of them, or all of them once two or more are shown and **All of them** is picked. The filter offers the tags of chats that aren't archived, most used first, then alphabetically, each with how many chats have it; snoozed chats don't count, and a tag only they have shows no number (`sidebar/rankTags.ts`). A tag only archived chats have disappears from it, and leaves the selection too, say once its last chat is archived. The first five tags show, on `mod+1` to `mod+5`, and so does any picked tag. The rest sit behind a **+N** button that opens a search (`components/ui/command.tsx`); picking one adds it to the selection, so it shows until it leaves the selection. The filter is remembered on this machine (`sidebar/tagFilterAtom.ts`).
 
-Right-clicking a tag, in the filter or a chat's header, opens its menu: add to or remove from the selection, filter it out or stop, and rename it (`tags/TagContextMenu.tsx`). Renaming changes the tag on every chat that has it, archived ones included, in one go on the server (`renameTag`); a name another tag already has merges the two, and the filter follows the new name.
+Right-clicking a tag, in the filter or a chat's header, opens its menu: add to or remove from the selection, filter it out or stop, pin it, rename it and delete it (`tags/TagContextMenu.tsx`). Renaming changes the tag on every chat that has it, archived ones included, in one go on the server (`renameTag`); a name another tag already has merges the two, and the filter follows the new name. Deleting, after a confirmation that says how many chats have the tag, removes it from all of them the same way (`deleteTag`), and from the pinned tags and the filter.
 
 ### Focus
 

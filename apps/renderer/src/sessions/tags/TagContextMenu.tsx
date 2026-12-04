@@ -10,6 +10,7 @@ import {
 import { clickTag } from "../sidebar/tagFilter"
 import { tagFilterAtom } from "../sidebar/tagFilterAtom"
 import { canPinAnother, togglePinnedTag } from "./pinnedTagList"
+import { deleteTagAtom } from "./deleteTagAtom"
 import { renameTagAtom } from "./renameTagAtom"
 import { usePinnedTags } from "./usePinnedTags"
 import { useSavePinnedTags } from "./useSavePinnedTags"
@@ -18,8 +19,8 @@ import { useSavePinnedTags } from "./useSavePinnedTags"
  * A tag's right-click menu, wherever the tag shows (the filter, a chat's
  * header): what the modifier clicks do (add to or remove from the filter's
  * selection, filter it out or stop), then pinning it to the front of the
- * filter (while there's room) and renaming it. A repo's slug, which counts
- * as a tag, can't be renamed here. A plain click, which shows just this
+ * filter (while there's room), renaming it and deleting it. A repo's slug,
+ * which counts as a tag, can't be renamed or deleted here. A plain click, which shows just this
  * tag, isn't in it.
  */
 export function TagContextMenu({
@@ -35,6 +36,7 @@ export function TagContextMenu({
 }) {
   const [filter, setFilter] = useAtom(tagFilterAtom)
   const rename = useSetAtom(renameTagAtom)
+  const remove = useSetAtom(deleteTagAtom)
   const shown = filter.included.includes(tag)
   const hidden = filter.excluded.includes(tag)
   const pinnedTags = usePinnedTags()
@@ -69,7 +71,14 @@ export function TagContextMenu({
               : "Pin (unpin one first)"}
         </ContextMenuItem>
         {repo ? null : (
-          <ContextMenuItem onClick={() => rename(tag)}>Rename…</ContextMenuItem>
+          <>
+            <ContextMenuItem onClick={() => rename(tag)}>
+              Rename…
+            </ContextMenuItem>
+            <ContextMenuItem variant="destructive" onClick={() => remove(tag)}>
+              Delete…
+            </ContextMenuItem>
+          </>
         )}
       </ContextMenuContent>
     </ContextMenu>

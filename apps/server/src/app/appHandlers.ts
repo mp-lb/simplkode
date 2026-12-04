@@ -69,6 +69,8 @@ export const appHandlers = (deps: {
         deps.labels.renameTag(from, to),
         deps.pinnedTags.rename(from, to),
       ),
+    deleteTag: ({ tag }) =>
+      Effect.andThen(deps.labels.deleteTag(tag), deps.pinnedTags.remove(tag)),
     pinnedTags: () => deps.pinnedTags.changes,
     setPinnedTags: ({ tags }) => deps.pinnedTags.set(tags),
     setNotes: ({ id, notes }) => deps.labels.setNotes(id, notes),

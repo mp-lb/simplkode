@@ -667,6 +667,9 @@ const sessionLabels = (_client: SessionsClient, model: ModelChoice) =>
             tags: ["billing"],
             notes: "For Friday",
             pinned: true,
+            repoIds: [],
+            worktrees: false,
+            userSet: [],
           },
         });
         yield* app.saveDraft({
@@ -681,6 +684,9 @@ const sessionLabels = (_client: SessionsClient, model: ModelChoice) =>
             tags: [],
             notes: "",
             pinned: false,
+            repoIds: [],
+            worktrees: false,
+            userSet: [],
           },
         });
         // An attachment uploaded before a restart can be sent after it.
@@ -811,6 +817,14 @@ const sessionLabels = (_client: SessionsClient, model: ModelChoice) =>
           ) &&
             renamed.some((l) => l.id === other && l.tags.join(",") === "bugs"),
           JSON.stringify(renamed),
+        );
+        yield* app.deleteTag({ tag: "bugs" });
+        const deleted = yield* labelsOf(app);
+        yield* check(
+          "deleting a tag removes it everywhere",
+          deleted.some((l) => l.id === id && l.tags.join(",") === "client") &&
+            !deleted.some((l) => l.tags.includes("bugs")),
+          JSON.stringify(deleted),
         );
         yield* app.setTags({ id, tags: [] });
         yield* app.setTags({ id: other, tags: [] });

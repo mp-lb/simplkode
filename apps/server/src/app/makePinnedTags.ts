@@ -49,6 +49,13 @@ export const makePinnedTags = Effect.gen(function* () {
         if (from === to || !tags.includes(from)) return;
         yield* set(tags.map((tag) => (tag === from ? to : tag)));
       }),
+    /** Unpins a tag, if it's pinned. */
+    remove: (removed: string) =>
+      Effect.gen(function* () {
+        const tags = yield* SubscriptionRef.get(current);
+        if (!tags.includes(removed)) return;
+        yield* set(tags.filter((tag) => tag !== removed));
+      }),
   };
 });
 

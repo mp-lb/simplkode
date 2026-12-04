@@ -123,6 +123,28 @@ export const makeSessionLabels = Effect.gen(function* () {
       ]);
     }).pipe(lock.withPermits(1), Effect.orDie);
 
+  /** Changes the tags of every session that has `tag`, in one transaction. */
+  const retag = (
+    tag: string,
+    change: (tags: ReadonlyArray<string>) => Array<string>,
+  ) =>
+    Effect.gen(function* () {
+      const tagged = (yield* SubscriptionRef.get(all)).filter((labels) =>
+        labels.tags.includes(tag),
+      );
+      yield* sql.withTransaction(
+        Effect.forEach(
+          tagged,
+          (labels) =>
+            update(labels.id, (current) => ({
+              ...current,
+              tags: change(current.tags),
+            })),
+          { discard: true },
+        ),
+      );
+    }).pipe(Effect.orDie);
+
   return {
     changes: SubscriptionRef.changes(all),
     /** Every session's labels now. */
@@ -203,27 +225,14 @@ export const makeSessionLabels = Effect.gen(function* () {
       })),
     /** Renames a tag on every session that has it, in one transaction; a duplicate merges. */
     renameTag: (from: string, to: string) =>
-      Effect.gen(function* () {
-        if (from === to) return;
-        const tagged = (yield* SubscriptionRef.get(all)).filter((labels) =>
-          labels.tags.includes(from),
-        );
-        yield* sql.withTransaction(
-          Effect.forEach(
-            tagged,
-            (labels) =>
-              update(labels.id, (current) => ({
-                ...current,
-                tags: [
-                  ...new Set(
-                    current.tags.map((tag) => (tag === from ? to : tag)),
-                  ),
-                ],
-              })),
-            { discard: true },
-          ),
-        );
-      }).pipe(Effect.orDie),
+      from === to
+        ? Effect.void
+        : retag(from, (tags) => [
+            ...new Set(tags.map((tag) => (tag === from ? to : tag))),
+          ]),
+    /** Removes a tag from every session that has it, in one transaction. */
+    deleteTag: (removed: string) =>
+      retag(removed, (tags) => tags.filter((tag) => tag !== removed)),
     /** Replaces a session's tags, keeping the first of any duplicates. */
     setTags: (id: SessionId, tags: ReadonlyArray<string>) =>
       update(id, (current) => ({ ...current, tags: [...new Set(tags)] })),

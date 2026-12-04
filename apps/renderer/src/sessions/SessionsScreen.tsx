@@ -6,6 +6,7 @@ import { focusChatOnClick } from "./focusChatOnClick"
 import { KickoffProvider } from "./kickoff/KickoffProvider"
 import { SessionsMain } from "./SessionsMain"
 import { SessionSidebar } from "./sidebar/SessionSidebar"
+import { DeleteTagDialog } from "./tags/DeleteTagDialog"
 import { RenameTagDialog } from "./tags/RenameTagDialog"
 import { SessionTagsDialog } from "./tags/SessionTagsDialog"
 import { useSessionsScreen } from "./useSessionsScreen"
@@ -27,6 +28,7 @@ export function SessionsScreen() {
           <ImportT3Dialog onImported={screen.selectSession} />
           <SessionTagsDialog />
           <RenameTagDialog />
+          <DeleteTagDialog />
           <ResizableSidebarLayout
             sidebar={
               <SessionSidebar
