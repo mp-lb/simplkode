@@ -1,7 +1,6 @@
 import type { SessionLabels } from "@mp-lb/simplcode-app"
 import type { Session } from "@mp-lb/simplcode-sessions"
 import {
-  AlarmClock,
   Archive,
   ArchiveRestore,
   Mail,
@@ -10,20 +9,12 @@ import {
   PinOff,
   Sun,
 } from "lucide-react"
-import type { ComponentType, ReactNode } from "react"
 import { callSessions } from "../../server/callSessions"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
 import { isSnoozed } from "./isSnoozed"
 import { isUnread } from "./isUnread"
-import { snoozeChoices } from "./snoozeChoices"
-
-/** The parts of a menu the items render with: a dropdown's or a context menu's. */
-export type MenuKit = {
-  Item: ComponentType<{ onClick?: () => void; children?: ReactNode }>
-  Group: ComponentType<{ children?: ReactNode }>
-  Label: ComponentType<{ children?: ReactNode }>
-  Separator: ComponentType
-}
+import type { MenuKit } from "./MenuKit"
+import { SnoozeMenuItems } from "./SnoozeMenuItems"
 
 /**
  * A session's menu items: snooze, wake, mark read or unread, pin and
@@ -31,7 +22,7 @@ export type MenuKit = {
  * the two never drift apart.
  */
 export function SessionMenuItems({
-  kit: { Item, Group, Label, Separator },
+  kit,
   session,
   labels,
   now,
@@ -47,6 +38,7 @@ export function SessionMenuItems({
   /** Snoozes the chat, moving the selection off it first. */
   onSnooze: (until: Date) => void
 }) {
+  const { Item, Separator } = kit
   const connection = useSessionsConnection()
   const snoozed = isSnoozed(labels, now)
   const archived = labels?.archived === true
@@ -77,18 +69,7 @@ export function SessionMenuItems({
 
   return (
     <>
-      <Group>
-        <Label>Snooze until</Label>
-        {snoozeChoices.map((choice) => (
-          <Item
-            key={choice.label}
-            onClick={() => onSnooze(choice.until(new Date()))}
-          >
-            <AlarmClock />
-            {choice.label}
-          </Item>
-        ))}
-      </Group>
+      <SnoozeMenuItems kit={kit} onSnooze={onSnooze} />
       <Separator />
       {snoozed ? (
         <Item onClick={wake}>

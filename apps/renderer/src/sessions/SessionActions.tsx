@@ -14,9 +14,7 @@ import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
@@ -32,7 +30,8 @@ import { useSessionLabels } from "./data/useSessionLabels"
 import { formatWake } from "./sidebar/formatWake"
 import { isSnoozed } from "./sidebar/isSnoozed"
 import { moveSessionAtom } from "./sidebar/moveSessionAtom"
-import { snoozeChoices } from "./sidebar/snoozeChoices"
+import { dropdownKit } from "./sidebar/menuKits"
+import { SnoozeMenuItems } from "./sidebar/SnoozeMenuItems"
 import { useNow } from "./sidebar/useNow"
 import { notesEditorAtom } from "./notes/notesEditorAtom"
 import { tagEditorAtom } from "./tags/tagEditorAtom"
@@ -99,20 +98,10 @@ export function SessionActions({ id }: { id: SessionId }) {
           </TooltipContent>
         </Tooltip>
         <DropdownMenuContent align="end" className="w-48">
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Snooze until</DropdownMenuLabel>
-            {snoozeChoices.map((choice) => (
-              <DropdownMenuItem
-                key={choice.label}
-                onClick={() =>
-                  moveSession?.snooze(id, choice.until(new Date()))
-                }
-              >
-                <AlarmClock />
-                {choice.label}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuGroup>
+          <SnoozeMenuItems
+            kit={dropdownKit}
+            onSnooze={(until) => moveSession?.snooze(id, until)}
+          />
           {snoozed ? (
             <>
               <DropdownMenuSeparator />

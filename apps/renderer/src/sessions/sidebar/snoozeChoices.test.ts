@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { snoozeChoices } from "./snoozeChoices"
 
-const choice = (label: string) => {
-  const found = snoozeChoices.find((c) => c.label === label)
+const choice = (list: "quick" | "more", label: string) => {
+  const found = snoozeChoices[list].find((c) => c.label === label)
   if (!found) throw new Error(`No snooze choice ${label}`)
   return found
 }
@@ -11,26 +11,33 @@ const choice = (label: string) => {
 const wednesday = new Date(2026, 11, 2, 15, 30)
 
 describe("snoozeChoices", () => {
+  it("offers 12 increasing steps from an hour to a month", () => {
+    const ends = snoozeChoices.more.map((c) => c.until(wednesday).getTime())
+
+    expect(ends).toHaveLength(12)
+    expect(ends).toEqual([...ends].sort((a, b) => a - b))
+    expect(snoozeChoices.more[0]?.label).toBe("1 hour")
+    expect(snoozeChoices.more.at(-1)?.label).toBe("1 month")
+  })
+
   it("adds hours to now", () => {
-    expect(choice("3 hours").until(wednesday).getTime()).toBe(
+    expect(choice("more", "3 hours").until(wednesday).getTime()).toBe(
       wednesday.getTime() + 3 * 60 * 60 * 1000
     )
   })
 
-  it("ends tomorrow at 9:00 local time", () => {
-    expect(choice("Tomorrow morning").until(wednesday)).toEqual(
-      new Date(2026, 11, 3, 9, 0)
+  it("adds days and months at the same time of day", () => {
+    expect(choice("more", "5 days").until(wednesday)).toEqual(
+      new Date(2026, 11, 7, 15, 30)
+    )
+    expect(choice("more", "1 month").until(wednesday)).toEqual(
+      new Date(2027, 0, 2, 15, 30)
     )
   })
 
-  it("ends next Monday at 9:00 local time", () => {
-    expect(choice("Next week").until(wednesday)).toEqual(
-      new Date(2026, 11, 7, 9, 0)
-    )
-
-    // From a Monday, the Monday after.
-    expect(choice("Next week").until(new Date(2026, 11, 7, 8, 0))).toEqual(
-      new Date(2026, 11, 14, 9, 0)
+  it("ends tomorrow at 9:00 local time", () => {
+    expect(choice("quick", "Tomorrow morning").until(wednesday)).toEqual(
+      new Date(2026, 11, 3, 9, 0)
     )
   })
 })
