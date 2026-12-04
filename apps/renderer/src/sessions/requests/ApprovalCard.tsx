@@ -3,9 +3,11 @@ import type {
   ApprovalRequest,
 } from "@mp-lb/simplcode-sessions"
 import { ShieldAlert } from "lucide-react"
+import { useRef } from "react"
 import { Button } from "@/components/ui/button"
+import { useFocusOnMount } from "./useFocusOnMount"
 
-/** An approval the agent is waiting on, with its answers. */
+/** An approval the agent is waiting on, with its answers, focused to answer. */
 export function ApprovalCard({
   request,
   responding,
@@ -15,8 +17,12 @@ export function ApprovalCard({
   responding: boolean
   onRespond: (decision: ApprovalDecision) => void
 }) {
+  const section = useRef<HTMLElement | null>(null)
+  useFocusOnMount(section)
+
   return (
     <section
+      ref={section}
       aria-label="Approval request"
       className="flex flex-col gap-2 border border-amber-500/50 bg-amber-500/5 p-3 text-sm"
     >

@@ -22,12 +22,15 @@ export function SessionComposer({
   session,
   history,
   onError,
+  autoFocus = true,
   ref,
 }: {
   session: Session
   /** Prompts sent earlier, oldest first. */
   history: readonly string[]
   onError: (message: string | null) => void
+  /** Off while the agent waits on an answer, which takes the cursor instead. */
+  autoFocus?: boolean
   ref?: Ref<ComposerHandle>
 }) {
   const connection = useSessionsConnection()
@@ -77,7 +80,7 @@ export function SessionComposer({
     <MessageComposer
       ref={ref}
       // Opening a chat puts the cursor in its message box.
-      autoFocus
+      autoFocus={autoFocus}
       // Starts again once the drafts load, with this chat's reply draft.
       key={drafts.byId === null ? "loading" : "loaded"}
       initial={draft}

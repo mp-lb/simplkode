@@ -14,6 +14,7 @@ export function PendingRequestCard({
 }) {
   return request.type === "approval" ? (
     <ApprovalCard
+      key={request.id}
       request={request}
       responding={responding}
       onRespond={(decision) => onRespond({ type: "approval", decision })}

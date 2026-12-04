@@ -132,6 +132,7 @@ export function SessionView({
             session={transcript.session}
             history={history}
             onError={setError}
+            autoFocus={!request}
           />
         ) : (
           <NativeSubagentBar session={transcript.session} onError={setError} />
