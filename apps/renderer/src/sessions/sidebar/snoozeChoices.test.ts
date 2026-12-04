@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { snoozeChoices } from "./snoozeChoices"
 
-const choice = (list: "quick" | "more", label: string) => {
+const choice = (list: "quick" | "lengths", label: string) => {
   const found = snoozeChoices[list].find((c) => c.label === label)
   if (!found) throw new Error(`No snooze choice ${label}`)
   return found
@@ -11,27 +11,27 @@ const choice = (list: "quick" | "more", label: string) => {
 const wednesday = new Date(2026, 11, 2, 15, 30)
 
 describe("snoozeChoices", () => {
-  it("offers 12 increasing steps from an hour to a month", () => {
-    const ends = snoozeChoices.more.map((c) => c.until(wednesday).getTime())
+  it("offers 12 increasing lengths from an hour to a month", () => {
+    const ends = snoozeChoices.lengths.map((c) => c.until(wednesday).getTime())
 
     expect(ends).toHaveLength(12)
     expect(ends).toEqual([...ends].sort((a, b) => a - b))
-    expect(snoozeChoices.more[0]?.label).toBe("1 hour")
-    expect(snoozeChoices.more.at(-1)?.label).toBe("1 month")
+    expect(snoozeChoices.lengths[0]?.label).toBe("1 hour")
+    expect(snoozeChoices.lengths.at(-1)?.label).toBe("1 month")
   })
 
   it("adds hours to now", () => {
-    expect(choice("more", "3 hours").until(wednesday).getTime()).toBe(
+    expect(choice("lengths", "3 hours").until(wednesday).getTime()).toBe(
       wednesday.getTime() + 3 * 60 * 60 * 1000
     )
   })
 
-  it("adds days and months at the same time of day", () => {
-    expect(choice("more", "5 days").until(wednesday)).toEqual(
-      new Date(2026, 11, 7, 15, 30)
+  it("ends lengths of a day or more at 9:00 local time", () => {
+    expect(choice("lengths", "5 days").until(wednesday)).toEqual(
+      new Date(2026, 11, 7, 9, 0)
     )
-    expect(choice("more", "1 month").until(wednesday)).toEqual(
-      new Date(2027, 0, 2, 15, 30)
+    expect(choice("lengths", "1 month").until(wednesday)).toEqual(
+      new Date(2027, 0, 2, 9, 0)
     )
   })
 
