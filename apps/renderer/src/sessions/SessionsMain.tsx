@@ -34,6 +34,7 @@ export function SessionsMain({
       draftId={screen.draft.id}
       onDraftCreated={screen.draftCreated}
       onStarted={screen.selectSession}
+      onCleared={() => screen.selectSession(null)}
     />
   )
 }

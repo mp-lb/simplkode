@@ -49,7 +49,8 @@ const confirmAll = (setup: DraftSetup, label: string) =>
  * A chat needs a label: until it has one, the button says "Prepare", and
  * clicking it waits for preparation to catch up ("Preparing"), then asks
  * for a label in the label field if there's still none. With a label it
- * says "Launch", and launches. Then the draft locks and the kick-off shows under it: its repos get ready, and
+ * says "Launch", and launches. Clearing it deletes the draft and leaves an
+ * empty new chat. Then the draft locks and the kick-off shows under it: its repos get ready, and
  * only then does the session start; once it has, this opens it. A model
  * or access level picked here is kept with the draft, and becomes the
  * default for new chats only if the user says so.
@@ -58,10 +59,13 @@ export function DraftComposer({
   draftId,
   onDraftCreated,
   onStarted,
+  onCleared,
 }: {
   draftId: string | null
   onDraftCreated: (id: string) => void
   onStarted: (id: SessionId) => void
+  /** Called after the draft is cleared, to open an empty new chat. */
+  onCleared: () => void
 }) {
   const connection = useSessionsConnection()
   const providers = useProviders()
@@ -188,6 +192,15 @@ export function DraftComposer({
             setNotesAndPin((current) => ({ ...current, ...change }))
             saveEdit(change)
           }}
+          // An empty form isn't a draft: clearing it deletes the draft.
+          onClear={
+            draftId
+              ? () => {
+                  drafts.remove(draftId)
+                  onCleared()
+                }
+              : undefined
+          }
         />
         <DraftRepos
           selection={setup}

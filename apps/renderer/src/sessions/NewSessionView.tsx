@@ -13,10 +13,12 @@ export function NewSessionView({
   draftId,
   onDraftCreated,
   onStarted,
+  onCleared,
 }: {
   draftId: string | null
   onDraftCreated: (id: string) => void
   onStarted: (id: SessionId) => void
+  onCleared: () => void
 }) {
   const { byId } = useDrafts()
   const { jobs } = useKickoffs()
@@ -41,6 +43,7 @@ export function NewSessionView({
           draftId={draftId}
           onDraftCreated={onDraftCreated}
           onStarted={onStarted}
+          onCleared={onCleared}
         />
       )}
       <div aria-hidden className="shrink-0 grow" />
