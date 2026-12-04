@@ -1,6 +1,12 @@
 import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
-import { useEffect, useLayoutEffect, useRef, type ComponentProps } from "react"
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+} from "react"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Sidebar, SidebarContent } from "@/components/ui/sidebar"
 import { useRepos } from "../../repos/useRepos"
@@ -32,7 +38,7 @@ import { DraftRow } from "./DraftRow"
 import { SessionRow } from "./SessionRow"
 import { sessionRowRepos } from "./sessionRowRepos"
 import { needsAttention } from "./needsAttention"
-import { useHeldAttention } from "./useHeldAttention"
+import { heldSession } from "./heldSession"
 import { SidebarSection } from "./SidebarSection"
 import { useCollapsedSections } from "./useCollapsedSections"
 import { useNow } from "./useNow"
@@ -123,6 +129,10 @@ export function SessionSidebar({
 
   const shows = (tags: ReadonlyArray<string>) => matchesTagFilter(tags, filter)
 
+  // The chat last opened from Needs attention, which it keeps on top.
+  const [needsAttentionHold, setNeedsAttentionHold] =
+    useState<SessionId | null>(null)
+
   const sorted = sortIntoSections(useSessionList(), labels, now)
 
   const search = useAtomValue(chatSearchAtom)
@@ -150,26 +160,26 @@ export function SessionSidebar({
   // Needs attention: chats needing the user that the filters hide, so
   // filtering never buries them. Pinned ones too; snoozed and archived ones
   // can wait. Chats blocked on the user first: they're likelier to be stuck.
+  // The chat last opened from Needs attention stays on top while it's
+  // selected, even once read or replied to; while the filters still hide it.
+  const held = heldSession(
+    needsAttentionHold,
+    selectedId,
+    [...sorted.pinned, ...sorted.idle, ...sorted.working].filter(
+      (session) => !passes(session)
+    )
+  )
+
   const attention = [...sorted.pinned, ...sorted.idle]
     .filter(
       (session) =>
-        !passes(session) && needsAttention(session, labels.get(session.id))
+        session !== held &&
+        !passes(session) &&
+        needsAttention(session, labels.get(session.id))
     )
     .sort(
       (a, b) => Number(b.status === "waiting") - Number(a.status === "waiting")
     )
-
-  // The selected chat stays on top once it no longer needs attention (read,
-  // or replied to), while the filters still hide it everywhere else.
-  const heldId = useHeldAttention(
-    selectedId,
-    attention.map((session) => session.id)
-  )
-
-  const held = [...sorted.pinned, ...sorted.idle, ...sorted.working].find(
-    (session) =>
-      session.id === heldId && !passes(session) && !attention.includes(session)
-  )
 
   sections.attention = held ? [held, ...attention] : attention
 
@@ -375,8 +385,10 @@ export function SessionSidebar({
     // The first chat needing attention other than the selected one, open or
     // collapsed.
     nextAttention: () => {
-      const next = rows("attention").find((id) => id !== selected)
-      if (next) selectByKey(next)
+      const next = sections.attention.find((session) => session.id !== selected)
+      if (!next) return
+      setNeedsAttentionHold(next.id)
+      selectByKey(next.id)
     },
     jumpChat: (end) => {
       const ids = listed()
@@ -543,7 +555,12 @@ export function SessionSidebar({
             onToggle={() => toggleSection("attention")}
           >
             {sections.attention.map((session) =>
-              renderRow(session, { onSelect: () => onSelect(session.id) })
+              renderRow(session, {
+                onSelect: () => {
+                  setNeedsAttentionHold(session.id)
+                  onSelect(session.id)
+                },
+              })
             )}
           </AttentionBlock>
         ) : null}
