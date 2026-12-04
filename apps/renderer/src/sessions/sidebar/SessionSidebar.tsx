@@ -32,6 +32,7 @@ import { DraftRow } from "./DraftRow"
 import { SessionRow } from "./SessionRow"
 import { sessionRowRepos } from "./sessionRowRepos"
 import { needsAttention } from "./needsAttention"
+import { useHeldAttention } from "./useHeldAttention"
 import { SidebarSection } from "./SidebarSection"
 import { useCollapsedSections } from "./useCollapsedSections"
 import { useNow } from "./useNow"
@@ -149,7 +150,7 @@ export function SessionSidebar({
   // Needs attention: chats needing the user that the filters hide, so
   // filtering never buries them. Pinned ones too; snoozed and archived ones
   // can wait. Chats blocked on the user first: they're likelier to be stuck.
-  sections.attention = [...sorted.pinned, ...sorted.idle]
+  const attention = [...sorted.pinned, ...sorted.idle]
     .filter(
       (session) =>
         !passes(session) && needsAttention(session, labels.get(session.id))
@@ -157,6 +158,20 @@ export function SessionSidebar({
     .sort(
       (a, b) => Number(b.status === "waiting") - Number(a.status === "waiting")
     )
+
+  // The selected chat stays on top once it no longer needs attention (read,
+  // or replied to), while the filters still hide it everywhere else.
+  const heldId = useHeldAttention(
+    selectedId,
+    attention.map((session) => session.id)
+  )
+
+  const held = [...sorted.pinned, ...sorted.idle, ...sorted.working].find(
+    (session) =>
+      session.id === heldId && !passes(session) && !attention.includes(session)
+  )
+
+  sections.attention = held ? [held, ...attention] : attention
 
   const { byId: draftsById, remove: removeDraft } = useDrafts()
 
