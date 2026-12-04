@@ -1,0 +1,53 @@
+import * as Context from "effect/Context";
+import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
+import { makeAppSettings, type AppSettingsStore } from "./makeAppSettings.ts";
+import { makeDrafts, type DraftsStore } from "./makeDrafts.ts";
+import { makePinnedTags, type PinnedTagsStore } from "./makePinnedTags.ts";
+import {
+  makeSessionImports,
+  type SessionImportsStore,
+} from "./makeSessionImports.ts";
+import {
+  makeSessionLabels,
+  type SessionLabelsStore,
+} from "./makeSessionLabels.ts";
+import { makeRepos, type ReposStore } from "./repos/makeRepos.ts";
+
+export interface AppStoresShape {
+  readonly labels: SessionLabelsStore;
+  readonly imports: SessionImportsStore;
+  readonly drafts: DraftsStore;
+  readonly repos: ReposStore;
+  readonly settings: AppSettingsStore;
+  readonly pinnedTags: PinnedTagsStore;
+}
+
+/**
+ * The app layer's live SQLite-backed stores, shared between `/app` and
+ * Simplcode's MCP tools so drafts created by agents appear live in clients.
+ */
+export class AppStores extends Context.Service<AppStores, AppStoresShape>()(
+  "simplcode/app/AppStores",
+) {}
+
+export const layer = Layer.effect(
+  AppStores,
+  Effect.gen(function* () {
+    const labels = yield* makeSessionLabels;
+    const imports = yield* makeSessionImports;
+    const drafts = yield* makeDrafts;
+    const repos = yield* makeRepos;
+    const settings = yield* makeAppSettings;
+    const pinnedTags = yield* makePinnedTags;
+
+    return AppStores.of({
+      labels,
+      imports,
+      drafts,
+      repos,
+      settings,
+      pinnedTags,
+    });
+  }),
+);

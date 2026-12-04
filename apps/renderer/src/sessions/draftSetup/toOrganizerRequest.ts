@@ -5,7 +5,8 @@ import type { OrganizerRequest } from "./OrganizerRequest"
 
 /**
  * The organizer's request for a draft, or null when the message doesn't
- * say enough to go on (see `isWorthOrganizing`).
+ * say enough to go on (see `isWorthOrganizing`) or every field is already
+ * set.
  */
 export function toOrganizerRequest(
   setup: DraftSetup,
@@ -13,12 +14,27 @@ export function toOrganizerRequest(
 ): OrganizerRequest | null {
   if (!isWorthOrganizing(text)) return null
 
+  const label = isUserSet(setup, "label") ? (setup.label ?? "") : null
+  const tags = isUserSet(setup, "tags") ? setup.tags : null
+  const repoIds = isUserSet(setup, "repos") ? setup.repoIds : null
+  const worktrees = isUserSet(setup, "worktrees") ? setup.worktrees : null
+  const model = isUserSet(setup, "model") ? setup.model : null
+
+  if (
+    label !== null &&
+    tags !== null &&
+    repoIds !== null &&
+    worktrees !== null &&
+    model !== null
+  )
+    return null
+
   return {
     text: text.trim(),
-    label: isUserSet(setup, "label") ? (setup.label ?? "") : null,
-    tags: isUserSet(setup, "tags") ? setup.tags : null,
-    repoIds: isUserSet(setup, "repos") ? setup.repoIds : null,
-    worktrees: isUserSet(setup, "worktrees") ? setup.worktrees : null,
-    model: isUserSet(setup, "model") ? setup.model : null,
+    label,
+    tags,
+    repoIds,
+    worktrees,
+    model,
   }
 }

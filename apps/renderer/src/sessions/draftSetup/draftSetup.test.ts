@@ -1,4 +1,5 @@
 import { RepoId } from "@mp-lb/simplcode-app"
+import { ProviderId } from "@mp-lb/simplcode-sessions"
 import { describe, expect, it } from "vitest"
 import { applyOrganization } from "./applyOrganization"
 import { clearOrganized } from "./clearOrganized"
@@ -55,6 +56,22 @@ describe("draft setup", () => {
     })
 
     expect(toOrganizerRequest(mine, "  ")).toBeNull()
+  })
+
+  it("skips organizing when every field is already set", () => {
+    const complete: DraftSetup = {
+      label: "Write docs",
+      tags: ["docs"],
+      repoIds: [repo],
+      worktrees: false,
+      model: {
+        provider: ProviderId.make("claude"),
+        model: "claude-sonnet-4-6",
+      },
+      userSet: ["label", "tags", "repos", "worktrees", "model"],
+    }
+
+    expect(toOrganizerRequest(complete, "Write the API docs")).toBeNull()
   })
 
   it("drops only the organizer's picks when cleared", () => {

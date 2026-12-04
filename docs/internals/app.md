@@ -98,7 +98,13 @@ If a step fails, nothing more runs. The server removes the worktrees it made, an
 
 A chat's header shows its repos as chips after its title (`SessionRepos.tsx`). Clicking one opens a popover (`RepoPopover.tsx`): the repo's type, whether the chat works in a worktree (and on which branch, looked up with `worktrees`) or in the checkout, the worktree and checkout folders (opening in the file manager), the remote (opening in the browser), and a button to filter chats by the repo. Right-clicking a folder or the remote copies it.
 
-Planned: a tool agents call to create drafts (a task written up for you to review and start later).
+### Agent-created drafts
+
+Agents running inside Simplcode can create new-chat drafts through the `create_draft` tool on Simplcode's `/mcp` tool server (`apps/server/src/mcp/toolkits/drafts/`). It shares the live `DraftsStore` with `/app` via `AppStores`, so a draft an agent creates shows up immediately in the sidebar's **Drafts** section for the user to review and launch later. Nothing runs until the user launches it.
+
+- Required: `prompt` (the new chat's first message).
+- Optional: `title`, `repos` (configured repo slugs, validated case-insensitively with a hint on unknown slugs), `worktrees`, `tags` (validated against `tagPattern`, matching existing tag casing), `notes`, `pinned`, `provider`, `model` (validated against ready providers and their advertised models/aliases), `access`, and `clientRequestId` (for idempotent retries).
+- Any of `title`, `repos`, `worktrees`, `tags` and `provider`/`model` the agent provides is added to `userSet`, so preparation leaves it alone when the user opens the draft; omitted fields stay unset for preparation to pick.
 
 ### Notes
 

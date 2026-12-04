@@ -35,6 +35,7 @@ import {
 import { fixPath } from "./os-jank.ts";
 import { sessionsRoute } from "./sessions/sessionsRoute.ts";
 import { appRoute } from "./app/appRoute.ts";
+import * as AppStores from "./app/AppStores.ts";
 import * as McpHttpServer from "./mcp/McpHttpServer.ts";
 import * as McpSessionRegistry from "./mcp/McpSessionRegistry.ts";
 import * as TextGeneration from "./textGeneration/TextGeneration.ts";
@@ -248,10 +249,12 @@ const layerMakeRoutes = Layer.mergeAll(
     sessionsRoute,
     // The desktop app's own calls (snoozes and the like), beside the sessions interface.
     appRoute,
-    // The delegation tools agents call (see mcp/), authenticated by each thread's credential.
+    // The tools agents call (see mcp/), authenticated by each thread's credential.
     McpHttpServer.layer,
   ),
 ).pipe(
+  // One live set of app stores for /app and /mcp (so agent-created drafts show up live).
+  Layer.provide(AppStores.layer),
   Layer.provide(layerServerSettings),
   Layer.provide(layerCommandReadiness),
   Layer.provide(ServerHttp.layerBrowserApiCors),

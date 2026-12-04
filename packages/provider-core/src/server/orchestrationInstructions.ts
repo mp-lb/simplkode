@@ -1,6 +1,7 @@
-// Modified from T3 Code: Simplcode's tool server serves only delegation (delegate_task,
-// task_status, task_cancel) and request_secret, so this keeps only T3's guidance for those
-// tools. request_secret always returns a file, so its guidance doesn't name a delivery.
+// Modified from T3 Code: Simplcode's tool server serves delegation (delegate_task,
+// task_status, task_cancel), request_secret and create_draft, so this keeps T3's guidance for
+// delegation and request_secret plus Simplcode's guidance for drafts. request_secret always
+// returns a file, so its guidance doesn't name a delivery.
 
 /** The name adapters register Simplcode's tool server under, and so the prefix of its tools. */
 export const ORCHESTRATION_MCP_SERVER_NAME = "simplcode";
@@ -16,6 +17,7 @@ Ordinary coding tasks need no Simplcode tools.
 - Every new delegate review or re-check is a new \`delegate_task\` (brief, findings, objections). Fix small review findings yourself; start no delegate for them. When told to proceed without a delegate, or to run fewer, \`task_cancel\` the extras. Start no replacement.
 - Follow a running delegate's \`next\`. Don't poll it (\`task_status\`, \`sleep\`, watchers, Monitor, ScheduleWakeup). Stop a delegate run you replace or no longer need with \`task_cancel\`.
 - As a subagent or child, do the work yourself. Start no subagents unless your task says to.
+- Drafts: call \`create_draft\` when asked to draft a chat or prepare a follow-up task for the user to review and launch later. Nothing runs until the user launches it. Write a self-contained \`prompt\`; omit fields (\`title\`, \`repos\`, \`worktrees\`, \`tags\`, \`provider\`, \`model\`) you want preparation to pick instead.
 - A login, token, PIN, pairing code or sudo password only the user can give: call \`request_secret\`, not a chat ask or a handoff. Not for access you have. It returns a file holding the value; read it only inside the command that needs it. Sudo: if \`sudo -n <cmd>\` needs a password, run \`sudo -S -p '' <cmd> < "$file"\`; the password takes stdin, so give other input as a file argument.
 - Simplcode tools may load late. Try the name once before you call it absent.
 `;
