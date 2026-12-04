@@ -15,6 +15,7 @@ import { useSessionList } from "../data/useSessionList"
 import { callSessions } from "../../server/callSessions"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
 import { useDrafts } from "../drafts/useDrafts"
+import { useDuplicateChat } from "../drafts/useDuplicateChat"
 import { tagEditorAtom } from "../tags/tagEditorAtom"
 import { notesEditorAtom } from "../notes/notesEditorAtom"
 import { renameAtom } from "../title/renameAtom"
@@ -369,6 +370,7 @@ export function SessionSidebar({
 
   const editTags = useSetAtom(tagEditorAtom)
   const setSnoozeMenu = useSetAtom(snoozeMenuAtom)
+  const duplicate = useDuplicateChat(onSelectDraft)
   const rename = useSetAtom(renameAtom)
   const editNotes = useSetAtom(notesEditorAtom)
 
@@ -417,6 +419,9 @@ export function SessionSidebar({
     snooze: () => {
       if (selectedId)
         setSnoozeMenu((open) => (open === selectedId ? null : selectedId))
+    },
+    duplicate: () => {
+      if (selectedId) duplicate(selectedId)
     },
     // Cycles the tag filter like tabs, through every tag (overflow ones
     // too: a picked tag always shows).
@@ -477,6 +482,7 @@ export function SessionSidebar({
       hasDraft={replyDrafts.has(session.id)}
       onArchive={() => archiveSession(session.id)}
       onSnooze={(until) => snoozeSession(session.id, until)}
+      onDuplicate={() => duplicate(session.id)}
       labels={labels.get(session.id)}
       repos={sessionRowRepos(labels.get(session.id), reposById)}
       now={now}

@@ -39,6 +39,7 @@ export function SessionRow({
   hasDraft,
   onArchive,
   onSnooze,
+  onDuplicate,
   onSelect,
   drag,
 }: {
@@ -54,6 +55,8 @@ export function SessionRow({
   onArchive: () => void
   /** Snoozes the chat, moving the selection off it first. */
   onSnooze: (until: Date) => void
+  /** Opens a new chat with its repos, tags and worktrees. */
+  onDuplicate: () => void
   onSelect: () => void
   /** For pinned chats: dragging to reorder, and where a dragged one would land. */
   drag?: {
@@ -73,6 +76,7 @@ export function SessionRow({
       now={now}
       onArchive={onArchive}
       onSnooze={onSnooze}
+      onDuplicate={onDuplicate}
     />
   )
 

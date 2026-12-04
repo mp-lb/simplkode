@@ -3,6 +3,7 @@ import type { Session } from "@mp-lb/simplcode-sessions"
 import {
   Archive,
   ArchiveRestore,
+  CopyPlus,
   Mail,
   MailOpen,
   Pin,
@@ -17,8 +18,8 @@ import type { MenuKit } from "./MenuKit"
 import { SnoozeMenuItems } from "./SnoozeMenuItems"
 
 /**
- * A session's menu items: snooze, wake, mark read or unread, pin and
- * archive. The row's "…" menu and its right-click menu both show them, so
+ * A session's menu items: snooze, wake, mark read or unread, pin,
+ * duplicate and archive. The row's "…" menu and its right-click menu both show them, so
  * the two never drift apart.
  */
 export function SessionMenuItems({
@@ -28,6 +29,7 @@ export function SessionMenuItems({
   now,
   onArchive,
   onSnooze,
+  onDuplicate,
 }: {
   kit: MenuKit
   session: Session
@@ -37,6 +39,8 @@ export function SessionMenuItems({
   onArchive: () => void
   /** Snoozes the chat, moving the selection off it first. */
   onSnooze: (until: Date) => void
+  /** Opens a new chat with its repos, tags and worktrees. */
+  onDuplicate: () => void
 }) {
   const { Item, Separator } = kit
   const connection = useSessionsConnection()
@@ -99,6 +103,10 @@ export function SessionMenuItems({
           Pin
         </Item>
       )}
+      <Item onClick={onDuplicate}>
+        <CopyPlus />
+        Duplicate
+      </Item>
       {archived ? (
         <Item onClick={unarchive}>
           <ArchiveRestore />

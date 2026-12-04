@@ -109,6 +109,12 @@ export const shortcuts = {
     area: "chats",
     bindings: { pro: { keys: "mod+p" } },
   },
+  duplicateChat: {
+    description:
+      "Duplicate the chat: a new chat with its repos, tags and worktrees",
+    area: "chats",
+    bindings: { pro: { keys: "mod+d" } },
+  },
   snoozeChat: {
     description: "Snooze the chat, or wake it",
     area: "chats",
