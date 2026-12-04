@@ -12,6 +12,7 @@ import { ReposDialog } from "../repos/ReposDialog"
 import { ShortcutsDialog } from "../shortcuts/ShortcutsDialog"
 import type { ShortcutId } from "../shortcuts/shortcuts"
 import { useShortcutLabel } from "../shortcuts/useShortcutLabel"
+import { AgentStats } from "./AgentStats"
 import { DevBadge } from "./DevBadge"
 import { NewChatButton } from "./NewChatButton"
 import { openDialogAtom } from "./openDialogAtom"
@@ -70,6 +71,7 @@ export function Toolbar() {
         <Settings />
       </ToolbarButton>
       <ToolbarOverflowMenu />
+      <AgentStats />
       <UpdatesDialog />
       <ShortcutsDialog />
       <ReposDialog />
