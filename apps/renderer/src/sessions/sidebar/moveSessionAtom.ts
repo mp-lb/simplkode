@@ -1,0 +1,12 @@
+import type { SessionId } from "@mp-lb/simplcode-sessions"
+import { atom } from "jotai"
+
+/**
+ * Archives or snoozes a session the way the sidebar does: moving the
+ * selection off it first. The sidebar provides it; null until the sidebar is
+ * up.
+ */
+export const moveSessionAtom = atom<{
+  readonly archive: (id: SessionId) => void
+  readonly snooze: (id: SessionId, until: Date) => void
+} | null>(null)

@@ -29,9 +29,9 @@ import { callSessions } from "../server/callSessions"
 import { useSessionsConnection } from "../server/useSessionsConnection"
 import { ActionButton } from "./ActionButton"
 import { useSessionLabels } from "./data/useSessionLabels"
-import { archiveSessionAtom } from "./sidebar/archiveSessionAtom"
 import { formatWake } from "./sidebar/formatWake"
 import { isSnoozed } from "./sidebar/isSnoozed"
+import { moveSessionAtom } from "./sidebar/moveSessionAtom"
 import { snoozeChoices } from "./sidebar/snoozeChoices"
 import { useNow } from "./sidebar/useNow"
 import { notesEditorAtom } from "./notes/notesEditorAtom"
@@ -41,7 +41,7 @@ import { tagEditorAtom } from "./tags/tagEditorAtom"
 export function SessionActions({ id }: { id: SessionId }) {
   const connection = useSessionsConnection()
   const labels = useSessionLabels().get(id)
-  const archiveSession = useAtomValue(archiveSessionAtom)
+  const moveSession = useAtomValue(moveSessionAtom)
   const editTags = useSetAtom(tagEditorAtom)
   const editNotes = useSetAtom(notesEditorAtom)
   const pinned = labels?.pinnedAt != null
@@ -104,15 +104,9 @@ export function SessionActions({ id }: { id: SessionId }) {
             {snoozeChoices.map((choice) => (
               <DropdownMenuItem
                 key={choice.label}
-                onClick={() => {
-                  if (app)
-                    void callSessions(
-                      app.snooze({
-                        id,
-                        until: choice.until(new Date()).toISOString(),
-                      })
-                    )
-                }}
+                onClick={() =>
+                  moveSession?.snooze(id, choice.until(new Date()))
+                }
               >
                 <AlarmClock />
                 {choice.label}
@@ -137,7 +131,7 @@ export function SessionActions({ id }: { id: SessionId }) {
       <ActionButton
         label={archived ? "Unarchive" : "Archive"}
         onClick={() => {
-          if (!archived) archiveSession?.archive(id)
+          if (!archived) moveSession?.archive(id)
           else if (app) void callSessions(app.archive({ id, archived: false }))
         }}
       >

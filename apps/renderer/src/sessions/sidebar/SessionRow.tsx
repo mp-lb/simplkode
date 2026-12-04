@@ -38,6 +38,7 @@ export function SessionRow({
   selected,
   hasDraft,
   onArchive,
+  onSnooze,
   onSelect,
   drag,
 }: {
@@ -51,6 +52,8 @@ export function SessionRow({
   hasDraft: boolean
   /** Archives the chat, moving the selection off it first. */
   onArchive: () => void
+  /** Snoozes the chat, moving the selection off it first. */
+  onSnooze: (until: Date) => void
   onSelect: () => void
   /** For pinned chats: dragging to reorder, and where a dragged one would land. */
   drag?: {
@@ -69,6 +72,7 @@ export function SessionRow({
       labels={labels}
       now={now}
       onArchive={onArchive}
+      onSnooze={onSnooze}
     />
   )
 

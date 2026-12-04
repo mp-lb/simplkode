@@ -26,7 +26,7 @@ import { AttentionBlock } from "./AttentionBlock"
 import { SidebarFilters } from "./SidebarFilters"
 import { chatSearchAtom } from "./chatSearchAtom"
 import { matchesSearch } from "./matchesSearch"
-import { archiveSessionAtom } from "./archiveSessionAtom"
+import { moveSessionAtom } from "./moveSessionAtom"
 import { draftRowRepos } from "./draftRowRepos"
 import { DraftRow } from "./DraftRow"
 import { SessionRow } from "./SessionRow"
@@ -293,14 +293,18 @@ export function SessionSidebar({
   }
 
   // Before the selected chat or draft goes away, moves the selection to the
-  // next chat down (or up from the last), outside the archive, or to a new
-  // chat; so the Archived and Cleaning up sections never open to show it.
+  // next chat down (or up from the last), outside the bottom sections, or to
+  // a new chat; so the Snoozed, Archived and Cleaning up sections never open
+  // to show it.
   const selectNextFrom = (id: string) => {
     if (id !== selected) return
 
     const ids = shown
       .filter(
-        (section) => section.id !== "archived" && section.id !== "cleanup"
+        (section) =>
+          section.id !== "snoozed" &&
+          section.id !== "archived" &&
+          section.id !== "cleanup"
       )
       .flatMap((section) => rows(section.id))
 
@@ -315,23 +319,34 @@ export function SessionSidebar({
     archive(id, true)
   }
 
+  const snoozeSession = (id: SessionId, until: Date) => {
+    selectNextFrom(id)
+    if (connection)
+      void callSessions(
+        connection.app.snooze({ id, until: until.toISOString() })
+      )
+  }
+
   const deleteDraft = (id: string) => {
     selectNextFrom(id)
     removeDraft(id)
   }
 
-  // The header's archive button archives the same way.
-  const setArchiveSession = useSetAtom(archiveSessionAtom)
-  const latestArchive = useRef(archiveSession)
+  // The header's archive and snooze buttons move chats the same way.
+  const setMoveSession = useSetAtom(moveSessionAtom)
+  const latestMove = useRef({ archiveSession, snoozeSession })
   useLayoutEffect(() => {
-    latestArchive.current = archiveSession
+    latestMove.current = { archiveSession, snoozeSession }
   })
 
   useEffect(() => {
-    setArchiveSession({ archive: (id) => latestArchive.current(id) })
+    setMoveSession({
+      archive: (id) => latestMove.current.archiveSession(id),
+      snooze: (id, until) => latestMove.current.snoozeSession(id, until),
+    })
 
-    return () => setArchiveSession(null)
-  }, [setArchiveSession])
+    return () => setMoveSession(null)
+  }, [setMoveSession])
 
   const editTags = useSetAtom(tagEditorAtom)
   const rename = useSetAtom(renameAtom)
@@ -433,6 +448,7 @@ export function SessionSidebar({
       session={session}
       hasDraft={replyDrafts.has(session.id)}
       onArchive={() => archiveSession(session.id)}
+      onSnooze={(until) => snoozeSession(session.id, until)}
       labels={labels.get(session.id)}
       repos={sessionRowRepos(labels.get(session.id), reposById)}
       now={now}

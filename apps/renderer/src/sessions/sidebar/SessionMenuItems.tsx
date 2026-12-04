@@ -36,6 +36,7 @@ export function SessionMenuItems({
   labels,
   now,
   onArchive,
+  onSnooze,
 }: {
   kit: MenuKit
   session: Session
@@ -43,6 +44,8 @@ export function SessionMenuItems({
   now: number
   /** Archives the chat, moving the selection off it first. */
   onArchive: () => void
+  /** Snoozes the chat, moving the selection off it first. */
+  onSnooze: (until: Date) => void
 }) {
   const connection = useSessionsConnection()
   const snoozed = isSnoozed(labels, now)
@@ -50,14 +53,9 @@ export function SessionMenuItems({
   const pinned = labels?.pinnedAt != null
   const unread = isUnread(session, labels)
 
-  const snooze = (until: Date | null) => {
+  const wake = () => {
     if (connection)
-      void callSessions(
-        connection.app.snooze({
-          id: session.id,
-          until: until?.toISOString() ?? null,
-        })
-      )
+      void callSessions(connection.app.snooze({ id: session.id, until: null }))
   }
 
   const markRead = (read: boolean) => {
@@ -84,7 +82,7 @@ export function SessionMenuItems({
         {snoozeChoices.map((choice) => (
           <Item
             key={choice.label}
-            onClick={() => snooze(choice.until(new Date()))}
+            onClick={() => onSnooze(choice.until(new Date()))}
           >
             <AlarmClock />
             {choice.label}
@@ -93,7 +91,7 @@ export function SessionMenuItems({
       </Group>
       <Separator />
       {snoozed ? (
-        <Item onClick={() => snooze(null)}>
+        <Item onClick={wake}>
           <Sun />
           Wake now
         </Item>
