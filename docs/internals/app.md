@@ -111,12 +111,12 @@ The app keeps a list of the user's code repositories (`Repo` in `packages/app`, 
 
 - `slug`: its short name, with the same characters a tag may hold, unique among repos ignoring case;
 - `localPath`: where it's checked out on this machine;
-- `remoteUrl`: where it's pushed to, which must be a URL;
+- `remote`: where it's pushed to, in its type's own form (`acme/app` for `github`), or null for a type with no remote. The type turns it into URLs: `repoTypeTraits` gives each remote's label, an example and its page in the browser (`repoWebUrl`);
 - `type`: how and where its code is stored. A type is specific (`github` is Git on GitHub, not just Git), so the app knows how to clone, sync and link it, and each type does the same job of storing a project. Only `github` for now, the default, with nothing in the UI. Type ids are train_case; labels like "GitHub" are only for display;
 - `tags`: tags under the same rules as a session's (`Tag`), duplicates dropped;
 - `setupCommand`: shell text run in each new worktree of it before a session's agent starts, such as `pnpm install`; empty for none. It runs in the platform's shell (`/bin/sh`, or `cmd.exe` on Windows), with the user's login-shell PATH and stdin closed. A non-zero exit fails the launch.
 
-The schema only checks the shape. Saving applies the business rules and fails with a `RepoError`: `slug_taken` when another repo has the slug, and `remote_mismatch` when the remote doesn't fit the type (the repo type's `remoteProblem`; a `github` remote must be on github.com over https, ssh or git and name an owner and a repo). The form checks the slug and that the remote is a URL before saving, and shows the server's message otherwise.
+The schema only checks the shape. Saving applies the business rules and fails with a `RepoError`: `slug_taken` when another repo has the slug, and `remote_mismatch` when the remote doesn't fit the type (the repo type's `remoteProblem`; a `github` remote is an owner and a repo name, such as `acme/app`). The form checks the slug and that a type with a remote has one before saving, and shows the server's message otherwise.
 
 | Call         | What it does                                             |
 | ------------ | -------------------------------------------------------- |
@@ -130,7 +130,7 @@ The toolbar's repos button, next to keyboard shortcuts, or `mod+g` opens the rep
 
 Repo types follow the providers' pattern: a contract package, one package per type, and the server registering them.
 
-- `packages/repo-core` (`@mp-lb/simplcode-repo-core`): the contract, `RepoTypeDriver`. A type has its id and label, says whether a remote URL is one of its addresses (`remoteProblem`), and recognizes a standard checkout of its own in a folder (`recognize`). Every type does the same job, storing a project; tighter integrations (such as CI) are out of scope.
+- `packages/repo-core` (`@mp-lb/simplcode-repo-core`): the contract, `RepoTypeDriver`. A type has its id and label, says whether a remote fits it (`remoteProblem`), and recognizes a standard checkout of its own in a folder, giving its remote (`recognize`; GitHub reads `owner/repo` from `origin` in any of Git's URL forms). Every type does the same job, storing a project; tighter integrations (such as CI) are out of scope.
 - `packages/repo-github` (`@mp-lb/simplcode-repo-github`): GitHub. Everything about repos that's GitHub's own lives here.
 - `packages/git` (`@mp-lb/simplcode-git`): Git on this machine, which repo types build on. It's a plain library rather than a plugin, as Git is the one version control system in sight. It runs whichever `git` the inherited PATH finds (Homebrew's, the system's, Git for Windows; the desktop app prepares a login shell's PATH for the server) and never installs one: a missing Git fails as `GitError` `not_installed`, which a folder then shows as its reason. Commands never wait on a prompt (`GIT_TERMINAL_PROMPT=0`) and time out after 10 seconds by default.
 - `apps/server/src/app/repos/repoTypes.ts` registers every type by id; the record's type makes each id in `RepoType` need a driver. Types import from repo-core, git and app, never from the server, as `pnpm lint`'s module dependency check enforces.

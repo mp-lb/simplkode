@@ -20,7 +20,7 @@ const blank: RepoFormValues = {
   type: "github",
   slug: "",
   localPath: "",
-  remoteUrl: "",
+  remote: "",
   tags: [],
   setupCommand: "",
 }
@@ -44,10 +44,10 @@ export function RepoForm({
   const reposFolder = useAppSettings()?.reposFolder ?? null
 
   const [values, setValues] = useState<RepoFormValues>(
-    repo ? { ...repo, remoteUrl: repo.remoteUrl ?? "" } : blank
+    repo ? { ...repo, remote: repo.remote ?? "" } : blank
   )
 
-  const { remote: hasRemote, worktrees } = repoTypeTraits[values.type]
+  const { remote, worktrees } = repoTypeTraits[values.type]
   // A new repo's path follows its slug until the user types their own.
   const [pathEdited, setPathEdited] = useState(repo !== null)
 
@@ -63,7 +63,7 @@ export function RepoForm({
   const problems = tried ? repoFormProblems(current, id, repos) : {}
 
   const set =
-    (field: "slug" | "localPath" | "remoteUrl" | "setupCommand") =>
+    (field: "slug" | "localPath" | "remote" | "setupCommand") =>
     (value: string) =>
       setValues((current) => ({ ...current, [field]: value }))
 
@@ -84,7 +84,7 @@ export function RepoForm({
         const content: RepoContent = {
           slug: current.slug.trim(),
           localPath: current.localPath.trim(),
-          remoteUrl: hasRemote ? current.remoteUrl.trim() : null,
+          remote: remote ? current.remote.trim() : null,
           type: current.type,
           tags: current.tags,
           // Setup runs only in worktrees; a type without them keeps none.
@@ -120,14 +120,14 @@ export function RepoForm({
           set("localPath")(value)
         }}
       />
-      {hasRemote ? (
+      {remote ? (
         <RepoField
-          id="repo-remote-url"
-          label="Remote URL"
-          placeholder="https://github.com/acme/my-app"
-          value={values.remoteUrl}
-          problem={problems.remoteUrl}
-          onChange={set("remoteUrl")}
+          id="repo-remote"
+          label={remote.label}
+          placeholder={remote.example}
+          value={values.remote}
+          problem={problems.remote}
+          onChange={set("remote")}
         />
       ) : null}
       {worktrees ? (

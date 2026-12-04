@@ -6,13 +6,13 @@ describe("repoInstructions", () => {
     const text = repoInstructions([
       {
         slug: "app",
-        remoteUrl: "https://github.com/acme/app",
+        webUrl: "https://github.com/acme/app",
         checkout: "/home/me/Work/app",
         worktree: { path: "/data/worktrees/app/wt-1", branch: "wt-1" },
       },
       {
         slug: "docs",
-        remoteUrl: "https://github.com/acme/docs",
+        webUrl: "https://github.com/acme/docs",
         checkout: "/home/me/Work/docs",
         worktree: null,
       },
@@ -34,7 +34,7 @@ describe("repoInstructions", () => {
     const text = repoInstructions([
       {
         slug: "notes",
-        remoteUrl: null,
+        webUrl: null,
         checkout: "/home/me/notes",
         worktree: null,
       },

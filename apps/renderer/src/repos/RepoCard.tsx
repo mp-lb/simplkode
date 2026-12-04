@@ -1,5 +1,5 @@
 import { repoTypeTraits, type Repo } from "@mp-lb/simplcode-app"
-import { Folder, FolderTree, GitBranchPlus, Globe } from "lucide-react"
+import { Folder, FolderTree, GitBranchPlus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/card"
 import { getDesktop } from "../getDesktop"
 import { TagChip } from "../sessions/tags/TagChip"
-import { displayRemoteUrl } from "./displayRemoteUrl"
+import { RemoteDetail } from "./RemoteDetail"
 import { RepoDetail } from "./RepoDetail"
 
 /**
@@ -60,16 +60,7 @@ export function RepoCard({
             copyLabel="Copy path"
             onOpen={() => void getDesktop()?.folders.open(repo.localPath)}
           />
-          {repo.remoteUrl !== null ? (
-            <RepoDetail
-              icon={Globe}
-              text={displayRemoteUrl(repo.remoteUrl)}
-              title="Open in browser"
-              copyText={repo.remoteUrl}
-              copyLabel="Copy URL"
-              href={repo.remoteUrl}
-            />
-          ) : null}
+          <RemoteDetail repo={repo} />
         </ul>
       </CardHeader>
       <CardContent className="flex-1">

@@ -1,6 +1,5 @@
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
-import { RemoteUrl } from "./RemoteUrl.ts";
 import { RepoId } from "./RepoId.ts";
 import { RepoSlug } from "./RepoSlug.ts";
 import { RepoType } from "./RepoType.ts";
@@ -14,10 +13,11 @@ export const RepoContent = Schema.Struct({
   /** Where it is on this machine: its checkout, or the folder itself. */
   localPath: Schema.NonEmptyString,
   /**
-   * Where it's pushed to, such as `https://github.com/acme/app`; null for a
-   * type with no remote, such as a plain folder.
+   * Where it's pushed to, in its type's own form, such as `acme/app` for a
+   * GitHub repo; null for a type with no remote, such as a plain folder.
+   * Whether it fits the type is checked when it's saved.
    */
-  remoteUrl: Schema.NullOr(RemoteUrl),
+  remote: Schema.NullOr(Schema.NonEmptyString),
   /** How and where its code is stored; `github` when left out. */
   type: RepoType.pipe(
     Schema.withDecodingDefault(Effect.succeed("github" as const)),

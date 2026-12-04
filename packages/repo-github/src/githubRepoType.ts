@@ -5,9 +5,9 @@ import { recognizeGithubCheckout } from "./recognizeGithubCheckout.ts";
 /** Git on GitHub. */
 export const githubRepoType: RepoTypeDriver = {
   type: "github",
-  remoteProblem: (remoteUrl) =>
-    remoteUrl === null
-      ? "A GitHub repo needs its remote URL."
-      : githubRemoteProblem(remoteUrl),
+  remoteProblem: (remote) =>
+    remote === null
+      ? "A GitHub repo needs its owner and name."
+      : githubRemoteProblem(remote),
   recognize: recognizeGithubCheckout,
 };

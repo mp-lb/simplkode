@@ -13,17 +13,17 @@ export interface RepoTypeDriver {
   /** The type's id, as repos store it. */
   readonly type: RepoType;
   /**
-   * Why `remoteUrl` (null for none) doesn't fit a repo of this type, or
-   * null if it does.
+   * Why `remote` (null for none) doesn't fit a repo of this type, or null
+   * if it does. Each type has its own form of remote, such as `acme/app`.
    */
-  readonly remoteProblem: (remoteUrl: string | null) => string | null;
+  readonly remoteProblem: (remote: string | null) => string | null;
   /**
-   * The remote URL of the checkout at `folder`, if it's a standard checkout
+   * The remote of the checkout at `folder`, if it's a standard checkout
    * of this type; otherwise why it isn't. Anything unusual fails. Left out
    * for a type that's only added by hand, such as a plain folder, which
    * any folder would be.
    */
   readonly recognize?: (
     folder: string,
-  ) => Effect.Effect<{ readonly remoteUrl: string }, RepoNotRecognized>;
+  ) => Effect.Effect<{ readonly remote: string }, RepoNotRecognized>;
 }

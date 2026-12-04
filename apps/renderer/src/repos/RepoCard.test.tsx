@@ -8,7 +8,7 @@ const repo = {
   id: "r1",
   slug: "app",
   localPath: "/home/me/Work/app",
-  remoteUrl: "https://github.com/acme/app",
+  remote: "acme/app",
   type: "github",
   tags: [],
   setupCommand: "",

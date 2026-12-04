@@ -6,7 +6,7 @@ const repo = (slug: string, type: RepoType): Repo => ({
   id: RepoId.make(crypto.randomUUID()),
   slug,
   localPath: `/home/me/${slug}`,
-  remoteUrl: type === "github" ? `https://github.com/acme/${slug}` : null,
+  remote: type === "github" ? `acme/${slug}` : null,
   type,
   tags: [],
   setupCommand: "pnpm install",

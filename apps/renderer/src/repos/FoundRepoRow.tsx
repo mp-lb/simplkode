@@ -22,7 +22,7 @@ export function FoundRepoRow({
         </span>
         <span className="truncate text-muted-foreground">
           {found.repo
-            ? (found.repo.remoteUrl ?? repoTypeTraits[found.repo.type].label)
+            ? (found.repo.remote ?? repoTypeTraits[found.repo.type].label)
             : found.problem}
         </span>
       </span>

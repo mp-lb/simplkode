@@ -18,7 +18,7 @@ const added = (slug: string, localPath: string): Repo => ({
   id: RepoId.make(crypto.randomUUID()),
   slug,
   localPath,
-  remoteUrl: `https://github.com/acme/${slug}`,
+  remote: `acme/${slug}`,
   type: "github",
   tags: [],
   setupCommand: "",
@@ -63,14 +63,12 @@ describe("findRepos", () => {
     expect(byName["https-app"]?.repo).toEqual({
       slug: "https-app",
       localPath: `${root}/https-app`,
-      remoteUrl: "https://github.com/acme/https-app.git",
+      remote: "acme/https-app",
       type: "github",
       tags: [],
       setupCommand: "",
     });
-    expect(byName["ssh-app"]?.repo?.remoteUrl).toBe(
-      "ssh://git@github.com/acme/ssh-app.git",
-    );
+    expect(byName["ssh-app"]?.repo?.remote).toBe("acme/ssh-app");
     expect(byName["gitlab-app"]?.problem).toMatch(/github\.com/);
     expect(byName["no-origin"]?.problem).toBe("It has no origin remote.");
     expect(byName["bad name"]?.problem).toMatch(/slug/);

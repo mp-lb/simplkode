@@ -1,8 +1,9 @@
-import type {
-  PreparedRepos,
-  Repo,
-  RepoId,
-  SetupEvent,
+import {
+  repoWebUrl,
+  type PreparedRepos,
+  type Repo,
+  type RepoId,
+  type SetupEvent,
 } from "@mp-lb/simplcode-app";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
@@ -29,7 +30,7 @@ const prepared = (
     return {
       id: repo.id,
       slug: repo.slug,
-      remoteUrl: repo.remoteUrl,
+      webUrl: repoWebUrl(repo),
       checkout: expandHome(repo.localPath),
       worktree: worktree ? { path: worktree.path, branch: worktree.branch } : null,
     };

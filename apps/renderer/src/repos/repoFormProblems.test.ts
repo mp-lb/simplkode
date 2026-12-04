@@ -7,7 +7,7 @@ const values: RepoFormValues = {
   type: "github",
   slug: "app",
   localPath: "~/Work/app",
-  remoteUrl: "https://github.com/acme/app",
+  remote: "acme/app",
   tags: [],
   setupCommand: "",
 }
@@ -32,7 +32,7 @@ describe("repoFormProblems", () => {
             type: "github",
             slug: " ",
             localPath: "",
-            remoteUrl: "",
+            remote: "",
             tags: [],
             setupCommand: "",
           },
@@ -40,7 +40,7 @@ describe("repoFormProblems", () => {
           []
         )
       )
-    ).toEqual(["slug", "localPath", "remoteUrl"])
+    ).toEqual(["slug", "localPath", "remote"])
   })
 
   it("keeps slugs to a tag's characters", () => {
@@ -55,15 +55,9 @@ describe("repoFormProblems", () => {
     ).toBe("Another repo has this slug.")
   })
 
-  it("wants the remote to be a URL", () => {
-    expect(
-      repoFormProblems({ ...values, remoteUrl: "acme/app" }, null, []).remoteUrl
-    ).toBe("Use a URL, such as https://github.com/acme/app.")
-  })
-
   it("asks a plain folder for no remote", () => {
     expect(
-      repoFormProblems({ ...values, type: "folder", remoteUrl: "" }, null, [])
+      repoFormProblems({ ...values, type: "folder", remote: "" }, null, [])
     ).toEqual({})
   })
 

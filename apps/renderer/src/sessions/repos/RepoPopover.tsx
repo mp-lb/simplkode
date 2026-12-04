@@ -4,7 +4,7 @@ import {
   type SessionRepo,
 } from "@mp-lb/simplcode-app"
 import { useSetAtom } from "jotai"
-import { Folder, Folders, Globe, ListFilter } from "lucide-react"
+import { Folder, Folders, ListFilter } from "lucide-react"
 import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import {
@@ -13,7 +13,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { getDesktop } from "../../getDesktop"
-import { displayRemoteUrl } from "../../repos/displayRemoteUrl"
+import { RemoteDetail } from "../../repos/RemoteDetail"
 import { RepoDetail } from "../../repos/RepoDetail"
 import { filterByTag } from "../sidebar/tagFilter"
 import { tagFilterAtom } from "../sidebar/tagFilterAtom"
@@ -84,16 +84,7 @@ export function RepoPopover({
             copyLabel="Copy path"
             onOpen={() => openFolder(repo.localPath)}
           />
-          {repo.remoteUrl !== null ? (
-            <RepoDetail
-              icon={Globe}
-              text={displayRemoteUrl(repo.remoteUrl)}
-              title="Open in browser"
-              copyText={repo.remoteUrl}
-              copyLabel="Copy URL"
-              href={repo.remoteUrl}
-            />
-          ) : null}
+          <RemoteDetail repo={repo} />
         </ul>
         <Button
           size="xs"

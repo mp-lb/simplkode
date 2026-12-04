@@ -15,7 +15,7 @@ type Row = {
   readonly id: string;
   readonly slug: string;
   readonly localPath: string;
-  readonly remoteUrl: string | null;
+  readonly remote: string | null;
   readonly type: string;
   readonly tagsJson: string;
   readonly setupCommand: string;
@@ -29,13 +29,13 @@ const decodeRepo = Schema.decodeUnknownSync(Repo);
 /**
  * The repos the user has told the app about, stored in `app_repos` and kept
  * in memory so `repos` can follow them. Saving checks that the slug is
- * no other repo's (ignoring case) and the remote URL fits the type.
+ * no other repo's (ignoring case) and the remote fits the type.
  */
 export const makeRepos = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
 
   const rows = yield* sql<Row>`
-    SELECT id, slug, local_path AS "localPath", remote_url AS "remoteUrl",
+    SELECT id, slug, local_path AS "localPath", remote,
       type, tags_json AS "tagsJson", setup_command AS "setupCommand",
       created_at AS "createdAt", updated_at AS "updatedAt"
     FROM app_repos
@@ -48,7 +48,7 @@ export const makeRepos = Effect.gen(function* () {
             id: row.id,
             slug: row.slug,
             localPath: row.localPath,
-            remoteUrl: row.remoteUrl,
+            remote: row.remote,
             type: row.type,
             tags: Schema.decodeUnknownSync(Tags)(row.tagsJson),
             setupCommand: row.setupCommand,
@@ -86,7 +86,7 @@ export const makeRepos = Effect.gen(function* () {
           reason: "slug_taken",
           message: `Another repo has the slug ${content.slug}.`,
         });
-      const problem = repoTypes[content.type].remoteProblem(content.remoteUrl);
+      const problem = repoTypes[content.type].remoteProblem(content.remote);
       if (problem !== null)
         return yield* new RepoError({
           reason: "remote_mismatch",
@@ -99,13 +99,13 @@ export const makeRepos = Effect.gen(function* () {
     Effect.gen(function* () {
       yield* Effect.orDie(sql`
         INSERT INTO app_repos (
-          id, slug, local_path, remote_url, type, tags_json, setup_command,
+          id, slug, local_path, remote, type, tags_json, setup_command,
           created_at, updated_at
         ) VALUES (
           ${repo.id},
           ${repo.slug},
           ${repo.localPath},
-          ${repo.remoteUrl},
+          ${repo.remote},
           ${repo.type},
           ${Schema.encodeSync(Tags)(repo.tags)},
           ${repo.setupCommand},
@@ -115,7 +115,7 @@ export const makeRepos = Effect.gen(function* () {
         ON CONFLICT (id) DO UPDATE SET
           slug = excluded.slug,
           local_path = excluded.local_path,
-          remote_url = excluded.remote_url,
+          remote = excluded.remote,
           type = excluded.type,
           tags_json = excluded.tags_json,
           setup_command = excluded.setup_command,

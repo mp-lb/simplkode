@@ -1,14 +1,14 @@
 import type { RepoPlace } from "./RepoPlace.ts";
 
 const name = (place: RepoPlace) =>
-  place.remoteUrl === null
+  place.webUrl === null
     ? `**${place.slug}**`
-    : `**${place.slug}** (${place.remoteUrl})`;
+    : `**${place.slug}** (${place.webUrl})`;
 
 const describe = (place: RepoPlace) =>
   place.worktree
     ? `- ${name(place)}: work in \`${place.worktree.path}\`, a Git worktree on its own branch \`${place.worktree.branch}\`. The repo's main checkout is \`${place.checkout}\`; leave it alone.`
-    : place.remoteUrl === null
+    : place.webUrl === null
       ? `- ${name(place)}: work in \`${place.checkout}\`, a plain folder.`
       : `- ${name(place)}: work in \`${place.checkout}\`, the repo's own checkout.`;
 

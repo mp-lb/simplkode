@@ -1,7 +1,7 @@
 import { checkoutKind, remoteUrl, sshRemoteToUrl } from "@mp-lb/simplcode-git";
 import { RepoNotRecognized } from "@mp-lb/simplcode-repo-core";
 import * as Effect from "effect/Effect";
-import { githubRemoteProblem } from "./githubRemoteProblem.ts";
+import { githubRemoteFromUrl } from "./githubRemoteFromUrl.ts";
 
 const notRecognized = (message: string) =>
   Effect.fail(new RepoNotRecognized({ message }));
@@ -16,9 +16,9 @@ const isUrl = (value: string) => {
 };
 
 /**
- * The remote URL of a standard GitHub checkout at `folder`: its own `.git`
- * folder (not a worktree or submodule) and an `origin` naming a GitHub
- * repo. Git's short SSH form comes back as an `ssh://` URL.
+ * The GitHub repo (`owner/repo`) of a standard checkout at `folder`: its
+ * own `.git` folder (not a worktree or submodule) and an `origin` naming a
+ * GitHub repo, in any of Git's forms, such as `git@github.com:acme/app.git`.
  */
 export const recognizeGithubCheckout = (folder: string) =>
   Effect.gen(function* () {
@@ -38,8 +38,8 @@ export const recognizeGithubCheckout = (folder: string) =>
     const url = sshRemoteToUrl(origin);
     if (!isUrl(url))
       return yield* notRecognized(`Its origin isn't a URL: ${origin}`);
-    const problem = githubRemoteProblem(url);
-    if (problem) return yield* notRecognized(problem);
+    const github = githubRemoteFromUrl(url);
+    if ("problem" in github) return yield* notRecognized(github.problem);
 
-    return { remoteUrl: url };
+    return { remote: github.remote };
   });

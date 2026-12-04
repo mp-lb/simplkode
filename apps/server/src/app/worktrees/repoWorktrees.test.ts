@@ -33,7 +33,7 @@ const setup = () => {
     id: RepoId.make(crypto.randomUUID()),
     slug: "app",
     localPath: checkout,
-    remoteUrl: "https://github.com/acme/app",
+    remote: "acme/app",
     type: "github",
     tags: [],
     setupCommand: "",

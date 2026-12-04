@@ -8,7 +8,7 @@ const repo = (slug: string): Repo => ({
   id: RepoId.make(crypto.randomUUID()),
   slug,
   localPath: `~/Work/${slug}`,
-  remoteUrl: `https://github.com/acme/${slug}`,
+  remote: `acme/${slug}`,
   type: "github",
   tags: [],
   setupCommand: "",

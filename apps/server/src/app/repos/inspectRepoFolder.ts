@@ -40,7 +40,7 @@ export const inspectRepoFolder = (
           repo: {
             slug: name,
             localPath,
-            remoteUrl: recognized.success.remoteUrl,
+            remote: recognized.success.remote,
             type: driver.type,
             tags: [],
             setupCommand: "",

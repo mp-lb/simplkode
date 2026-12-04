@@ -27,12 +27,16 @@ export { MAX_PINNED_TAGS, PinnedTags } from "./PinnedTags.ts";
 export { OrganizerError } from "./OrganizerError.ts";
 export { PreparedRepos } from "./PreparedRepos.ts";
 export { Repo, RepoContent } from "./Repo.ts";
-export { RemoteUrl } from "./RemoteUrl.ts";
 export { RepoError } from "./RepoError.ts";
 export { RepoId } from "./RepoId.ts";
 export { RepoSlug } from "./RepoSlug.ts";
 export { RepoType } from "./RepoType.ts";
-export { repoTypeTraits, type RepoTypeTraits } from "./repoTypeTraits.ts";
+export {
+  repoTypeTraits,
+  type RemoteTraits,
+  type RepoTypeTraits,
+} from "./repoTypeTraits.ts";
+export { repoWebUrl } from "./repoWebUrl.ts";
 export { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
 export { SessionCleanup } from "./SessionCleanup.ts";
 export { SessionRepo } from "./SessionRepo.ts";

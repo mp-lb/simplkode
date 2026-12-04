@@ -20,12 +20,12 @@ const problem = (folder: string) =>
   );
 
 describe("recognizeGithubCheckout", () => {
-  it("reads a GitHub origin, turning the short SSH form into a URL", async () => {
+  it("reads the GitHub repo from its origin, in Git's short SSH form", async () => {
     expect(
       await Effect.runPromise(
         recognizeGithubCheckout(checkout("git@github.com:acme/app.git")),
       ),
-    ).toEqual({ remoteUrl: "ssh://git@github.com/acme/app.git" });
+    ).toEqual({ remote: "acme/app" });
   });
 
   it("says why anything else isn't a GitHub checkout", async () => {

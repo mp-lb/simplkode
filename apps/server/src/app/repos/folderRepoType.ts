@@ -7,6 +7,6 @@ import type { RepoTypeDriver } from "@mp-lb/simplcode-repo-core";
  */
 export const folderRepoType: RepoTypeDriver = {
   type: "folder",
-  remoteProblem: (remoteUrl) =>
-    remoteUrl === null ? null : "A plain folder has no remote URL.",
+  remoteProblem: (remote) =>
+    remote === null ? null : "A plain folder has no remote.",
 };
