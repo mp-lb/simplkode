@@ -37,7 +37,7 @@ export function DraftHeader({
   pinned: boolean
   onChange: (change: Partial<Pick<DraftLabels, "notes" | "pinned">>) => void
   /** Deletes the draft, leaving an empty new chat; absent until it's a draft. */
-  onClear?: () => void
+  onClear?: (() => void) | undefined
 }) {
   const [editingNotes, setEditingNotes] = useState(false)
 
