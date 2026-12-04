@@ -1,20 +1,6 @@
 import { useAtom } from "jotai"
-import { Folder, Pin } from "lucide-react"
-import { type MouseEvent, useState } from "react"
+import { Pin } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import {
-  Command,
-  CommandEmpty,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandShortcut,
-} from "@/components/ui/command"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
 import {
   Tooltip,
   TooltipContent,
@@ -25,8 +11,11 @@ import { cn } from "@/lib/utils"
 import { isMac } from "../../shortcuts/isMac"
 import { useShortcutBinding } from "../../shortcuts/useShortcutBinding"
 import { TagContextMenu } from "../tags/TagContextMenu"
+import { TagIcon } from "../tags/TagIcon"
+import { type TagClickModifiers, tagClickAction } from "./tagClickAction"
 import { clickTag, NUMBERED_TAGS } from "./tagFilter"
 import { tagFilterAtom } from "./tagFilterAtom"
+import { TagOverflowMenu } from "./TagOverflowMenu"
 import { usePinnedTagDrag } from "./usePinnedTagDrag"
 
 /**
@@ -34,12 +23,13 @@ import { usePinnedTagDrag } from "./usePinnedTagDrag"
  * a click shows just that tag, ⌘/Ctrl-click adds one, and shift-click hides
  * chats with one (struck through). Tags come most used first; the first
  * five show, on mod+1 to mod+5, and so does any picked tag. The rest are
- * behind a +N button that searches them: picking one adds it to the
- * selection, so it shows until it leaves the selection. With two or more
- * shown, All or Any says whether chats need all of them or one. Pinned
- * tags (from the tag's right-click menu) come first, marked with a pin, and
- * stay even with no chats; drag them to reorder. A chat's repos count as
- * its tags: their slugs come next, marked with a folder, before other tags.
+ * behind a +N button (TagOverflowMenu) that searches them: picking one
+ * works like clicking a chip, and it shows while it's picked. With two or
+ * more shown, All or Any says whether chats need all of them or one.
+ * Pinned tags (from the tag's right-click menu, or the overflow's pin
+ * buttons) come first, marked with a pin, and stay even with no chats; drag
+ * them to reorder. A chat's repos count as its tags: their slugs come next,
+ * marked with a folder rather than a hash, before other tags.
  */
 export function TagFilterPanel({
   tags,
@@ -70,25 +60,14 @@ export function TagFilterPanel({
     (tag, index) => index >= NUMBERED_TAGS && !picked(tag)
   )
 
-  const [searching, setSearching] = useState(false)
   const mod = isMac() ? "⌘" : "Ctrl"
   const numberKeys = useShortcutBinding("filterByTagNumber") !== null
   const drag = usePinnedTagDrag(pinned)
 
-  const onTagClick = (tag: string, event: MouseEvent) =>
+  const pickTag = (tag: string, modifiers: TagClickModifiers) =>
     setState((current) => ({
       ...current,
-      ...clickTag(
-        current,
-        tag,
-        // ⌘-click adds, as in Finder (Ctrl-click opens the context menu on
-        // macOS); Ctrl elsewhere.
-        (isMac() ? event.metaKey : event.ctrlKey)
-          ? "add"
-          : event.shiftKey
-            ? "hide"
-            : "only"
-      ),
+      ...clickTag(current, tag, tagClickAction(modifiers)),
     }))
 
   // Without tags there's nothing to filter by.
@@ -115,11 +94,7 @@ export function TagFilterPanel({
                         <Button
                           size="xs"
                           variant={
-                            shown
-                              ? "default"
-                              : hidden
-                                ? "destructive"
-                                : "ghost"
+                            shown ? "default" : hidden ? "destructive" : "ghost"
                           }
                           aria-label={`${tag}${isRepo ? " (repo)" : ""}${isPinned ? " (pinned)" : ""}: ${shown ? "shown" : hidden ? "hidden" : "not filtered"}`}
                           className={cn(
@@ -131,7 +106,7 @@ export function TagFilterPanel({
                             dropEdge === "before" && "after:-left-[3px]",
                             dropEdge === "after" && "after:-right-[3px]"
                           )}
-                          onClick={(event) => onTagClick(tag, event)}
+                          onClick={(event) => pickTag(tag, event)}
                           {...(isPinned ? drag.chipProps(tag) : {})}
                         />
                       }
@@ -139,9 +114,7 @@ export function TagFilterPanel({
                       {isPinned ? (
                         <Pin aria-hidden className="size-3 opacity-60" />
                       ) : null}
-                      {isRepo ? (
-                        <Folder aria-hidden className="size-3 opacity-60" />
-                      ) : null}
+                      <TagIcon repo={isRepo} className="size-3 opacity-60" />
                       {tag}
                       {/* None for a tag only snoozed chats, or none, have. */}
                       {counts.get(tag) ? (
@@ -161,49 +134,13 @@ export function TagFilterPanel({
               )
             })}
             {overflow.length > 0 ? (
-              <Popover open={searching} onOpenChange={setSearching}>
-                <PopoverTrigger
-                  render={
-                    <Button
-                      size="xs"
-                      variant="ghost"
-                      aria-label={`${overflow.length} more ${overflow.length === 1 ? "tag" : "tags"}`}
-                      className="text-muted-foreground"
-                    />
-                  }
-                >
-                  +{overflow.length}
-                </PopoverTrigger>
-                <PopoverContent align="start" className="w-56 p-0">
-                  <Command>
-                    <CommandInput placeholder="Find a tag" />
-                    <CommandList>
-                      <CommandEmpty>No tags found.</CommandEmpty>
-                      {overflow.map((tag) => (
-                        <CommandItem
-                          key={tag}
-                          value={tag}
-                          onSelect={() => {
-                            setSearching(false)
-                            setState((current) => ({
-                              ...current,
-                              ...clickTag(current, tag, "add"),
-                            }))
-                          }}
-                        >
-                          {repos.has(tag) ? (
-                            <Folder aria-hidden className="opacity-60" />
-                          ) : null}
-                          {tag}
-                          <CommandShortcut className="tabular-nums">
-                            {counts.get(tag) || null}
-                          </CommandShortcut>
-                        </CommandItem>
-                      ))}
-                    </CommandList>
-                  </Command>
-                </PopoverContent>
-              </Popover>
+              <TagOverflowMenu
+                tags={overflow}
+                counts={counts}
+                pinned={pinned}
+                repos={repos}
+                onPick={pickTag}
+              />
             ) : null}
           </div>
         </TooltipProvider>

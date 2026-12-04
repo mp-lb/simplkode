@@ -9,7 +9,7 @@ export function RepoIcon({
   className,
 }: {
   worktree: boolean
-  className?: string
+  className?: string | undefined
 }) {
   return worktree ? (
     <Folders className={className} />
