@@ -1,4 +1,4 @@
-# Managed by ArcNet desktop setup v4
+# Managed by ArcNet desktop setup v5
 name: Release desktop apps
 on:
   push:
@@ -26,18 +26,19 @@ defaults:
 jobs:
   discover:
     if: github.repository == 'mp-lb/simplcode' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     outputs:
       has_apps: ${{ steps.apps.outputs.has_apps }}
       apps: ${{ steps.apps.outputs.apps }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
       - uses: pnpm/action-setup@v4
         with:
           package_json_file: package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
       # Apps whose installer inputs are unchanged since their last release are
       # skipped: their hosted content updates by deploying, not by a binary.
@@ -54,18 +55,19 @@ jobs:
       matrix:
         app: ${{ fromJSON(needs.discover.outputs.apps) }}
         platform: [mac, linux, windows]
-    runs-on: ${{ matrix.platform == 'mac' && 'blacksmith-6vcpu-macos-latest' || matrix.platform == 'windows' && 'windows-2025' || 'ubuntu-24.04' }}
+    runs-on: ${{ matrix.platform == 'mac' && 'blacksmith-6vcpu-macos-latest' || matrix.platform == 'windows' && 'blacksmith-4vcpu-windows-2025' || 'blacksmith-4vcpu-ubuntu-2404' }}
     env:
       APP_PATH: ${{ matrix.app.path }}
       PLATFORM: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
       - uses: pnpm/action-setup@v4
         with:
           package_json_file: package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
       - name: Configure Windows workspace scripts
         if: runner.os == 'Windows'
         run: echo 'npm_config_script_shell=C:/Program Files/Git/bin/bash.exe' >> "$GITHUB_ENV"
@@ -102,17 +104,18 @@ jobs:
       fail-fast: false
       matrix:
         app: ${{ fromJSON(needs.discover.outputs.apps) }}
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     env:
       APP_PATH: ${{ matrix.app.path }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
       - uses: pnpm/action-setup@v4
         with:
           package_json_file: package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - uses: actions/download-artifact@v4
         with:
