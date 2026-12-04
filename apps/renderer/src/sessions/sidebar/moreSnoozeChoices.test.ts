@@ -16,7 +16,7 @@ describe("moreSnoozeChoices", () => {
       "2 days",
       "3 days",
       // "5 days" is Monday morning, so only the name stays.
-      "Monday morning",
+      "Monday",
       "1 week",
       "2 weeks",
       // "1 month" (2 January) is close to the first Monday.
@@ -26,7 +26,7 @@ describe("moreSnoozeChoices", () => {
 
   it("leaves out lengths that end close to a named morning", () => {
     // Friday 4 December 2026, evening: "5 days" (Wednesday) and "1 week"
-    // (Friday) sit either side of Thursday morning.
+    // (Friday) sit either side of Thursday.
     expect(labels(new Date(2026, 11, 4, 18, 40))).toEqual([
       "1 hour",
       "2 hours",
@@ -35,8 +35,8 @@ describe("moreSnoozeChoices", () => {
       "12 hours",
       "Tomorrow",
       "2 days",
-      "Monday morning",
-      "Thursday morning",
+      "Monday",
+      "Thursday",
       "2 weeks",
       "First Monday of January",
     ])

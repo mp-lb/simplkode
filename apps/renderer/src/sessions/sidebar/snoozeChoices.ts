@@ -30,7 +30,7 @@ export const snoozeChoices: {
 } = {
   quick: [
     { label: "1 hour", until: hoursFrom(1) },
-    { label: "Tomorrow morning", until: mornings(1) },
+    { label: "Tomorrow", until: mornings(1) },
   ],
   lengths: [
     { label: "1 hour", until: hoursFrom(1) },

@@ -37,7 +37,7 @@ describe("snoozeChoices", () => {
   })
 
   it("ends tomorrow at 9:00 local time", () => {
-    expect(choice("quick", "Tomorrow morning").until(wednesday)).toEqual(
+    expect(choice("quick", "Tomorrow").until(wednesday)).toEqual(
       new Date(2026, 11, 3, 9, 0)
     )
   })

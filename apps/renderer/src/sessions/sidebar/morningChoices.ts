@@ -21,8 +21,9 @@ const firstMondayNextMonth = (now: Date) => {
 }
 
 /**
- * Snooze choices that follow the week rather than a fixed length: Thursday
- * morning, Monday morning and the first Monday of next month, all at 9:00.
+ * Snooze choices that follow the week rather than a fixed length: Thursday,
+ * Monday and the first Monday of next month, all at 9:00. A choice that
+ * names a day always means its morning, so the label doesn't say so.
  * A choice is left out when it would only be tomorrow morning, or the same
  * morning as another choice.
  */
@@ -32,14 +33,14 @@ export function morningChoices(now: Date): ReadonlyArray<MorningChoice> {
   const thursday = daysUntil(now, THURSDAY)
   if (thursday >= 2 && thursday < 7)
     choices.push({
-      label: "Thursday morning",
+      label: "Thursday",
       until: morningAfter(now, thursday),
     })
 
   const monday = daysUntil(now, MONDAY)
   if (monday >= 2)
     choices.push({
-      label: monday === 7 ? "Next Monday morning" : "Monday morning",
+      label: monday === 7 ? "Next Monday" : "Monday",
       until: morningAfter(now, monday),
     })
 

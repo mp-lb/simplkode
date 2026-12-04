@@ -9,7 +9,7 @@ const MIN_RATIO = 1.25
 /**
  * The "More" submenu's choices from `now`, soonest first: the fixed lengths
  * and the coming mornings together. A length that ends close to a named
- * morning is left out, so "5 days" doesn't sit beside "Thursday morning".
+ * morning is left out, so "5 days" doesn't sit beside "Thursday".
  */
 export function moreSnoozeChoices(now: Date): ReadonlyArray<DatedChoice> {
   const named = morningChoices(now)

@@ -10,7 +10,7 @@ The sessions interface is kept low level: it runs agents and knows nothing about
 
 Each session can carry three labels:
 
-- `snoozedUntil`: when its snooze ends, as an ISO 8601 timestamp in UTC, or null. That's all a snooze is: no start time or duration is kept. Snoozing for 2 hours stores now plus 2 hours; "Tomorrow morning" stores 9:00 tomorrow in the user's time zone, converted to UTC. A snooze whose time has passed counts as none, so nothing has to clear it.
+- `snoozedUntil`: when its snooze ends, as an ISO 8601 timestamp in UTC, or null. That's all a snooze is: no start time or duration is kept. Snoozing for 2 hours stores now plus 2 hours; "Tomorrow" stores 9:00 tomorrow in the user's time zone, converted to UTC. A snooze whose time has passed counts as none, so nothing has to clear it.
 - `archived`: whether the user has put the session away, like an archived email. Archived sessions stay in the sidebar's Archived section. (T3 Code calls this settled; archive is the more familiar word, so Simplcode has only archive.)
 
 - `pinnedAt`: when the user pinned the session to the top, as an ISO 8601 timestamp in UTC, or null.
@@ -228,7 +228,7 @@ A session goes to the first section that fits, in the order archived (cleaning u
 
 A session is unread when its agent has finished a turn since the user last read it: the session's `lastReplyAt` (from the sessions interface: when its latest run finished) is after its `readAt` label. That catches an agent that ends its turn with a question, which "waiting" alone misses, and also one that just says it's done; opening the chat clears it either way. An unread session shows a small dot, and needs attention once it has stopped working. Opening a session marks it read, and keeps marking it while it's open (`useMarkRead.ts`); its row menu also marks it read or unread (`markRead`). Imported chats start read, and turning this on marked every existing session read.
 
-Each row's menu snoozes (1 hour, 3 hours, tomorrow morning, next week), pins or unpins, duplicates, and archives or unarchives the session; `mod+p`, `mod+t` and `mod+e` do the same for the selected chat (see the shortcuts below), with no confirmation. Archiving moves the selection to the next chat outside the archive first. Duplicating (`mod+d` for the selected chat) opens a new chat's draft with the same repos, tags and worktree setting (in worktrees if any of its repos was), but not its label, prompt, notes or pin; the copied fields count as set by the user, so the organizer leaves them alone (`drafts/duplicateDraft.ts`).
+Each row's menu snoozes (1 hour, tomorrow, and more under **More**; a choice that names a day, like "Thursday", always means 9:00 that morning), pins or unpins, duplicates, and archives or unarchives the session; `mod+p`, `mod+t` and `mod+e` do the same for the selected chat (see the shortcuts below), with no confirmation. Archiving moves the selection to the next chat outside the archive first. Duplicating (`mod+d` for the selected chat) opens a new chat's draft with the same repos, tags and worktree setting (in worktrees if any of its repos was), but not its label, prompt, notes or pin; the copied fields count as set by the user, so the organizer leaves them alone (`drafts/duplicateDraft.ts`).
 
 ### Filtering by tag
 
