@@ -119,7 +119,7 @@ export function TagFilterPanel({
                               ? "default"
                               : hidden
                                 ? "destructive"
-                                : "outline"
+                                : "ghost"
                           }
                           aria-label={`${tag}${isRepo ? " (repo)" : ""}${isPinned ? " (pinned)" : ""}: ${shown ? "shown" : hidden ? "hidden" : "not filtered"}`}
                           className={cn(

@@ -10,8 +10,8 @@ import { newChatAtom } from "../shortcuts/newChatAtom"
 import { useShortcutLabel } from "../shortcuts/useShortcutLabel"
 
 /**
- * The toolbar's "New chat" button: labelled and outlined, so it stands out
- * from the icon buttons beside it, at the same height as them.
+ * The toolbar's "New chat" button: labelled, so it stands out from the icon
+ * buttons beside it, and ghost like them so the heights line up.
  */
 export function NewChatButton() {
   const newChat = useAtomValue(newChatAtom)
@@ -23,7 +23,7 @@ export function NewChatButton() {
         render={
           <Button
             size="sm"
-            variant="outline"
+            variant="ghost"
             onClick={() => newChat?.start()}
             className="mr-1 [-webkit-app-region:no-drag]"
           />
