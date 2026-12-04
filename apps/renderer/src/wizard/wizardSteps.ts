@@ -1,9 +1,17 @@
 import { OrganizerSettings } from "../organizer/OrganizerSettings"
+import { AgentsStep } from "./AgentsStep"
 import { ReposStep } from "./ReposStep"
 import { ShortcutsStep } from "./ShortcutsStep"
 
 /** The setup wizard's steps, in order. Each sets its settings as you go. */
 export const wizardSteps = [
+  {
+    id: "agents",
+    title: "Coding agents",
+    description:
+      "Install and sign in to the agents Simplcode runs. You need at least one; you can add more later from Integrations in the toolbar.",
+    Content: AgentsStep,
+  },
   {
     id: "shortcuts",
     title: "Keyboard shortcuts",

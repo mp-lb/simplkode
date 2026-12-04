@@ -47,7 +47,9 @@ export const toIntegration = (
     version: state.version,
     signedIn: state.signedIn,
     ready: state.ready,
-    message: state.message,
+    // Not being installed says it all; the engine's own words for it point
+    // at settings Simplcode doesn't have.
+    message: state.installed ? state.message : null,
     offers: [
       offer("install", driver.install),
       offer("signIn", driver.signIn),

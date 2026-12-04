@@ -1,5 +1,5 @@
 import { useSetAtom } from "jotai"
-import { FolderGit2, Keyboard, Settings } from "lucide-react"
+import { Blocks, FolderGit2, Keyboard, Settings } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Tooltip,
@@ -7,6 +7,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { DebugDialog } from "../debug/DebugDialog"
+import { IntegrationsDialog } from "../integrations/IntegrationsDialog"
 import { ReposDialog } from "../repos/ReposDialog"
 import { ShortcutsDialog } from "../shortcuts/ShortcutsDialog"
 import type { ShortcutId } from "../shortcuts/shortcuts"
@@ -55,6 +56,13 @@ export function Toolbar() {
         <FolderGit2 />
       </ToolbarButton>
       <ToolbarButton
+        label="Integrations"
+        shortcut="openIntegrations"
+        onClick={() => setOpenDialog("integrations")}
+      >
+        <Blocks />
+      </ToolbarButton>
+      <ToolbarButton
         label="Settings"
         shortcut="openSettings"
         onClick={() => setOpenDialog("settings")}
@@ -65,6 +73,7 @@ export function Toolbar() {
       <UpdatesDialog />
       <ShortcutsDialog />
       <ReposDialog />
+      <IntegrationsDialog />
       <SettingsDialog />
       <SetupWizardDialog />
       <DebugDialog />

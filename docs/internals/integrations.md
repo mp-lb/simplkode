@@ -2,6 +2,12 @@
 
 The integration center is where you install and connect what Simplcode works with, so nobody is left wondering how to get Google's agent working. For now every integration is an agent provider (Claude Code, OpenCode, Antigravity): the center installs its CLI, signs you in and out, and tests that chats can start with it.
 
+## In the app
+
+The toolbar's integrations button (next to repos) or `mod+shift+,` opens the integration center (`apps/renderer/src/integrations/`), a full-size dialog with one card per integration: its logo, name and description, a status badge (Ready, Not installed, Not signed in or Not ready), its version, what's wrong when it isn't ready, and what's offered now as buttons, the next step first. The setup wizard's first step, **Coding agents**, shows the same cards, and the model picker has a **Set up agents…** item that opens the center (even when no agent is ready, so the picker is never a dead end).
+
+Running an action shows its progress on the card, with a Stop button. Anything it needs from the user appears there too: the page it opened in the browser (with a link in case it didn't open), the command it opened a terminal for (with a copy button, or as the command to run when no terminal could be opened), a field for a code, and the command output, folded away. When it ends, the card says how it went until dismissed. Runs are kept outside the dialogs (`integrationRunsAtom.ts`, `useIntegrationRun.ts`), so closing the center doesn't stop one, and the wizard shows the same runs.
+
 ## Two layers
 
 - **The system layer** (`packages/system`): this machine, done the right way on each OS: running installers, finding programs, opening a browser or a terminal. Anything it can't do on this OS fails as `unsupported_platform` (see [Running the user's commands](app.md#running-the-users-commands)).

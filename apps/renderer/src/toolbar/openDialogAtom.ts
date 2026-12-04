@@ -5,6 +5,7 @@ export const openDialogAtom = atom<
   | "shortcuts"
   | "settings"
   | "repos"
+  | "integrations"
   | "importT3"
   | "updates"
   | "wizard"

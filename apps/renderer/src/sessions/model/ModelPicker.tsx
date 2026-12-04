@@ -1,4 +1,6 @@
 import type { ModelChoice } from "@mp-lb/simplcode-sessions"
+import { Blocks } from "lucide-react"
+import { useSetAtom } from "jotai"
 import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import {
@@ -6,6 +8,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { openDialogAtom } from "../../toolbar/openDialogAtom"
 import type { ModelOption } from "./ModelOption"
 import { ModelPickerItem } from "./ModelPickerItem"
 import { ModelPickerSearch } from "./ModelPickerSearch"
@@ -15,7 +18,8 @@ import { modelChoiceKey } from "./modelChoiceKey"
 
 /**
  * The composer's model picker (Forum's design): an icon button showing the
- * provider's logo, opening a searchable list of models.
+ * provider's logo, opening a searchable list of models, with a way into the
+ * integration center to set up more agents.
  */
 export function ModelPicker({
   options,
@@ -28,6 +32,7 @@ export function ModelPicker({
   disabled?: boolean
   onChange: (choice: ModelChoice) => void
 }) {
+  const setOpenDialog = useSetAtom(openDialogAtom)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
   const [activeKey, setActiveKey] = useState<string | null>(null)
@@ -76,7 +81,7 @@ export function ModelPicker({
             type="button"
             variant="ghost"
             size="icon"
-            disabled={disabled || options.length === 0}
+            disabled={disabled}
             aria-label={`Model: ${selected?.title ?? value?.model ?? "none"}`}
             title={
               selected
@@ -113,10 +118,25 @@ export function ModelPicker({
           ))}
           {visible.length === 0 ? (
             <p className="px-3 py-8 text-center text-sm text-muted-foreground">
-              No models found.
+              {options.length === 0
+                ? "No agents are ready yet."
+                : "No models found."}
             </p>
           ) : null}
         </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="justify-start rounded-none border-t text-muted-foreground"
+          onClick={() => {
+            setOpen(false)
+            setOpenDialog("integrations")
+          }}
+        >
+          <Blocks />
+          Set up agents…
+        </Button>
         <ModelPickerSearch
           query={query}
           onQueryChange={setQuery}

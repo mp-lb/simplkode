@@ -48,6 +48,14 @@ describe("toIntegration", () => {
     expect(actions(state({ installed: true }), "windows")).toEqual(["test"]);
   });
 
+  it("leaves the engine's message out until it's installed", () => {
+    const missing = state({ message: "Install it in provider settings." })
+    expect(toIntegration(driver, missing, "linux").message).toBeNull()
+    expect(
+      toIntegration(driver, { ...missing, installed: true }, "linux").message,
+    ).toBe("Install it in provider settings.")
+  })
+
   it("uses a step's own label and rule", () => {
     const openCode: IntegrationDriver = {
       ...driver,

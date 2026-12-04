@@ -45,6 +45,14 @@ export const shortcuts = {
     area: "app",
     bindings: { pro: { keys: "mod+g" } },
   },
+  openIntegrations: {
+    description: "Open integrations",
+    area: "app",
+    bindings: {
+      pro: { keys: "mod+shift+comma" },
+      simple: { keys: "mod+shift+comma" },
+    },
+  },
   openSettings: {
     description: "Open settings",
     area: "app",
