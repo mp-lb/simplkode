@@ -1,0 +1,39 @@
+import { fireEvent, render, screen } from "@testing-library/react"
+import { describe, expect, it, vi } from "vitest"
+import { TooltipProvider } from "@/components/ui/tooltip"
+import { DraftHeader } from "./DraftHeader"
+
+const renderHeader = (onClear?: () => void) =>
+  render(
+    <TooltipProvider>
+      <DraftHeader
+        label="Fix bug"
+        labelSuggested={false}
+        organizing={false}
+        labelMissing={false}
+        onLabelChange={vi.fn()}
+        notes=""
+        pinned={false}
+        onChange={vi.fn()}
+        onClear={onClear}
+      />
+    </TooltipProvider>
+  )
+
+describe("DraftHeader", () => {
+  it("shows a delete draft button once the form is a draft", () => {
+    const onClear = vi.fn()
+    renderHeader(onClear)
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete draft" }))
+    expect(onClear).toHaveBeenCalledTimes(1)
+  })
+
+  it("hides the delete draft button until it is a draft", () => {
+    renderHeader()
+
+    expect(
+      screen.queryByRole("button", { name: "Delete draft" })
+    ).not.toBeInTheDocument()
+  })
+})

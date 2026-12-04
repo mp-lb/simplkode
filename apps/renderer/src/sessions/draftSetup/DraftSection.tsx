@@ -10,6 +10,7 @@ export function DraftSection({
   isEmpty,
   children,
   actions,
+  footer,
 }: {
   title: string
   /** What shows when there are no items, such as "No repos". */
@@ -18,6 +19,8 @@ export function DraftSection({
   children: ReactNode
   /** Controls after the items, such as "Add repo". */
   actions?: ReactNode
+  /** Controls below the items row, such as the worktrees checkbox. */
+  footer?: ReactNode
 }) {
   return (
     <section aria-label={title} className="flex flex-col gap-1">
@@ -30,6 +33,7 @@ export function DraftSection({
         )}
         {actions}
       </div>
+      {footer}
     </section>
   )
 }

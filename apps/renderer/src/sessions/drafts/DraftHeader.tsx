@@ -1,4 +1,4 @@
-import { Eraser, NotebookPen, Pin, PinOff } from "lucide-react"
+import { NotebookPen, Pin, PinOff, X } from "lucide-react"
 import { type Ref, useState } from "react"
 import { ActionButton } from "../ActionButton"
 import { DraftLabelField } from "../draftSetup/DraftLabelField"
@@ -13,7 +13,7 @@ export interface DraftLabels {
 
 /**
  * A new chat's heading: its label, edited in place, the buttons for its
- * notes and pin (and, once it's a draft, to clear it), and its notes below.
+ * notes and pin (and, once it's a draft, to delete it), and its notes below.
  */
 export function DraftHeader({
   label,
@@ -63,8 +63,8 @@ export function DraftHeader({
             {pinned ? <PinOff /> : <Pin />}
           </ActionButton>
           {onClear ? (
-            <ActionButton label="Clear" onClick={onClear}>
-              <Eraser />
+            <ActionButton label="Delete draft" onClick={onClear}>
+              <X />
             </ActionButton>
           ) : null}
         </div>
