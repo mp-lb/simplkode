@@ -9,6 +9,7 @@ import {
 import { DebugDialog } from "../debug/DebugDialog"
 import { IntegrationsDialog } from "../integrations/IntegrationsDialog"
 import { ReposDialog } from "../repos/ReposDialog"
+import { CommandPalette } from "../shortcuts/CommandPalette"
 import { ShortcutsDialog } from "../shortcuts/ShortcutsDialog"
 import type { ShortcutId } from "../shortcuts/shortcuts"
 import { useShortcutLabel } from "../shortcuts/useShortcutLabel"
@@ -73,6 +74,7 @@ export function Toolbar() {
       <ToolbarOverflowMenu />
       <AgentStats />
       <UpdatesDialog />
+      <CommandPalette />
       <ShortcutsDialog />
       <ReposDialog />
       <IntegrationsDialog />

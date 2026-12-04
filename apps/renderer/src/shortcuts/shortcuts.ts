@@ -26,6 +26,8 @@ type Shortcut = {
    * plain keys always type; a plain-key shortcut must say false.
    */
   readonly whileTyping?: false
+  /** Left out of the command palette, as it needs its keys (or is the palette). */
+  readonly inPalette?: false
 }
 
 /** Every keyboard shortcut, so the shortcuts dialog and the handlers agree. */
@@ -34,6 +36,15 @@ export const shortcuts = {
     description: "New chat",
     area: "app",
     bindings: { pro: { keys: "mod+n" }, simple: { keys: "mod+n" } },
+  },
+  commandPalette: {
+    description: "Show all commands",
+    area: "app",
+    bindings: {
+      pro: { keys: "mod+shift+p" },
+      simple: { keys: "mod+shift+p" },
+    },
+    inPalette: false,
   },
   showShortcuts: {
     description: "Show keyboard shortcuts",
@@ -137,6 +148,7 @@ export const shortcuts = {
     bindings: {
       pro: { keys: "mod+1,mod+2,mod+3,mod+4,mod+5", shownKeys: "mod+1–5" },
     },
+    inPalette: false,
   },
   clearFilters: {
     description: "Clear the filters",

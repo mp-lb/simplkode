@@ -35,6 +35,7 @@ export function GlobalShortcuts({ onNewChat }: { onNewChat: () => void }) {
     focusChat()
   })
 
+  useShortcut("commandPalette", () => setOpenDialog("commands"))
   useShortcut("showShortcuts", () => setOpenDialog("shortcuts"))
   useShortcut("openRepos", () => setOpenDialog("repos"))
   useShortcut("openIntegrations", () => setOpenDialog("integrations"))

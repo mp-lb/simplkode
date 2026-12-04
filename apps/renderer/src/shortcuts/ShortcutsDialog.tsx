@@ -7,16 +7,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { openDialogAtom } from "../toolbar/openDialogAtom"
-import { formatKeys } from "./formatKeys"
 import { shortcutBinding } from "./shortcutBinding"
-import { type ShortcutArea, type ShortcutId, shortcuts } from "./shortcuts"
+import { ShortcutKeys } from "./ShortcutKeys"
+import { shortcutAreas } from "./shortcutAreas"
+import { type ShortcutId, shortcuts } from "./shortcuts"
 import { shortcutSchemeAtom } from "./shortcutSchemeAtom"
 import { shortcutSchemes } from "./shortcutSchemes"
-
-const areas: ReadonlyArray<{ area: ShortcutArea; title: string }> = [
-  { area: "chats", title: "Chats" },
-  { area: "app", title: "App" },
-]
 
 /** Lists the keyboard shortcuts in the scheme that's on, grouped by where they work. */
 export function ShortcutsDialog() {
@@ -40,7 +36,7 @@ export function ShortcutsDialog() {
             {shortcutSchemes[scheme].label} shortcuts. Change them in settings.
           </DialogDescription>
         </DialogHeader>
-        {areas
+        {shortcutAreas
           .filter(({ area }) => bound.some((s) => s.area === area))
           .map(({ area, title }) => (
             <section key={area} className="flex flex-col gap-1">
@@ -53,23 +49,7 @@ export function ShortcutsDialog() {
                     className="flex items-center justify-between gap-4"
                   >
                     <span>{shortcut.description}</span>
-                    <span className="flex items-center gap-1 text-muted-foreground">
-                      {formatKeys(
-                        shortcut.binding.shownKeys ?? shortcut.binding.keys
-                      ).map((combo, index) => (
-                        <span key={index} className="flex items-center gap-1">
-                          {index > 0 ? <span>or</span> : null}
-                          {combo.map((key) => (
-                            <kbd
-                              key={key}
-                              className="min-w-5 border px-1 text-center font-sans text-foreground"
-                            >
-                              {key}
-                            </kbd>
-                          ))}
-                        </span>
-                      ))}
-                    </span>
+                    <ShortcutKeys binding={shortcut.binding} />
                   </div>
                 ))}
             </section>

@@ -1,5 +1,7 @@
-import { useLayoutEffect, useRef } from "react"
+import { useSetAtom } from "jotai"
+import { useEffect, useLayoutEffect, useRef } from "react"
 import { type Options, useHotkeys } from "react-hotkeys-hook"
+import { commandsAtom } from "./commandsAtom"
 import { type ShortcutId, shortcuts } from "./shortcuts"
 import { useShortcutBinding } from "./useShortcutBinding"
 
@@ -9,6 +11,9 @@ import { useShortcutBinding } from "./useShortcutBinding"
  * while typing. Narrow where one fires with `options`, such as
  * `ignoreEventWhen`, or by giving the returned ref to an element so it
  * fires only while focus is inside it.
+ *
+ * It also offers `callback` to the command palette, in any scheme, while
+ * it's mounted. The palette calls it with no key event.
  */
 export function useShortcut<T extends HTMLElement>(
   id: ShortcutId,
@@ -22,6 +27,20 @@ export function useShortcut<T extends HTMLElement>(
   useLayoutEffect(() => {
     latest.current = callback
   })
+
+  const setCommands = useSetAtom(commandsAtom)
+  useEffect(() => {
+    const run = () => latest.current(new KeyboardEvent("keydown"))
+    setCommands((commands) => new Map(commands).set(id, run))
+
+    return () =>
+      setCommands((commands) => {
+        if (commands.get(id) !== run) return commands
+        const next = new Map(commands)
+        next.delete(id)
+        return next
+      })
+  }, [id, setCommands])
 
   return useHotkeys<T>(
     binding?.keys ?? "",
