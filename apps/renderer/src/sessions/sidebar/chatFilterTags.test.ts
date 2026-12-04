@@ -12,6 +12,7 @@ const label = (tags: string[], repoIds: string[]): SessionLabels => ({
   id: "s" as SessionId,
   snoozedUntil: null,
   archived: false,
+  archivedAt: null,
   pinnedAt: null,
   pinPosition: null,
   tags,

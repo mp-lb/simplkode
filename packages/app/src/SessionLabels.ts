@@ -18,6 +18,8 @@ export const SessionLabels = Schema.Struct({
   snoozedUntil: Schema.NullOr(UtcTimestamp),
   /** Whether the user has put the session away, like an archived email. */
   archived: Schema.Boolean,
+  /** When the user archived the session, or null when it isn't archived (or predates this). */
+  archivedAt: Schema.NullOr(UtcTimestamp),
   /** When the user pinned the session to the top, or null when it isn't pinned. */
   pinnedAt: Schema.NullOr(UtcTimestamp),
   /**

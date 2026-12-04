@@ -1,21 +1,26 @@
-import { useAtom } from "jotai"
-import { Ellipsis } from "lucide-react"
+import type { SessionId } from "@mp-lb/simplcode-sessions"
+import { useAtom, useSetAtom } from "jotai"
+import { Ellipsis, Info } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { feedViewAtom } from "./feed/feedViewAtom"
 import { type FeedView, feedViews } from "./feed/feedViews"
+import { sessionInfoAtom } from "./info/sessionInfoAtom"
 
-/** The session header's last button: less common options, such as the feed. */
-export function SessionOverflowMenu() {
+/** The session header's last button: less common options, such as info and the feed. */
+export function SessionOverflowMenu({ id }: { id: SessionId }) {
   const [view, setView] = useAtom(feedViewAtom)
+  const showInfo = useSetAtom(sessionInfoAtom)
 
   return (
     <DropdownMenu>
@@ -43,6 +48,11 @@ export function SessionOverflowMenu() {
             ))}
           </DropdownMenuRadioGroup>
         </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => showInfo(id)}>
+          <Info />
+          Info
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

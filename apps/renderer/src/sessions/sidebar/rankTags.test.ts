@@ -13,6 +13,7 @@ const label = (
   id: "s" as SessionId,
   snoozedUntil,
   archived,
+  archivedAt: null,
   pinnedAt: null,
   pinPosition: null,
   tags,

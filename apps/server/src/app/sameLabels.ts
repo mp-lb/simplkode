@@ -5,6 +5,7 @@ import { sameCleanup } from "./cleanup/sameCleanup.ts";
 export const sameLabels = (a: SessionLabels, b: SessionLabels) =>
   a.snoozedUntil === b.snoozedUntil &&
   a.archived === b.archived &&
+  a.archivedAt === b.archivedAt &&
   a.pinnedAt === b.pinnedAt &&
   a.pinPosition === b.pinPosition &&
   a.readAt === b.readAt &&

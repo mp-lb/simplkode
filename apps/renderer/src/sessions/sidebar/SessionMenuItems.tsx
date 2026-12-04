@@ -1,9 +1,11 @@
 import type { SessionLabels } from "@mp-lb/simplcode-app"
 import type { Session } from "@mp-lb/simplcode-sessions"
+import { useSetAtom } from "jotai"
 import {
   Archive,
   ArchiveRestore,
   CopyPlus,
+  Info,
   Mail,
   MailOpen,
   Pin,
@@ -12,6 +14,7 @@ import {
 } from "lucide-react"
 import { callSessions } from "../../server/callSessions"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
+import { sessionInfoAtom } from "../info/sessionInfoAtom"
 import { isSnoozed } from "./isSnoozed"
 import { isUnread } from "./isUnread"
 import type { MenuKit } from "./MenuKit"
@@ -44,6 +47,7 @@ export function SessionMenuItems({
 }) {
   const { Item, Separator } = kit
   const connection = useSessionsConnection()
+  const showInfo = useSetAtom(sessionInfoAtom)
   const snoozed = isSnoozed(labels, now)
   const archived = labels?.archived === true
   const pinned = labels?.pinnedAt != null
@@ -118,6 +122,11 @@ export function SessionMenuItems({
           Archive
         </Item>
       )}
+      <Separator />
+      <Item onClick={() => showInfo(session.id)}>
+        <Info />
+        Info
+      </Item>
     </>
   )
 }

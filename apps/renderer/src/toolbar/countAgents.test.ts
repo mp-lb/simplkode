@@ -19,6 +19,7 @@ const label = (
     id: id as SessionId,
     snoozedUntil,
     archived,
+    archivedAt: null,
     pinnedAt,
     pinPosition: null,
     tags: [],

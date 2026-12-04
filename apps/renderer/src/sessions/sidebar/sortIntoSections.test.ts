@@ -25,13 +25,15 @@ const label = (
   id: string,
   snoozedUntil: string | null,
   archived = false,
-  pinnedAt: string | null = null
+  pinnedAt: string | null = null,
+  archivedAt: string | null = archived ? "2026-11-30T11:00:00.000Z" : null
 ): [SessionId, SessionLabels] => [
   id as SessionId,
   {
     id: id as SessionId,
     snoozedUntil,
     archived,
+    archivedAt,
     pinnedAt,
     pinPosition: pinnedAt === null ? null : Date.parse(pinnedAt),
     tags: [],
@@ -112,6 +114,95 @@ describe("sortIntoSections", () => {
 
     expect(ids(sections.cleanup)).toEqual(["cleaning", "stuck"])
     expect(ids(sections.archived)).toEqual(["done"])
+  })
+
+  it("sorts archived sessions by archive date, most recently archived first", () => {
+    const sections = sortIntoSections(
+      [
+        session(
+          "olderChatArchivedLater",
+          "idle",
+          null,
+          "2026-11-01T00:00:00.000Z"
+        ),
+        session(
+          "newerChatArchivedEarlier",
+          "idle",
+          null,
+          "2026-11-29T00:00:00.000Z"
+        ),
+        session("legacyWithoutDate", "idle", null, "2026-11-30T00:00:00.000Z"),
+      ],
+      new Map([
+        label(
+          "olderChatArchivedLater",
+          null,
+          true,
+          null,
+          "2026-12-01T10:00:00.000Z"
+        ),
+        label(
+          "newerChatArchivedEarlier",
+          null,
+          true,
+          null,
+          "2026-11-30T10:00:00.000Z"
+        ),
+        label("legacyWithoutDate", null, true, null, null),
+      ]),
+      now
+    )
+
+    expect(ids(sections.archived)).toEqual([
+      "olderChatArchivedLater",
+      "newerChatArchivedEarlier",
+      "legacyWithoutDate",
+    ])
+  })
+
+  it("sorts cleanup sessions by archive date too, falling back to last interacted", () => {
+    const [firstId, first] = label(
+      "olderChatArchivedLater",
+      null,
+      true,
+      null,
+      "2026-12-01T10:00:00.000Z"
+    )
+
+    const [secondId, second] = label(
+      "newerChatArchivedEarlier",
+      null,
+      true,
+      null,
+      "2026-11-30T10:00:00.000Z"
+    )
+
+    const sections = sortIntoSections(
+      [
+        session(
+          "olderChatArchivedLater",
+          "idle",
+          null,
+          "2026-11-01T00:00:00.000Z"
+        ),
+        session(
+          "newerChatArchivedEarlier",
+          "idle",
+          null,
+          "2026-11-29T00:00:00.000Z"
+        ),
+      ],
+      new Map([
+        [firstId, { ...first, cleanup: { state: "cleaning", problems: [] } }],
+        [secondId, { ...second, cleanup: { state: "failed", problems: [] } }],
+      ]),
+      now
+    )
+
+    expect(ids(sections.cleanup)).toEqual([
+      "olderChatArchivedLater",
+      "newerChatArchivedEarlier",
+    ])
   })
 
   it("puts pinned sessions first, in the order they were pinned, even while running", () => {

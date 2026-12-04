@@ -3,6 +3,7 @@ import { ResizableSidebarLayout } from "../layout/ResizableSidebarLayout"
 import { GlobalShortcuts } from "../shortcuts/GlobalShortcuts"
 import { DraftsProvider } from "./drafts/DraftsProvider"
 import { focusChatOnClick } from "./focusChatOnClick"
+import { SessionInfoDialog } from "./info/SessionInfoDialog"
 import { KickoffProvider } from "./kickoff/KickoffProvider"
 import { SessionsMain } from "./SessionsMain"
 import { SessionSidebar } from "./sidebar/SessionSidebar"
@@ -27,6 +28,7 @@ export function SessionsScreen() {
           <GlobalShortcuts onNewChat={() => screen.selectSession(null)} />
           <ImportT3Dialog onImported={screen.selectSession} />
           <SessionTagsDialog />
+          <SessionInfoDialog />
           <RenameTagDialog />
           <DeleteTagDialog />
           <ResizableSidebarLayout

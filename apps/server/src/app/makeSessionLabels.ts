@@ -15,6 +15,7 @@ type Row = {
   readonly sessionId: string;
   readonly snoozedUntil: string | null;
   readonly archived: number;
+  readonly archivedAt: string | null;
   readonly pinnedAt: string | null;
   readonly pinPosition: number | null;
   readonly tags: string;
@@ -28,6 +29,7 @@ const none = (id: SessionId): SessionLabels => ({
   id,
   snoozedUntil: null,
   archived: false,
+  archivedAt: null,
   pinnedAt: null,
   pinPosition: null,
   tags: [],
@@ -48,8 +50,8 @@ export const makeSessionLabels = Effect.gen(function* () {
 
   const rows = yield* sql<Row>`
     SELECT session_id AS "sessionId", snoozed_until AS "snoozedUntil", archived,
-      pinned_at AS "pinnedAt", pin_position AS "pinPosition", tags, repos,
-      read_at AS "readAt", notes, cleanup
+      archived_at AS "archivedAt", pinned_at AS "pinnedAt", pin_position AS "pinPosition",
+      tags, repos, read_at AS "readAt", notes, cleanup
     FROM app_session_labels
   `;
   const all = yield* SubscriptionRef.make<ReadonlyArray<SessionLabels>>(
@@ -57,6 +59,7 @@ export const makeSessionLabels = Effect.gen(function* () {
       id: row.sessionId as SessionId,
       snoozedUntil: row.snoozedUntil,
       archived: row.archived === 1,
+      archivedAt: row.archivedAt,
       pinnedAt: row.pinnedAt,
       pinPosition: row.pinPosition,
       tags: JSON.parse(row.tags) as Array<string>,
@@ -86,18 +89,21 @@ export const makeSessionLabels = Effect.gen(function* () {
       const everyone = yield* SubscriptionRef.get(all);
       const current = everyone.find((other) => other.id === id) ?? none(id);
       const changed = change(current, everyone);
-      // Only an archived session is cleaned up: unarchiving drops it.
-      const labels = changed.archived ? changed : { ...changed, cleanup: null };
+      // Only an archived session has an archive date or cleanup: unarchiving drops both.
+      const labels = changed.archived
+        ? changed
+        : { ...changed, archivedAt: null, cleanup: null };
       if (sameLabels(current, labels)) return;
       const empty = sameLabels(labels, none(id));
       yield* empty
         ? sql`DELETE FROM app_session_labels WHERE session_id = ${id}`
         : sql`
-            INSERT INTO app_session_labels (session_id, snoozed_until, archived, pinned_at, pin_position, tags, repos, read_at, notes, cleanup)
+            INSERT INTO app_session_labels (session_id, snoozed_until, archived, archived_at, pinned_at, pin_position, tags, repos, read_at, notes, cleanup)
             VALUES (
               ${id},
               ${labels.snoozedUntil},
               ${labels.archived ? 1 : 0},
+              ${labels.archivedAt},
               ${labels.pinnedAt},
               ${labels.pinPosition},
               ${JSON.stringify(labels.tags)},
@@ -109,6 +115,7 @@ export const makeSessionLabels = Effect.gen(function* () {
             ON CONFLICT (session_id) DO UPDATE SET
               snoozed_until = excluded.snoozed_until,
               archived = excluded.archived,
+              archived_at = excluded.archived_at,
               pinned_at = excluded.pinned_at,
               pin_position = excluded.pin_position,
               tags = excluded.tags,
@@ -158,6 +165,7 @@ export const makeSessionLabels = Effect.gen(function* () {
               ...current,
               snoozedUntil: until,
               archived: false,
+              archivedAt: null,
               pinnedAt: null,
               pinPosition: null,
             },
@@ -170,10 +178,16 @@ export const makeSessionLabels = Effect.gen(function* () {
               ...current,
               snoozedUntil: null,
               archived: true,
+              archivedAt: current.archivedAt ?? new Date().toISOString(),
               pinnedAt: null,
               pinPosition: null,
             }
-          : { ...current, snoozedUntil: null, archived: false },
+          : {
+              ...current,
+              snoozedUntil: null,
+              archived: false,
+              archivedAt: null,
+            },
       ),
     /**
      * Pinning a session wakes and unarchives it and puts it last among the
@@ -186,6 +200,7 @@ export const makeSessionLabels = Effect.gen(function* () {
               ...current,
               snoozedUntil: null,
               archived: false,
+              archivedAt: null,
               pinnedAt: current.pinnedAt ?? new Date().toISOString(),
               pinPosition:
                 current.pinPosition ??

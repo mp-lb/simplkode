@@ -11,9 +11,9 @@ type Sections = Record<SectionId, ReadonlyArray<Session>>
  * while their worktrees are being removed or couldn't be), then snoozed,
  * pinned, working (the agent is running), and the rest are idle, including
  * those that need the user. Pinned sessions are in the order the user put
- * them in, snoozed ones wake soonest first, and the rest are by when the user
- * last interacted with them, latest first, so replies and reading don't
- * reshuffle them; in idle,
+ * them in, snoozed ones wake soonest first, archived ones are most recently
+ * archived first, and the rest are by when the user last interacted with
+ * them, latest first, so replies and reading don't reshuffle them; in idle,
  * sessions waiting on the user come first. Unread ones stay in place: reading
  * one mustn't move it from under j and k.
  */
@@ -58,13 +58,21 @@ export function sortIntoSections(
   const newest = (a: Session, b: Session) =>
     lastInteractedAt(b).localeCompare(lastInteractedAt(a))
 
+  // Most recently archived first; older archived chats without a date fall
+  // back to when the user last interacted with them.
+  const archivedAt = (session: Session) =>
+    labels.get(session.id)?.archivedAt ?? ""
+
+  const archivedNewest = (a: Session, b: Session) =>
+    archivedAt(b).localeCompare(archivedAt(a)) || newest(a, b)
+
   // Chats waiting on the user come first; only answering moves them.
   const waiting = (session: Session) => (session.status === "waiting" ? 0 : 1)
 
   sections.idle.sort((a, b) => waiting(a) - waiting(b) || newest(a, b))
   sections.working.sort(newest)
-  sections.cleanup.sort(newest)
-  sections.archived.sort(newest)
+  sections.cleanup.sort(archivedNewest)
+  sections.archived.sort(archivedNewest)
   // The pinned are in the order the user put them in.
   sections.pinned.sort(
     (a, b) =>

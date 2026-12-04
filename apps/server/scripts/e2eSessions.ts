@@ -763,7 +763,11 @@ const sessionLabels = (_client: SessionsClient, model: ModelChoice) =>
         yield* check(
           "archiving wakes the session and survives a restart",
           archived.some(
-            (l) => l.id === id && l.snoozedUntil === null && l.archived,
+            (l) =>
+              l.id === id &&
+              l.snoozedUntil === null &&
+              l.archived &&
+              l.archivedAt !== null,
           ),
           JSON.stringify(archived),
         );

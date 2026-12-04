@@ -79,7 +79,7 @@ export function SessionView({
           {transcript?.session.parentId === null ? (
             <SessionActions id={id} />
           ) : null}
-          <SessionOverflowMenu />
+          <SessionOverflowMenu id={id} />
           {headerEnd}
         </div>
         {transcript?.session.parentId === null ? (
