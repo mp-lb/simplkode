@@ -98,6 +98,7 @@ export const createDraft = (
       repoIds: resolvedRepos.repoIds,
       worktrees: input.worktrees ?? false,
       userSet,
+      schedule: null,
     };
 
     yield* deps.stores.drafts.save(draftId, content);

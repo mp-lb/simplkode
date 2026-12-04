@@ -15,6 +15,8 @@ const renderHeader = (onClear?: () => void) =>
         notes=""
         pinned={false}
         onChange={vi.fn()}
+        schedule={null}
+        onScheduleChange={vi.fn()}
         onClear={onClear}
       />
     </TooltipProvider>
