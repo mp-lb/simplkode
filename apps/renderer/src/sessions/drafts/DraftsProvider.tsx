@@ -40,6 +40,10 @@ export function DraftsProvider({ children }: { children: ReactNode }) {
         if (id.startsWith("draft:")) deleted.current.add(id)
         if (connection) void callSessions(connection.app.deleteDraft({ id }))
       },
+      launched: (id) => {
+        if (connection)
+          void callSessions(connection.app.markDraftLaunched({ id }))
+      },
     }),
     [byId, connection]
   )

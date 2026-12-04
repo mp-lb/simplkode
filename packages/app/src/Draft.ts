@@ -7,6 +7,7 @@ import {
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { DraftField } from "./DraftField.ts";
+import { DraftSchedule } from "./DraftSchedule.ts";
 import { RepoId } from "./RepoId.ts";
 import { NOTES_MAX_LENGTH } from "./SessionLabels.ts";
 import { Tag } from "./Tag.ts";
@@ -51,6 +52,14 @@ export const DraftContent = Schema.Struct({
   userSet: Schema.Array(DraftField).pipe(
     Schema.withDecodingDefault(Effect.succeed([])),
   ),
+  /**
+   * When a new chat's draft comes due again, or null for a one-off. A
+   * scheduled draft isn't used up by launching: it waits for its next time.
+   * A reply draft is never scheduled.
+   */
+  schedule: Schema.NullOr(DraftSchedule).pipe(
+    Schema.withDecodingDefault(Effect.succeed(null)),
+  ),
 });
 export type DraftContent = typeof DraftContent.Type;
 
@@ -61,6 +70,12 @@ export type DraftContent = typeof DraftContent.Type;
 export const Draft = Schema.Struct({
   id: Schema.NonEmptyString,
   ...DraftContent.fields,
+  /**
+   * For a scheduled draft, when it was last launched (or scheduled, if it
+   * hasn't been since): it's due once its schedule's next time after this
+   * has come. Null for a one-off.
+   */
+  lastLaunchedAt: Schema.NullOr(UtcTimestamp),
   createdAt: UtcTimestamp,
   updatedAt: UtcTimestamp,
 });

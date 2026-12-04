@@ -150,6 +150,13 @@ export const AppRpcs = RpcGroup.make(
   Rpc.make("saveDraft", {
     payload: { id: Schema.NonEmptyString, content: DraftContent },
   }),
+  /**
+   * Records that a scheduled draft was just launched, so it waits for its
+   * next time. Does nothing to a one-off draft, which is deleted instead.
+   */
+  Rpc.make("markDraftLaunched", {
+    payload: { id: Schema.NonEmptyString },
+  }),
   /** Deletes a draft, as once it's sent. */
   Rpc.make("deleteDraft", {
     payload: { id: Schema.NonEmptyString },

@@ -1,8 +1,10 @@
 import { NotebookPen, Pin, PinOff, X } from "lucide-react"
+import type { DraftSchedule } from "@mp-lb/simplcode-app"
 import { type Ref, useState } from "react"
 import { ActionButton } from "../ActionButton"
 import { DraftLabelField } from "../draftSetup/DraftLabelField"
 import { NotesRow } from "../notes/NotesRow"
+import { ScheduleButton } from "../schedules/ScheduleButton"
 
 /** The labels a draft gives the chat it starts. */
 export interface DraftLabels {
@@ -13,7 +15,8 @@ export interface DraftLabels {
 
 /**
  * A new chat's heading: its label, edited in place, the buttons for its
- * notes and pin (and, once it's a draft, to delete it), and its notes below.
+ * notes, pin and schedule (and, once it's a draft, to delete it), and its
+ * notes below.
  */
 export function DraftHeader({
   label,
@@ -25,6 +28,8 @@ export function DraftHeader({
   notes,
   pinned,
   onChange,
+  schedule,
+  onScheduleChange,
   onClear,
 }: {
   label: string | null
@@ -36,6 +41,8 @@ export function DraftHeader({
   notes: string
   pinned: boolean
   onChange: (change: Partial<Pick<DraftLabels, "notes" | "pinned">>) => void
+  schedule: DraftSchedule | null
+  onScheduleChange: (schedule: DraftSchedule | null) => void
   /** Deletes the draft, leaving an empty new chat; absent until it's a draft. */
   onClear?: (() => void) | undefined
 }) {
@@ -62,6 +69,7 @@ export function DraftHeader({
           >
             {pinned ? <PinOff /> : <Pin />}
           </ActionButton>
+          <ScheduleButton schedule={schedule} onChange={onScheduleChange} />
           {onClear ? (
             <ActionButton label="Delete draft" onClick={onClear}>
               <X />

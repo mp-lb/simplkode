@@ -2,6 +2,7 @@ import {
   Draft,
   DraftAttachment,
   DraftField,
+  DraftSchedule,
   RepoId,
   Tag,
   type DraftContent,
@@ -26,6 +27,8 @@ type Row = {
   readonly repoIdsJson: string;
   readonly worktrees: number;
   readonly userSetJson: string;
+  readonly scheduleJson: string | null;
+  readonly lastLaunchedAt: string | null;
   readonly createdAt: string;
   readonly updatedAt: string;
 };
@@ -35,6 +38,7 @@ const Model = Schema.fromJsonString(ModelChoice);
 const Tags = Schema.fromJsonString(Schema.Array(Tag));
 const RepoIds = Schema.fromJsonString(Schema.Array(RepoId));
 const UserSet = Schema.fromJsonString(Schema.Array(DraftField));
+const ScheduleJson = Schema.fromJsonString(DraftSchedule);
 const decodeDraft = Schema.decodeUnknownSync(Draft);
 
 const isEmpty = (content: DraftContent) =>
@@ -46,11 +50,14 @@ const isEmpty = (content: DraftContent) =>
   content.tags.length === 0 &&
   content.notes.trim() === "" &&
   !content.pinned &&
-  content.repoIds.length === 0;
+  content.repoIds.length === 0 &&
+  content.schedule === null;
 
 /**
  * The app's drafts, stored in `app_drafts` and kept in memory so `drafts`
- * can follow them. Saving an empty draft deletes it.
+ * can follow them. Saving an empty draft deletes it; a scheduled one is
+ * never empty. Scheduling a draft counts as launching it, so it first comes
+ * due at its schedule's next time; a reply draft can't be scheduled.
  */
 export const makeDrafts = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
@@ -60,6 +67,7 @@ export const makeDrafts = Effect.gen(function* () {
       attachments_json AS "attachmentsJson", model_json AS "modelJson", access,
       tags_json AS "tagsJson", notes, pinned,
       repo_ids_json AS "repoIdsJson", worktrees, user_set_json AS "userSetJson",
+      schedule_json AS "scheduleJson", last_launched_at AS "lastLaunchedAt",
       created_at AS "createdAt", updated_at AS "updatedAt"
     FROM app_drafts
   `;
@@ -86,6 +94,11 @@ export const makeDrafts = Effect.gen(function* () {
             repoIds: Schema.decodeUnknownSync(RepoIds)(row.repoIdsJson),
             worktrees: row.worktrees === 1,
             userSet: Schema.decodeUnknownSync(UserSet)(row.userSetJson),
+            schedule:
+              row.scheduleJson === null
+                ? null
+                : Schema.decodeUnknownSync(ScheduleJson)(row.scheduleJson),
+            lastLaunchedAt: row.lastLaunchedAt,
             createdAt: row.createdAt,
             updatedAt: row.updatedAt,
           }),
@@ -104,26 +117,15 @@ export const makeDrafts = Effect.gen(function* () {
       );
     }).pipe(Effect.orDie);
 
-  const save = (id: string, content: DraftContent) =>
+  const write = (draft: Draft) =>
     Effect.gen(function* () {
-      if (isEmpty(content)) return yield* remove(id);
-      const now = new Date().toISOString();
-      const current = (yield* SubscriptionRef.get(all)).find(
-        (draft) => draft.id === id,
-      );
-      const draft: Draft = {
-        id,
-        ...content,
-        createdAt: current?.createdAt ?? now,
-        updatedAt: now,
-      };
       yield* sql`
         INSERT INTO app_drafts (
           id, session_id, title, text, attachments_json, model_json, access,
           tags_json, notes, pinned, repo_ids_json, worktrees, user_set_json,
-          created_at, updated_at
+          schedule_json, last_launched_at, created_at, updated_at
         ) VALUES (
-          ${id},
+          ${draft.id},
           ${draft.sessionId},
           ${draft.title},
           ${draft.text},
@@ -136,6 +138,8 @@ export const makeDrafts = Effect.gen(function* () {
           ${Schema.encodeSync(RepoIds)(draft.repoIds)},
           ${draft.worktrees ? 1 : 0},
           ${Schema.encodeSync(UserSet)(draft.userSet)},
+          ${draft.schedule === null ? null : Schema.encodeSync(ScheduleJson)(draft.schedule)},
+          ${draft.lastLaunchedAt},
           ${draft.createdAt},
           ${draft.updatedAt}
         )
@@ -152,15 +156,51 @@ export const makeDrafts = Effect.gen(function* () {
           repo_ids_json = excluded.repo_ids_json,
           worktrees = excluded.worktrees,
           user_set_json = excluded.user_set_json,
+          schedule_json = excluded.schedule_json,
+          last_launched_at = excluded.last_launched_at,
           updated_at = excluded.updated_at
       `;
       yield* SubscriptionRef.update(all, (drafts) => [
-        ...drafts.filter((other) => other.id !== id),
+        ...drafts.filter((other) => other.id !== draft.id),
         draft,
       ]);
     }).pipe(Effect.orDie);
 
-  return { changes: SubscriptionRef.changes(all), save, remove };
+  const find = (id: string) =>
+    Effect.map(SubscriptionRef.get(all), (drafts) =>
+      drafts.find((draft) => draft.id === id),
+    );
+
+  const save = (id: string, given: DraftContent) =>
+    Effect.gen(function* () {
+      const content: DraftContent =
+        given.sessionId === null ? given : { ...given, schedule: null };
+      if (isEmpty(content)) return yield* remove(id);
+      const now = new Date().toISOString();
+      const current = yield* find(id);
+      yield* write({
+        id,
+        ...content,
+        lastLaunchedAt:
+          content.schedule === null ? null : (current?.lastLaunchedAt ?? now),
+        createdAt: current?.createdAt ?? now,
+        updatedAt: now,
+      });
+    });
+
+  const markLaunched = (id: string) =>
+    Effect.gen(function* () {
+      const current = yield* find(id);
+      if (current?.schedule == null) return;
+      yield* write({ ...current, lastLaunchedAt: new Date().toISOString() });
+    });
+
+  return {
+    changes: SubscriptionRef.changes(all),
+    save,
+    remove,
+    markLaunched,
+  };
 });
 
 export type DraftsStore = Effect.Success<typeof makeDrafts>;

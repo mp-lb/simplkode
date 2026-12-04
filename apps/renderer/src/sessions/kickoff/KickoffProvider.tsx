@@ -15,7 +15,8 @@ const without = <V,>(map: ReadonlyMap<string, V>, key: string) => {
 /**
  * Runs drafts' kick-offs above any one screen, so a setup keeps going (and
  * its session still starts) while the user looks at other chats. Needs the
- * `DraftsProvider` above it: a draft is deleted once its session starts.
+ * `DraftsProvider` above it: a draft is deleted once its session starts,
+ * unless it's scheduled, when it's kept for its next time.
  */
 export function KickoffProvider({ children }: { children: ReactNode }) {
   const connection = useSessionsConnection()
@@ -56,7 +57,8 @@ export function KickoffProvider({ children }: { children: ReactNode }) {
         cancels.current.delete(draftId)
         if (!session) return
 
-        drafts.remove(draftId)
+        if (drafts.byId?.get(draftId)?.schedule) drafts.launched(draftId)
+        else drafts.remove(draftId)
         if (!watchers.current.get(draftId)) dismiss(draftId)
       })
     },

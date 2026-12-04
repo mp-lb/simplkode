@@ -24,5 +24,6 @@ export function duplicateDraft(
     // A draft has one setting for every repo: in worktrees if any was.
     worktrees: repos.some((repo) => repo.worktree !== null),
     userSet: ["tags", "repos", "worktrees"],
+    schedule: null,
   }
 }

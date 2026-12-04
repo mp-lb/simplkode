@@ -90,6 +90,7 @@ export const appHandlers = (deps: {
       ),
     drafts: () => deps.drafts.changes,
     saveDraft: ({ id, content }) => deps.drafts.save(id, content),
+    markDraftLaunched: ({ id }) => deps.drafts.markLaunched(id),
     deleteDraft: ({ id }) => deps.drafts.remove(id),
     settings: () => deps.settings.changes,
     saveSettings: ({ settings }) => deps.settings.save(settings),

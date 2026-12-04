@@ -65,11 +65,12 @@ The user can pin up to five tags (`MAX_PINNED_TAGS`, as many as the tag filter s
 
 A draft is a message not sent yet: a new chat's first prompt (`sessionId` null) or a reply to a chat. It holds a `title` (a new chat's label; null when it has none yet), the `text`, its uploaded `attachments`, and optionally a `model` and `access` level; null ones are picked when it's sent, so a draft you type doesn't freeze today's model, while one an agent writes can carry its suggestion. A new chat's draft also holds the `tags`, `notes`, `pinned`, `repoIds` and `worktrees` the chat starts with, and `userSet`: which of the label, tags, repos and worktrees the user has set rather than the [organizer](#the-organizer) (a reply draft leaves them empty). The server keeps `createdAt` and `updatedAt`. Sending a draft is the sessions interface's `start` or `send`; drafts live in the app layer (`app_drafts`, `makeDrafts.ts`), not the sessions interface.
 
-| Call          | What it does                                                 |
-| ------------- | ------------------------------------------------------------ |
-| `drafts`      | A live list of every draft.                                  |
-| `saveDraft`   | Creates or replaces a draft; saving an empty one deletes it. |
-| `deleteDraft` | Deletes a draft, as once it's sent.                          |
+| Call                | What it does                                                 |
+| ------------------- | ------------------------------------------------------------ |
+| `drafts`            | A live list of every draft.                                  |
+| `saveDraft`         | Creates or replaces a draft; saving an empty one deletes it. |
+| `markDraftLaunched` | Records that a scheduled draft was just launched.            |
+| `deleteDraft`       | Deletes a draft, as once it's sent.                          |
 
 - A new chat becomes a draft on its first edit (typing, attaching, picking a model or access level, or giving it tags, notes or a pin) and is listed under Drafts in the sidebar, newest first; sending it starts the chat and deletes the draft. Its id is `draft:<uuid>`.
 - A new chat's heading is its label, edited in place, with buttons for its notes and pin and its notes below (`drafts/DraftHeader.tsx`, using the same `notes/NotesRow.tsx` as a session). Under it are two sections, **Repos** then **Tags** (`repos/DraftRepos.tsx`, `tags/DraftTags.tsx`), each with its items as chips (each with a × to remove it), an empty state ("No repos", "No tags") and a button to add one (**Add tag** opens the same `tags/TagsDialog.tsx` as a session). Once its session starts, the client gives it its labels (`setTags`, `setNotes`, `pin`, `setRepos`). The server makes label changes one at a time, so these calls, sent together, all stick.
@@ -77,6 +78,20 @@ A draft is a message not sent yet: a new chat's first prompt (`sessionId` null) 
 - While the sidebar filters by tag, a new chat suggests those tags as one dashed chip: one click adds them all, and each can then be removed. It's always opt-in.
 - A chat's reply box keeps what's typed as its reply draft (`reply:<session id>`), so switching chats loses nothing; a pencil marks chats with one.
 - Edits save after a short pause, and at once when the composer goes (`drafts/useSaveDraft.ts`). Attachments are saved once uploaded; the sessions interface keeps prepared uploads across restarts (`session_uploads`), so a draft's attachments can still be sent.
+
+### Scheduled drafts
+
+A new chat's draft can have a `schedule`, so it comes back as a draft on a schedule instead of being used up by launching: a prompt you want to start every Monday, say, and confirm (and maybe adjust) each time, rather than a job that runs without you. The model is two fields on the draft and nothing else:
+
+- `schedule` (`DraftSchedule`): `weekly` (days of the week checked off, at a time), `monthly` (a day of the month, the last day in shorter months, at a time) or `interval` (every so many hours or days). Times are on the local clock.
+- `lastLaunchedAt`, kept by the server: when it was last launched. Scheduling a draft counts as launching it, so it first comes due at its next time; removing the schedule clears it.
+
+A scheduled draft is **due** once its schedule's next time after `lastLaunchedAt` has come (`sessions/schedules/isDue.ts`). Everything else follows from that and the clock, with nothing stored:
+
+- Not due, it waits under **Scheduled** in the sidebar with when it's next due; due, it moves to **Drafts** with a warning dot (see [Alerts](#alerts)). The sidebar wakes itself when the next one comes due.
+- It stays due however many of its times pass: skipping does nothing. Launching starts the chat as usual, then `markDraftLaunched` sets `lastLaunchedAt`, so it goes back to Scheduled until its next time. Missed times aren't made up.
+- Editing it changes it for every time it comes back, so its page is tinted, with a banner saying its schedule and when it's next due. The calendar button in its heading sets, edits or removes the schedule (`sessions/schedules/ScheduleButton.tsx`).
+- A reply draft can't be scheduled, and a scheduled draft is never deleted as empty.
 
 ### Repos in a new chat
 
@@ -217,7 +232,7 @@ They're edited in the setup wizard's last step ("How should we prepare your agen
 
 ## The sidebar
 
-**Pinned** chats come first, then the rest, and **snoozed**, **cleaning up** and **archived** sit at the bottom of the sidebar, out of the way; when the sections outgrow the sidebar, they all scroll together. The tag filter, when on, applies to all of it (drafts aside). Each heading expands and collapses, and the app remembers which are collapsed (cleaning up and archived start collapsed). Empty headings other than idle are hidden.
+**Pinned** chats come first, then the rest, and **snoozed**, **scheduled**, **cleaning up** and **archived** sit at the bottom of the sidebar, out of the way; when the sections outgrow the sidebar, they all scroll together. The tag filter, when on, applies to all of it (drafts aside). Each heading expands and collapses, and the app remembers which are collapsed (cleaning up and archived start collapsed). Empty headings other than idle are hidden.
 
 | Section     | Holds                                                                          | Order                                |
 | ----------- | ------------------------------------------------------------------------------ | ------------------------------------ |
@@ -226,10 +241,15 @@ They're edited in the setup wizard's last step ("How should we prepare your agen
 | Idle        | Everything else, including sessions needing the user or whose last turn failed | Waiting, unread, then newest created |
 | Working     | Sessions whose agent is running                                                | Newest created first                 |
 | Snoozed     | Sessions whose snooze hasn't ended, even if running                            | Soonest to wake first                |
+| Scheduled   | Scheduled drafts not due yet (see [Scheduled drafts](#scheduled-drafts))       | Soonest due first                    |
 | Cleaning up | Archived sessions whose worktrees are being removed, or couldn't be            | Most recently archived first, then newest |
 | Archived    | Archived sessions, even if running                                             | Most recently archived first, then newest |
 
 A session goes to the first section that fits, in the order archived (cleaning up while it has a cleanup), snoozed, pinned, working, idle. A chat needs attention while it waits on the user (an approval or a question) or, once stopped, while it's unread (`needsAttention.ts`). It stays where it is, and its row shows a dot before the title: a normal one while it waits on the user, a smaller one while it's unread. A pin is where the user put a chat, so it beats sorting by state: a pinned chat never moves, and the Pinned heading gets a dot while any of its chats do; the filter's Needs attention shortcut lists them too. The sidebar wakes itself when the next snooze ends, so the session moves back without a refresh.
+
+### Alerts
+
+Some rows come back by themselves, without the user doing anything: a chat whose snooze ended, and a scheduled draft that came due. They get a warning-coloured dot (`sidebar/AlertDot.tsx`), louder than unread. A woken chat keeps it until it's opened (its `readAt` is before its `snoozedUntil`, `hasWoken.ts`), and opening it marks it read. A due draft keeps it until it's launched, and the Drafts heading gets a dot while any is due.
 
 ### Read and unread
 

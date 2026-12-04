@@ -1,4 +1,4 @@
-import type { DraftContent } from "@mp-lb/simplcode-app"
+import type { DraftContent, DraftSchedule } from "@mp-lb/simplcode-app"
 import type {
   Access,
   ModelChoice,
@@ -8,6 +8,7 @@ import type {
 import { useAtom } from "jotai"
 import { PenLine } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
+import { cn } from "@/lib/utils"
 import { useSessionsConnection } from "../server/useSessionsConnection"
 import { AccessPicker } from "./access/AccessPicker"
 import { lastAccessAtom } from "./access/lastAccessAtom"
@@ -34,6 +35,9 @@ import { SetupJobCard } from "./kickoff/SetupJobCard"
 import { useKickoffs } from "./kickoff/useKickoffs"
 import { DraftRepos } from "./repos/DraftRepos"
 import { DraftTags } from "./tags/DraftTags"
+import { ScheduleBanner } from "./schedules/ScheduleBanner"
+import { useNow } from "./sidebar/useNow"
+import { dueAt } from "./schedules/dueAt"
 
 // Kicking off makes every field the user's.
 const confirmAll = (setup: DraftSetup, label: string) =>
@@ -56,7 +60,9 @@ const confirmAll = (setup: DraftSetup, label: string) =>
  * ready, and only then does the session start; once it has, this opens
  * it. The access level is always the user's own pick, never the
  * organizer's. A model or access level that differs from the stored
- * default offers to become it.
+ * default offers to become it. A scheduled draft is tinted, as edits to
+ * it stick for every time it comes back, and launching it keeps it for its
+ * next time rather than deleting it.
  */
 export function DraftComposer({
   draftId,
@@ -74,7 +80,7 @@ export function DraftComposer({
   const providers = useProviders()
   const drafts = useDrafts()
   const kickoffs = useKickoffs()
-  const { schedule, flush } = useSaveDraft()
+  const { schedule: queueSave, flush } = useSaveDraft()
   const options = toModelOptions(providers ?? [])
   const [lastModel, setLastModel] = useAtom(lastModelAtom)
   const [lastAccess, setLastAccess] = useAtom(lastAccessAtom)
@@ -100,6 +106,7 @@ export function DraftComposer({
     repoIds: saved?.repoIds ?? [],
     worktrees: saved?.worktrees ?? false,
     userSet: saved?.userSet ?? [],
+    schedule: saved?.schedule ?? null,
   })
 
   const [text, setText] = useState(saved?.text ?? "")
@@ -108,6 +115,19 @@ export function DraftComposer({
     notes: saved?.notes ?? "",
     pinned: saved?.pinned ?? false,
   }))
+
+  const [schedule, setSchedule] = useState<DraftSchedule | null>(
+    saved?.schedule ?? null
+  )
+
+  // When it was last launched, live: the server keeps it.
+  const lastLaunchedAt =
+    (draftId ? drafts.byId?.get(draftId)?.lastLaunchedAt : null) ?? null
+
+  const now = useNow((now) => {
+    const at = schedule ? dueAt({ schedule, lastLaunchedAt }) : null
+    return at !== null && at > now ? at : null
+  })
 
   const [labelMissing, setLabelMissing] = useState(false)
   const labelRef = useRef<HTMLInputElement>(null)
@@ -122,7 +142,7 @@ export function DraftComposer({
       onDraftCreated(id.current)
     }
 
-    schedule(id.current, content.current)
+    queueSave(id.current, content.current)
   }
 
   // This draft's kick-off, if it has one: while there is, the draft is
@@ -183,7 +203,21 @@ export function DraftComposer({
   return (
     <>
       {/* Locked while it's kicked off: a fieldset disables every control in it. */}
-      <fieldset disabled={job !== undefined} className="contents">
+      <fieldset
+        disabled={job !== undefined}
+        className={cn(
+          "flex min-w-0 flex-col gap-4",
+          schedule &&
+            "-mx-4 rounded-xl border border-scheduled/40 bg-scheduled/5 p-4"
+        )}
+      >
+        {schedule ? (
+          <ScheduleBanner
+            schedule={schedule}
+            lastLaunchedAt={lastLaunchedAt}
+            now={now}
+          />
+        ) : null}
         <DraftHeader
           label={setup.label}
           labelSuggested={!isUserSet(setup, "label")}
@@ -196,6 +230,11 @@ export function DraftComposer({
           }}
           notes={notesAndPin.notes}
           pinned={notesAndPin.pinned}
+          schedule={schedule}
+          onScheduleChange={(next) => {
+            setSchedule(next)
+            saveEdit({ schedule: next })
+          }}
           onChange={(change) => {
             setNotesAndPin((current) => ({ ...current, ...change }))
             saveEdit(change)

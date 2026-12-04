@@ -6,5 +6,6 @@ export type SectionId =
   | "idle"
   | "working"
   | "snoozed"
+  | "scheduled"
   | "cleanup"
   | "archived"

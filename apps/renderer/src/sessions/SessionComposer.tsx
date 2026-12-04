@@ -97,6 +97,7 @@ export function SessionComposer({
           repoIds: [],
           worktrees: false,
           userSet: [],
+          schedule: null,
         })
       }
       placeholder={busy ? "Steer the agent…" : "Reply…"}

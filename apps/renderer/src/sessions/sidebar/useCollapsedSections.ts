@@ -51,6 +51,7 @@ export function useCollapsedSections() {
         "idle",
         "working",
         "snoozed",
+        "scheduled",
         "cleanup",
         "archived",
       ] as const

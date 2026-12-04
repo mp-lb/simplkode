@@ -44,6 +44,10 @@ import { SidebarSection } from "./SidebarSection"
 import { useCollapsedSections } from "./useCollapsedSections"
 import { useNow } from "./useNow"
 import { nextWake } from "./nextWake"
+import { formatWake } from "./formatWake"
+import { dueAt } from "../schedules/dueAt"
+import { isDue } from "../schedules/isDue"
+import { nextDueChange } from "../schedules/nextDueChange"
 import type { SectionId } from "./SectionId"
 import { sortIntoSections } from "./sortIntoSections"
 import { navigableSections } from "./navigableSections"
@@ -61,7 +65,7 @@ type SessionSidebarProps = {
   onSelectDraft: (id: string) => void
 }
 
-// Pins first; snoozed, cleaning up and archived sit at the bottom, out of the way.
+// Pins first; snoozed, scheduled, cleaning up and archived sit at the bottom, out of the way.
 const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
   { id: "attention", title: "Needs attention" },
   { id: "pinned", title: "Pinned" },
@@ -69,20 +73,23 @@ const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
   { id: "idle", title: "Idle" },
   { id: "working", title: "Working" },
   { id: "snoozed", title: "Snoozed" },
+  { id: "scheduled", title: "Scheduled" },
   { id: "cleanup", title: "Cleaning up" },
   { id: "archived", title: "Archived" },
 ]
 
 /**
  * Every session, and every draft of a new chat, under collapsible headings
- * (pinned, drafts, idle, working, snoozed, cleaning up and archived), and above the
+ * (pinned, drafts, idle, working, snoozed, scheduled, cleaning up and
+ * archived), and above the
  * filters, the chats needing attention that they hide. New chats start
  * from the toolbar. Empty sections other than idle
  * hide. While it has focus, j and k move between chats, Tab between
  * sections, mod+l collapses the selected chat's section (and opens it again), and mod+e archives the selected chat (or deletes the selected draft). The
  * keys skip collapsed sections, so a long one like Archived never opens by
  * accident; collapsing the selected chat's section deselects it, for a new
- * chat.
+ * chat. A scheduled draft waits in Scheduled, and moves to Drafts once
+ * it's due, until it's launched.
  */
 export function SessionSidebar({
   selectedId,
@@ -93,7 +100,16 @@ export function SessionSidebar({
   const labels = useSessionLabels()
   // Each row's repos; repos deleted since are left out.
   const reposById = new Map(useRepos().map((repo) => [repo.id, repo]))
-  const now = useNow((now) => nextWake(labels, now))
+  const { byId: draftsById, remove: removeDraft } = useDrafts()
+
+  const now = useNow((now) => {
+    const wakes = [
+      nextWake(labels, now),
+      nextDueChange(draftsById?.values() ?? [], now),
+    ].filter((at) => at !== null)
+
+    return wakes.length > 0 ? Math.min(...wakes) : null
+  })
 
   const {
     tags: allTags,
@@ -184,9 +200,7 @@ export function SessionSidebar({
 
   sections.attention = held ? [held, ...attention] : attention
 
-  const { byId: draftsById, remove: removeDraft } = useDrafts()
-
-  const drafts = [...(draftsById?.values() ?? [])]
+  const newChatDrafts = [...(draftsById?.values() ?? [])]
     // Drafts have no tags; only the search hides them.
     .filter(
       (draft) =>
@@ -195,17 +209,28 @@ export function SessionSidebar({
     )
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 
+  // One-offs and due scheduled drafts are drafts; the rest wait, soonest first.
+  const drafts = newChatDrafts.filter(
+    (draft) => draft.schedule === null || isDue(draft, now)
+  )
+
+  const scheduled = newChatDrafts
+    .filter((draft) => draft.schedule !== null && !isDue(draft, now))
+    .sort((a, b) => (dueAt(a) ?? 0) - (dueAt(b) ?? 0))
+
   const replyDrafts = new Set(
     [...(draftsById?.values() ?? [])].flatMap((draft) =>
       draft.sessionId === null ? [] : [draft.sessionId]
     )
   )
 
-  // Each section's rows by id: sessions' ids, or drafts' for the drafts section.
+  // Each section's rows by id: sessions' ids, or drafts' for the drafts sections.
   const rows = (id: SectionId): ReadonlyArray<string> =>
     id === "drafts"
       ? drafts.map((draft) => draft.id)
-      : sections[id].map((session) => session.id)
+      : id === "scheduled"
+        ? scheduled.map((draft) => draft.id)
+        : sections[id].map((session) => session.id)
 
   const selected: string | null = selectedId ?? selectedDraftId
   const { collapsed, setCollapsed, toggle } = useCollapsedSections()
@@ -216,7 +241,11 @@ export function SessionSidebar({
   )
 
   const bottomSection = shown.find(
-    ({ id }) => id === "snoozed" || id === "cleanup" || id === "archived"
+    ({ id }) =>
+      id === "snoozed" ||
+      id === "scheduled" ||
+      id === "cleanup" ||
+      id === "archived"
   )?.id
 
   const sectionOf = (id: string | null) =>
@@ -314,8 +343,8 @@ export function SessionSidebar({
 
   // Before the selected chat or draft goes away, moves the selection to the
   // next chat down (or up from the last), outside the bottom sections, or to
-  // a new chat; so the Snoozed, Archived and Cleaning up sections never open
-  // to show it.
+  // a new chat; so the Snoozed, Scheduled, Archived and Cleaning up sections
+  // never open to show it.
   const selectNextFrom = (id: string) => {
     if (id !== selected) return
 
@@ -323,6 +352,7 @@ export function SessionSidebar({
       .filter(
         (section) =>
           section.id !== "snoozed" &&
+          section.id !== "scheduled" &&
           section.id !== "archived" &&
           section.id !== "cleanup"
       )
@@ -504,18 +534,28 @@ export function SessionSidebar({
           sections.pinned.some((session) =>
             needsAttention(session, labels.get(session.id))
           )) ||
-        (id === "cleanup" && cleanupStuck)
+        (id === "cleanup" && cleanupStuck) ||
+        (id === "drafts" && drafts.some((draft) => isDue(draft, now)))
       }
       collapsed={!isOpen(id)}
       onToggle={() => toggleSection(id)}
     >
-      {id === "drafts"
-        ? drafts.map((draft) => (
+      {id === "drafts" || id === "scheduled"
+        ? (id === "drafts" ? drafts : scheduled).map((draft) => (
             <DraftRow
               key={draft.id}
               draft={draft}
               repos={draftRowRepos(draft, reposById)}
               selected={draft.id === selectedDraftId}
+              due={isDue(draft, now)}
+              dueLabel={
+                id === "scheduled" && dueAt(draft) !== null
+                  ? formatWake(
+                      new Date(dueAt(draft)!).toISOString(),
+                      new Date(now)
+                    )
+                  : null
+              }
               onSelect={() => onSelectDraft(draft.id)}
               // Deleting the open draft leaves a fresh new chat.
               onDeleted={() => {

@@ -18,7 +18,9 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
+import { AlertDot } from "./AlertDot"
 import { formatWake } from "./formatWake"
+import { hasWoken } from "./hasWoken"
 import { isSnoozed } from "./isSnoozed"
 import { isUnread } from "./isUnread"
 import type { RowRepo } from "./RowRepo"
@@ -67,6 +69,7 @@ export function SessionRow({
 }) {
   const snoozed = isSnoozed(labels, now)
   const unread = isUnread(session, labels)
+  const woken = hasWoken(labels, now)
 
   const menuItems = (kit: typeof dropdownKit) => (
     <SessionMenuItems
@@ -116,9 +119,12 @@ export function SessionRow({
                 tags={labels?.tags ?? []}
                 leading={
                   <>
-                    {/* Needing the user: a dot while it waits on them, a smaller
-                  one while its last reply is unread. */}
-                    {session.status === "waiting" ? (
+                    {/* Needing the user: a warning dot once it's back from a
+                  snooze unseen, a dot while it waits on them, a smaller one
+                  while its last reply is unread. */}
+                    {woken ? (
+                      <AlertDot label="Back from snooze" />
+                    ) : session.status === "waiting" ? (
                       <span
                         aria-label="Waiting for you"
                         className="size-2 shrink-0 rounded-full bg-primary"

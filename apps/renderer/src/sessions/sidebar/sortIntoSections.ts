@@ -31,6 +31,8 @@ export function sortIntoSections(
     idle: [],
     working: [],
     snoozed: [],
+    // Scheduled drafts aren't sessions either.
+    scheduled: [],
     cleanup: [],
     archived: [],
   }
