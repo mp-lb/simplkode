@@ -94,7 +94,16 @@ export const makeAcpRuntimeStartup = (
     return yield* effect;
   });
 
-  const sessionMcpServers = options.mcpServers ?? [];
+  const sessionMcpServers = (
+    initializeResult: EffectAcpSchema.InitializeResponse,
+  ): ReadonlyArray<EffectAcpSchema.McpServer> => {
+    const servers = options.mcpServers ?? [];
+    // Stdio is the only transport every agent must accept; an agent that
+    // does not advertise http rejects the whole session over one entry.
+    return initializeResult.agentCapabilities?.mcpCapabilities?.http === true
+      ? servers
+      : servers.filter((server) => !("type" in server) || server.type !== "http");
+  };
 
   const sessionSetupFields = (initializeResult: EffectAcpSchema.InitializeResponse) => {
     const meta = options.sessionMeta?.(initializeResult);
@@ -166,6 +175,7 @@ export const makeAcpRuntimeStartup = (
         | EffectAcpSchema.NewSessionResponse
         | EffectAcpSchema.ResumeSessionResponse;
       const additionalDirectories = sessionSetupFields(initializeResult);
+      const mcpServers = sessionMcpServers(initializeResult);
       if (options.resumeSessionId) {
         sessionId = options.resumeSessionId;
         if (
@@ -176,7 +186,7 @@ export const makeAcpRuntimeStartup = (
             sessionId,
             cwd: options.cwd,
             ...additionalDirectories,
-            mcpServers: sessionMcpServers,
+            mcpServers,
           } satisfies EffectAcpSchema.LoadSessionRequest;
           sessionSetupResult = yield* runLoadSessionWithReplayIdle(loadPayload, initializeResult);
         } else if (initializeResult.agentCapabilities?.sessionCapabilities?.resume != null) {
@@ -184,7 +194,7 @@ export const makeAcpRuntimeStartup = (
             sessionId,
             cwd: options.cwd,
             ...additionalDirectories,
-            mcpServers: sessionMcpServers,
+            mcpServers,
           } satisfies EffectAcpSchema.ResumeSessionRequest;
           sessionSetupResult = yield* runLoggedRequest(
             "session/resume",
@@ -200,7 +210,7 @@ export const makeAcpRuntimeStartup = (
       } else {
         const createPayload = {
           cwd: options.cwd,
-          mcpServers: sessionMcpServers,
+          mcpServers,
           ...additionalDirectories,
         } satisfies EffectAcpSchema.NewSessionRequest;
         const created = yield* runLoggedRequest(

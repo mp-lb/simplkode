@@ -60,6 +60,7 @@ import {
   retireAntigravityRuntimeTempDirs,
 } from "./acp/AntigravitySessionFiles.ts";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import * as McpProviderSessions from "@mp-lb/simplcode-provider-core/server/McpProviderSessions";
 import * as ProviderContinuationRequests from "@mp-lb/simplcode-provider-core/server/ProviderContinuationRequests";
 import {
   makeAntigravityAdapter,
@@ -115,6 +116,7 @@ export type AntigravityDriverEnv =
   | SecureRandom.SecureRandom
   | FileSystem.FileSystem
   | IdAllocator.IdAllocator
+  | McpProviderSessions.McpProviderSessions
   | ModelCatalog.ModelCatalog
   | Path.Path
   | ProviderEventLoggers.ProviderEventLoggers;

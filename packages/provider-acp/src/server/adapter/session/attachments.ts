@@ -8,6 +8,9 @@ import {
   buildRuntimeInstructions,
 } from "@mp-lb/simplcode-provider-core/server/runtimeInstructions";
 import {
+  orchestrationSystemPrompt,
+} from "@mp-lb/simplcode-provider-core/server/orchestrationInstructions";
+import {
   isProviderNativeImageAttachment,
   providerMessageTextWithAttachmentPaths,
 } from "@mp-lb/simplcode-provider-core/server/attachmentPrompt";
@@ -27,6 +30,7 @@ export const makeAcpSessionAttachments = (
     fileSystem,
     flavor,
     host,
+    mcpSessions,
     promptRuntimeInstructions,
     supportsImagePrompts,
   } = ctx;
@@ -120,11 +124,21 @@ export const makeAcpSessionAttachments = (
     // Read delivery state after the awaits above, so a compaction that lands
     // while the prompt is prepared still resends the notes in this prompt.
     const compactionMarker = (yield* Ref.get(compactionMarkers)).get(sessionId);
-    const runtimeInstructions = buildRuntimeInstructions({
+    const mcpSession = yield* mcpSessions.read(turnInput.threadId);
+    const setup = yield* Ref.get(activeSessionSetup);
+    const hasOrchestrationMcp =
+      mcpSession !== undefined &&
+      setup?.initializeResult.agentCapabilities?.mcpCapabilities?.http === true;
+    const baseRuntimeInstructions = buildRuntimeInstructions({
       harness: flavor.runtimeHarness ?? driver,
       model: turnInput.modelSelection.model,
       runtimePolicy: turnInput.runtimePolicy,
     });
+    const orchestration = orchestrationSystemPrompt(hasOrchestrationMcp);
+    const runtimeInstructions =
+      orchestration === undefined
+        ? baseRuntimeInstructions
+        : `${baseRuntimeInstructions}${orchestration}`;
     // The agent keeps its own history, so resend only after compaction or when the text changes.
     const sendRuntimeInstructions =
       !isNativeSlashCommand &&

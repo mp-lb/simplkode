@@ -267,7 +267,7 @@ const make = Effect.fn("AcpSessionRuntime.make")(function* (
             sessionId,
             cwd: options.cwd,
             ...sessionSetupFields(started.initializeResult),
-            mcpServers: sessionMcpServers,
+            mcpServers: sessionMcpServers(started.initializeResult),
           } satisfies EffectAcpSchema.LoadSessionRequest;
           return runLoadSessionWithReplayIdle(requestPayload, started.initializeResult);
         }),
@@ -282,7 +282,7 @@ const make = Effect.fn("AcpSessionRuntime.make")(function* (
             sessionId,
             cwd: options.cwd,
             ...sessionSetupFields(started.initializeResult),
-            mcpServers: sessionMcpServers,
+            mcpServers: sessionMcpServers(started.initializeResult),
           } satisfies EffectAcpSchema.ResumeSessionRequest;
           return runLoggedRequest(
             "session/resume",
@@ -300,7 +300,7 @@ const make = Effect.fn("AcpSessionRuntime.make")(function* (
             sessionId,
             cwd: options.cwd,
             ...sessionSetupFields(started.initializeResult),
-            mcpServers: sessionMcpServers,
+            mcpServers: sessionMcpServers(started.initializeResult),
             ...(meta === undefined ? {} : { _meta: meta }),
           } satisfies EffectAcpSchema.ForkSessionRequest;
           return runLoggedRequest(

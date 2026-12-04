@@ -4,6 +4,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import * as McpProviderSessions from "@mp-lb/simplcode-provider-core/server/McpProviderSessions";
 import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
 import { AgentScope } from "@mp-lb/simplcode-shared/AgentScope";
 import type { AcpAdapterOptions } from "./options.ts";
@@ -16,6 +17,7 @@ export const makeAcpAdapterContext = Effect.fnUntraced(function* (options: AcpAd
   const agentScope = yield* AgentScope;
   const idAllocator = yield* IdAllocator.IdAllocator;
   const host = yield* ProviderHost.ProviderHost;
+  const mcpSessions = yield* McpProviderSessions.McpProviderSessions;
   const { flavor } = options;
   const driver = flavor.driver;
   const continuationRequests = options.continuationRequests;
@@ -38,6 +40,7 @@ export const makeAcpAdapterContext = Effect.fnUntraced(function* (options: AcpAd
     agentScope,
     idAllocator,
     host,
+    mcpSessions,
     flavor,
     driver,
     continuationRequests,

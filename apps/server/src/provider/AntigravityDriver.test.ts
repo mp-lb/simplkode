@@ -3,6 +3,7 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
 import {
   ANTIGRAVITY_DEFAULT_MODEL,
+  EnvironmentId,
   MessageId,
   NodeId,
   ProviderDriverKind,
@@ -36,6 +37,7 @@ import {
 import * as ProviderEventLoggers from "@mp-lb/simplcode-provider-core/server/ProviderEventLoggers";
 import * as ModelManifest from "./ModelManifest.ts";
 import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import * as McpProviderSessions from "@mp-lb/simplcode-provider-core/server/McpProviderSessions";
 import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
 import { knownProviderFailureMessage } from "@mp-lb/simplcode-provider-core/server/failure";
 import { resolveProviderCompatibility } from "./providerCompatibility.ts";
@@ -97,6 +99,7 @@ const makeHarness = Effect.fn("makeAntigravityDriverHarness")(function* (
       readonly newSessionErrorData?: unknown;
       readonly initialMode?: string;
       readonly agentVersion?: string;
+      readonly mcpHttp?: boolean;
     } = {},
   ) {
     const directory = path.join(root, name);
@@ -119,6 +122,7 @@ const makeHarness = Effect.fn("makeAntigravityDriverHarness")(function* (
         ...(options.initialMode === undefined
           ? []
           : [`export ACP_MOCK_INITIAL_MODE=${shellQuote(options.initialMode)}`]),
+        ...(options.mcpHttp ? ["export ACP_MOCK_MCP_HTTP=1"] : []),
         `export ACP_MOCK_AGENT_VERSION=${shellQuote(options.agentVersion ?? "1.5.12")}`,
         `exec ${shellQuote(nodePath)} ${shellQuote(mockAgentPath)} "$@"`,
         "",
@@ -302,6 +306,7 @@ const layerDeps = ServerConfig.layerTest(process.cwd(), {
   ),
   Layer.provideMerge(ModelManifest.layerTest),
   Layer.provideMerge(IdAllocator.layer),
+  Layer.provideMerge(McpProviderSessions.layer),
 );
 const layerTest = ProviderHostLive.layer.pipe(
   Layer.provideMerge(ServerSecretStore.layer),
@@ -852,6 +857,224 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
           }),
         );
         expect(levelOf(yield* h.instance.snapshot.getSnapshot, "gemini-test-low")).toBe("high");
+        yield* h.assertClosed;
+      }),
+  );
+
+  it.effect.skipIf(windowsHost)(
+    "wires Simplcode's HTTP MCP server and instructions when the agent advertises HTTP MCP",
+    () =>
+      Effect.gen(function* () {
+        const h = yield* makeHarness();
+        const httpRuntime = yield* h.makeExecutable("runtime-http-mcp", { mcpHttp: true });
+        h.controls.selected = httpRuntime;
+        yield* h.refresh();
+
+        const mcpSessions = yield* McpProviderSessions.McpProviderSessions;
+        const threadId = ThreadId.make("thread-antigravity-http-mcp");
+        const endpoint = "http://127.0.0.1:43126/mcp";
+        const authorizationHeader = "Bearer antigravity-mcp-token";
+        yield* mcpSessions.set({
+          environmentId: EnvironmentId.make("env-antigravity-http-mcp"),
+          threadId,
+          providerSessionId: "mcp-session-antigravity-http-mcp",
+          providerInstanceId: h.instance.instanceId,
+          endpoint,
+          authorizationHeader,
+          capabilities: new Set(["orchestration"]),
+        });
+
+        yield* Effect.scoped(
+          Effect.gen(function* () {
+            const workspace = yield* h.fs.makeTempDirectoryScoped({
+              prefix: "simplcode-ag-mcp-",
+            });
+            const runtimePolicy = ProviderAdapter.ProviderAdapterRuntimePolicy.make({
+              runtimeMode: "auto-accept-edits",
+              interactionMode: "default",
+              cwd: workspace,
+            });
+            const modelSelection = {
+              instanceId: h.instance.instanceId,
+              model: "gemini-test-low",
+            };
+            const session = yield* h.instance.orchestrationAdapter.openSession({
+              threadId,
+              providerSessionId: ProviderSessionId.make("provider-session-antigravity-http-mcp"),
+              modelSelection,
+              runtimePolicy,
+            });
+            const providerThread = yield* session.ensureThread({
+              threadId,
+              modelSelection,
+              runtimePolicy,
+            });
+            const now = yield* DateTime.now;
+            yield* session.startTurn({
+              appThread: {
+                createdBy: "user",
+                creationSource: "web",
+                id: threadId,
+                title: "Antigravity HTTP MCP",
+                providerInstanceId: h.instance.instanceId,
+                modelSelection,
+                runtimeMode: "auto-accept-edits",
+                interactionMode: "default",
+                cwd: null,
+                activeProviderThreadId: providerThread.id,
+                lineage: {
+                  parentThreadId: null,
+                  relationshipToParent: null,
+                  rootThreadId: threadId,
+                },
+                createdAt: now,
+                updatedAt: now,
+                archivedAt: null,
+                deletedAt: null,
+              },
+              threadId,
+              runId: RunId.make("run-antigravity-http-mcp"),
+              runOrdinal: 1,
+              providerTurnOrdinal: 1,
+              attemptId: RunAttemptId.make("attempt-antigravity-http-mcp"),
+              rootNodeId: NodeId.make("node-antigravity-http-mcp"),
+              providerThread,
+              modelSelection,
+              runtimePolicy,
+              message: {
+                messageId: MessageId.make("msg-antigravity-http-mcp"),
+                createdBy: "user",
+                creationSource: "web",
+                text: "Draft a follow-up task.",
+                attachments: [],
+              },
+            });
+            yield* session.events.pipe(
+              Stream.takeUntil((event) => event.type === "turn.terminal"),
+              Stream.runDrain,
+            );
+          }),
+        );
+
+        const requests = yield* h.readRequests;
+        const sessionNews = requests.filter((request) => request.method === "session/new");
+        // The first session/new is the catalog refresh (no thread); the second is the live thread.
+        expect(sessionNews.at(-1)?.params?.mcpServers).toEqual([
+          {
+            type: "http",
+            name: "simplcode",
+            url: endpoint,
+            headers: [{ name: "Authorization", value: authorizationHeader }],
+          },
+        ]);
+        const promptRequest = requests.find((request) => request.method === "session/prompt");
+        const promptText = JSON.stringify(promptRequest?.params?.prompt ?? []);
+        expect(promptText).toContain("create_draft");
+        expect(promptText).toContain("delegate_task");
+        expect(promptText).toContain("request_secret");
+        yield* h.assertClosed;
+      }),
+  );
+
+  it.effect.skipIf(windowsHost)(
+    "drops HTTP MCP servers and omits tool instructions when the agent does not advertise HTTP MCP",
+    () =>
+      Effect.gen(function* () {
+        const h = yield* makeHarness();
+        yield* h.refresh();
+
+        const mcpSessions = yield* McpProviderSessions.McpProviderSessions;
+        const threadId = ThreadId.make("thread-antigravity-no-http-mcp");
+        yield* mcpSessions.set({
+          environmentId: EnvironmentId.make("env-antigravity-no-http-mcp"),
+          threadId,
+          providerSessionId: "mcp-session-antigravity-no-http-mcp",
+          providerInstanceId: h.instance.instanceId,
+          endpoint: "http://127.0.0.1:43126/mcp",
+          authorizationHeader: "Bearer antigravity-no-http-token",
+          capabilities: new Set(["orchestration"]),
+        });
+
+        yield* Effect.scoped(
+          Effect.gen(function* () {
+            const workspace = yield* h.fs.makeTempDirectoryScoped({
+              prefix: "simplcode-ag-no-mcp-",
+            });
+            const runtimePolicy = ProviderAdapter.ProviderAdapterRuntimePolicy.make({
+              runtimeMode: "auto-accept-edits",
+              interactionMode: "default",
+              cwd: workspace,
+            });
+            const modelSelection = {
+              instanceId: h.instance.instanceId,
+              model: "gemini-test-low",
+            };
+            const session = yield* h.instance.orchestrationAdapter.openSession({
+              threadId,
+              providerSessionId: ProviderSessionId.make(
+                "provider-session-antigravity-no-http-mcp",
+              ),
+              modelSelection,
+              runtimePolicy,
+            });
+            const providerThread = yield* session.ensureThread({
+              threadId,
+              modelSelection,
+              runtimePolicy,
+            });
+            const now = yield* DateTime.now;
+            yield* session.startTurn({
+              appThread: {
+                createdBy: "user",
+                creationSource: "web",
+                id: threadId,
+                title: "Antigravity no HTTP MCP",
+                providerInstanceId: h.instance.instanceId,
+                modelSelection,
+                runtimeMode: "auto-accept-edits",
+                interactionMode: "default",
+                cwd: null,
+                activeProviderThreadId: providerThread.id,
+                lineage: {
+                  parentThreadId: null,
+                  relationshipToParent: null,
+                  rootThreadId: threadId,
+                },
+                createdAt: now,
+                updatedAt: now,
+                archivedAt: null,
+                deletedAt: null,
+              },
+              threadId,
+              runId: RunId.make("run-antigravity-no-http-mcp"),
+              runOrdinal: 1,
+              providerTurnOrdinal: 1,
+              attemptId: RunAttemptId.make("attempt-antigravity-no-http-mcp"),
+              rootNodeId: NodeId.make("node-antigravity-no-http-mcp"),
+              providerThread,
+              modelSelection,
+              runtimePolicy,
+              message: {
+                messageId: MessageId.make("msg-antigravity-no-http-mcp"),
+                createdBy: "user",
+                creationSource: "web",
+                text: "Hello.",
+                attachments: [],
+              },
+            });
+            yield* session.events.pipe(
+              Stream.takeUntil((event) => event.type === "turn.terminal"),
+              Stream.runDrain,
+            );
+          }),
+        );
+
+        const requests = yield* h.readRequests;
+        const sessionNews = requests.filter((request) => request.method === "session/new");
+        expect(sessionNews.at(-1)?.params?.mcpServers).toEqual([]);
+        const promptRequest = requests.find((request) => request.method === "session/prompt");
+        const promptText = JSON.stringify(promptRequest?.params?.prompt ?? []);
+        expect(promptText).not.toContain("create_draft");
         yield* h.assertClosed;
       }),
   );

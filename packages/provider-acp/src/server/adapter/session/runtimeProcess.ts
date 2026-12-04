@@ -12,6 +12,7 @@ import type { ThreadId } from "@mp-lb/simplcode-contracts";
 import { AgentScope, AgentScopeThreadId } from "@mp-lb/simplcode-shared/AgentScope";
 import { unreadToolCallUpdate } from "../../runtimeModel.ts";
 import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import { acpOrchestrationMcpServers } from "../mcp.ts";
 import { acpThreadEnvironment } from "../threads.ts";
 import { emptySnapshotState } from "../sessionState.ts";
 import { acpSubagentStatusIsTerminal } from "../subagents.ts";
@@ -81,6 +82,7 @@ export const makeAcpSessionRuntimeProcess = (
     input,
     lastTurnRoute,
     loadingSessionId,
+    mcpSessions,
     midTurnUnreportedCompletedTaskIds,
     nativeChildren,
     nativeLogging,
@@ -197,6 +199,7 @@ export const makeAcpSessionRuntimeProcess = (
     runtimeGeneration: number,
     agentRequests: Set<string>,
     processEnvironment: NodeJS.ProcessEnv | undefined,
+    mcpServers: ReadonlyArray<EffectAcpSchema.McpServer>,
     resumeSessionId?: string,
     onTermination: AcpAdapterRuntimeInput["onTermination"] = () =>
       handleRuntimeTerminationAtGeneration(runtimeGeneration),
@@ -207,7 +210,7 @@ export const makeAcpSessionRuntimeProcess = (
       ...(input.runtimePolicy.workspace === undefined
         ? {}
         : { extraRoots: input.runtimePolicy.workspace.extraRoots }),
-      mcpServers: [],
+      mcpServers,
       ...(processEnvironment === undefined ? {} : { processEnvironment }),
       ...(resumeSessionId === undefined ? {} : { resumeSessionId }),
       interruptPromptOnCancel: flavor.interruptPromptOnCancel ?? false,
@@ -301,6 +304,11 @@ export const makeAcpSessionRuntimeProcess = (
     };
   };
 
+  const readMcpServers = (threadId: ThreadId | null) =>
+    threadId === null
+      ? Effect.succeed<ReadonlyArray<EffectAcpSchema.McpServer>>([])
+      : mcpSessions.read(threadId).pipe(Effect.map(acpOrchestrationMcpServers));
+
   const spawnAcpRuntime = Effect.fnUntraced(function* (
     threadId: ThreadId | null,
     resumeSessionId?: string,
@@ -310,6 +318,7 @@ export const makeAcpSessionRuntimeProcess = (
     }
     runtimeScopeCell.value = yield* Scope.make();
     const runtimeGeneration = yield* Ref.get(runtimeCallbackGeneration);
+    const mcpServers = yield* readMcpServers(threadId);
     openAgentRequestsCell.value = new Set();
     runtimeCell.value = yield* flavor
       .makeRuntime(
@@ -317,6 +326,7 @@ export const makeAcpSessionRuntimeProcess = (
           runtimeGeneration,
           openAgentRequestsCell.value,
           acpThreadEnvironment(threadId),
+          mcpServers,
           resumeSessionId,
         ),
       )
@@ -391,12 +401,14 @@ export const makeAcpSessionRuntimeProcess = (
         stagedSessionUpdates.push(notification);
       });
     const startup = Effect.gen(function* () {
+      const mcpServers = yield* readMcpServers(threadId);
       const replacementRuntime = yield* flavor
         .makeRuntime(
           makeRuntimeInput(
             replacementGeneration,
             replacementAgentRequests,
             acpThreadEnvironment(threadId),
+            mcpServers,
             undefined,
             handleCandidateTermination,
           ),

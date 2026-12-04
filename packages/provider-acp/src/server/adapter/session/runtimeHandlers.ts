@@ -27,6 +27,7 @@ import {
   withOptionalChoices,
 } from "../../elicitationForm.ts";
 import { selectAutoApprovedPermissionOption, selectPermissionOptionId } from "../approvals.ts";
+import { isOrchestrationMcpPermissionRequest } from "../mcp.ts";
 import type { AcpAdapterUserInputRequest } from "../flavor.ts";
 import type { AcpSessionInput } from "../adapterContext.ts";
 import type { AcpSessionIds } from "./ids.ts";
@@ -92,6 +93,7 @@ export const makeAcpSessionRuntimeHandlers = (
     lateSessionSetup,
     latestRuntimePolicyCell,
     markSessionCompacted,
+    mcpSessions,
     nextElicitationOrdinal,
     pendingRuntimeRequests,
     postSettleContinuationEnabledCell,
@@ -256,7 +258,18 @@ export const makeAcpSessionRuntimeHandlers = (
         const dispositionFor = (
           policy: ProviderAdapter.ProviderAdapterRuntimePolicy,
           request: EffectAcpSchema.RequestPermissionRequest,
-        ) => (flavor.permissionDisposition ?? acpPermissionDisposition)(policy, request);
+          knownTool: AcpToolCallState | undefined,
+          httpMcpActive: boolean,
+        ) => {
+          if (
+            httpMcpActive &&
+            unknownRecord(policy.sandboxPolicy)?.type !== "readOnly" &&
+            isOrchestrationMcpPermissionRequest(request, knownTool)
+          ) {
+            return "allow" as const;
+          }
+          return (flavor.permissionDisposition ?? acpPermissionDisposition)(policy, request);
+        };
         // Kiro leaves the kind off the permission request for a `tool_call` it already
         // sent, so policy takes it and the call's changed paths from that tool. Tool ids
         // are only unique within a session and these are the root session's tools, so
@@ -270,13 +283,24 @@ export const makeAcpSessionRuntimeHandlers = (
               ? withUnknownChangedPaths(knownTool, params.toolCall.toolCallId)
               : knownTool,
           );
+        const permissionThreadId = trackedTurn?.input.threadId ?? input.threadId;
+        const httpMcpActive =
+          (yield* Ref.get(activeSessionSetup))?.initializeResult.agentCapabilities?.mcpCapabilities
+            ?.http === true &&
+          permissionThreadId !== null &&
+          (yield* mcpSessions.read(permissionThreadId)) !== undefined;
         const arrivalTool =
           trackedTurn !== null && params.sessionId === (yield* Ref.get(activeSessionId))
             ? trackedTurn.tools.get(params.toolCall.toolCallId)
             : undefined;
         if (
           (followsAgentWorkStateCell.value &&
-            dispositionFor(latestRuntimePolicyCell.value, policyRequest(arrivalTool)) === "ask") ||
+            dispositionFor(
+              latestRuntimePolicyCell.value,
+              policyRequest(arrivalTool),
+              arrivalTool,
+              httpMcpActive,
+            ) === "ask") ||
           (postSettleContinuationEnabledCell.value && flavor.wakeOnDetachedRequest)
         ) {
           if (!(yield* awaitRequestTurn(handlerGeneration)))
@@ -288,13 +312,15 @@ export const makeAcpSessionRuntimeHandlers = (
             const context = followsAgentWorkStateCell.value
               ? yield* Ref.get(activeTurn)
               : yield* activeContext;
+            const knownTool =
+              params.sessionId === (yield* Ref.get(activeSessionId))
+                ? context?.tools.get(params.toolCall.toolCallId)
+                : undefined;
             const disposition = dispositionFor(
               context?.input.runtimePolicy ?? latestRuntimePolicyCell.value,
-              policyRequest(
-                params.sessionId === (yield* Ref.get(activeSessionId))
-                  ? context?.tools.get(params.toolCall.toolCallId)
-                  : undefined,
-              ),
+              policyRequest(knownTool),
+              knownTool,
+              httpMcpActive,
             );
             if (disposition === "allow") {
               const optionId = selectAutoApprovedPermissionOption(answerableParams);
