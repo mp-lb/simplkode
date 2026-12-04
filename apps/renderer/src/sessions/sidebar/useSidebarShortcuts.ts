@@ -10,7 +10,7 @@ const notInDialog = {
  * The chats' shortcuts: moving between chats and sections, jumping to the
  * first or last chat or to one needing attention,
  * collapsing or expanding the selected chat's section, archiving,
- * pinning or tagging the selected chat, and cycling or picking the tag filter. Each takes a modifier, so they work
+ * pinning, snoozing or tagging the selected chat, and cycling or picking the tag filter. Each takes a modifier, so they work
  * while typing in the message box.
  */
 export function useSidebarShortcuts(actions: {
@@ -21,6 +21,8 @@ export function useSidebarShortcuts(actions: {
   toggleSection: () => void
   archive: () => void
   pin: () => void
+  /** Opens the snooze menu, or closes it when it's open. */
+  snooze: () => void
   editTags: () => void
   rename: () => void
   editNotes: () => void
@@ -39,6 +41,7 @@ export function useSidebarShortcuts(actions: {
   useShortcut("toggleSection", actions.toggleSection, notInDialog)
   useShortcut("archiveChat", actions.archive, notInDialog)
   useShortcut("pinChat", actions.pin, notInDialog)
+  useShortcut("snoozeChat", actions.snooze, notInDialog)
   useShortcut("tagChat", actions.editTags, notInDialog)
   useShortcut("renameChat", actions.rename, notInDialog)
   useShortcut("notesChat", actions.editNotes, notInDialog)

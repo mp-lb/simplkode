@@ -1,5 +1,5 @@
 import type { SessionId } from "@mp-lb/simplcode-sessions"
-import { useAtomValue, useSetAtom } from "jotai"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import {
   AlarmClock,
   Archive,
@@ -10,6 +10,7 @@ import {
   Sun,
   Tag,
 } from "lucide-react"
+import { useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -24,6 +25,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { callSessions } from "../server/callSessions"
+import { focusChat } from "../shortcuts/focusChat"
 import { useSessionsConnection } from "../server/useSessionsConnection"
 import { ActionButton } from "./ActionButton"
 import { useSessionLabels } from "./data/useSessionLabels"
@@ -34,6 +36,7 @@ import { dropdownKit } from "./sidebar/menuKits"
 import { SnoozeMenuItems } from "./sidebar/SnoozeMenuItems"
 import { useNow } from "./sidebar/useNow"
 import { notesEditorAtom } from "./notes/notesEditorAtom"
+import { snoozeMenuAtom } from "./snoozeMenuAtom"
 import { tagEditorAtom } from "./tags/tagEditorAtom"
 
 /** Tags, notes, pin, snooze and archive buttons for the open session's header. */
@@ -43,6 +46,14 @@ export function SessionActions({ id }: { id: SessionId }) {
   const moveSession = useAtomValue(moveSessionAtom)
   const editTags = useSetAtom(tagEditorAtom)
   const editNotes = useSetAtom(notesEditorAtom)
+  // Open from the button or the snooze shortcut.
+  const [snoozeMenu, setSnoozeMenu] = useAtom(snoozeMenuAtom)
+  // Leaving the chat closes it, so it doesn't open again on coming back.
+  useEffect(
+    () => () => setSnoozeMenu((open) => (open === id ? null : open)),
+    [id, setSnoozeMenu]
+  )
+
   const pinned = labels?.pinnedAt != null
   const archived = labels?.archived === true
 
@@ -73,7 +84,10 @@ export function SessionActions({ id }: { id: SessionId }) {
       >
         {pinned ? <PinOff /> : <Pin />}
       </ActionButton>
-      <DropdownMenu>
+      <DropdownMenu
+        open={snoozeMenu === id}
+        onOpenChange={(open) => setSnoozeMenu(open ? id : null)}
+      >
         <Tooltip>
           <TooltipTrigger
             render={
@@ -97,7 +111,15 @@ export function SessionActions({ id }: { id: SessionId }) {
               : "Snooze"}
           </TooltipContent>
         </Tooltip>
-        <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuContent
+          align="end"
+          className="w-48"
+          // The cursor goes back to the message box, not the button.
+          finalFocus={() => {
+            focusChat()
+            return false
+          }}
+        >
           <SnoozeMenuItems
             kit={dropdownKit}
             onSnooze={(until) => moveSession?.snooze(id, until)}

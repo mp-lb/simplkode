@@ -48,6 +48,7 @@ import { sortIntoSections } from "./sortIntoSections"
 import { navigableSections } from "./navigableSections"
 import { listNavigation as nav } from "../../lib/listNavigation"
 import { useSidebarShortcuts } from "./useSidebarShortcuts"
+import { snoozeMenuAtom } from "../snoozeMenuAtom"
 import { usePinDrag } from "./usePinDrag"
 import { focusChat } from "../../shortcuts/focusChat"
 
@@ -367,6 +368,7 @@ export function SessionSidebar({
   }, [setMoveSession])
 
   const editTags = useSetAtom(tagEditorAtom)
+  const setSnoozeMenu = useSetAtom(snoozeMenuAtom)
   const rename = useSetAtom(renameAtom)
   const editNotes = useSetAtom(notesEditorAtom)
 
@@ -411,6 +413,10 @@ export function SessionSidebar({
             pinned: labels.get(selectedId)?.pinnedAt == null,
           })
         )
+    },
+    snooze: () => {
+      if (selectedId)
+        setSnoozeMenu((open) => (open === selectedId ? null : selectedId))
     },
     // Cycles the tag filter like tabs, through every tag (overflow ones
     // too: a picked tag always shows).

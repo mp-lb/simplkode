@@ -109,6 +109,11 @@ export const shortcuts = {
     area: "chats",
     bindings: { pro: { keys: "mod+p" } },
   },
+  snoozeChat: {
+    description: "Snooze the chat, or wake it",
+    area: "chats",
+    bindings: { pro: { keys: "mod+s" } },
+  },
   // Ctrl on every platform: ⌘M minimises the window on macOS.
   cycleTagFilter: {
     description: "Filter by the next tag",
