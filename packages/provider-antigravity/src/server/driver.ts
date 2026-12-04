@@ -29,10 +29,7 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as AcpErrors from "@mp-lb/simplcode-effect-acp/errors";
 
 import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
-import {
-  isAntigravityTextGenerationAvailable,
-  makeAntigravityTextGeneration,
-} from "./textGeneration.ts";
+import { noTextGeneration } from "./noTextGeneration.ts";
 import { makeAntigravityAuth, type AntigravityAuth } from "./auth.ts";
 import * as AntigravityInstallation from "./AntigravityInstallation.ts";
 import { brokenRuntimeError } from "@mp-lb/simplcode-provider-core/server/providerCompatibility";
@@ -662,11 +659,7 @@ export const AntigravityDriver: ProviderDriver<
           Effect.provideService(Path.Path, path),
           Effect.catch(() => Effect.logWarning("Could not save Antigravity permission modes.")),
         ),
-      supportsTextGeneration: isAntigravityTextGenerationAvailable(profileDirectory).pipe(
-        Effect.provideService(FileSystem.FileSystem, fileSystem),
-        Effect.provideService(Path.Path, path),
-        Effect.orElseSucceed(() => false),
-      ),
+      supportsTextGeneration: Effect.succeed(false),
     }).pipe(
       Effect.mapError(
         (cause) =>
@@ -710,17 +703,6 @@ export const AntigravityDriver: ProviderDriver<
           threadId,
         }),
     });
-    const textGeneration = yield* makeAntigravityTextGeneration({
-      profileDirectory,
-      defaultModel,
-      withProcess: authFlow.withProcess,
-      makeRuntime: (cwd) =>
-        makeRuntime({
-          cwd,
-          mcpServers: [],
-        }),
-    });
-
     const refreshModels = Effect.fn("AntigravityDriver.refreshModels")(
       function* () {
         const processScope = yield* Scope.make();
@@ -800,7 +782,7 @@ export const AntigravityDriver: ProviderDriver<
               ),
             ),
       orchestrationAdapter,
-      textGeneration,
+      textGeneration: noTextGeneration,
       auth: authFlow.controller,
       refreshModels,
     } satisfies ProviderInstance;

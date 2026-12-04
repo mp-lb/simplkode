@@ -27,6 +27,10 @@ The binary is the `binaryPath` setting, else Simplcode's managed install, else `
 
 The health probe never launches `agy`, because each launch unpacks about 1 GB.
 
+## Used only as a coding agent
+
+Simplcode runs Antigravity the way an IDE does: as the agent in a chat. It never makes one-off model calls through it (thread titles, the organizer), because Google doesn't allow an Antigravity subscription to be used as a cheap model API from other tools. So its `textGeneration` always fails (`noTextGeneration.ts`) and its snapshot says it can't generate text, which keeps the engine from falling back to it when Claude is unavailable. The throwaway session that lists models sends no prompt.
+
 ## Data and resume
 
 Each instance has its own profile folder under `<stateDir>/providers/antigravity/`. Conversations live there as `antigravity-acp/conversations/<id>.db` plus `brain/<id>/`. Skills, `AGENTS.md`, `GEMINI.md` and `skills.json` are linked in from the user's real `~/.gemini`. Sessions resume with `session/resume`, which doesn't replay history.

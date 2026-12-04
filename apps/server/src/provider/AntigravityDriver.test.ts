@@ -344,7 +344,8 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
         expect(snapshot.models[0]?.aliases).toContain(ANTIGRAVITY_DEFAULT_MODEL);
         expect(snapshot.models.every((model) => model.isLegacy !== true)).toBe(true);
         expect(snapshot.slashCommands.map((command) => command.name)).toEqual(["plan", "logout"]);
-        expect(snapshot.supportsTextGeneration).toBe(true);
+        // Antigravity is only a coding agent here, never a one-off model.
+        expect(snapshot.supportsTextGeneration).toBe(false);
         h.controls.selected = h.second;
         yield* h.refresh();
 
@@ -391,13 +392,15 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
             .map((request) => request.params?.mcpServers),
         ).toEqual([[], []]);
         yield* h.assertClosed;
-        yield* h.instance.textGeneration
+        // One-off calls are refused without launching agy.
+        const refused = yield* h.instance.textGeneration
           .generateThreadTitle({
             cwd: h.profileDirectory,
             message: "Name this thread",
             modelSelection: { instanceId: h.instance.instanceId, model: "gemini-test-low" },
           })
-          .pipe(Effect.ignore);
+          .pipe(Effect.flip);
+        expect(refused.detail).toContain("only as a coding agent");
         const workspace = yield* h.fs.makeTempDirectoryScoped({ prefix: "simplcode-ag-chat-" });
         const threadId = ThreadId.make("thread-antigravity-capabilities");
         const runtimePolicy = ProviderAdapter.ProviderAdapterRuntimePolicy.make({
@@ -424,8 +427,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
             .filter((request) => request.method === "initialize")
             .map((request) => request.params?.clientCapabilities),
         ).toEqual([
-          // Two model refreshes, then thread title generation.
-          helper,
+          // Two model refreshes; thread title generation launches nothing.
           helper,
           helper,
           {

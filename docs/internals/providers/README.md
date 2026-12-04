@@ -23,7 +23,7 @@ The contract lives in `packages/provider-core/src/server`. Its root is `driver.t
   - `auth` (`auth.ts`): signing in and out, where the provider can do it in the app.
   - `afterUpdate`, `invalidateCaches` and `refreshModels`: what the server calls after updating the CLI or when settings change. Installing and updating a CLI is otherwise the snapshot's maintenance advice (`maintenance.ts`, `maintenanceResolver.ts`) and, for Antigravity, its own installation service.
   - `consumeResetCredit`: spends a usage-limit reset (Claude only).
-  - `textGeneration` (`textGeneration.ts`): writes thread titles.
+  - `textGeneration` (`textGeneration.ts`): one-off model calls, such as the organizer's. Antigravity refuses them (see [its page](antigravity.md#used-only-as-a-coding-agent)).
 - **The adapter** (`ProviderAdapter`, `ProviderAdapter.ts`): `getCapabilities`, `planSelectionTransition` and `openSession`, which returns a session runtime. The runtime streams `ProviderAdapterEvent`s (threads, turns, items, messages, subagents, requests, plans, terminals) and takes the engine's calls: ensure and resume threads, start, steer, interrupt and compact turns, answer requests, roll back, and the optional extras (stop a task or subagent, apply a model or title live, inject history, background-work probes).
 - **Capabilities** (`ProviderCapabilities`, in contracts): what the adapter can do, read by the engine before it relies on it: subagents, native goals (`turns.supportsNativeGoals`), rollback, steering, approvals and MCP tools. Access levels are the runtime modes a snapshot offers. File restore isn't part of the contract yet; Claude's file checkpoints are the planned source ([Undo comes from the harness](../sessions-interface.md#undo-comes-from-the-harness-not-from-git)).
 - **Delegation tools**: the engine gives each provider session a credential for Simplcode's tool server (`McpProviderSessions.ts`, `mcpSession.ts`), and adapters that can register MCP servers add it as `simplcode`, with the guidance in `orchestrationInstructions.ts`.
@@ -41,7 +41,7 @@ packages/provider-<name>/
   src/server/driver.ts       the ProviderDriver
   src/server/adapter.ts      the ProviderAdapter (the big ones have adapter/ beside it)
   src/server/status.ts       status probes and the snapshot
-  src/server/textGeneration.ts
+  src/server/textGeneration.ts   one-off model calls, where the provider allows them
   src/server/usage.ts        usage read from the CLI's records
   src/server/usageLimits.ts, auth.ts, skills.ts   where the provider has them
 ```
