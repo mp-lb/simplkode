@@ -22,7 +22,8 @@
         "@mp-lb/simplcode-remote-bridge",
         "@mp-lb/simplcode-remote-protocol",
         "@mp-lb/simplcode-remote-relay",
-        "@mp-lb/simplcode-renderer"
+        "@mp-lb/simplcode-renderer",
+        "@mp-lb/simplcode-server"
       ]
     },
     {

@@ -98,6 +98,9 @@ importers:
       '@mp-lb/simplcode-renderer':
         specifier: workspace:*
         version: link:../renderer
+      '@mp-lb/simplcode-server':
+        specifier: workspace:*
+        version: link:../server
       '@types/node':
         specifier: 20.19.39
         version: 20.19.39

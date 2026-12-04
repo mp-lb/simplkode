@@ -23,7 +23,10 @@
     "apps/desktop": {
       "entry": ["src/**/*.test.ts"],
       "project": ["src/**/*.ts"],
-      "ignoreDependencies": ["@mp-lb/simplcode-renderer"]
+      "ignoreDependencies": [
+        "@mp-lb/simplcode-renderer",
+        "@mp-lb/simplcode-server"
+      ]
     },
     "apps/renderer": {
       "entry": ["src/main.tsx", "src/phone/main.tsx", "src/**/*.test.{ts,tsx}"],

@@ -17,6 +17,7 @@
   "devDependencies": {
     "@mp-lb/simplcode-remote-relay": "workspace:*",
     "@mp-lb/simplcode-renderer": "workspace:*",
+    "@mp-lb/simplcode-server": "workspace:*",
     "@types/node": "20.19.39",
     "@types/qrcode": "1.5.5",
     "electron": "44.11.5",
