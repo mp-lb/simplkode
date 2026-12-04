@@ -4,6 +4,10 @@ import * as RpcGroup from "effect/rpc/RpcGroup";
 import * as Schema from "effect/Schema";
 import { AppSettings } from "./AppSettings.ts";
 import { FoundRepos } from "./FoundRepo.ts";
+import { Integration } from "./Integration.ts";
+import { IntegrationAction } from "./IntegrationAction.ts";
+import { IntegrationEvent } from "./IntegrationEvent.ts";
+import { IntegrationId } from "./IntegrationId.ts";
 import { Draft, DraftContent } from "./Draft.ts";
 import { DraftOrganization } from "./DraftOrganization.ts";
 import { OrganizerError } from "./OrganizerError.ts";
@@ -227,6 +231,29 @@ export const AppRpcs = RpcGroup.make(
    */
   Rpc.make("recordImport", {
     payload: { id: SessionId, source: Schema.NonEmptyString },
+  }),
+  /** Every integration and how it stands, re-sent whenever any changes. */
+  Rpc.make("integrations", {
+    success: Schema.Array(Integration),
+    stream: true,
+  }),
+  /**
+   * Runs one of an integration's actions, reporting as it goes. Stopping the
+   * stream stops the action. Afterwards the integration is checked again,
+   * so `integrations` shows how it went.
+   */
+  Rpc.make("runIntegration", {
+    payload: { id: IntegrationId, action: IntegrationAction },
+    success: IntegrationEvent,
+    stream: true,
+  }),
+  /** Answers a running action's prompt, such as a sign-in code. */
+  Rpc.make("answerIntegration", {
+    payload: {
+      runId: Schema.String,
+      promptId: Schema.String,
+      value: Schema.String,
+    },
   }),
   /**
    * The chats in T3 Code on this machine that can be imported, newest first.

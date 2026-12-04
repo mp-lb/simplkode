@@ -1,11 +1,11 @@
 import { repoTypeTraits, WorktreeError, type Repo } from "@mp-lb/simplcode-app";
+import { openFolder } from "@mp-lb/simplcode-system";
 import * as Effect from "effect/Effect";
 import type { AppSettingsStore } from "../makeAppSettings.ts";
 import type { ReposStore } from "../repos/makeRepos.ts";
 import { createRepoWorktree } from "./createRepoWorktree.ts";
 import { findRepoWorktree } from "./findRepoWorktree.ts";
 import { listRepoWorktrees } from "./listRepoWorktrees.ts";
-import { openFolder } from "./openFolder.ts";
 import { removeRepoWorktree } from "./removeRepoWorktree.ts";
 
 /** The worktree calls, each for one of the user's repos. */
@@ -72,7 +72,8 @@ export const worktreeHandlers = (deps: {
     }) =>
       withRepo(repoId, (repo, folder) =>
         findRepoWorktree(repo, path, folder).pipe(
-          Effect.map((worktree) => openFolder(worktree.path)),
+          // Not being able to open it isn't worth an error.
+          Effect.flatMap((worktree) => Effect.ignore(openFolder(worktree.path))),
         ),
       ),
   };

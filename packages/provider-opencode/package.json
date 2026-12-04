@@ -15,8 +15,10 @@
   },
   "dependencies": {
     "@mp-lb/simplcode-contracts": "workspace:*",
+    "@mp-lb/simplcode-integration-core": "workspace:*",
     "@mp-lb/simplcode-provider-core": "workspace:*",
     "@mp-lb/simplcode-shared": "workspace:*",
+    "@mp-lb/simplcode-system": "workspace:*",
     "@opencode-ai/sdk": "1.15.13",
     "@opencode/client": "2.0.28",
     "@opencode/protocol": "2.0.28",

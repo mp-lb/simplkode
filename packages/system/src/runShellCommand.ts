@@ -29,10 +29,15 @@ const describe = (cause: unknown) =>
 export const runShellCommand = (
   script: string,
   cwd: string,
-): Stream.Stream<CommandEvent, never, ChildProcessSpawner.ChildProcessSpawner> =>
+): Stream.Stream<
+  CommandEvent,
+  never,
+  ChildProcessSpawner.ChildProcessSpawner
+> =>
   Stream.unwrap(
     Effect.gen(function* () {
       const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+
       const child = yield* spawner.spawn(
         ChildProcess.make(script, {
           cwd,
@@ -67,7 +72,9 @@ export const runShellCommand = (
     }).pipe(
       Effect.catch((cause) =>
         Effect.succeed(
-          Stream.succeed(failed(`Couldn't run the command: ${describe(cause)}`)),
+          Stream.succeed(
+            failed(`Couldn't run the command: ${describe(cause)}`),
+          ),
         ),
       ),
     ),

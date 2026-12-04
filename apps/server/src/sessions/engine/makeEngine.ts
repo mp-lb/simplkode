@@ -3,6 +3,7 @@ import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import { activeThreads } from "./activeThreads.ts";
 import { answerSecret } from "./answerSecret.ts";
+import { checkProvider } from "./checkProvider.ts";
 import { attachmentUrl } from "./attachmentUrl.ts";
 import { dispatchCommand } from "./dispatchCommand.ts";
 import { fileUrl } from "./fileUrl.ts";
@@ -11,9 +12,13 @@ import { launchThread } from "./launchThread.ts";
 import { nativeSubagent } from "./nativeSubagent.ts";
 import { nativeSubagentTask } from "./nativeSubagentTask.ts";
 import { providerChanges } from "./providerChanges.ts";
+import { providerStates } from "./providerStates.ts";
 import { providers } from "./providers.ts";
 import { readThread } from "./readThread.ts";
+import { signInProvider } from "./signInProvider.ts";
+import { signOutProvider } from "./signOutProvider.ts";
 import { subagentChanges } from "./subagentChanges.ts";
+import { testProvider } from "./testProvider.ts";
 import { threadChanges } from "./threadChanges.ts";
 import { threadListChanges } from "./threadListChanges.ts";
 import { uploadUrl } from "./uploadUrl.ts";
@@ -31,12 +36,17 @@ type EngineServices =
   | Effect.Services<ReturnType<typeof uploadUrl>>
   | Effect.Services<ReturnType<typeof writeHistory>>
   | Effect.Services<ReturnType<typeof generateJson>>
+  | Effect.Services<ReturnType<typeof checkProvider>>
+  | Effect.Services<ReturnType<typeof testProvider>>
+  | Effect.Services<ReturnType<typeof signInProvider>>
+  | Effect.Services<ReturnType<typeof signOutProvider>>
   | Effect.Services<typeof activeThreads>
   | Effect.Services<typeof providers>
   | Stream.Services<ReturnType<typeof threadChanges>>
   | Stream.Services<ReturnType<typeof subagentChanges>>
   | Stream.Services<typeof threadListChanges>
-  | Stream.Services<typeof providerChanges>;
+  | Stream.Services<typeof providerChanges>
+  | Stream.Services<typeof providerStates>;
 
 /**
  * The engine operations sessions use, with the server's services captured
@@ -73,6 +83,15 @@ export const makeEngine = Effect.gen(function* () {
     threadListChanges: follow(threadListChanges),
     providers: run(providers),
     providerChanges: follow(providerChanges),
+    providerStates: follow(providerStates),
+    checkProvider: (id: Parameters<typeof checkProvider>[0]) =>
+      run(checkProvider(id)),
+    testProvider: (id: Parameters<typeof testProvider>[0]) =>
+      run(testProvider(id)),
+    signInProvider: (...input: Parameters<typeof signInProvider>) =>
+      run(signInProvider(...input)),
+    signOutProvider: (id: Parameters<typeof signOutProvider>[0]) =>
+      run(signOutProvider(id)),
     uploadUrl: (input: Parameters<typeof uploadUrl>[0]) =>
       run(uploadUrl(input)),
     attachmentUrl: (id: Parameters<typeof attachmentUrl>[0]) =>

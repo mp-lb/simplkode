@@ -14,6 +14,11 @@ export { DEFAULT_ORGANIZER_INSTRUCTIONS } from "./defaultOrganizerInstructions.t
 export { organizerLabelStyles } from "./organizerLabelStyles.ts";
 export { organizerTagSchemes } from "./organizerTagSchemes.ts";
 export { FoundRepo, FoundRepos } from "./FoundRepo.ts";
+export { Integration } from "./Integration.ts";
+export { IntegrationAction } from "./IntegrationAction.ts";
+export { IntegrationEvent } from "./IntegrationEvent.ts";
+export { IntegrationId } from "./IntegrationId.ts";
+export { IntegrationOffer } from "./IntegrationOffer.ts";
 export { makeAppClient, type AppClient } from "./makeAppClient.ts";
 export { Draft, DraftAttachment, DraftContent } from "./Draft.ts";
 export { DraftField } from "./DraftField.ts";

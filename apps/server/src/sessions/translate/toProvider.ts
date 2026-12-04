@@ -3,20 +3,11 @@ import {
   defaultInstanceIdForDriver,
   type ServerProvider,
 } from "@mp-lb/simplcode-contracts";
+import { isProviderReady } from "./isProviderReady.ts";
 import { toProviderId } from "./providerIds.ts";
 import { runtimeModeToAccess } from "./runtimeModeToAccess.ts";
 
 const allAccess: Provider["access"] = ["ask", "edits", "auto", "full"];
-
-/** Whether the engine can start sessions with this provider now. */
-const isReady = (provider: ServerProvider) =>
-  provider.enabled &&
-  provider.installed &&
-  (provider.status === "ready" ||
-    provider.modelsRetained === true ||
-    (provider.status === "warning" &&
-      provider.auth.status === "authenticated" &&
-      provider.models.length > 0));
 
 /**
  * Our provider for one of the engine's provider instances. Only each driver's
@@ -25,7 +16,7 @@ const isReady = (provider: ServerProvider) =>
 export const toProvider = (provider: ServerProvider): Provider | null => {
   if (provider.instanceId !== defaultInstanceIdForDriver(provider.driver))
     return null;
-  const ready = isReady(provider);
+  const ready = isProviderReady(provider);
   const access = provider.supportedRuntimeModes?.map(runtimeModeToAccess) ?? [];
 
   return {

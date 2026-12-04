@@ -16,6 +16,7 @@
   "dependencies": {
     "@mp-lb/simplcode-contracts": "workspace:*",
     "@mp-lb/simplcode-effect-acp": "workspace:*",
+    "@mp-lb/simplcode-integration-core": "workspace:*",
     "@mp-lb/simplcode-provider-acp": "workspace:*",
     "@mp-lb/simplcode-provider-core": "workspace:*",
     "@mp-lb/simplcode-shared": "workspace:*",

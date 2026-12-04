@@ -1,0 +1,6 @@
+{
+  // Same compiler settings as the server that uses it.
+  "extends": "../../etc/tsconfig.t3-port.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["src"]
+}

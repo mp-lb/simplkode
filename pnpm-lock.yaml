@@ -343,6 +343,9 @@ importers:
       '@mp-lb/simplcode-git':
         specifier: workspace:*
         version: link:../../packages/git
+      '@mp-lb/simplcode-integration-core':
+        specifier: workspace:*
+        version: link:../../packages/integration-core
       '@mp-lb/simplcode-provider-acp':
         specifier: workspace:*
         version: link:../../packages/provider-acp
@@ -373,6 +376,9 @@ importers:
       '@mp-lb/simplcode-shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@mp-lb/simplcode-system':
+        specifier: workspace:*
+        version: link:../../packages/system
       character-entities:
         specifier: 2.0.2
         version: 2.0.2
@@ -477,6 +483,25 @@ importers:
         specifier: 5.1.1
         version: 5.1.1(@types/node@24.12.4)(jsdom@31.0.1(@noble/hashes@2.0.1))(vite@8.3.8(@types/node@24.12.4)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
 
+  packages/integration-core:
+    dependencies:
+      '@mp-lb/simplcode-app':
+        specifier: workspace:*
+        version: link:../app
+      '@mp-lb/simplcode-system':
+        specifier: workspace:*
+        version: link:../system
+      effect:
+        specifier: 4.1.5
+        version: 4.1.5(patch_hash=14a7acd734809d8dddbf2c19c4ec01fdd2ffae60a612de42b5ed29860216052a)
+    devDependencies:
+      '@types/node':
+        specifier: 24.12.4
+        version: 24.12.4
+      vitest:
+        specifier: 5.1.1
+        version: 5.1.1(@types/node@24.12.4)(jsdom@31.0.1(@noble/hashes@2.0.1))(vite@8.3.8(@types/node@24.12.4)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
+
   packages/provider-acp:
     dependencies:
       '@mp-lb/simplcode-contracts':
@@ -519,6 +544,9 @@ importers:
       '@mp-lb/simplcode-effect-acp':
         specifier: workspace:*
         version: link:../effect-acp
+      '@mp-lb/simplcode-integration-core':
+        specifier: workspace:*
+        version: link:../integration-core
       '@mp-lb/simplcode-provider-acp':
         specifier: workspace:*
         version: link:../provider-acp
@@ -568,12 +596,18 @@ importers:
       '@mp-lb/simplcode-contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@mp-lb/simplcode-integration-core':
+        specifier: workspace:*
+        version: link:../integration-core
       '@mp-lb/simplcode-provider-core':
         specifier: workspace:*
         version: link:../provider-core
       '@mp-lb/simplcode-shared':
         specifier: workspace:*
         version: link:../shared
+      '@mp-lb/simplcode-system':
+        specifier: workspace:*
+        version: link:../system
       diff:
         specifier: 8.0.3
         version: 8.0.3
@@ -630,12 +664,18 @@ importers:
       '@mp-lb/simplcode-contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@mp-lb/simplcode-integration-core':
+        specifier: workspace:*
+        version: link:../integration-core
       '@mp-lb/simplcode-provider-core':
         specifier: workspace:*
         version: link:../provider-core
       '@mp-lb/simplcode-shared':
         specifier: workspace:*
         version: link:../shared
+      '@mp-lb/simplcode-system':
+        specifier: workspace:*
+        version: link:../system
       '@opencode-ai/sdk':
         specifier: 1.15.13
         version: 1.15.13
@@ -825,6 +865,19 @@ importers:
       '@effect/vitest':
         specifier: 4.1.5
         version: 4.1.5(effect@4.1.5(patch_hash=14a7acd734809d8dddbf2c19c4ec01fdd2ffae60a612de42b5ed29860216052a))(vitest@5.1.1(@types/node@24.12.4)(jsdom@31.0.1(@noble/hashes@2.0.1))(vite@8.3.8(@types/node@24.12.4)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1)))
+      '@types/node':
+        specifier: 24.12.4
+        version: 24.12.4
+      vitest:
+        specifier: 5.1.1
+        version: 5.1.1(@types/node@24.12.4)(jsdom@31.0.1(@noble/hashes@2.0.1))(vite@8.3.8(@types/node@24.12.4)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
+
+  packages/system:
+    dependencies:
+      effect:
+        specifier: 4.1.5
+        version: 4.1.5(patch_hash=14a7acd734809d8dddbf2c19c4ec01fdd2ffae60a612de42b5ed29860216052a)
+    devDependencies:
       '@types/node':
         specifier: 24.12.4
         version: 24.12.4

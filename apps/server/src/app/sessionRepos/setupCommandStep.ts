@@ -1,6 +1,6 @@
 import type { SetupEvent, SetupStep } from "@mp-lb/simplcode-app";
 import * as Stream from "effect/Stream";
-import { runShellCommand } from "../../commands/runShellCommand.ts";
+import { runShellCommand } from "@mp-lb/simplcode-system";
 import { batchOutput } from "./batchOutput.ts";
 import { StepFailed } from "./StepFailed.ts";
 

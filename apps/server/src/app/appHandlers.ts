@@ -6,6 +6,7 @@ import { findT3Chats } from "../importers/t3/findT3Chats.ts";
 import type { WorktreeCleanup } from "./cleanup/makeWorktreeCleanup.ts";
 import type { DraftsStore } from "./makeDrafts.ts";
 import type { AppSettingsStore } from "./makeAppSettings.ts";
+import { integrationHandlers } from "./integrations/integrationHandlers.ts";
 import { findRepos } from "./repos/findRepos.ts";
 import type { PinnedTagsStore } from "./makePinnedTags.ts";
 import type { ReposStore } from "./repos/makeRepos.ts";
@@ -30,6 +31,8 @@ export const appHandlers = (deps: {
   readonly organizer: OrganizerSessions;
   /** Runs the user's commands, such as repos' setup commands. */
   readonly spawner: ChildProcessSpawner.ChildProcessSpawner["Service"];
+  /** The integration center's engine operations, prompts and services. */
+  readonly integrations: Parameters<typeof integrationHandlers>[0];
 }) =>
   AppRpcs.of({
     labels: () => deps.labels.changes,
@@ -91,6 +94,7 @@ export const appHandlers = (deps: {
     settings: () => deps.settings.changes,
     saveSettings: ({ settings }) => deps.settings.save(settings),
     ...worktreeHandlers(deps),
+    ...integrationHandlers(deps.integrations),
     repos: () => deps.repos.changes,
     createRepo: ({ content }) => deps.repos.create(content),
     updateRepo: ({ id, content }) => deps.repos.update(id, content),

@@ -139,7 +139,9 @@ A new type (say GitLab) is a new `repo-<name>` package implementing `RepoTypeDri
 
 ### Running the user's commands
 
-`apps/server/src/commands/runShellCommand.ts` is the one way the server runs a command the user wrote, such as a setup command. It streams the output as it comes, then how the command ended, and never fails. It builds on the server's process spawner (ported from T3 Code), which handles the OS differences once for everything: the user's login-shell PATH (loaded at startup by `fixPath`), the platform's shell, and killing the command's whole process tree when it's interrupted. If the output can't be read, it reports the exit code anyway. `packages/git` still runs `git` through its own `execFile` wrapper; moving it onto the spawner is a follow-up.
+`runShellCommand` in `packages/system` is the one way the server runs a command the user wrote, such as a setup command. It streams the output as it comes, then how the command ended, and never fails. It builds on the server's process spawner (ported from T3 Code), which handles the OS differences once for everything: the user's login-shell PATH (loaded at startup by `fixPath`), the platform's shell, and killing the command's whole process tree when it's interrupted. If the output can't be read, it reports the exit code anyway. `packages/git` still runs `git` through its own `execFile` wrapper; moving it onto the spawner is a follow-up.
+
+`packages/system` (`@mp-lb/simplcode-system`) is everything that differs between operating systems, beyond the spawner: which platform this is, finding a program on the PATH, and opening a folder, a browser or a terminal window. Each way of doing something is chosen with `perPlatform`, so on an OS Simplcode doesn't know how to handle it fails as `SystemError` `unsupported_platform` instead of guessing. The integration center ([integrations.md](integrations.md)) builds on it.
 
 ### The repos folder
 
