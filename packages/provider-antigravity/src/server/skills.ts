@@ -23,8 +23,8 @@ export function resolveAntigravityUserHome(
   return environment.HOME || home;
 }
 
-/** Link private GEMINI_HOME skills to ~/.gemini; ~/.agents/skills is ignored because .agents/skills is project-only. */
-export function antigravityUserSkillDirectories(
+/** User skill folders in a GEMINI_HOME; ~/.agents/skills is ignored because .agents/skills is project-only. */
+function antigravityUserSkillDirectories(
   path: Path.Path,
   geminiHome: string,
 ): readonly [configSkills: string, cliSkills: string] {
@@ -247,8 +247,7 @@ function resolveSkillsConfigPath(path: Path.Path, rawPath: string, baseDir: stri
 /** Keep read errors typed so workspace snapshots cannot cache partial results. */
 export const discoverAntigravitySkills = Effect.fn("discoverAntigravitySkills")(function* (input: {
   readonly cwd: string;
-  readonly userHome: string;
-  /** The instance's GEMINI_HOME, where agy loads plugins from. */
+  /** The instance's GEMINI_HOME, where agy loads user skills and plugins from. */
   readonly profileDirectory: string;
 }): Effect.fn.Return<
   ReadonlyArray<ServerProviderSkill>,
@@ -257,10 +256,7 @@ export const discoverAntigravitySkills = Effect.fn("discoverAntigravitySkills")(
 > {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const [configSkills, cliSkills] = antigravityUserSkillDirectories(
-    path,
-    path.join(input.userHome, ".gemini"),
-  );
+  const [configSkills, cliSkills] = antigravityUserSkillDirectories(path, input.profileDirectory);
   const roots = [
     { directory: configSkills, scope: "user" },
     { directory: path.resolve(input.cwd, ".gemini", "skills"), scope: "project" },
@@ -421,8 +417,8 @@ export const discoverAntigravitySkills = Effect.fn("discoverAntigravitySkills")(
       scope: "project",
     },
     {
-      configPath: path.join(input.userHome, ".gemini", "config", "skills.json"),
-      baseDir: path.join(input.userHome, ".gemini", "config"),
+      configPath: path.join(input.profileDirectory, "config", "skills.json"),
+      baseDir: path.join(input.profileDirectory, "config"),
       scope: "user",
     },
   ]) {

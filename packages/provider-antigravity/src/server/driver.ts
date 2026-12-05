@@ -82,6 +82,8 @@ import {
 import { mergeProviderInstanceEnvironment } from "@mp-lb/simplcode-provider-core/server/instanceEnvironment";
 import { withInstanceIdentity } from "@mp-lb/simplcode-provider-core/server/instanceIdentity";
 import { discoverAntigravitySkills, resolveAntigravityUserHome } from "./skills.ts";
+import { migrateAntigravityProfile } from "./migrateAntigravityProfile.ts";
+import { resolveAntigravityHome } from "./resolveAntigravityHome.ts";
 
 const DRIVER = ProviderDriverKind.make("antigravity");
 const decodeSettings = Schema.decodeSync(AntigravitySettings);
@@ -182,9 +184,18 @@ export const AntigravityDriver: ProviderDriver<
           }),
       ),
     );
-    const profileDirectory = directories.profile;
+    const profileDirectory = yield* resolveAntigravityHome(settings.homePath, userHome).pipe(
+      Effect.provideService(Path.Path, path),
+    );
+    yield* migrateAntigravityProfile({
+      legacyProfile: directories.state,
+      home: profileDirectory,
+    }).pipe(
+      Effect.provideService(FileSystem.FileSystem, fileSystem),
+      Effect.provideService(Path.Path, path),
+    );
     // Only a session reports whether agy offers Auto, so keep the last answer across restarts.
-    const runtimeModesPath = path.join(profileDirectory, "simplcode-runtime-modes.json");
+    const runtimeModesPath = path.join(directories.state, "simplcode-runtime-modes.json");
     const rememberedRuntimeModes = yield* fileSystem.readFileString(runtimeModesPath).pipe(
       Effect.map((contents) =>
         decodeRememberedRuntimeModes(contents).pipe(
@@ -255,7 +266,6 @@ export const AntigravityDriver: ProviderDriver<
         profileDirectory,
         baseEnv: processEnvironment,
         auth,
-        userHome,
         tempDirectory: directories.runtimeTemp,
       }).pipe(
         Effect.provideService(FileSystem.FileSystem, fileSystem),
@@ -769,7 +779,7 @@ export const AntigravityDriver: ProviderDriver<
       snapshotForCwd: (cwd) =>
         !enabled
           ? provider.snapshot.getSnapshot
-          : discoverAntigravitySkills({ cwd, userHome, profileDirectory }).pipe(
+          : discoverAntigravitySkills({ cwd, profileDirectory }).pipe(
               Effect.provideService(FileSystem.FileSystem, fileSystem),
               Effect.provideService(Path.Path, path),
               Effect.flatMap((skills) => provider.snapshotForCwd(cwd, skills)),

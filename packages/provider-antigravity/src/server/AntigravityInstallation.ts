@@ -646,6 +646,11 @@ export const makeAntigravityInstallation = Effect.fn("AntigravityInstallation.ma
         "The custom Antigravity executable is missing or not executable, or it is not the agy CLI.",
       );
     }
+    // The user's own install wins, so Simplcode runs the same agy they configure themselves.
+    for (const candidate of yield* commandCandidates("agy", processEnvironment)) {
+      const selected = yield* fromExternal(candidate, "path");
+      if (selected) return selected;
+    }
     if (yield* fs.exists(activePath)) {
       yield* ensureRealManagedRoot("resolve");
       const active = yield* readRecord(activePath, ActiveRelease);
@@ -656,10 +661,6 @@ export const makeAntigravityInstallation = Effect.fn("AntigravityInstallation.ma
           `Antigravity ${installed.version} no longer works with this Simplcode release. Update it in Antigravity setup.`,
         );
       return installed;
-    }
-    for (const candidate of yield* commandCandidates("agy", processEnvironment)) {
-      const selected = yield* fromExternal(candidate, "path");
-      if (selected) return selected;
     }
     return yield* installationError(
       "resolve",
@@ -680,23 +681,16 @@ export const makeAntigravityInstallation = Effect.fn("AntigravityInstallation.ma
           "override",
         );
         if (external !== null) return external;
+      } else {
+        const external = yield* findVerifiedExternal(
+          yield* commandCandidates("agy", processEnvironment),
+          "path",
+        );
+        if (external !== null) return external;
       }
       const lookup = resolveUnlocked(binaryPath, processEnvironment);
       if (!(yield* fs.exists(managedDirectory))) return yield* lookup;
-      return yield* withManagedLock("resolve", lookup).pipe(
-        Effect.catch((cause) =>
-          Effect.gen(function* () {
-            if (!override && !(yield* fs.exists(activePath))) {
-              const external = yield* findVerifiedExternal(
-                yield* commandCandidates("agy", processEnvironment),
-                "path",
-              );
-              if (external !== null) return external;
-            }
-            return yield* cause;
-          }),
-        ),
-      );
+      return yield* withManagedLock("resolve", lookup);
     },
     Effect.mapError(
       wrapFailure(

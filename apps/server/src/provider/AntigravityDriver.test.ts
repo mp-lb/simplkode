@@ -87,7 +87,8 @@ const makeHarness = Effect.fn("makeAntigravityDriverHarness")(function* (
   );
   const requestLog = path.join(root, "requests.jsonl");
   const directories = yield* resolveAntigravityInstanceDirectories(config.stateDir, instanceId);
-  const profileDirectory = directories.profile;
+  // Never the real ~/.gemini: an empty homePath would share it.
+  const profileDirectory = path.join(root, "gemini-home");
   const instancePath = `${path.join(root, "instance-bin")}:${baseEnv.PATH ?? ""}`;
 
   const agentExecutables = new Set<string>();
@@ -233,7 +234,11 @@ const makeHarness = Effect.fn("makeAntigravityDriverHarness")(function* (
     instanceId,
     displayName: "Google test account",
     enabled: options.enabled ?? true,
-    config: { ...AntigravityDriver.defaultConfig(), ...options.config },
+    config: {
+      ...AntigravityDriver.defaultConfig(),
+      homePath: profileDirectory,
+      ...options.config,
+    },
     environment: [
       { name: "PATH", value: instancePath },
       { name: "ACP_MOCK_ANTIGRAVITY", value: "1" },
@@ -684,8 +689,9 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
           config.stateDir,
           instanceId,
         );
-        const legacyRoot = path.join(directories.profile, "antigravity-acp", "tmp");
-        for (const root of [directories.runtimeTemp, legacyRoot]) {
+        const home = yield* fs.makeTempDirectoryScoped({ prefix: "simplcode-antigravity-home-" });
+        const appDataTemp = path.join(home, "antigravity-acp", "tmp");
+        for (const root of [directories.runtimeTemp, appDataTemp]) {
           const orphan = path.join(root, "run-orphan", "_MEI123", "google3");
           yield* fs.makeDirectory(orphan, { recursive: true });
           yield* fs.writeFileString(path.join(orphan, "payload.bin"), "stale");
@@ -694,7 +700,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
           instanceId,
           displayName: "Sweep",
           enabled: false,
-          config: AntigravityDriver.defaultConfig(),
+          config: { ...AntigravityDriver.defaultConfig(), homePath: home },
           environment: [],
         }).pipe(
           Effect.provide(
@@ -706,7 +712,59 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
           ),
         );
         expect(yield* fs.exists(directories.runtimeTemp)).toBe(false);
-        expect(yield* fs.exists(legacyRoot)).toBe(false);
+        expect(yield* fs.exists(appDataTemp)).toBe(false);
+      }),
+  );
+
+  it.effect.skipIf(windowsHost)(
+    "moves chats and sign-in from the old private profile into the home on create",
+    () =>
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const config = yield* ServerConfig.ServerConfig;
+        const instanceId = ProviderInstanceId.make("antigravity-profile-migration");
+        const directories = yield* resolveAntigravityInstanceDirectories(
+          config.stateDir,
+          instanceId,
+        );
+        const home = path.join(
+          yield* fs.makeTempDirectoryScoped({ prefix: "simplcode-antigravity-home-" }),
+          ".gemini",
+        );
+        const userSkills = path.join(home, "config", "skills");
+        yield* fs.makeDirectory(userSkills, { recursive: true });
+        const legacyAppData = path.join(directories.state, "antigravity-acp");
+        yield* fs.makeDirectory(path.join(legacyAppData, "conversations"), { recursive: true });
+        yield* fs.writeFileString(path.join(legacyAppData, "conversations", "chat.db"), "chat");
+        yield* fs.writeFileString(path.join(legacyAppData, "antigravity-oauth-token"), "token");
+        yield* fs.makeDirectory(path.join(directories.state, "config"), { recursive: true });
+        yield* fs.symlink(userSkills, path.join(directories.state, "config", "skills"));
+        yield* AntigravityDriver.create({
+          instanceId,
+          displayName: "Migration",
+          enabled: false,
+          config: { ...AntigravityDriver.defaultConfig(), homePath: home },
+          environment: [],
+        }).pipe(
+          Effect.provide(
+            Layer.mock(AntigravityInstallation.AntigravityInstallation)({
+              managedDirectory: config.stateDir,
+              resolve: () => Effect.die("unused"),
+              acquire: () => Effect.die("unused"),
+            }),
+          ),
+        );
+        const appData = path.join(home, "antigravity-acp");
+        expect(yield* fs.readFileString(path.join(appData, "conversations", "chat.db"))).toBe(
+          "chat",
+        );
+        expect(yield* fs.readFileString(path.join(appData, "antigravity-oauth-token"))).toBe(
+          "token",
+        );
+        expect(yield* fs.readLink(legacyAppData)).toBe(appData);
+        expect(yield* fs.exists(path.join(directories.state, "config", "skills"))).toBe(false);
+        expect(yield* fs.exists(userSkills)).toBe(true);
       }),
   );
 

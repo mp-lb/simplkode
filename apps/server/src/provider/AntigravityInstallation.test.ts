@@ -1039,7 +1039,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("Antigravity inst
 
   // The mocked Linux PATH walk needs POSIX paths; Windows temp paths contain colons.
   it.effect.skipIf(HostProcess.Platform.defaultValue() === "win32")(
-    "honors explicit paths and reports invalid overrides without falling back",
+    "prefers the user's agy, honors explicit paths and reports invalid overrides without falling back",
     () =>
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
@@ -1056,8 +1056,11 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("Antigravity inst
           path: externalDirectory,
           previous: true,
         });
-        yield* expectPreviousRelease(installation);
-        expect(yield* installation.resolve(undefined, { PATH: externalDirectory })).toMatchObject({
+        expect(yield* installation.resolve()).toMatchObject({
+          source: "path",
+          executablePath: externalExecutable,
+        });
+        expect(yield* installation.resolve(undefined, { PATH: "" })).toMatchObject({
           source: "managed",
           version: previousVersion,
         });
@@ -1077,7 +1080,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("Antigravity inst
         ).toMatchObject({
           operation: "resolve",
         });
-        yield* expectPreviousRelease(installation);
+        expect((yield* installation.state).installedVersion).toBe(previousVersion);
         yield* installation.remove();
         expect(yield* installation.resolve()).toMatchObject({
           source: "path",
@@ -1137,7 +1140,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("Antigravity inst
   );
 
   it.effect(
-    "removes an incomplete active release before reinstalling without a PATH fallback",
+    "removes an incomplete active release before reinstalling while the user's agy keeps working",
     () =>
       Effect.gen(function* () {
         const { installation, baseDir, fs, path } = yield* makeHarness({ previous: true });
@@ -1157,9 +1160,10 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("Antigravity inst
           installedVersion: null,
           canRemove: true,
         });
-        expect(yield* restarted.installation.resolve().pipe(Effect.flip)).toMatchObject({
-          operation: "resolve",
-        });
+        expect(yield* restarted.installation.resolve()).toMatchObject({ source: "path" });
+        expect(
+          yield* restarted.installation.resolve(undefined, { PATH: "" }).pipe(Effect.flip),
+        ).toMatchObject({ operation: "resolve" });
         yield* restarted.installation.remove();
         expect(yield* restarted.installation.state).toMatchObject({
           phase: "idle",
@@ -1173,7 +1177,9 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("Antigravity inst
           canRemove: true,
         });
         yield* Deferred.await(restarted.stagingReleased);
-        expect((yield* restarted.installation.resolve()).source).toBe("managed");
+        expect((yield* restarted.installation.resolve(undefined, { PATH: "" })).source).toBe(
+          "managed",
+        );
       }),
   );
 

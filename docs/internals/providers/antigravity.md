@@ -9,7 +9,7 @@ Main code: `packages/provider-antigravity/src/server/`: `adapter.ts`, `driver.ts
 |               |                                                                                                                                |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | Runs as       | `agy acp`, over stdio                                                                                                          |
-| Installation  | Simplcode downloads and installs the CLI itself                                                                                |
+| Installation  | The user's own `agy` when one is on the PATH; otherwise Simplcode downloads and installs the CLI itself                       |
 | Sign-in       | In the app: a Google account link, then paste back the code                                                                    |
 | Access levels | ask, edits, full, and auto when the account offers it                                                                          |
 | Scope         | Simplcode serves the agent's file reads, which are limited to the chat's `work/` folder and the chats folder (for attachments) |
@@ -21,9 +21,9 @@ Main code: `packages/provider-antigravity/src/server/`: `adapter.ts`, `driver.ts
 
 ## How it runs
 
-Simplcode runs `<agy> acp --gemini-dir <profile> --app-data-dir antigravity-acp` and speaks ACP over stdio. The environment is built from scratch, with Google credentials and project variables stripped. Each process gets its own temp folder.
+Simplcode runs `<agy> acp --gemini-dir <home> --app-data-dir antigravity-acp` and speaks ACP over stdio. The environment is built from scratch, with Google credentials and project variables stripped. Each process gets its own temp folder.
 
-The binary is the `binaryPath` setting, else Simplcode's managed install, else `agy` on the PATH. Simplcode installs it itself: it downloads from Google's update manifest, checks the SHA-512, unpacks it under `<baseDir>/tools/antigravity-acp/`, locks the files against the CLI's own updater and does a test handshake. Update checks run at most hourly. Versions below 1.5.1 are refused, as are versions the model manifest marks broken.
+The binary is the `binaryPath` setting, else `agy` on the PATH, else Simplcode's managed install. A user who installed Antigravity themselves gets the same `agy` they use directly; Simplcode never edits the PATH. When there is none, Simplcode installs it itself: it downloads from Google's update manifest, checks the SHA-512, unpacks it under `<baseDir>/tools/antigravity-acp/`, locks the files against the CLI's own updater and does a test handshake. Update checks run at most hourly. Versions below 1.5.1 are refused, as are versions the model manifest marks broken.
 
 The health probe never launches `agy`, because each launch unpacks about 1 GB.
 
@@ -33,7 +33,11 @@ Simplcode runs Antigravity the way an IDE does: as the agent in a chat. It never
 
 ## Data and resume
 
-Each instance has its own profile folder under `<stateDir>/providers/antigravity/`. Conversations live there as `antigravity-acp/conversations/<id>.db` plus `brain/<id>/`. Skills, `AGENTS.md`, `GEMINI.md` and `skills.json` are linked in from the user's real `~/.gemini`. Sessions resume with `session/resume`, which doesn't replay history.
+Simplcode is a client of the user's own Antigravity, the way it is of Claude Code. The home (`--gemini-dir`) is the instance's `homePath` setting, else the user's real `~/.gemini`, so everything set up in Antigravity applies in Simplcode too: MCP servers (`config/mcp_config.json`, which `agy mcp add` writes), plugins, skills, `AGENTS.md`, `GEMINI.md` and hooks. Set `homePath` to keep another account separate, like Claude's `homePath`.
+
+Simplcode's app data lives inside the home at `antigravity-acp/`, apart from the CLI's own `antigravity-cli/`: its sign-in, the `settings.json` it writes for the selected sign-in method, and its conversations as `antigravity-acp/conversations/<id>.db` plus `brain/<id>/`. Only that folder is made private (0700); the home itself is left as it is. Sessions resume with `session/resume`, which doesn't replay history.
+
+Simplcode's own records for an instance (the access modes the account last offered) stay under `<stateDir>/providers/antigravity/<hash>/`. Earlier releases kept a private home there; on start, its `antigravity-acp/` moves into the home (unless the home already has one) and a link is left at the old path, so existing chats resume and the sign-in carries over.
 
 ## Sign-in
 
