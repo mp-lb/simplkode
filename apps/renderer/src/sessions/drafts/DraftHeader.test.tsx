@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { DraftHeader } from "./DraftHeader"
 
-const renderHeader = (onClear?: () => void) =>
+const renderHeader = (onClear?: () => void, locked = false) =>
   render(
     <TooltipProvider>
       <DraftHeader
@@ -18,6 +18,7 @@ const renderHeader = (onClear?: () => void) =>
         schedule={null}
         onScheduleChange={vi.fn()}
         onClear={onClear}
+        locked={locked}
       />
     </TooltipProvider>
   )
@@ -37,5 +38,14 @@ describe("DraftHeader", () => {
     expect(
       screen.queryByRole("button", { name: "Delete draft" })
     ).not.toBeInTheDocument()
+  })
+
+  it("keeps only the delete draft button enabled while locked", () => {
+    const onClear = vi.fn()
+    renderHeader(onClear, true)
+
+    expect(screen.getByRole("button", { name: "Pin" })).toBeDisabled()
+    fireEvent.click(screen.getByRole("button", { name: "Delete draft" }))
+    expect(onClear).toHaveBeenCalledTimes(1)
   })
 })

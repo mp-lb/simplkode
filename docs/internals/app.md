@@ -109,7 +109,7 @@ The repos' folders become the agent's workspace beside its own chat folder, whic
 
 The session doesn't exist until every step is done. Launches run above any one screen (`KickoffProvider.tsx`), so the user can look at other chats meanwhile; one that finishes then starts its session without taking them there.
 
-If a step fails, nothing more runs. The server removes the worktrees it made, and their branches, then reports the failure. The card offers **Edit** (unlock the draft) and **Try again**. **Cancel** interrupts the call: the server kills the running command and cleans up in the same way. If the session itself fails to start after setup, its worktrees stay and show in the repo's worktrees.
+If a step fails, nothing more runs. The server removes the worktrees it made, and their branches, then reports the failure. The card offers **Delete draft** (back to an empty new chat), **Edit** (unlock the draft) and **Try again**. The header's delete button also stays enabled while the draft is locked; mid-run it cancels the kick-off first. **Cancel** interrupts the call: the server kills the running command and cleans up in the same way. If the session itself fails to start after setup, its worktrees stay and show in the repo's worktrees.
 
 A chat's header shows its repos as chips after its title (`SessionRepos.tsx`). Clicking one opens a popover (`RepoPopover.tsx`): the repo's type, whether the chat works in a worktree (and on which branch, looked up with `worktrees`) or in the checkout, the worktree and checkout folders (opening in the file manager), the remote (opening in the browser), and a button to filter chats by the repo. Right-clicking a folder or the remote copies it.
 

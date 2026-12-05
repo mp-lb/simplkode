@@ -16,7 +16,7 @@ export interface DraftLabels {
 /**
  * A new chat's heading: its label, edited in place, the buttons for its
  * notes, pin and schedule (and, once it's a draft, to delete it), and its
- * notes below.
+ * notes below. Locked, everything but deleting is disabled.
  */
 export function DraftHeader({
   label,
@@ -31,6 +31,7 @@ export function DraftHeader({
   schedule,
   onScheduleChange,
   onClear,
+  locked = false,
 }: {
   label: string | null
   labelSuggested: boolean
@@ -45,31 +46,37 @@ export function DraftHeader({
   onScheduleChange: (schedule: DraftSchedule | null) => void
   /** Deletes the draft, leaving an empty new chat; absent until it's a draft. */
   onClear?: (() => void) | undefined
+  /** While a kick-off holds the draft: only deleting stays enabled. */
+  locked?: boolean
 }) {
   const [editingNotes, setEditingNotes] = useState(false)
 
   return (
     <div className="flex flex-col gap-2">
       <div className="flex min-h-8 min-w-0 items-center gap-2">
-        <DraftLabelField
-          label={label}
-          suggested={labelSuggested}
-          organizing={organizing}
-          missing={labelMissing}
-          inputRef={labelRef}
-          onChange={onLabelChange}
-        />
+        <fieldset disabled={locked} className="contents">
+          <DraftLabelField
+            label={label}
+            suggested={labelSuggested}
+            organizing={organizing}
+            missing={labelMissing}
+            inputRef={labelRef}
+            onChange={onLabelChange}
+          />
+        </fieldset>
         <div className="flex shrink-0 items-center gap-0.5">
-          <ActionButton label="Notes" onClick={() => setEditingNotes(true)}>
-            <NotebookPen />
-          </ActionButton>
-          <ActionButton
-            label={pinned ? "Unpin" : "Pin"}
-            onClick={() => onChange({ pinned: !pinned })}
-          >
-            {pinned ? <PinOff /> : <Pin />}
-          </ActionButton>
-          <ScheduleButton schedule={schedule} onChange={onScheduleChange} />
+          <fieldset disabled={locked} className="contents">
+            <ActionButton label="Notes" onClick={() => setEditingNotes(true)}>
+              <NotebookPen />
+            </ActionButton>
+            <ActionButton
+              label={pinned ? "Unpin" : "Pin"}
+              onClick={() => onChange({ pinned: !pinned })}
+            >
+              {pinned ? <PinOff /> : <Pin />}
+            </ActionButton>
+            <ScheduleButton schedule={schedule} onChange={onScheduleChange} />
+          </fieldset>
           {onClear ? (
             <ActionButton label="Delete draft" onClick={onClear}>
               <X />
@@ -77,13 +84,15 @@ export function DraftHeader({
           ) : null}
         </div>
       </div>
-      <NotesRow
-        className="rounded-md border px-3"
-        notes={notes}
-        editing={editingNotes}
-        onEditingChange={setEditingNotes}
-        onSave={(notes) => onChange({ notes })}
-      />
+      <fieldset disabled={locked} className="contents">
+        <NotesRow
+          className="rounded-md border px-3"
+          notes={notes}
+          editing={editingNotes}
+          onEditingChange={setEditingNotes}
+          onSave={(notes) => onChange({ notes })}
+        />
+      </fieldset>
     </div>
   )
 }

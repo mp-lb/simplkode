@@ -57,7 +57,8 @@ const confirmAll = (setup: DraftSetup, label: string) =>
  * until it has one, the button says "Prepare", and clicking it waits for
  * preparation to catch up ("Preparing"), then asks for a label in the
  * label field if there's still none. With a label it says "Launch", and
- * launches. Clearing it deletes the draft and leaves an empty new chat.
+ * launches. Deleting it (even mid kick-off, which stops it) leaves an
+ * empty new chat.
  * Then the draft locks and the kick-off shows under it: its repos get
  * ready, and only then does the session start; once it has, this opens
  * it. The access level is always the user's own pick, never the
@@ -204,6 +205,15 @@ export function DraftComposer({
 
   useEffect(() => (key ? watch(key) : undefined), [key, watch])
 
+  // An empty form isn't a draft: there's nothing to delete until it is.
+  const deleteDraft = draftId
+    ? () => {
+        if (job) kickoffs.cancel(draftId)
+        drafts.remove(draftId)
+        onCleared()
+      }
+    : undefined
+
   // Once its session has started, it opens.
   useEffect(() => {
     if (key && job?.phase === "started" && job.session) {
@@ -214,9 +224,7 @@ export function DraftComposer({
 
   return (
     <>
-      {/* Locked while it's kicked off: a fieldset disables every control in it. */}
-      <fieldset
-        disabled={job !== undefined}
+      <div
         className={cn(
           "flex min-w-0 flex-col gap-4",
           schedule &&
@@ -251,120 +259,122 @@ export function DraftComposer({
             setNotesAndPin((current) => ({ ...current, ...change }))
             saveEdit(change)
           }}
-          // An empty form isn't a draft: clearing it deletes the draft.
-          onClear={
-            draftId
-              ? () => {
-                  drafts.remove(draftId)
-                  onCleared()
-                }
-              : undefined
-          }
+          onClear={deleteDraft}
+          locked={job !== undefined}
         />
-        <DraftRepos
-          selection={setup}
-          reposSuggested={!isUserSet(setup, "repos")}
-          worktreesSuggested={!isUserSet(setup, "worktrees")}
-          onRepoIdsChange={(repoIds) =>
-            change((current) => setByUser(current, "repos", { repoIds }))
-          }
-          onWorktreesChange={(worktrees) =>
-            change((current) => setByUser(current, "worktrees", { worktrees }))
-          }
-        />
-        <DraftTags
-          tags={setup.tags}
-          suggested={!isUserSet(setup, "tags")}
-          onChange={(tags) =>
-            change((current) => setByUser(current, "tags", { tags }))
-          }
-        />
-        {organizer.failure ? (
-          <OrganizerNotice reason={organizer.failure.reason} />
-        ) : null}
-        <MessageComposer
-          autoFocus
-          initial={{
-            text: saved?.text ?? "",
-            attachments: saved?.attachments ?? [],
-          }}
-          placeholder={
-            !connection || !providers
-              ? "Connecting to the local server…"
-              : !model
-                ? "No agent is ready. Check that Claude is installed."
-                : "What should we work on?"
-          }
-          disabled={!connection || !model || job !== undefined}
-          mentions={mentions}
-          // Clicked without a label, it waits on preparation as it sends.
-          sendLabel={setup.label?.trim() ? "Launch" : "Prepare"}
-          sendIcon={setup.label?.trim() ? undefined : PenLine}
-          sendingLabel="Preparing"
-          trailingControls={
-            <>
-              <AccessPicker
-                levels={levels}
-                value={access}
-                onChange={(level: Access) => {
-                  setPickedAccess(level)
-                  saveEdit({ access: level })
-                }}
-              />
-              <ModelPicker
-                options={options}
-                value={model}
-                customized={modelCustomized}
-                onChange={(choice: ModelChoice) =>
-                  change((current) =>
-                    setByUser(current, "model", { model: choice })
-                  )
-                }
-              />
-            </>
-          }
-          onEdit={(edit) => {
-            setText(edit.text)
-            saveEdit(edit)
-          }}
-          onSend={async (text, attachments) => {
-            if (!connection || !model || id.current === null) return false
+        {/* Locked while it's kicked off: a fieldset disables every control in it. */}
+        <fieldset
+          disabled={job !== undefined}
+          className="flex min-w-0 flex-col gap-4"
+        >
+          <DraftRepos
+            selection={setup}
+            reposSuggested={!isUserSet(setup, "repos")}
+            worktreesSuggested={!isUserSet(setup, "worktrees")}
+            onRepoIdsChange={(repoIds) =>
+              change((current) => setByUser(current, "repos", { repoIds }))
+            }
+            onWorktreesChange={(worktrees) =>
+              change((current) =>
+                setByUser(current, "worktrees", { worktrees })
+              )
+            }
+          />
+          <DraftTags
+            tags={setup.tags}
+            suggested={!isUserSet(setup, "tags")}
+            onChange={(tags) =>
+              change((current) => setByUser(current, "tags", { tags }))
+            }
+          />
+          {organizer.failure ? (
+            <OrganizerNotice reason={organizer.failure.reason} />
+          ) : null}
+          <MessageComposer
+            autoFocus
+            initial={{
+              text: saved?.text ?? "",
+              attachments: saved?.attachments ?? [],
+            }}
+            placeholder={
+              !connection || !providers
+                ? "Connecting to the local server…"
+                : !model
+                  ? "No agent is ready. Check that Claude is installed."
+                  : "What should we work on?"
+            }
+            disabled={!connection || !model || job !== undefined}
+            mentions={mentions}
+            // Clicked without a label, it waits on preparation as it sends.
+            sendLabel={setup.label?.trim() ? "Launch" : "Prepare"}
+            sendIcon={setup.label?.trim() ? undefined : PenLine}
+            sendingLabel="Preparing"
+            trailingControls={
+              <>
+                <AccessPicker
+                  levels={levels}
+                  value={access}
+                  onChange={(level: Access) => {
+                    setPickedAccess(level)
+                    saveEdit({ access: level })
+                  }}
+                />
+                <ModelPicker
+                  options={options}
+                  value={model}
+                  customized={modelCustomized}
+                  onChange={(choice: ModelChoice) =>
+                    change((current) =>
+                      setByUser(current, "model", { model: choice })
+                    )
+                  }
+                />
+              </>
+            }
+            onEdit={(edit) => {
+              setText(edit.text)
+              saveEdit(edit)
+            }}
+            onSend={async (text, attachments) => {
+              if (!connection || !model || id.current === null) return false
 
-            // The draft keeps what was typed until its session starts.
-            flush()
+              // The draft keeps what was typed until its session starts.
+              flush()
 
-            // "Prepare": wait for preparation to pick a label, which turns
-            // the button into "Launch"; ask for one if it can't.
-            if (!current().label?.trim()) {
-              await organizer.settle()
-
+              // "Prepare": wait for preparation to pick a label, which turns
+              // the button into "Launch"; ask for one if it can't.
               if (!current().label?.trim()) {
-                setLabelMissing(true)
-                labelRef.current?.focus()
+                await organizer.settle()
+
+                if (!current().label?.trim()) {
+                  setLabelMissing(true)
+                  labelRef.current?.focus()
+                }
+
+                return false
               }
 
+              kickOffWith(current().label!.trim(), { text, attachments })
+
               return false
-            }
-
-            kickOffWith(current().label!.trim(), { text, attachments })
-
-            return false
-          }}
-        />
-        <DraftFootnotes />
-        {showSaveDefaults ? (
-          <SaveDefaultsBanner
-            onSave={() => {
-              if (model) setLastModel(model)
-              setLastAccess(access)
             }}
           />
-        ) : null}
-      </fieldset>
-      {key && job ? (
+          <DraftFootnotes />
+          {showSaveDefaults ? (
+            <SaveDefaultsBanner
+              onSave={() => {
+                if (model) setLastModel(model)
+                setLastAccess(access)
+              }}
+            />
+          ) : null}
+        </fieldset>
+      </div>
+      {key && job && deleteDraft ? (
         <SetupJobCard
           job={job}
           onCancel={() => kickoffs.cancel(key)}
+          onDelete={deleteDraft}
           onEdit={() => dismiss(key)}
           onRetry={() => kickoffs.kickOff(key, job.input)}
         />

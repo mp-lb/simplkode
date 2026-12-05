@@ -18,16 +18,18 @@ const titles: Record<SetupJob["phase"], string> = {
 /**
  * A kick-off's progress under the draft: each step with its status and
  * output. While it runs it can be cancelled; once it fails, the draft can
- * be edited or the kick-off tried again.
+ * be deleted, edited or the kick-off tried again.
  */
 export function SetupJobCard({
   job,
   onCancel,
+  onDelete,
   onEdit,
   onRetry,
 }: {
   job: SetupJob
   onCancel: () => void
+  onDelete: () => void
   onEdit: () => void
   onRetry: () => void
 }) {
@@ -60,6 +62,9 @@ export function SetupJobCard({
             </Button>
           ) : (
             <>
+              <Button type="button" variant="destructive" onClick={onDelete}>
+                Delete draft
+              </Button>
               <Button type="button" variant="outline" onClick={onEdit}>
                 Edit
               </Button>
