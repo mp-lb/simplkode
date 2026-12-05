@@ -266,3 +266,75 @@ describe("SessionSidebar needs attention hold", () => {
     expect(attentionIds()).toEqual(["attn-2", "attn-3"])
   })
 })
+
+describe("SessionSidebar collapsing the selected chat's section", () => {
+  beforeEach(() => {
+    localStorage.clear()
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    })
+
+    globalThis.ResizeObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+  })
+
+  afterEach(() => {
+    cleanup()
+    vi.restoreAllMocks()
+  })
+
+  const pressModL = () =>
+    act(async () => {
+      fireEvent.keyDown(document, { key: "l", code: "KeyL", ctrlKey: true })
+    })
+
+  const idleHeading = () =>
+    screen.getByRole("button", { name: /^Idle/ })
+
+  it("undoes a collapse by click with mod+l", async () => {
+    renderSidebar()
+
+    await act(async () => {
+      fireEvent.click(screen.getByText("Work chat"))
+    })
+
+    await act(async () => {
+      fireEvent.click(idleHeading())
+    })
+
+    expect(selectedRowId()).toBe(null)
+    expect(screen.queryByText("Work chat")).toBeNull()
+
+    await pressModL()
+
+    expect(selectedRowId()).toBe("work-1")
+  })
+
+  it("toggles the section with mod+l", async () => {
+    renderSidebar()
+
+    await act(async () => {
+      fireEvent.click(screen.getByText("Work chat"))
+    })
+
+    await pressModL()
+    expect(selectedRowId()).toBe(null)
+    expect(screen.queryByText("Work chat")).toBeNull()
+
+    await pressModL()
+    expect(selectedRowId()).toBe("work-1")
+  })
+})

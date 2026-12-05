@@ -88,7 +88,8 @@ const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
  * sections, mod+l collapses the selected chat's section (and opens it again), and mod+e archives the selected chat (or deletes the selected draft). The
  * keys skip collapsed sections, so a long one like Archived never opens by
  * accident; collapsing the selected chat's section deselects it, for a new
- * chat. A scheduled draft waits in Scheduled, and moves to Drafts once
+ * chat, and the next mod+l undoes that, however it was collapsed. A
+ * scheduled draft waits in Scheduled, and moves to Drafts once
  * it's due, until it's launched.
  */
 export function SessionSidebar({
@@ -287,25 +288,24 @@ export function SessionSidebar({
     onSelect(sessionId)
   }
 
-  // Collapsing the section that holds the selected chat closes it for real:
-  // the chat is deselected, leaving a new chat, so nothing holds it open.
-  const toggleSection = (id: SectionId) => {
-    if (id !== selectedSection) return toggle(id)
-    setCollapsed(id, true)
-    select(null)
-  }
-
-  // The section the shortcut last collapsed, and the chat it deselected, so
-  // the next press opens it again and goes back to that chat.
+  // The section last collapsed out from under the selected chat, and the
+  // chat it deselected, so mod+l opens it again and goes back to that chat.
   const lastCollapsed = useRef<{ section: SectionId; chat: string } | null>(
     null
   )
 
+  // Collapsing the section that holds the selected chat closes it for real:
+  // the chat is deselected, leaving a new chat, so nothing holds it open.
+  // By click or by mod+l, the next mod+l undoes it.
+  const toggleSection = (id: SectionId) => {
+    if (id !== selectedSection || !selected) return toggle(id)
+    lastCollapsed.current = { section: id, chat: selected }
+    setCollapsed(id, true)
+    select(null)
+  }
+
   const toggleCurrentSection = () => {
-    if (selectedSection && selected) {
-      lastCollapsed.current = { section: selectedSection, chat: selected }
-      return toggleSection(selectedSection)
-    }
+    if (selectedSection) return toggleSection(selectedSection)
 
     const last = lastCollapsed.current
     if (!last) return
