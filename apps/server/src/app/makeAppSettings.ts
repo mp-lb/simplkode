@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import {
   AppSettings,
+  DEFAULT_INTEGRATION_SETTINGS,
   DEFAULT_ORGANIZER_INSTRUCTIONS,
   DEFAULT_REPOS_FOLDER,
 } from "@mp-lb/simplcode-app";
@@ -26,6 +27,7 @@ export const makeAppSettings = Effect.gen(function* () {
     reposFolder: DEFAULT_REPOS_FOLDER,
     worktreesFolder: join(dataDir, "worktrees"),
     organizerInstructions: DEFAULT_ORGANIZER_INSTRUCTIONS,
+    integrations: DEFAULT_INTEGRATION_SETTINGS,
   };
 
   const rows = yield* sql<{ readonly settingsJson: string }>`

@@ -20,6 +20,7 @@ import { useTranscript } from "./data/useTranscript"
 import { PendingRequestCard } from "./requests/PendingRequestCard"
 import { NativeSubagentBar } from "./subagents/NativeSubagentBar"
 import { useRespond } from "./useRespond"
+import { SessionZapper } from "./zapper/SessionZapper"
 
 type SessionViewProps = {
   id: SessionId
@@ -77,7 +78,10 @@ export function SessionView({
           </div>
           {/* Labels are for top-level sessions, not subagents. */}
           {transcript?.session.parentId === null ? (
-            <SessionActions id={id} />
+            <>
+              <SessionZapper id={id} />
+              <SessionActions id={id} />
+            </>
           ) : null}
           <SessionOverflowMenu id={id} />
           {headerEnd}

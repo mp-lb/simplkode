@@ -20,6 +20,10 @@ export { IntegrationAction } from "./IntegrationAction.ts";
 export { IntegrationEvent } from "./IntegrationEvent.ts";
 export { IntegrationId } from "./IntegrationId.ts";
 export { IntegrationOffer } from "./IntegrationOffer.ts";
+export {
+  DEFAULT_INTEGRATION_SETTINGS,
+  IntegrationSettings,
+} from "./IntegrationSettings.ts";
 export { makeAppClient, type AppClient } from "./makeAppClient.ts";
 export { Draft, DraftAttachment, DraftContent } from "./Draft.ts";
 export { DraftField } from "./DraftField.ts";
@@ -56,3 +60,9 @@ export { tagPattern } from "./tagPattern.ts";
 export { UtcTimestamp } from "./UtcTimestamp.ts";
 export { Worktree } from "./Worktree.ts";
 export { WorktreeError } from "./WorktreeError.ts";
+export { ZapperAction } from "./ZapperAction.ts";
+export { ZapperError } from "./ZapperError.ts";
+export { ZapperLink } from "./ZapperLink.ts";
+export { ZapperRepoOverview } from "./ZapperRepoOverview.ts";
+export { ZapperService } from "./ZapperService.ts";
+export { ZapperTask, ZapperTaskParam } from "./ZapperTask.ts";

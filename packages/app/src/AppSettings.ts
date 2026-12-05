@@ -1,6 +1,10 @@
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { DEFAULT_ORGANIZER_INSTRUCTIONS } from "./defaultOrganizerInstructions.ts";
+import {
+  DEFAULT_INTEGRATION_SETTINGS,
+  IntegrationSettings,
+} from "./IntegrationSettings.ts";
 
 /** Where repos live until the user picks somewhere else. `~` is the home folder on every OS. */
 export const DEFAULT_REPOS_FOLDER = "~/Work";
@@ -32,6 +36,10 @@ export const AppSettings = Schema.Struct({
     Schema.isMaxLength(ORGANIZER_INSTRUCTIONS_MAX_LENGTH),
   ).pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_ORGANIZER_INSTRUCTIONS)),
+  ),
+  /** Optional integrations that the user explicitly turns on. */
+  integrations: IntegrationSettings.pipe(
+    Schema.withDecodingDefault(Effect.succeed(DEFAULT_INTEGRATION_SETTINGS)),
   ),
 });
 export type AppSettings = typeof AppSettings.Type;

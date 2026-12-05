@@ -382,6 +382,9 @@ importers:
       '@mp-lb/simplcode-system':
         specifier: workspace:*
         version: link:../../packages/system
+      '@mp-lb/zapper-sdk':
+        specifier: 0.20.5
+        version: 0.20.5
       character-entities:
         specifier: 2.0.2
         version: 2.0.2
@@ -1928,6 +1931,10 @@ packages:
   '@mp-lb/monolith-mapper@0.1.2':
     resolution: {integrity: sha512-AyjdojmS6Iqt+9ao2L4M+r8/2m4N75FTvB7fWFTIN5zwe/Iqe7q1n1wnjkvBrxBLiMubWkPEDQvZG0yBAaKWaQ==}
     hasBin: true
+
+  '@mp-lb/zapper-sdk@0.20.5':
+    resolution: {integrity: sha512-MUiv4306LU47fzh470dsDSluZJvrpWg8Rv5clJOuLkZTOj9nKaiDYxjpn1KdpOc6HlLpXZUjnIoSwiKOcchRUg==}
+    engines: {node: '>=18.0.0'}
 
   '@napi-rs/wasm-runtime@1.2.6':
     resolution: {integrity: sha512-mRyDmEw9/fCDXCGfL1sbgIw/GUK0PVxRW4YwgPN61F3LQ+fSyoBFarJVzgGyhF6kRzEQZ0FejDqm4WLXSeqQmw==}
@@ -4431,6 +4438,10 @@ packages:
     resolution: {integrity: sha512-zIHwmZPRshsCdpMDyVsqGmgyP0yT8GAgXUnkdAoJisxvf33k7yO6OuoKmcTGuXPWSsm8Oh88nZicRLA9Y0rUeA==}
     engines: {node: '>=12'}
 
+  dotenv-expand@12.0.3:
+    resolution: {integrity: sha512-uc47g4b+4k/M/SeaW1y4OApx+mtLWl92l5LMPP0GNXctZqELk+YGgOPIIC5elYmUH4OuoK3JLhuRUYegeySiFA==}
+    engines: {node: '>=12'}
+
   dotenv@16.6.1:
     resolution: {integrity: sha512-uBq4egWHTcTt33a72vpSG0z3HnPuIl6NqYcTrKEg2azoEyl2hpW0zqlxysq2pK9HlDIHyHyakeYaYnSAwd8bow==}
     engines: {node: '>=12'}
@@ -5914,6 +5925,10 @@ packages:
 
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
+
+  mustache@4.2.0:
+    resolution: {integrity: sha512-71ippSywq5Yb7/tVYyGbkBggbU8H3u5Rz56fH60jGFgr8uHwxs+aSKeqmluIVzM0m0kB7xQjKS6qPfd0b2ZoqQ==}
+    hasBin: true
 
   mz@2.7.0:
     resolution: {integrity: sha512-z81GNO7nnYMEhrGh9LeymoE4+Yr0Wn5McHIZMK5cfQCl+NDX08sCZgUc9/6MHni9IWuFLm1Z3HTCXu2z9fN62Q==}
@@ -8673,6 +8688,15 @@ snapshots:
       yaml: 2.9.1
       zod: 4.4.3
 
+  '@mp-lb/zapper-sdk@0.20.5':
+    dependencies:
+      dotenv: 17.4.2
+      dotenv-expand: 12.0.3
+      enquirer: 2.4.1
+      mustache: 4.2.0
+      yaml: 2.9.0
+      zod: 4.4.3
+
   '@napi-rs/wasm-runtime@1.2.6(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.2)':
     dependencies:
       '@emnapi/core': 1.11.2
@@ -11040,6 +11064,10 @@ snapshots:
     dependencies:
       dotenv: 16.6.1
 
+  dotenv-expand@12.0.3:
+    dependencies:
+      dotenv: 16.6.1
+
   dotenv@16.6.1: {}
 
   dotenv@17.4.2: {}
@@ -12971,6 +12999,8 @@ snapshots:
       ufo: 1.6.4
 
   ms@2.1.3: {}
+
+  mustache@4.2.0: {}
 
   mz@2.7.0:
     dependencies:

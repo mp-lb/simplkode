@@ -1,10 +1,13 @@
 # Integrations
 
-The integration center is where you install and connect what Simplcode works with, so nobody is left wondering how to get Google's agent working. For now every integration is an agent provider (Claude Code, OpenCode, Antigravity): the center installs its CLI, signs you in and out, and tests that chats can start with it.
+The integration center is where you install and connect what Simplcode works with, and turn on optional integrations. It is split into two sections:
+
+- **Agents**: coding agent providers (Claude Code, OpenCode, Antigravity) — installs their CLIs, signs you in and out, and tests that chats can start with them.
+- **Other integrations**: optional integrations that are off by default and explicitly enabled via a toggle in `AppSettings.integrations` (starting with Zapper).
 
 ## In the app
 
-The toolbar's integrations button (next to repos) or `mod+shift+,` opens the integration center (`apps/renderer/src/integrations/`), a full-size dialog with one card per integration: its logo, name and description, a status badge (Ready, Not installed, Not signed in or Not ready), its version, what's wrong when it isn't ready, and what's offered now as buttons, the next step first. The setup wizard's first step, **Coding agents**, shows the same cards, and the model picker has a **Set up agents…** item that opens the center (even when no agent is ready, so the picker is never a dead end).
+The toolbar's integrations button (next to repos) or `mod+shift+,` opens the integration center (`apps/renderer/src/integrations/`), a full-size dialog with an **Agents** section and an **Other integrations** section. The **Agents** grid shows one card per provider: its logo, name and description, a status badge (Ready, Not installed, Not signed in or Not ready), its version, what's wrong when it isn't ready, and what's offered now as buttons, the next step first. The setup wizard's first step, **Coding agents**, shows only the agent cards, and the model picker has a **Set up agents…** item that opens the center (even when no agent is ready, so the picker is never a dead end).
 
 Running an action shows its progress on the card, with a Stop button. Anything it needs from the user appears there too: the page it opened in the browser (with a link in case it didn't open), the command it opened a terminal for (with a copy button, or as the command to run when no terminal could be opened), a field for a code, and the command output, folded away. When it ends, the card says how it went until dismissed. Runs are kept outside the dialogs (`integrationRunsAtom.ts`, `useIntegrationRun.ts`), so closing the center doesn't stop one, and the wizard shows the same runs.
 
@@ -61,3 +64,17 @@ Engine types stay inside `apps/server/src/sessions` ([the three layers](../../AG
 - `signInProvider` and `signOutProvider`: the engine's own sign-in (`ProviderAuthService`), which opens the sign-in page and asks for anything it needs back.
 
 Antigravity is only ever used as a coding agent (see [its page](providers/antigravity.md#used-only-as-a-coding-agent)); testing it sends no prompt.
+
+## Zapper
+
+Zapper is an optional integration (`AppSettings.integrations.zapper`, off by default) enabled from the **Other integrations** section of the integration center.
+
+When enabled, a chat's header (`apps/renderer/src/sessions/zapper/SessionZapper.tsx`) checks the chat's linked repos through `zapperOverview`. If at least one repo's working folder (its worktree if the chat uses one, otherwise its checkout) has a `zap.yaml` or `zap.yml`, a lightning-bolt button appears in the chat header. Clicking it opens a dropdown with one tile per Zapper repo (running service status, start/stop toggle, searchable tasks menu, links menu, and a **More** button that opens the full Services & Tasks modal).
+
+On the server (`apps/server/src/app/zapper/`), the calls are scoped to each session's linked repos and use `@mp-lb/zapper-sdk`:
+
+| Call             | What it does                                                                                             |
+| ---------------- | -------------------------------------------------------------------------------------------------------- |
+| `zapperOverview` | Reads service status, links and tasks for each repo in a session that has a zap file (empty when off).   |
+| `zapperCommand`  | Runs `up`, `down`, `restart` or `task` (with validated service/task targets and params) in one repo.     |
+| `zapperOpenLink` | Verifies the URL belongs to that repo's Zapper links (`http:`/`https:`) and opens it via `openUrl`.      |

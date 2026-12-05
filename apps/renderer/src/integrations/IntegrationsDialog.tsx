@@ -8,10 +8,11 @@ import {
 } from "@/components/ui/dialog"
 import { openDialogAtom } from "../toolbar/openDialogAtom"
 import { IntegrationList } from "./IntegrationList"
+import { OptionalIntegrations } from "./OptionalIntegrations"
 
 /**
- * The integration center: installs, signs in to and tests what Simplcode
- * works with. For now, the coding agents it runs.
+ * The integration center: installs, signs in to and tests coding agents, and
+ * lets the user turn optional integrations on or off.
  */
 export function IntegrationsDialog() {
   const [open, setOpen] = useAtom(openDialogAtom)
@@ -25,11 +26,36 @@ export function IntegrationsDialog() {
         <DialogHeader>
           <DialogTitle>Integrations</DialogTitle>
           <DialogDescription>
-            Install and sign in to the coding agents Simplcode runs. Steps that
-            need you open a terminal or your browser.
+            Install and sign in to coding agents, and turn on optional
+            integrations. Steps that need you open a terminal or your browser.
           </DialogDescription>
         </DialogHeader>
-        <IntegrationList />
+        <div className="flex flex-col gap-6">
+          <section
+            aria-labelledby="integrations-agents-heading"
+            className="flex flex-col gap-3"
+          >
+            <h3
+              id="integrations-agents-heading"
+              className="text-xs font-medium text-muted-foreground"
+            >
+              Agents
+            </h3>
+            <IntegrationList />
+          </section>
+          <section
+            aria-labelledby="integrations-other-heading"
+            className="flex flex-col gap-3"
+          >
+            <h3
+              id="integrations-other-heading"
+              className="text-xs font-medium text-muted-foreground"
+            >
+              Other integrations
+            </h3>
+            <OptionalIntegrations />
+          </section>
+        </div>
       </DialogContent>
     </Dialog>
   )

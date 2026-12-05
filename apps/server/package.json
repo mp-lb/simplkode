@@ -37,6 +37,7 @@
     "@mp-lb/simplcode-sessions": "workspace:*",
     "@mp-lb/simplcode-shared": "workspace:*",
     "@mp-lb/simplcode-system": "workspace:*",
+    "@mp-lb/zapper-sdk": "0.20.5",
     "character-entities": "2.0.2",
     "effect": "4.1.5",
     "saxes": "6.0.0",

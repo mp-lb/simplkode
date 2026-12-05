@@ -14,6 +14,7 @@ import type { PinnedTagsStore } from "./makePinnedTags.ts";
 import type { ReposStore } from "./repos/makeRepos.ts";
 import { readRepoConfig } from "./repos/readRepoConfig.ts";
 import { worktreeHandlers } from "./worktrees/worktreeHandlers.ts";
+import { zapperHandlers } from "./zapper/zapperHandlers.ts";
 import { organizeDraft } from "./organizer/organizeDraft.ts";
 import type { OrganizerSessions } from "./organizer/OrganizerSessions.ts";
 import { prepareSessionRepos } from "./sessionRepos/prepareSessionRepos.ts";
@@ -99,6 +100,7 @@ export const appHandlers = (deps: {
     saveSettings: ({ settings }) => deps.settings.save(settings),
     ...worktreeHandlers(deps),
     ...integrationHandlers(deps.integrations),
+    ...zapperHandlers(deps),
     repos: () => deps.repos.changes,
     createRepo: ({ content }) => deps.repos.create(content),
     updateRepo: ({ id, content }) => deps.repos.update(id, content),

@@ -23,6 +23,9 @@ import { SetupEvent } from "./SetupEvent.ts";
 import { T3Chat } from "./T3Chat.ts";
 import { Worktree } from "./Worktree.ts";
 import { WorktreeError } from "./WorktreeError.ts";
+import { ZapperAction } from "./ZapperAction.ts";
+import { ZapperError } from "./ZapperError.ts";
+import { ZapperRepoOverview } from "./ZapperRepoOverview.ts";
 import { Tag } from "./Tag.ts";
 import { UtcTimestamp } from "./UtcTimestamp.ts";
 
@@ -297,5 +300,33 @@ export const AppRpcs = RpcGroup.make(
       limit: Schema.optional(Schema.Number),
     },
     success: Schema.Array(FileMatch),
+  }),
+  /**
+   * Zapper status, links and tasks for each repo in `sessionId` that has a
+   * `zap.yaml` (or `zap.yml`). Empty when the Zapper integration is off.
+   */
+  Rpc.make("zapperOverview", {
+    payload: { sessionId: SessionId },
+    success: Schema.Array(ZapperRepoOverview),
+  }),
+  /** Runs a Zapper service action or task in one of `sessionId`'s repos. */
+  Rpc.make("zapperCommand", {
+    payload: {
+      sessionId: SessionId,
+      repoId: RepoId,
+      action: ZapperAction,
+      target: Schema.optional(Schema.String),
+      params: Schema.optional(Schema.Record(Schema.String, Schema.String)),
+    },
+    error: ZapperError,
+  }),
+  /** Opens one of a session repo's Zapper links in the system's browser. */
+  Rpc.make("zapperOpenLink", {
+    payload: {
+      sessionId: SessionId,
+      repoId: RepoId,
+      url: Schema.NonEmptyString,
+    },
+    error: ZapperError,
   }),
 );
