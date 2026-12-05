@@ -18,6 +18,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { Separator } from "@/components/ui/separator"
 import {
   Tooltip,
   TooltipContent,
@@ -25,15 +26,17 @@ import {
 } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 import { useSessionZapper } from "./useSessionZapper"
+import { ZapRepoBar } from "./ZapRepoBar"
 import { ZapRepoDialog } from "./ZapRepoDialog"
 import { ZapRepoTile } from "./ZapRepoTile"
 import { ZapTaskForm } from "./ZapTaskForm"
 import { zapSummary } from "./zapSummary"
 
 /**
- * Lightning-bolt button in the session header when Zapper is enabled and at
- * least one of the chat's repos has a zap file. Opens a dropdown with a tile
- * per Zapper repo, each able to open the full Zapper modal.
+ * Zapper controls in the session header when Zapper is enabled and at least
+ * one of the chat's repos has a zap file. With one Zapper repo its bar sits
+ * straight in the header after a divider; with more, a lightning-bolt button
+ * opens a dropdown with a tile per repo. Either can open the full Zapper modal.
  */
 export function SessionZapper({ id }: { id: SessionId }) {
   const zapper = useSessionZapper(id)
@@ -114,81 +117,109 @@ export function SessionZapper({ id }: { id: SessionId }) {
     if (!result.ok) setTileError(overview.repoId, result.message)
   }
 
+  const openModal = (repoId: RepoId) => {
+    setOpen(false)
+    setModalRepoId(repoId)
+  }
+
+  const [single] = zapper.overviews
+
   return (
     <>
-      <Popover
-        open={open}
-        onOpenChange={(next) => {
-          setOpen(next)
-          if (next) void zapper.refresh()
-        }}
-      >
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <PopoverTrigger
-                render={
-                  <Button
-                    size="icon-sm"
-                    variant="ghost"
-                    aria-label="Zapper"
-                    className="relative"
-                  />
-                }
-              />
+      {zapper.overviews.length === 1 && single ? (
+        <>
+          <Separator
+            orientation="vertical"
+            className="data-vertical:h-5 data-vertical:self-center"
+          />
+          <ZapRepoBar
+            overview={single}
+            boxed={false}
+            busy={zapper.busyRepoIds.has(single.repoId)}
+            error={tileErrors[single.repoId] ?? null}
+            isTaskRunning={(taskName) =>
+              zapper.isTaskRunning(single.repoId, taskName)
             }
-          >
-            <Zap />
-            {totalRunning > 0 || totalPending > 0 ? (
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "absolute top-1 right-1 size-1.5 rounded-full",
-                  totalRunning > 0 ? "bg-emerald-500" : "bg-amber-500"
-                )}
-              />
-            ) : null}
-          </TooltipTrigger>
-          <TooltipContent side="bottom">
-            {totalRunning > 0 ? `Zapper (${totalRunning} running)` : "Zapper"}
-          </TooltipContent>
-        </Tooltip>
-        <PopoverContent align="end" className="w-80">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-medium">Zapper</span>
-            <Button
-              size="icon-xs"
-              variant="ghost"
-              aria-label="Refresh Zapper status"
-              title="Refresh"
-              disabled={zapper.refreshing}
-              onClick={() => void zapper.refresh()}
+            onToggle={() => void handleToggle(single)}
+            onSelectTask={(task) => handleSelectTask(single, task)}
+            onOpenLink={(link) => void handleOpenLink(single, link.url)}
+            onMore={() => openModal(single.repoId)}
+          />
+        </>
+      ) : (
+        <Popover
+          open={open}
+          onOpenChange={(next) => {
+            setOpen(next)
+            if (next) void zapper.refresh()
+          }}
+        >
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <PopoverTrigger
+                  render={
+                    <Button
+                      size="icon-sm"
+                      variant="ghost"
+                      aria-label="Zapper"
+                      className="relative"
+                    />
+                  }
+                />
+              }
             >
-              <RefreshCw className={cn(zapper.refreshing && "animate-spin")} />
-            </Button>
-          </div>
-          <div className="flex flex-col gap-3">
-            {zapper.overviews.map((overview) => (
-              <ZapRepoTile
-                key={overview.repoId}
-                overview={overview}
-                busy={zapper.busyRepoIds.has(overview.repoId)}
-                error={tileErrors[overview.repoId] ?? null}
-                isTaskRunning={(taskName) =>
-                  zapper.isTaskRunning(overview.repoId, taskName)
-                }
-                onToggle={() => void handleToggle(overview)}
-                onSelectTask={(task) => handleSelectTask(overview, task)}
-                onOpenLink={(link) => void handleOpenLink(overview, link.url)}
-                onMore={() => {
-                  setOpen(false)
-                  setModalRepoId(overview.repoId)
-                }}
-              />
-            ))}
-          </div>
-        </PopoverContent>
-      </Popover>
+              <Zap />
+              {totalRunning > 0 || totalPending > 0 ? (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute top-1 right-1 size-1.5 rounded-full",
+                    totalRunning > 0 ? "bg-emerald-500" : "bg-amber-500"
+                  )}
+                />
+              ) : null}
+            </TooltipTrigger>
+            <TooltipContent side="bottom">
+              {totalRunning > 0 ? `Zapper (${totalRunning} running)` : "Zapper"}
+            </TooltipContent>
+          </Tooltip>
+          <PopoverContent align="end" className="w-80">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-medium">Zapper</span>
+              <Button
+                size="icon-xs"
+                variant="ghost"
+                aria-label="Refresh Zapper status"
+                title="Refresh"
+                disabled={zapper.refreshing}
+                onClick={() => void zapper.refresh()}
+              >
+                <RefreshCw
+                  className={cn(zapper.refreshing && "animate-spin")}
+                />
+              </Button>
+            </div>
+            <div className="flex flex-col gap-3">
+              {zapper.overviews.map((overview) => (
+                <ZapRepoTile
+                  key={overview.repoId}
+                  overview={overview}
+                  busy={zapper.busyRepoIds.has(overview.repoId)}
+                  error={tileErrors[overview.repoId] ?? null}
+                  isTaskRunning={(taskName) =>
+                    zapper.isTaskRunning(overview.repoId, taskName)
+                  }
+                  onToggle={() => void handleToggle(overview)}
+                  onSelectTask={(task) => handleSelectTask(overview, task)}
+                  onOpenLink={(link) => void handleOpenLink(overview, link.url)}
+                  onMore={() => openModal(overview.repoId)}
+                />
+              ))}
+            </div>
+          </PopoverContent>
+        </Popover>
+      )}
       <ZapRepoDialog
         overview={modalOverview}
         busy={

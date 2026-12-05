@@ -69,7 +69,7 @@ Antigravity is only ever used as a coding agent (see [its page](providers/antigr
 
 Zapper is an optional integration (`AppSettings.integrations.zapper`, off by default) enabled from the **Other integrations** section of the integration center.
 
-When enabled, a chat's header (`apps/renderer/src/sessions/zapper/SessionZapper.tsx`) checks the chat's linked repos through `zapperOverview`. If at least one repo's working folder (its worktree if the chat uses one, otherwise its checkout) has a `zap.yaml` or `zap.yml`, a lightning-bolt button appears in the chat header. Clicking it opens a dropdown with one tile per Zapper repo (running service status, start/stop toggle, searchable tasks menu, links menu, and a **More** button that opens the full Services & Tasks modal).
+When enabled, a chat's header (`apps/renderer/src/sessions/zapper/SessionZapper.tsx`) checks the chat's linked repos through `zapperOverview`. If at least one repo's working folder (its worktree if the chat uses one, otherwise its checkout) has a `zap.yaml` or `zap.yml`, Zapper controls appear in the chat header: running service status, start/stop toggle, searchable tasks menu, links menu, and a **More** button that opens the full Services & Tasks modal. With one Zapper repo, that bar sits straight in the header after a divider. With more, a lightning-bolt button opens a dropdown with one tile of those controls per repo.
 
 On the server (`apps/server/src/app/zapper/`), the calls are scoped to each session's linked repos and use `@mp-lb/zapper-sdk`:
 

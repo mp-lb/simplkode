@@ -189,4 +189,37 @@ describe("SessionZapper", () => {
       })
     )
   })
+
+  it("puts the bar straight in the header when only one repo has Zapper", async () => {
+    const { zapperCommand } = renderZapper({
+      enabled: true,
+      overviews: [overviewsFixture[1]!],
+    })
+
+    const start = await screen.findByRole("button", {
+      name: "Start backend Zapper services",
+    })
+
+    expect(
+      screen.queryByRole("button", { name: "Zapper" })
+    ).not.toBeInTheDocument()
+
+    expect(screen.getByText("Not running")).toBeInTheDocument()
+
+    fireEvent.click(start)
+    await waitFor(() =>
+      expect(zapperCommand).toHaveBeenCalledWith({
+        sessionId,
+        repoId: repoB.id,
+        action: "up",
+        target: undefined,
+        params: undefined,
+      })
+    )
+
+    fireEvent.click(screen.getByRole("button", { name: "More" }))
+    expect(
+      await screen.findByRole("heading", { name: "Zapper · backend" })
+    ).toBeInTheDocument()
+  })
 })

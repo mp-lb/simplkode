@@ -17,10 +17,12 @@ import { ZapTaskCommandItem } from "./ZapTaskCommandItem"
 /** Searchable popover menu of a repo's Zapper tasks. */
 export function ZapTasksMenu({
   tasks,
+  buttonClassName,
   isRunning,
   onSelectTask,
 }: {
   tasks: ReadonlyArray<ZapperTask>
+  buttonClassName: string
   isRunning: (taskName: string) => boolean
   onSelectTask: (task: ZapperTask) => void
 }) {
@@ -35,7 +37,7 @@ export function ZapTasksMenu({
         render={
           <button
             type="button"
-            className="grid size-6 shrink-0 place-items-center text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            className={buttonClassName}
             aria-label="Zapper tasks"
             title={
               runningCount > 0
