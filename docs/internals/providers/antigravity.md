@@ -88,7 +88,7 @@ Token totals are summed from `agy`'s SQLite conversation databases. Quota and ra
 
 ## Instructions
 
-Simplcode's runtime note travels in the prompt: on the first message and whenever it changes, and again after a compaction. When `agy` advertises HTTP MCP support, each session also receives Simplcode's `/mcp` tool server as the `simplcode` HTTP MCP server (pre-approved outside read-only sandboxes), and its guidance (`packages/provider-core/src/server/orchestrationInstructions.ts`) joins the prompt instructions. Antigravity's system-prompt append is plumbed but unused. Compaction sends `/compact` when `agy` supports it.
+Simplcode's runtime note travels in the prompt: on the first message and whenever it changes, and again after a compaction. Each session also receives Simplcode's `/mcp` tool server as the `simplcode` HTTP MCP server (via `acceptsUnadvertisedHttpMcp: true`, since `agy` omits `mcpCapabilities` from `initialize` while still accepting HTTP MCP servers; pre-approved outside read-only sandboxes), and its guidance (`packages/provider-core/src/server/orchestrationInstructions.ts`) joins the prompt instructions. Antigravity's system-prompt append is plumbed but unused. Compaction sends `/compact` when `agy` supports it.
 
 ## Quirks
 

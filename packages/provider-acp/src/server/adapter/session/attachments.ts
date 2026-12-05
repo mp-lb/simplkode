@@ -128,7 +128,8 @@ export const makeAcpSessionAttachments = (
     const setup = yield* Ref.get(activeSessionSetup);
     const hasOrchestrationMcp =
       mcpSession !== undefined &&
-      setup?.initializeResult.agentCapabilities?.mcpCapabilities?.http === true;
+      (flavor.acceptsUnadvertisedHttpMcp === true ||
+        setup?.initializeResult.agentCapabilities?.mcpCapabilities?.http === true);
     const baseRuntimeInstructions = buildRuntimeInstructions({
       harness: flavor.runtimeHarness ?? driver,
       model: turnInput.modelSelection.model,

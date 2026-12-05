@@ -99,8 +99,10 @@ export const makeAcpRuntimeStartup = (
   ): ReadonlyArray<EffectAcpSchema.McpServer> => {
     const servers = options.mcpServers ?? [];
     // Stdio is the only transport every agent must accept; an agent that
-    // does not advertise http rejects the whole session over one entry.
-    return initializeResult.agentCapabilities?.mcpCapabilities?.http === true
+    // does not advertise http rejects the whole session over one entry
+    // unless its flavor opted in (`acceptsUnadvertisedHttpMcp`).
+    return initializeResult.agentCapabilities?.mcpCapabilities?.http === true ||
+      options.acceptsUnadvertisedHttpMcp === true
       ? servers
       : servers.filter((server) => !("type" in server) || server.type !== "http");
   };

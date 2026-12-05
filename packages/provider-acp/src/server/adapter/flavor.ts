@@ -137,6 +137,8 @@ export interface AcpAdapterFlavor {
   readonly driver: ProviderDriverKind;
   readonly capabilities: ProviderCapabilities;
   readonly supportsNativeGoals?: Effect.Effect<boolean>;
+  /** True for agents (such as Antigravity) that accept HTTP MCP servers without advertising `mcpCapabilities.http`. */
+  readonly acceptsUnadvertisedHttpMcp?: boolean;
   readonly clientCapabilitiesMeta?: NonNullable<
     EffectAcpSchema.InitializeRequest["clientCapabilities"]
   >["_meta"];

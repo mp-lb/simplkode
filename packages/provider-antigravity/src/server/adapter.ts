@@ -227,6 +227,8 @@ function makeAntigravityAcpAdapterFlavor(
     runtimeHarness: "Antigravity",
     capabilities: AntigravityProviderCapabilities,
     supportsNativeGoals: options.supportsNativeGoals ?? Effect.succeed(false),
+    // agy omits mcpCapabilities from initialize yet accepts HTTP MCP servers in session/new and session/resume.
+    acceptsUnadvertisedHttpMcp: true,
     makeRuntime,
     buildAttachmentPrompt: ({ text, attachments, resolveAttachmentPath, promptCapabilities }) =>
       buildAntigravityPrompt({

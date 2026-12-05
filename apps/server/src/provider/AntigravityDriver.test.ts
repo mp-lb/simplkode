@@ -977,28 +977,30 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
   );
 
   it.effect.skipIf(windowsHost)(
-    "drops HTTP MCP servers and omits tool instructions when the agent does not advertise HTTP MCP",
+    "still wires Simplcode's HTTP MCP server and instructions when agy omits mcpCapabilities",
     () =>
       Effect.gen(function* () {
         const h = yield* makeHarness();
         yield* h.refresh();
 
         const mcpSessions = yield* McpProviderSessions.McpProviderSessions;
-        const threadId = ThreadId.make("thread-antigravity-no-http-mcp");
+        const threadId = ThreadId.make("thread-antigravity-unadvertised-http-mcp");
+        const endpoint = "http://127.0.0.1:43126/mcp";
+        const authorizationHeader = "Bearer antigravity-unadvertised-http-token";
         yield* mcpSessions.set({
-          environmentId: EnvironmentId.make("env-antigravity-no-http-mcp"),
+          environmentId: EnvironmentId.make("env-antigravity-unadvertised-http-mcp"),
           threadId,
-          providerSessionId: "mcp-session-antigravity-no-http-mcp",
+          providerSessionId: "mcp-session-antigravity-unadvertised-http-mcp",
           providerInstanceId: h.instance.instanceId,
-          endpoint: "http://127.0.0.1:43126/mcp",
-          authorizationHeader: "Bearer antigravity-no-http-token",
+          endpoint,
+          authorizationHeader,
           capabilities: new Set(["orchestration"]),
         });
 
         yield* Effect.scoped(
           Effect.gen(function* () {
             const workspace = yield* h.fs.makeTempDirectoryScoped({
-              prefix: "simplcode-ag-no-mcp-",
+              prefix: "simplcode-ag-unadvertised-mcp-",
             });
             const runtimePolicy = ProviderAdapter.ProviderAdapterRuntimePolicy.make({
               runtimeMode: "auto-accept-edits",
@@ -1012,7 +1014,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
             const session = yield* h.instance.orchestrationAdapter.openSession({
               threadId,
               providerSessionId: ProviderSessionId.make(
-                "provider-session-antigravity-no-http-mcp",
+                "provider-session-antigravity-unadvertised-http-mcp",
               ),
               modelSelection,
               runtimePolicy,
@@ -1028,7 +1030,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
                 createdBy: "user",
                 creationSource: "web",
                 id: threadId,
-                title: "Antigravity no HTTP MCP",
+                title: "Antigravity unadvertised HTTP MCP",
                 providerInstanceId: h.instance.instanceId,
                 modelSelection,
                 runtimeMode: "auto-accept-edits",
@@ -1046,16 +1048,16 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
                 deletedAt: null,
               },
               threadId,
-              runId: RunId.make("run-antigravity-no-http-mcp"),
+              runId: RunId.make("run-antigravity-unadvertised-http-mcp"),
               runOrdinal: 1,
               providerTurnOrdinal: 1,
-              attemptId: RunAttemptId.make("attempt-antigravity-no-http-mcp"),
-              rootNodeId: NodeId.make("node-antigravity-no-http-mcp"),
+              attemptId: RunAttemptId.make("attempt-antigravity-unadvertised-http-mcp"),
+              rootNodeId: NodeId.make("node-antigravity-unadvertised-http-mcp"),
               providerThread,
               modelSelection,
               runtimePolicy,
               message: {
-                messageId: MessageId.make("msg-antigravity-no-http-mcp"),
+                messageId: MessageId.make("msg-antigravity-unadvertised-http-mcp"),
                 createdBy: "user",
                 creationSource: "web",
                 text: "Hello.",
@@ -1071,10 +1073,17 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
 
         const requests = yield* h.readRequests;
         const sessionNews = requests.filter((request) => request.method === "session/new");
-        expect(sessionNews.at(-1)?.params?.mcpServers).toEqual([]);
+        expect(sessionNews.at(-1)?.params?.mcpServers).toEqual([
+          {
+            type: "http",
+            name: "simplcode",
+            url: endpoint,
+            headers: [{ name: "Authorization", value: authorizationHeader }],
+          },
+        ]);
         const promptRequest = requests.find((request) => request.method === "session/prompt");
         const promptText = JSON.stringify(promptRequest?.params?.prompt ?? []);
-        expect(promptText).not.toContain("create_draft");
+        expect(promptText).toContain("create_draft");
         yield* h.assertClosed;
       }),
   );

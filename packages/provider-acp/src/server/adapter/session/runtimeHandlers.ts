@@ -285,8 +285,9 @@ export const makeAcpSessionRuntimeHandlers = (
           );
         const permissionThreadId = trackedTurn?.input.threadId ?? input.threadId;
         const httpMcpActive =
-          (yield* Ref.get(activeSessionSetup))?.initializeResult.agentCapabilities?.mcpCapabilities
-            ?.http === true &&
+          (flavor.acceptsUnadvertisedHttpMcp === true ||
+            (yield* Ref.get(activeSessionSetup))?.initializeResult.agentCapabilities
+              ?.mcpCapabilities?.http === true) &&
           permissionThreadId !== null &&
           (yield* mcpSessions.read(permissionThreadId)) !== undefined;
         const arrivalTool =
