@@ -321,12 +321,13 @@ export const makeRetainedWindow = (ctx: ProjectionSql) => {
                   WHERE ordinal >= ${boundary.ordinal}
                   ORDER BY ordinal DESC, turn_item_id DESC
                   -- Every LIMIT here and in latest_user_turn must stay <= tailRows, or rows below workStart go missing.
+                  -- A row limit above the turn snapshot's widens whole-turn windows too (the feed's earlier turns).
                   LIMIT CASE
                     WHEN ${window.rowLimit} = 0 THEN 0
                     WHEN ${longTurn ? 1 : 0} = 1 THEN ${window.rowLimit}
                     WHEN (SELECT row_count FROM latest_user_turn)
                       BETWEEN 1 AND ${THREAD_HISTORY_PAGE_POLICY.maxTurnItems}
-                      THEN ${THREAD_HISTORY_TURN_SNAPSHOT_ROW_LIMIT}
+                      THEN ${Math.max(window.rowLimit, THREAD_HISTORY_TURN_SNAPSHOT_ROW_LIMIT)}
                     ELSE ${window.rowLimit}
                   END
                 ), retained AS MATERIALIZED (

@@ -134,9 +134,15 @@ export const SessionsRpcs = RpcGroup.make(
   /**
    * What the T3-like feed is built from: a snapshot, then each change. It uses
    * the engine's types, unlike the rest of this interface; see `FeedState`.
+   * It holds the most recent history, plus `earlierPages` older pages.
    */
   Rpc.make("watchFeed", {
-    payload: { id: SessionId },
+    payload: {
+      id: SessionId,
+      earlierPages: Schema.optional(
+        Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+      ),
+    },
     success: FeedEvent,
     error: SessionError,
     stream: true,

@@ -1,22 +1,39 @@
 import type { FeedState } from "@mp-lb/simplcode-sessions"
 import { SessionId } from "@mp-lb/simplcode-sessions"
 import type { FeedProps } from "../FeedProps"
-import { MessagesTimeline } from "./components/chat/MessagesTimeline"
+import {
+  MessagesTimeline,
+  type MessagesTimelineHistoryControls,
+} from "./components/chat/MessagesTimeline"
 import { quoteReply } from "./timeline/quoteReply"
 import { useAnswerSecret } from "./timeline/useAnswerSecret"
 import { useFeedTimeline } from "./timeline/useFeedTimeline"
 import { useResolvedTheme } from "./timeline/useResolvedTheme"
-import { useFeedState } from "./useFeedState"
+import { useEarlierPages } from "./useEarlierPages"
+import { useFeedWindow } from "./useFeedWindow"
 
 /**
  * The feed ported from T3 Code: T3's timeline rows, built from the feed
  * state, rendered by T3's row components in a plain list inside the session
- * view's scroll container.
+ * view's scroll container. It starts with the most recent history; "Load
+ * earlier turns" reads the feed again with another page of older history.
  */
 export function SessionFeedT3Like(props: FeedProps) {
-  const feed = useFeedState(props.transcript.session.id)
-  if (feed === null) return null
-  return <FeedRows {...props} feed={feed} />
+  const sessionId = props.transcript.session.id
+  const earlier = useEarlierPages(sessionId)
+  const shown = useFeedWindow(sessionId, earlier.pages)
+  if (shown === null) return null
+  return (
+    <FeedRows
+      {...props}
+      feed={shown.feed}
+      historyControls={{
+        hasMoreHistory: shown.feed.hasMoreHistory,
+        loading: shown.earlierPages < earlier.pages,
+        onLoadEarlier: earlier.loadEarlier,
+      }}
+    />
+  )
 }
 
 function FeedRows({
@@ -24,7 +41,11 @@ function FeedRows({
   composer,
   onOpenSession,
   feed,
-}: FeedProps & { feed: FeedState }) {
+  historyControls,
+}: FeedProps & {
+  feed: FeedState
+  historyControls: MessagesTimelineHistoryControls
+}) {
   const sessionId = transcript.session.id
   const timeline = useFeedTimeline(sessionId, feed, transcript.requests)
   const resolvedTheme = useResolvedTheme()
@@ -40,6 +61,7 @@ function FeedRows({
       latestRunId={runState.latestRun?.runId ?? null}
       providerStartingLabel={runState.providerStartingLabel}
       providerStarting={runState.providerStarting ?? null}
+      historyControls={historyControls}
       shared={{
         onReplyToResponse: (text) => {
           composer.insertText(quoteReply(text))

@@ -28,6 +28,8 @@ export const FeedState = Schema.Struct({
   providerSessions: Schema.Array(ProviderSession),
   providerThreads: Schema.Array(ProviderThread),
   providerTurns: Schema.Array(ProviderTurn),
+  /** Older history is left out; `watchFeed` with more `earlierPages` reads it. */
+  hasMoreHistory: Schema.Boolean,
   /** Fetchable URLs for the turn items' attachments, by attachment id. */
   attachmentUrls: Schema.Record(Schema.String, Schema.String),
 });

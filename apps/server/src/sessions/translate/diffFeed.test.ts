@@ -24,6 +24,7 @@ const state = (
   providerSessions: [],
   providerThreads: [],
   providerTurns: [],
+  hasMoreHistory: false,
   attachmentUrls: {},
 });
 
@@ -66,6 +67,7 @@ describe("diffFeed", () => {
         providerSessions: [],
         providerThreads: [],
         providerTurns: [],
+        hasMoreHistory: false,
       },
     ]);
     expect(replay(previous, next)).toEqual(next);
@@ -80,6 +82,16 @@ describe("diffFeed", () => {
 
     expect(diffFeed(previous, next)).toMatchObject([
       { type: "structure", providerTurns },
+    ]);
+    expect(replay(previous, next)).toEqual(next);
+  });
+
+  it("sends the structure when older history appears or is all loaded", () => {
+    const previous = state([]);
+    const next = { ...state([]), hasMoreHistory: true };
+
+    expect(diffFeed(previous, next)).toMatchObject([
+      { type: "structure", hasMoreHistory: true },
     ]);
     expect(replay(previous, next)).toEqual(next);
   });

@@ -70,7 +70,8 @@ export const makeEngine = Effect.gen(function* () {
       run(answerSecret(input)),
     writeHistory: (input: Parameters<typeof writeHistory>[0]) =>
       run(writeHistory(input)),
-    readThread: (threadId: ThreadId) => run(readThread(threadId)),
+    readThread: (threadId: ThreadId, earlierPages?: number) =>
+      run(readThread(threadId, earlierPages)),
     nativeSubagent: (threadId: ThreadId) => run(nativeSubagent(threadId)),
     nativeSubagentTask: (parentThreadId: ThreadId, childThreadId: ThreadId) =>
       run(nativeSubagentTask(parentThreadId, childThreadId)),

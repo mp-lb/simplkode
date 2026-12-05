@@ -15,11 +15,12 @@ import { batchWithin } from "./batchWithin.ts";
 
 /**
  * What the T3-like feed is built from: a snapshot, then what changed. Like
- * `watchSession`, each burst of engine events re-reads the thread.
+ * `watchSession`, each burst of engine events re-reads the thread, over the
+ * most recent history window widened by `earlierPages` older pages.
  */
 export const watchFeed = (
   deps: SessionsDeps,
-  input: { readonly id: SessionId },
+  input: { readonly id: SessionId; readonly earlierPages?: number | undefined },
 ): Stream.Stream<FeedEvent, SessionError> =>
   Stream.suspend(() => {
     const threadId = ThreadId.make(input.id);
@@ -27,7 +28,7 @@ export const watchFeed = (
     let previous: FeedState | null = null;
     let sequence = 0;
 
-    const read = deps.engine.readThread(threadId).pipe(
+    const read = deps.engine.readThread(threadId, input.earlierPages).pipe(
       Effect.mapError(
         () =>
           new SessionError({
@@ -36,9 +37,9 @@ export const watchFeed = (
           }),
       ),
       Effect.tap((thread) => urls.mint(thread.projection)),
-      Effect.map(({ projection, sequence: readThrough }) => {
+      Effect.map(({ projection, hasMoreHistory, sequence: readThrough }) => {
         sequence = readThrough;
-        const next = toFeedState(projection, urls.all());
+        const next = toFeedState(projection, hasMoreHistory, urls.all());
         const events = diffFeed(previous, next);
         previous = next;
         return events;

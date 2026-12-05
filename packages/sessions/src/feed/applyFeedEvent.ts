@@ -26,6 +26,7 @@ export const applyFeedEvent = (
       providerSessions: event.providerSessions,
       providerThreads: event.providerThreads,
       providerTurns: event.providerTurns,
+      hasMoreHistory: event.hasMoreHistory,
     };
 
   const removed = new Set(event.removed);

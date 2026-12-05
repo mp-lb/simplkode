@@ -32,12 +32,14 @@ export const THREAD_HISTORY_TURN_SNAPSHOT_ROW_LIMIT = THREAD_HISTORY_PAGE_POLICY
 
 const THREAD_HISTORY_CURSOR_MAX_LENGTH = 4_096;
 
-type ThreadHistoryPagePolicy = {
+export type ThreadHistoryPagePolicy = {
   readonly maxUserTurns?: number | undefined;
   readonly maxItems: number;
   /** Defaults to `maxItems`. */
   readonly maxTurnItems?: number | undefined;
   readonly maxEncodedBytes: number;
+  /** Defaults to `THREAD_HISTORY_MAX_RAW_TURNS`. */
+  readonly maxRawTurns?: number | undefined;
 };
 
 type ThreadHistoryCursorPayload = {
@@ -323,7 +325,7 @@ function selectOlderTimelinePage<Row extends HistoryRow>(input: {
   readonly rowEncodedBytes?: ((row: Row) => number) | undefined;
   readonly prefix?: ThreadHistoryPrefix | undefined;
 }): SelectTimelinePageResult<Row> {
-  const policy = input.policy ?? THREAD_HISTORY_PAGE_POLICY;
+  const policy: ThreadHistoryPagePolicy = input.policy ?? THREAD_HISTORY_PAGE_POLICY;
   const rowCost = input.rowEncodedBytes ?? projectedRowEncodedBytes;
   const end = Math.min(Math.max(input.exclusiveEndIndex, 0), input.items.length);
   if (end <= 0) {
@@ -352,7 +354,8 @@ function selectOlderTimelinePage<Row extends HistoryRow>(input: {
       selected.length > 0 &&
       (selected.length >= maxItems ||
         (turnLimit !== undefined &&
-          (userTurns >= turnLimit || rawTurns >= THREAD_HISTORY_MAX_RAW_TURNS)))
+          (userTurns >= turnLimit ||
+            rawTurns >= (policy.maxRawTurns ?? THREAD_HISTORY_MAX_RAW_TURNS))))
     ) {
       break;
     }

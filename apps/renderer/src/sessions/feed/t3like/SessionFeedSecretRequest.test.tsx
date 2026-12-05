@@ -14,7 +14,10 @@ import { SessionFeedT3Like } from "./SessionFeedT3Like"
 
 const feedState = vi.hoisted(() => ({ current: null as FeedState | null }))
 const answerSecret = vi.hoisted(() => vi.fn())
-vi.mock("./useFeedState", () => ({ useFeedState: () => feedState.current }))
+vi.mock("./useFeedWindow", () => ({
+  useFeedWindow: (sessionId: string, earlierPages: number) =>
+    feedState.current && { sessionId, earlierPages, feed: feedState.current },
+}))
 vi.mock("./timeline/useAnswerSecret", () => ({
   useAnswerSecret: () => answerSecret,
 }))

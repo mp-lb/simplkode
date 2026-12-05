@@ -6,7 +6,7 @@ import {
   CircleAlertIcon,
   Minimize2Icon,
 } from "lucide-react";
-import { memo, use, useState } from "react";
+import { memo, type ReactNode, use, useState } from "react";
 import { observeVisibleAnimation } from "../../lib/visibleAnimation";
 import { cn } from "~/lib/utils";
 import type { PendingApproval } from "../../session-logic";
@@ -39,10 +39,18 @@ import {
 // render as a plain list inside the session view's own scroll container (T3
 // virtualizes them with LegendList, restores and follows the scroll position,
 // and adds the minimap, find, citations, the activity announcer, history
-// paging and the list's header and footer). Rows are derived by the caller
+// gaps and the list's header and footer). "Load earlier turns" stays, without
+// gaps or load errors: the caller re-reads the feed with more history, and the
+// browser's scroll anchoring keeps the rows in place. Rows are derived by the caller
 // (T3 derives them here). Folds open at once: the feed carries every item, so
 // there's no deferred work to load. Worktree setup, proposed plan, HTML render,
 // sent message and MCP app rows are cut with their features.
+
+export interface MessagesTimelineHistoryControls {
+  readonly hasMoreHistory: boolean;
+  readonly loading: boolean;
+  readonly onLoadEarlier: () => void;
+}
 
 interface MessagesTimelineProps {
   rows: ReadonlyArray<MessagesTimelineRow>;
@@ -55,6 +63,7 @@ interface MessagesTimelineProps {
     TimelineRowSharedState,
     "pendingApprovals" | "workGroupViewState"
   >;
+  historyControls?: MessagesTimelineHistoryControls | undefined;
 }
 
 export function MessagesTimeline({
@@ -65,6 +74,7 @@ export function MessagesTimeline({
   providerStartingLabel,
   providerStarting,
   shared,
+  historyControls,
 }: MessagesTimelineProps) {
   // Which entries of a group are open, kept across a group's remounts.
   const [workGroupViewState] = useState<WorkGroupViewState>(() => ({
@@ -111,6 +121,7 @@ export function MessagesTimeline({
   return (
     <SharedTooltipProvider>
       <TimelineRowActivityCtx value={activityState}>
+        {historyControls ? <TimelineHistoryControl {...historyControls} /> : null}
         {rows.map((item) => (
           <TimelineRowCtx key={item.id} value={sharedState}>
             <div className="messages-timeline-row-frame">
@@ -135,6 +146,50 @@ export function MessagesTimeline({
         ) : null}
       </TimelineRowActivityCtx>
     </SharedTooltipProvider>
+  );
+}
+
+function TimelineHistoryControl(props: MessagesTimelineHistoryControls) {
+  const gt = useGT();
+  if (!props.hasMoreHistory) {
+    return null;
+  }
+  return (
+    // Not a scroll anchor, so loaded turns appear above the rows in view.
+    <div className="messages-timeline-row-frame [overflow-anchor:none]">
+      <div className="chat-content-lane flex flex-col gap-1.5 pb-2">
+        <TimelineHistoryDivider
+          disabled={props.loading}
+          aria-label={gt("Load earlier turns")}
+          onClick={() => props.onLoadEarlier()}
+        >
+          {props.loading ? gt("Loading earlier turns…") : gt("Load earlier turns")}
+        </TimelineHistoryDivider>
+      </div>
+    </div>
+  );
+}
+
+function TimelineHistoryDivider({
+  children,
+  ...props
+}: {
+  readonly children: ReactNode;
+  readonly disabled: boolean;
+  readonly onClick: () => void;
+  readonly "aria-label"?: string;
+}) {
+  const rule = "h-px flex-1 bg-border/70";
+  return (
+    <button
+      type="button"
+      {...props}
+      className="flex w-full cursor-pointer items-center gap-3 py-1.5 text-muted-foreground text-xs hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default"
+    >
+      <span aria-hidden="true" className={rule} />
+      <span className="shrink-0">{children}</span>
+      <span aria-hidden="true" className={rule} />
+    </button>
   );
 }
 

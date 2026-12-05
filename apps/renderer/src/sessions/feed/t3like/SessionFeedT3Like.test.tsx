@@ -15,7 +15,15 @@ import { makeFeedState } from "./testing/makeFeedState"
 import { SessionFeedT3Like } from "./SessionFeedT3Like"
 
 const feedState = vi.hoisted(() => ({ current: null as FeedState | null }))
-vi.mock("./useFeedState", () => ({ useFeedState: () => feedState.current }))
+const askedPages = vi.hoisted(() => ({ current: [] as number[] }))
+vi.mock("./useFeedWindow", () => ({
+  useFeedWindow: (sessionId: string, earlierPages: number) => {
+    askedPages.current.push(earlierPages)
+    return (
+      feedState.current && { sessionId, earlierPages, feed: feedState.current }
+    )
+  },
+}))
 
 const composer: ComposerHandle = {
   setText: vi.fn(),
@@ -52,6 +60,24 @@ const markdownReply = makeTurnItem(9, {
 })
 
 describe("SessionFeedT3Like", () => {
+  it("asks for an earlier page when older history is left out", () => {
+    askedPages.current = []
+    renderFeed(
+      makeFeedState({ hasMoreHistory: true, visibleTurnItems: [prompt] })
+    )
+    expect(askedPages.current.at(-1)).toBe(0)
+
+    fireEvent.click(screen.getByRole("button", { name: "Load earlier turns" }))
+    expect(askedPages.current.at(-1)).toBe(1)
+  })
+
+  it("offers no earlier turns once all history is shown", () => {
+    renderFeed(makeFeedState({ visibleTurnItems: [prompt] }))
+    expect(
+      screen.queryByRole("button", { name: "Load earlier turns" })
+    ).not.toBeInTheDocument()
+  })
+
   it("shows the prompt, the tool work and the reply's markdown", () => {
     renderFeed(
       makeFeedState({

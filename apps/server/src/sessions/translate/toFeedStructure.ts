@@ -10,6 +10,7 @@ export const toFeedStructure = ({
   providerSessions,
   providerThreads,
   providerTurns,
+  hasMoreHistory,
 }: FeedState) => ({
   thread,
   runs,
@@ -19,4 +20,5 @@ export const toFeedStructure = ({
   providerSessions,
   providerThreads,
   providerTurns,
+  hasMoreHistory,
 });

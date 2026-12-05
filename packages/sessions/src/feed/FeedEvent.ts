@@ -8,7 +8,8 @@ import { FeedStructure } from "./FeedStructure.ts";
  * - `items`: turn items added or changed (by `item.id`, in place), and the
  *   ids of items that left the window;
  * - `structure`: the thread, its runs, attempts, nodes, plans or provider
- *   records changed (all of them are sent);
+ *   records, or whether older history is left out, changed (all of them are
+ *   sent);
  * - `attachmentUrls`: the attachment URLs changed.
  */
 export const FeedEvent = Schema.Union([
