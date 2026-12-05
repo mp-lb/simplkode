@@ -5,6 +5,7 @@ import { fileUrl } from "./calls/fileUrl.ts";
 import { importSession } from "./calls/importSession.ts";
 import { listSessions } from "./calls/listSessions.ts";
 import { prepareUpload } from "./calls/prepareUpload.ts";
+import { providerCommands } from "./calls/providerCommands.ts";
 import { respondToRequest } from "./calls/respondToRequest.ts";
 import { sendPrompt } from "./calls/sendPrompt.ts";
 import { sendQueuedNow } from "./calls/sendQueuedNow.ts";
@@ -33,6 +34,7 @@ export const sessionsHandlers = (deps: SessionsDeps) =>
     watch: (input) => watchSession(deps, input),
     watchFeed: (input) => watchFeed(deps, input),
     providers: () => watchProviders(deps),
+    commands: (input) => providerCommands(deps, input),
     prepareUpload: (input) => prepareUpload(deps, input),
     fileUrl: (input) => fileUrl(deps, input),
     ask: (input) => askModel(deps, input),

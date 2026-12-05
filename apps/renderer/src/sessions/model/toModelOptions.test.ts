@@ -9,6 +9,8 @@ const provider = (id: string, status: Provider["status"]): Provider => ({
   message: null,
   models: [{ id: `${id}-model`, name: `${id} model`, isDefault: true }],
   access: ["full"],
+  skills: [],
+  slashCommands: [],
 })
 
 describe("toModelOptions", () => {

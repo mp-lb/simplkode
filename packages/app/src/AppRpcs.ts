@@ -3,6 +3,7 @@ import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
 import * as Schema from "effect/Schema";
 import { AppSettings } from "./AppSettings.ts";
+import { FileMatch } from "./FileMatch.ts";
 import { FoundRepos } from "./FoundRepo.ts";
 import { Integration } from "./Integration.ts";
 import { IntegrationAction } from "./IntegrationAction.ts";
@@ -269,5 +270,17 @@ export const AppRpcs = RpcGroup.make(
    */
   Rpc.make("t3Chats", {
     success: Schema.Array(T3Chat),
+  }),
+  /**
+   * Searches files and directories inside `folders` (absolute paths, such as
+   * the repos a chat works on) matching `query`, for `@` mentions.
+   */
+  Rpc.make("searchFiles", {
+    payload: {
+      folders: Schema.Array(Schema.NonEmptyString),
+      query: Schema.String,
+      limit: Schema.optional(Schema.Number),
+    },
+    success: Schema.Array(FileMatch),
   }),
 );

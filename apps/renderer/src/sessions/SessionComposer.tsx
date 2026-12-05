@@ -1,12 +1,16 @@
 import type { AttachmentId, Delivery, Session } from "@mp-lb/simplcode-sessions"
 import type { Ref } from "react"
+import { useMemo } from "react"
+import { useRepos } from "../repos/useRepos"
 import { callSessions } from "../server/callSessions"
 import { useSessionsConnection } from "../server/useSessionsConnection"
 import { AccessPicker } from "./access/AccessPicker"
 import { supportedAccess } from "./access/supportedAccess"
 import type { ComposerHandle } from "./composer/ComposerHandle"
+import { mentionFoldersFromRepos } from "./composer/mentions/mentionFoldersFromRepos"
 import { MessageComposer } from "./composer/MessageComposer"
 import { useProviders } from "./data/useProviders"
+import { useSessionLabels } from "./data/useSessionLabels"
 import { draftIds } from "./drafts/draftIds"
 import { useDrafts } from "./drafts/useDrafts"
 import { useSaveDraft } from "./drafts/useSaveDraft"
@@ -35,6 +39,19 @@ export function SessionComposer({
 }) {
   const connection = useSessionsConnection()
   const providers = useProviders()
+  const repos = useRepos()
+  const labels = useSessionLabels()
+
+  // Delegated subagents work in their parent's folders, so they inherit its repos.
+  const linkedRepos = labels.get(session.parentId ?? session.id)?.repos
+
+  const mentions = useMemo(
+    () => ({
+      providerId: session.model.provider,
+      folders: mentionFoldersFromRepos(repos, linkedRepos ?? []),
+    }),
+    [session.model.provider, repos, linkedRepos]
+  )
 
   // A session keeps its provider; only that provider's models are offered.
   const options = toModelOptions(providers ?? []).filter(
@@ -130,6 +147,7 @@ export function SessionComposer({
         if (connection) void call(connection.client.stop({ id: session.id }))
       }}
       history={history}
+      mentions={mentions}
       onSend={(text, attachments) => send(text, attachments, "steer")}
       onQueue={(text, attachments) => send(text, attachments, "queue")}
     />

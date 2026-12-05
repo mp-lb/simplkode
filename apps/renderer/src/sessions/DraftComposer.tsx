@@ -7,12 +7,14 @@ import type {
 } from "@mp-lb/simplcode-sessions"
 import { useAtom } from "jotai"
 import { PenLine } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
+import { useRepos } from "../repos/useRepos"
 import { useSessionsConnection } from "../server/useSessionsConnection"
 import { AccessPicker } from "./access/AccessPicker"
 import { lastAccessAtom } from "./access/lastAccessAtom"
 import { supportedAccess } from "./access/supportedAccess"
+import { mentionFoldersFromRepos } from "./composer/mentions/mentionFoldersFromRepos"
 import { MessageComposer } from "./composer/MessageComposer"
 import { SaveDefaultsBanner } from "./SaveDefaultsBanner"
 import { useProviders } from "./data/useProviders"
@@ -78,6 +80,7 @@ export function DraftComposer({
 }) {
   const connection = useSessionsConnection()
   const providers = useProviders()
+  const repos = useRepos()
   const drafts = useDrafts()
   const kickoffs = useKickoffs()
   const { schedule: queueSave, flush } = useSaveDraft()
@@ -159,6 +162,15 @@ export function DraftComposer({
   })
 
   const model = resolveDraftModel(options, setup.model ?? lastModel)
+
+  const mentions = useMemo(
+    () => ({
+      providerId: model?.provider ?? null,
+      folders: mentionFoldersFromRepos(repos, setup.repoIds),
+    }),
+    [model?.provider, repos, setup.repoIds]
+  )
+
   const levels = supportedAccess(providers, model?.provider ?? null)
   const wanted = pickedAccess ?? lastAccess
   const access = levels.includes(wanted) ? wanted : levels[0]!
@@ -284,6 +296,7 @@ export function DraftComposer({
                 : "What should we work on?"
           }
           disabled={!connection || !model || job !== undefined}
+          mentions={mentions}
           // Clicked without a label, it waits on preparation as it sends.
           sendLabel={setup.label?.trim() ? "Launch" : "Prepare"}
           sendIcon={setup.label?.trim() ? undefined : PenLine}

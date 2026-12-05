@@ -3,6 +3,7 @@ import * as Effect from "effect/Effect";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as Stream from "effect/Stream";
 import { findT3Chats } from "../importers/t3/findT3Chats.ts";
+import { searchFiles } from "./files/searchFiles.ts";
 import type { WorktreeCleanup } from "./cleanup/makeWorktreeCleanup.ts";
 import type { DraftsStore } from "./makeDrafts.ts";
 import type { AppSettingsStore } from "./makeAppSettings.ts";
@@ -135,4 +136,5 @@ export const appHandlers = (deps: {
           imported: imported.has(chat.source),
         }));
       }),
+    searchFiles: (input) => searchFiles(input),
   });

@@ -145,6 +145,7 @@ The schema only checks the shape. Saving applies the business rules and fails wi
 | `repos`      | A live list of every repo.                               |
 | `saveRepo`   | Creates or replaces a repo, or fails with a `RepoError`. |
 | `deleteRepo` | Deletes a repo.                                          |
+| `searchFiles` | Searches files and directories inside absolute or `~/` folders (such as a chat's repos) for `@` mentions in the message composer, using `git ls-files` in Git repos and a bounded directory walk elsewhere. |
 
 The toolbar's repos button, next to keyboard shortcuts, or `mod+g` opens the repos dialog (`apps/renderer/src/repos/`), a full-size dialog: the repos as cards in a grid, sorted by slug, where clicking one edits it. Each card shows the slug, local path and tags, and always has room for three rows of tags; a card with more grows, and the others in its row stretch to match (`RepoCard.tsx`) (Delete asks once more) and **Add repo** adds one. Its tags use the same field as a session's tag editor. Repos aren't linked to sessions yet.
 

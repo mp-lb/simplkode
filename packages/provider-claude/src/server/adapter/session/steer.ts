@@ -193,7 +193,10 @@ export const makeClaudeSessionSteer = (
         resolveExtractedTextPath: adapterOptions.resolveExtractedTextPath,
         fileSystem,
         pdfReservation,
-        skills: yield* userInvocableSkills(currentTurn.input.runtimePolicy.cwd),
+        skills: yield* userInvocableSkills(
+          currentTurn.input.runtimePolicy.cwd,
+          currentTurn.input.runtimePolicy.workspace?.extraRoots,
+        ),
       }).pipe(
         Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
         Effect.provideService(Path.Path, path),

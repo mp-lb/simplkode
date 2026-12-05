@@ -171,7 +171,10 @@ export const makeClaudeSessionStartTurn = (
         [
           promptUuid === null
             ? Effect.undefined
-            : userInvocableSkills(turnInput.runtimePolicy.cwd),
+            : userInvocableSkills(
+                turnInput.runtimePolicy.cwd,
+                turnInput.runtimePolicy.workspace?.extraRoots,
+              ),
           queryPolicyForTurn(turnInput),
         ],
         { concurrency: "unbounded" },

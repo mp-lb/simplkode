@@ -25,3 +25,6 @@ if (!("getAnimations" in Element.prototype))
   Object.defineProperty(Element.prototype, "getAnimations", {
     value: () => [],
   })
+
+// jsdom has no scrollIntoView; cmdk scrolls the active command item into view.
+Element.prototype.scrollIntoView ??= () => {}

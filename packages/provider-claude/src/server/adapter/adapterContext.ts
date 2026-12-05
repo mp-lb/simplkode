@@ -222,11 +222,12 @@ export const makeClaudeAdapterContext = Effect.fnUntraced(function* (adapterOpti
     }
     return "";
   });
-  const userInvocableSkills = (cwd: string | null) =>
+  const userInvocableSkills = (cwd: string | null, extraDirectories?: ReadonlyArray<string>) =>
     discoverClaudeSkills(
       adapterOptions.settings,
       cwd ?? undefined,
       adapterOptions.environment,
+      extraDirectories,
     ).pipe(
       Effect.map(
         (skills) =>

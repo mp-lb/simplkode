@@ -1,6 +1,11 @@
+import { ProviderId, type Provider } from "@mp-lb/simplcode-sessions"
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import * as Effect from "effect/Effect"
+import * as Stream from "effect/Stream"
 import { createRef } from "react"
 import { describe, expect, it, vi } from "vitest"
+import type { SessionsConnection } from "../../server/SessionsConnection"
+import { sessionsConnectionContext } from "../../server/sessionsConnectionContext"
 import type { ComposerHandle } from "./ComposerHandle"
 import { MessageComposer } from "./MessageComposer"
 
@@ -73,5 +78,83 @@ describe("MessageComposer", () => {
 
     act(() => handle.current?.insertText("> quoted"))
     expect(box()).toHaveProperty("value", "Edit me\n\n> quoted")
+  })
+
+  it("opens mentions for $, /, and @ and inserts the chosen item without sending", async () => {
+    const provider: Provider = {
+      id: ProviderId.make("claude"),
+      name: "Claude",
+      status: "ready",
+      message: null,
+      models: [{ id: "claude-opus", name: "Opus", isDefault: true }],
+      access: ["full"],
+      skills: [
+        {
+          name: "review",
+          displayName: null,
+          description: "Review changes",
+          scope: "user",
+        },
+        {
+          name: "ship",
+          displayName: null,
+          description: "Ship release",
+          scope: "project",
+        },
+      ],
+      slashCommands: [
+        { name: "compact", description: "Compact context", hint: null },
+      ],
+    }
+
+    const connection = {
+      client: {
+        providers: () => Stream.make([provider]),
+        commands: () =>
+          Effect.succeed({
+            skills: provider.skills,
+            slashCommands: provider.slashCommands,
+          }),
+      },
+      app: {
+        searchFiles: () =>
+          Effect.succeed([
+            { folder: "/work/app", path: "src/App.tsx", kind: "file" as const },
+          ]),
+      },
+    } as unknown as SessionsConnection
+
+    const onSend = vi.fn(() => Promise.resolve(true))
+    render(
+      <sessionsConnectionContext.Provider value={connection}>
+        <MessageComposer
+          placeholder="Reply…"
+          mentions={{
+            providerId: ProviderId.make("claude"),
+            folders: [{ path: "/work/app", label: "app" }],
+          }}
+          onSend={onSend}
+        />
+      </sessionsConnectionContext.Provider>
+    )
+
+    fireEvent.change(box(), {
+      target: { value: "run $", selectionStart: 5 },
+    })
+
+    await waitFor(() => expect(screen.getByText("$review")).toBeTruthy())
+    fireEvent.keyDown(box(), { key: "ArrowDown" })
+    fireEvent.keyDown(box(), { key: "Enter" })
+    expect(box()).toHaveProperty("value", "run $ship ")
+    expect(onSend).not.toHaveBeenCalled()
+
+    fireEvent.change(box(), {
+      target: { value: "@", selectionStart: 1 },
+    })
+
+    await waitFor(() => expect(screen.getByText("App.tsx")).toBeTruthy())
+    fireEvent.keyDown(box(), { key: "Tab" })
+    expect(box()).toHaveProperty("value", "@src/App.tsx ")
+    expect(onSend).not.toHaveBeenCalled()
   })
 })

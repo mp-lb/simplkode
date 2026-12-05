@@ -1421,4 +1421,24 @@ it.layer(NodeServices.layer)("discoverClaudeSkills", (it) => {
       );
     }),
   );
+
+  it.effect("discovers project skills from extraDirectories besides cwd", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const tempDir = yield* fs.makeTempDirectoryScoped({ prefix: "simplcode-claude-skills-" });
+      const configDir = path.join(tempDir, "claude-home");
+      const chatWork = path.join(tempDir, "chat-work");
+      const repoDir = path.join(tempDir, "repo");
+      yield* fs.makeDirectory(chatWork, { recursive: true });
+      yield* writeSkill(path.join(repoDir, ".claude", "skills"), "repo-skill", "# Repo skill");
+
+      const skills = yield* discoverSkills({ homePath: configDir }, chatWork, {}, [repoDir]);
+
+      assert.deepEqual(
+        skills.map((skill) => [skill.name, skill.scope]),
+        [["repo-skill", "project"]],
+      );
+    }),
+  );
 });

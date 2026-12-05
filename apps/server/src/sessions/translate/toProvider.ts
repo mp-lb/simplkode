@@ -6,6 +6,8 @@ import {
 import { isProviderReady } from "./isProviderReady.ts";
 import { toProviderId } from "./providerIds.ts";
 import { runtimeModeToAccess } from "./runtimeModeToAccess.ts";
+import { toSkills } from "./toSkills.ts";
+import { toSlashCommands } from "./toSlashCommands.ts";
 
 const allAccess: Provider["access"] = ["ask", "edits", "auto", "full"];
 
@@ -34,5 +36,7 @@ export const toProvider = (provider: ServerProvider): Provider | null => {
       isDefault: model.isDefault === true,
     })),
     access: access.length > 0 ? access : allAccess,
+    skills: toSkills(provider.skills),
+    slashCommands: toSlashCommands(provider.slashCommands),
   };
 };

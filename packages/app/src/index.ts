@@ -13,6 +13,7 @@ export { composeOrganizerInstructions } from "./composeOrganizerInstructions.ts"
 export { DEFAULT_ORGANIZER_INSTRUCTIONS } from "./defaultOrganizerInstructions.ts";
 export { organizerLabelStyles } from "./organizerLabelStyles.ts";
 export { organizerTagSchemes } from "./organizerTagSchemes.ts";
+export { FileMatch } from "./FileMatch.ts";
 export { FoundRepo, FoundRepos } from "./FoundRepo.ts";
 export { Integration } from "./Integration.ts";
 export { IntegrationAction } from "./IntegrationAction.ts";

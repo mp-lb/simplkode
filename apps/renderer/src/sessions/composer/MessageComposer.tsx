@@ -26,6 +26,11 @@ import { appendBlock } from "./appendBlock"
 import { AttachButton } from "./AttachButton"
 import { AttachmentStrip } from "./AttachmentStrip"
 import type { ComposerHandle } from "./ComposerHandle"
+import { MentionMenu } from "./mentions/MentionMenu"
+import {
+  useComposerMentions,
+  type ComposerMentionsConfig,
+} from "./mentions/useComposerMentions"
 
 type MessageComposerProps = {
   placeholder: string
@@ -64,6 +69,8 @@ type MessageComposerProps = {
   onStop?: () => void
   /** Prompts sent earlier, oldest first. Up in an empty box brings back the last. */
   history?: readonly string[]
+  /** Enables `$` skill, `/` command, and `@` file mentions for this composer. */
+  mentions?: ComposerMentionsConfig | undefined
   /** Lets the session view (and through it, the feed) change the draft. */
   ref?: Ref<ComposerHandle> | undefined
 }
@@ -88,12 +95,34 @@ export function MessageComposer({
   onQueue,
   onStop,
   history = [],
+  mentions,
   ref,
 }: MessageComposerProps) {
   const [text, setText] = useState(initial?.text ?? "")
   const [sending, setSending] = useState(false)
 
   const box = useRef<HTMLTextAreaElement | null>(null)
+  // Reports edits, not the content the box started with. An upload counts
+  // once it's finished, so the effect follows the uploaded attachments.
+  const edited = useRef(false)
+
+  const mention = useComposerMentions({
+    config: mentions,
+    disabled,
+    text,
+    onApply: (nextText, nextCursor) => {
+      edited.current = true
+      setText(nextText)
+      requestAnimationFrame(() => {
+        const element = box.current
+
+        if (!element) return
+
+        element.focus()
+        element.setSelectionRange(nextCursor, nextCursor)
+      })
+    },
+  })
 
   // The box may start disabled while it connects, so focus it once enabled.
   useEffect(() => {
@@ -103,9 +132,6 @@ export function MessageComposer({
   const { attachments, add, remove, clear, canAttach, unavailable } =
     useComposerAttachments(initial?.attachments)
 
-  // Reports edits, not the content the box started with. An upload counts
-  // once it's finished, so the effect follows the uploaded attachments.
-  const edited = useRef(false)
   const uploaded = draftAttachments(attachments)
   const uploadedKey = uploaded.map((attachment) => attachment.id).join(",")
   const latestEdit = useRef(onEdit)
@@ -162,6 +188,7 @@ export function MessageComposer({
       if (await deliver(text.trim(), ready)) {
         setText("")
         clear()
+        mention.clear()
       }
     } finally {
       setSending(false)
@@ -170,7 +197,7 @@ export function MessageComposer({
 
   return (
     <form
-      className="flex flex-col border bg-background"
+      className="relative flex flex-col border bg-background"
       onSubmit={(event) => {
         event.preventDefault()
         void send()
@@ -186,6 +213,18 @@ export function MessageComposer({
         add([...event.dataTransfer.files])
       }}
     >
+      {mention.open && mention.triggerKind ? (
+        <MentionMenu
+          listId={mention.listId}
+          triggerKind={mention.triggerKind}
+          items={mention.items}
+          activeItemId={mention.activeItemId}
+          loading={mention.loading}
+          hasFolders={mention.hasFolders}
+          onHighlight={mention.setHighlightedId}
+          onSelect={mention.selectItem}
+        />
+      ) : null}
       <AttachmentStrip
         attachments={attachments}
         onRemove={(attachment) => {
@@ -196,6 +235,14 @@ export function MessageComposer({
       <Textarea
         ref={box}
         aria-label="Message"
+        aria-autocomplete={mentions ? "list" : undefined}
+        aria-expanded={mentions ? mention.open : undefined}
+        aria-controls={mention.open ? mention.listId : undefined}
+        aria-activedescendant={
+          mention.open && mention.activeItemId
+            ? `${mention.listId}-${encodeURIComponent(mention.activeItemId)}`
+            : undefined
+        }
         // The same text size and padding as a sent message.
         className="max-h-60 min-h-12 resize-none border-0 px-3 py-2 text-sm shadow-none focus-visible:ring-0 md:text-sm"
         placeholder={placeholder}
@@ -204,7 +251,28 @@ export function MessageComposer({
         onChange={(event) => {
           edited.current = true
           setText(event.target.value)
+          mention.syncAfterEdit(event.target.value, event.target.selectionStart)
         }}
+        onClick={(event) => {
+          mention.syncCaret(
+            event.currentTarget.value,
+            event.currentTarget.selectionStart
+          )
+        }}
+        onKeyUp={(event) => {
+          if (
+            event.key === "ArrowLeft" ||
+            event.key === "ArrowRight" ||
+            event.key === "Home" ||
+            event.key === "End"
+          ) {
+            mention.syncCaret(
+              event.currentTarget.value,
+              event.currentTarget.selectionStart
+            )
+          }
+        }}
+        onBlur={() => mention.clear()}
         onPaste={(event) => {
           if (event.clipboardData.files.length === 0) return
 
@@ -213,6 +281,8 @@ export function MessageComposer({
           add([...event.clipboardData.files])
         }}
         onKeyDown={(event) => {
+          if (mention.handleKeyDown(event)) return
+
           if (event.key === "Enter" && !event.shiftKey) {
             event.preventDefault()
             const queue = (event.metaKey || event.ctrlKey) && queueing

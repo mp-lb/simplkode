@@ -8,6 +8,8 @@ import { Upload } from "../prompt/Upload.ts";
 import { UploadRequest } from "../prompt/UploadRequest.ts";
 import { ModelChoice } from "../provider/ModelChoice.ts";
 import { Provider } from "../provider/Provider.ts";
+import { ProviderCommands } from "../provider/ProviderCommands.ts";
+import { ProviderId } from "../provider/ProviderId.ts";
 import { RequestId } from "../requests/RequestId.ts";
 import { RequestResponse } from "../requests/RequestResponse.ts";
 import { SecretAnswer } from "../requests/SecretAnswer.ts";
@@ -143,6 +145,18 @@ export const SessionsRpcs = RpcGroup.make(
   Rpc.make("providers", {
     success: Schema.Array(Provider),
     stream: true,
+  }),
+  /**
+   * User-invocable skills and slash commands for `provider`, combining
+   * machine-wide entries with any discovered inside `folders` (absolute paths).
+   */
+  Rpc.make("commands", {
+    payload: {
+      provider: ProviderId,
+      folders: Schema.optional(Schema.Array(Schema.String)),
+    },
+    success: ProviderCommands,
+    error: SessionError,
   }),
   /**
    * A short-lived URL, relative to the server, for an image or video on this
