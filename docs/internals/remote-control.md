@@ -71,7 +71,7 @@ Carrying them would take a file stream through the bridge, and limits to go with
 
 Run the relay and the phone page on this computer and point the production app at them. Nobody else's app shows any of it.
 
-1. Start them with `zap up` in the `remote` profile. Both listen on the network, so a phone on the same Wi-Fi can reach them. The phone page (`remote-web`) is the renderer's `phone:dev` server, so it hot-reloads renderer changes.
+1. `zap up` starts them with the rest of the default profile (`remote-relay` and `remote-web`). Both listen on the network, so a phone on the same Wi-Fi can reach them. The phone page (`remote-web`) is the renderer's `phone:dev` server, so it hot-reloads renderer changes.
 2. In the installed app, open the toolbar's **More** menu, then **Debug**. Under Remote control, enter the relay (`ws://<this computer's address>:<REMOTE_RELAY_PORT>`) and the phone page (`http://<this computer's address>:<REMOTE_WEB_PORT>/`), then save.
 3. In **Settings, Remote control**, pair a phone and scan the QR code, or open the link in a browser.
 

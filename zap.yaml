@@ -1,19 +1,17 @@
 project: simplcode
 profiles:
+  # The relay and the phone page are for remote control (see
+  # docs/internals/remote-control.md); they listen on the network so a phone
+  # on the same Wi-Fi can reach them.
   default:
     env-files: [.env.local, .env]
-    services: [server, renderer]
+    services: [server, renderer, remote-relay, remote-web]
   desktop:
     env-files: [.env.local, .env]
     services: [renderer, desktop]
   landing:
     env-files: [.env.local, .env]
     services: [landing-page]
-  # Remote control, local only: the relay and the phone page, on the network
-  # so a phone on the same Wi-Fi can reach them (see docs/internals/remote-control.md).
-  remote:
-    env-files: [.env.local, .env]
-    services: [remote-relay, remote-web]
 homepage: http://localhost:${RENDERER_PORT}
 ports:
   - RENDERER_PORT
