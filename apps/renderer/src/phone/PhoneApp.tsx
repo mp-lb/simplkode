@@ -1,5 +1,7 @@
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { SessionsConnectionProvider } from "../server/SessionsConnectionProvider"
+import { SessionsDataProvider } from "../sessions/data/SessionsDataProvider"
+import { DraftsProvider } from "../sessions/drafts/DraftsProvider"
 import type { PhoneRemote } from "./PhoneRemote"
 import { PhoneSessionsScreen } from "./PhoneSessionsScreen"
 import { PhoneUnpaired } from "./PhoneUnpaired"
@@ -10,11 +12,15 @@ export function PhoneApp({ remote }: { remote: PhoneRemote | null }) {
 
   return (
     <SessionsConnectionProvider connect={remote.connect}>
-      <TooltipProvider>
-        <div className="flex h-dvh flex-col">
-          <PhoneSessionsScreen remote={remote} />
-        </div>
-      </TooltipProvider>
+      <SessionsDataProvider>
+        <DraftsProvider>
+          <TooltipProvider>
+            <div className="flex h-dvh flex-col">
+              <PhoneSessionsScreen remote={remote} />
+            </div>
+          </TooltipProvider>
+        </DraftsProvider>
+      </SessionsDataProvider>
     </SessionsConnectionProvider>
   )
 }

@@ -4,9 +4,9 @@ import { backendChannels } from "./backendChannels";
 import { startBackend } from "./startBackend";
 
 /**
- * Starts the local server and tells the window how to reach it. Stops the
- * server when the app quits. Resolves once the port is chosen, before the
- * server is up.
+ * Starts the local server and tells the window how to reach it. Waits for the
+ * server to exit before the app finishes quitting, so a restart after an
+ * update never races against the previous server's ownership lock.
  */
 export const registerBackend = async () => {
   const backend = await startBackend({
@@ -26,7 +26,19 @@ export const registerBackend = async () => {
 
   ipcMain.handle(backendChannels.getBearerToken, () => backend.bearerToken);
 
-  app.on("before-quit", backend.stop);
+  let quitting = false;
+  let stopped = false;
+
+  app.on("before-quit", (event) => {
+    if (stopped) return;
+    event.preventDefault();
+    if (quitting) return;
+    quitting = true;
+    void backend.stop().finally(() => {
+      stopped = true;
+      app.quit();
+    });
+  });
 
   return backend;
 };

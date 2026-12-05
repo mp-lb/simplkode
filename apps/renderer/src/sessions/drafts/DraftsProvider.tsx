@@ -22,7 +22,8 @@ export function DraftsProvider({ children }: { children: ReactNode }) {
     stream,
     null,
     (_, drafts) =>
-      new Map(drafts.map((d) => [d.id, { ...d, tags: sortTags(d.tags) }]))
+      new Map(drafts.map((d) => [d.id, { ...d, tags: sortTags(d.tags) }])),
+    { resetOnStart: false }
   )
 
   // A deleted new-chat draft stays deleted: a save still on its way from its

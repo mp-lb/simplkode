@@ -2,12 +2,16 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import { getDesktop } from "./getDesktop"
 import { connectSessions } from "./server/connectSessions"
 import { SessionsConnectionProvider } from "./server/SessionsConnectionProvider"
+import { SessionsDataProvider } from "./sessions/data/SessionsDataProvider"
+import { DraftsProvider } from "./sessions/drafts/DraftsProvider"
 import { SessionsScreen } from "./sessions/SessionsScreen"
+import { StartupGate } from "./StartupGate"
 import { Toolbar } from "./toolbar/Toolbar"
 
 /**
- * The window: the toolbar (which is also the title bar), then the local
- * server's sessions.
+ * The window: a full-screen loading state while the local server connects and
+ * sends the initial chat list, then the toolbar (which is also the title bar)
+ * and sessions.
  */
 export function App() {
   const desktop = getDesktop()
@@ -23,12 +27,18 @@ export function App() {
 
   return (
     <SessionsConnectionProvider connect={() => connectSessions(server)}>
-      <TooltipProvider>
-        <div className="flex h-svh flex-col">
-          <Toolbar />
-          <SessionsScreen />
-        </div>
-      </TooltipProvider>
+      <SessionsDataProvider>
+        <DraftsProvider>
+          <TooltipProvider>
+            <StartupGate>
+              <div className="flex h-svh flex-col">
+                <Toolbar />
+                <SessionsScreen />
+              </div>
+            </StartupGate>
+          </TooltipProvider>
+        </DraftsProvider>
+      </SessionsDataProvider>
     </SessionsConnectionProvider>
   )
 }

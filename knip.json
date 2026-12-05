@@ -31,7 +31,7 @@
     "apps/renderer": {
       "entry": ["src/main.tsx", "src/phone/main.tsx", "src/**/*.test.{ts,tsx}"],
       "project": ["src/**/*.{ts,tsx,css}"],
-      "ignore": ["src/components/ui/**"]
+      "ignore": ["src/components/ui/**", "src/components/ui-states/**"]
     },
     "apps/landing-page": {
       "ignore": ["**"]

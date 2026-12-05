@@ -22,10 +22,13 @@ export async function connectSessions(
     })
 
   const [client, app] = await Effect.runPromise(
-    Effect.all([
-      makeSessionsClient(socketUrl("/sessions")),
-      makeAppClient(socketUrl("/app")),
-    ]).pipe(Scope.provide(scope))
+    Effect.all(
+      [
+        makeSessionsClient(socketUrl("/sessions")),
+        makeAppClient(socketUrl("/app")),
+      ],
+      { concurrency: "unbounded" }
+    ).pipe(Scope.provide(scope))
   )
 
   return { client, app, httpBaseUrl: server.httpBaseUrl }
