@@ -1,0 +1,4 @@
+slug: simplcode
+type: github
+remote: mp-lb/simplcode
+setupCommand: zap task worktree-setup

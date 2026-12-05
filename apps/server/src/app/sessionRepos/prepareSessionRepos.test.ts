@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, realpathSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -114,6 +114,27 @@ describe("prepareSessionRepos", () => {
     if (ready?._tag !== "ready") throw new Error("not ready");
     expect(ready.prepared.repos).toEqual([{ id: repo.id, worktree: null }]);
     expect(ready.prepared.folders).toEqual([repo.localPath]);
+  });
+
+  it("uses setupCommand from .simplcode/config.yaml when app setupCommand is empty, and lets app override it", async () => {
+    const repo = makeRepo("");
+    mkdirSync(join(repo.localPath, ".simplcode"), { recursive: true });
+    writeFileSync(
+      join(repo.localPath, ".simplcode", "config.yaml"),
+      "setupCommand: echo from-repo-config\n",
+    );
+
+    const fromFile = await prepare(repo);
+    expect(fromFile.at(-1)?._tag).toBe("ready");
+    expect(outputOf(fromFile)).toContain("from-repo-config");
+
+    const overridden = await prepare({
+      ...repo,
+      setupCommand: "echo from-app-override",
+    });
+    expect(overridden.at(-1)?._tag).toBe("ready");
+    expect(outputOf(overridden)).toContain("from-app-override");
+    expect(outputOf(overridden)).not.toContain("from-repo-config");
   });
 
   it("fails without making anything when a repo is gone", async () => {

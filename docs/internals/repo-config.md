@@ -1,0 +1,29 @@
+# Repo config file (`.simplcode/config.yaml`)
+
+Each repository can define its own Simplcode settings in `<repo>/.simplcode/config.yaml` so shared settings (like its worktree setup command) live alongside the code rather than only in local app state.
+
+## Schema
+
+Defined by `RepoFileConfig` in `packages/app/src/RepoFileConfig.ts`. Every field is optional; `localPath` is machine-specific and never stored in the file.
+
+```yaml
+slug: simplcode
+type: github
+remote: mp-lb/simplcode
+tags:
+  - desktop
+setupCommand: zap task worktree-setup
+```
+
+## Precedence and reads
+
+- **App settings override repo settings.** Merging (`mergeRepoConfig` in `packages/app/src/mergeRepoConfig.ts`) uses non-empty app values first and falls back to `.simplcode/config.yaml` when app fields are empty/unset (`setupCommand: ""`, `tags: []`, `remote: null`).
+- **On-demand reads, no file watcher.** The live `repos` list stays backed by SQLite so it does not jitter on disk edits. Whenever the server actually acts on repo settings — `prepareSessionRepos`, `organizeDraft`, `worktreeHandlers`, and `findRepos` — it reads `<localPath>/.simplcode/config.yaml` fresh off disk (`readRepoConfig` / `resolveRepo`).
+- **Invalid files fail safe.** A missing file returns `missing`; malformed YAML or schema mismatches return `invalid` and are logged as a warning without breaking repo operations.
+- **Discovery (`findRepos`).** Folders with `.simplcode/config.yaml` are inspected for `slug`, `type` (including `folder`), and `remote`. `tags` and `setupCommand` are left empty in the app database on add so `.simplcode/config.yaml` stays the live source of truth until overridden in the app.
+
+## UI and flushing
+
+- Opening a repo in `RepoForm` calls `repoConfig` once to check `<repo>/.simplcode/config.yaml` and shows whether settings come from or override the repo file (`RepoConfigNotice.tsx`, `repoConfigHints.ts`).
+- **Write config.yaml** (`flushRepoConfig` RPC / `apps/server/src/app/repos/flushRepoConfig.ts`) merges app settings over any existing `.simplcode/config.yaml` and writes `<repo>/.simplcode/config.yaml` without committing.
+- The CLI script `apps/server/scripts/flushRepoConfigs.ts` (exposed via `zap task flush-repo-configs -- ...`) flushes configured repos from Simplcode's SQLite database in batch, supporting `--repo`, `--exclude`, `--setup-command`, `--detect-zap`, and `--dry-run`.

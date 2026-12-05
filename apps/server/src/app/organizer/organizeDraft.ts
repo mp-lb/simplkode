@@ -10,6 +10,7 @@ import type { AppSettingsStore } from "../makeAppSettings.ts";
 import type { PinnedTagsStore } from "../makePinnedTags.ts";
 import type { SessionLabelsStore } from "../makeSessionLabels.ts";
 import type { ReposStore } from "../repos/makeRepos.ts";
+import { resolveRepos } from "../repos/resolveRepos.ts";
 import { buildOrganizerPrompt } from "./buildOrganizerPrompt.ts";
 import { OrganizerAnswer } from "./OrganizerAnswer.ts";
 import { organizerAnswerJsonSchema } from "./organizerAnswerJsonSchema.ts";
@@ -59,7 +60,7 @@ export const organizeDraft = (
 ) =>
   Effect.gen(function* () {
     const labels = yield* deps.labels.current;
-    const repos = yield* deps.repos.get;
+    const repos = yield* resolveRepos(yield* deps.repos.get);
     const sessions = yield* deps.sessions.list;
     const providers = (yield* deps.sessions.providers).filter(
       (provider) => provider.status === "ready",

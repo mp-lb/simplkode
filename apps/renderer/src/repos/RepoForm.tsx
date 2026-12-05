@@ -1,4 +1,5 @@
 import {
+  REPO_CONFIG_RELATIVE_PATH,
   repoTypeTraits,
   type Repo,
   type RepoContent,
@@ -10,11 +11,14 @@ import { Label } from "@/components/ui/label"
 import { useAppSettings } from "../appSettings/useAppSettings"
 import { TagsField } from "../sessions/tags/TagsField"
 import { defaultLocalPath } from "./defaultLocalPath"
+import { RepoConfigNotice } from "./RepoConfigNotice"
 import { RepoField } from "./RepoField"
 import type { RepoFormValues } from "./RepoFormValues"
+import { repoConfigHints } from "./repoConfigHints"
 import { repoFormProblems } from "./repoFormProblems"
 import { RepoTypeField } from "./RepoTypeField"
 import { useRepoActions } from "./useRepoActions"
+import { useRepoConfig } from "./useRepoConfig"
 
 const blank: RepoFormValues = {
   type: "github",
@@ -42,6 +46,10 @@ export function RepoForm({
   const actions = useRepoActions()
   const id = repo?.id ?? null
   const reposFolder = useAppSettings()?.reposFolder ?? null
+  const repoConfig = useRepoConfig(id)
+
+  const fileConfig =
+    repoConfig.status?._tag === "loaded" ? repoConfig.status.config : null
 
   const [values, setValues] = useState<RepoFormValues>(
     repo ? { ...repo, remote: repo.remote ?? "" } : blank
@@ -58,19 +66,61 @@ export function RepoForm({
   const current = { ...values, localPath }
   const [tried, setTried] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [flushing, setFlushing] = useState(false)
+  const [flushed, setFlushed] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
 
   const problems = tried ? repoFormProblems(current, id, repos) : {}
+  const hints = repoConfigHints(fileConfig, current)
 
   const set =
     (field: "slug" | "localPath" | "remote" | "setupCommand") =>
-    (value: string) =>
+    (value: string) => {
+      setFlushed(false)
       setValues((current) => ({ ...current, [field]: value }))
+    }
+
+  const buildContent = (): RepoContent => ({
+    slug: current.slug.trim(),
+    localPath: current.localPath.trim(),
+    remote: remote ? current.remote.trim() : null,
+    type: current.type,
+    tags: current.tags,
+    // Setup runs only in worktrees; a type without them keeps none.
+    setupCommand: worktrees ? current.setupCommand.trim() : "",
+  })
 
   const finish = async (call: Promise<{ ok: boolean; message?: string }>) => {
     const result = await call
     if (result.ok) onDone()
     else setFailure(result.message ?? null)
+  }
+
+  const flushToFile = async () => {
+    if (!repo) return
+    setTried(true)
+    if (Object.keys(repoFormProblems(current, id, repos)).length > 0) return
+
+    setFlushing(true)
+    setFailure(null)
+    setFlushed(false)
+    const saved = await actions.update(repo.id, buildContent())
+
+    if (!saved.ok) {
+      setFlushing(false)
+      setFailure(saved.message ?? null)
+      return
+    }
+
+    const result = await actions.flushConfig(repo.id)
+    setFlushing(false)
+
+    if (result.ok) {
+      setFlushed(true)
+      repoConfig.refresh()
+    } else {
+      setFailure(result.message ?? null)
+    }
   }
 
   return (
@@ -81,24 +131,19 @@ export function RepoForm({
         setTried(true)
         if (Object.keys(repoFormProblems(current, id, repos)).length > 0) return
 
-        const content: RepoContent = {
-          slug: current.slug.trim(),
-          localPath: current.localPath.trim(),
-          remote: remote ? current.remote.trim() : null,
-          type: current.type,
-          tags: current.tags,
-          // Setup runs only in worktrees; a type without them keeps none.
-          setupCommand: worktrees ? current.setupCommand.trim() : "",
-        }
-
+        const content = buildContent()
         void finish(
           repo ? actions.update(repo.id, content) : actions.create(content)
         )
       }}
     >
+      <RepoConfigNotice status={repoConfig.status} />
       <RepoTypeField
         value={values.type}
-        onChange={(type) => setValues((current) => ({ ...current, type }))}
+        onChange={(type) => {
+          setFlushed(false)
+          setValues((current) => ({ ...current, type }))
+        }}
       />
       <RepoField
         id="repo-slug"
@@ -134,8 +179,8 @@ export function RepoForm({
         <RepoField
           id="repo-setup-command"
           label="Worktree setup command"
-          placeholder="pnpm install"
-          hint="Runs in each new worktree before the agent starts. Leave it empty to skip setup."
+          placeholder={hints.setupPlaceholder}
+          hint={hints.setupHint}
           value={values.setupCommand}
           problem={undefined}
           onChange={set("setupCommand")}
@@ -146,9 +191,20 @@ export function RepoForm({
         <TagsField
           autoFocus={false}
           tags={values.tags}
-          onChange={(tags) => setValues((current) => ({ ...current, tags }))}
+          onChange={(tags) => {
+            setFlushed(false)
+            setValues((current) => ({ ...current, tags }))
+          }}
         />
+        {hints.tagsHint ? (
+          <p className="text-muted-foreground">{hints.tagsHint}</p>
+        ) : null}
       </div>
+      {flushed ? (
+        <p role="status" className="text-muted-foreground">
+          Wrote <code>{REPO_CONFIG_RELATIVE_PATH}</code>.
+        </p>
+      ) : null}
       {failure ? (
         <p role="alert" className="text-destructive">
           {failure}
@@ -167,6 +223,16 @@ export function RepoForm({
             }
           >
             {confirmDelete ? "Confirm delete" : "Delete"}
+          </Button>
+        ) : null}
+        {repo ? (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={flushing}
+            onClick={() => void flushToFile()}
+          >
+            {flushing ? "Writing…" : "Write config.yaml"}
           </Button>
         ) : null}
         <Button type="button" variant="outline" onClick={onDone}>

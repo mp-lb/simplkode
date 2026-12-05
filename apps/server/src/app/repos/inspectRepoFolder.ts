@@ -2,8 +2,10 @@ import {
   repoTypeTraits,
   tagPattern,
   type FoundRepo,
+  type RepoType,
 } from "@mp-lb/simplcode-app";
 import * as Effect from "effect/Effect";
+import { readRepoConfig } from "./readRepoConfig.ts";
 import { repoTypes } from "./repoTypes.ts";
 
 const drivers = Object.values(repoTypes).flatMap((driver) =>
@@ -12,10 +14,11 @@ const drivers = Object.values(repoTypes).flatMap((driver) =>
 
 /**
  * The repo folder `name` (at `path`, written `localPath` as the user would)
- * would be added as, or why it can't be. Its name becomes the slug, and its
- * type is the first repo type that recognizes it; when none does, it says
- * why (the one type's reason, while there's only one). Types only added by
- * hand, such as a plain folder, aren't tried.
+ * would be added as, or why it can't be. Reads `<path>/.simplcode/config.yaml`
+ * if present for its slug, type and remote (leaving tags and setupCommand empty
+ * in the app so the repo file stays authoritative until overridden); otherwise
+ * its name becomes the slug and the first recognizing repo type supplies its
+ * type and remote.
  */
 export const inspectRepoFolder = (
   name: string,
@@ -23,7 +26,12 @@ export const inspectRepoFolder = (
   localPath: string,
 ): Effect.Effect<FoundRepo> =>
   Effect.gen(function* () {
-    if (!tagPattern.test(name))
+    const configStatus = yield* readRepoConfig(path);
+    const fileConfig =
+      configStatus._tag === "loaded" ? configStatus.config : null;
+    const slug = fileConfig?.slug ?? name;
+
+    if (!tagPattern.test(slug))
       return {
         name,
         repo: null,
@@ -31,22 +39,63 @@ export const inspectRepoFolder = (
           "Its name can't be a slug: use only letters, numbers, underscores and hyphens.",
       };
 
+    if (fileConfig?.type !== undefined) {
+      const type: RepoType = fileConfig.type;
+      const traits = repoTypeTraits[type];
+      let remote: string | null = null;
+      if (traits.remote) {
+        if (fileConfig.remote !== undefined) {
+          remote = fileConfig.remote;
+        } else {
+          const driver = repoTypes[type];
+          if (driver.recognize) {
+            const recognized = yield* Effect.result(driver.recognize(path));
+            if (recognized._tag === "Success")
+              remote = recognized.success.remote;
+          }
+        }
+      }
+      const problem = repoTypes[type].remoteProblem(remote);
+      if (problem !== null)
+        return { name, repo: null, problem };
+      return {
+        name,
+        repo: {
+          slug,
+          localPath,
+          remote,
+          type,
+          tags: [],
+          setupCommand: "",
+        },
+        problem: null,
+      };
+    }
+
     const problems: Array<string> = [];
     for (const driver of drivers) {
       const recognized = yield* Effect.result(driver.recognize(path));
-      if (recognized._tag === "Success")
+      if (recognized._tag === "Success") {
+        const remote =
+          fileConfig?.remote !== undefined
+            ? fileConfig.remote
+            : recognized.success.remote;
+        const problem = repoTypes[driver.type].remoteProblem(remote);
+        if (problem !== null)
+          return { name, repo: null, problem };
         return {
           name,
           repo: {
-            slug: name,
+            slug,
             localPath,
-            remote: recognized.success.remote,
+            remote,
             type: driver.type,
             tags: [],
             setupCommand: "",
           },
           problem: null,
         };
+      }
       problems.push(recognized.failure.message);
     }
 

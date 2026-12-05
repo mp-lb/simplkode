@@ -13,6 +13,7 @@ import { Draft, DraftContent } from "./Draft.ts";
 import { DraftOrganization } from "./DraftOrganization.ts";
 import { OrganizerError } from "./OrganizerError.ts";
 import { Repo, RepoContent } from "./Repo.ts";
+import { RepoConfigStatus } from "./RepoConfigStatus.ts";
 import { RepoError } from "./RepoError.ts";
 import { RepoId } from "./RepoId.ts";
 import { PinnedTags } from "./PinnedTags.ts";
@@ -188,6 +189,20 @@ export const AppRpcs = RpcGroup.make(
   /** Replaces what a repo says, keeping its id. Fails as `createRepo` does, or if there's no such repo. */
   Rpc.make("updateRepo", {
     payload: { id: RepoId, content: RepoContent },
+    error: RepoError,
+  }),
+  /** Reads a repo's `<repo>/.simplcode/config.yaml` off disk, if present. */
+  Rpc.make("repoConfig", {
+    payload: { id: RepoId },
+    success: RepoConfigStatus,
+    error: RepoError,
+  }),
+  /**
+   * Writes a repo's settings (app overrides merged over any existing file) to
+   * `<repo>/.simplcode/config.yaml`, without committing.
+   */
+  Rpc.make("flushRepoConfig", {
+    payload: { id: RepoId },
     error: RepoError,
   }),
   /**

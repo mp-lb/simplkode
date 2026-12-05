@@ -29,12 +29,16 @@ export { Weekday } from "./Weekday.ts";
 export { DraftOrganization } from "./DraftOrganization.ts";
 export { MAX_PINNED_TAGS, PinnedTags } from "./PinnedTags.ts";
 export { OrganizerError } from "./OrganizerError.ts";
+export { mergeRepoConfig } from "./mergeRepoConfig.ts";
 export { PreparedRepos } from "./PreparedRepos.ts";
 export { Repo, RepoContent } from "./Repo.ts";
+export { RepoConfigStatus } from "./RepoConfigStatus.ts";
 export { RepoError } from "./RepoError.ts";
+export { REPO_CONFIG_RELATIVE_PATH, RepoFileConfig } from "./RepoFileConfig.ts";
 export { RepoId } from "./RepoId.ts";
 export { RepoSlug } from "./RepoSlug.ts";
 export { RepoType } from "./RepoType.ts";
+export { toRepoFileConfig } from "./toRepoFileConfig.ts";
 export {
   repoTypeTraits,
   type RemoteTraits,

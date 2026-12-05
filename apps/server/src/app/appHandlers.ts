@@ -1,4 +1,4 @@
-import { AppRpcs } from "@mp-lb/simplcode-app";
+import { AppRpcs, RepoError } from "@mp-lb/simplcode-app";
 import * as Effect from "effect/Effect";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as Stream from "effect/Stream";
@@ -9,8 +9,10 @@ import type { DraftsStore } from "./makeDrafts.ts";
 import type { AppSettingsStore } from "./makeAppSettings.ts";
 import { integrationHandlers } from "./integrations/integrationHandlers.ts";
 import { findRepos } from "./repos/findRepos.ts";
+import { flushRepoConfig } from "./repos/flushRepoConfig.ts";
 import type { PinnedTagsStore } from "./makePinnedTags.ts";
 import type { ReposStore } from "./repos/makeRepos.ts";
+import { readRepoConfig } from "./repos/readRepoConfig.ts";
 import { worktreeHandlers } from "./worktrees/worktreeHandlers.ts";
 import { organizeDraft } from "./organizer/organizeDraft.ts";
 import type { OrganizerSessions } from "./organizer/OrganizerSessions.ts";
@@ -100,6 +102,26 @@ export const appHandlers = (deps: {
     repos: () => deps.repos.changes,
     createRepo: ({ content }) => deps.repos.create(content),
     updateRepo: ({ id, content }) => deps.repos.update(id, content),
+    repoConfig: ({ id }) =>
+      Effect.gen(function* () {
+        const repo = (yield* deps.repos.get).find((r) => r.id === id);
+        if (!repo)
+          return yield* new RepoError({
+            reason: "not_found",
+            message: "That repo no longer exists.",
+          });
+        return yield* readRepoConfig(repo.localPath);
+      }),
+    flushRepoConfig: ({ id }) =>
+      Effect.gen(function* () {
+        const repo = (yield* deps.repos.get).find((r) => r.id === id);
+        if (!repo)
+          return yield* new RepoError({
+            reason: "not_found",
+            message: "That repo no longer exists.",
+          });
+        yield* flushRepoConfig(repo);
+      }),
     deleteRepo: ({ id }) =>
       Effect.andThen(deps.repos.remove(id), deps.labels.forgetRepo(id)),
     findRepos: () =>

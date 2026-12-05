@@ -8,6 +8,7 @@ import {
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import { expandHome } from "../repos/expandHome.ts";
+import { resolveRepos } from "../repos/resolveRepos.ts";
 import type { MadeWorktree } from "./MadeWorktree.ts";
 import { newWorktreeName } from "./newWorktreeName.ts";
 import { planSetup } from "./planSetup.ts";
@@ -56,55 +57,76 @@ export const prepareSessionRepos = (input: {
   readonly repoIds: ReadonlyArray<RepoId>;
   readonly worktrees: boolean;
   readonly worktreesFolder: string;
-}) => {
-  const plan = planSetup(input);
-  if (plan === null)
-    return Stream.fromIterable<SetupEvent>([
-      { _tag: "plan", steps: [] },
-      { _tag: "failed", step: "", message: "One of the chat's repos no longer exists." },
-    ]);
+}) =>
+  Stream.unwrap(
+    Effect.gen(function* () {
+      const wanted = new Set(input.repoIds);
+      const relevant = input.repos.filter((repo) => wanted.has(repo.id));
+      const resolved = yield* resolveRepos(relevant);
 
-  const name = newWorktreeName();
-  const made: Array<MadeWorktree> = [];
-  let finished = false;
-  const cleanUp = Effect.suspend(() =>
-    finished ? Effect.void : removeMadeWorktrees(made.splice(0), input.worktreesFolder),
-  );
+      const plan = planSetup({
+        repos: resolved,
+        repoIds: input.repoIds,
+        worktrees: input.worktrees,
+      });
+      if (plan === null)
+        return Stream.fromIterable<SetupEvent>([
+          { _tag: "plan", steps: [] },
+          {
+            _tag: "failed",
+            step: "",
+            message: "One of the chat's repos no longer exists.",
+          },
+        ]);
 
-  const repoSteps = ({ repo, worktree, setup }: RepoSetup) => {
-    const make = worktree
-      ? worktreeStep({
-          step: worktree,
-          repo,
-          name,
-          worktreesFolder: input.worktreesFolder,
-          onMade: (path) => made.push({ repo, path, branch: name }),
-        })
-      : Stream.empty;
-    const run = Stream.suspend(() => {
-      const path = made.find((m) => m.repo.id === repo.id)?.path;
-      return setup && path ? setupCommandStep(setup, path) : Stream.empty;
-    });
-    return Stream.concat(make, run);
-  };
+      const name = newWorktreeName();
+      const made: Array<MadeWorktree> = [];
+      let finished = false;
+      const cleanUp = Effect.suspend(() =>
+        finished
+          ? Effect.void
+          : removeMadeWorktrees(made.splice(0), input.worktreesFolder),
+      );
 
-  return Stream.concat(
-    Stream.succeed<SetupEvent>({ _tag: "plan", steps: steps(plan) }),
-    Stream.fromIterable(plan).pipe(Stream.flatMap(repoSteps)),
-  ).pipe(
-    Stream.concat(
-      Stream.sync((): SetupEvent => {
-        finished = true;
-        return { _tag: "ready", prepared: prepared(plan, made) };
-      }),
-    ),
-    Stream.catchTag("StepFailed", (failure) =>
-      Stream.fromEffect(
-        cleanUp.pipe(
-          Effect.as<SetupEvent>({ _tag: "failed", step: failure.step, message: failure.message }),
+      const repoSteps = ({ repo, worktree, setup }: RepoSetup) => {
+        const make = worktree
+          ? worktreeStep({
+              step: worktree,
+              repo,
+              name,
+              worktreesFolder: input.worktreesFolder,
+              onMade: (path) => made.push({ repo, path, branch: name }),
+            })
+          : Stream.empty;
+        const run = Stream.suspend(() => {
+          const path = made.find((m) => m.repo.id === repo.id)?.path;
+          return setup && path ? setupCommandStep(setup, path) : Stream.empty;
+        });
+        return Stream.concat(make, run);
+      };
+
+      return Stream.concat(
+        Stream.succeed<SetupEvent>({ _tag: "plan", steps: steps(plan) }),
+        Stream.fromIterable(plan).pipe(Stream.flatMap(repoSteps)),
+      ).pipe(
+        Stream.concat(
+          Stream.sync((): SetupEvent => {
+            finished = true;
+            return { _tag: "ready", prepared: prepared(plan, made) };
+          }),
         ),
-      ),
-    ),
-    Stream.onExit(() => cleanUp),
+        Stream.catchTag("StepFailed", (failure) =>
+          Stream.fromEffect(
+            cleanUp.pipe(
+              Effect.as<SetupEvent>({
+                _tag: "failed",
+                step: failure.step,
+                message: failure.message,
+              }),
+            ),
+          ),
+        ),
+        Stream.onExit(() => cleanUp),
+      );
+    }),
   );
-};

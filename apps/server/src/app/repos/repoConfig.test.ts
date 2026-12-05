@@ -1,0 +1,189 @@
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  mergeRepoConfig,
+  REPO_CONFIG_RELATIVE_PATH,
+  RepoId,
+  toRepoFileConfig,
+  type Repo,
+} from "@mp-lb/simplcode-app";
+import * as Effect from "effect/Effect";
+import { describe, expect, it } from "vitest";
+import { flushRepoConfig } from "./flushRepoConfig.ts";
+import { readRepoConfig } from "./readRepoConfig.ts";
+import { resolveRepo } from "./resolveRepo.ts";
+import { writeRepoConfig } from "./writeRepoConfig.ts";
+
+const makeTempDir = () => mkdtempSync(join(tmpdir(), "simplcode-repo-cfg-"));
+
+const makeRepo = (localPath: string, overrides?: Partial<Repo>): Repo => ({
+  id: RepoId.make(crypto.randomUUID()),
+  slug: "app",
+  localPath,
+  remote: "acme/app",
+  type: "github",
+  tags: [],
+  setupCommand: "",
+  createdAt: "2026-12-01T00:00:00.000Z",
+  updatedAt: "2026-12-01T00:00:00.000Z",
+  ...overrides,
+});
+
+describe("readRepoConfig", () => {
+  it("returns missing when .simplcode/config.yaml does not exist", async () => {
+    const dir = makeTempDir();
+    const status = await Effect.runPromise(readRepoConfig(dir));
+    expect(status).toEqual({ _tag: "missing" });
+  });
+
+  it("loads a valid config.yaml with all or a subset of fields", async () => {
+    const dir = makeTempDir();
+    mkdirSync(join(dir, ".simplcode"), { recursive: true });
+    writeFileSync(
+      join(dir, REPO_CONFIG_RELATIVE_PATH),
+      [
+        "slug: my-app",
+        "type: github",
+        "remote: acme/my-app",
+        "tags:",
+        "  - web",
+        "  - api",
+        "setupCommand: zap task worktree-setup",
+        "",
+      ].join("\n"),
+    );
+
+    const status = await Effect.runPromise(readRepoConfig(dir));
+    expect(status).toEqual({
+      _tag: "loaded",
+      config: {
+        slug: "my-app",
+        type: "github",
+        remote: "acme/my-app",
+        tags: ["web", "api"],
+        setupCommand: "zap task worktree-setup",
+      },
+    });
+  });
+
+  it("loads an empty yaml file as an empty config object", async () => {
+    const dir = makeTempDir();
+    mkdirSync(join(dir, ".simplcode"), { recursive: true });
+    writeFileSync(join(dir, REPO_CONFIG_RELATIVE_PATH), "# comment only\n");
+
+    const status = await Effect.runPromise(readRepoConfig(dir));
+    expect(status).toEqual({ _tag: "loaded", config: {} });
+  });
+
+  it("returns invalid for malformed yaml or schema errors", async () => {
+    const dir = makeTempDir();
+    mkdirSync(join(dir, ".simplcode"), { recursive: true });
+    writeFileSync(join(dir, REPO_CONFIG_RELATIVE_PATH), "tags: [bad tag!]\n");
+
+    const status = await Effect.runPromise(readRepoConfig(dir));
+    expect(status._tag).toBe("invalid");
+  });
+});
+
+describe("mergeRepoConfig", () => {
+  it("falls back to repo config for empty app fields and lets app settings override", () => {
+    const dir = makeTempDir();
+    const base = makeRepo(dir);
+    const fileConfig = {
+      remote: "acme/from-file",
+      tags: ["web", "web", "api"],
+      setupCommand: "zap task worktree-setup",
+    };
+
+    const inherited = mergeRepoConfig(base, fileConfig);
+    expect(inherited.remote).toBe("acme/app");
+    expect(inherited.tags).toEqual(["web", "api"]);
+    expect(inherited.setupCommand).toBe("zap task worktree-setup");
+
+    const overridden = mergeRepoConfig(
+      makeRepo(dir, {
+        tags: ["custom"],
+        setupCommand: "pnpm install",
+      }),
+      fileConfig,
+    );
+    expect(overridden.tags).toEqual(["custom"]);
+    expect(overridden.setupCommand).toBe("pnpm install");
+  });
+
+  it("ignores setupCommand and remote from repo config for plain folder repos", () => {
+    const dir = makeTempDir();
+    const folderRepo = makeRepo(dir, { type: "folder", remote: null });
+    const merged = mergeRepoConfig(folderRepo, {
+      remote: "acme/ignored",
+      setupCommand: "pnpm install",
+      tags: ["docs"],
+    });
+    expect(merged.remote).toBeNull();
+    expect(merged.setupCommand).toBe("");
+    expect(merged.tags).toEqual(["docs"]);
+  });
+});
+
+describe("writeRepoConfig and flushRepoConfig", () => {
+  it("writes clean yaml omitting empty fields and preserves existing file settings on flush", async () => {
+    const dir = makeTempDir();
+    const repo = makeRepo(dir, {
+      slug: "simplcode",
+      remote: "mp-lb/simplcode",
+      tags: [],
+      setupCommand: "",
+    });
+
+    const writtenPath = await Effect.runPromise(
+      writeRepoConfig(dir, { setupCommand: "zap task worktree-setup" }),
+    );
+    expect(writtenPath).toBe(join(dir, REPO_CONFIG_RELATIVE_PATH));
+    expect(existsSync(writtenPath)).toBe(true);
+
+    // Flushing app settings preserves the file's setupCommand when app has none.
+    await Effect.runPromise(flushRepoConfig(repo));
+    const yamlText = readFileSync(writtenPath, "utf8");
+    expect(yamlText).toContain("slug: simplcode");
+    expect(yamlText).toContain("type: github");
+    expect(yamlText).toContain("remote: mp-lb/simplcode");
+    expect(yamlText).toContain("setupCommand: zap task worktree-setup");
+    expect(yamlText).not.toContain("tags:");
+
+    // Resolving the repo picks up setupCommand from the written file.
+    const resolved = await Effect.runPromise(resolveRepo(repo));
+    expect(resolved.setupCommand).toBe("zap task worktree-setup");
+  });
+
+  it("converts RepoContent to clean RepoFileConfig", () => {
+    expect(
+      toRepoFileConfig({
+        slug: "docs",
+        type: "folder",
+        remote: null,
+        tags: [],
+        setupCommand: "pnpm install",
+      }),
+    ).toEqual({
+      slug: "docs",
+      type: "folder",
+    });
+  });
+
+  it("rejects mismatched remote for type when writing", async () => {
+    const dir = makeTempDir();
+    const result = await Effect.runPromise(
+      Effect.result(
+        writeRepoConfig(dir, {
+          type: "github",
+          remote: "not-a-valid-github-remote",
+        }),
+      ),
+    );
+    expect(result._tag).toBe("Failure");
+    if (result._tag === "Failure") {
+      expect(result.failure.reason).toBe("remote_mismatch");
+    }
+  });
+});

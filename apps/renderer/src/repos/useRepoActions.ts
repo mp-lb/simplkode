@@ -26,6 +26,10 @@ export function useRepoActions() {
         connection
           ? callSessions(connection.app.deleteRepo({ id }))
           : Promise.resolve(notConnected),
+      flushConfig: (id: RepoId) =>
+        connection
+          ? callSessions(connection.app.flushRepoConfig({ id }))
+          : Promise.resolve(notConnected),
     }),
     [connection]
   )

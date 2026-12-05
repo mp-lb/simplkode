@@ -54,6 +54,10 @@ tasks:
     desc: Port code from T3 Code (copy, frontier, mark)
     cmds:
       - pnpm exec tsx packages/scripts/t3port/t3Port.ts {{REST}}
+  flush-repo-configs:
+    desc: Write repos' Simplcode settings to <repo>/.simplcode/config.yaml without committing
+    cmds:
+      - pnpm --filter @mp-lb/simplcode-server flush-repo-configs {{REST}}
   scripts-test:
     cmds:
       - pnpm --dir packages/scripts test

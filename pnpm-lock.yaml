@@ -391,6 +391,9 @@ importers:
       saxes:
         specifier: 6.0.0
         version: 6.0.0
+      yaml:
+        specifier: 2.9.0
+        version: 2.9.0
       yauzl:
         specifier: ^3.4.0
         version: 3.4.0
@@ -403,7 +406,7 @@ importers:
         version: 0.93.0(zod@4.4.3)
       '@effect/vitest':
         specifier: 4.1.5
-        version: 4.1.5(effect@4.1.5(patch_hash=14a7acd734809d8dddbf2c19c4ec01fdd2ffae60a612de42b5ed29860216052a))(vitest@5.1.1(@types/node@24.12.4)(jsdom@31.0.1(@noble/hashes@2.0.1))(vite@8.3.8(@types/node@24.12.4)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1)))
+        version: 4.1.5(effect@4.1.5(patch_hash=14a7acd734809d8dddbf2c19c4ec01fdd2ffae60a612de42b5ed29860216052a))(vitest@5.1.1(@types/node@24.12.4)(jsdom@31.0.1(@noble/hashes@2.0.1))(vite@8.3.8(@types/node@24.12.4)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.0)))
       '@mp-lb/simplcode-provider-testing':
         specifier: workspace:*
         version: link:../../packages/provider-testing
@@ -424,7 +427,7 @@ importers:
         version: 3.4.0
       vitest:
         specifier: 5.1.1
-        version: 5.1.1(@types/node@24.12.4)(jsdom@31.0.1(@noble/hashes@2.0.1))(vite@8.3.8(@types/node@24.12.4)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
+        version: 5.1.1(@types/node@24.12.4)(jsdom@31.0.1(@noble/hashes@2.0.1))(vite@8.3.8(@types/node@24.12.4)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.0))
 
   packages/app:
     dependencies:

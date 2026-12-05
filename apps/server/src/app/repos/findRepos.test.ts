@@ -76,6 +76,41 @@ describe("findRepos", () => {
     expect(byName["worktree"]?.problem).toMatch(/worktree/);
   });
 
+  it("uses .simplcode/config.yaml for discovered repos and keeps file tags/setupCommand out of app overrides", async () => {
+    const root = mkdtempSync(join(tmpdir(), "simplcode-repos-cfg-"));
+    mkdirSync(join(root, "notes", ".simplcode"), { recursive: true });
+    writeFileSync(
+      join(root, "notes", ".simplcode", "config.yaml"),
+      "slug: my-notes\ntype: folder\ntags:\n  - docs\n",
+    );
+    gitRepo(join(root, "app"), "https://github.com/acme/app.git");
+    mkdirSync(join(root, "app", ".simplcode"), { recursive: true });
+    writeFileSync(
+      join(root, "app", ".simplcode", "config.yaml"),
+      "setupCommand: zap task worktree-setup\ntags:\n  - core\n",
+    );
+
+    const found = await Effect.runPromise(findRepos(root, []));
+    const byName = Object.fromEntries(found.repos.map((r) => [r.name, r]));
+
+    expect(byName["notes"]?.repo).toEqual({
+      slug: "my-notes",
+      localPath: `${root}/notes`,
+      remote: null,
+      type: "folder",
+      tags: [],
+      setupCommand: "",
+    });
+    expect(byName["app"]?.repo).toEqual({
+      slug: "app",
+      localPath: `${root}/app`,
+      remote: "acme/app",
+      type: "github",
+      tags: [],
+      setupCommand: "",
+    });
+  });
+
   it("finds nothing in a folder that doesn't exist", async () => {
     expect(await Effect.runPromise(findRepos("/no/such/folder", []))).toEqual({
       folder: "/no/such/folder",
