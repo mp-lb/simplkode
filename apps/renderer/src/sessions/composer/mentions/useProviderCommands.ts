@@ -29,8 +29,7 @@ export function useProviderCommands(
     readonly commands: ProviderCommands | null
   } | null>(null)
 
-  const shouldFetch =
-    connection !== null && providerId !== null && folders.length > 0
+  const shouldFetch = connection !== null && providerId !== null
 
   const cacheKey = shouldFetch ? `${providerId}\0${foldersKey}` : ""
 

@@ -43,17 +43,18 @@ export const providerCommands = (
       resolveFolder,
     );
     const instanceId = toInstanceId(input.provider);
+    // Providers like Antigravity only scan user skills inside snapshotForCwd, so
+    // probe a neutral folder when no chat folders were passed.
+    const probeFolders = folders.length > 0 ? folders : [NodeOs.tmpdir()];
 
-    if (folders.length > 0) {
-      yield* Effect.forEach(
-        folders,
-        (cwd) =>
-          deps.engine
-            .refreshWorkspaceSnapshot({ instanceId, cwd })
-            .pipe(Effect.ignore),
-        { concurrency: 4, discard: true },
-      );
-    }
+    yield* Effect.forEach(
+      probeFolders,
+      (cwd) =>
+        deps.engine
+          .refreshWorkspaceSnapshot({ instanceId, cwd })
+          .pipe(Effect.ignore),
+      { concurrency: 4, discard: true },
+    );
     const snapshots = yield* deps.engine.providers;
 
     const serverProvider = snapshots.find(
@@ -61,7 +62,7 @@ export const providerCommands = (
     );
     if (!serverProvider) return { skills: [], slashCommands: [] };
 
-    const folderSnapshots = folders.flatMap((cwd) => {
+    const folderSnapshots = probeFolders.flatMap((cwd) => {
       const match = serverProvider.workspaceSnapshots?.find(
         (snapshot) => snapshot.cwd === cwd,
       );
