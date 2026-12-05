@@ -9,11 +9,14 @@ export type PinnedTagDrop = {
 }
 
 /**
- * Drag and drop for the pinned tags in the tag filter, which sit in a row:
- * the props for each pinned chip, and where the dragged one would land.
- * Dropping saves the new order.
+ * Drag and drop for the pinned tags in the tag filter (horizontal row or
+ * vertical menu): the props for each pinned item, and where the dragged one
+ * would land. Dropping saves the new order.
  */
-export function usePinnedTagDrag(pinned: ReadonlyArray<string>) {
+export function usePinnedTagDrag(
+  pinned: ReadonlyArray<string>,
+  axis: "x" | "y" = "x"
+) {
   const save = useSavePinnedTags()
   const [dragging, setDragging] = useState<string | null>(null)
   const [drop, setDrop] = useState<PinnedTagDrop | null>(null)
@@ -34,7 +37,16 @@ export function usePinnedTagDrag(pinned: ReadonlyArray<string>) {
       event.preventDefault()
       event.dataTransfer.dropEffect = "move"
       const box = event.currentTarget.getBoundingClientRect()
-      const edge = event.clientX < box.left + box.width / 2 ? "before" : "after"
+
+      const edge =
+        axis === "y"
+          ? event.clientY < box.top + box.height / 2
+            ? "before"
+            : "after"
+          : event.clientX < box.left + box.width / 2
+            ? "before"
+            : "after"
+
       if (drop?.tag !== tag || drop.edge !== edge) setDrop({ tag, edge })
     },
     onDrop: (event: DragEvent) => {

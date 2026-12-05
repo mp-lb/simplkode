@@ -29,7 +29,7 @@ export function useSidebarShortcuts(actions: {
   editNotes: () => void
   focusSearch: () => void
   cycleTagFilter: (step: 1 | -1) => void
-  /** Filters by the tag with this number (1 to 5) in the filter. */
+  /** Filters by the tag with this number (1 to 9) in the filter. */
   filterByTagNumber: (number: number) => void
 }) {
   useShortcut("nextChat", () => actions.stepChat(1), notInDialog)

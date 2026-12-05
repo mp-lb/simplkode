@@ -7,12 +7,8 @@ describe("tidyPinnedTags", () => {
   });
 
   it("keeps no more than fit", () => {
-    expect(tidyPinnedTags(["a", "b", "c", "d", "e", "f"])).toEqual([
-      "a",
-      "b",
-      "c",
-      "d",
-      "e",
-    ]);
+    expect(
+      tidyPinnedTags(["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"]),
+    ).toEqual(["a", "b", "c", "d", "e", "f", "g", "h", "i"]);
   });
 });

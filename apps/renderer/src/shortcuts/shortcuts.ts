@@ -142,11 +142,19 @@ export const shortcuts = {
     area: "chats",
     bindings: { pro: { keys: "ctrl+shift+m" } },
   },
+  filterByTag: {
+    description: "Filter by tag",
+    area: "chats",
+    bindings: { pro: { keys: "mod+shift+f" } },
+  },
   filterByTagNumber: {
-    description: "Filter by one of the first five tags",
+    description: "Filter by one of the first nine tags",
     area: "chats",
     bindings: {
-      pro: { keys: "mod+1,mod+2,mod+3,mod+4,mod+5", shownKeys: "mod+1–5" },
+      pro: {
+        keys: "mod+1,mod+2,mod+3,mod+4,mod+5,mod+6,mod+7,mod+8,mod+9",
+        shownKeys: "mod+1–9",
+      },
     },
     inPalette: false,
   },

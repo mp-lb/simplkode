@@ -11,9 +11,9 @@ describe("togglePinnedTag", () => {
   })
 
   it("pins nothing more once full", () => {
-    const full = ["a", "b", "c", "d", "e"]
+    const full = ["a", "b", "c", "d", "e", "f", "g", "h", "i"]
 
-    expect(togglePinnedTag(full, "f")).toEqual(full)
+    expect(togglePinnedTag(full, "j")).toEqual(full)
   })
 })
 

@@ -107,5 +107,5 @@ export function cycleTagFilter(
   return next === undefined ? cleared : { ...cleared, included: [next] }
 }
 
-/** How many tags the filter shows, each on mod+1 to mod+5; the rest overflow into a menu. */
-export const NUMBERED_TAGS = 5
+/** How many tags get a number shortcut (mod+1 to mod+9). */
+export const NUMBERED_TAGS = 9

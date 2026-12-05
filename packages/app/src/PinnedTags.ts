@@ -1,8 +1,8 @@
 import * as Schema from "effect/Schema";
 import { Tag } from "./Tag.ts";
 
-/** How many tags may be pinned: as many as the sidebar's tag filter shows. */
-export const MAX_PINNED_TAGS = 5;
+/** How many tags may be pinned: one for each number shortcut (1 to 9). */
+export const MAX_PINNED_TAGS = 9;
 
 /**
  * The tags the user pinned to the front of the tag filter, in their order.
