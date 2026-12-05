@@ -4,8 +4,9 @@ import { Button } from "@/components/ui/button"
 import { RepoCard } from "./RepoCard"
 
 /**
- * Every repo as a card, each opening its editor on a click, and a button to
- * add one. `searching` says `repos` are search results, for when none match.
+ * Every repo as a card, each opening its editor on a click and its menu on a
+ * right-click, and a button to add one. `searching` says `repos` are search
+ * results, for when none match.
  */
 export function RepoList({
   repos,
@@ -14,6 +15,9 @@ export function RepoList({
   onAdd,
   onNewWorktree,
   onShowWorktrees,
+  onPin,
+  onWriteConfig,
+  onDelete,
 }: {
   repos: ReadonlyArray<Repo>
   searching: boolean
@@ -21,6 +25,9 @@ export function RepoList({
   onAdd: () => void
   onNewWorktree: (repo: Repo) => void
   onShowWorktrees: (repo: Repo) => void
+  onPin: (repo: Repo, pinned: boolean) => void
+  onWriteConfig: (repo: Repo) => void
+  onDelete: (repo: Repo) => void
 }) {
   return (
     <div className="flex flex-col gap-3">
@@ -40,6 +47,9 @@ export function RepoList({
                 onEdit={() => onEdit(repo)}
                 onNewWorktree={() => onNewWorktree(repo)}
                 onShowWorktrees={() => onShowWorktrees(repo)}
+                onPin={(pinned) => onPin(repo, pinned)}
+                onWriteConfig={() => onWriteConfig(repo)}
+                onDelete={() => onDelete(repo)}
               />
             </li>
           ))}

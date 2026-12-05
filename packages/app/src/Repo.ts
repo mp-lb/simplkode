@@ -38,6 +38,11 @@ export type RepoContent = typeof RepoContent.Type;
 export const Repo = Schema.Struct({
   id: RepoId,
   ...RepoContent.fields,
+  /**
+   * Whether the user pinned it to the front of the repo list. Kept on this
+   * machine only, never in its `.simplcode/config.yaml`.
+   */
+  pinned: Schema.Boolean,
   createdAt: UtcTimestamp,
   updatedAt: UtcTimestamp,
 });

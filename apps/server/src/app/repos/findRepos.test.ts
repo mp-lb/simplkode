@@ -22,6 +22,7 @@ const added = (slug: string, localPath: string): Repo => ({
   type: "github",
   tags: [],
   setupCommand: "",
+  pinned: false,
   createdAt: "2026-12-01T00:00:00.000Z",
   updatedAt: "2026-12-01T00:00:00.000Z",
 });

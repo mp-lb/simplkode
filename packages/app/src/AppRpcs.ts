@@ -5,6 +5,7 @@ import * as Schema from "effect/Schema";
 import { AppSettings } from "./AppSettings.ts";
 import { FileMatch } from "./FileMatch.ts";
 import { FoundRepos } from "./FoundRepo.ts";
+import { InspectedRepoPath } from "./InspectedRepoPath.ts";
 import { Integration } from "./Integration.ts";
 import { IntegrationAction } from "./IntegrationAction.ts";
 import { IntegrationEvent } from "./IntegrationEvent.ts";
@@ -193,6 +194,20 @@ export const AppRpcs = RpcGroup.make(
   Rpc.make("updateRepo", {
     payload: { id: RepoId, content: RepoContent },
     error: RepoError,
+  }),
+  /** Pins a repo to the front of the repo list, or unpins it. */
+  Rpc.make("pinRepo", {
+    payload: { id: RepoId, pinned: Schema.Boolean },
+    error: RepoError,
+  }),
+  /**
+   * What the folder at `localPath` (as the user typed it, `~` allowed) would
+   * be added as: read from its `.simplcode/config.yaml`, else its checkout.
+   * Says why it can't be when it's missing, unrecognized or already a repo's.
+   */
+  Rpc.make("inspectRepoPath", {
+    payload: { localPath: Schema.NonEmptyString },
+    success: InspectedRepoPath,
   }),
   /** Reads a repo's `<repo>/.simplcode/config.yaml` off disk, if present. */
   Rpc.make("repoConfig", {

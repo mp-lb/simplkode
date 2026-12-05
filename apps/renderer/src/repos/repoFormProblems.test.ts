@@ -15,6 +15,7 @@ const values: RepoFormValues = {
 const repo: Repo = {
   id: RepoId.make("00000000-0000-4000-8000-000000000001"),
   ...values,
+  pinned: false,
   createdAt: "2026-12-01T00:00:00.000Z",
   updatedAt: "2026-12-01T00:00:00.000Z",
 }

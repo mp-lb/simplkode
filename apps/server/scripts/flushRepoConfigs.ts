@@ -73,6 +73,8 @@ const readReposFromDb = (dbPath: string): ReadonlyArray<Repo> => {
             type: row.type,
             tags: Schema.decodeUnknownSync(Tags)(row.tagsJson),
             setupCommand: row.setupCommand,
+            // Pins stay on this machine and never reach the file.
+            pinned: false,
             createdAt: row.createdAt,
             updatedAt: row.updatedAt,
           }),

@@ -25,6 +25,7 @@ const repoA: Repo = {
   remote: null,
   tags: [],
   setupCommand: "",
+  pinned: false,
   createdAt: "2026-01-01T00:00:00.000Z" as Repo["createdAt"],
   updatedAt: "2026-01-01T00:00:00.000Z" as Repo["updatedAt"],
 }
@@ -37,6 +38,7 @@ const repoB: Repo = {
   remote: null,
   tags: [],
   setupCommand: "",
+  pinned: false,
   createdAt: "2026-01-01T00:00:00.000Z" as Repo["createdAt"],
   updatedAt: "2026-01-01T00:00:00.000Z" as Repo["updatedAt"],
 }

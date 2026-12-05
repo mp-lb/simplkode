@@ -14,13 +14,16 @@ const repo = {
   setupCommand: "",
 } as unknown as Repo
 
-const renderCard = (onEdit = vi.fn()) =>
+const renderCard = (onEdit = vi.fn(), onPin = vi.fn()) =>
   render(
     <RepoCard
       repo={repo}
       onEdit={onEdit}
       onNewWorktree={vi.fn()}
       onShowWorktrees={vi.fn()}
+      onPin={onPin}
+      onWriteConfig={vi.fn()}
+      onDelete={vi.fn()}
     />
   )
 
@@ -47,5 +50,15 @@ describe("RepoCard", () => {
 
     expect(open).toHaveBeenCalledWith("/home/me/Work/app")
     expect(onEdit).not.toHaveBeenCalled()
+  })
+
+  it("pins the repo from its right-click menu", async () => {
+    const onPin = vi.fn()
+    renderCard(vi.fn(), onPin)
+
+    fireEvent.contextMenu(screen.getByRole("button", { name: "app" }))
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Pin" }))
+
+    expect(onPin).toHaveBeenCalledWith(true)
   })
 })

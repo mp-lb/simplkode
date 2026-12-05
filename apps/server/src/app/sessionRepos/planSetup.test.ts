@@ -10,6 +10,7 @@ const repo = (slug: string, type: RepoType): Repo => ({
   type,
   tags: [],
   setupCommand: "pnpm install",
+  pinned: false,
   createdAt: "2026-12-01T00:00:00.000Z",
   updatedAt: "2026-12-01T00:00:00.000Z",
 });

@@ -10,6 +10,7 @@ import type { AppSettingsStore } from "./makeAppSettings.ts";
 import { integrationHandlers } from "./integrations/integrationHandlers.ts";
 import { findRepos } from "./repos/findRepos.ts";
 import { flushRepoConfig } from "./repos/flushRepoConfig.ts";
+import { inspectRepoPath } from "./repos/inspectRepoPath.ts";
 import type { PinnedTagsStore } from "./makePinnedTags.ts";
 import type { ReposStore } from "./repos/makeRepos.ts";
 import { readRepoConfig } from "./repos/readRepoConfig.ts";
@@ -104,6 +105,11 @@ export const appHandlers = (deps: {
     repos: () => deps.repos.changes,
     createRepo: ({ content }) => deps.repos.create(content),
     updateRepo: ({ id, content }) => deps.repos.update(id, content),
+    pinRepo: ({ id, pinned }) => deps.repos.setPinned(id, pinned),
+    inspectRepoPath: ({ localPath }) =>
+      Effect.flatMap(deps.repos.get, (repos) =>
+        inspectRepoPath(localPath, repos),
+      ),
     repoConfig: ({ id }) =>
       Effect.gen(function* () {
         const repo = (yield* deps.repos.get).find((r) => r.id === id);

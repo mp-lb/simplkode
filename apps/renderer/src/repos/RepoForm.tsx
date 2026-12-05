@@ -2,6 +2,7 @@ import {
   REPO_CONFIG_RELATIVE_PATH,
   repoTypeTraits,
   type Repo,
+  type RepoConfigStatus,
   type RepoContent,
 } from "@mp-lb/simplcode-app"
 import { useState } from "react"
@@ -11,6 +12,7 @@ import { Label } from "@/components/ui/label"
 import { useAppSettings } from "../appSettings/useAppSettings"
 import { TagsField } from "../sessions/tags/TagsField"
 import { defaultLocalPath } from "./defaultLocalPath"
+import { LocalPathSummary } from "./LocalPathSummary"
 import { RepoConfigNotice } from "./RepoConfigNotice"
 import { RepoField } from "./RepoField"
 import type { RepoFormValues } from "./RepoFormValues"
@@ -29,49 +31,55 @@ const blank: RepoFormValues = {
   setupCommand: "",
 }
 
+/** A new repo's folder, as inspected before the rest of the form shows. */
+export type AddedFolder = {
+  readonly values: RepoFormValues
+  readonly config: RepoConfigStatus
+  /** Why the folder couldn't be read as a repo, for the user to fix by hand. */
+  readonly problem: string | null
+}
+
 /**
- * Adds a repo, or edits or deletes `repo`. A new repo's local path follows
- * `<repos folder>/<slug>` until it's edited. Problems show once saving is
- * tried; `onDone` runs once it's saved, deleted or cancelled.
+ * Edits or deletes `repo`, or adds the repo in `added`'s folder, starting
+ * from what was read from it; its path is changed with `onChangePath`.
+ * Problems show once saving is tried; `onDone` runs once it's saved,
+ * deleted or cancelled.
  */
 export function RepoForm({
   repo,
+  added,
   repos,
+  onChangePath,
   onDone,
 }: {
   repo: Repo | null
+  added: AddedFolder | null
   repos: ReadonlyArray<Repo>
+  onChangePath?: () => void
   onDone: () => void
 }) {
   const actions = useRepoActions()
   const id = repo?.id ?? null
   const reposFolder = useAppSettings()?.reposFolder ?? null
   const repoConfig = useRepoConfig(id)
+  const configStatus = repo ? repoConfig.status : (added?.config ?? null)
 
   const fileConfig =
-    repoConfig.status?._tag === "loaded" ? repoConfig.status.config : null
+    configStatus?._tag === "loaded" ? configStatus.config : null
 
   const [values, setValues] = useState<RepoFormValues>(
-    repo ? { ...repo, remote: repo.remote ?? "" } : blank
+    repo ? { ...repo, remote: repo.remote ?? "" } : (added?.values ?? blank)
   )
 
   const { remote, worktrees } = repoTypeTraits[values.type]
-  // A new repo's path follows its slug until the user types their own.
-  const [pathEdited, setPathEdited] = useState(repo !== null)
-
-  const localPath = pathEdited
-    ? values.localPath
-    : defaultLocalPath(reposFolder, values.slug)
-
-  const current = { ...values, localPath }
   const [tried, setTried] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [flushing, setFlushing] = useState(false)
   const [flushed, setFlushed] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
 
-  const problems = tried ? repoFormProblems(current, id, repos) : {}
-  const hints = repoConfigHints(fileConfig, current)
+  const problems = tried ? repoFormProblems(values, id, repos) : {}
+  const hints = repoConfigHints(fileConfig, values)
 
   const set =
     (field: "slug" | "localPath" | "remote" | "setupCommand") =>
@@ -81,13 +89,13 @@ export function RepoForm({
     }
 
   const buildContent = (): RepoContent => ({
-    slug: current.slug.trim(),
-    localPath: current.localPath.trim(),
-    remote: remote ? current.remote.trim() : null,
-    type: current.type,
-    tags: current.tags,
+    slug: values.slug.trim(),
+    localPath: values.localPath.trim(),
+    remote: remote ? values.remote.trim() : null,
+    type: values.type,
+    tags: values.tags,
     // Setup runs only in worktrees; a type without them keeps none.
-    setupCommand: worktrees ? current.setupCommand.trim() : "",
+    setupCommand: worktrees ? values.setupCommand.trim() : "",
   })
 
   const finish = async (call: Promise<{ ok: boolean; message?: string }>) => {
@@ -99,7 +107,7 @@ export function RepoForm({
   const flushToFile = async () => {
     if (!repo) return
     setTried(true)
-    if (Object.keys(repoFormProblems(current, id, repos)).length > 0) return
+    if (Object.keys(repoFormProblems(values, id, repos)).length > 0) return
 
     setFlushing(true)
     setFailure(null)
@@ -129,7 +137,7 @@ export function RepoForm({
       onSubmit={(event) => {
         event.preventDefault()
         setTried(true)
-        if (Object.keys(repoFormProblems(current, id, repos)).length > 0) return
+        if (Object.keys(repoFormProblems(values, id, repos)).length > 0) return
 
         const content = buildContent()
         void finish(
@@ -137,7 +145,18 @@ export function RepoForm({
         )
       }}
     >
-      <RepoConfigNotice status={repoConfig.status} />
+      {added?.problem ? (
+        <p className="text-muted-foreground">
+          {added.problem} Fill in its details below.
+        </p>
+      ) : null}
+      <RepoConfigNotice status={configStatus} />
+      {repo ? null : (
+        <LocalPathSummary
+          localPath={values.localPath}
+          onChange={onChangePath}
+        />
+      )}
       <RepoTypeField
         value={values.type}
         onChange={(type) => {
@@ -149,22 +168,23 @@ export function RepoForm({
         id="repo-slug"
         label="Slug"
         placeholder="my-app"
-        autoFocus
+        autoFocus={repo !== null || values.slug === ""}
         value={values.slug}
         problem={problems.slug}
         onChange={set("slug")}
       />
-      <RepoField
-        id="repo-local-path"
-        label="Local path"
-        placeholder={defaultLocalPath(reposFolder, "my-app") || "~/Work/my-app"}
-        value={localPath}
-        problem={problems.localPath}
-        onChange={(value) => {
-          setPathEdited(true)
-          set("localPath")(value)
-        }}
-      />
+      {repo ? (
+        <RepoField
+          id="repo-local-path"
+          label="Local path"
+          placeholder={
+            defaultLocalPath(reposFolder, "my-app") || "~/Work/my-app"
+          }
+          value={values.localPath}
+          problem={problems.localPath}
+          onChange={set("localPath")}
+        />
+      ) : null}
       {remote ? (
         <RepoField
           id="repo-remote"
@@ -238,7 +258,9 @@ export function RepoForm({
         <Button type="button" variant="outline" onClick={onDone}>
           Cancel
         </Button>
-        <Button type="submit">{repo ? "Save" : "Add repo"}</Button>
+        <Button type="submit" autoFocus={repo === null && values.slug !== ""}>
+          {repo ? "Save" : "Add repo"}
+        </Button>
       </DialogFooter>
     </form>
   )

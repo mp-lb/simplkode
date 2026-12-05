@@ -3,12 +3,16 @@ import { useMemo } from "react"
 import { type CallResult, callSessions } from "../server/callSessions"
 import { useSessionsConnection } from "../server/useSessionsConnection"
 
-const notConnected: CallResult<void> = {
+const notConnected: CallResult<never> = {
   ok: false,
   message: "The local server isn't connected yet. Try again.",
 }
 
-/** Adds, updates and deletes repos on the local server; the server gives new repos their ids. */
+/**
+ * Adds, updates, pins and deletes repos on the local server, writes their
+ * config files, and inspects a folder before it's added. The server gives
+ * new repos their ids.
+ */
 export function useRepoActions() {
   const connection = useSessionsConnection()
 
@@ -25,6 +29,14 @@ export function useRepoActions() {
       remove: (id: RepoId) =>
         connection
           ? callSessions(connection.app.deleteRepo({ id }))
+          : Promise.resolve(notConnected),
+      pin: (id: RepoId, pinned: boolean) =>
+        connection
+          ? callSessions(connection.app.pinRepo({ id, pinned }))
+          : Promise.resolve(notConnected),
+      inspectPath: (localPath: string) =>
+        connection
+          ? callSessions(connection.app.inspectRepoPath({ localPath }))
           : Promise.resolve(notConnected),
       flushConfig: (id: RepoId) =>
         connection

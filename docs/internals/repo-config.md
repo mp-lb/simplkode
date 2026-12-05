@@ -24,6 +24,11 @@ setupCommand: zap task worktree-setup
 
 ## UI and flushing
 
+- **Adding a repo starts with its path** (`AddRepo.tsx`, `RepoPathStep.tsx`). The `inspectRepoPath` RPC reads the folder's `.simplcode/config.yaml` (else its checkout) and the form opens filled in from it, so a repo whose file covers everything only needs confirming. A folder another repo already uses is flagged.
 - Opening a repo in `RepoForm` calls `repoConfig` once to check `<repo>/.simplcode/config.yaml` and shows whether settings come from or override the repo file (`RepoConfigNotice.tsx`, `repoConfigHints.ts`).
-- **Write config.yaml** (`flushRepoConfig` RPC / `apps/server/src/app/repos/flushRepoConfig.ts`) merges app settings over any existing `.simplcode/config.yaml` and writes `<repo>/.simplcode/config.yaml` without committing.
+- **Write config.yaml** (in the form, or a repo card's right-click menu; `flushRepoConfig` RPC / `apps/server/src/app/repos/flushRepoConfig.ts`) merges app settings over any existing `.simplcode/config.yaml` and writes `<repo>/.simplcode/config.yaml` without committing.
 - The CLI script `apps/server/scripts/flushRepoConfigs.ts` (exposed via `zap task flush-repo-configs -- ...`) flushes configured repos from Simplcode's SQLite database in batch, supporting `--repo`, `--exclude`, `--setup-command`, `--detect-zap`, and `--dry-run`.
+
+## Pins
+
+Repos can be pinned from a repo card's right-click menu (`pinRepo` RPC). The pin is stored in `app_repos.pinned` next to the local path, since both are specific to this machine. It is never written to `.simplcode/config.yaml`. Pinned repos sort first everywhere repos are listed (`sortRepos`).

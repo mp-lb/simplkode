@@ -19,6 +19,7 @@ type Row = {
   readonly type: string;
   readonly tagsJson: string;
   readonly setupCommand: string;
+  readonly pinned: number;
   readonly createdAt: string;
   readonly updatedAt: string;
 };
@@ -37,7 +38,7 @@ export const makeRepos = Effect.gen(function* () {
   const rows = yield* sql<Row>`
     SELECT id, slug, local_path AS "localPath", remote,
       type, tags_json AS "tagsJson", setup_command AS "setupCommand",
-      created_at AS "createdAt", updated_at AS "updatedAt"
+      pinned, created_at AS "createdAt", updated_at AS "updatedAt"
     FROM app_repos
   `;
   const all = yield* SubscriptionRef.make<ReadonlyArray<Repo>>(
@@ -52,6 +53,7 @@ export const makeRepos = Effect.gen(function* () {
             type: row.type,
             tags: Schema.decodeUnknownSync(Tags)(row.tagsJson),
             setupCommand: row.setupCommand,
+            pinned: row.pinned !== 0,
             createdAt: row.createdAt,
             updatedAt: row.updatedAt,
           }),
@@ -100,7 +102,7 @@ export const makeRepos = Effect.gen(function* () {
       yield* Effect.orDie(sql`
         INSERT INTO app_repos (
           id, slug, local_path, remote, type, tags_json, setup_command,
-          created_at, updated_at
+          pinned, created_at, updated_at
         ) VALUES (
           ${repo.id},
           ${repo.slug},
@@ -109,6 +111,7 @@ export const makeRepos = Effect.gen(function* () {
           ${repo.type},
           ${Schema.encodeSync(Tags)(repo.tags)},
           ${repo.setupCommand},
+          ${repo.pinned ? 1 : 0},
           ${repo.createdAt},
           ${repo.updatedAt}
         )
@@ -119,6 +122,7 @@ export const makeRepos = Effect.gen(function* () {
           type = excluded.type,
           tags_json = excluded.tags_json,
           setup_command = excluded.setup_command,
+          pinned = excluded.pinned,
           updated_at = excluded.updated_at
       `);
       yield* SubscriptionRef.update(all, (repos) => [
@@ -137,6 +141,7 @@ export const makeRepos = Effect.gen(function* () {
         id,
         ...content,
         tags: [...new Set(content.tags)],
+        pinned: false,
         createdAt: now,
         updatedAt: now,
       };
@@ -144,16 +149,24 @@ export const makeRepos = Effect.gen(function* () {
       return repo;
     });
 
-  /** Replaces what repo `id` says, keeping its id and when it was added. */
+  /** Repo `id` among `repos`, failing when it's gone. */
+  const find = (id: RepoId, repos: ReadonlyArray<Repo>) => {
+    const repo = repos.find((other) => other.id === id);
+    return repo
+      ? Effect.succeed(repo)
+      : Effect.fail(
+          new RepoError({
+            reason: "not_found",
+            message: "That repo no longer exists.",
+          }),
+        );
+  };
+
+  /** Replaces what repo `id` says, keeping its id, pin and when it was added. */
   const update = (id: RepoId, content: RepoContent) =>
     Effect.gen(function* () {
       const repos = yield* SubscriptionRef.get(all);
-      const current = repos.find((repo) => repo.id === id);
-      if (!current)
-        return yield* new RepoError({
-          reason: "not_found",
-          message: "That repo no longer exists.",
-        });
+      const current = yield* find(id, repos);
       yield* check(id, content, repos);
       yield* write({
         ...current,
@@ -163,11 +176,20 @@ export const makeRepos = Effect.gen(function* () {
       });
     });
 
+  /** Pins repo `id` to the front of the repo list, or unpins it. */
+  const setPinned = (id: RepoId, pinned: boolean) =>
+    Effect.gen(function* () {
+      const current = yield* find(id, yield* SubscriptionRef.get(all));
+      if (current.pinned === pinned) return;
+      yield* write({ ...current, pinned, updatedAt: new Date().toISOString() });
+    });
+
   return {
     changes: SubscriptionRef.changes(all),
     get: SubscriptionRef.get(all),
     create,
     update,
+    setPinned,
     remove,
   };
 });

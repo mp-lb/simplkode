@@ -15,6 +15,7 @@ export { organizerLabelStyles } from "./organizerLabelStyles.ts";
 export { organizerTagSchemes } from "./organizerTagSchemes.ts";
 export { FileMatch } from "./FileMatch.ts";
 export { FoundRepo, FoundRepos } from "./FoundRepo.ts";
+export { InspectedRepoPath } from "./InspectedRepoPath.ts";
 export { Integration } from "./Integration.ts";
 export { IntegrationAction } from "./IntegrationAction.ts";
 export { IntegrationEvent } from "./IntegrationEvent.ts";
