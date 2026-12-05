@@ -1,0 +1,19 @@
+import { SessionInfoDialog } from "./info/SessionInfoDialog"
+import { DeleteTagDialog } from "./tags/DeleteTagDialog"
+import { RenameTagDialog } from "./tags/RenameTagDialog"
+import { SessionTagsDialog } from "./tags/SessionTagsDialog"
+
+/**
+ * The dialogs the sessions screen's menus open. The window and the phone
+ * page both render these, so a new one reaches both.
+ */
+export function SessionsDialogs() {
+  return (
+    <>
+      <SessionTagsDialog />
+      <SessionInfoDialog />
+      <RenameTagDialog />
+      <DeleteTagDialog />
+    </>
+  )
+}

@@ -2,13 +2,10 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { ResizableSidebarLayout } from "../layout/ResizableSidebarLayout"
 import { GlobalShortcuts } from "../shortcuts/GlobalShortcuts"
 import { focusChatOnClick } from "./focusChatOnClick"
-import { SessionInfoDialog } from "./info/SessionInfoDialog"
 import { KickoffProvider } from "./kickoff/KickoffProvider"
+import { SessionsDialogs } from "./SessionsDialogs"
 import { SessionsMain } from "./SessionsMain"
 import { SessionSidebar } from "./sidebar/SessionSidebar"
-import { DeleteTagDialog } from "./tags/DeleteTagDialog"
-import { RenameTagDialog } from "./tags/RenameTagDialog"
-import { SessionTagsDialog } from "./tags/SessionTagsDialog"
 import { useSessionsScreen } from "./useSessionsScreen"
 import { ImportT3Dialog } from "../importers/t3/ImportT3Dialog"
 
@@ -25,10 +22,7 @@ export function SessionsScreen() {
       <SidebarProvider className="min-h-0 flex-1">
         <GlobalShortcuts onNewChat={() => screen.selectSession(null)} />
         <ImportT3Dialog onImported={screen.selectSession} />
-        <SessionTagsDialog />
-        <SessionInfoDialog />
-        <RenameTagDialog />
-        <DeleteTagDialog />
+        <SessionsDialogs />
         <ResizableSidebarLayout
           sidebar={
             <SessionSidebar

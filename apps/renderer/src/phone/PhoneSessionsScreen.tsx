@@ -3,11 +3,9 @@ import type { CSSProperties } from "react"
 import { Button } from "@/components/ui/button"
 import { SidebarProvider } from "@/components/ui/sidebar"
 import { KickoffProvider } from "../sessions/kickoff/KickoffProvider"
+import { SessionsDialogs } from "../sessions/SessionsDialogs"
 import { SessionsMain } from "../sessions/SessionsMain"
 import { SessionSidebar } from "../sessions/sidebar/SessionSidebar"
-import { RenameTagDialog } from "../sessions/tags/RenameTagDialog"
-import { SessionTagsDialog } from "../sessions/tags/SessionTagsDialog"
-import { SessionInfoDialog } from "../sessions/info/SessionInfoDialog"
 import { useSessionsScreen } from "../sessions/useSessionsScreen"
 import { BackButton } from "./BackButton"
 import { ConnectionStatus } from "./ConnectionStatus"
@@ -31,9 +29,7 @@ export function PhoneSessionsScreen({ remote }: { remote: PhoneRemote }) {
   return (
     <KickoffProvider>
       <SidebarProvider className="min-h-0 flex-1 flex-col">
-        <SessionTagsDialog />
-        <SessionInfoDialog />
-        <RenameTagDialog />
+        <SessionsDialogs />
         {view === "list" ? (
           <>
             <PhoneAppBar
