@@ -265,15 +265,34 @@ export function SessionSidebar({
     id === selectedSection ||
     (id === "cleanup" && cleanupStuck)
 
-  const select = (id: string) =>
-    id.startsWith("draft:") ? onSelectDraft(id) : onSelect(id as SessionId)
+  // Selecting a chat in Needs attention holds it on top, so reading or
+  // replying to it doesn't whisk it away — whether opened by click, mod+y,
+  // or moving off a chat being archived or snoozed.
+  const select = (id: string | null) => {
+    if (id === null) {
+      setNeedsAttentionHold(null)
+      return onSelect(null)
+    }
+
+    if (id.startsWith("draft:")) {
+      setNeedsAttentionHold(null)
+      return onSelectDraft(id)
+    }
+
+    const sessionId = id as SessionId
+    setNeedsAttentionHold(
+      rows("attention").includes(sessionId) ? sessionId : null
+    )
+
+    onSelect(sessionId)
+  }
 
   // Collapsing the section that holds the selected chat closes it for real:
   // the chat is deselected, leaving a new chat, so nothing holds it open.
   const toggleSection = (id: SectionId) => {
     if (id !== selectedSection) return toggle(id)
     setCollapsed(id, true)
-    onSelect(null)
+    select(null)
   }
 
   // The section the shortcut last collapsed, and the chat it deselected, so
@@ -312,9 +331,7 @@ export function SessionSidebar({
   const previousFilterKey = useRef<string | null>(null)
 
   const restartSelection = () => {
-    const first = nav.getHead(listed((id) => !collapsed.has(id)))
-    if (first) select(first)
-    else onSelect(null)
+    select(nav.getHead(listed((id) => !collapsed.has(id))) ?? null)
   }
 
   const latestRestart = useRef(restartSelection)
@@ -361,7 +378,7 @@ export function SessionSidebar({
     const index = ids.indexOf(id)
     const next = ids[index + 1] ?? ids[index - 1] ?? null
     if (next) selectByKey(next)
-    else onSelect(null)
+    else select(null)
   }
 
   const archiveSession = (id: SessionId) => {
@@ -418,9 +435,7 @@ export function SessionSidebar({
     // collapsed.
     nextAttention: () => {
       const next = sections.attention.find((session) => session.id !== selected)
-      if (!next) return
-      setNeedsAttentionHold(next.id)
-      selectByKey(next.id)
+      if (next) selectByKey(next.id)
     },
     jumpChat: (end) => {
       const target = (end === "first" ? nav.getHead : nav.getTail)(listed())
@@ -556,17 +571,17 @@ export function SessionSidebar({
                     )
                   : null
               }
-              onSelect={() => onSelectDraft(draft.id)}
+              onSelect={() => select(draft.id)}
               // Deleting the open draft leaves a fresh new chat.
               onDeleted={() => {
-                if (draft.id === selectedDraftId) onSelect(null)
+                if (draft.id === selectedDraftId) select(null)
               }}
             />
           ))
         : null}
       {sections[id].map((session) =>
         renderRow(session, {
-          onSelect: () => onSelect(session.id),
+          onSelect: () => select(session.id),
           // Only pinned chats are in an order of the user's choosing.
           ...(id === "pinned"
             ? {
@@ -602,12 +617,7 @@ export function SessionSidebar({
             onToggle={() => toggleSection("attention")}
           >
             {sections.attention.map((session) =>
-              renderRow(session, {
-                onSelect: () => {
-                  setNeedsAttentionHold(session.id)
-                  onSelect(session.id)
-                },
-              })
+              renderRow(session, { onSelect: () => select(session.id) })
             )}
           </AttentionBlock>
         ) : null}

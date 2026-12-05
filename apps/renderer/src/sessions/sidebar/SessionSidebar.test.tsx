@@ -1,0 +1,268 @@
+import type { SessionLabels } from "@mp-lb/simplcode-app"
+import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
+import * as Effect from "effect/Effect"
+import { createStore, Provider } from "jotai"
+import { useState } from "react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { SidebarProvider } from "@/components/ui/sidebar"
+import type { SessionsConnection } from "../../server/SessionsConnection"
+import { sessionsConnectionContext } from "../../server/sessionsConnectionContext"
+import { shortcutSchemeAtom } from "../../shortcuts/shortcutSchemeAtom"
+import { sessionsDataContext } from "../data/sessionsDataContext"
+import { moveSessionAtom } from "./moveSessionAtom"
+import { SessionSidebar } from "./SessionSidebar"
+import { noTagFilter } from "./tagFilter"
+import { tagFilterAtom } from "./tagFilterAtom"
+
+vi.mock("../tags/usePinnedTags", () => ({
+  usePinnedTags: () => [],
+}))
+
+vi.mock("../tags/useSavePinnedTags", () => ({
+  useSavePinnedTags: () => vi.fn(),
+}))
+
+const REPLY_AT = "2026-12-05T10:00:00.000Z"
+const READ_AT = "2026-12-05T11:00:00.000Z"
+
+const makeSession = (id: string, title: string): Session =>
+  ({
+    id: id as SessionId,
+    title,
+    provider: "claude",
+    model: null,
+    status: "idle",
+    cwd: null,
+    createdAt: "2026-12-05T09:00:00.000Z",
+    lastReplyAt: REPLY_AT,
+    lastMessagedAt: "2026-12-05T09:30:00.000Z",
+    subagents: [],
+  }) as unknown as Session
+
+const makeLabel = (
+  id: string,
+  tags: ReadonlyArray<string>,
+  overrides: Partial<SessionLabels> = {}
+): [SessionId, SessionLabels] => [
+  id as SessionId,
+  {
+    id: id as SessionId,
+    snoozedUntil: null,
+    archived: false,
+    archivedAt: null,
+    pinnedAt: null,
+    pinPosition: null,
+    tags,
+    readAt: null,
+    notes: "",
+    repos: [],
+    cleanup: null,
+    ...overrides,
+  },
+]
+
+function Harness({
+  initialSessions,
+  initialLabels,
+}: {
+  initialSessions: ReadonlyArray<Session>
+  initialLabels: ReadonlyMap<SessionId, SessionLabels>
+}) {
+  const [selectedId, setSelectedId] = useState<SessionId | null>(null)
+  const [labels, setLabels] = useState(initialLabels)
+
+  // Mirrors the live app: opening a chat marks it read.
+  const selectSession = (id: SessionId | null) => {
+    setSelectedId(id)
+    if (id === null) return
+
+    setLabels((current) => {
+      const existing = current.get(id)
+      if (!existing) return current
+      const next = new Map(current)
+      next.set(id, { ...existing, readAt: READ_AT })
+      return next
+    })
+  }
+
+  const connection = {
+    app: {
+      archive: ({ id, archived }: { id: SessionId; archived: boolean }) =>
+        Effect.sync(() => {
+          setLabels((current) => {
+            const existing = current.get(id)
+            if (!existing) return current
+            const next = new Map(current)
+            next.set(id, {
+              ...existing,
+              archived,
+              archivedAt: archived ? READ_AT : null,
+            })
+
+            return next
+          })
+        }),
+      snooze: ({ id, until }: { id: SessionId; until: string }) =>
+        Effect.sync(() => {
+          setLabels((current) => {
+            const existing = current.get(id)
+            if (!existing) return current
+            const next = new Map(current)
+            next.set(id, { ...existing, snoozedUntil: until })
+            return next
+          })
+        }),
+    },
+  } as unknown as SessionsConnection
+
+  return (
+    <sessionsConnectionContext.Provider value={connection}>
+      <sessionsDataContext.Provider
+        value={{ sessions: initialSessions, labels, repos: [] }}
+      >
+        <SidebarProvider>
+          <SessionSidebar
+            selectedId={selectedId}
+            selectedDraftId={null}
+            onSelect={selectSession}
+            onSelectDraft={vi.fn()}
+          />
+        </SidebarProvider>
+      </sessionsDataContext.Provider>
+    </sessionsConnectionContext.Provider>
+  )
+}
+
+function renderSidebar() {
+  const store = createStore()
+  store.set(shortcutSchemeAtom, "pro")
+  store.set(tagFilterAtom, { ...noTagFilter, included: ["focus"] })
+
+  const sessions = [
+    makeSession("work-1", "Work chat"),
+    makeSession("attn-1", "Attention 1"),
+    makeSession("attn-2", "Attention 2"),
+    makeSession("attn-3", "Attention 3"),
+  ]
+
+  const labels = new Map<SessionId, SessionLabels>([
+    makeLabel("work-1", ["focus"], { readAt: READ_AT }),
+    makeLabel("attn-1", ["other"]),
+    makeLabel("attn-2", ["other"]),
+    makeLabel("attn-3", ["other"]),
+  ])
+
+  const rendered = render(
+    <Provider store={store}>
+      <Harness initialSessions={sessions} initialLabels={labels} />
+    </Provider>
+  )
+
+  return { store, ...rendered }
+}
+
+const attentionIds = () =>
+  Array.from(document.querySelectorAll("[data-session-id]"))
+    .map((el) => el.getAttribute("data-session-id"))
+    .filter((id): id is string => id !== null && id.startsWith("attn-"))
+
+const selectedRowId = () =>
+  document
+    .querySelector("[data-session-id] [data-active]")
+    ?.closest("[data-session-id]")
+    ?.getAttribute("data-session-id") ?? null
+
+describe("SessionSidebar needs attention hold", () => {
+  beforeEach(() => {
+    localStorage.clear()
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    })
+
+    globalThis.ResizeObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+  })
+
+  afterEach(() => {
+    cleanup()
+    vi.restoreAllMocks()
+  })
+
+  it("holds the next Needs attention chat when archiving the held one with Ctrl+E", async () => {
+    renderSidebar()
+
+    expect(attentionIds()).toEqual(["attn-1", "attn-2", "attn-3"])
+
+    // Open the first attention chat; reading it must not drop it while held.
+    fireEvent.click(screen.getByText("Attention 1"))
+    expect(attentionIds()).toEqual(["attn-1", "attn-2", "attn-3"])
+
+    // Archive it with Ctrl+E: only attn-1 should leave, and attn-2 should be
+    // selected and held at the top even though opening it marks it read.
+    await act(async () => {
+      fireEvent.keyDown(document, { key: "e", code: "KeyE", ctrlKey: true })
+    })
+
+    expect(attentionIds()).toEqual(["attn-2", "attn-3"])
+    expect(selectedRowId()).toBe("attn-2")
+
+    // Archiving again keeps triage moving one chat at a time.
+    await act(async () => {
+      fireEvent.keyDown(document, { key: "e", code: "KeyE", ctrlKey: true })
+    })
+
+    // Archiving the last Needs attention chat moves to the filtered list below.
+    await act(async () => {
+      fireEvent.keyDown(document, { key: "e", code: "KeyE", ctrlKey: true })
+    })
+
+    expect(attentionIds()).toEqual([])
+    expect(selectedRowId()).toBe("work-1")
+  })
+
+  it("holds the next Needs attention chat when snoozing the held one", async () => {
+    const { store } = renderSidebar()
+
+    fireEvent.click(screen.getByText("Attention 1"))
+    expect(attentionIds()).toEqual(["attn-1", "attn-2", "attn-3"])
+
+    await act(async () => {
+      store
+        .get(moveSessionAtom)
+        ?.snooze("attn-1" as SessionId, new Date("2026-12-06T12:00:00.000Z"))
+    })
+
+    expect(attentionIds()).toEqual(["attn-2", "attn-3"])
+    expect(selectedRowId()).toBe("attn-2")
+  })
+
+  it("releases the hold when selecting a chat outside Needs attention", async () => {
+    renderSidebar()
+
+    await act(async () => {
+      fireEvent.click(screen.getByText("Attention 1"))
+    })
+
+    expect(attentionIds()).toEqual(["attn-1", "attn-2", "attn-3"])
+
+    await act(async () => {
+      fireEvent.click(screen.getByText("Work chat"))
+    })
+
+    expect(attentionIds()).toEqual(["attn-2", "attn-3"])
+  })
+})
