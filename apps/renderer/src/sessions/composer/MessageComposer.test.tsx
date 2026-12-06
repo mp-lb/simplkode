@@ -36,18 +36,47 @@ describe("MessageComposer", () => {
     await waitFor(() => expect(onQueue).toHaveBeenCalledWith("Queue this", []))
   })
 
-  it("offers queueing only while running", () => {
+  it("shows one button: Stop while running with an empty box, Send otherwise", () => {
     const props = {
       placeholder: "Reply…",
       onSend: () => Promise.resolve(true),
       onQueue: () => Promise.resolve(true),
+      onStop: () => {},
     }
 
     const { rerender } = render(<MessageComposer {...props} />)
-    expect(screen.queryByRole("button", { name: "Queue" })).toBeNull()
+    expect(screen.getByRole("button", { name: "Send" })).toBeTruthy()
+    expect(screen.queryByRole("button", { name: "Stop" })).toBeNull()
 
     rerender(<MessageComposer {...props} running />)
-    expect(screen.getByRole("button", { name: "Queue" })).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Stop" })).toBeTruthy()
+    expect(screen.queryByRole("button", { name: "Send" })).toBeNull()
+
+    type("Steer this")
+    expect(screen.getByRole("button", { name: "Send" })).toBeTruthy()
+    expect(screen.queryByRole("button", { name: "Stop" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Queue" })).toBeNull()
+  })
+
+  it("queues with Mod-click on the send button while running", async () => {
+    const onSend = vi.fn(() => Promise.resolve(true))
+    const onQueue = vi.fn(() => Promise.resolve(true))
+    render(
+      <MessageComposer
+        placeholder="Reply…"
+        running
+        onSend={onSend}
+        onQueue={onQueue}
+      />
+    )
+
+    type("Queue this")
+    fireEvent.click(screen.getByRole("button", { name: "Send" }), {
+      ctrlKey: true,
+    })
+
+    await waitFor(() => expect(onQueue).toHaveBeenCalledWith("Queue this", []))
+    expect(onSend).not.toHaveBeenCalled()
   })
 
   it("brings back the last prompt with Up in an empty box", () => {

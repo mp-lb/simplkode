@@ -1,6 +1,6 @@
 import type { DraftAttachment } from "@mp-lb/simplcode-app"
 import type { AttachmentId } from "@mp-lb/simplcode-sessions"
-import { ArrowUp, ListPlus, Square } from "lucide-react"
+import { ArrowUp } from "lucide-react"
 import {
   type ComponentType,
   type ReactNode,
@@ -10,21 +10,14 @@ import {
   useRef,
   useState,
 } from "react"
-import { Spinner } from "@/components/Spinner"
-import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
-import { formatKeys } from "../../shortcuts/formatKeys"
 import { draftAttachments } from "../attachments/draftAttachments"
 import { readyAttachmentIds } from "../attachments/readyAttachmentIds"
 import { useComposerAttachments } from "../attachments/useComposerAttachments"
 import { appendBlock } from "./appendBlock"
 import { AttachButton } from "./AttachButton"
 import { AttachmentStrip } from "./AttachmentStrip"
+import { ComposerPrimaryAction } from "./ComposerPrimaryAction"
 import type { ComposerHandle } from "./ComposerHandle"
 import { MentionMenu } from "./mentions/MentionMenu"
 import {
@@ -62,8 +55,8 @@ type MessageComposerProps = {
   }) => void
   onSend: (text: string, attachments: AttachmentId[]) => Promise<boolean>
   /**
-   * Sends as the next turn instead of steering, while `running`. Offered as a
-   * button and as Mod+Enter.
+   * Sends as the next turn instead of steering, while `running`: Mod+Enter, or
+   * Mod-click on the send button.
    */
   onQueue?: (text: string, attachments: AttachmentId[]) => Promise<boolean>
   onStop?: () => void
@@ -313,62 +306,17 @@ export function MessageComposer({
         {leadingControls}
         <div className="flex-1" />
         {trailingControls}
-        {queueing ? (
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="outline"
-                  aria-label="Queue"
-                  disabled={!canSend}
-                  onClick={() => void send(onQueue)}
-                />
-              }
-            >
-              <ListPlus />
-            </TooltipTrigger>
-            <TooltipContent>
-              Queue for the next turn ({formatKeys("mod+enter")[0]?.join("+")})
-            </TooltipContent>
-          </Tooltip>
-        ) : null}
-        {running && onStop ? (
-          <Button
-            type="button"
-            size="icon"
-            variant="outline"
-            aria-label="Stop"
-            onClick={onStop}
-          >
-            <Square />
-          </Button>
-        ) : null}
-        {sendLabel ? (
-          // While sending it shows a spinner rather than greying out.
-          <Button
-            type="submit"
-            aria-busy={sending}
-            disabled={!canSend && !sending}
-          >
-            {sending ? (sendingLabel ?? sendLabel) : sendLabel}
-            {sending ? (
-              <Spinner label="Sending" className="size-4" />
-            ) : (
-              <SendIcon />
-            )}
-          </Button>
-        ) : (
-          <Button
-            type="submit"
-            size="icon"
-            aria-label="Send"
-            disabled={!canSend}
-          >
-            <ArrowUp />
-          </Button>
-        )}
+        <ComposerPrimaryAction
+          sendLabel={sendLabel}
+          sendingLabel={sendingLabel}
+          sendIcon={SendIcon}
+          sending={sending}
+          canSend={canSend}
+          hasContent={text.trim() !== "" || attachments.length > 0}
+          running={running}
+          onQueue={queueing ? () => void send(onQueue) : undefined}
+          onStop={onStop}
+        />
       </div>
     </form>
   )
