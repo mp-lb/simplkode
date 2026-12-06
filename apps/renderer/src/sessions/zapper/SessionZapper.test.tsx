@@ -101,7 +101,7 @@ const renderZapper = (options: {
     reposFolder: "~/Work",
     worktreesFolder: "~/Documents/Simplcode/worktrees",
     organizerInstructions: "",
-    integrations: { zapper: options.enabled },
+    integrations: { git: true, zapper: options.enabled },
   }
 
   const connection = {

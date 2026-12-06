@@ -8,6 +8,7 @@ import type { WorktreeCleanup } from "./cleanup/makeWorktreeCleanup.ts";
 import type { DraftsStore } from "./makeDrafts.ts";
 import type { AppSettingsStore } from "./makeAppSettings.ts";
 import { integrationHandlers } from "./integrations/integrationHandlers.ts";
+import { gitHandlers } from "./git/gitHandlers.ts";
 import { findRepos } from "./repos/findRepos.ts";
 import { flushRepoConfig } from "./repos/flushRepoConfig.ts";
 import { inspectRepoPath } from "./repos/inspectRepoPath.ts";
@@ -102,6 +103,7 @@ export const appHandlers = (deps: {
     ...worktreeHandlers(deps),
     ...integrationHandlers(deps.integrations),
     ...zapperHandlers(deps),
+    ...gitHandlers(deps),
     repos: () => deps.repos.changes,
     createRepo: ({ content }) => deps.repos.create(content),
     updateRepo: ({ id, content }) => deps.repos.update(id, content),

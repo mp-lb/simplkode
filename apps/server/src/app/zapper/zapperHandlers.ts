@@ -12,7 +12,7 @@ import { findZapFolder } from "./findZapFolder.ts";
 import { openZapperLink } from "./openZapperLink.ts";
 import { readRepoZapOverview } from "./readRepoZapOverview.ts";
 import { runZapperCommand } from "./runZapperCommand.ts";
-import { sessionZapRepos } from "./sessionZapRepos.ts";
+import { sessionRepoEntries } from "../sessionRepos/sessionRepoEntries.ts";
 
 /** The Zapper integration's calls, scoped to each session's repos. */
 export const zapperHandlers = (deps: {
@@ -33,7 +33,7 @@ export const zapperHandlers = (deps: {
         deps.labels.current,
         deps.repos.get,
       ]);
-      const match = sessionZapRepos(sessionId, labels, repos).find(
+      const match = sessionRepoEntries(sessionId, labels, repos).find(
         (entry) => entry.repo.id === repoId,
       );
       if (!match) {
@@ -64,7 +64,7 @@ export const zapperHandlers = (deps: {
           deps.labels.current,
           deps.repos.get,
         ]);
-        const entries = sessionZapRepos(sessionId, labels, repos);
+        const entries = sessionRepoEntries(sessionId, labels, repos);
         const results = yield* Effect.forEach(
           entries,
           ({ repo, link }) =>

@@ -5,7 +5,7 @@ const defaults = {
   reposFolder: "~/Work",
   worktreesFolder: "/data/worktrees",
   organizerInstructions: "Use short labels.",
-  integrations: { zapper: false },
+  integrations: { git: true, zapper: false },
 };
 
 describe("readStoredSettings", () => {

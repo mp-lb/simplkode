@@ -34,7 +34,7 @@ const makeDeps = (input: {
       reposFolder: "~/Work",
       worktreesFolder: "/tmp/worktrees",
       organizerInstructions: "",
-      integrations: { zapper: input.zapper },
+      integrations: { git: true, zapper: input.zapper },
     }),
   } as never,
   repos: {

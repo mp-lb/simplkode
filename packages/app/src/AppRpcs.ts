@@ -5,6 +5,10 @@ import * as Schema from "effect/Schema";
 import { AppSettings } from "./AppSettings.ts";
 import { FileMatch } from "./FileMatch.ts";
 import { FoundRepos } from "./FoundRepo.ts";
+import { GitCallError } from "./GitCallError.ts";
+import { GitRepoResult } from "./GitRepoResult.ts";
+import { GitRepoStatus } from "./GitRepoStatus.ts";
+import { GitTarget } from "./GitTarget.ts";
 import { InspectedRepoPath } from "./InspectedRepoPath.ts";
 import { Integration } from "./Integration.ts";
 import { IntegrationAction } from "./IntegrationAction.ts";
@@ -343,5 +347,33 @@ export const AppRpcs = RpcGroup.make(
       url: Schema.NonEmptyString,
     },
     error: ZapperError,
+  }),
+  /** The git status of each targeted repo, in the repos' order. */
+  Rpc.make("gitStatus", {
+    payload: { target: GitTarget },
+    success: Schema.Array(GitRepoStatus),
+    error: GitCallError,
+  }),
+  /**
+   * Syncs each targeted repo like VS Code's Sync: with no uncommitted
+   * changes, pulls its branch (fast-forward only) and pushes it. A branch
+   * with no upstream is published only with `publish`. Sends each repo's
+   * result as it finishes.
+   */
+  Rpc.make("gitSync", {
+    payload: { target: GitTarget, publish: Schema.Boolean },
+    success: GitRepoResult,
+    error: GitCallError,
+    stream: true,
+  }),
+  /** Commits every change in one of a session's repos, with `message`. */
+  Rpc.make("gitCommit", {
+    payload: {
+      sessionId: SessionId,
+      repoId: RepoId,
+      message: Schema.NonEmptyString,
+    },
+    success: GitRepoResult,
+    error: GitCallError,
   }),
 );

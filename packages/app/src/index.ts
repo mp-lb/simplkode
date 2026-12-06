@@ -25,6 +25,10 @@ export {
   DEFAULT_INTEGRATION_SETTINGS,
   IntegrationSettings,
 } from "./IntegrationSettings.ts";
+export { GitCallError } from "./GitCallError.ts";
+export { GitRepoResult } from "./GitRepoResult.ts";
+export { GitRepoStatus } from "./GitRepoStatus.ts";
+export { GitTarget } from "./GitTarget.ts";
 export { makeAppClient, type AppClient } from "./makeAppClient.ts";
 export { Draft, DraftAttachment, DraftContent } from "./Draft.ts";
 export { DraftField } from "./DraftField.ts";

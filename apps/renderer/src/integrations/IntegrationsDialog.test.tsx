@@ -13,7 +13,7 @@ const settings: AppSettings = {
   reposFolder: "~/Work",
   worktreesFolder: "~/Documents/Simplcode/worktrees",
   organizerInstructions: "",
-  integrations: { zapper: false },
+  integrations: { git: true, zapper: false },
 }
 
 const agent: Integration = {
@@ -73,7 +73,7 @@ describe("IntegrationsDialog", () => {
     expect(saveSettings).toHaveBeenCalledWith({
       settings: {
         ...settings,
-        integrations: { zapper: true },
+        integrations: { git: true, zapper: true },
       },
     })
   })

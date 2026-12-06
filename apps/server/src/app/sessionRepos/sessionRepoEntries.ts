@@ -10,7 +10,7 @@ export type SessionRepoEntry = {
  * A session's linked repos that still exist, in the same order as `repos`
  * (matching `SessionRepos` in the renderer).
  */
-export function sessionZapRepos(
+export function sessionRepoEntries(
   sessionId: SessionId,
   labels: ReadonlyArray<SessionLabels>,
   repos: ReadonlyArray<Repo>,
