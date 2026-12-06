@@ -10,7 +10,7 @@ export function ModelPickerItem({
   onActivate,
   onSelect,
 }: {
-  option: ModelOption<unknown>
+  option: ModelOption
   active: boolean
   selected: boolean
   onActivate: () => void

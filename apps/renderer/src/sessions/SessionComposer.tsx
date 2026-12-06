@@ -104,7 +104,7 @@ export function SessionComposer({
   return (
     <>
       {busy && stopShortcut ? (
-        <StopAgentShortcut screen="agents" onStop={stop} />
+        <StopAgentShortcut onStop={stop} />
       ) : null}
       <MessageComposer
         ref={ref}

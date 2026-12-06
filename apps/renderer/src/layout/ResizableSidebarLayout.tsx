@@ -1,4 +1,4 @@
-import { useAtom, useAtomValue } from "jotai"
+import { useAtom } from "jotai"
 import {
   type MouseEvent,
   type ReactNode,
@@ -16,7 +16,6 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable"
-import { appScreenAtom } from "../appScreen/appScreenAtom"
 import { sidebarHiddenAtom } from "./sidebarHiddenAtom"
 import { sidebarWidth } from "./sidebarWidth"
 import { sidebarWidthAtom } from "./sidebarWidthAtom"
@@ -37,8 +36,6 @@ export function ResizableSidebarLayout({
 }: ResizableSidebarLayoutProps) {
   const [width, setWidth] = useAtom(sidebarWidthAtom)
   const [hidden, setHidden] = useAtom(sidebarHiddenAtom)
-  // A screen that was hidden catches up when it shows again.
-  const screen = useAtomValue(appScreenAtom)
   // Frozen on mount so saving a dragged width doesn't re-register the panel.
   const [initialWidth] = useState(() => width)
   const sidebarRef = usePanelRef()
@@ -50,7 +47,7 @@ export function ResizableSidebarLayout({
     if (!panel || panel.isCollapsed() === hidden) return
     if (hidden) panel.collapse()
     else panel.expand()
-  }, [hidden, screen, sidebarRef])
+  }, [hidden, sidebarRef])
 
   // Saved once a user resize finishes, computed from the committed layout
   // percentage rather than DOM offsetWidth (which updates after this callback).

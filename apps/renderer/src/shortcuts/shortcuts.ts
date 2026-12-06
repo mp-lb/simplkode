@@ -80,14 +80,6 @@ export const shortcuts = {
     // The palette has its own git commands, which show these keys.
     inPalette: false,
   },
-  toggleQuickChats: {
-    description: "Toggle quick chats",
-    area: "app",
-    bindings: {
-      pro: { keys: "mod+shift+o" },
-      simple: { keys: "mod+shift+o" },
-    },
-  },
   stopAgent: {
     description: "Stop the agent",
     area: "chats",

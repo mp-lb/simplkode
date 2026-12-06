@@ -30,22 +30,12 @@ const agent: Integration = {
 }
 
 describe("IntegrationsDialog", () => {
-  it("splits agents, quick chats and other integrations and toggles Zapper", async () => {
+  it("splits agents and other integrations and toggles Zapper", async () => {
     const saveSettings = vi.fn(() => Effect.void)
 
     const connection = {
       app: {
         integrations: () => Stream.succeed([agent]),
-        quickChatProviders: () =>
-          Stream.succeed([
-            {
-              id: "openrouter",
-              name: "OpenRouter",
-              hasKey: false,
-              models: [],
-              error: null,
-            },
-          ]),
         settings: () => Stream.succeed(settings),
         saveSettings,
       },
@@ -66,13 +56,6 @@ describe("IntegrationsDialog", () => {
 
     expect(
       await screen.findByRole("heading", { name: "Agents" })
-    ).toBeInTheDocument()
-
-    expect(
-      screen.getByRole("heading", { name: "Quick chats" })
-    ).toBeInTheDocument()
-    expect(
-      await screen.findByLabelText("OpenRouter API key")
     ).toBeInTheDocument()
 
     expect(
