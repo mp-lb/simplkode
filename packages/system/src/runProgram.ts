@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { stat } from "node:fs/promises";
 import * as Effect from "effect/Effect";
 import type { ProgramResult } from "./ProgramResult.ts";
 import { SystemError } from "./SystemError.ts";
@@ -73,8 +74,8 @@ export type RunProgramOptions = {
  * It finds the program on the PATH the server inherited, which `fixPath`
  * sets to the user's login-shell PATH at startup. A non-zero exit isn't an
  * error: callers decide what it means. It fails as `SystemError` when the
- * program isn't found (`not_found`), runs too long (`timed_out`) or can't
- * be started (`failed`).
+ * program isn't found (`not_found`), runs too long (`timed_out`), or can't
+ * be started, say as `cwd` doesn't exist (`failed`).
  */
 export const runProgram = (
   executable: string,
@@ -82,7 +83,19 @@ export const runProgram = (
   options: RunProgramOptions,
 ) =>
   Effect.flatMap(
-    Effect.promise(() => exec(executable, args, options)),
+    Effect.promise(async (): Promise<Outcome> => {
+      // A missing folder fails as ENOENT too, so it'd look like a missing program.
+      const folder = await stat(options.cwd).catch(() => null);
+      if (!folder?.isDirectory())
+        return {
+          ok: false,
+          error: new SystemError({
+            reason: "failed",
+            message: `The folder ${options.cwd} doesn't exist.`,
+          }),
+        };
+      return exec(executable, args, options);
+    }),
     (outcome) =>
       outcome.ok ? Effect.succeed(outcome.result) : Effect.fail(outcome.error),
   );

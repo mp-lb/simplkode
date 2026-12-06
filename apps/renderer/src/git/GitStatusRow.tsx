@@ -39,7 +39,7 @@ export function GitStatusRow({ status }: { status: GitRepoStatus }) {
           )}
         </span>
       </AccordionTrigger>
-      <AccordionContent className="flex flex-col gap-1 text-muted-foreground">
+      <AccordionContent className="flex flex-col gap-1 text-muted-foreground [&_p:not(:last-child)]:mb-0">
         <p className="font-mono break-all">{status.folder}</p>
         {status.error ? (
           <p className="whitespace-pre-wrap text-destructive">{status.error}</p>

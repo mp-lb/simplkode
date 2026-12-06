@@ -28,6 +28,21 @@ describe("runProgram", () => {
     });
   });
 
+  it("says so when the folder doesn't exist, rather than blaming the program", async () => {
+    const result = await Effect.runPromise(
+      Effect.result(
+        runProgram(process.execPath, [], { cwd: "/simplcode/no/such/folder" }),
+      ),
+    );
+    expect(result).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        reason: "failed",
+        message: expect.stringContaining("doesn't exist"),
+      },
+    });
+  });
+
   it("fails as not_found for a missing program", async () => {
     const result = await run([], "simplcode-no-such-program");
     expect(result).toMatchObject({
