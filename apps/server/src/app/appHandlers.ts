@@ -25,6 +25,7 @@ import type { ReposStore } from "./repos/makeRepos.ts";
 import { readRepoConfig } from "./repos/readRepoConfig.ts";
 import { worktreeHandlers } from "./worktrees/worktreeHandlers.ts";
 import { zapperHandlers } from "./zapper/zapperHandlers.ts";
+import { quickChatHandlers } from "./quickChats/quickChatHandlers.ts";
 import { organizeDraft } from "./organizer/organizeDraft.ts";
 import type { OrganizerSessions } from "./organizer/OrganizerSessions.ts";
 import { prepareSessionRepos } from "./sessionRepos/prepareSessionRepos.ts";
@@ -52,6 +53,8 @@ export const appHandlers = (deps: {
   readonly spawner: ChildProcessSpawner.ChildProcessSpawner["Service"];
   /** The integration center's engine operations, prompts and services. */
   readonly integrations: Parameters<typeof integrationHandlers>[0];
+  /** Quick chats: their stores, the providers and the answers under way. */
+  readonly quickChats: Parameters<typeof quickChatHandlers>[0];
 }) =>
   AppRpcs.of({
     labels: () => deps.labels.changes,
@@ -135,6 +138,7 @@ export const appHandlers = (deps: {
     ...integrationHandlers(deps.integrations),
     ...zapperHandlers(deps),
     ...gitHandlers(deps),
+    ...quickChatHandlers(deps.quickChats),
     repos: () => deps.repos.changes,
     createRepo: ({ content }) => deps.repos.create(content),
     updateRepo: ({ id, content }) => deps.repos.update(id, content),
