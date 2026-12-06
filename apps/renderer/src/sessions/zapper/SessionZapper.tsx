@@ -35,8 +35,9 @@ import { zapSummary } from "./zapSummary"
 /**
  * Zapper controls in the session header when Zapper is enabled and at least
  * one of the chat's repos has a zap file. With one Zapper repo its bar sits
- * straight in the header after a divider; with more, a lightning-bolt button
- * opens a dropdown with a tile per repo. Either can open the full Zapper modal.
+ * straight in the header, with a divider between it and the session actions;
+ * with more, a lightning-bolt button opens a dropdown with a tile per repo.
+ * Either can open the full Zapper modal.
  */
 export function SessionZapper({ id }: { id: SessionId }) {
   const zapper = useSessionZapper(id)
@@ -128,10 +129,6 @@ export function SessionZapper({ id }: { id: SessionId }) {
     <>
       {zapper.overviews.length === 1 && single ? (
         <>
-          <Separator
-            orientation="vertical"
-            className="data-vertical:h-5 data-vertical:self-center"
-          />
           <ZapRepoBar
             overview={single}
             boxed={false}
@@ -144,6 +141,10 @@ export function SessionZapper({ id }: { id: SessionId }) {
             onSelectTask={(task) => handleSelectTask(single, task)}
             onOpenLink={(link) => void handleOpenLink(single, link.url)}
             onMore={() => openModal(single.repoId)}
+          />
+          <Separator
+            orientation="vertical"
+            className="data-vertical:h-5 data-vertical:self-center"
           />
         </>
       ) : (
