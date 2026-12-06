@@ -1,5 +1,6 @@
 slug: simplcode
 type: github
 remote: mp-lb/simplcode
-emoji: "🎼"
+emoji: 🎼
+description: A coding agent orchestrator.
 setupCommand: zap task worktree-setup
