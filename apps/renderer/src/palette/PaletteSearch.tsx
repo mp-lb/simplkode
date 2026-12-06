@@ -6,7 +6,6 @@ import {
   CommandInput,
   CommandList,
 } from "@/components/ui/command"
-import { groupPaletteItems } from "./groupPaletteItems"
 import type { PaletteItem } from "./PaletteItem"
 import { PaletteRow } from "./PaletteRow"
 import { rankPaletteItems } from "./rankPaletteItems"
@@ -20,7 +19,7 @@ export function PaletteSearch({
   onSelect: (item: PaletteItem) => void
 }) {
   const [search, setSearch] = useState("")
-  const groups = groupPaletteItems(rankPaletteItems(items, search))
+  const results = rankPaletteItems(items, search)
 
   return (
     <Command shouldFilter={false}>
@@ -28,17 +27,16 @@ export function PaletteSearch({
         autoFocus
         value={search}
         onValueChange={setSearch}
-        placeholder="Search commands and chats"
+        placeholder="Search commands, chats and repos"
       />
       <CommandList>
         <CommandEmpty>Nothing found.</CommandEmpty>
-        {groups.map(({ group, items }) => (
-          <CommandGroup key={group} heading={group}>
-            {items.map((item) => (
-              <PaletteRow key={item.id} item={item} onSelect={onSelect} />
-            ))}
-          </CommandGroup>
-        ))}
+        {/* No headings: results stay in best-match order, their icons saying what each is. */}
+        <CommandGroup>
+          {results.map((item) => (
+            <PaletteRow key={item.id} item={item} onSelect={onSelect} />
+          ))}
+        </CommandGroup>
       </CommandList>
     </Command>
   )

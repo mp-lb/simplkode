@@ -1,5 +1,4 @@
 import type { Draft, Repo, RepoId } from "@mp-lb/simplcode-app"
-import { PencilLine } from "lucide-react"
 import { draftTitle } from "../sessions/drafts/draftTitle"
 import type { PaletteItem } from "./PaletteItem"
 
@@ -30,9 +29,7 @@ export function draftPaletteItems({
         id: `draft:${draft.id}`,
         title: draftTitle(draft),
         keywords: [...tags, draft.text],
-        Icon: PencilLine,
         source: "draft",
-        group: "Chats",
         subtitle: draft.schedule ? "Scheduled draft" : "Draft",
         binding: null,
         run: () => {

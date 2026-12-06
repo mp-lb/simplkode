@@ -1,4 +1,3 @@
-import { Zap } from "lucide-react"
 import { describe, expect, it } from "vitest"
 import type { PaletteItem } from "./PaletteItem"
 import { rankPaletteItems } from "./rankPaletteItems"
@@ -12,9 +11,7 @@ const item = (
   id,
   title,
   keywords,
-  Icon: Zap,
   source,
-  group: source,
   subtitle: null,
   binding: null,
   run: () => {},
@@ -36,8 +33,8 @@ describe("rankPaletteItems", () => {
     expect(rank("  ")).toEqual(["settings", "repos"])
   })
 
-  it("lists commands first, then chats by best match, title before keywords", () => {
-    expect(rank("settings")).toEqual(["settings", "chat:3", "chat:1", "chat:2"])
+  it("lists the best match first, whatever its kind, title before keywords", () => {
+    expect(rank("settings")).toEqual(["chat:3", "chat:1", "settings", "chat:2"])
   })
 
   it("leaves out what doesn't match", () => {

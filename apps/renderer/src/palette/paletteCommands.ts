@@ -1,13 +1,7 @@
-import { Zap } from "lucide-react"
-import { shortcutAreas } from "../shortcuts/shortcutAreas"
 import { shortcutBinding } from "../shortcuts/shortcutBinding"
 import type { ShortcutScheme } from "../shortcuts/shortcutSchemes"
 import { type ShortcutId, shortcuts } from "../shortcuts/shortcuts"
 import type { PaletteItem } from "./PaletteItem"
-
-const areaTitles = new Map(
-  shortcutAreas.map(({ area, title }) => [area, title])
-)
 
 /**
  * The command palette's commands: those something on screen handles, in
@@ -29,9 +23,7 @@ export function paletteCommands(
         id,
         title: shortcut.description,
         keywords: [],
-        Icon: Zap,
         source: "command",
-        group: areaTitles.get(shortcut.area) ?? shortcut.area,
         subtitle: null,
         binding: shortcutBinding(id, scheme),
         run,

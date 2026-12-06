@@ -1,6 +1,5 @@
 import type { Repo, RepoId, SessionLabels } from "@mp-lb/simplcode-app"
 import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
-import { MessageSquare } from "lucide-react"
 import { chatFilterTags } from "../sessions/sidebar/chatFilterTags"
 import { isSnoozed } from "../sessions/sidebar/isSnoozed"
 import type { PaletteItem } from "./PaletteItem"
@@ -35,9 +34,7 @@ export function chatPaletteItems({
         id: `chat:${session.id}`,
         title: session.title,
         keywords: [...tags, label?.notes ?? ""],
-        Icon: MessageSquare,
         source: "chat",
-        group: "Chats",
         subtitle: isSnoozed(label, now) ? "Snoozed" : null,
         binding: null,
         run: () => {

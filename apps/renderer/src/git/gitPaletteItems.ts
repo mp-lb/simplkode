@@ -1,5 +1,4 @@
 import type { SessionId } from "@mp-lb/simplcode-sessions"
-import { GitBranch } from "lucide-react"
 import type { PaletteItem } from "../palette/PaletteItem"
 import type { GitScope } from "./GitScope"
 
@@ -7,9 +6,7 @@ const item = (id: string, title: string, run: () => void): PaletteItem => ({
   id,
   title,
   keywords: [],
-  Icon: GitBranch,
   source: "command",
-  group: "Git",
   subtitle: null,
   binding: null,
   run,
