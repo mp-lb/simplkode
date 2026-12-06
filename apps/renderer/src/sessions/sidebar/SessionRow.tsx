@@ -122,19 +122,19 @@ export function SessionRow({
                 leading={
                   <>
                     {/* Needing the user: a warning dot once it's back from a
-                  snooze unseen, a dot while it waits on them, a smaller one
-                  while its last reply is unread. */}
+                  snooze unseen, a sky dot while it waits on input, and a
+                  blue one while its last reply is unread, as Git's dots. */}
                     {woken ? (
                       <AlertDot label="Back from snooze" />
                     ) : session.status === "waiting" ? (
                       <span
                         aria-label="Waiting for you"
-                        className="size-2 shrink-0 rounded-full bg-primary"
+                        className="size-2 shrink-0 rounded-full bg-sky-500"
                       />
                     ) : unread ? (
                       <span
                         aria-label="Unread"
-                        className="size-1.5 shrink-0 rounded-full bg-primary"
+                        className="size-2 shrink-0 rounded-full bg-blue-500"
                       />
                     ) : null}
                     {hasDraft ? (

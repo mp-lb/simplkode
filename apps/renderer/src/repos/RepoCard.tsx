@@ -69,6 +69,7 @@ export function RepoCard({
               className="truncate outline-none after:absolute after:inset-0"
               onClick={onEdit}
             >
+              {repo.emoji ? <span className="mr-1.5">{repo.emoji}</span> : null}
               {repo.slug}
             </button>
           </CardTitle>

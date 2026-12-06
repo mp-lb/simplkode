@@ -1,0 +1,35 @@
+import { SmilePlus } from "lucide-react"
+import { EmojiPicker } from "@/components/ui/emoji-picker"
+import { Label } from "@/components/ui/label"
+
+/**
+ * The repo form's emoji: a picker beside the slug, clearable. Empty, it
+ * shows the emoji from `.simplcode/config.yaml` (`fileEmoji`) if there is
+ * one, which the repo then uses.
+ */
+export function RepoEmojiField({
+  value,
+  fileEmoji,
+  onChange,
+}: {
+  value: string
+  fileEmoji: string
+  onChange: (emoji: string) => void
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label>Emoji</Label>
+      <EmojiPicker
+        aria-label={
+          value === "" && fileEmoji !== ""
+            ? `Choose emoji (using ${fileEmoji} from repo settings)`
+            : "Choose emoji"
+        }
+        clearable
+        placeholder={fileEmoji || <SmilePlus className="size-4" />}
+        value={value}
+        onChange={onChange}
+      />
+    </div>
+  )
+}

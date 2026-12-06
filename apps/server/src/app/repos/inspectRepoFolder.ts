@@ -15,8 +15,10 @@ const drivers = Object.values(repoTypes).flatMap((driver) =>
 /**
  * The repo folder `name` (at `path`, written `localPath` as the user would)
  * would be added as, or why it can't be. Reads `<path>/.simplcode/config.yaml`
- * if present for its slug, type and remote (leaving description, tags and setupCommand empty
- * in the app so the repo file stays authoritative until overridden); otherwise
+ * if present for its slug, type, remote and emoji (the emoji is copied so
+ * the repo list can show it), leaving description, tags and setupCommand
+ * empty in the app so the repo file stays authoritative until overridden;
+ * otherwise
  * its name becomes the slug and the first recognizing repo type supplies its
  * type and remote.
  */
@@ -65,6 +67,7 @@ export const inspectRepoFolder = (
           localPath,
           remote,
           type,
+          emoji: fileConfig?.emoji ?? "",
           description: "",
           tags: [],
           setupCommand: "",
@@ -91,6 +94,7 @@ export const inspectRepoFolder = (
             localPath,
             remote,
             type: driver.type,
+            emoji: fileConfig?.emoji ?? "",
             description: "",
             tags: [],
             setupCommand: "",

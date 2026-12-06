@@ -6,7 +6,7 @@ export function AlertDot({ label }: { label: string }) {
   return (
     <span
       aria-label={label}
-      className="size-2 shrink-0 rounded-full bg-warning ring-2 ring-warning/30"
+      className="size-2 shrink-0 rounded-full bg-warning"
     />
   )
 }

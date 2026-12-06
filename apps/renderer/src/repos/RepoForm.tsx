@@ -13,9 +13,10 @@ import { useAppSettings } from "../appSettings/useAppSettings"
 import { defaultLocalPath } from "./defaultLocalPath"
 import { LocalPathSummary } from "./LocalPathSummary"
 import { RepoConfigNotice } from "./RepoConfigNotice"
+import { RepoEmojiField } from "./RepoEmojiField"
 import { RepoField } from "./RepoField"
-import type { RepoFormValues } from "./RepoFormValues"
 import { RepoTagsField } from "./RepoTagsField"
+import type { RepoFormValues } from "./RepoFormValues"
 import { repoConfigHints } from "./repoConfigHints"
 import { repoFormProblems } from "./repoFormProblems"
 import { RepoTypeField } from "./RepoTypeField"
@@ -27,6 +28,7 @@ const blank: RepoFormValues = {
   slug: "",
   localPath: "",
   remote: "",
+  emoji: "",
   description: "",
   tags: [],
   setupCommand: "",
@@ -83,7 +85,15 @@ export function RepoForm({
   const hints = repoConfigHints(fileConfig, values)
 
   const set =
-    (field: "slug" | "localPath" | "remote" | "description" | "setupCommand") =>
+    (
+      field:
+        | "slug"
+        | "localPath"
+        | "remote"
+        | "emoji"
+        | "description"
+        | "setupCommand"
+    ) =>
     (value: string) => {
       setFlushed(false)
       setValues((current) => ({ ...current, [field]: value }))
@@ -94,6 +104,7 @@ export function RepoForm({
     localPath: values.localPath.trim(),
     remote: remote ? values.remote.trim() : null,
     type: values.type,
+    emoji: values.emoji,
     description: values.description.trim(),
     tags: values.tags,
     // Setup runs only in worktrees; a type without them keeps none.
@@ -166,15 +177,24 @@ export function RepoForm({
           setValues((current) => ({ ...current, type }))
         }}
       />
-      <RepoField
-        id="repo-slug"
-        label="Slug"
-        placeholder="my-app"
-        autoFocus={repo !== null || values.slug === ""}
-        value={values.slug}
-        problem={problems.slug}
-        onChange={set("slug")}
-      />
+      <div className="flex items-start gap-3">
+        <RepoEmojiField
+          value={values.emoji}
+          fileEmoji={fileConfig?.emoji ?? ""}
+          onChange={set("emoji")}
+        />
+        <div className="min-w-0 flex-1">
+          <RepoField
+            id="repo-slug"
+            label="Slug"
+            placeholder="my-app"
+            autoFocus={repo !== null || values.slug === ""}
+            value={values.slug}
+            problem={problems.slug}
+            onChange={set("slug")}
+          />
+        </div>
+      </div>
       {repo ? (
         <RepoField
           id="repo-local-path"

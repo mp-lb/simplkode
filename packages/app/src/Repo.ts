@@ -1,6 +1,7 @@
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { RepoDescription } from "./RepoDescription.ts";
+import { RepoEmoji } from "./RepoEmoji.ts";
 import { RepoId } from "./RepoId.ts";
 import { RepoSlug } from "./RepoSlug.ts";
 import { RepoType } from "./RepoType.ts";
@@ -23,6 +24,8 @@ export const RepoContent = Schema.Struct({
   type: RepoType.pipe(
     Schema.withDecodingDefault(Effect.succeed("github" as const)),
   ),
+  /** One emoji shown beside its slug; empty for none. Left out, it's empty. */
+  emoji: RepoEmoji.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
   /**
    * What it is, in about a sentence, for preparation to pick repos by;
    * empty for none. Left out, it's empty.

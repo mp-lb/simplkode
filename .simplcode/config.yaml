@@ -1,4 +1,5 @@
 slug: simplcode
 type: github
 remote: mp-lb/simplcode
+emoji: "🎼"
 setupCommand: zap task worktree-setup

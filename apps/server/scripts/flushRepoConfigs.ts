@@ -25,6 +25,7 @@ interface Row {
   readonly localPath: string;
   readonly remote: string | null;
   readonly type: string;
+  readonly emoji: string;
   readonly description: string;
   readonly tagsJson: string;
   readonly setupCommand: string;
@@ -57,7 +58,7 @@ const readReposFromDb = (dbPath: string): ReadonlyArray<Repo> => {
     const rows = database
       .prepare(
         `SELECT id, slug, local_path AS "localPath", remote,
-           type, description, tags_json AS "tagsJson", setup_command AS "setupCommand",
+           type, emoji, description, tags_json AS "tagsJson", setup_command AS "setupCommand",
            created_at AS "createdAt", updated_at AS "updatedAt"
          FROM app_repos
          ORDER BY lower(slug)`,
@@ -72,6 +73,7 @@ const readReposFromDb = (dbPath: string): ReadonlyArray<Repo> => {
             localPath: row.localPath,
             remote: row.remote,
             type: row.type,
+            emoji: row.emoji,
             description: row.description,
             tags: Schema.decodeUnknownSync(Tags)(row.tagsJson),
             setupCommand: row.setupCommand,

@@ -35,6 +35,7 @@ const setup = () => {
     remote: "acme/app",
     type: "github",
     tags: [],
+    emoji: "",
     description: "",
     setupCommand: "",
     pinned: false,

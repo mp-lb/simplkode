@@ -11,6 +11,7 @@ describe("formValuesFromInspection", () => {
           remote: null,
           type: "folder",
           tags: [],
+          emoji: "",
           description: "",
           setupCommand: "",
         },
@@ -23,6 +24,7 @@ describe("formValuesFromInspection", () => {
       remote: "",
       type: "folder",
       tags: [],
+      emoji: "",
       description: "",
       setupCommand: "",
     })

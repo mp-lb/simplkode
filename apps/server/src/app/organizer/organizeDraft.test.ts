@@ -11,6 +11,7 @@ const repo = (slug: string): Repo => ({
   remote: `acme/${slug}`,
   type: "github",
   tags: [],
+  emoji: "",
   description: "",
   setupCommand: "",
   pinned: false,

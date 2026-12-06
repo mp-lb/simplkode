@@ -9,7 +9,13 @@ import { repoTypeTraits } from "./repoTypeTraits.ts";
 export function toRepoFileConfig(
   repo: Pick<
     RepoContent,
-    "slug" | "type" | "remote" | "description" | "tags" | "setupCommand"
+    | "slug"
+    | "type"
+    | "remote"
+    | "emoji"
+    | "description"
+    | "tags"
+    | "setupCommand"
   >,
 ): RepoFileConfig {
   const traits = repoTypeTraits[repo.type];
@@ -21,6 +27,7 @@ export function toRepoFileConfig(
     slug: repo.slug,
     type: repo.type,
     ...(traits.remote && repo.remote !== null ? { remote: repo.remote } : {}),
+    ...(repo.emoji !== "" ? { emoji: repo.emoji } : {}),
     ...(description !== "" ? { description } : {}),
     ...(tags.length > 0 ? { tags } : {}),
     ...(setupCommand !== "" ? { setupCommand } : {}),

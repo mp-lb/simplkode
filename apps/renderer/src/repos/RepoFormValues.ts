@@ -9,6 +9,7 @@ export type RepoFormValues = {
   readonly slug: string
   readonly localPath: string
   readonly remote: string
+  readonly emoji: string
   readonly description: string
   readonly tags: ReadonlyArray<string>
   readonly setupCommand: string

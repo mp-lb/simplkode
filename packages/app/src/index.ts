@@ -45,6 +45,7 @@ export {
   REPO_DESCRIPTION_MAX_LENGTH,
   RepoDescription,
 } from "./RepoDescription.ts";
+export { RepoEmoji } from "./RepoEmoji.ts";
 export { RepoConfigStatus } from "./RepoConfigStatus.ts";
 export { RepoError } from "./RepoError.ts";
 export { REPO_CONFIG_RELATIVE_PATH, RepoFileConfig } from "./RepoFileConfig.ts";

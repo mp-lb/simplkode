@@ -17,6 +17,7 @@ type Row = {
   readonly localPath: string;
   readonly remote: string | null;
   readonly type: string;
+  readonly emoji: string;
   readonly description: string;
   readonly tagsJson: string;
   readonly setupCommand: string;
@@ -38,7 +39,7 @@ export const makeRepos = Effect.gen(function* () {
 
   const rows = yield* sql<Row>`
     SELECT id, slug, local_path AS "localPath", remote,
-      type, description, tags_json AS "tagsJson", setup_command AS "setupCommand",
+      type, emoji, description, tags_json AS "tagsJson", setup_command AS "setupCommand",
       pinned, created_at AS "createdAt", updated_at AS "updatedAt"
     FROM app_repos
   `;
@@ -52,6 +53,7 @@ export const makeRepos = Effect.gen(function* () {
             localPath: row.localPath,
             remote: row.remote,
             type: row.type,
+            emoji: row.emoji,
             description: row.description,
             tags: Schema.decodeUnknownSync(Tags)(row.tagsJson),
             setupCommand: row.setupCommand,
@@ -103,7 +105,7 @@ export const makeRepos = Effect.gen(function* () {
     Effect.gen(function* () {
       yield* Effect.orDie(sql`
         INSERT INTO app_repos (
-          id, slug, local_path, remote, type, description, tags_json, setup_command,
+          id, slug, local_path, remote, type, emoji, description, tags_json, setup_command,
           pinned, created_at, updated_at
         ) VALUES (
           ${repo.id},
@@ -111,6 +113,7 @@ export const makeRepos = Effect.gen(function* () {
           ${repo.localPath},
           ${repo.remote},
           ${repo.type},
+          ${repo.emoji},
           ${repo.description},
           ${Schema.encodeSync(Tags)(repo.tags)},
           ${repo.setupCommand},
@@ -123,6 +126,7 @@ export const makeRepos = Effect.gen(function* () {
           local_path = excluded.local_path,
           remote = excluded.remote,
           type = excluded.type,
+          emoji = excluded.emoji,
           description = excluded.description,
           tags_json = excluded.tags_json,
           setup_command = excluded.setup_command,

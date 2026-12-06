@@ -28,6 +28,7 @@ export const flushRepoConfig = (
       slug: overrides?.slug ?? merged.slug,
       type: overrides?.type ?? merged.type,
       remote: overrides?.remote !== undefined ? overrides.remote : merged.remote,
+      emoji: overrides?.emoji ?? merged.emoji,
       description: overrides?.description ?? merged.description,
       tags: overrides?.tags ?? merged.tags,
       setupCommand: overrides?.setupCommand ?? merged.setupCommand,

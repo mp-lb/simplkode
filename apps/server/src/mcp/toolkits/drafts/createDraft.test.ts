@@ -233,6 +233,7 @@ describe("create_draft MCP tool", () => {
             remote: "mp-lb/simplcode",
             type: "github",
             tags: [],
+            emoji: "",
             description: "",
             setupCommand: "",
           });
@@ -353,6 +354,7 @@ describe("create_draft MCP tool", () => {
             remote: "mp-lb/simplcode",
             type: "github",
             tags: [],
+            emoji: "",
             description: "",
             setupCommand: "",
           });

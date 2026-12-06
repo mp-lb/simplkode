@@ -21,6 +21,8 @@ export function mergeRepoConfig(
         ? (fileConfig.remote ?? null)
         : null;
 
+  const emoji = repo.emoji !== "" ? repo.emoji : (fileConfig.emoji ?? "");
+
   const description =
     repo.description.trim() !== ""
       ? repo.description
@@ -43,6 +45,7 @@ export function mergeRepoConfig(
   return {
     ...repo,
     remote,
+    emoji,
     description,
     tags,
     setupCommand,

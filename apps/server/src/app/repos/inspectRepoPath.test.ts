@@ -14,6 +14,7 @@ const added = (slug: string, localPath: string): Repo => ({
   remote: null,
   type: "folder",
   tags: [],
+  emoji: "",
   description: "",
   setupCommand: "",
   pinned: false,
@@ -46,6 +47,7 @@ describe("inspectRepoPath", () => {
       remote: "acme/app",
       type: "github",
       tags: [],
+      emoji: "",
       description: "",
       setupCommand: "",
     });

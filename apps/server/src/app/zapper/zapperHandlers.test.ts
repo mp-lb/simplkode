@@ -52,6 +52,7 @@ const makeRepo = (id: string, slug: string, localPath: string): Repo => ({
   localPath,
   remote: null,
   tags: [],
+  emoji: "",
   description: "",
   setupCommand: "",
   pinned: false,

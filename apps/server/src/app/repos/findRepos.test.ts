@@ -21,6 +21,7 @@ const added = (slug: string, localPath: string): Repo => ({
   remote: `acme/${slug}`,
   type: "github",
   tags: [],
+  emoji: "",
   description: "",
   setupCommand: "",
   pinned: false,
@@ -68,6 +69,7 @@ describe("findRepos", () => {
       remote: "acme/https-app",
       type: "github",
       tags: [],
+      emoji: "",
       description: "",
       setupCommand: "",
     });
@@ -79,12 +81,12 @@ describe("findRepos", () => {
     expect(byName["worktree"]?.problem).toMatch(/worktree/);
   });
 
-  it("uses .simplcode/config.yaml for discovered repos and keeps file tags/setupCommand out of app overrides", async () => {
+  it("uses .simplcode/config.yaml for discovered repos and copies its emoji, and keeps file tags/setupCommand out of app overrides", async () => {
     const root = mkdtempSync(join(tmpdir(), "simplcode-repos-cfg-"));
     mkdirSync(join(root, "notes", ".simplcode"), { recursive: true });
     writeFileSync(
       join(root, "notes", ".simplcode", "config.yaml"),
-      "slug: my-notes\ntype: folder\ntags:\n  - docs\n",
+      'slug: my-notes\ntype: folder\nemoji: "📝"\ntags:\n  - docs\n',
     );
     gitRepo(join(root, "app"), "https://github.com/acme/app.git");
     mkdirSync(join(root, "app", ".simplcode"), { recursive: true });
@@ -102,6 +104,7 @@ describe("findRepos", () => {
       remote: null,
       type: "folder",
       tags: [],
+      emoji: "📝",
       description: "",
       setupCommand: "",
     });
@@ -111,6 +114,7 @@ describe("findRepos", () => {
       remote: "acme/app",
       type: "github",
       tags: [],
+      emoji: "",
       description: "",
       setupCommand: "",
     });

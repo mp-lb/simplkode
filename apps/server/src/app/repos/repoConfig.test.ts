@@ -30,6 +30,7 @@ const makeRepo = (localPath: string, overrides?: Partial<Repo>): Repo => ({
   remote: "acme/app",
   type: "github",
   tags: [],
+  emoji: "",
   description: "",
   setupCommand: "",
   pinned: false,
@@ -153,6 +154,7 @@ describe("repo descriptions", () => {
       slug: "app",
       type: "github" as const,
       remote: "acme/app",
+      emoji: "",
       tags: [],
       setupCommand: "",
     };
@@ -166,6 +168,43 @@ describe("repo descriptions", () => {
   });
 });
 
+describe("repo emojis", () => {
+  const writeConfig = (dir: string, yaml: string) => {
+    mkdirSync(join(dir, ".simplcode"), { recursive: true });
+    writeFileSync(join(dir, REPO_CONFIG_RELATIVE_PATH), yaml);
+  };
+
+  it("reads a single emoji from the file, skin tones and flags included", async () => {
+    for (const emoji of ["🚀", "👩🏽‍💻", "🇦🇺"]) {
+      const dir = makeTempDir();
+      writeConfig(dir, `emoji: "${emoji}"\n`);
+      const status = await Effect.runPromise(readRepoConfig(dir));
+      expect(status).toEqual({ _tag: "loaded", config: { emoji } });
+    }
+  });
+
+  it("rejects anything but exactly one emoji in the file", async () => {
+    for (const emoji of ["🚀🚀", "rocket", ":)", " 🚀"]) {
+      const dir = makeTempDir();
+      writeConfig(dir, `emoji: "${emoji}"\n`);
+      const status = await Effect.runPromise(readRepoConfig(dir));
+      expect(status._tag).toBe("invalid");
+    }
+  });
+
+  it("falls back to the file's emoji, writes it only when set", () => {
+    const dir = makeTempDir();
+    const fileConfig = { emoji: "📚" };
+
+    expect(mergeRepoConfig(makeRepo(dir), fileConfig).emoji).toBe("📚");
+    expect(
+      mergeRepoConfig(makeRepo(dir, { emoji: "🚀" }), fileConfig).emoji,
+    ).toBe("🚀");
+    expect(toRepoFileConfig(makeRepo(dir))).not.toHaveProperty("emoji");
+    expect(toRepoFileConfig(makeRepo(dir, { emoji: "🚀" })).emoji).toBe("🚀");
+  });
+});
+
 describe("writeRepoConfig and flushRepoConfig", () => {
   it("writes clean yaml omitting empty fields and preserves existing file settings on flush", async () => {
     const dir = makeTempDir();
@@ -173,6 +212,7 @@ describe("writeRepoConfig and flushRepoConfig", () => {
       slug: "simplcode",
       remote: "mp-lb/simplcode",
       tags: [],
+      emoji: "",
       description: "",
       setupCommand: "",
     });
@@ -204,6 +244,7 @@ describe("writeRepoConfig and flushRepoConfig", () => {
         type: "folder",
         remote: null,
         tags: [],
+        emoji: "",
         description: "",
         setupCommand: "pnpm install",
       }),

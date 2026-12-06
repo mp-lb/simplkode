@@ -12,6 +12,7 @@ import { repoTone } from "./repoTone"
  */
 export function RepoChip({
   slug,
+  emoji = "",
   worktree,
   suggested = false,
   title,
@@ -19,6 +20,8 @@ export function RepoChip({
   onRemove,
 }: {
   slug: string
+  /** Shown before its slug; empty for none. */
+  emoji?: string
   worktree: boolean
   suggested?: boolean
   /** Its tooltip; by default, whether it'll be in a new worktree or the checkout. */
@@ -40,6 +43,7 @@ export function RepoChip({
       }
     >
       <RepoIcon worktree={worktree} />
+      {emoji ? <span>{emoji}</span> : null}
       {slug}
       {onRemove ? (
         <button

@@ -24,6 +24,7 @@ export function SessionRepos({ id }: { id: SessionId }) {
       <RepoPopover repo={repo} link={link}>
         <RepoChip
           slug={repo.slug}
+          emoji={repo.emoji}
           worktree={link.worktree !== null}
           title={`About ${repo.slug}`}
           className="hover:bg-secondary/70"

@@ -50,7 +50,10 @@ export function RepoPopover({
       </PopoverTrigger>
       <PopoverContent align="start" className="w-80">
         <div className="flex items-baseline justify-between gap-2">
-          <span className="truncate font-medium">{repo.slug}</span>
+          <span className="truncate font-medium">
+            {repo.emoji ? <span className="mr-1.5">{repo.emoji}</span> : null}
+            {repo.slug}
+          </span>
           <span className="shrink-0 text-muted-foreground">
             {repoTypeTraits[repo.type].label}
           </span>

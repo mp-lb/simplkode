@@ -83,6 +83,7 @@ export function DraftRepos({
         <RepoChip
           key={repo.id}
           slug={repo.slug}
+          emoji={repo.emoji}
           worktree={selection.worktrees && repoTypeTraits[repo.type].worktrees}
           suggested={reposSuggested}
           onRemove={() =>

@@ -24,6 +24,7 @@ const makeRepo = (setupCommand: string): Repo => {
     localPath: checkout,
     remote: "acme/app",
     type: "github",
+    emoji: "",
     description: "",
     tags: [],
     setupCommand,
@@ -71,7 +72,6 @@ describe("prepareSessionRepos", () => {
     expect(ready.prepared.folders).toEqual([worktree]);
   });
 
-  it("cleans up the worktree and its branch when the setup command fails", async () => {
   it("gives back the repo's tags for the session to start with", async () => {
     const repo = { ...makeRepo(""), tags: ["web", "api"] };
     const ready = (await prepare(repo, false)).at(-1);
@@ -79,6 +79,7 @@ describe("prepareSessionRepos", () => {
     expect(ready.prepared.tags).toEqual(["web", "api"]);
   });
 
+  it("cleans up the worktree and its branch when the setup command fails", async () => {
     const repo = makeRepo("echo installing; exit 3");
     const events = await prepare(repo);
 
