@@ -14,7 +14,7 @@ describe("useResultFlash", () => {
 
     const { result: flash, rerender } = renderHook(
       (props: { r: GitRepoResult | null }) => useResultFlash(props.r),
-      { initialProps: { r: null } }
+      { initialProps: { r: null as GitRepoResult | null } }
     )
 
     rerender({ r: result("committed") })
