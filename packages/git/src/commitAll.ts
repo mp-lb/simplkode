@@ -16,11 +16,13 @@ export const commitAll = (folder: string, message: string) =>
       } satisfies CommitOutcome;
 
     yield* runGit(["add", "--all"], { cwd: folder });
+
     const stdout = yield* runGit(["commit", "--message", message], {
       cwd: folder,
       // Hooks (such as lint-staged) can take a while.
       timeoutMs: 120_000,
     });
+
     return {
       status: "committed",
       message: stdout.trim().split("\n")[0] ?? "Committed.",

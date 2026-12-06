@@ -24,6 +24,7 @@ const publish = (folder: string, branch: string) =>
       cwd: folder,
       timeoutMs: NETWORK_TIMEOUT_MS,
     });
+
     return `Published ${branch} to ${remote}.`;
   });
 
@@ -54,9 +55,11 @@ export const syncBranch = (
     const branch = output(
       yield* runGit(["branch", "--show-current"], { cwd: folder }),
     );
+
     if (!branch) return result("detached", null, "Not on a branch.");
 
     const upstream = yield* readUpstream(folder);
+
     if (!upstream) {
       if (!options.publish)
         return result(
@@ -71,6 +74,7 @@ export const syncBranch = (
       cwd: folder,
       timeoutMs: NETWORK_TIMEOUT_MS,
     });
+
     yield* runGit(["push"], { cwd: folder, timeoutMs: NETWORK_TIMEOUT_MS });
     return result(
       "synced",

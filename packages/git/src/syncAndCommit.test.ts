@@ -12,6 +12,7 @@ const run = <A, E>(effect: Effect.Effect<A, E>) => Effect.runPromise(effect);
 
 const folder = () =>
   realpathSync(mkdtempSync(join(tmpdir(), "simplcode-sync-")));
+
 const git = (cwd: string, ...args: Array<string>) =>
   execFileSync("git", args, { cwd }).toString();
 
@@ -44,6 +45,7 @@ describe("commitAll", () => {
     expect(await run(commitAll(local, "Add new"))).toMatchObject({
       status: "committed",
     });
+
     const status = await run(readStatus(local));
     expect(status.changes).toEqual([]);
     expect(status.ahead).toBe(1);
@@ -75,6 +77,7 @@ describe("syncBranch", () => {
       status: "synced",
       branch: "main",
     });
+
     expect(git(remote, "log", "-1", "--format=%s").trim()).toBe("second");
   });
 
@@ -86,12 +89,15 @@ describe("syncBranch", () => {
       status: "needs_publish",
       branch: "feature",
     });
+
     expect(await run(syncBranch(local, { publish: true }))).toMatchObject({
       status: "published",
     });
+
     expect(git(remote, "branch", "--list", "feature").trim()).toContain(
       "feature",
     );
+
     expect((await run(readStatus(local))).upstream).toBe("origin/feature");
   });
 });

@@ -21,6 +21,7 @@ describe("runProgram", () => {
       "-e",
       "process.stderr.write('nope'); process.exit(3)",
     ]);
+
     expect(result).toMatchObject({
       _tag: "Success",
       success: { exitCode: 3, stderr: "nope" },

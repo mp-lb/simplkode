@@ -14,6 +14,7 @@ const readLastCommit = (folder: string) =>
       const [hash = "", subject = "", when = ""] = stdout
         .trim()
         .split(SEPARATOR);
+
       return hash ? { hash, subject, when } : null;
     }),
     Effect.orElseSucceed(() => null),
@@ -26,6 +27,7 @@ export const readStatus = (folder: string) =>
       ["status", "--porcelain=v2", "--branch", "--untracked-files=all"],
       { cwd: folder },
     );
+
     const lastCommit = yield* readLastCommit(folder);
     return { ...parseStatus(stdout), lastCommit } satisfies GitStatus;
   });
