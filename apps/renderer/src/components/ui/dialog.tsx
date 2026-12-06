@@ -45,14 +45,16 @@ function DialogOverlay({
  * - `sm`: a small, focused dialog (a few fields, a short list);
  * - `md`: a bigger panel, such as settings;
  * - `full`: nearly the whole window, leaving a margin so it still reads as
- *   a dialog; for managing lots of things at once.
+ *   a dialog; for managing lots of things at once. Its top margin starts
+ *   below the window buttons (the title bar's safe area), so they never sit
+ *   over it.
  */
 type DialogSize = "sm" | "md" | "full"
 
 const dialogSizeClasses: Record<DialogSize, string> = {
   sm: "max-h-[calc(100dvh-4rem)] overflow-y-auto sm:max-w-md",
   md: "max-h-[calc(100dvh-4rem)] overflow-y-auto sm:max-w-2xl",
-  full: "h-[calc(100dvh-2rem)] max-w-[calc(100%-2rem)] content-start overflow-y-auto sm:h-[calc(100dvh-4rem)] sm:max-w-[calc(100%-4rem)]",
+  full: "top-[calc(1rem+env(titlebar-area-height,0px))] h-[calc(100dvh-2rem-env(titlebar-area-height,0px))] max-w-[calc(100%-2rem)] translate-y-0 content-start overflow-y-auto sm:top-[calc(2rem+env(titlebar-area-height,0px))] sm:h-[calc(100dvh-4rem-env(titlebar-area-height,0px))] sm:max-w-[calc(100%-4rem)]",
 }
 
 function DialogContent({
