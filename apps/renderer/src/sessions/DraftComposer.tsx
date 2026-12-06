@@ -5,7 +5,7 @@ import type {
   Prompt,
   SessionId,
 } from "@mp-lb/simplcode-sessions"
-import { useAtom } from "jotai"
+import { useAtom, useSetAtom } from "jotai"
 import { PenLine } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
@@ -28,7 +28,10 @@ import { isUserSet } from "./draftSetup/isUserSet"
 import { OrganizerNotice } from "./draftSetup/OrganizerNotice"
 import { setByUser } from "./draftSetup/setByUser"
 import { useDraftSetup } from "./draftSetup/useDraftSetup"
+import { KindToggle } from "./kind/KindToggle"
+import { providerKind } from "./kind/providerKind"
 import { ModelPicker } from "./model/ModelPicker"
+import { lastQuickChatModelAtom } from "./model/lastQuickChatModelAtom"
 import { lastModelAtom } from "./model/lastModelAtom"
 import { modelChoiceKey } from "./model/modelChoiceKey"
 import { resolveDraftModel } from "./model/resolveDraftModel"
@@ -40,6 +43,7 @@ import { DraftTags } from "./tags/DraftTags"
 import { ScheduleBanner } from "./schedules/ScheduleBanner"
 import { useNow } from "./sidebar/useNow"
 import { dueAt } from "./schedules/dueAt"
+import { openDialogAtom } from "../toolbar/openDialogAtom"
 
 // Kicking off makes every field the user's.
 const confirmAll = (setup: DraftSetup, label: string) =>
@@ -88,6 +92,10 @@ export function DraftComposer({
   const options = toModelOptions(providers ?? [])
   const [lastModel, setLastModel] = useAtom(lastModelAtom)
   const [lastAccess, setLastAccess] = useAtom(lastAccessAtom)
+  const [lastQuickChatModel, setLastQuickChatModel] = useAtom(
+    lastQuickChatModelAtom
+  )
+  const setOpenDialog = useSetAtom(openDialogAtom)
 
   // Its id from the first edit, without waiting for the parent to re-render.
   const id = useRef(draftId)
@@ -162,7 +170,34 @@ export function DraftComposer({
     save: saveEdit,
   })
 
-  const model = resolveDraftModel(options, setup.model ?? lastModel)
+  // An agent or a quick chat, by its model's provider. Each offers only its
+  // own models and has its own default.
+  const ofKind = (kind: "agent" | "quick_chat") =>
+    options.filter(
+      (option) => providerKind(providers, option.providerId) === kind
+    )
+
+  const quickChat =
+    providerKind(providers, setup.model?.provider ?? null) === "quick_chat"
+
+  const kindOptions = ofKind(quickChat ? "quick_chat" : "agent")
+  const kindDefault = quickChat ? lastQuickChatModel : lastModel
+  const model = resolveDraftModel(kindOptions, setup.model ?? kindDefault)
+
+  // A quick chat takes its default model (with no API key yet, the
+  // integrations ask for one); an agent goes back to the organizer's pick.
+  const toggleKind = () => {
+    if (quickChat)
+      return change((current) => ({
+        ...current,
+        model: null,
+        userSet: current.userSet.filter((field) => field !== "model"),
+      }))
+
+    const choice = resolveDraftModel(ofKind("quick_chat"), lastQuickChatModel)
+    if (!choice) return setOpenDialog("integrations")
+    change((current) => setByUser(current, "model", { model: choice }))
+  }
 
   const mentions = useMemo(
     () => ({
@@ -179,13 +214,14 @@ export function DraftComposer({
   // A model or access level that differs from the stored default offers
   // to become it, so changing it (by the user or the organizer) is
   // noticeable and reversible with one click.
-  const defaultModel = resolveDraftModel(options, lastModel)
+  const defaultModel = resolveDraftModel(kindOptions, kindDefault)
 
   const modelCustomized =
     (model ? modelChoiceKey(model) : null) !==
     (defaultModel ? modelChoiceKey(defaultModel) : null)
 
-  const accessCustomized = access !== lastAccess
+  // Quick chats have one access level.
+  const accessCustomized = !quickChat && access !== lastAccess
   const showSaveDefaults = modelCustomized || accessCustomized
 
   const kickOffWith = (label: string, prompt: Prompt) => {
@@ -198,7 +234,10 @@ export function DraftComposer({
       model,
       access,
       label,
-      repos: { repoIds: final.repoIds, worktrees: final.worktrees },
+      // Quick chats have no repos.
+      repos: quickChat
+        ? { repoIds: [], worktrees: false }
+        : { repoIds: final.repoIds, worktrees: final.worktrees },
       labels: { tags: final.tags, ...notesAndPin },
     })
   }
@@ -267,19 +306,21 @@ export function DraftComposer({
           disabled={job !== undefined}
           className="flex min-w-0 flex-col gap-4"
         >
-          <DraftRepos
-            selection={setup}
-            reposSuggested={!isUserSet(setup, "repos")}
-            worktreesSuggested={!isUserSet(setup, "worktrees")}
-            onRepoIdsChange={(repoIds) =>
-              change((current) => setByUser(current, "repos", { repoIds }))
-            }
-            onWorktreesChange={(worktrees) =>
-              change((current) =>
-                setByUser(current, "worktrees", { worktrees })
-              )
-            }
-          />
+          {quickChat ? null : (
+            <DraftRepos
+              selection={setup}
+              reposSuggested={!isUserSet(setup, "repos")}
+              worktreesSuggested={!isUserSet(setup, "worktrees")}
+              onRepoIdsChange={(repoIds) =>
+                change((current) => setByUser(current, "repos", { repoIds }))
+              }
+              onWorktreesChange={(worktrees) =>
+                change((current) =>
+                  setByUser(current, "worktrees", { worktrees })
+                )
+              }
+            />
+          )}
           <DraftTags
             tags={setup.tags}
             suggested={!isUserSet(setup, "tags")}
@@ -301,7 +342,9 @@ export function DraftComposer({
                 ? "Connecting to the local server…"
                 : !model
                   ? "No agent is ready. Check that Claude is installed."
-                  : "What should we work on?"
+                  : quickChat
+                    ? "Ask anything"
+                    : "What should we work on?"
             }
             disabled={!connection || !model || job !== undefined}
             mentions={mentions}
@@ -311,16 +354,19 @@ export function DraftComposer({
             sendingLabel="Preparing"
             trailingControls={
               <>
-                <AccessPicker
-                  levels={levels}
-                  value={access}
-                  onChange={(level: Access) => {
-                    setPickedAccess(level)
-                    saveEdit({ access: level })
-                  }}
-                />
+                <KindToggle quickChat={quickChat} onToggle={toggleKind} />
+                {quickChat ? null : (
+                  <AccessPicker
+                    levels={levels}
+                    value={access}
+                    onChange={(level: Access) => {
+                      setPickedAccess(level)
+                      saveEdit({ access: level })
+                    }}
+                  />
+                )}
                 <ModelPicker
-                  options={options}
+                  options={kindOptions}
                   value={model}
                   customized={modelCustomized}
                   onChange={(choice: ModelChoice) =>
@@ -363,8 +409,9 @@ export function DraftComposer({
           {showSaveDefaults ? (
             <SaveDefaultsBanner
               onSave={() => {
-                if (model) setLastModel(model)
-                setLastAccess(access)
+                if (model)
+                  (quickChat ? setLastQuickChatModel : setLastModel)(model)
+                if (!quickChat) setLastAccess(access)
               }}
             />
           ) : null}

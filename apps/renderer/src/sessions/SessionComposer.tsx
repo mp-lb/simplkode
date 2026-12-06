@@ -15,6 +15,7 @@ import { useSessionLabels } from "./data/useSessionLabels"
 import { draftIds } from "./drafts/draftIds"
 import { useDrafts } from "./drafts/useDrafts"
 import { useSaveDraft } from "./drafts/useSaveDraft"
+import { providerKind } from "./kind/providerKind"
 import { ModelPicker } from "./model/ModelPicker"
 import { toModelOptions } from "./model/toModelOptions"
 import { useSessionCall } from "./useSessionCall"
@@ -63,6 +64,9 @@ export function SessionComposer({
   )
 
   const busy = session.status === "running" || session.status === "waiting"
+  // A quick chat has one access level, and its model can't be steered.
+  const quickChat =
+    providerKind(providers, session.model.provider) === "quick_chat"
   const drafts = useDrafts()
   const { schedule, cancel } = useSaveDraft()
   const draftId = draftIds.reply(session.id)
@@ -103,9 +107,7 @@ export function SessionComposer({
 
   return (
     <>
-      {busy && stopShortcut ? (
-        <StopAgentShortcut onStop={stop} />
-      ) : null}
+      {busy && stopShortcut ? <StopAgentShortcut onStop={stop} /> : null}
       <MessageComposer
         ref={ref}
         // Opening a chat puts the cursor in its message box.
@@ -129,23 +131,25 @@ export function SessionComposer({
             schedule: null,
           })
         }
-        placeholder={busy ? "Steer the agent…" : "Reply…"}
+        placeholder={busy && !quickChat ? "Steer the agent…" : "Reply…"}
         disabled={!connection}
         running={busy}
         // Changing these is for this chat only; new chats keep their defaults.
         trailingControls={
           <>
-            <AccessPicker
-              levels={supportedAccess(providers, session.model.provider)}
-              value={session.access}
-              disabled={!connection}
-              onChange={(access) => {
-                if (connection)
-                  void call(
-                    connection.client.update({ id: session.id, access })
-                  )
-              }}
-            />
+            {quickChat ? null : (
+              <AccessPicker
+                levels={supportedAccess(providers, session.model.provider)}
+                value={session.access}
+                disabled={!connection}
+                onChange={(access) => {
+                  if (connection)
+                    void call(
+                      connection.client.update({ id: session.id, access })
+                    )
+                }}
+              />
+            )}
             <ModelPicker
               options={options}
               value={session.model}

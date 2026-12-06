@@ -46,6 +46,36 @@ const label = (
 const ids = (sessions: ReadonlyArray<Session>) => sessions.map((s) => s.id)
 
 describe("sortIntoSections", () => {
+  it("gives quick chats their own section, running or not, unless pinned, snoozed or archived", () => {
+    const quick = new Set(["q1", "q2", "q3", "q4", "q5"])
+
+    const sections = sortIntoSections(
+      [
+        session("a"),
+        session("q1", "running", null, "2026-11-30T01:00:00.000Z"),
+        session("q2", "idle", null, "2026-11-30T02:00:00.000Z"),
+        session("q3"),
+        session("q4"),
+        session("q5"),
+      ],
+      new Map([
+        label("q3", null, false, "2026-11-30T10:00:00.000Z"),
+        label("q4", "2026-12-01T09:00:00.000Z"),
+        label("q5", null, true),
+      ]),
+      now,
+      new Set(),
+      (s) => quick.has(s.id)
+    )
+
+    expect(ids(sections.quickChats)).toEqual(["q2", "q1"])
+    expect(ids(sections.idle)).toEqual(["a"])
+    expect(ids(sections.working)).toEqual([])
+    expect(ids(sections.pinned)).toEqual(["q3"])
+    expect(ids(sections.snoozed)).toEqual(["q4"])
+    expect(ids(sections.archived)).toEqual(["q5"])
+  })
+
   it("puts running sessions in working and the rest, waiting ones too, in idle", () => {
     const sections = sortIntoSections(
       [session("a"), session("b", "running"), session("c", "waiting")],

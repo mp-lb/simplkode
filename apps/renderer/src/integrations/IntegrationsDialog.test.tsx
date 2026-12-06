@@ -29,13 +29,26 @@ const agent: Integration = {
   offers: [],
 }
 
+const quickChat: Integration = {
+  id: "openrouter",
+  kind: "quick_chat",
+  name: "OpenRouter",
+  description: "Many models through one API key.",
+  installed: true,
+  version: null,
+  signedIn: false,
+  ready: false,
+  message: null,
+  offers: [],
+}
+
 describe("IntegrationsDialog", () => {
-  it("splits agents and other integrations and toggles Zapper", async () => {
+  it("splits agents, quick chats and other integrations and toggles Zapper", async () => {
     const saveSettings = vi.fn(() => Effect.void)
 
     const connection = {
       app: {
-        integrations: () => Stream.succeed([agent]),
+        integrations: () => Stream.succeed([agent, quickChat]),
         settings: () => Stream.succeed(settings),
         saveSettings,
       },
@@ -62,7 +75,10 @@ describe("IntegrationsDialog", () => {
       screen.getByRole("heading", { name: "Other integrations" })
     ).toBeInTheDocument()
 
+    const quickChats = screen.getByRole("region", { name: "Quick chats" })
     expect(await screen.findByText("Claude Code")).toBeInTheDocument()
+    expect(quickChats).toHaveTextContent("OpenRouter")
+    expect(quickChats).not.toHaveTextContent("Claude Code")
     expect(screen.getByText("Zapper")).toBeInTheDocument()
 
     const toggle = screen.getByRole("switch", { name: "Enable Zapper" })

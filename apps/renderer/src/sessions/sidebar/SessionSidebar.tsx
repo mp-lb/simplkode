@@ -55,6 +55,7 @@ import { listNavigation as nav } from "../../lib/listNavigation"
 import { useSidebarShortcuts } from "./useSidebarShortcuts"
 import { snoozeMenuAtom } from "../snoozeMenuAtom"
 import { usePinDrag } from "./usePinDrag"
+import { useProviders } from "../data/useProviders"
 import { focusChat } from "../../shortcuts/focusChat"
 
 type SessionSidebarProps = {
@@ -72,6 +73,7 @@ const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
   { id: "drafts", title: "Drafts" },
   { id: "idle", title: "Idle" },
   { id: "working", title: "Working" },
+  { id: "quickChats", title: "Quick chats" },
   { id: "snoozed", title: "Snoozed" },
   { id: "scheduled", title: "Scheduled" },
   { id: "cleanup", title: "Cleaning up" },
@@ -80,8 +82,8 @@ const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
 
 /**
  * Every session, and every draft of a new chat, under collapsible headings
- * (pinned, drafts, idle, working, snoozed, scheduled, cleaning up and
- * archived), and above the
+ * (pinned, drafts, idle, working, quick chats, snoozed, scheduled,
+ * cleaning up and archived), and above the
  * filters, the chats needing attention that they hide. New chats start
  * from the toolbar. Empty sections other than idle
  * hide. While it has focus, j and k move between chats, Tab between
@@ -165,11 +167,21 @@ export function SessionSidebar({
     useSessionList().map((session) => [session.id, session])
   )
 
+  // Quick chats are sessions too, run by a quick chat provider.
+  const quickChatProviders = new Set(
+    (useProviders() ?? []).flatMap((provider) =>
+      provider.kind === "quick_chat" ? [provider.id] : []
+    )
+  )
+
   const sorted = sortIntoSections(
     [...sessionsById.values()],
     labels,
     now,
-    cleaningUp
+    cleaningUp,
+    (session) =>
+      quickChatProviders.size > 0 &&
+      quickChatProviders.has(session.model.provider)
   )
 
   const filtering = isFiltering(filter)

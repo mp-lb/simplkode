@@ -9,8 +9,9 @@ type Sections = Record<SectionId, ReadonlyArray<Session>>
 /**
  * Sorts sessions into the sidebar's sections: archived first (cleaning up
  * while a job removing their worktrees runs or is stuck), then snoozed,
- * pinned, working (the agent is running), and the rest are idle, including
- * those that need the user. Pinned sessions are in the order the user put
+ * pinned, quick chats (whether answering or not: their state hardly
+ * matters), working (the agent is running), and the rest are idle,
+ * including those that need the user. Pinned sessions are in the order the user put
  * them in, snoozed ones wake soonest first, archived ones are most recently
  * archived first, and the rest are by when the user last interacted with
  * them, latest first, so replies and reading don't reshuffle them; in idle,
@@ -22,7 +23,9 @@ export function sortIntoSections(
   labels: ReadonlyMap<SessionId, SessionLabels>,
   now: number,
   /** Sessions with a worktree cleanup job. */
-  cleaningUp: ReadonlySet<SessionId>
+  cleaningUp: ReadonlySet<SessionId>,
+  /** Whether a session is a quick chat rather than an agent. */
+  isQuickChat: (session: Session) => boolean = () => false
 ): Sections {
   const sections: Record<SectionId, Session[]> = {
     // What the tag filter hides; the sidebar works it out itself.
@@ -32,6 +35,7 @@ export function sortIntoSections(
     drafts: [],
     idle: [],
     working: [],
+    quickChats: [],
     snoozed: [],
     // Scheduled drafts aren't sessions either.
     scheduled: [],
@@ -51,9 +55,11 @@ export function sortIntoSections(
         ? "snoozed"
         : label?.pinnedAt
           ? "pinned"
-          : session.status === "running"
-            ? "working"
-            : "idle"
+          : isQuickChat(session)
+            ? "quickChats"
+            : session.status === "running"
+              ? "working"
+              : "idle"
 
     sections[section].push(session)
   }
@@ -75,6 +81,7 @@ export function sortIntoSections(
 
   sections.idle.sort((a, b) => waiting(a) - waiting(b) || newest(a, b))
   sections.working.sort(newest)
+  sections.quickChats.sort(newest)
   sections.archived.sort(archivedNewest)
   // The pinned are in the order the user put them in.
   sections.pinned.sort(

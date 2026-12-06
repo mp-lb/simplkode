@@ -2,6 +2,7 @@ import type { SessionLabels } from "@mp-lb/simplcode-app"
 import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import * as Effect from "effect/Effect"
+import * as Stream from "effect/Stream"
 import { createStore, Provider } from "jotai"
 import { useState } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -86,6 +87,7 @@ function Harness({
   }
 
   const connection = {
+    client: { providers: () => Stream.never },
     app: {
       archive: ({ id, archived }: { id: SessionId; archived: boolean }) =>
         Effect.sync(() => {
@@ -300,8 +302,7 @@ describe("SessionSidebar collapsing the selected chat's section", () => {
       fireEvent.keyDown(document, { key: "l", code: "KeyL", ctrlKey: true })
     })
 
-  const idleHeading = () =>
-    screen.getByRole("button", { name: /^Idle/ })
+  const idleHeading = () => screen.getByRole("button", { name: /^Idle/ })
 
   it("undoes a collapse by click with mod+l", async () => {
     renderSidebar()
