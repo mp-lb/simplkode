@@ -4,9 +4,11 @@ import { gitPaletteItems } from "./gitPaletteItems"
 
 describe("gitPaletteItems", () => {
   it("offers all repos without an open chat with repos", () => {
-    const titles = gitPaletteItems({ chat: null, open: () => {} }).map(
-      (i) => i.title
-    )
+    const titles = gitPaletteItems({
+      chat: null,
+      open: () => {},
+      binding: null,
+    }).map((i) => i.title)
 
     expect(titles).toEqual(["Git: all repos"])
   })
@@ -17,6 +19,7 @@ describe("gitPaletteItems", () => {
     const items = gitPaletteItems({
       chat: { sessionId: "s1" as SessionId, repoCount: 2 },
       open,
+      binding: null,
     })
 
     expect(items.map((i) => i.title)).toEqual([
@@ -32,8 +35,22 @@ describe("gitPaletteItems", () => {
     const items = gitPaletteItems({
       chat: { sessionId: "s1" as SessionId, repoCount: 1 },
       open: () => {},
+      binding: null,
     })
 
     expect(items[0]?.title).toBe("Git: 1 repo")
+  })
+
+  it("shows the shortcut's keys on the item the shortcut opens", () => {
+    const binding = { keys: "mod+shift+g" }
+
+    const keys = (chat: Parameters<typeof gitPaletteItems>[0]["chat"]) =>
+      gitPaletteItems({ chat, open: () => {}, binding }).map((i) => i.binding)
+
+    expect(keys(null)).toEqual([binding])
+    expect(keys({ sessionId: "s1" as SessionId, repoCount: 1 })).toEqual([
+      binding,
+      null,
+    ])
   })
 })

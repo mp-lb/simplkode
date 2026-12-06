@@ -74,6 +74,7 @@ export function SessionWithSubagents({
               onOpen={onOpen}
               onBack={onBack}
               onClose={onClose}
+              stopShortcut={false}
             />
           </ResizablePanel>
         </>

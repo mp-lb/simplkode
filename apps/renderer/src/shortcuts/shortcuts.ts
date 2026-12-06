@@ -22,11 +22,12 @@ type Shortcut = {
     Record<ShortcutScheme, ShortcutBinding>
   >
   /**
-   * Whether it also works while typing. Shortcuts with a modifier do, so
-   * plain keys always type; a plain-key shortcut must say false.
+   * Whether it also works while typing. Shortcuts with a modifier (or on a
+   * key that types nothing, like F2) do; a shortcut on a key that types
+   * must say false.
    */
   readonly whileTyping?: false
-  /** Left out of the command palette, as it needs its keys (or is the palette). */
+  /** Left out of the command palette, as it needs its keys, is the palette, or the palette has it another way. */
   readonly inPalette?: false
 }
 
@@ -40,7 +41,11 @@ export const shortcuts = {
   commandPalette: {
     description: "Search commands and chats",
     area: "app",
-    bindings: { pro: { keys: "mod+f" }, simple: { keys: "mod+f" } },
+    // ⌘P as in VS Code and Cursor; ⌘F for "find".
+    bindings: {
+      pro: { keys: "mod+p,mod+f" },
+      simple: { keys: "mod+p,mod+f" },
+    },
     inPalette: false,
   },
   showShortcuts: {
@@ -56,15 +61,24 @@ export const shortcuts = {
   openIntegrations: {
     description: "Open integrations",
     area: "app",
-    bindings: {
-      pro: { keys: "mod+shift+comma" },
-      simple: { keys: "mod+shift+comma" },
-    },
+    bindings: { pro: { keys: "mod+shift+comma" } },
   },
   openSettings: {
     description: "Open settings",
     area: "app",
     bindings: { pro: { keys: "mod+comma" }, simple: { keys: "mod+comma" } },
+  },
+  toggleSidebar: {
+    description: "Show or hide the sidebar",
+    area: "app",
+    bindings: { pro: { keys: "mod+b" }, simple: { keys: "mod+b" } },
+  },
+  openGit: {
+    description: "Open git for the chat's repos, or all repos",
+    area: "app",
+    bindings: { pro: { keys: "mod+shift+g" } },
+    // The palette has its own git commands, which show these keys.
+    inPalette: false,
   },
   toggleQuickChats: {
     description: "Toggle quick chats",
@@ -74,15 +88,28 @@ export const shortcuts = {
       simple: { keys: "mod+shift+o" },
     },
   },
+  stopAgent: {
+    description: "Stop the agent",
+    area: "chats",
+    // ⌘. is the classic macOS "cancel"; Esc is too easy to hit closing menus.
+    bindings: { pro: { keys: "mod+period" }, simple: { keys: "mod+period" } },
+  },
+  // ⌥↑ and ⌥↓ as in Slack and Discord, for those who don't know Vim.
   nextChat: {
     description: "Next chat",
     area: "chats",
-    bindings: { pro: { keys: "mod+j" } },
+    bindings: {
+      pro: { keys: "mod+j,alt+down" },
+      simple: { keys: "alt+down" },
+    },
   },
   previousChat: {
     description: "Previous chat",
     area: "chats",
-    bindings: { pro: { keys: "mod+k" } },
+    bindings: {
+      pro: { keys: "mod+k,alt+up" },
+      simple: { keys: "alt+up" },
+    },
   },
   firstChat: {
     description: "First chat",
@@ -97,7 +124,7 @@ export const shortcuts = {
   nextAttention: {
     description: "Next chat needing attention",
     area: "chats",
-    bindings: { pro: { keys: "mod+y" } },
+    bindings: { pro: { keys: "mod+y" }, simple: { keys: "mod+y" } },
   },
   nextSection: {
     description: "Next section",
@@ -118,12 +145,13 @@ export const shortcuts = {
   archiveChat: {
     description: "Archive or unarchive the chat, or delete the draft",
     area: "chats",
-    bindings: { pro: { keys: "mod+e" } },
+    bindings: { pro: { keys: "mod+e" }, simple: { keys: "mod+e" } },
   },
   pinChat: {
     description: "Pin or unpin the chat",
     area: "chats",
-    bindings: { pro: { keys: "mod+p" } },
+    // ⌘P is search.
+    bindings: { pro: { keys: "mod+shift+p" } },
   },
   duplicateChat: {
     description:
@@ -134,18 +162,11 @@ export const shortcuts = {
   snoozeChat: {
     description: "Snooze the chat, or wake it",
     area: "chats",
-    bindings: { pro: { keys: "mod+s" } },
-  },
-  // Ctrl on every platform: ⌘M minimises the window on macOS.
-  cycleTagFilter: {
-    description: "Filter by the next tag",
-    area: "chats",
-    bindings: { pro: { keys: "ctrl+m" } },
-  },
-  cycleTagFilterBack: {
-    description: "Filter by the previous tag",
-    area: "chats",
-    bindings: { pro: { keys: "ctrl+shift+m" } },
+    // Archive for now, beside ⌘E. Not ⌘S, which people press out of habit.
+    bindings: {
+      pro: { keys: "mod+shift+e" },
+      simple: { keys: "mod+shift+e" },
+    },
   },
   filterByTag: {
     description: "Filter by tag",
@@ -171,7 +192,8 @@ export const shortcuts = {
   renameChat: {
     description: "Rename the chat",
     area: "chats",
-    bindings: { pro: { keys: "mod+r" } },
+    // Not ⌘R: macOS's default menu reloads the window on it.
+    bindings: { pro: { keys: "f2" } },
   },
   notesChat: {
     description: "Edit the chat's notes",

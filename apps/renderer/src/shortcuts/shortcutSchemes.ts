@@ -8,7 +8,7 @@ export const shortcutSchemes = {
   simple: {
     label: "Simple",
     description:
-      "Just the basics, like a new chat, search and settings. Everything else is a click away.",
+      "The essentials: a new chat, search, jumping between chats, archive, snooze and stop. Everything else is a click away.",
   },
 } as const
 

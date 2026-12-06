@@ -26,6 +26,8 @@ type SessionViewProps = {
   /** Controls before and after the title, such as back and close. */
   headerStart?: ReactNode
   headerEnd?: ReactNode
+  /** Off for a subagent beside its parent, so the stop shortcut stops the parent. */
+  stopShortcut?: boolean
 }
 
 /**
@@ -38,6 +40,7 @@ export function SessionView({
   onOpenSession,
   headerStart,
   headerEnd,
+  stopShortcut = true,
 }: SessionViewProps) {
   const transcript = useTranscript(id)
   useMarkRead(id, transcript?.session.lastReplyAt ?? null)
@@ -126,6 +129,7 @@ export function SessionView({
             history={history}
             onError={setError}
             autoFocus={!request}
+            stopShortcut={stopShortcut}
           />
         ) : (
           <NativeSubagentBar session={transcript.session} onError={setError} />

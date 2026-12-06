@@ -8,6 +8,8 @@ type SubagentPaneProps = {
   onOpen: (from: number, id: SessionId) => void
   onBack: () => void
   onClose: () => void
+  /** Off beside the parent, so the stop shortcut stops the parent. */
+  stopShortcut?: boolean
 }
 
 /**
@@ -20,6 +22,7 @@ export function SubagentPane({
   onOpen,
   onBack,
   onClose,
+  stopShortcut = true,
 }: SubagentPaneProps) {
   const id = trail.at(-1)
 
@@ -31,6 +34,7 @@ export function SubagentPane({
         key={id}
         id={id}
         onOpenSession={(child) => onOpen(trail.length, child)}
+        stopShortcut={stopShortcut}
         headerStart={
           trail.length > 1 ? (
             <Button

@@ -7,6 +7,8 @@ import { useChatRepos } from "../git/useChatRepos"
 import { deleteArchivedChatsAtom } from "../jobs/deleteArchivedChatsAtom"
 import { jobPaletteItems } from "../jobs/jobPaletteItems"
 import { useGitEnabled } from "../git/useGitEnabled"
+import { useGitShortcut } from "../git/useGitShortcut"
+import { shortcutBinding } from "../shortcuts/shortcutBinding"
 import { commandsAtom } from "../shortcuts/commandsAtom"
 import { shortcutSchemeAtom } from "../shortcuts/shortcutSchemeAtom"
 import { openDialogAtom } from "../toolbar/openDialogAtom"
@@ -29,6 +31,8 @@ export function CommandPalette() {
   const gitEnabled = useGitEnabled()
   const openGit = useSetAtom(gitDialogAtom)
   const confirmDeleteArchived = useSetAtom(deleteArchivedChatsAtom)
+  const gitChat = currentChat && chatRepoCount > 0 ? currentChat : null
+  useGitShortcut({ chat: gitChat, enabled: gitEnabled, open: openGit })
   // Runs once the palette has closed, so its focus handling is done.
   const picked = useRef<(() => void) | null>(null)
 
@@ -36,11 +40,11 @@ export function CommandPalette() {
     ...paletteCommands(useAtomValue(commandsAtom), scheme),
     ...(gitEnabled
       ? gitPaletteItems({
-          chat:
-            currentChat && chatRepoCount > 0
-              ? { sessionId: currentChat, repoCount: chatRepoCount }
-              : null,
+          chat: gitChat
+            ? { sessionId: gitChat, repoCount: chatRepoCount }
+            : null,
           open: openGit,
+          binding: shortcutBinding("openGit", scheme),
         })
       : []),
     ...jobPaletteItems(() => confirmDeleteArchived(true)),

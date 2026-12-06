@@ -1,6 +1,7 @@
 import type { AttachmentId, Delivery, Session } from "@mp-lb/simplcode-sessions"
 import type { Ref } from "react"
 import { useMemo } from "react"
+import { StopAgentShortcut } from "../chat/composer/StopAgentShortcut"
 import { useRepos } from "../repos/useRepos"
 import { callSessions } from "../server/callSessions"
 import { useSessionsConnection } from "../server/useSessionsConnection"
@@ -27,6 +28,7 @@ export function SessionComposer({
   history,
   onError,
   autoFocus = true,
+  stopShortcut = true,
   ref,
 }: {
   session: Session
@@ -35,6 +37,8 @@ export function SessionComposer({
   onError: (message: string | null) => void
   /** Off while the agent waits on an answer, which takes the cursor instead. */
   autoFocus?: boolean
+  /** Off for a subagent beside its parent, so the shortcut stops the parent. */
+  stopShortcut?: boolean
   ref?: Ref<ComposerHandle>
 }) {
   const connection = useSessionsConnection()
@@ -93,63 +97,72 @@ export function SessionComposer({
     return sent
   }
 
+  const stop = () => {
+    if (connection) void call(connection.client.stop({ id: session.id }))
+  }
+
   return (
-    <MessageComposer
-      ref={ref}
-      // Opening a chat puts the cursor in its message box.
-      autoFocus={autoFocus}
-      // Starts again once the drafts load, with this chat's reply draft.
-      key={drafts.byId === null ? "loading" : "loaded"}
-      initial={draft}
-      onEdit={(edit) =>
-        schedule(draftId, {
-          sessionId: session.id,
-          title: null,
-          ...edit,
-          model: null,
-          access: null,
-          tags: [],
-          notes: "",
-          pinned: false,
-          repoIds: [],
-          worktrees: false,
-          userSet: [],
-          schedule: null,
-        })
-      }
-      placeholder={busy ? "Steer the agent…" : "Reply…"}
-      disabled={!connection}
-      running={busy}
-      // Changing these is for this chat only; new chats keep their defaults.
-      trailingControls={
-        <>
-          <AccessPicker
-            levels={supportedAccess(providers, session.model.provider)}
-            value={session.access}
-            disabled={!connection}
-            onChange={(access) => {
-              if (connection)
-                void call(connection.client.update({ id: session.id, access }))
-            }}
-          />
-          <ModelPicker
-            options={options}
-            value={session.model}
-            disabled={!connection}
-            onChange={(model) => {
-              if (connection)
-                void call(connection.client.update({ id: session.id, model }))
-            }}
-          />
-        </>
-      }
-      onStop={() => {
-        if (connection) void call(connection.client.stop({ id: session.id }))
-      }}
-      history={history}
-      mentions={mentions}
-      onSend={(text, attachments) => send(text, attachments, "steer")}
-      onQueue={(text, attachments) => send(text, attachments, "queue")}
-    />
+    <>
+      {busy && stopShortcut ? (
+        <StopAgentShortcut screen="agents" onStop={stop} />
+      ) : null}
+      <MessageComposer
+        ref={ref}
+        // Opening a chat puts the cursor in its message box.
+        autoFocus={autoFocus}
+        // Starts again once the drafts load, with this chat's reply draft.
+        key={drafts.byId === null ? "loading" : "loaded"}
+        initial={draft}
+        onEdit={(edit) =>
+          schedule(draftId, {
+            sessionId: session.id,
+            title: null,
+            ...edit,
+            model: null,
+            access: null,
+            tags: [],
+            notes: "",
+            pinned: false,
+            repoIds: [],
+            worktrees: false,
+            userSet: [],
+            schedule: null,
+          })
+        }
+        placeholder={busy ? "Steer the agent…" : "Reply…"}
+        disabled={!connection}
+        running={busy}
+        // Changing these is for this chat only; new chats keep their defaults.
+        trailingControls={
+          <>
+            <AccessPicker
+              levels={supportedAccess(providers, session.model.provider)}
+              value={session.access}
+              disabled={!connection}
+              onChange={(access) => {
+                if (connection)
+                  void call(
+                    connection.client.update({ id: session.id, access })
+                  )
+              }}
+            />
+            <ModelPicker
+              options={options}
+              value={session.model}
+              disabled={!connection}
+              onChange={(model) => {
+                if (connection)
+                  void call(connection.client.update({ id: session.id, model }))
+              }}
+            />
+          </>
+        }
+        onStop={stop}
+        history={history}
+        mentions={mentions}
+        onSend={(text, attachments) => send(text, attachments, "steer")}
+        onQueue={(text, attachments) => send(text, attachments, "queue")}
+      />
+    </>
   )
 }

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest"
 import {
   clickTag,
-  cycleTagFilter,
   filterByTag,
   matchesTagFilter,
   noTagFilter,
@@ -95,46 +94,5 @@ describe("filterByTag", () => {
     })
 
     expect(filterByTag(on, "wip")).toBe(on)
-  })
-})
-
-describe("cycleTagFilter", () => {
-  const tags = ["bug", "client", "wip"]
-
-  it("starts at the first tag", () => {
-    expect(cycleTagFilter(noTagFilter, tags).included).toEqual(["bug"])
-  })
-
-  it("moves one shown tag to the next, then past the last to no filter", () => {
-    const on = (tag: string) => ({ ...noTagFilter, included: [tag] })
-    expect(cycleTagFilter(on("bug"), tags).included).toEqual(["client"])
-    expect(cycleTagFilter(on("wip"), tags).included).toEqual([])
-  })
-
-  it("narrows several shown tags to the first of them", () => {
-    const several = { ...noTagFilter, included: ["wip", "client"] }
-    expect(cycleTagFilter(several, tags).included).toEqual(["client"])
-  })
-
-  it("goes backwards, starting at the last tag", () => {
-    const on = (...included: string[]) => ({ ...noTagFilter, included })
-    expect(cycleTagFilter(noTagFilter, tags, -1).included).toEqual(["wip"])
-    expect(cycleTagFilter(on("bug"), tags, -1).included).toEqual([])
-    expect(cycleTagFilter(on("client"), tags, -1).included).toEqual(["bug"])
-    expect(cycleTagFilter(on("bug", "client"), tags, -1).included).toEqual([
-      "client",
-    ])
-  })
-
-  it("clears hidden tags as if they'd never been set", () => {
-    const hidden = { ...noTagFilter, included: ["client"], excluded: ["bug"] }
-    expect(cycleTagFilter(hidden, tags)).toMatchObject({
-      included: ["wip"],
-      excluded: [],
-    })
-
-    expect(
-      cycleTagFilter({ ...noTagFilter, excluded: ["bug"] }, tags)
-    ).toMatchObject({ included: ["bug"], excluded: [] })
   })
 })

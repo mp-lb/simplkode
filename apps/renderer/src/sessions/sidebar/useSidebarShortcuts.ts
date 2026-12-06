@@ -12,8 +12,8 @@ const notInDialog = {
  * The chats' shortcuts: moving between chats and sections, jumping to the
  * first or last chat or to one needing attention,
  * collapsing or expanding the selected chat's section, archiving,
- * pinning, snoozing, tagging or duplicating the selected chat, and cycling or picking the tag filter. Each takes a modifier, so they work
- * while typing in the message box.
+ * pinning, snoozing, tagging, renaming or duplicating the selected chat,
+ * and picking the tag filter. They work while typing in the message box.
  */
 export function useSidebarShortcuts(actions: {
   stepChat: (step: 1 | -1) => void
@@ -29,7 +29,6 @@ export function useSidebarShortcuts(actions: {
   editTags: () => void
   rename: () => void
   editNotes: () => void
-  cycleTagFilter: (step: 1 | -1) => void
   /** Filters by the tag with this number (1 to 9) in the filter. */
   filterByTagNumber: (number: number) => void
 }) {
@@ -48,12 +47,6 @@ export function useSidebarShortcuts(actions: {
   useShortcut("tagChat", actions.editTags, notInDialog)
   useShortcut("renameChat", actions.rename, notInDialog)
   useShortcut("notesChat", actions.editNotes, notInDialog)
-  useShortcut("cycleTagFilter", () => actions.cycleTagFilter(1), notInDialog)
-  useShortcut(
-    "cycleTagFilterBack",
-    () => actions.cycleTagFilter(-1),
-    notInDialog
-  )
 
   useShortcut(
     "filterByTagNumber",

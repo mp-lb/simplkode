@@ -80,32 +80,5 @@ export function filterByTag(filter: TagFilter, tag: string): TagFilter {
   return filter.included.includes(tag) ? filter : clickTag(filter, tag, "add")
 }
 
-/**
- * The next filter when cycling through tags like tabs, forwards (`step` 1)
- * or backwards (-1), with "no filter" as a stop between the last tag and
- * the first: hidden tags are cleared; several shown tags narrow to the first
- * of them (in `tags`' order; the last, going backwards); one shown tag moves
- * to the next tag, or past the end to no filter; none starts at the first
- * tag (the last, going backwards).
- */
-export function cycleTagFilter(
-  filter: TagFilter,
-  tags: ReadonlyArray<string>,
-  step: 1 | -1 = 1
-): TagFilter {
-  const shown = tags.filter((tag) => filter.included.includes(tag))
-  const cleared = { ...filter, included: [], excluded: [] }
-
-  const start =
-    step === 1 ? (shown[0] ?? tags[0]) : (shown.at(-1) ?? tags.at(-1))
-
-  if (start === undefined) return cleared
-  if (shown.length !== 1) return { ...cleared, included: [start] }
-
-  const next = tags[tags.indexOf(start) + step]
-
-  return next === undefined ? cleared : { ...cleared, included: [next] }
-}
-
 /** How many tags get a number shortcut (mod+1 to mod+9). */
 export const NUMBERED_TAGS = 9

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { ComposerFrame } from "../chat/composer/ComposerFrame"
 import { ComposerPrimaryAction } from "../chat/composer/ComposerPrimaryAction"
 import { ComposerTextarea } from "../chat/composer/ComposerTextarea"
+import { StopAgentShortcut } from "../chat/composer/StopAgentShortcut"
 import { callSessions } from "../server/callSessions"
 import { useSessionsConnection } from "../server/useSessionsConnection"
 import type { ModelOption } from "../sessions/model/ModelOption"
@@ -44,6 +45,7 @@ export function QuickChatComposer({
   const box = useRef<HTMLTextAreaElement | null>(null)
 
   const disabled = !connection
+
   const canSend =
     !disabled && !sending && !answering && model !== null && text.trim() !== ""
 
@@ -75,6 +77,11 @@ export function QuickChatComposer({
     }
   }
 
+  const stop = () => {
+    if (connection && chatId)
+      void callSessions(connection.app.stopQuickChat({ id: chatId }))
+  }
+
   return (
     <ComposerFrame
       onSubmit={(event) => {
@@ -82,6 +89,9 @@ export function QuickChatComposer({
         void send()
       }}
     >
+      {answering ? (
+        <StopAgentShortcut screen="quickChats" onStop={stop} />
+      ) : null}
       <ComposerTextarea
         ref={box}
         placeholder={chatId ? "Ask a follow-up…" : "Ask anything…"}
@@ -117,10 +127,7 @@ export function QuickChatComposer({
           canSend={canSend}
           hasContent={text.trim() !== ""}
           running={answering}
-          onStop={() => {
-            if (connection && chatId)
-              void callSessions(connection.app.stopQuickChat({ id: chatId }))
-          }}
+          onStop={stop}
         />
       </div>
     </ComposerFrame>

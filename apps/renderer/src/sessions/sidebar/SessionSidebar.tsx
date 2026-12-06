@@ -23,7 +23,6 @@ import { chatFilterTags } from "./chatFilterTags"
 import { useFilterTags } from "./useFilterTags"
 import {
   clickTag,
-  cycleTagFilter,
   isFiltering,
   matchesTagFilter,
   type TagFilter,
@@ -484,13 +483,6 @@ export function SessionSidebar({
     duplicate: () => {
       if (selectedId) duplicate(selectedId)
     },
-    // Cycles the tag filter like tabs, through every tag (overflow ones
-    // too: a picked tag always shows).
-    cycleTagFilter: (step) =>
-      setTagFilter((current) => ({
-        ...current,
-        ...cycleTagFilter(current, allTags, step),
-      })),
     // Like clicking the tag with that number: just it, or none if it's the
     // only one picked.
     filterByTagNumber: (number) => {
