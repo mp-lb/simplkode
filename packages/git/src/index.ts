@@ -9,7 +9,7 @@ export { deleteBranch } from "./deleteBranch.ts";
 export { checkoutKind, type CheckoutKind } from "./checkoutKind.ts";
 export { GitError } from "./GitError.ts";
 export { isDirty } from "./isDirty.ts";
-export type { GitChange, GitStatus } from "./GitStatus.ts";
+export type { GitChange, GitCommit, GitStatus } from "./GitStatus.ts";
 export { listWorktrees, type GitWorktree } from "./listWorktrees.ts";
 export { readStatus } from "./readStatus.ts";
 export { remoteUrl } from "./remoteUrl.ts";

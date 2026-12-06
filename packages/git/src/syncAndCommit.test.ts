@@ -49,7 +49,7 @@ describe("commitAll", () => {
     const status = await run(readStatus(local));
     expect(status.changes).toEqual([]);
     expect(status.ahead).toBe(1);
-    expect(status.lastCommit?.subject).toBe("Add new");
+    expect(status.recentCommits[0]?.subject).toBe("Add new");
   });
 
   it("says when there's nothing to commit", async () => {

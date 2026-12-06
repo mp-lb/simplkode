@@ -21,7 +21,7 @@ export const readPlaceStatus = ({
         ahead: 0,
         behind: 0,
         changes: [],
-        lastCommit: null,
+        recentCommits: [],
         error: error.message,
       }),
     ),

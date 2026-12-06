@@ -16,8 +16,8 @@ const parseChange = (line: string): GitChange | null => {
   return { code, path };
 };
 
-/** Reads `git status --porcelain=v2 --branch` output (without the last commit). */
-export function parseStatus(stdout: string): Omit<GitStatus, "lastCommit"> {
+/** Reads `git status --porcelain=v2 --branch` output (without the recent commits). */
+export function parseStatus(stdout: string): Omit<GitStatus, "recentCommits"> {
   let branch: string | null = null;
   let upstream: string | null = null;
   let ahead = 0;

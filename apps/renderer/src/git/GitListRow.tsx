@@ -9,11 +9,43 @@ import { cn } from "@/lib/utils"
 import type { GitEntry } from "./GitEntry"
 import { GitRepoDetails } from "./GitRepoDetails"
 import { GitRowButton } from "./GitRowButton"
+import { GitRowSummary } from "./GitRowSummary"
 import { resultLabel } from "./resultLabel"
 import { rowAction } from "./rowAction"
-import { rowSummary } from "./rowSummary"
 
 const actionLabels = { commit: "Commit", sync: "Sync", publish: "Publish" }
+
+const rowClass = (selected: boolean) =>
+  cn(
+    "relative flex min-h-8 items-center gap-2 px-2",
+    selected ? "bg-muted" : "hover:bg-muted/50"
+  )
+
+/**
+ * A row's hitbox: an invisible button filling the row under its content, so
+ * a click anywhere on it lands here, without nesting buttons. The row's own
+ * controls sit above it (they're `relative`, later in the row).
+ */
+function RowHitbox({
+  label,
+  expanded,
+  onClick,
+}: {
+  label: string
+  expanded?: boolean
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-label={label}
+      aria-expanded={expanded}
+      className="absolute inset-0 cursor-default"
+      onClick={onClick}
+    />
+  )
+}
 
 /** One row of the git list: a bulk action, or a repo with its state, action and (open) details. */
 export function GitListRow({
@@ -37,11 +69,6 @@ export function GitListRow({
   onToggle: () => void
   onRun: () => void
 }) {
-  const rowClass = cn(
-    "flex min-h-8 cursor-default items-center gap-2 px-2",
-    selected && "bg-muted"
-  )
-
   if (entry.kind !== "repo") {
     const Icon = entry.kind === "commitAll" ? GitCommitHorizontal : RefreshCw
     const label = entry.kind === "commitAll" ? "Commit all" : "Sync all"
@@ -53,7 +80,8 @@ export function GitListRow({
         aria-selected={selected}
         aria-disabled={!entry.enabled}
       >
-        <div className={rowClass} onClick={onSelect}>
+        <div className={rowClass(selected)}>
+          <RowHitbox label={`Select ${label}`} onClick={onSelect} />
           <Icon className="size-4 shrink-0 text-muted-foreground" />
           <span
             className={cn("flex-1", !entry.enabled && "text-muted-foreground")}
@@ -61,15 +89,19 @@ export function GitListRow({
             {label}
           </span>
           {!entry.enabled ? (
-            <span className="text-muted-foreground">Commit changes first</span>
+            <span className="text-xs text-muted-foreground">
+              Commit changes first
+            </span>
           ) : null}
-          <GitRowButton
-            label={label}
-            busy={busy}
-            selected={selected}
-            disabled={!entry.enabled}
-            onClick={onRun}
-          />
+          <span className="relative">
+            <GitRowButton
+              label={label}
+              busy={busy}
+              selected={selected}
+              disabled={!entry.enabled}
+              onClick={onRun}
+            />
+          </span>
         </div>
       </li>
     )
@@ -81,59 +113,47 @@ export function GitListRow({
   const Chevron = open ? ChevronDown : ChevronRight
 
   return (
-    <li id={id} role="option" aria-selected={selected} aria-expanded={open}>
-      <div className={rowClass} onClick={onSelect} onDoubleClick={onToggle}>
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label={open ? "Hide details" : "Show details"}
-          className="shrink-0 text-muted-foreground"
-          onClick={(event) => {
-            event.stopPropagation()
+    <li id={id} role="option" aria-selected={selected}>
+      <div className={rowClass(selected)}>
+        <RowHitbox
+          label={open ? "Hide details" : "Show details"}
+          expanded={open}
+          onClick={() => {
             onSelect()
             onToggle()
           }}
-        >
-          <Chevron className="size-4" />
-        </button>
+        />
+        <Chevron className="size-4 shrink-0 text-muted-foreground" />
         <span className="flex min-w-0 flex-1 items-baseline gap-2">
           <span className="truncate font-medium">{status.slug}</span>
           {status.branch ? (
-            <span className="truncate font-mono text-muted-foreground">
+            <span className="truncate font-mono text-xs text-muted-foreground">
               {status.branch}
             </span>
           ) : null}
         </span>
-        {last ? (
-          <span
-            className={cn(
-              "shrink-0",
-              last.bad ? "text-destructive" : "text-muted-foreground"
-            )}
-          >
-            {last.text}
-          </span>
-        ) : null}
-        <span
-          className={cn(
-            "shrink-0",
-            status.error
-              ? "text-destructive"
-              : status.changes.length
-                ? "text-foreground"
-                : "text-muted-foreground"
-          )}
-        >
-          {rowSummary(status)}
+        {/* The state and action aren't part of the hitbox: clicks there would read as acting on them. */}
+        <span className="relative flex shrink-0 items-center gap-3">
+          {last ? (
+            <span
+              className={cn(
+                "text-xs",
+                last.bad ? "text-destructive" : "text-muted-foreground"
+              )}
+            >
+              {last.text}
+            </span>
+          ) : null}
+          <GitRowSummary status={status} />
+          {action ? (
+            <GitRowButton
+              label={actionLabels[action]}
+              busy={busy}
+              selected={selected}
+              onClick={onRun}
+            />
+          ) : null}
         </span>
-        {action ? (
-          <GitRowButton
-            label={actionLabels[action]}
-            busy={busy}
-            selected={selected}
-            onClick={onRun}
-          />
-        ) : null}
       </div>
       {open ? <GitRepoDetails status={status} result={result} /> : null}
     </li>

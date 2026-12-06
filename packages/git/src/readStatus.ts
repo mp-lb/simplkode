@@ -1,26 +1,35 @@
 import * as Effect from "effect/Effect";
-import type { GitStatus } from "./GitStatus.ts";
+import type { GitCommit, GitStatus } from "./GitStatus.ts";
 import { parseStatus } from "./parseStatus.ts";
 import { runGit } from "./runGit.ts";
 
 const SEPARATOR = "\u001f";
 
-// No last commit before the first one, so a failure here isn't one.
-const readLastCommit = (folder: string) =>
-  runGit(["log", "-1", `--format=%h${SEPARATOR}%s${SEPARATOR}%cr`], {
-    cwd: folder,
-  }).pipe(
-    Effect.map((stdout) => {
-      const [hash = "", subject = "", when = ""] = stdout
-        .trim()
-        .split(SEPARATOR);
+const RECENT_COMMITS = 3;
 
-      return hash ? { hash, subject, when } : null;
-    }),
-    Effect.orElseSucceed(() => null),
+// No commits before the first one, so a failure here isn't one.
+const readRecentCommits = (folder: string) =>
+  runGit(
+    [
+      "log",
+      `--max-count=${RECENT_COMMITS}`,
+      `--format=%h${SEPARATOR}%s${SEPARATOR}%cr`,
+    ],
+    { cwd: folder },
+  ).pipe(
+    Effect.map((stdout) =>
+      stdout
+        .split("\n")
+        .filter(Boolean)
+        .map((line): GitCommit => {
+          const [hash = "", subject = "", when = ""] = line.split(SEPARATOR);
+          return { hash, subject, when };
+        }),
+    ),
+    Effect.orElseSucceed((): ReadonlyArray<GitCommit> => []),
   );
 
-/** The checkout at `folder`: its branch, upstream, ahead and behind, changed files and last commit. */
+/** The checkout at `folder`: its branch, upstream, ahead and behind, changed files and last few commits. */
 export const readStatus = (folder: string) =>
   Effect.gen(function* () {
     const stdout = yield* runGit(
@@ -28,6 +37,6 @@ export const readStatus = (folder: string) =>
       { cwd: folder },
     );
 
-    const lastCommit = yield* readLastCommit(folder);
-    return { ...parseStatus(stdout), lastCommit } satisfies GitStatus;
+    const recentCommits = yield* readRecentCommits(folder);
+    return { ...parseStatus(stdout), recentCommits } satisfies GitStatus;
   });

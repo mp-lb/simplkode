@@ -18,7 +18,8 @@ export const GitRepoStatus = Schema.Struct({
   changes: Schema.Array(
     Schema.Struct({ code: Schema.String, path: Schema.String }),
   ),
-  lastCommit: Schema.NullOr(
+  /** The last few commits, newest first. */
+  recentCommits: Schema.Array(
     Schema.Struct({
       hash: Schema.String,
       subject: Schema.String,

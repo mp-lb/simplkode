@@ -20,7 +20,7 @@ const status = (
   ahead: 0,
   behind: 0,
   changes: [],
-  lastCommit: null,
+  recentCommits: [],
   error: null,
   ...overrides,
 })
