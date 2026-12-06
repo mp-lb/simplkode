@@ -24,6 +24,7 @@
     --color-sidebar-primary: var(--sidebar-primary);
     --color-sidebar-foreground: var(--sidebar-foreground);
     --color-sidebar: var(--sidebar);
+    --color-toolbar: var(--toolbar);
     --color-chart-5: var(--chart-5);
     --color-chart-4: var(--chart-4);
     --color-chart-3: var(--chart-3);
@@ -92,6 +93,8 @@
     --chart-4: oklch(0.488 0.243 264.376);
     --chart-5: oklch(0.424 0.199 265.638);
     --radius: 0.625rem;
+    /* The title bar: a shade apart from the sidebar and content, so it reads as window chrome. */
+    --toolbar: oklch(0.94 calc(0.006 * var(--tint)) var(--tint-hue));
     --sidebar: oklch(0.975 calc(0.004 * var(--tint)) var(--tint-hue));
     --sidebar-foreground: var(--foreground);
     --sidebar-primary: oklch(0.546 0.245 262.881);
@@ -157,6 +160,7 @@
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
     --ring: oklch(0.553 calc(0.013 * var(--tint)) var(--tint-hue));
+    --toolbar: oklch(0.105 calc(0.004 * var(--tint)) var(--tint-hue));
     --sidebar: oklch(0.216 calc(0.006 * var(--tint)) var(--tint-hue));
     --sidebar-foreground: var(--foreground);
     --sidebar-primary: oklch(0.623 0.214 259.815);

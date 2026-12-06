@@ -36,7 +36,7 @@ export function Toolbar() {
 
   return (
     <header
-      className="flex h-8 shrink-0 items-center gap-1 border-b [-webkit-app-region:drag]"
+      className="flex h-8 shrink-0 items-center gap-1 border-b bg-toolbar [-webkit-app-region:drag]"
       style={{
         paddingLeft: "max(0.5rem, env(titlebar-area-x, 0px))",
         paddingRight:
