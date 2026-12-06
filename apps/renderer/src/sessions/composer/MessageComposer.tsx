@@ -10,14 +10,15 @@ import {
   useRef,
   useState,
 } from "react"
-import { Textarea } from "@/components/ui/textarea"
+import { ComposerFrame } from "../../chat/composer/ComposerFrame"
+import { ComposerPrimaryAction } from "../../chat/composer/ComposerPrimaryAction"
+import { ComposerTextarea } from "../../chat/composer/ComposerTextarea"
 import { draftAttachments } from "../attachments/draftAttachments"
 import { readyAttachmentIds } from "../attachments/readyAttachmentIds"
 import { useComposerAttachments } from "../attachments/useComposerAttachments"
 import { appendBlock } from "./appendBlock"
 import { AttachButton } from "./AttachButton"
 import { AttachmentStrip } from "./AttachmentStrip"
-import { ComposerPrimaryAction } from "./ComposerPrimaryAction"
 import type { ComposerHandle } from "./ComposerHandle"
 import { MentionMenu } from "./mentions/MentionMenu"
 import {
@@ -189,9 +190,7 @@ export function MessageComposer({
   }
 
   return (
-    <form
-      // Corner marks while the cursor is in the message box.
-      className="corner-marks flex flex-col border bg-background has-[textarea:focus]:[--corner-on:1]"
+    <ComposerFrame
       onSubmit={(event) => {
         event.preventDefault()
         void send()
@@ -226,9 +225,8 @@ export function MessageComposer({
           remove(attachment)
         }}
       />
-      <Textarea
+      <ComposerTextarea
         ref={box}
-        aria-label="Message"
         aria-autocomplete={mentions ? "list" : undefined}
         aria-expanded={mentions ? mention.open : undefined}
         aria-controls={mention.open ? mention.listId : undefined}
@@ -237,8 +235,6 @@ export function MessageComposer({
             ? `${mention.listId}-${encodeURIComponent(mention.activeItemId)}`
             : undefined
         }
-        // The same text size and padding as a sent message.
-        className="max-h-60 min-h-12 resize-none border-0 px-3 py-2 text-sm shadow-none focus-visible:ring-0 md:text-sm"
         placeholder={placeholder}
         value={text}
         disabled={disabled}
@@ -318,6 +314,6 @@ export function MessageComposer({
           onStop={onStop}
         />
       </div>
-    </form>
+    </ComposerFrame>
   )
 }

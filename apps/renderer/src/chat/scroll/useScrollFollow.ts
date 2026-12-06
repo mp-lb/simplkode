@@ -1,4 +1,3 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions"
 import { useCallback, useRef, useState } from "react"
 import { attachScrollFollow } from "./attachScrollFollow"
 import { scrollMemory } from "./scrollMemory"
@@ -8,7 +7,7 @@ import { scrollMemory } from "./scrollMemory"
  * follows the newest entry, and a way back to it. The chat's place is
  * remembered, so coming back finds it where the person left it.
  */
-export function useScrollFollow(id: SessionId) {
+export function useScrollFollow(id: string) {
   const [following, setFollowing] = useState(
     () => scrollMemory.recall(id).follow === "following"
   )
