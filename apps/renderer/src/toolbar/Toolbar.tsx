@@ -9,7 +9,7 @@ import {
 import { DebugDialog } from "../debug/DebugDialog"
 import { IntegrationsDialog } from "../integrations/IntegrationsDialog"
 import { ReposDialog } from "../repos/ReposDialog"
-import { CommandPalette } from "../shortcuts/CommandPalette"
+import { CommandPalette } from "../palette/CommandPalette"
 import { ShortcutsDialog } from "../shortcuts/ShortcutsDialog"
 import type { ShortcutId } from "../shortcuts/shortcuts"
 import { useShortcutLabel } from "../shortcuts/useShortcutLabel"
@@ -17,6 +17,7 @@ import { AgentStats } from "./AgentStats"
 import { DevBadge } from "./DevBadge"
 import { NewChatButton } from "./NewChatButton"
 import { openDialogAtom } from "./openDialogAtom"
+import { SearchButton } from "./SearchButton"
 import { SettingsDialog } from "../settings/SettingsDialog"
 import { ToolbarOverflowMenu } from "./ToolbarOverflowMenu"
 import { UpdateReadyButton } from "./UpdateReadyButton"
@@ -42,6 +43,7 @@ export function Toolbar() {
     >
       <DevBadge />
       <NewChatButton />
+      <SearchButton />
       <UpdateReadyButton />
       <ToolbarButton
         label="Keyboard shortcuts"

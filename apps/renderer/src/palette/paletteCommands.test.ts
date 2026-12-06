@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { paletteCommands } from "./paletteCommands"
-import type { ShortcutId } from "./shortcuts"
+import type { ShortcutId } from "../shortcuts/shortcuts"
 
 const handlers = (...ids: ShortcutId[]) =>
   new Map(ids.map((id) => [id, () => {}] as const))
