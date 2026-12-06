@@ -65,7 +65,7 @@ function FoldedMessageHeader(props: {
       aria-expanded={props.expanded}
       data-scroll-anchor-ignore
       onClick={props.onToggle}
-      className="flex w-full min-w-0 items-center gap-1.5 rounded-2xl px-3 py-2 text-left text-sm focus-visible:outline-2 focus-visible:outline-ring"
+      className="flex w-full min-w-0 items-center gap-1.5 px-3 py-2 text-left text-sm focus-visible:outline-2 focus-visible:outline-ring"
     >
       <Icon className="size-4 shrink-0 stroke-2 text-muted-foreground" />
       <span
@@ -141,7 +141,7 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
   const loneImage = standaloneMedia && regularImages.length === 1;
   // Several images share one rounded shape, split by hairlines.
   const collage = standaloneMedia && regularImages.length > 1;
-  // Corners that touch the bubble or a neighbouring message tighten, like the bubble's.
+  // Corners that touch the bubble or a neighbouring message tighten.
   const mediaCornerClassName = cn(
     row.groupedWithPrevious && "rounded-tr-md",
     (mediaAboveText || row.groupedWithNext) && "rounded-br-md",
@@ -291,9 +291,7 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
       ) : null}
       <div
         className={cn(
-          "relative min-w-0 max-w-[80%] rounded-2xl text-message-foreground",
-          (mediaAboveText || row.groupedWithPrevious) && "rounded-tr-md",
-          row.groupedWithNext && "rounded-br-md",
+          "relative min-w-0 max-w-[80%] text-message-foreground",
           BUBBLE_CHIP_CLASS_NAME,
           !mediaOnly && "bg-message",
           !folded && !mediaOnly && "p-3",
