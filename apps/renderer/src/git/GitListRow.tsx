@@ -1,5 +1,6 @@
 import type { GitRepoResult } from "@mp-lb/simplcode-app"
 import {
+  Check,
   ChevronDown,
   ChevronRight,
   GitCommitHorizontal,
@@ -11,6 +12,7 @@ import { GitRepoDetails } from "./GitRepoDetails"
 import { GitRowButton } from "./GitRowButton"
 import { GitRowSummary } from "./GitRowSummary"
 import { resultProblem } from "./resultProblem"
+import { useResultFlash } from "./useResultFlash"
 import { rowAction } from "./rowAction"
 
 const actionLabels = { commit: "Commit", sync: "Sync", publish: "Publish" }
@@ -69,6 +71,9 @@ export function GitListRow({
   onToggle: () => void
   onRun: () => void
 }) {
+  // Called before the bulk rows return, as hooks must run every render.
+  const flash = useResultFlash(result)
+
   if (entry.kind !== "repo") {
     const Icon = entry.kind === "commitAll" ? GitCommitHorizontal : RefreshCw
     const label = entry.kind === "commitAll" ? "Commit all" : "Sync all"
@@ -137,7 +142,14 @@ export function GitListRow({
           {problem ? (
             <span className="text-xs text-destructive">{problem}</span>
           ) : null}
-          <GitRowSummary status={status} />
+          {flash ? (
+            <span className="flex animate-in items-center gap-1 font-mono text-xs text-emerald-600 fade-in dark:text-emerald-400">
+              <Check className="size-3.5" />
+              {flash}
+            </span>
+          ) : (
+            <GitRowSummary status={status} />
+          )}
           {action ? (
             <GitRowButton
               label={actionLabels[action]}

@@ -94,7 +94,7 @@ describe("GitPanel", () => {
     )
 
     await waitFor(() => expect(gitStatus).toHaveBeenCalledTimes(2))
-    expect(screen.queryByText("Committed")).toBeNull()
+    expect(await screen.findByText("committed")).toBeTruthy()
   })
 
   it("syncs a clean repo on Enter", async () => {
