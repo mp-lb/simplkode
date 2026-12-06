@@ -11,7 +11,7 @@ import type { GitPlace } from "./GitPlace.ts";
 
 /**
  * The folders a git call works in: each picked repo of a session where the
- * session uses it, or every repo's own checkout. Fails as `not_found` when
+ * session uses it, or every repo's own checkout (or just the picked ones). Fails as `not_found` when
  * a picked repo isn't the session's.
  */
 export const resolveGitPlaces = (
@@ -19,14 +19,18 @@ export const resolveGitPlaces = (
   labels: ReadonlyArray<SessionLabels>,
   repos: ReadonlyArray<Repo>,
 ): Effect.Effect<ReadonlyArray<GitPlace>, GitCallError> => {
-  if (target._tag === "all")
+  if (target._tag === "all") {
+    const { repoIds } = target;
     return Effect.succeed(
-      repos.map((repo) => ({
-        repo,
-        folder: expandHome(repo.localPath),
-        worktree: false,
-      })),
+      repos
+        .filter((repo) => repoIds === undefined || repoIds.includes(repo.id))
+        .map((repo) => ({
+          repo,
+          folder: expandHome(repo.localPath),
+          worktree: false,
+        })),
     );
+  }
 
   const entries = sessionRepoEntries(target.sessionId, labels, repos);
   const missing = target.repoIds.some(

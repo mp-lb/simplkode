@@ -12,6 +12,8 @@ export const GitTarget = Schema.Union([
     sessionId: SessionId,
     repoIds: Schema.Array(RepoId),
   }),
-  Schema.TaggedStruct("all", {}),
+  Schema.TaggedStruct("all", {
+    repoIds: Schema.optional(Schema.Array(RepoId)),
+  }),
 ]);
 export type GitTarget = typeof GitTarget.Type;

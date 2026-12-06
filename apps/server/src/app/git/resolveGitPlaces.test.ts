@@ -60,6 +60,12 @@ describe("resolveGitPlaces", () => {
     ]);
   });
 
+  it("narrows all repos to the picked ones", async () => {
+    expect(
+      await resolve({ _tag: "all", repoIds: ["b" as Repo["id"]] }),
+    ).toEqual([{ id: "b", folder: "/work/b", worktree: false }]);
+  });
+
   it("uses a session's worktree for its repos", async () => {
     expect(
       await resolve({

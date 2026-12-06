@@ -59,11 +59,13 @@ export const appHandlers = (deps: {
       Stream.unwrap(
         Effect.gen(function* () {
           const repos = yield* deps.repos.get;
-          const { worktreesFolder } = yield* deps.settings.get;
+          const { worktreesFolder, integrations } = yield* deps.settings.get;
           return prepareSessionRepos({
             repos,
             repoIds,
-            worktrees,
+            // Worktrees are Git's: with the integration off, a hidden choice
+            // (say, the organizer's) never makes one.
+            worktrees: worktrees && integrations.git,
             worktreesFolder,
           });
         }),

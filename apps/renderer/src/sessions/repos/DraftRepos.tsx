@@ -1,5 +1,6 @@
 import { type Repo, repoTypeTraits, type RepoId } from "@mp-lb/simplcode-app"
 import { useAtomValue } from "jotai"
+import { useGitEnabled } from "../../git/useGitEnabled"
 import { useRepos } from "../../repos/useRepos"
 import { DraftSection } from "../draftSetup/DraftSection"
 import { pickerSections } from "../draftSetup/pickerSections"
@@ -37,6 +38,7 @@ export function DraftRepos({
   // useRepos is in order, so the picked ones are too.
   const picked = repos.filter((repo) => selection.repoIds.includes(repo.id))
   const canWorktree = picked.some((repo) => repoTypeTraits[repo.type].worktrees)
+  const gitEnabled = useGitEnabled()
   const filtered = useAtomValue(tagFilterAtom).included
   const recentIds = useRecentRepoIds()
 
@@ -68,7 +70,7 @@ export function DraftRepos({
         ) : null
       }
       footer={
-        canWorktree ? (
+        canWorktree && gitEnabled ? (
           <WorktreesCheckbox
             checked={selection.worktrees}
             suggested={worktreesSuggested}

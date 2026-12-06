@@ -1,5 +1,6 @@
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { ResizableSidebarLayout } from "../layout/ResizableSidebarLayout"
+import { useProvideCurrentChat } from "../palette/useProvideCurrentChat"
 import { useProvideOpenChat } from "../palette/useProvideOpenChat"
 import { GlobalShortcuts } from "../shortcuts/GlobalShortcuts"
 import { focusChatOnClick } from "./focusChatOnClick"
@@ -18,6 +19,7 @@ import { ImportT3Dialog } from "../importers/t3/ImportT3Dialog"
 export function SessionsScreen() {
   const screen = useSessionsScreen()
   useProvideOpenChat(screen.selectSession)
+  useProvideCurrentChat(screen.selectedId)
 
   return (
     <KickoffProvider>
