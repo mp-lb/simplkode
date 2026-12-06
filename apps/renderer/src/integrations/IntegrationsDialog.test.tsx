@@ -18,7 +18,7 @@ const settings: AppSettings = {
 
 const agent: Integration = {
   id: "claude",
-  kind: "provider",
+  kind: "agent",
   name: "Claude Code",
   description: "Anthropic's coding agent.",
   installed: true,

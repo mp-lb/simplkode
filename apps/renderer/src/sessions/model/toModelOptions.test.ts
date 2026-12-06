@@ -5,6 +5,7 @@ import { toModelOptions } from "./toModelOptions"
 const provider = (id: string, status: Provider["status"]): Provider => ({
   id: ProviderId.make(id),
   name: id,
+  kind: "agent",
   status,
   message: null,
   models: [{ id: `${id}-model`, name: `${id} model`, isDefault: true }],

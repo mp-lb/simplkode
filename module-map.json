@@ -32,7 +32,9 @@
     },
     {
       "name": "@mp-lb/simplcode-git",
-      "dependencies": []
+      "dependencies": [
+        "@mp-lb/simplcode-system"
+      ]
     },
     {
       "name": "@mp-lb/simplcode-integration-core",
@@ -57,20 +59,17 @@
     {
       "name": "@mp-lb/simplcode-provider-antigravity",
       "dependencies": [
-        "@mp-lb/simplcode-app",
         "@mp-lb/simplcode-contracts",
         "@mp-lb/simplcode-effect-acp",
         "@mp-lb/simplcode-integration-core",
         "@mp-lb/simplcode-provider-acp",
         "@mp-lb/simplcode-provider-core",
-        "@mp-lb/simplcode-shared",
-        "@mp-lb/simplcode-system"
+        "@mp-lb/simplcode-shared"
       ]
     },
     {
       "name": "@mp-lb/simplcode-provider-claude",
       "dependencies": [
-        "@mp-lb/simplcode-app",
         "@mp-lb/simplcode-contracts",
         "@mp-lb/simplcode-integration-core",
         "@mp-lb/simplcode-provider-core",
@@ -88,12 +87,20 @@
     {
       "name": "@mp-lb/simplcode-provider-opencode",
       "dependencies": [
-        "@mp-lb/simplcode-app",
         "@mp-lb/simplcode-contracts",
         "@mp-lb/simplcode-integration-core",
         "@mp-lb/simplcode-provider-core",
         "@mp-lb/simplcode-shared",
         "@mp-lb/simplcode-system"
+      ]
+    },
+    {
+      "name": "@mp-lb/simplcode-provider-quickchat",
+      "dependencies": [
+        "@mp-lb/simplcode-app",
+        "@mp-lb/simplcode-contracts",
+        "@mp-lb/simplcode-integration-core",
+        "@mp-lb/simplcode-provider-core"
       ]
     },
     {
@@ -168,6 +175,7 @@
         "@mp-lb/simplcode-provider-claude",
         "@mp-lb/simplcode-provider-core",
         "@mp-lb/simplcode-provider-opencode",
+        "@mp-lb/simplcode-provider-quickchat",
         "@mp-lb/simplcode-provider-testing",
         "@mp-lb/simplcode-remote-bridge",
         "@mp-lb/simplcode-remote-protocol",

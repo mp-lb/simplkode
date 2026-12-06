@@ -32,6 +32,7 @@
     "@mp-lb/simplcode-provider-claude": "workspace:*",
     "@mp-lb/simplcode-provider-core": "workspace:*",
     "@mp-lb/simplcode-provider-opencode": "workspace:*",
+    "@mp-lb/simplcode-provider-quickchat": "workspace:*",
     "@mp-lb/simplcode-repo-core": "workspace:*",
     "@mp-lb/simplcode-repo-github": "workspace:*",
     "@mp-lb/simplcode-secret-provider-core": "workspace:*",

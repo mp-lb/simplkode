@@ -5,8 +5,11 @@ import { IntegrationOffer } from "./IntegrationOffer.ts";
 /** One integration, as the integration center shows it. */
 export const Integration = Schema.Struct({
   id: IntegrationId,
-  /** What kind of thing it is. Only agent providers for now. */
-  kind: Schema.Literals(["provider"]),
+  /**
+   * What kind of provider it is: a coding agent, or a quick chat provider (a
+   * model API the user brings their own key for).
+   */
+  kind: Schema.Literals(["agent", "quick_chat"]),
   name: Schema.String,
   /** A sentence on what it is, for the user. */
   description: Schema.String,

@@ -9,6 +9,12 @@ import { SlashCommand } from "./SlashCommand.ts";
 export const Provider = Schema.Struct({
   id: ProviderId,
   name: Schema.String,
+  /**
+   * A coding agent (a harness with tools and working folders), or a quick
+   * chat provider: a model API the user brings their own key for, with no
+   * tools, working folders or repos, and one access level.
+   */
+  kind: Schema.Literals(["agent", "quick_chat"]),
   /** `unavailable` when it isn't installed or signed in; `message` says why. */
   status: Schema.Literals(["ready", "unavailable"]),
   message: Schema.NullOr(Schema.String),

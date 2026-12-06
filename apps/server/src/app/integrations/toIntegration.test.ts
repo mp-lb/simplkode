@@ -8,6 +8,7 @@ const step = { platforms: ["linux", "macos"] as const, run: () => Effect.succeed
 const driver: IntegrationDriver = {
   id: "claude",
   name: "Claude Code",
+  kind: "agent",
   description: "An agent.",
   install: step,
   signIn: step,

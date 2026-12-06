@@ -14,6 +14,8 @@ import type { IntegrationStep } from "./IntegrationStep.ts";
  */
 export interface IntegrationDriver<R = never> {
   readonly id: IntegrationId;
+  /** A coding agent, or a quick chat provider (a model API used with the user's own key). */
+  readonly kind: "agent" | "quick_chat";
   readonly name: string;
   /** A sentence on what it is, for the user. */
   readonly description: string;

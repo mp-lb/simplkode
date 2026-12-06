@@ -170,4 +170,8 @@ export const PROVIDER_DISPLAY_NAMES: Partial<Record<ProviderDriverKind, string>>
   [ACP_REGISTRY_DRIVER_KIND]: "ACP Registry",
   [PI_DRIVER_KIND]: "Pi",
   [OPENCODE_DRIVER_KIND]: "OpenCode",
+  // Simplcode's quick chat providers: model APIs used with the user's own key.
+  [ProviderDriverKind.make("openai")]: "OpenAI",
+  [ProviderDriverKind.make("anthropic")]: "Anthropic",
+  [ProviderDriverKind.make("openrouter")]: "OpenRouter",
 };

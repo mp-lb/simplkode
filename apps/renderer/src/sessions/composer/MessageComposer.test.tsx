@@ -113,6 +113,7 @@ describe("MessageComposer", () => {
     const provider: Provider = {
       id: ProviderId.make("claude"),
       name: "Claude",
+      kind: "agent",
       status: "ready",
       message: null,
       models: [{ id: "claude-opus", name: "Opus", isDefault: true }],

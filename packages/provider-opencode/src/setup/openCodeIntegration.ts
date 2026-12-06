@@ -18,6 +18,7 @@ import type * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
  */
 export const openCodeIntegration: IntegrationDriver<ChildProcessSpawner.ChildProcessSpawner> = {
   id: "opencode",
+  kind: "agent",
   name: "OpenCode",
   description: "An open source coding agent that works with many model providers, including free models.",
   install: {

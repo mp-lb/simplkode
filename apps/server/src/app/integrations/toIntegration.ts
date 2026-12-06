@@ -40,7 +40,7 @@ export const toIntegration = (
   };
   return {
     id: driver.id,
-    kind: "provider",
+    kind: driver.kind,
     name: driver.name,
     description: driver.description,
     installed: state.installed,

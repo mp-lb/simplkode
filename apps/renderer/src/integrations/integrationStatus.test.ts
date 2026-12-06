@@ -4,7 +4,7 @@ import { integrationStatus } from "./integrationStatus"
 
 const integration = (overrides: Partial<Integration>): Integration => ({
   id: "antigravity",
-  kind: "provider",
+  kind: "agent",
   name: "Antigravity",
   description: "Google's agent.",
   installed: true,

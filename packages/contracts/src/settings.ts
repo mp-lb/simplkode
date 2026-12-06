@@ -538,7 +538,7 @@ const DEFAULT_DISABLED_PROVIDER_DRIVERS: ReadonlySet<ProviderDriverKind> = new S
 );
 
 const DEFAULT_ENABLED_DEFAULT_INSTANCES: ReadonlySet<ProviderInstanceId> = new Set(
-  ["claudeAgent", "opencode", "antigravity"].map((instanceId) =>
+  ["claudeAgent", "opencode", "antigravity", "openai", "anthropic", "openrouter"].map((instanceId) =>
     ProviderInstanceId.make(instanceId),
   ),
 );

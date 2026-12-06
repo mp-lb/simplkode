@@ -4,6 +4,11 @@ import { antigravityIntegration } from "@mp-lb/simplcode-provider-antigravity/se
 import type { AntigravityInstallation } from "@mp-lb/simplcode-provider-antigravity/server/AntigravityInstallation";
 import { claudeIntegration } from "@mp-lb/simplcode-provider-claude/setup";
 import { openCodeIntegration } from "@mp-lb/simplcode-provider-opencode/setup";
+import {
+  anthropicIntegration,
+  openAiIntegration,
+  openRouterIntegration,
+} from "@mp-lb/simplcode-provider-quickchat/setup";
 import type * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 /** What the integrations' steps need from the server. */
@@ -17,4 +22,7 @@ export const integrationDrivers: Record<IntegrationId, IntegrationDriver<Integra
   claude: claudeIntegration,
   opencode: openCodeIntegration,
   antigravity: antigravityIntegration,
+  openai: openAiIntegration,
+  anthropic: anthropicIntegration,
+  openrouter: openRouterIntegration,
 };

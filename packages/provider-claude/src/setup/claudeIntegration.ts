@@ -19,6 +19,7 @@ const NAME = "Claude Code";
  */
 export const claudeIntegration: IntegrationDriver<ChildProcessSpawner.ChildProcessSpawner> = {
   id: "claude",
+  kind: "agent",
   name: NAME,
   description: "Anthropic's coding agent. Sign in with a Claude subscription or an Anthropic API key.",
   install: {

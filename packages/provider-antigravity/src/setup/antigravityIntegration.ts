@@ -11,6 +11,7 @@ import { installAntigravity } from "./installAntigravity.ts";
  */
 export const antigravityIntegration: IntegrationDriver<AntigravityInstallation> = {
   id: "antigravity",
+  kind: "agent",
   name: "Antigravity",
   description: "Google's coding agent, for Gemini models. Sign in with your Google account.",
   install: {
