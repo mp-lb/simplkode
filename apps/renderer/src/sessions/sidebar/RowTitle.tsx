@@ -1,6 +1,8 @@
 import { Hash } from "lucide-react"
 import type { ReactNode } from "react"
+import { cn } from "@/lib/utils"
 import { RepoIcon } from "../repos/RepoIcon"
+import { repoTone } from "../repos/repoTone"
 import type { RowRepo } from "./RowRepo"
 
 /**
@@ -29,10 +31,16 @@ export function RowTitle({
       {repos.length > 0 || tags.length > 0 ? (
         <span className="flex min-w-0 items-center gap-2 overflow-hidden text-[13px] whitespace-nowrap text-muted-foreground">
           {repos.map((repo) => (
-            <span key={repo.slug} className="inline-flex items-center gap-0.5">
+            <span
+              key={repo.slug}
+              className={cn(
+                "inline-flex items-center gap-0.5",
+                repoTone(repo.worktree)
+              )}
+            >
               <RepoIcon
                 worktree={repo.worktree}
-                className="size-3.5! text-muted-foreground/60"
+                className="size-3.5! opacity-70"
               />
               {repo.slug}
             </span>

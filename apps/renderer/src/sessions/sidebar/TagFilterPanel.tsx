@@ -124,6 +124,7 @@ function TagFilterStrip({ tags, counts, pinned, repos }: TagFilterPanelProps) {
                         tag={tag}
                         pinned={isPinned}
                         repo={isRepo}
+                        filled={shown || hidden}
                         count={counts.get(tag) ?? 0}
                       />
                     </TooltipTrigger>

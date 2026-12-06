@@ -64,7 +64,11 @@ export function TagOverflowItem({
     >
       <TagIcon
         repo={repo}
-        className={cn("size-3 opacity-60", shown && "text-primary opacity-100")}
+        className={cn(
+          "size-3 opacity-60",
+          shown && "opacity-100",
+          shown && !repo && "text-primary"
+        )}
       />
       <span
         className={cn(

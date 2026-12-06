@@ -32,10 +32,7 @@ export function ZapRepoTile({
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-center gap-1.5 px-0.5 text-xs font-medium">
-        <RepoIcon
-          worktree={overview.worktree}
-          className="size-3 shrink-0 text-muted-foreground"
-        />
+        <RepoIcon worktree={overview.worktree} className="size-3 shrink-0" />
         <span className="min-w-0 flex-1 truncate">{overview.slug}</span>
       </div>
       <ZapRepoBar
