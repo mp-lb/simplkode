@@ -1,4 +1,5 @@
 import type { GitRepoResult, GitRepoStatus } from "@mp-lb/simplcode-app"
+import { ArrowRight } from "lucide-react"
 import { changeKind } from "./changeKind"
 import { resultProblem } from "./resultProblem"
 
@@ -32,11 +33,11 @@ export function GitRepoDetails({
             detached HEAD
           </span>
         ) : (
-          <span>
+          <span className="inline-flex items-center gap-1.5">
             <span className="text-sky-600 dark:text-sky-400">
               {status.branch}
             </span>
-            {" → "}
+            <ArrowRight className="size-3 shrink-0" aria-label="tracks" />
             {status.upstream ? (
               <span className="text-violet-600 dark:text-violet-400">
                 {status.upstream}
