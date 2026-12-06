@@ -1,53 +1,33 @@
 # Quick chats
 
-Quick chats are for asking a model a quick question without an agent: no harness, no working folder, no tools, so nothing can touch files. They sit beside agents' sessions and are kept apart from them on purpose: the sessions interface and the engine know nothing about them.
+A quick chat asks a model a question without an agent: no harness, no working folder, no tools, so nothing can touch files. It is a session like any other. It runs on the same engine, shows in the same feed, and has a label, tags, notes and pins. It never has repos.
+
+What makes a session a quick chat is its provider's kind: `quick_chat` rather than `agent`, on the sessions `Provider` and the app's `Integration`. The providers are **OpenAI**, **Anthropic** and **OpenRouter**, each a model API the user brings their own key for. Any combination of keys works. How they sign in, list models and stream answers is in [the quick chat providers](providers/quickchat.md).
 
 ## Providers and models
 
-A quick chat provider is a model API the user brings their own key for: **OpenAI**, **Anthropic** and **OpenRouter** for now. Any combination of keys can be saved. Each provider lists the models its key can ask, and the model picker shows every one of them with the provider it goes through, so the same model can appear twice (Claude through Anthropic and through OpenRouter, say). That's intended: the user picks whichever they want.
+Each provider lists the models its key can use. The model picker shows each model with the provider it goes through, so the same model can appear twice (Claude through Anthropic and through OpenRouter, say). That's intended: the user picks whichever they want.
 
-Keys are added in the integration center's **Quick chats** section. Saving a key first lists the provider's models with it, which checks the key; then it's stored in the server's secret store (`quick-chat-key-<provider>`), never in settings, chats or logs. Saved keys list their models again in the background when the server starts.
+Keys are added in the integration center's **Quick chats** section (`IntegrationList kind="quick_chat"`). The key is asked for in a password field and checked by listing models. It is kept in the server's credential store, never in settings, logs, the transcript or the feed.
 
-| Provider   | Models                                                     | Answers                                   |
-| ---------- | ---------------------------------------------------------- | ----------------------------------------- |
-| OpenAI     | `GET /v1/models`, chat models only (`isOpenAiChatModel`)    | Chat completions, streamed                |
-| Anthropic  | The Anthropic SDK's model list (names and output limits)   | The SDK's streamed Messages API           |
-| OpenRouter | `GET /api/v1/models`, text output only (key checked first) | Chat completions, streamed                |
+## Starting one
 
-A new provider is a `QuickChatDriver` (`apps/server/src/app/quickChats/drivers/`), its id added to `QuickChatProviderId` (`packages/app`), and the driver registered in `quickChatDrivers.ts`.
+Agents are the heart of the app, so starting a quick chat stays out of their way. The new chat composer has a small icon toggle (`KindToggle`) next to the access picker. Its tooltip says what it does. Turned on, the composer:
 
-## Storage
+- offers only quick chat models, defaulting to `lastQuickChatModelAtom` (saved through the same "save as default" banner agents use);
+- hides repos, worktrees and the access picker;
+- launches with no repos.
 
-Each chat is one JSON file in the data folder (beside `chats/`, which is agents'):
+Turned off, the model goes back to the organizer's pick. With no key saved yet, the toggle opens the integration center instead.
 
-```
-~/Documents/Simplcode/
-  quick-chats/
-    <chat id>.json    version, id, title, times, the last model asked, and every message
-```
+The organizer still picks a quick chat's label and tags. It offers only agent models, and leaves repos empty when the chat's model is a quick chat one.
 
-Files are written through a temporary file and renamed, one write at a time. An answer's text is kept in memory while it streams and written when it ends; an answer cut off by a restart loads as stopped, with the text written so far.
+Once a quick chat is open, its composer has no access picker. A message sent while it answers is queued, as quick chats can't be steered.
 
-## Answers
+## In the sidebar
 
-`sendQuickChat` adds the question and an empty answer to the chat (creating the chat when it has no id), then streams the answer in the background, one fiber per chat (`makeQuickChatAnswers`), so it keeps arriving with no window open. Its text is shown at most every 50 ms. `stopQuickChat` interrupts it and keeps what arrived. A chat answers one question at a time. Failed and empty answers aren't sent back to the model with the next question.
+Quick chats have their own **Quick chats** section, below Working, latest interacted with first. Whether a quick chat is answering hardly matters, so they aren't split into idle and working. Pinned, snoozed and archived quick chats go to those sections like any chat, and the tag filter applies to them too (`sortIntoSections`).
 
-## The calls
+## Shared chat parts
 
-| Call                 | What it does                                                                        |
-| -------------------- | ----------------------------------------------------------------------------------- |
-| `quickChatProviders` | A live list of the providers: whether each has a key, its models, and any error.    |
-| `setQuickChatKey`    | Saves a provider's key once the provider accepts it; null removes it.               |
-| `quickChats`         | A live list of the chats without their messages, most recently updated first.       |
-| `quickChat`          | One chat with its messages, live; ends when the chat is deleted.                    |
-| `sendQuickChat`      | Asks a model a question, in a chat or a new one, and gives the chat's id.           |
-| `stopQuickChat`      | Stops the answer arriving.                                                          |
-| `deleteQuickChat`    | Deletes a chat for good.                                                            |
-
-Failures are `QuickChatError`s: `not_found`, `no_key`, `invalid_key` or `failed`.
-
-## In the app
-
-Agents are the heart of the app, so quick chats stay out of their way: no tabs, just an icon toggle among the toolbar's icon buttons, whose tooltip says what it's for ("Quick chats: ask any model a quick question"). It's also in the command palette and the shortcuts list as **Toggle quick chats** (`mod+shift+o`). The toggle switches the window between agents and quick chats (`appScreenAtom`). Both screens stay mounted, so switching keeps each one's place; the agents screen's chat shortcuts stand down while it's hidden. "New chat" (and its shortcut) starts a new one of whichever kind is showing.
-
-The quick chat screen (`apps/renderer/src/quickChats/`) has its own sidebar, a simple feed (questions and Markdown answers, each with its time and copy; an answer also shows the model that gave it) and its own composer. What both kinds of chat share lives in `apps/renderer/src/chat/`: the transcript scroller (scroll follow, remembered places, the chat width setting), the footer, the composer's frame, text box and Stop/Send button, and message Markdown, timestamps and copying. The model picker's popover (`ModelPickerPopover`) is shared too.
+The feed is the agents' feed, since a quick chat provider emits the same events as any provider. The parts both kinds of chat use live in `apps/renderer/src/chat/`: the transcript scroller (scroll follow, remembered places, the chat width setting), the footer, and the composer's frame, text box and Stop/Send button.

@@ -20,10 +20,6 @@ import { ServerConfig } from "../config.ts";
 import { deleteSession } from "../sessions/calls/deleteSession.ts";
 import type { IntegrationServices } from "./integrations/integrationDrivers.ts";
 import { makePrompts } from "./integrations/makePrompts.ts";
-import { ServerSecretStore } from "../auth/ServerSecretStore.ts";
-import { makeQuickChatAnswers } from "./quickChats/makeQuickChatAnswers.ts";
-import { makeQuickChatProviders } from "./quickChats/makeQuickChatProviders.ts";
-import { makeQuickChats } from "./quickChats/makeQuickChats.ts";
 
 /**
  * `GET /app`: the desktop app's own calls over a WebSocket, signed in like
@@ -63,22 +59,6 @@ export const appRoute = Layer.unwrap(
       prompts: makePrompts(),
       services: yield* Effect.context<IntegrationServices>(),
     };
-    // Quick chats: questions to a model with the user's own key, kept
-    // apart from agents.
-    const quickChatStore = yield* makeQuickChats(
-      Context.get(services, ServerConfig).dataDir,
-    );
-    const quickChatProviders = yield* makeQuickChatProviders(
-      yield* ServerSecretStore,
-    );
-    const quickChats = {
-      chats: quickChatStore,
-      providers: quickChatProviders,
-      answers: yield* makeQuickChatAnswers({
-        chats: quickChatStore,
-        providers: quickChatProviders,
-      }),
-    };
     const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
     const handlers = AppRpcs.toLayer(
       Effect.succeed(
@@ -96,7 +76,6 @@ export const appRoute = Layer.unwrap(
           spawner,
           organizer,
           integrations,
-          quickChats,
         }),
       ),
     );

@@ -1,6 +1,5 @@
 import {
   GitCallError,
-  QuickChatError,
   RepoError,
   WorktreeError,
   ZapperError,
@@ -29,8 +28,7 @@ export async function callSessions<A>(
     error instanceof RepoError ||
     error instanceof WorktreeError ||
     error instanceof ZapperError ||
-    error instanceof GitCallError ||
-    error instanceof QuickChatError
+    error instanceof GitCallError
   )
     return { ok: false, message: error.message }
 

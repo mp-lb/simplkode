@@ -35,13 +35,6 @@ import { ZapperAction } from "./ZapperAction.ts";
 import { ZapperError } from "./ZapperError.ts";
 import { ZapperRepoOverview } from "./ZapperRepoOverview.ts";
 import { Tag } from "./Tag.ts";
-import { QuickChat } from "./quickChats/QuickChat.ts";
-import { QuickChatError } from "./quickChats/QuickChatError.ts";
-import { QuickChatId } from "./quickChats/QuickChatId.ts";
-import { QuickChatModelChoice } from "./quickChats/QuickChatModelChoice.ts";
-import { QuickChatProvider } from "./quickChats/QuickChatProvider.ts";
-import { QuickChatProviderId } from "./quickChats/QuickChatProviderId.ts";
-import { QuickChatSummary } from "./quickChats/QuickChatSummary.ts";
 import { UtcTimestamp } from "./UtcTimestamp.ts";
 
 /**
@@ -406,58 +399,5 @@ export const AppRpcs = RpcGroup.make(
     payload: { target: GitTarget, message: Schema.NonEmptyString },
     success: Schema.Array(GitRepoResult),
     error: GitCallError,
-  }),
-  /**
-   * Every quick chat provider, whether it has a key and its models,
-   * re-sent whenever a key changes.
-   */
-  Rpc.make("quickChatProviders", {
-    success: Schema.Array(QuickChatProvider),
-    stream: true,
-  }),
-  /**
-   * Saves a provider's API key, once the provider accepts it by listing its
-   * models; null removes it.
-   */
-  Rpc.make("setQuickChatKey", {
-    payload: {
-      provider: QuickChatProviderId,
-      key: Schema.NullOr(Schema.NonEmptyString),
-    },
-    error: QuickChatError,
-  }),
-  /** Every quick chat, most recently updated first, re-sent whenever any change. */
-  Rpc.make("quickChats", {
-    success: Schema.Array(QuickChatSummary),
-    stream: true,
-  }),
-  /** One quick chat with its messages, re-sent as it changes (an answer arriving, say). */
-  Rpc.make("quickChat", {
-    payload: { id: QuickChatId },
-    success: QuickChat,
-    error: QuickChatError,
-    stream: true,
-  }),
-  /**
-   * Asks `model` a question in a quick chat, or in a new one when `id` is
-   * null, and gives the chat's id. The answer arrives in the background, in
-   * `quickChat`. A chat answers one question at a time.
-   */
-  Rpc.make("sendQuickChat", {
-    payload: {
-      id: Schema.NullOr(QuickChatId),
-      model: QuickChatModelChoice,
-      text: Schema.NonEmptyString,
-    },
-    success: QuickChatId,
-    error: QuickChatError,
-  }),
-  /** Stops the answer arriving in a quick chat, keeping what has arrived. */
-  Rpc.make("stopQuickChat", {
-    payload: { id: QuickChatId },
-  }),
-  /** Deletes a quick chat for good. */
-  Rpc.make("deleteQuickChat", {
-    payload: { id: QuickChatId },
   }),
 );
