@@ -28,6 +28,7 @@ import { RowTitle } from "./RowTitle"
 import { rowCornerMarks } from "./rowCornerMarks"
 import { contextKit, dropdownKit } from "./menuKits"
 import { SessionMenuItems } from "./SessionMenuItems"
+import { AsciiSpinner } from "@/components/AsciiSpinner"
 import { Spinner } from "@/components/Spinner"
 
 /**
@@ -169,7 +170,7 @@ export function SessionRow({
               {formatWake(labels.snoozedUntil, new Date(now))}
             </span>
           ) : session.status === "running" ? (
-            <Spinner label="Working" className="mx-0.5 size-4" />
+            <AsciiSpinner label="Working" className="mx-1.5" />
           ) : session.status === "failed" ? (
             <CircleX
               aria-label="The last turn failed"
