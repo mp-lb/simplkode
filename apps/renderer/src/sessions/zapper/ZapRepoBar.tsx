@@ -81,11 +81,11 @@ export function ZapRepoBar({
       >
         <span
           aria-hidden="true"
-          className={`size-2 shrink-0 rounded-full ${
+          className={`size-1.5 shrink-0 rounded-full ${
             summary.runningCount > 0
-              ? "bg-emerald-500 shadow-[0_0_6px_#10b981]"
+              ? "bg-emerald-500"
               : summary.pendingCount > 0
-                ? "bg-amber-500 shadow-[0_0_6px_#f59e0b]"
+                ? "bg-amber-500"
                 : "bg-muted-foreground/40"
           }`}
         />
