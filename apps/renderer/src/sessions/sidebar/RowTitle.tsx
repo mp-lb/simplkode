@@ -35,7 +35,7 @@ export function RowTitle({
               key={repo.slug}
               className={cn(
                 "inline-flex items-center gap-0.5",
-                repoTone(repo.worktree)
+                repoTone(repo.worktree).text
               )}
             >
               <RepoIcon

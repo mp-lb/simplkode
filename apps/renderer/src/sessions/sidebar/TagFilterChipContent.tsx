@@ -10,20 +10,17 @@ export function TagFilterChipContent({
   tag,
   pinned,
   repo,
-  filled = false,
   count,
 }: {
   tag: string
   pinned: boolean
   repo: boolean
-  /** On a filled chip, where the repo's colour would clash. */
-  filled?: boolean
   count: number
 }) {
   return (
     <>
       {pinned ? <Pin aria-hidden className="size-3 opacity-60" /> : null}
-      <TagIcon repo={repo} tinted={!filled} className="size-3 opacity-60" />
+      <TagIcon repo={repo} className="size-3 opacity-60" />
       {tag}
       {/* None for a tag only snoozed chats, or none, have. */}
       {count ? <span className="tabular-nums opacity-60">{count}</span> : null}

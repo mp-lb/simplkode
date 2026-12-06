@@ -7,15 +7,13 @@ import { RepoIcon } from "../repos/RepoIcon"
  */
 export function TagIcon({
   repo,
-  tinted = true,
   className,
 }: {
   repo: boolean
-  tinted?: boolean
   className?: string
 }) {
   return repo ? (
-    <RepoIcon worktree={false} tinted={tinted} className={className} />
+    <RepoIcon worktree={false} className={className} />
   ) : (
     <Hash className={className} />
   )

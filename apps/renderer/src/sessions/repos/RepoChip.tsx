@@ -3,11 +3,12 @@ import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { suggestedChip } from "../draftSetup/suggestedChip"
 import { RepoIcon } from "./RepoIcon"
+import { repoTone } from "./repoTone"
 
 /**
  * A repo a chat works on, with its icon for a worktree or its checkout
- * (RepoIcon), and a × to remove it when `onRemove` is given. Greyed while
- * it's only the organizer's suggestion.
+ * (RepoIcon) and its colour (repoTone), and a × to remove it when
+ * `onRemove` is given. Greyed while it's only the organizer's suggestion.
  */
 export function RepoChip({
   slug,
@@ -30,7 +31,7 @@ export function RepoChip({
       variant="secondary"
       className={cn(
         onRemove && "pr-0.5",
-        suggested && suggestedChip,
+        suggested ? suggestedChip : repoTone(worktree).chip,
         className
       )}
       title={

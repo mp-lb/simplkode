@@ -3,7 +3,9 @@ import type {
   ZapperRepoOverview,
   ZapperTask,
 } from "@mp-lb/simplcode-app"
+import { cn } from "@/lib/utils"
 import { RepoIcon } from "../repos/RepoIcon"
+import { repoTone } from "../repos/repoTone"
 import { ZapRepoBar } from "./ZapRepoBar"
 
 /**
@@ -32,7 +34,10 @@ export function ZapRepoTile({
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-center gap-1.5 px-0.5 text-xs font-medium">
-        <RepoIcon worktree={overview.worktree} className="size-3 shrink-0" />
+        <RepoIcon
+          worktree={overview.worktree}
+          className={cn("size-3 shrink-0", repoTone(overview.worktree).text)}
+        />
         <span className="min-w-0 flex-1 truncate">{overview.slug}</span>
       </div>
       <ZapRepoBar
