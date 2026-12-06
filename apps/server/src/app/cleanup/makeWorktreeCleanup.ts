@@ -1,69 +1,49 @@
+import type { Job } from "@mp-lb/simplcode-app";
 import type { SessionId } from "@mp-lb/simplcode-sessions";
 import * as Effect from "effect/Effect";
-import * as FiberMap from "effect/FiberMap";
-import type { AppSettingsStore } from "../makeAppSettings.ts";
+import type { JobRunner } from "../jobs/makeJobRunner.ts";
+import type { JobsStore } from "../jobs/makeJobs.ts";
 import type { SessionLabelsStore } from "../makeSessionLabels.ts";
-import type { ReposStore } from "../repos/makeRepos.ts";
-import { cleanUpWorktrees } from "./cleanUpWorktrees.ts";
+
+const isCleanupOf = (id: SessionId) => (job: Job) =>
+  job.task.type === "clean_up_worktrees" && job.task.sessionId === id;
 
 /**
- * Removes archived sessions' worktrees in the background, one job per
- * session, keeping each one's state in its `cleanup` label so the sidebar
- * can show it. Jobs that were under way when the server stopped start
- * again. Starting one for a session replaces any it had.
+ * Archived sessions' worktree cleanups, one job per session: starting one
+ * replaces any the session had.
  */
 export const makeWorktreeCleanup = (deps: {
   readonly labels: SessionLabelsStore;
-  readonly repos: ReposStore;
-  readonly settings: AppSettingsStore;
-}) =>
-  Effect.gen(function* () {
-    const jobs = yield* FiberMap.make<SessionId>();
-
-    const job = (id: SessionId, force: boolean) =>
-      Effect.gen(function* () {
-        const labels = (yield* deps.labels.current).find((l) => l.id === id);
-        if (!labels?.archived) return;
-        const problems = yield* cleanUpWorktrees({
-          links: labels.repos,
-          repos: yield* deps.repos.get,
-          force,
-          worktreesFolder: (yield* deps.settings.get).worktreesFolder,
-        });
-        yield* deps.labels.setCleanup(
-          id,
-          problems.length === 0 ? null : { state: "failed", problems },
-        );
+  readonly jobs: JobsStore;
+  readonly runner: JobRunner;
+}) => {
+  /** Stops a session's cleanup, as when it's unarchived. */
+  const stop = (id: SessionId) =>
+    Effect.gen(function* () {
+      const jobs = (yield* deps.jobs.current).filter(isCleanupOf(id));
+      yield* Effect.forEach(jobs, (job) => deps.runner.remove(job.id), {
+        discard: true,
       });
+    });
 
-    /**
-     * Starts removing an archived session's worktrees; with `force`, ones
-     * with changes too. A session with none has nothing to clean up.
-     */
-    const start = (id: SessionId, force: boolean) =>
-      Effect.gen(function* () {
-        const labels = (yield* deps.labels.current).find((l) => l.id === id);
-        if (!labels?.archived) return;
-        if (!labels.repos.some((repo) => repo.worktree !== null))
-          return yield* deps.labels.setCleanup(id, null);
-        yield* deps.labels.setCleanup(id, { state: "cleaning", problems: [] });
-        yield* FiberMap.run(jobs, id, job(id, force));
+  /**
+   * Starts removing an archived session's worktrees; with `force`, ones
+   * with changes too. A session with none has nothing to clean up.
+   */
+  const start = (id: SessionId, force: boolean) =>
+    Effect.gen(function* () {
+      yield* stop(id);
+      const labels = (yield* deps.labels.current).find((l) => l.id === id);
+      if (!labels?.archived) return;
+      if (!labels.repos.some((repo) => repo.worktree !== null)) return;
+      yield* deps.runner.start({
+        type: "clean_up_worktrees",
+        sessionId: id,
+        force,
       });
+    });
 
-    /** Stops a session's cleanup, as when it's unarchived. */
-    const stop = (id: SessionId) => FiberMap.remove(jobs, id);
+  return { start, stop };
+};
 
-    yield* Effect.forEach(
-      (yield* deps.labels.current).filter(
-        (labels) => labels.cleanup?.state === "cleaning",
-      ),
-      (labels) => start(labels.id, false),
-      { discard: true },
-    );
-
-    return { start, stop };
-  });
-
-export type WorktreeCleanup = Effect.Success<
-  ReturnType<typeof makeWorktreeCleanup>
->;
+export type WorktreeCleanup = ReturnType<typeof makeWorktreeCleanup>;

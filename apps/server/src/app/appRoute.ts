@@ -1,5 +1,6 @@
 import { AppRpcs } from "@mp-lb/simplcode-app";
 import * as Effect from "effect/Effect";
+import type * as FileSystem from "effect/FileSystem";
 import { HttpRouter } from "effect/http";
 import * as Layer from "effect/Layer";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
@@ -11,6 +12,11 @@ import { makeEngine } from "../sessions/engine/makeEngine.ts";
 import { makeUploads } from "../sessions/makeUploads.ts";
 import { makeOrganizerSessions } from "./organizer/makeOrganizerSessions.ts";
 import { makeWorktreeCleanup } from "./cleanup/makeWorktreeCleanup.ts";
+import { makeJobRunner } from "./jobs/makeJobRunner.ts";
+import { makeJobs } from "./jobs/makeJobs.ts";
+import { performJobTask } from "./jobs/performJobTask.ts";
+import type { ServerConfig } from "../config.ts";
+import { deleteSession } from "../sessions/calls/deleteSession.ts";
 import type { IntegrationServices } from "./integrations/integrationDrivers.ts";
 import { makePrompts } from "./integrations/makePrompts.ts";
 
@@ -22,15 +28,29 @@ export const appRoute = Layer.unwrap(
   Effect.gen(function* () {
     const { labels, imports, drafts, repos, settings, pinnedTags } =
       yield* AppStores.AppStores;
-    // Archived sessions' worktrees are removed in the background.
-    const cleanup = yield* makeWorktreeCleanup({ labels, repos, settings });
+    const engine = yield* makeEngine;
+    const sessions = { engine, uploads: yield* makeUploads };
+    // Background jobs: archived sessions' worktree cleanups, and deleting
+    // archived chats through the sessions interface's own call.
+    const services = yield* Effect.context<
+      ServerConfig | FileSystem.FileSystem
+    >();
+    const jobs = yield* makeJobs;
+    const runner = yield* makeJobRunner({
+      jobs,
+      perform: performJobTask({
+        labels,
+        drafts,
+        repos,
+        settings,
+        deleteSession: (id) =>
+          deleteSession(sessions, { id }).pipe(Effect.provide(services)),
+      }),
+    });
+    const cleanup = makeWorktreeCleanup({ labels, jobs, runner });
     // The organizer picks new chats' labels, tags and repos as they're
     // written, asking a model through the sessions interface's own calls.
-    const engine = yield* makeEngine;
-    const organizer = makeOrganizerSessions({
-      engine,
-      uploads: yield* makeUploads,
-    });
+    const organizer = makeOrganizerSessions(sessions);
     // The integration center installs and connects agents, asking the
     // engine how they stand.
     const integrations = {
@@ -49,6 +69,8 @@ export const appRoute = Layer.unwrap(
           settings,
           pinnedTags,
           cleanup,
+          jobs,
+          runner,
           spawner,
           organizer,
           integrations,

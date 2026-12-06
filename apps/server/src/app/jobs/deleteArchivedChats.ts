@@ -1,0 +1,57 @@
+import type { SessionId } from "@mp-lb/simplcode-sessions";
+import type { SessionError } from "@mp-lb/simplcode-sessions";
+import * as Effect from "effect/Effect";
+import type { DraftsStore } from "../makeDrafts.ts";
+import type { SessionLabelsStore } from "../makeSessionLabels.ts";
+import type { JobOutcome } from "./JobOutcome.ts";
+import type { JobProgress } from "./JobProgress.ts";
+
+/**
+ * Deletes archived chats one at a time, with their labels and reply drafts.
+ * A chat unarchived since the job started is kept; one already gone counts
+ * as done. Fails with how many it couldn't delete.
+ */
+export const deleteArchivedChats = (
+  deps: {
+    readonly labels: SessionLabelsStore;
+    readonly drafts: DraftsStore;
+    readonly deleteSession: (
+      id: SessionId,
+    ) => Effect.Effect<void, SessionError>;
+  },
+  sessionIds: ReadonlyArray<SessionId>,
+  report: (progress: JobProgress) => Effect.Effect<void>,
+): Effect.Effect<JobOutcome> =>
+  Effect.gen(function* () {
+    const total = sessionIds.length;
+    const failures: Array<string> = [];
+    yield* report({ done: 0, total });
+    for (const [index, id] of sessionIds.entries()) {
+      const labels = (yield* deps.labels.current).find((l) => l.id === id);
+      if (labels?.archived !== false) {
+        const deleted = yield* deps.deleteSession(id).pipe(
+          Effect.as(true),
+          Effect.catch((error) =>
+            error.reason === "not_found"
+              ? Effect.succeed(true)
+              : Effect.as(
+                  Effect.sync(() => failures.push(error.message)),
+                  false,
+                ),
+          ),
+        );
+        if (deleted) {
+          yield* deps.labels.forget(id);
+          yield* deps.drafts.removeReplies(id);
+        }
+      }
+      yield* report({ done: index + 1, total });
+    }
+    return {
+      problems: [],
+      error:
+        failures.length === 0
+          ? null
+          : `Couldn't delete ${failures.length} of ${total} chats: ${failures[0]}`,
+    };
+  });

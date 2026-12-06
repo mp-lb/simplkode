@@ -15,6 +15,7 @@ import { providerChanges } from "./providerChanges.ts";
 import { providerStates } from "./providerStates.ts";
 import { providers } from "./providers.ts";
 import { readThread } from "./readThread.ts";
+import { sessionThreads } from "./sessionThreads.ts";
 import { refreshWorkspaceSnapshot } from "./refreshWorkspaceSnapshot.ts";
 import { signInProvider } from "./signInProvider.ts";
 import { signOutProvider } from "./signOutProvider.ts";
@@ -42,6 +43,7 @@ type EngineServices =
   | Effect.Services<ReturnType<typeof signInProvider>>
   | Effect.Services<ReturnType<typeof signOutProvider>>
   | Effect.Services<typeof activeThreads>
+  | Effect.Services<ReturnType<typeof sessionThreads>>
   | Effect.Services<typeof providers>
   | Effect.Services<ReturnType<typeof refreshWorkspaceSnapshot>>
   | Stream.Services<ReturnType<typeof threadChanges>>
@@ -83,6 +85,8 @@ export const makeEngine = Effect.gen(function* () {
       afterSequence: number,
     ) => follow(subagentChanges(parentThreadId, childThreadId, afterSequence)),
     activeThreads: run(activeThreads),
+    sessionThreads: (rootThreadId: ThreadId) =>
+      run(sessionThreads(rootThreadId)),
     threadListChanges: follow(threadListChanges),
     providers: run(providers),
     refreshWorkspaceSnapshot: (

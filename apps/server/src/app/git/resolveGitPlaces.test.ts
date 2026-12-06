@@ -33,7 +33,6 @@ const labels: ReadonlyArray<SessionLabels> = [
     repos: [{ id: "b" as Repo["id"], worktree: "/worktrees/b-feature" }],
     readAt: null,
     notes: "",
-    cleanup: null,
   },
 ];
 

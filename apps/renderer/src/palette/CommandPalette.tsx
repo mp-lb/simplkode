@@ -4,6 +4,8 @@ import { CommandDialog } from "@/components/ui/command"
 import { gitPaletteItems } from "../git/gitPaletteItems"
 import { gitDialogAtom } from "../git/gitDialogAtom"
 import { useChatRepos } from "../git/useChatRepos"
+import { deleteArchivedChatsAtom } from "../jobs/deleteArchivedChatsAtom"
+import { jobPaletteItems } from "../jobs/jobPaletteItems"
 import { useGitEnabled } from "../git/useGitEnabled"
 import { commandsAtom } from "../shortcuts/commandsAtom"
 import { shortcutSchemeAtom } from "../shortcuts/shortcutSchemeAtom"
@@ -16,7 +18,7 @@ import { useChatPaletteItems } from "./useChatPaletteItems"
 
 /**
  * Every command on screen, with its keys in the scheme that's on, and the
- * git commands; once you search, every chat and draft too (archived chats
+ * git and job commands; once you search, every chat and draft too (archived chats
  * aside). Commands without keys in the scheme are here too.
  */
 export function CommandPalette() {
@@ -26,6 +28,7 @@ export function CommandPalette() {
   const chatRepoCount = useChatRepos(currentChat).length
   const gitEnabled = useGitEnabled()
   const openGit = useSetAtom(gitDialogAtom)
+  const confirmDeleteArchived = useSetAtom(deleteArchivedChatsAtom)
   // Runs once the palette has closed, so its focus handling is done.
   const picked = useRef<(() => void) | null>(null)
 
@@ -40,6 +43,7 @@ export function CommandPalette() {
           open: openGit,
         })
       : []),
+    ...jobPaletteItems(() => confirmDeleteArchived(true)),
     ...useChatPaletteItems(),
   ]
 

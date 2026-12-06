@@ -1,9 +1,4 @@
-import type {
-  RepoId,
-  SessionCleanup,
-  SessionLabels,
-  SessionRepo,
-} from "@mp-lb/simplcode-app";
+import type { RepoId, SessionLabels, SessionRepo } from "@mp-lb/simplcode-app";
 import type { SessionId } from "@mp-lb/simplcode-sessions";
 import * as Effect from "effect/Effect";
 import * as Semaphore from "effect/Semaphore";
@@ -22,7 +17,6 @@ type Row = {
   readonly repos: string;
   readonly readAt: string | null;
   readonly notes: string;
-  readonly cleanup: string | null;
 };
 
 const none = (id: SessionId): SessionLabels => ({
@@ -36,7 +30,6 @@ const none = (id: SessionId): SessionLabels => ({
   repos: [],
   readAt: null,
   notes: "",
-  cleanup: null,
 });
 
 /**
@@ -51,7 +44,7 @@ export const makeSessionLabels = Effect.gen(function* () {
   const rows = yield* sql<Row>`
     SELECT session_id AS "sessionId", snoozed_until AS "snoozedUntil", archived,
       archived_at AS "archivedAt", pinned_at AS "pinnedAt", pin_position AS "pinPosition",
-      tags, repos, read_at AS "readAt", notes, cleanup
+      tags, repos, read_at AS "readAt", notes
     FROM app_session_labels
   `;
   const all = yield* SubscriptionRef.make<ReadonlyArray<SessionLabels>>(
@@ -66,10 +59,6 @@ export const makeSessionLabels = Effect.gen(function* () {
       repos: JSON.parse(row.repos) as Array<SessionRepo>,
       readAt: row.readAt,
       notes: row.notes,
-      cleanup:
-        row.cleanup === null
-          ? null
-          : (JSON.parse(row.cleanup) as SessionCleanup),
     })),
   );
 
@@ -89,16 +78,16 @@ export const makeSessionLabels = Effect.gen(function* () {
       const everyone = yield* SubscriptionRef.get(all);
       const current = everyone.find((other) => other.id === id) ?? none(id);
       const changed = change(current, everyone);
-      // Only an archived session has an archive date or cleanup: unarchiving drops both.
+      // Only an archived session has an archive date: unarchiving drops it.
       const labels = changed.archived
         ? changed
-        : { ...changed, archivedAt: null, cleanup: null };
+        : { ...changed, archivedAt: null };
       if (sameLabels(current, labels)) return;
       const empty = sameLabels(labels, none(id));
       yield* empty
         ? sql`DELETE FROM app_session_labels WHERE session_id = ${id}`
         : sql`
-            INSERT INTO app_session_labels (session_id, snoozed_until, archived, archived_at, pinned_at, pin_position, tags, repos, read_at, notes, cleanup)
+            INSERT INTO app_session_labels (session_id, snoozed_until, archived, archived_at, pinned_at, pin_position, tags, repos, read_at, notes)
             VALUES (
               ${id},
               ${labels.snoozedUntil},
@@ -109,8 +98,7 @@ export const makeSessionLabels = Effect.gen(function* () {
               ${JSON.stringify(labels.tags)},
               ${JSON.stringify(labels.repos)},
               ${labels.readAt},
-              ${labels.notes},
-              ${labels.cleanup === null ? null : JSON.stringify(labels.cleanup)}
+              ${labels.notes}
             )
             ON CONFLICT (session_id) DO UPDATE SET
               snoozed_until = excluded.snoozed_until,
@@ -121,8 +109,7 @@ export const makeSessionLabels = Effect.gen(function* () {
               tags = excluded.tags,
               repos = excluded.repos,
               read_at = excluded.read_at,
-              notes = excluded.notes,
-              cleanup = excluded.cleanup
+              notes = excluded.notes
           `;
       yield* SubscriptionRef.update(all, (labelsNow) => [
         ...labelsNow.filter((other) => other.id !== id),
@@ -220,12 +207,14 @@ export const makeSessionLabels = Effect.gen(function* () {
           ? current
           : { ...current, pinPosition: position },
       ),
-    /**
-     * Sets how an archived session's worktree cleanup stands; one that
-     * isn't archived has none, so it's left alone.
-     */
-    setCleanup: (id: SessionId, cleanup: SessionCleanup | null) =>
-      update(id, (current) => ({ ...current, cleanup })),
+    /** Drops every label of a session, as when it's deleted. */
+    forget: (id: SessionId) =>
+      Effect.gen(function* () {
+        yield* sql`DELETE FROM app_session_labels WHERE session_id = ${id}`;
+        yield* SubscriptionRef.update(all, (labelsNow) =>
+          labelsNow.filter((other) => other.id !== id),
+        );
+      }).pipe(lock.withPermits(1), Effect.orDie),
     /** Replaces a session's notes; blank notes clear them. */
     setNotes: (id: SessionId, notes: string) =>
       update(id, (current) => ({

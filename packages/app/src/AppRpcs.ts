@@ -14,6 +14,8 @@ import { Integration } from "./Integration.ts";
 import { IntegrationAction } from "./IntegrationAction.ts";
 import { IntegrationEvent } from "./IntegrationEvent.ts";
 import { IntegrationId } from "./IntegrationId.ts";
+import { Job } from "./Job.ts";
+import { JobId } from "./JobId.ts";
 import { Draft, DraftContent } from "./Draft.ts";
 import { DraftOrganization } from "./DraftOrganization.ts";
 import { OrganizerError } from "./OrganizerError.ts";
@@ -50,20 +52,34 @@ export const AppRpcs = RpcGroup.make(
   }),
   /**
    * Archives or unarchives a session. Either way it wakes; archiving also
-   * unpins it and starts removing its worktrees (see `cleanup` in its
-   * labels), and unarchiving stops that.
+   * unpins it and starts a job removing its worktrees (see `jobs`), and
+   * unarchiving stops that.
    */
   Rpc.make("archive", {
     payload: { id: SessionId, archived: Schema.Boolean },
   }),
-  /**
-   * Tries again to remove an archived session's worktrees. With `force`,
-   * worktrees with changes go too, and their changes are lost; their
-   * branches are always kept.
-   */
-  Rpc.make("cleanUp", {
-    payload: { id: SessionId, force: Schema.Boolean },
+  /** The background jobs under way or stuck, oldest first, re-sent whenever any change. */
+  Rpc.make("jobs", {
+    success: Schema.Array(Job),
+    stream: true,
   }),
+  /**
+   * Tries a failed job again. With `force`, a worktree cleanup removes
+   * worktrees with changes too, and their changes are lost; their branches
+   * are always kept.
+   */
+  Rpc.make("retryJob", {
+    payload: { id: JobId, force: Schema.Boolean },
+  }),
+  /** Gives up on a failed job, leaving what it couldn't do as it is. */
+  Rpc.make("dismissJob", {
+    payload: { id: JobId },
+  }),
+  /**
+   * Starts a job deleting every archived chat, for good: the chat, its
+   * history and its folder. Chats still cleaning up are left alone.
+   */
+  Rpc.make("deleteArchivedChats", {}),
   /** Pins a session to the top, which also wakes and unarchives it, or unpins it. */
   Rpc.make("pin", {
     payload: { id: SessionId, pinned: Schema.Boolean },

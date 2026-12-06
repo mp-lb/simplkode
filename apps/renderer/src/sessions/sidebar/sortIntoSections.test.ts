@@ -40,7 +40,6 @@ const label = (
     readAt: null,
     notes: "",
     repos: [],
-    cleanup: null,
   },
 ]
 
@@ -51,7 +50,8 @@ describe("sortIntoSections", () => {
     const sections = sortIntoSections(
       [session("a"), session("b", "running"), session("c", "waiting")],
       new Map(),
-      now
+      now,
+      new Set()
     )
 
     // Waiting on the user comes first.
@@ -66,7 +66,8 @@ describe("sortIntoSections", () => {
         label("late", "2026-12-01T09:00:00.000Z"),
         label("soon", "2026-11-30T13:00:00.000Z"),
       ]),
-      now
+      now,
+      new Set()
     )
 
     expect(ids(sections.snoozed)).toEqual(["soon", "late"])
@@ -77,7 +78,8 @@ describe("sortIntoSections", () => {
     const sections = sortIntoSections(
       [session("a")],
       new Map([label("a", "2026-11-30T11:00:00.000Z")]),
-      now
+      now,
+      new Set()
     )
 
     expect(ids(sections.idle)).toEqual(["a"])
@@ -87,7 +89,8 @@ describe("sortIntoSections", () => {
     const sections = sortIntoSections(
       [session("a", "running"), session("b")],
       new Map([label("a", null, true)]),
-      now
+      now,
+      new Set()
     )
 
     expect(ids(sections.archived)).toEqual(["a"])
@@ -95,21 +98,19 @@ describe("sortIntoSections", () => {
     expect(ids(sections.working)).toEqual([])
   })
 
-  it("puts archived sessions cleaning up, or stuck doing so, in cleanup", () => {
+  it("puts archived sessions with a worktree cleanup job in cleanup", () => {
     const [cleaningId, cleaning] = label("cleaning", null, true)
     const [stuckId, stuck] = label("stuck", null, true)
 
     const sections = sortIntoSections(
       [session("cleaning"), session("stuck"), session("done")],
       new Map([
-        [
-          cleaningId,
-          { ...cleaning, cleanup: { state: "cleaning", problems: [] } },
-        ],
-        [stuckId, { ...stuck, cleanup: { state: "failed", problems: [] } }],
+        [cleaningId, cleaning],
+        [stuckId, stuck],
         label("done", null, true),
       ]),
-      now
+      now,
+      new Set([cleaningId, stuckId])
     )
 
     expect(ids(sections.cleanup)).toEqual(["cleaning", "stuck"])
@@ -150,58 +151,14 @@ describe("sortIntoSections", () => {
         ),
         label("legacyWithoutDate", null, true, null, null),
       ]),
-      now
+      now,
+      new Set()
     )
 
     expect(ids(sections.archived)).toEqual([
       "olderChatArchivedLater",
       "newerChatArchivedEarlier",
       "legacyWithoutDate",
-    ])
-  })
-
-  it("sorts cleanup sessions by archive date too, falling back to last interacted", () => {
-    const [firstId, first] = label(
-      "olderChatArchivedLater",
-      null,
-      true,
-      null,
-      "2026-12-01T10:00:00.000Z"
-    )
-
-    const [secondId, second] = label(
-      "newerChatArchivedEarlier",
-      null,
-      true,
-      null,
-      "2026-11-30T10:00:00.000Z"
-    )
-
-    const sections = sortIntoSections(
-      [
-        session(
-          "olderChatArchivedLater",
-          "idle",
-          null,
-          "2026-11-01T00:00:00.000Z"
-        ),
-        session(
-          "newerChatArchivedEarlier",
-          "idle",
-          null,
-          "2026-11-29T00:00:00.000Z"
-        ),
-      ],
-      new Map([
-        [firstId, { ...first, cleanup: { state: "cleaning", problems: [] } }],
-        [secondId, { ...second, cleanup: { state: "failed", problems: [] } }],
-      ]),
-      now
-    )
-
-    expect(ids(sections.cleanup)).toEqual([
-      "olderChatArchivedLater",
-      "newerChatArchivedEarlier",
     ])
   })
 
@@ -212,7 +169,8 @@ describe("sortIntoSections", () => {
         label("late", null, false, "2026-11-30T11:00:00.000Z"),
         label("early", null, false, "2026-11-30T10:00:00.000Z"),
       ]),
-      now
+      now,
+      new Set()
     )
 
     expect(ids(sections.pinned)).toEqual(["early", "late"])
@@ -227,7 +185,8 @@ describe("sortIntoSections", () => {
         label("pinned", null, false, "2026-11-30T10:00:00.000Z"),
         label("snoozed", "2026-12-01T09:00:00.000Z"),
       ]),
-      now
+      now,
+      new Set()
     )
 
     expect(ids(sections.pinned)).toEqual(["pinned"])
@@ -253,7 +212,8 @@ describe("sortIntoSections", () => {
         ],
         ["unread" as SessionId, { ...label("unread", null)[1], readAt: read }],
       ]),
-      now
+      now,
+      new Set()
     )
 
     expect(ids(sections.working)).toEqual(["busy"])
@@ -282,7 +242,8 @@ describe("nextWake", () => {
         session("new", "idle", null, "2026-11-29T00:00:00.000Z"),
       ],
       new Map(),
-      now
+      now,
+      new Set()
     )
 
     expect(ids(sections.idle)).toEqual(["new", "old"])
@@ -308,7 +269,8 @@ describe("nextWake", () => {
         ),
       ],
       new Map(),
-      now
+      now,
+      new Set()
     )
 
     expect(ids(sections.idle)).toEqual(["messaged", "new", "old"])

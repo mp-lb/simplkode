@@ -69,7 +69,6 @@ const makeLabels = (repoIds: ReadonlyArray<string>): SessionLabels => ({
   repos: repoIds.map((id) => ({ id: id as Repo["id"], worktree: null })),
   readAt: null,
   notes: "",
-  cleanup: null,
 });
 
 describe("zapperHandlers", () => {

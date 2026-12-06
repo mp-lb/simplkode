@@ -57,7 +57,6 @@ const makeLabel = (
     readAt: null,
     notes: "",
     repos: [],
-    cleanup: null,
     ...overrides,
   },
 ]

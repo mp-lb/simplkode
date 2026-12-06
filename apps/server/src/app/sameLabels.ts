@@ -1,5 +1,4 @@
 import type { SessionLabels } from "@mp-lb/simplcode-app";
-import { sameCleanup } from "./cleanup/sameCleanup.ts";
 
 /** Whether two sets of labels for a session say the same thing. */
 export const sameLabels = (a: SessionLabels, b: SessionLabels) =>
@@ -10,7 +9,6 @@ export const sameLabels = (a: SessionLabels, b: SessionLabels) =>
   a.pinPosition === b.pinPosition &&
   a.readAt === b.readAt &&
   a.notes === b.notes &&
-  sameCleanup(a.cleanup, b.cleanup) &&
   a.tags.length === b.tags.length &&
   a.tags.every((tag, index) => tag === b.tags[index]) &&
   a.repos.length === b.repos.length &&

@@ -1,6 +1,7 @@
 import { SessionsRpcs } from "@mp-lb/simplcode-sessions";
 import { answerSecret } from "./calls/answerSecret.ts";
 import { askModel } from "./calls/askModel.ts";
+import { deleteSession } from "./calls/deleteSession.ts";
 import { fileUrl } from "./calls/fileUrl.ts";
 import { importSession } from "./calls/importSession.ts";
 import { listSessions } from "./calls/listSessions.ts";
@@ -27,6 +28,7 @@ export const sessionsHandlers = (deps: SessionsDeps) =>
     unqueue: (input) => unqueuePrompt(deps, input),
     sendNow: (input) => sendQueuedNow(deps, input),
     stop: (input) => stopSession(deps, input),
+    delete: (input) => deleteSession(deps, input),
     respond: (input) => respondToRequest(deps, input),
     answerSecret: (input) => answerSecret(deps, input),
     update: (input) => updateSession(deps, input),

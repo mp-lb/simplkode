@@ -26,7 +26,6 @@ const label = (
     readAt: null,
     notes: "",
     repos: [],
-    cleanup: null,
   },
 ]
 

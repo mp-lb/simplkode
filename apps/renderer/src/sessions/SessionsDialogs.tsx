@@ -1,3 +1,5 @@
+import { DeleteArchivedChatsDialog } from "../jobs/DeleteArchivedChatsDialog"
+import { JobDialog } from "../jobs/JobDialog"
 import { SessionInfoDialog } from "./info/SessionInfoDialog"
 import { DeleteTagDialog } from "./tags/DeleteTagDialog"
 import { RenameTagDialog } from "./tags/RenameTagDialog"
@@ -14,6 +16,8 @@ export function SessionsDialogs() {
       <SessionInfoDialog />
       <RenameTagDialog />
       <DeleteTagDialog />
+      <JobDialog />
+      <DeleteArchivedChatsDialog />
     </>
   )
 }

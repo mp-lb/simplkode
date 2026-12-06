@@ -34,6 +34,9 @@ import { SidebarFilters } from "./SidebarFilters"
 import { moveSessionAtom } from "./moveSessionAtom"
 import { draftRowRepos } from "./draftRowRepos"
 import { DraftRow } from "./DraftRow"
+import { JobRow } from "../../jobs/JobRow"
+import { jobTitle } from "../../jobs/jobTitle"
+import { useJobs } from "../../jobs/useJobs"
 import { SessionRow } from "./SessionRow"
 import { sessionRowRepos } from "./sessionRowRepos"
 import { needsAttention } from "./needsAttention"
@@ -149,7 +152,26 @@ export function SessionSidebar({
   const [needsAttentionHold, setNeedsAttentionHold] =
     useState<SessionId | null>(null)
 
-  const sorted = sortIntoSections(useSessionList(), labels, now)
+  // Background jobs fill Cleaning up; archived chats whose worktrees are
+  // being removed sit there as their jobs, out of Archived.
+  const jobs = useJobs()
+
+  const cleaningUp = new Set(
+    jobs.flatMap((job) =>
+      job.task.type === "clean_up_worktrees" ? [job.task.sessionId] : []
+    )
+  )
+
+  const sessionsById = new Map(
+    useSessionList().map((session) => [session.id, session])
+  )
+
+  const sorted = sortIntoSections(
+    [...sessionsById.values()],
+    labels,
+    now,
+    cleaningUp
+  )
 
   const filtering = isFiltering(filter)
 
@@ -221,14 +243,20 @@ export function SessionSidebar({
       ? drafts.map((draft) => draft.id)
       : id === "scheduled"
         ? scheduled.map((draft) => draft.id)
-        : sections[id].map((session) => session.id)
+        : // Cleaning up lists jobs, which aren't selected like chats.
+          id === "cleanup"
+          ? []
+          : sections[id].map((session) => session.id)
 
   const selected: string | null = selectedId ?? selectedDraftId
   const { collapsed, setCollapsed, toggle } = useCollapsedSections()
   const connection = useSessionsConnection()
 
   const shown = SECTIONS.filter(
-    ({ id }) => id === "idle" || rows(id).length > 0
+    ({ id }) =>
+      id === "idle" ||
+      rows(id).length > 0 ||
+      (id === "cleanup" && jobs.length > 0)
   )
 
   const bottomSection = shown.find(
@@ -247,9 +275,7 @@ export function SessionSidebar({
   // Cleaning up while a cleanup is stuck, so the user sees it needs them.
   const selectedSection = sectionOf(selected)
 
-  const cleanupStuck = sections.cleanup.some(
-    (session) => labels.get(session.id)?.cleanup?.state === "failed"
-  )
+  const cleanupStuck = jobs.some((job) => job.state === "failed")
 
   const isOpen = (id: SectionId) =>
     !collapsed.has(id) ||
@@ -529,7 +555,7 @@ export function SessionSidebar({
       // Snoozed, cleaning up and archived sit at the bottom, out of the way.
       className={id === bottomSection ? "mt-auto" : ""}
       title={title}
-      count={rows(id).length}
+      count={id === "cleanup" ? jobs.length : rows(id).length}
       // A pinned chat that needs attention stays in Pinned; its heading says
       // so. So does Cleaning up's while a cleanup is stuck.
       alert={
@@ -567,7 +593,16 @@ export function SessionSidebar({
             />
           ))
         : null}
-      {sections[id].map((session) =>
+      {id === "cleanup"
+        ? jobs.map((job) => (
+            <JobRow
+              key={job.id}
+              job={job}
+              title={jobTitle(job, sessionsById)}
+            />
+          ))
+        : null}
+      {(id === "cleanup" ? [] : sections[id]).map((session) =>
         renderRow(session, {
           onSelect: () => select(session.id),
           // Only pinned chats are in an order of the user's choosing.

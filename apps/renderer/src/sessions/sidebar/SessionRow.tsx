@@ -1,6 +1,6 @@
 import type { SessionLabels } from "@mp-lb/simplcode-app"
 import type { Session } from "@mp-lb/simplcode-sessions"
-import { CircleX, Ellipsis, Pencil, TriangleAlert } from "lucide-react"
+import { CircleX, Ellipsis, Pencil } from "lucide-react"
 import type { HTMLAttributes } from "react"
 import { cn } from "@/lib/utils"
 import {
@@ -29,7 +29,6 @@ import { rowCornerMarks } from "./rowCornerMarks"
 import { contextKit, dropdownKit } from "./menuKits"
 import { SessionMenuItems } from "./SessionMenuItems"
 import { WorkingLoader } from "@/components/workingLoader/WorkingLoader"
-import { Spinner } from "@/components/Spinner"
 
 /**
  * One session in the sidebar, with a menu to snooze, pin or archive it.
@@ -158,14 +157,7 @@ export function SessionRow({
         // In the same place as the row's menu button, which takes its place
         // while the pointer is on the row or the menu is open.
         <span className="pointer-events-none absolute inset-y-0 right-1 flex items-center group-hover/menu-item:hidden group-has-[[aria-expanded=true]]/menu-item:hidden">
-          {labels?.cleanup?.state === "failed" ? (
-            <TriangleAlert
-              aria-label="Couldn't clean up its worktrees"
-              className="mx-0.5 size-4 text-destructive"
-            />
-          ) : labels?.cleanup?.state === "cleaning" ? (
-            <Spinner label="Cleaning up" className="mx-0.5 size-4" />
-          ) : snoozed && labels?.snoozedUntil ? (
+          {snoozed && labels?.snoozedUntil ? (
             <span className="pr-1 text-xs text-muted-foreground">
               {formatWake(labels.snoozedUntil, new Date(now))}
             </span>

@@ -55,7 +55,6 @@ export {
 } from "./repoTypeTraits.ts";
 export { repoWebUrl } from "./repoWebUrl.ts";
 export { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
-export { SessionCleanup } from "./SessionCleanup.ts";
 export { SessionRepo } from "./SessionRepo.ts";
 export { SetupEvent } from "./SetupEvent.ts";
 export { SetupStep } from "./SetupStep.ts";
@@ -71,3 +70,7 @@ export { ZapperLink } from "./ZapperLink.ts";
 export { ZapperRepoOverview } from "./ZapperRepoOverview.ts";
 export { ZapperService } from "./ZapperService.ts";
 export { ZapperTask, ZapperTaskParam } from "./ZapperTask.ts";
+export { Job } from "./Job.ts";
+export { JobId } from "./JobId.ts";
+export { JobTask } from "./JobTask.ts";
+export { archivedChatsToDelete } from "./archivedChatsToDelete.ts";

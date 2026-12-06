@@ -95,6 +95,15 @@ export const SessionsRpcs = RpcGroup.make(
     payload: { id: SessionId },
     error: SessionError,
   }),
+  /**
+   * Deletes a session for good: stops it, and removes it with its
+   * subagents, the engine's records of them and its chat folder. The
+   * provider's own transcript (such as Claude's) is left where it is.
+   */
+  Rpc.make("delete", {
+    payload: { id: SessionId },
+    error: SessionError,
+  }),
   /** Answers something the agent asked. */
   Rpc.make("respond", {
     payload: { id: SessionId, requestId: RequestId, response: RequestResponse },

@@ -33,7 +33,6 @@ describe("buildSessionInfo", () => {
       tags: ["bug"],
       repos: [{ id: repoId, worktree: "/tmp/wt-123" }],
       readAt: "2026-12-04T10:06:00.000Z",
-      cleanup: null,
       notes: "Check oauth callback",
     }
 

@@ -4,6 +4,7 @@ import { connectSessions } from "./server/connectSessions"
 import { SessionsConnectionProvider } from "./server/SessionsConnectionProvider"
 import { SessionsDataProvider } from "./sessions/data/SessionsDataProvider"
 import { DraftsProvider } from "./sessions/drafts/DraftsProvider"
+import { JobsProvider } from "./jobs/JobsProvider"
 import { SessionsScreen } from "./sessions/SessionsScreen"
 import { StartupGate } from "./StartupGate"
 import { Toolbar } from "./toolbar/Toolbar"
@@ -29,14 +30,16 @@ export function App() {
     <SessionsConnectionProvider connect={() => connectSessions(server)}>
       <SessionsDataProvider>
         <DraftsProvider>
-          <TooltipProvider>
-            <StartupGate>
-              <div className="flex h-svh flex-col">
-                <Toolbar />
-                <SessionsScreen />
-              </div>
-            </StartupGate>
-          </TooltipProvider>
+          <JobsProvider>
+            <TooltipProvider>
+              <StartupGate>
+                <div className="flex h-svh flex-col">
+                  <Toolbar />
+                  <SessionsScreen />
+                </div>
+              </StartupGate>
+            </TooltipProvider>
+          </JobsProvider>
         </DraftsProvider>
       </SessionsDataProvider>
     </SessionsConnectionProvider>

@@ -1,10 +1,16 @@
-import { AppRpcs, RepoError } from "@mp-lb/simplcode-app";
+import {
+  AppRpcs,
+  archivedChatsToDelete,
+  RepoError,
+} from "@mp-lb/simplcode-app";
 import * as Effect from "effect/Effect";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as Stream from "effect/Stream";
 import { findT3Chats } from "../importers/t3/findT3Chats.ts";
 import { searchFiles } from "./files/searchFiles.ts";
 import type { WorktreeCleanup } from "./cleanup/makeWorktreeCleanup.ts";
+import type { JobRunner } from "./jobs/makeJobRunner.ts";
+import type { JobsStore } from "./jobs/makeJobs.ts";
 import type { DraftsStore } from "./makeDrafts.ts";
 import type { AppSettingsStore } from "./makeAppSettings.ts";
 import { integrationHandlers } from "./integrations/integrationHandlers.ts";
@@ -33,6 +39,9 @@ export const appHandlers = (deps: {
   readonly pinnedTags: PinnedTagsStore;
   /** Removes archived sessions' worktrees. */
   readonly cleanup: WorktreeCleanup;
+  /** The background jobs under way or stuck, and what runs them. */
+  readonly jobs: JobsStore;
+  readonly runner: JobRunner;
   /** The sessions calls the organizer asks its model through. */
   readonly organizer: OrganizerSessions;
   /** Runs the user's commands, such as repos' setup commands. */
@@ -49,7 +58,21 @@ export const appHandlers = (deps: {
         deps.labels.archive(id, archived),
         archived ? deps.cleanup.start(id, false) : deps.cleanup.stop(id),
       ),
-    cleanUp: ({ id, force }) => deps.cleanup.start(id, force),
+    jobs: () => deps.jobs.changes,
+    retryJob: ({ id, force }) => deps.runner.retry(id, force),
+    dismissJob: ({ id }) => deps.runner.remove(id),
+    deleteArchivedChats: () =>
+      Effect.gen(function* () {
+        const sessionIds = archivedChatsToDelete(
+          yield* deps.labels.current,
+          yield* deps.jobs.current,
+        );
+        if (sessionIds.length > 0)
+          yield* deps.runner.start({
+            type: "delete_archived_chats",
+            sessionIds,
+          });
+      }),
     pin: ({ id, pinned }) => deps.labels.pin(id, pinned),
     movePin: ({ id, position }) => deps.labels.movePin(id, position),
     markRead: ({ id, read }) => deps.labels.markRead(id, read),

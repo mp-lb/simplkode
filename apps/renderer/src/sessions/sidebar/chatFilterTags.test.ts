@@ -19,7 +19,6 @@ const label = (tags: string[], repoIds: string[]): SessionLabels => ({
   readAt: null,
   notes: "",
   repos: repoIds.map((id) => ({ id: id as RepoId, worktree: null })),
-  cleanup: null,
 })
 
 describe("chatFilterTags", () => {

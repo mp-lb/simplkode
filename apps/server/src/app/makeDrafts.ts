@@ -117,6 +117,15 @@ export const makeDrafts = Effect.gen(function* () {
       );
     }).pipe(Effect.orDie);
 
+  /** Removes a session's reply draft, as when the session is deleted. */
+  const removeReplies = (sessionId: string) =>
+    Effect.gen(function* () {
+      yield* sql`DELETE FROM app_drafts WHERE session_id = ${sessionId}`;
+      yield* SubscriptionRef.update(all, (drafts) =>
+        drafts.filter((draft) => draft.sessionId !== sessionId),
+      );
+    }).pipe(Effect.orDie);
+
   const write = (draft: Draft) =>
     Effect.gen(function* () {
       yield* sql`
@@ -199,6 +208,7 @@ export const makeDrafts = Effect.gen(function* () {
     changes: SubscriptionRef.changes(all),
     save,
     remove,
+    removeReplies,
     markLaunched,
   };
 });
