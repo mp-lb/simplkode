@@ -11,6 +11,8 @@ import { searchFiles } from "./files/searchFiles.ts";
 import type { WorktreeCleanup } from "./cleanup/makeWorktreeCleanup.ts";
 import type { JobRunner } from "./jobs/makeJobRunner.ts";
 import type { JobsStore } from "./jobs/makeJobs.ts";
+import { watchMachineStats } from "./stats/watchMachineStats.ts";
+import type { ServerConfig } from "../config.ts";
 import type { DraftsStore } from "./makeDrafts.ts";
 import type { AppSettingsStore } from "./makeAppSettings.ts";
 import { integrationHandlers } from "./integrations/integrationHandlers.ts";
@@ -42,6 +44,8 @@ export const appHandlers = (deps: {
   /** The background jobs under way or stuck, and what runs them. */
   readonly jobs: JobsStore;
   readonly runner: JobRunner;
+  /** Where chats are kept, for measuring the space they take. */
+  readonly config: Pick<ServerConfig["Service"], "dataDir" | "chatsDir">;
   /** The sessions calls the organizer asks its model through. */
   readonly organizer: OrganizerSessions;
   /** Runs the user's commands, such as repos' setup commands. */
@@ -59,6 +63,8 @@ export const appHandlers = (deps: {
         archived ? deps.cleanup.start(id, false) : deps.cleanup.stop(id),
       ),
     jobs: () => deps.jobs.changes,
+    machineStats: () =>
+      watchMachineStats({ config: deps.config, settings: deps.settings }),
     retryJob: ({ id, force }) => deps.runner.retry(id, force),
     dismissJob: ({ id }) => deps.runner.remove(id),
     deleteArchivedChats: () =>

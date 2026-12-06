@@ -1,4 +1,5 @@
 import { AppRpcs } from "@mp-lb/simplcode-app";
+import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import type * as FileSystem from "effect/FileSystem";
 import { HttpRouter } from "effect/http";
@@ -15,7 +16,7 @@ import { makeWorktreeCleanup } from "./cleanup/makeWorktreeCleanup.ts";
 import { makeJobRunner } from "./jobs/makeJobRunner.ts";
 import { makeJobs } from "./jobs/makeJobs.ts";
 import { performJobTask } from "./jobs/performJobTask.ts";
-import type { ServerConfig } from "../config.ts";
+import { ServerConfig } from "../config.ts";
 import { deleteSession } from "../sessions/calls/deleteSession.ts";
 import type { IntegrationServices } from "./integrations/integrationDrivers.ts";
 import { makePrompts } from "./integrations/makePrompts.ts";
@@ -71,6 +72,7 @@ export const appRoute = Layer.unwrap(
           cleanup,
           jobs,
           runner,
+          config: Context.get(services, ServerConfig),
           spawner,
           organizer,
           integrations,

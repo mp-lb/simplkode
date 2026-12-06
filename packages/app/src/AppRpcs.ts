@@ -16,6 +16,7 @@ import { IntegrationEvent } from "./IntegrationEvent.ts";
 import { IntegrationId } from "./IntegrationId.ts";
 import { Job } from "./Job.ts";
 import { JobId } from "./JobId.ts";
+import { MachineStats } from "./MachineStats.ts";
 import { Draft, DraftContent } from "./Draft.ts";
 import { DraftOrganization } from "./DraftOrganization.ts";
 import { OrganizerError } from "./OrganizerError.ts";
@@ -57,6 +58,14 @@ export const AppRpcs = RpcGroup.make(
    */
   Rpc.make("archive", {
     payload: { id: SessionId, archived: Schema.Boolean },
+  }),
+  /**
+   * This machine's CPU and memory use, every second, and the disk space
+   * chats take, measured every few minutes.
+   */
+  Rpc.make("machineStats", {
+    success: MachineStats,
+    stream: true,
   }),
   /** The background jobs under way or stuck, oldest first, re-sent whenever any change. */
   Rpc.make("jobs", {

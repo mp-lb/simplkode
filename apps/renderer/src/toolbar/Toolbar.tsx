@@ -16,6 +16,7 @@ import type { ShortcutId } from "../shortcuts/shortcuts"
 import { useShortcutLabel } from "../shortcuts/useShortcutLabel"
 import { AgentStats } from "./AgentStats"
 import { DevBadge } from "./DevBadge"
+import { MachineStats } from "./MachineStats"
 import { NewChatButton } from "./NewChatButton"
 import { openDialogAtom } from "./openDialogAtom"
 import { SearchButton } from "./SearchButton"
@@ -76,6 +77,7 @@ export function Toolbar() {
       </ToolbarButton>
       <ToolbarOverflowMenu />
       <AgentStats />
+      <MachineStats />
       <UpdatesDialog />
       <CommandPalette />
       <GitDialog />
