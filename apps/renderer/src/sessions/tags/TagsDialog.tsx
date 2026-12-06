@@ -6,7 +6,10 @@ import {
 } from "@/components/ui/dialog"
 import { TagsField } from "./TagsField"
 
-/** Edits a list of tags in a dialog: a session's, or a draft's. */
+/**
+ * Edits a session's tags in a dialog (TagsField); Enter on an empty input
+ * closes it.
+ */
 export function TagsDialog({
   open,
   onClose,
@@ -29,7 +32,9 @@ export function TagsDialog({
         <DialogHeader>
           <DialogTitle>Tags</DialogTitle>
         </DialogHeader>
-        {open ? <TagsField tags={tags} onChange={onChange} /> : null}
+        {open ? (
+          <TagsField tags={tags} onChange={onChange} onDone={onClose} />
+        ) : null}
       </DialogContent>
     </Dialog>
   )
