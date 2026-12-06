@@ -15,6 +15,7 @@ import { buildOrganizerPrompt } from "./buildOrganizerPrompt.ts";
 import { OrganizerAnswer } from "./OrganizerAnswer.ts";
 import { organizerAnswerJsonSchema } from "./organizerAnswerJsonSchema.ts";
 import type { OrganizerSessions } from "./OrganizerSessions.ts";
+import { isQuickChatModel } from "./isQuickChatModel.ts";
 import { pickModel } from "./pickModel.ts";
 import { pickRepoIds } from "./pickRepoIds.ts";
 import { recentChats } from "./recentChats.ts";
@@ -86,7 +87,7 @@ export const organizeDraft = (
           })),
           tagsInUse,
           recent,
-          providers: providers.map((provider) => ({
+          providers: providers.filter((provider) => provider.kind === "agent").map((provider) => ({
             id: provider.id,
             name: provider.name,
             models: provider.models.map((model) => ({ id: model.id, name: model.name })),
@@ -120,14 +121,17 @@ export const organizeDraft = (
       );
 
     const label = tidyLabel(answer.label);
+    const model = input.model !== null ? null : pickModel(answer.model, providers);
+    // Quick chats can't work on repos, so a chat with a quick chat model gets none.
+    const quickChat = isQuickChatModel(input.model ?? model, providers);
     return {
       label:
         input.label !== null || label === ""
           ? null
           : uniqueLabel(label, recent.map((chat) => chat.label)),
       tags: input.tags !== null ? null : tidyTags(answer.tags, tagsInUse),
-      repoIds: input.repoIds !== null ? null : pickRepoIds(answer.repos, repos),
-      worktrees: input.worktrees !== null ? null : answer.worktrees,
-      model: input.model !== null ? null : pickModel(answer.model, providers),
+      repoIds: input.repoIds !== null ? null : quickChat ? [] : pickRepoIds(answer.repos, repos),
+      worktrees: input.worktrees !== null ? null : quickChat ? false : answer.worktrees,
+      model,
     } satisfies DraftOrganization;
   });
