@@ -236,7 +236,7 @@
     --corner-on: 0;
     --corner-gap: 4px;
     --corner-length: 10px;
-    --corner-color: color-mix(in oklch, var(--foreground) 55%, transparent);
+    --corner-color: color-mix(in oklch, var(--foreground) 20%, transparent);
     position: relative;
   }
   .corner-marks::before {
