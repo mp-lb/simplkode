@@ -7,9 +7,12 @@ import type { JobOutcome } from "./JobOutcome.ts";
 import type { JobProgress } from "./JobProgress.ts";
 
 /**
- * Deletes archived chats one at a time, with their labels and reply drafts.
- * A chat unarchived since the job started is kept; one already gone counts
- * as done. Fails with how many it couldn't delete.
+ * Deletes archived chats one at a time, then their labels and reply drafts
+ * all at once. Keeping a deleted chat's labels until the end keeps it
+ * archived while the chat list catches up, so it just leaves Archived
+ * rather than showing as an unlabelled chat for a moment. A chat unarchived
+ * since the job started is kept; one already gone counts as done. Fails
+ * with how many it couldn't delete.
  */
 export const deleteArchivedChats = (
   deps: {
@@ -25,11 +28,12 @@ export const deleteArchivedChats = (
   Effect.gen(function* () {
     const total = sessionIds.length;
     const failures: Array<string> = [];
+    const deleted: Array<SessionId> = [];
     yield* report({ done: 0, total });
     for (const [index, id] of sessionIds.entries()) {
       const labels = (yield* deps.labels.current).find((l) => l.id === id);
       if (labels?.archived !== false) {
-        const deleted = yield* deps.deleteSession(id).pipe(
+        const gone = yield* deps.deleteSession(id).pipe(
           Effect.as(true),
           Effect.catch((error) =>
             error.reason === "not_found"
@@ -40,13 +44,12 @@ export const deleteArchivedChats = (
                 ),
           ),
         );
-        if (deleted) {
-          yield* deps.labels.forget(id);
-          yield* deps.drafts.removeReplies(id);
-        }
+        if (gone) deleted.push(id);
       }
       yield* report({ done: index + 1, total });
     }
+    yield* deps.labels.forget(deleted);
+    yield* deps.drafts.removeReplies(deleted);
     return {
       problems: [],
       error:

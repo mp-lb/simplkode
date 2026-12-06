@@ -207,12 +207,14 @@ export const makeSessionLabels = Effect.gen(function* () {
           ? current
           : { ...current, pinPosition: position },
       ),
-    /** Drops every label of a session, as when it's deleted. */
-    forget: (id: SessionId) =>
+    /** Drops every label of these sessions in one change, as when they're deleted. */
+    forget: (ids: ReadonlyArray<SessionId>) =>
       Effect.gen(function* () {
-        yield* sql`DELETE FROM app_session_labels WHERE session_id = ${id}`;
+        if (ids.length === 0) return;
+        const gone = new Set<string>(ids);
+        yield* sql`DELETE FROM app_session_labels WHERE session_id IN ${sql.in(ids)}`;
         yield* SubscriptionRef.update(all, (labelsNow) =>
-          labelsNow.filter((other) => other.id !== id),
+          labelsNow.filter((other) => !gone.has(other.id)),
         );
       }).pipe(lock.withPermits(1), Effect.orDie),
     /** Replaces a session's notes; blank notes clear them. */

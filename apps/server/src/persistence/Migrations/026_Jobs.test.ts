@@ -65,7 +65,7 @@ describe("026_Jobs", () => {
               ? a.task.sessionId.localeCompare(b.task.sessionId)
               : 0,
           );
-        assert.deepStrictEqual(
+        assert.deepStrictEqual<unknown>(
           jobs.map((job) => [job.task, job.state, job.problems]),
           [
             [

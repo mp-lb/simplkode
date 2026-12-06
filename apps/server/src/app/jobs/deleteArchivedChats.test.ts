@@ -26,6 +26,7 @@ describe("deleteArchivedChats", () => {
         yield* labels.setNotes(id(2), "keep me");
 
         const deleted: Array<SessionId> = [];
+        const archivedWhileDeleting: Array<number> = [];
         const progress: Array<JobProgress> = [];
         const outcome = yield* deleteArchivedChats(
           {
@@ -43,7 +44,12 @@ describe("deleteArchivedChats", () => {
                         message: "Busy.",
                       }),
                     )
-                  : Effect.sync(() => {
+                  : Effect.gen(function* () {
+                      // Chats deleted before stay archived until the job ends.
+                      archivedWhileDeleting.push(
+                        (yield* labels.current).filter((l) => l.archived)
+                          .length,
+                      );
                       deleted.push(sessionId);
                     }),
           },
@@ -52,6 +58,7 @@ describe("deleteArchivedChats", () => {
         );
 
         assert.deepStrictEqual(deleted, [id(1)]);
+        assert.deepStrictEqual(archivedWhileDeleting, [3]);
         assert.strictEqual(
           outcome.error,
           "Couldn't delete 1 of 4 chats: Busy.",
