@@ -2,9 +2,11 @@ import type { SessionId } from "@mp-lb/simplcode-sessions"
 import { atom } from "jotai"
 
 /**
- * Opens a chat: the chats screen provides it (`useProvideOpenChat`), and the
- * command palette uses it. Null until the screen is up.
+ * Opens a chat or a draft: the chats screen provides it
+ * (`useProvideOpenChat`), and the command palette uses it. Null until the
+ * screen is up.
  */
 export const openChatAtom = atom<{
-  readonly open: (id: SessionId) => void
+  readonly openChat: (id: SessionId) => void
+  readonly openDraft: (id: string) => void
 } | null>(null)

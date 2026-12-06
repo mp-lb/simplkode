@@ -1,27 +1,50 @@
-import type { SessionLabels } from "@mp-lb/simplcode-app"
+import type { Repo, RepoId, SessionLabels } from "@mp-lb/simplcode-app"
 import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
 import { MessageSquare } from "lucide-react"
+import { chatFilterTags } from "../sessions/sidebar/chatFilterTags"
+import { isSnoozed } from "../sessions/sidebar/isSnoozed"
 import type { PaletteItem } from "./PaletteItem"
 
-/** Every chat as a palette item that opens it, found by title, tags and notes. */
-export function chatPaletteItems(
-  sessions: ReadonlyArray<Session>,
-  labels: ReadonlyMap<SessionId, SessionLabels>,
+/**
+ * Every chat that isn't archived (snoozed ones included, and marked) as a
+ * palette item, found by title, then its tags, repos and notes. Picking one
+ * shows it in the sidebar (`reveal`) and opens it.
+ */
+export function chatPaletteItems({
+  sessions,
+  labels,
+  reposById,
+  now,
+  open,
+  reveal,
+}: {
+  sessions: ReadonlyArray<Session>
+  labels: ReadonlyMap<SessionId, SessionLabels>
+  reposById: ReadonlyMap<RepoId, Repo>
+  now: number
   open: (id: SessionId) => void
-): ReadonlyArray<PaletteItem> {
-  return sessions.map((session) => {
+  reveal: (tags: ReadonlyArray<string>) => void
+}): ReadonlyArray<PaletteItem> {
+  return sessions.flatMap((session) => {
     const label = labels.get(session.id)
+    if (label?.archived) return []
+    const tags = chatFilterTags(label, reposById)
 
-    return {
-      id: `chat:${session.id}`,
-      title: session.title,
-      keywords: [...(label?.tags ?? []), label?.notes ?? ""],
-      Icon: MessageSquare,
-      source: "chat",
-      group: "Go to chat",
-      subtitle: label?.archived ? "Archived" : null,
-      binding: null,
-      run: () => open(session.id),
-    }
+    return [
+      {
+        id: `chat:${session.id}`,
+        title: session.title,
+        keywords: [...tags, label?.notes ?? ""],
+        Icon: MessageSquare,
+        source: "chat",
+        group: "Chats",
+        subtitle: isSnoozed(label, now) ? "Snoozed" : null,
+        binding: null,
+        run: () => {
+          reveal(tags)
+          open(session.id)
+        },
+      },
+    ]
   })
 }

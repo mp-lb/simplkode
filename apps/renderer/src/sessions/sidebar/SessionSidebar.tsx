@@ -1,5 +1,5 @@
 import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
-import { useAtom, useAtomValue, useSetAtom } from "jotai"
+import { useAtom, useSetAtom } from "jotai"
 import {
   useEffect,
   useLayoutEffect,
@@ -31,8 +31,6 @@ import {
 import { tagFilterAtom } from "./tagFilterAtom"
 import { AttentionBlock } from "./AttentionBlock"
 import { SidebarFilters } from "./SidebarFilters"
-import { chatSearchAtom } from "./chatSearchAtom"
-import { matchesSearch } from "./matchesSearch"
 import { moveSessionAtom } from "./moveSessionAtom"
 import { draftRowRepos } from "./draftRowRepos"
 import { DraftRow } from "./DraftRow"
@@ -153,19 +151,15 @@ export function SessionSidebar({
 
   const sorted = sortIntoSections(useSessionList(), labels, now)
 
-  const search = useAtomValue(chatSearchAtom)
-  const filtering = isFiltering(filter) || search.trim() !== ""
+  const filtering = isFiltering(filter)
 
-  // The search and the tags apply to every section (drafts have no tags, so
-  // only the search applies to them). A chat's repos count as its tags.
+  // The tags apply to every section but drafts, which have none. A chat's
+  // repos count as its tags.
   const passes = (session: Session) => {
     const label = labels.get(session.id)
     const tags = chatFilterTags(label, reposById)
 
-    return (
-      shows(tags) &&
-      matchesSearch([session.title, label?.notes, ...tags], search)
-    )
+    return shows(tags)
   }
 
   const sections = Object.fromEntries(
@@ -202,12 +196,8 @@ export function SessionSidebar({
   sections.attention = held ? [held, ...attention] : attention
 
   const newChatDrafts = [...(draftsById?.values() ?? [])]
-    // Drafts have no tags; only the search hides them.
-    .filter(
-      (draft) =>
-        draft.sessionId === null &&
-        matchesSearch([draft.title, draft.text], search)
-    )
+    // Drafts have no tags, so the filter doesn't hide them.
+    .filter((draft) => draft.sessionId === null)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 
   // One-offs and due scheduled drafts are drafts; the rest wait, soonest first.
@@ -485,8 +475,6 @@ export function SessionSidebar({
           ...clickTag(current, tag, "only"),
         }))
     },
-    focusSearch: () =>
-      document.querySelector<HTMLInputElement>("[data-chat-search]")?.focus(),
     rename: () => {
       if (selectedId) rename(selectedId)
     },

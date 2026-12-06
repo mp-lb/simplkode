@@ -5,29 +5,23 @@ import { gitPaletteItems } from "../git/gitPaletteItems"
 import { gitWorkflowAtom } from "../git/gitWorkflowAtom"
 import { useChatRepos } from "../git/useChatRepos"
 import { useGitEnabled } from "../git/useGitEnabled"
-import { useSessionLabels } from "../sessions/data/useSessionLabels"
-import { useSessionList } from "../sessions/data/useSessionList"
 import { commandsAtom } from "../shortcuts/commandsAtom"
 import { shortcutSchemeAtom } from "../shortcuts/shortcutSchemeAtom"
 import { openDialogAtom } from "../toolbar/openDialogAtom"
-import { chatPaletteItems } from "./chatPaletteItems"
 import { currentChatAtom } from "./currentChatAtom"
-import { openChatAtom } from "./openChatAtom"
 import { paletteCommands } from "./paletteCommands"
 import type { PaletteItem } from "./PaletteItem"
 import { PaletteSearch } from "./PaletteSearch"
+import { useChatPaletteItems } from "./useChatPaletteItems"
 
 /**
- * Every command on screen, with its keys in the scheme that's on, the git
- * commands, and every chat to jump to once you search. Commands without keys in the scheme are
- * here too.
+ * Every command on screen, with its keys in the scheme that's on, and the
+ * git commands; once you search, every chat and draft too (archived chats
+ * aside). Commands without keys in the scheme are here too.
  */
 export function CommandPalette() {
   const [open, setOpen] = useAtom(openDialogAtom)
   const scheme = useAtomValue(shortcutSchemeAtom)
-  const openChat = useAtomValue(openChatAtom)
-  const sessions = useSessionList()
-  const labels = useSessionLabels()
   const currentChat = useAtomValue(currentChatAtom)
   const chatHasRepos = useChatRepos(currentChat).length > 0
   const gitEnabled = useGitEnabled()
@@ -43,13 +37,13 @@ export function CommandPalette() {
           start: startGit,
         })
       : []),
-    ...(openChat ? chatPaletteItems(sessions, labels, openChat.open) : []),
+    ...useChatPaletteItems(),
   ]
 
   return (
     <CommandDialog
       title="Commands"
-      description="Search for a command to run or a chat to open"
+      description="Search for a command to run, or a chat or draft to open"
       open={open === "commands"}
       onOpenChange={(next) => setOpen(next ? "commands" : null)}
       onOpenChangeComplete={(next) => {

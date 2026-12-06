@@ -1,11 +1,11 @@
 import { getPaletteItemScore } from "./getPaletteItemScore"
 import type { PaletteItem } from "./PaletteItem"
 
-const sourceRank = { command: 0, chat: 1 } as const
+const sourceRank = { command: 0, chat: 1, draft: 1 } as const
 
 /**
- * The items matching a search, commands first, then best match, then in the
- * order given. Before a search, just the commands.
+ * The items matching a search, commands first, then best match (chats and
+ * drafts together), then in the order given. Before a search, just the commands.
  */
 export function rankPaletteItems(
   items: ReadonlyArray<PaletteItem>,

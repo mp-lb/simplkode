@@ -27,7 +27,6 @@ export function useSidebarShortcuts(actions: {
   editTags: () => void
   rename: () => void
   editNotes: () => void
-  focusSearch: () => void
   cycleTagFilter: (step: 1 | -1) => void
   /** Filters by the tag with this number (1 to 9) in the filter. */
   filterByTagNumber: (number: number) => void
@@ -47,7 +46,6 @@ export function useSidebarShortcuts(actions: {
   useShortcut("tagChat", actions.editTags, notInDialog)
   useShortcut("renameChat", actions.rename, notInDialog)
   useShortcut("notesChat", actions.editNotes, notInDialog)
-  useShortcut("searchChats", actions.focusSearch, notInDialog)
   useShortcut("cycleTagFilter", () => actions.cycleTagFilter(1), notInDialog)
   useShortcut(
     "cycleTagFilterBack",

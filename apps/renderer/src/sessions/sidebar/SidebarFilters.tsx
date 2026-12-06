@@ -1,5 +1,4 @@
-import { useAtom, useSetAtom } from "jotai"
-import { Search } from "lucide-react"
+import { useSetAtom } from "jotai"
 import { Button } from "@/components/ui/button"
 import {
   Tooltip,
@@ -8,15 +7,14 @@ import {
 } from "@/components/ui/tooltip"
 import { useShortcut } from "../../shortcuts/useShortcut"
 import { useShortcutLabel } from "../../shortcuts/useShortcutLabel"
-import { chatSearchAtom } from "./chatSearchAtom"
 import { noTagFilter } from "./tagFilter"
 import { tagFilterAtom } from "./tagFilterAtom"
 import { TagFilterPanel } from "./TagFilterPanel"
 
 /**
- * The top of the sidebar, always there: a search box, then the tag filter
- * when any chat has tags. Clear (mod+u), shown while anything filters,
- * clears both.
+ * The top of the sidebar: the tag filter when any chat has tags, and Clear
+ * (mod+u) while it hides anything. Finding a chat by name is the command
+ * palette's job (mod+f).
  */
 export function SidebarFilters({
   tags,
@@ -30,46 +28,21 @@ export function SidebarFilters({
   pinned: ReadonlyArray<string>
   /** Which tags are repos' slugs. */
   repos: ReadonlySet<string>
-  /** Whether the search or the tag filter hides anything. */
+  /** Whether the tag filter hides anything. */
   filtering: boolean
 }) {
-  const [search, setSearch] = useAtom(chatSearchAtom)
   const setTagFilter = useSetAtom(tagFilterAtom)
-
-  const clear = () => {
-    setSearch("")
-    setTagFilter(noTagFilter)
-  }
+  const clear = () => setTagFilter(noTagFilter)
 
   useShortcut("clearFilters", clear)
   const clearKeys = useShortcutLabel("clearFilters")
-  const searchKeys = useShortcutLabel("searchChats")
+
+  if (tags.length === 0 && !filtering) return null
 
   return (
     <div className="flex flex-col gap-2 px-3 py-2">
-      <div className="flex items-center gap-1">
-        <label className="flex h-7 min-w-0 flex-1 items-center gap-1.5 text-xs text-muted-foreground">
-          <Search className="size-3.5 shrink-0" />
-          <input
-            type="search"
-            data-chat-search
-            value={search}
-            placeholder={
-              searchKeys ? `Search chats (${searchKeys})` : "Search chats"
-            }
-            aria-label="Search chats"
-            className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
-            onChange={(event) => setSearch(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Escape" && search !== "") {
-                event.preventDefault()
-                event.stopPropagation()
-                setSearch("")
-              }
-            }}
-          />
-        </label>
-        {filtering ? (
+      {filtering ? (
+        <div className="flex justify-end">
           <Tooltip>
             <TooltipTrigger
               render={
@@ -88,8 +61,8 @@ export function SidebarFilters({
               <span className="text-muted-foreground"> {clearKeys}</span>
             </TooltipContent>
           </Tooltip>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
       <TagFilterPanel
         tags={tags}
         counts={counts}

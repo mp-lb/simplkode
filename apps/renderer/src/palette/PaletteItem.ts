@@ -8,8 +8,11 @@ export type PaletteItem = {
   /** Other text it's found by, such as a chat's tags; titles always rank higher. */
   readonly keywords: ReadonlyArray<string>
   readonly Icon: LucideIcon
-  /** Commands list before chats, and are all that shows before a search. */
-  readonly source: "command" | "chat"
+  /**
+   * Commands list before chats and drafts, and are all that shows before a
+   * search. Drafts are styled apart from chats.
+   */
+  readonly source: "command" | "chat" | "draft"
   /** The heading it's listed under. */
   readonly group: string
   readonly subtitle: string | null

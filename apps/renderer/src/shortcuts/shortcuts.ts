@@ -38,12 +38,9 @@ export const shortcuts = {
     bindings: { pro: { keys: "mod+n" }, simple: { keys: "mod+n" } },
   },
   commandPalette: {
-    description: "Show all commands",
+    description: "Search commands and chats",
     area: "app",
-    bindings: {
-      pro: { keys: "mod+shift+p" },
-      simple: { keys: "mod+shift+p" },
-    },
+    bindings: { pro: { keys: "mod+f" }, simple: { keys: "mod+f" } },
     inPalette: false,
   },
   showShortcuts: {
@@ -162,11 +159,6 @@ export const shortcuts = {
     description: "Clear the filters",
     area: "chats",
     bindings: { pro: { keys: "mod+u" } },
-  },
-  searchChats: {
-    description: "Search chats",
-    area: "chats",
-    bindings: { pro: { keys: "mod+f" }, simple: { keys: "mod+f" } },
   },
   renameChat: {
     description: "Rename the chat",

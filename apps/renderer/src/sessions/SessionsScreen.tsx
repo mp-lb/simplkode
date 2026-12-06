@@ -18,7 +18,7 @@ import { ImportT3Dialog } from "../importers/t3/ImportT3Dialog"
  */
 export function SessionsScreen() {
   const screen = useSessionsScreen()
-  useProvideOpenChat(screen.selectSession)
+  useProvideOpenChat(screen.selectSession, screen.selectDraft)
   useProvideCurrentChat(screen.selectedId)
 
   return (

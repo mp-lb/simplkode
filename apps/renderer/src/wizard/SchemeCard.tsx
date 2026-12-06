@@ -7,7 +7,7 @@ import { type ShortcutId, shortcuts } from "../shortcuts/shortcuts"
 /** A few of a scheme's shortcuts, to show what it's like. */
 const sample: ReadonlyArray<ShortcutId> = [
   "newChat",
-  "searchChats",
+  "commandPalette",
   "nextChat",
   "archiveChat",
   "tagChat",
