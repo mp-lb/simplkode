@@ -1,8 +1,9 @@
 # Integrations
 
-The integration center is where you install and connect what Simplcode works with, and turn on optional integrations. It is split into two sections:
+The integration center is where you install and connect what Simplcode works with, and turn on optional integrations. It is split into three sections:
 
 - **Agents**: coding agent providers (Claude Code, OpenCode, Antigravity) — installs their CLIs, signs you in and out, and tests that chats can start with them.
+- **Quick chats**: API keys for quick chat providers (OpenAI, Anthropic, OpenRouter); see [Quick chats](quick-chats.md).
 - **Other integrations**: optional integrations that are off by default and explicitly enabled via a toggle in `AppSettings.integrations` (starting with Zapper).
 
 ## In the app

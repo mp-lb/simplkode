@@ -1,4 +1,7 @@
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
+import { useAtomValue, useSetAtom } from "jotai"
+import { appScreenAtom } from "../appScreen/appScreenAtom"
+import { selectedQuickChatAtom } from "../quickChats/selectedQuickChatAtom"
 import { ResizableSidebarLayout } from "../layout/ResizableSidebarLayout"
 import { useProvideCurrentChat } from "../palette/useProvideCurrentChat"
 import { useProvideOpenChat } from "../palette/useProvideOpenChat"
@@ -18,14 +21,36 @@ import { ImportT3Dialog } from "../importers/t3/ImportT3Dialog"
  */
 export function SessionsScreen() {
   const screen = useSessionsScreen()
-  useProvideOpenChat(screen.selectSession, screen.selectDraft)
+  const appScreen = useAtomValue(appScreenAtom)
+  const setAppScreen = useSetAtom(appScreenAtom)
+  const setQuickChat = useSetAtom(selectedQuickChatAtom)
+
+  // Opening a chat from elsewhere (the palette, an import) shows agents.
+  const openSession = (id: Parameters<typeof screen.selectSession>[0]) => {
+    setAppScreen("agents")
+    screen.selectSession(id)
+  }
+
+  const openDraft = (id: string) => {
+    setAppScreen("agents")
+    screen.selectDraft(id)
+  }
+
+  useProvideOpenChat(openSession, openDraft)
   useProvideCurrentChat(screen.selectedId)
 
   return (
     <KickoffProvider>
       <SidebarProvider className="min-h-0 flex-1">
-        <GlobalShortcuts onNewChat={() => screen.selectSession(null)} />
-        <ImportT3Dialog onImported={screen.selectSession} />
+        {/* A new chat is a new quick chat while quick chats show. */}
+        <GlobalShortcuts
+          onNewChat={() =>
+            appScreen === "quickChats"
+              ? setQuickChat(null)
+              : screen.selectSession(null)
+          }
+        />
+        <ImportT3Dialog onImported={openSession} />
         <SessionsDialogs />
         <ResizableSidebarLayout
           sidebar={

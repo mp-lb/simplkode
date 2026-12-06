@@ -5,7 +5,7 @@ import { SessionsConnectionProvider } from "./server/SessionsConnectionProvider"
 import { SessionsDataProvider } from "./sessions/data/SessionsDataProvider"
 import { DraftsProvider } from "./sessions/drafts/DraftsProvider"
 import { JobsProvider } from "./jobs/JobsProvider"
-import { SessionsScreen } from "./sessions/SessionsScreen"
+import { AppScreens } from "./appScreen/AppScreens"
 import { StartupGate } from "./StartupGate"
 import { Toolbar } from "./toolbar/Toolbar"
 
@@ -35,7 +35,7 @@ export function App() {
               <StartupGate>
                 <div className="flex h-svh flex-col">
                   <Toolbar />
-                  <SessionsScreen />
+                  <AppScreens />
                 </div>
               </StartupGate>
             </TooltipProvider>

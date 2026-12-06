@@ -19,6 +19,7 @@ import { DevBadge } from "./DevBadge"
 import { MachineStats } from "./MachineStats"
 import { NewChatButton } from "./NewChatButton"
 import { openDialogAtom } from "./openDialogAtom"
+import { ScreenSwitch } from "./ScreenSwitch"
 import { SearchButton } from "./SearchButton"
 import { SettingsDialog } from "../settings/SettingsDialog"
 import { ToolbarOverflowMenu } from "./ToolbarOverflowMenu"
@@ -45,6 +46,7 @@ export function Toolbar() {
     >
       <DevBadge />
       <NewChatButton />
+      <ScreenSwitch />
       <SearchButton />
       <UpdateReadyButton />
       <ToolbarButton

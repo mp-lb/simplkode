@@ -9,6 +9,7 @@ import {
 import { openDialogAtom } from "../toolbar/openDialogAtom"
 import { IntegrationList } from "./IntegrationList"
 import { OptionalIntegrations } from "./OptionalIntegrations"
+import { QuickChatProviders } from "./QuickChatProviders"
 
 /**
  * The integration center: installs, signs in to and tests coding agents, and
@@ -26,8 +27,9 @@ export function IntegrationsDialog() {
         <DialogHeader>
           <DialogTitle>Integrations</DialogTitle>
           <DialogDescription>
-            Install and sign in to coding agents, and turn on optional
-            integrations. Steps that need you open a terminal or your browser.
+            Install and sign in to coding agents, add API keys for quick
+            chats, and turn on optional integrations. Steps that need you open
+            a terminal or your browser.
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-6">
@@ -42,6 +44,18 @@ export function IntegrationsDialog() {
               Agents
             </h3>
             <IntegrationList />
+          </section>
+          <section
+            aria-labelledby="integrations-quick-chats-heading"
+            className="flex flex-col gap-3"
+          >
+            <h3
+              id="integrations-quick-chats-heading"
+              className="text-xs font-medium text-muted-foreground"
+            >
+              Quick chats
+            </h3>
+            <QuickChatProviders />
           </section>
           <section
             aria-labelledby="integrations-other-heading"

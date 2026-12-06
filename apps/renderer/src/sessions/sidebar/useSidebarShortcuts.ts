@@ -1,9 +1,11 @@
 import { useShortcut } from "../../shortcuts/useShortcut"
 
-// Not behind a dialog: its own keys come first.
+// Not behind a dialog (its own keys come first), nor while quick chats
+// hide the chats, which would change a chat out of sight.
 const notInDialog = {
   ignoreEventWhen: () =>
-    document.querySelector('[data-slot="dialog-content"]') !== null,
+    document.querySelector('[data-slot="dialog-content"]') !== null ||
+    document.querySelector('[data-screen="agents"][hidden]') !== null,
 }
 
 /**

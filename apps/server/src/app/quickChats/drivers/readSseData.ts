@@ -28,5 +28,9 @@ export async function* readSseData(
     }
   }
 
+  // A last line the body ended without a newline after.
+  const last = buffer.replace(/\r$/, "");
+  if (last.startsWith("data:")) data.push(last.slice(5).replace(/^ /, ""));
+
   if (data.length > 0) yield data.join("\n");
 }
