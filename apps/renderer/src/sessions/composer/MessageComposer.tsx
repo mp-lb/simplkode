@@ -197,7 +197,8 @@ export function MessageComposer({
 
   return (
     <form
-      className="relative flex flex-col border bg-background"
+      // Corner marks while the cursor is in the message box.
+      className="corner-marks flex flex-col border bg-background has-[textarea:focus]:[--corner-on:1]"
       onSubmit={(event) => {
         event.preventDefault()
         void send()

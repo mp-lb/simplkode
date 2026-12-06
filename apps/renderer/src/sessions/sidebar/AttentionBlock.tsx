@@ -43,7 +43,7 @@ export function AttentionBlock({
         />
       </button>
       {collapsed ? null : (
-        <SidebarMenu className="px-2 pb-2">{children}</SidebarMenu>
+        <SidebarMenu className="gap-1 px-2 pb-2">{children}</SidebarMenu>
       )}
     </div>
   )

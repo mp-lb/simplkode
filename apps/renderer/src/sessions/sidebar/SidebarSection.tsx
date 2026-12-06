@@ -40,7 +40,8 @@ export function SidebarSection({
       />
       {collapsed ? null : (
         <SidebarGroupContent>
-          <SidebarMenu>{children}</SidebarMenu>
+          {/* Spaced so a selected row's corner marks clear its neighbours. */}
+          <SidebarMenu className="gap-1">{children}</SidebarMenu>
         </SidebarGroupContent>
       )}
     </SidebarGroup>

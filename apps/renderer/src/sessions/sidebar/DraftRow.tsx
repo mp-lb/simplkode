@@ -11,6 +11,7 @@ import { useDrafts } from "../drafts/useDrafts"
 import type { RowRepo } from "./RowRepo"
 import { AlertDot } from "./AlertDot"
 import { RowTitle } from "./RowTitle"
+import { rowCornerMarks } from "./rowCornerMarks"
 
 /**
  * A draft of a new chat in the sidebar, with a button to delete it for
@@ -41,7 +42,10 @@ export function DraftRow({
   const { remove } = useDrafts()
 
   return (
-    <SidebarMenuItem data-session-id={draft.id}>
+    <SidebarMenuItem
+      data-session-id={draft.id}
+      className={rowCornerMarks(selected)}
+    >
       <SidebarMenuButton
         isActive={selected}
         onClick={onSelect}

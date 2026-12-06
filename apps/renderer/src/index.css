@@ -226,3 +226,44 @@
     @apply border px-2 py-1 text-left;
   }
 }
+/*
+ * Corner marks: thin right-angle brackets just outside an element's corners,
+ * like a targeting reticle. Hidden until the element sets `--corner-on: 1`,
+ * when they close in on it. Tune with `--corner-gap` and `--corner-length`.
+ */
+@layer components {
+  .corner-marks {
+    --corner-on: 0;
+    --corner-gap: 4px;
+    --corner-length: 10px;
+    --corner-color: color-mix(in oklch, var(--foreground) 55%, transparent);
+    position: relative;
+  }
+  .corner-marks::before {
+    --c: linear-gradient(var(--corner-color), var(--corner-color));
+    --l: var(--corner-length);
+    content: "";
+    position: absolute;
+    inset: calc(-1 * (var(--corner-gap) + (1 - var(--corner-on)) * 4px));
+    pointer-events: none;
+    opacity: var(--corner-on);
+    background:
+      var(--c) top left / var(--l) 1px,
+      var(--c) top left / 1px var(--l),
+      var(--c) top right / var(--l) 1px,
+      var(--c) top right / 1px var(--l),
+      var(--c) bottom left / var(--l) 1px,
+      var(--c) bottom left / 1px var(--l),
+      var(--c) bottom right / var(--l) 1px,
+      var(--c) bottom right / 1px var(--l);
+    background-repeat: no-repeat;
+    transition:
+      inset 150ms ease-out,
+      opacity 150ms ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .corner-marks::before {
+      transition: none;
+    }
+  }
+}

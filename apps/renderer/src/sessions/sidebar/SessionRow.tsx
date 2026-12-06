@@ -25,6 +25,7 @@ import { isSnoozed } from "./isSnoozed"
 import { isUnread } from "./isUnread"
 import type { RowRepo } from "./RowRepo"
 import { RowTitle } from "./RowTitle"
+import { rowCornerMarks } from "./rowCornerMarks"
 import { contextKit, dropdownKit } from "./menuKits"
 import { SessionMenuItems } from "./SessionMenuItems"
 import { Spinner } from "@/components/Spinner"
@@ -88,6 +89,7 @@ export function SessionRow({
       data-session-id={session.id}
       {...drag?.props}
       className={cn(
+        rowCornerMarks(selected),
         drag?.dragged && "opacity-50",
         // A line where the dragged chat would land.
         drag?.edge &&
