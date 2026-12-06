@@ -558,6 +558,12 @@ export interface ProviderAdapterEnsureThreadInput {
   readonly forceNewNativeThread?: boolean;
 }
 
+/** One message of the thread's conversation so far, for providers that keep no history of their own. */
+export interface ProviderAdapterConversationMessage {
+  readonly role: "user" | "assistant";
+  readonly text: string;
+}
+
 export interface ProviderAdapterTurnInput {
   readonly appThread: AppThread;
   readonly threadId: ThreadId;
@@ -575,6 +581,11 @@ export interface ProviderAdapterTurnInput {
   readonly inlineContextLength?: number;
   readonly modelSelection: ModelSelection;
   readonly runtimePolicy: ProviderAdapterRuntimePolicy;
+  /**
+   * The thread's earlier messages, oldest first, without this turn's. Set only for sessions that
+   * ask for it with `wantsConversationHistory`.
+   */
+  readonly conversation?: ReadonlyArray<ProviderAdapterConversationMessage>;
 }
 
 export type ProviderAdapterResumeTurnInput = Omit<
@@ -688,6 +699,11 @@ export interface ProviderAdapterSessionRuntime {
    * must keep Waiting.
    */
   readonly backgroundTasksEndWithProcess?: true;
+  /**
+   * Set by providers with no history of their own, such as model APIs: the engine then sends each
+   * turn the thread's conversation so far (`ProviderAdapterTurnInput.conversation`) from its records.
+   */
+  readonly wantsConversationHistory?: true;
   readonly getModelContextWindow?: (
     modelSelection: ModelSelection,
     cwd?: string | null,

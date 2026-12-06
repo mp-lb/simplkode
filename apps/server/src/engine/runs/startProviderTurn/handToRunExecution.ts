@@ -4,6 +4,7 @@ import * as RunExecutionService from "../RunExecutionService.ts";
 import type { TurnStartContext } from "../turnStartContext.ts";
 import type { TurnStartRunControls } from "../turnStartRunControls.ts";
 import type { RunningRecords } from "./buildRunningRecords.ts";
+import type { Conversation } from "./conversationBefore.ts";
 import type { makePrepareHandoffDelivery } from "./prepareHandoffDelivery.ts";
 import type { TurnContext } from "./resolveTurnContext.ts";
 import type { TurnStart } from "./turnStartState.ts";
@@ -23,6 +24,7 @@ export const makeHandToRunExecution = (ctx: TurnStartContext & TurnStartRunContr
     context: TurnContext,
     running: RunningRecords,
     delivery: HandoffDelivery,
+    conversation: Conversation | undefined,
   ) => {
     const { projection, run, providerThread, providerSessionId, message } = turnStart;
     const { checkpointScope, attempt, providerMessage } = turnStart;
@@ -94,6 +96,7 @@ export const makeHandToRunExecution = (ctx: TurnStartContext & TurnStartRunContr
       },
       modelSelection: run.modelSelection,
       runtimePolicy: resolvedRuntimePolicy,
+      ...(conversation === undefined ? {} : { conversation }),
     });
   };
 };

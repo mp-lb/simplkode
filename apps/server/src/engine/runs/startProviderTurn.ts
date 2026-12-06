@@ -13,6 +13,7 @@ import { makeFitResumedThread } from "./startProviderTurn/fitResumedThread.ts";
 import { makeHandToRunExecution } from "./startProviderTurn/handToRunExecution.ts";
 import { makeHandoffContextForThread } from "./startProviderTurn/handoffContextForThread.ts";
 import { makeHasRejectedNativeHistory } from "./startProviderTurn/hasRejectedNativeHistory.ts";
+import { makeLoadConversation } from "./startProviderTurn/loadConversation.ts";
 import { makeLoadFromProvider } from "./startProviderTurn/loadFromProvider.ts";
 import { makeLoadProviderThread } from "./startProviderTurn/loadProviderThread.ts";
 import { makeLoadStartingRun } from "./startProviderTurn/loadStartingRun.ts";
@@ -72,6 +73,7 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
     persistHandoff: makePersistHandoff(ctx),
   });
   const handToRunExecution = makeHandToRunExecution(ctx);
+  const loadConversation = makeLoadConversation(ctx);
 
   const start = Effect.fn("engine.providerTurnStart.start")(function* (
     input: TurnStartInput,
@@ -95,10 +97,12 @@ export const makeStartProviderTurn = (ctx: TurnStartContext & TurnStartRunContro
     if (loaded === undefined) return;
     const context = yield* resolveTurnContext(turnStart, loaded);
     if (context === undefined) return;
+    // Read before the running write, so a failed read fails the start rather than the run.
+    const conversation = yield* loadConversation(turnStart);
     const running = yield* writeRunningTransition(turnStart, loaded, context);
     if (running === undefined) return;
     const delivery = yield* prepareHandoffDelivery(turnStart, loaded, context, running);
-    return handToRunExecution(turnStart, context, running, delivery);
+    return handToRunExecution(turnStart, context, running, delivery, conversation);
   });
 
   const startTurn: ProviderTurnStartServiceShape["start"] = Effect.fn(

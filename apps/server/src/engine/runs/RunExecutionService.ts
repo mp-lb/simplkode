@@ -109,6 +109,8 @@ export interface RunExecutionServiceStartRootRunInput {
   readonly message: ProviderAdapter.ProviderAdapterTurnMessage;
   readonly modelSelection: ModelSelection;
   readonly runtimePolicy: ProviderAdapter.ProviderAdapterRuntimePolicy;
+  /** The thread's earlier messages, for sessions that want them (`wantsConversationHistory`). */
+  readonly conversation?: ReadonlyArray<ProviderAdapter.ProviderAdapterConversationMessage>;
 }
 
 interface RunExecutionServiceShape {

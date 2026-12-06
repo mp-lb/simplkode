@@ -24,6 +24,7 @@ export function providerTurnStart(input: RunExecutionServiceStartRootRunInput) {
     message: input.message,
     modelSelection: input.modelSelection,
     runtimePolicy: input.runtimePolicy,
+    ...(input.conversation === undefined ? {} : { conversation: input.conversation }),
   };
   const compact =
     input.message.attachments.length === 0 &&
