@@ -8,6 +8,11 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { defaultSchedule } from "./defaultSchedule"
 import { ScheduleEditor } from "./ScheduleEditor"
 
@@ -24,22 +29,32 @@ export function ScheduleButton({
   onChange: (schedule: DraftSchedule | null) => void
 }) {
   const [open, setOpen] = useState(false)
+  const label = schedule ? "Edit schedule" : "Schedule"
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        render={
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            aria-label={schedule ? "Edit schedule" : "Schedule"}
-            title={schedule ? "Edit schedule" : "Schedule"}
-            className={cn(schedule && "text-scheduled hover:text-scheduled")}
-          />
-        }
-      >
-        <CalendarClock />
-      </PopoverTrigger>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <PopoverTrigger
+              render={
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  aria-label={label}
+                  className={cn(
+                    schedule && "text-scheduled hover:text-scheduled"
+                  )}
+                />
+              }
+            />
+          }
+        >
+          <CalendarClock />
+        </TooltipTrigger>
+        {/* Below, like the header's other buttons. */}
+        <TooltipContent side="bottom">{label}</TooltipContent>
+      </Tooltip>
       <PopoverContent align="end" className="w-80">
         {/* Remounted on each opening, so it starts from what's saved. */}
         {open ? (
