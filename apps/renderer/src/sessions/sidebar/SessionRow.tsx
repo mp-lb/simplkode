@@ -28,7 +28,7 @@ import { RowTitle } from "./RowTitle"
 import { rowCornerMarks } from "./rowCornerMarks"
 import { contextKit, dropdownKit } from "./menuKits"
 import { SessionMenuItems } from "./SessionMenuItems"
-import { WorkingLoader } from "@/components/WorkingLoader"
+import { WorkingLoader } from "@/components/workingLoader/WorkingLoader"
 import { Spinner } from "@/components/Spinner"
 
 /**
@@ -170,11 +170,7 @@ export function SessionRow({
               {formatWake(labels.snoozedUntil, new Date(now))}
             </span>
           ) : session.status === "running" ? (
-            <WorkingLoader
-              label="Working"
-              loaderKey={session.id}
-              className="mx-0.5"
-            />
+            <WorkingLoader label="Working" className="mx-[3px]" />
           ) : session.status === "failed" ? (
             <CircleX
               aria-label="The last turn failed"
