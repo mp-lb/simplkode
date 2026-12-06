@@ -123,7 +123,7 @@ export async function runKickoff(
     return null
   }
 
-  applyDraftLabels(connection, result.value, input.labels, prepared.repos)
+  applyDraftLabels(connection, result.value, input.labels, prepared)
   update(started(result.value))
 
   return result.value

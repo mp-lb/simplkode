@@ -72,6 +72,13 @@ describe("prepareSessionRepos", () => {
   });
 
   it("cleans up the worktree and its branch when the setup command fails", async () => {
+  it("gives back the repo's tags for the session to start with", async () => {
+    const repo = { ...makeRepo(""), tags: ["web", "api"] };
+    const ready = (await prepare(repo, false)).at(-1);
+    if (ready?._tag !== "ready") throw new Error("not ready");
+    expect(ready.prepared.tags).toEqual(["web", "api"]);
+  });
+
     const repo = makeRepo("echo installing; exit 3");
     const events = await prepare(repo);
 

@@ -21,7 +21,7 @@ import { worktreeStep } from "./worktreeStep.ts";
 const steps = (plan: ReadonlyArray<RepoSetup>) =>
   plan.flatMap(({ worktree, setup }) => [worktree, setup].flatMap((s) => (s ? [s] : [])));
 
-/** The session's repos, its agent's folders and instructions, once every step is done. */
+/** The session's repos, its agent's folders and instructions, and the repos' tags, once every step is done. */
 const prepared = (
   plan: ReadonlyArray<RepoSetup>,
   made: ReadonlyArray<MadeWorktree>,
@@ -40,6 +40,7 @@ const prepared = (
     repos: places.map((place) => ({ id: place.id, worktree: place.worktree?.path ?? null })),
     folders: places.map((place) => place.worktree?.path ?? place.checkout),
     instructions: places.length > 0 ? repoInstructions(places) : "",
+    tags: [...new Set(plan.flatMap(({ repo }) => repo.tags))],
   };
 };
 

@@ -9,14 +9,13 @@ import {
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { DialogFooter } from "@/components/ui/dialog"
-import { Label } from "@/components/ui/label"
 import { useAppSettings } from "../appSettings/useAppSettings"
-import { TagsField } from "../sessions/tags/TagsField"
 import { defaultLocalPath } from "./defaultLocalPath"
 import { LocalPathSummary } from "./LocalPathSummary"
 import { RepoConfigNotice } from "./RepoConfigNotice"
 import { RepoField } from "./RepoField"
 import type { RepoFormValues } from "./RepoFormValues"
+import { RepoTagsField } from "./RepoTagsField"
 import { repoConfigHints } from "./repoConfigHints"
 import { repoFormProblems } from "./repoFormProblems"
 import { RepoTypeField } from "./RepoTypeField"
@@ -219,20 +218,14 @@ export function RepoForm({
           onChange={set("setupCommand")}
         />
       ) : null}
-      <div className="flex flex-col gap-1.5">
-        <Label>Tags</Label>
-        <TagsField
-          autoFocus={false}
-          tags={values.tags}
-          onChange={(tags) => {
-            setFlushed(false)
-            setValues((current) => ({ ...current, tags }))
-          }}
-        />
-        {hints.tagsHint ? (
-          <p className="text-muted-foreground">{hints.tagsHint}</p>
-        ) : null}
-      </div>
+      <RepoTagsField
+        tags={values.tags}
+        hint={hints.tagsHint}
+        onChange={(tags) => {
+          setFlushed(false)
+          setValues((current) => ({ ...current, tags }))
+        }}
+      />
       {flushed ? (
         <p role="status" className="text-muted-foreground">
           Wrote <code>{REPO_CONFIG_RELATIVE_PATH}</code>.

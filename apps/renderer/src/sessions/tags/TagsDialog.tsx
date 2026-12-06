@@ -7,7 +7,7 @@ import {
 import { TagsField } from "./TagsField"
 
 /**
- * Edits a session's tags in a dialog (TagsField); Enter on an empty input
+ * Edits a session's or repo's tags in a dialog (TagsField); Enter on an empty input
  * closes it.
  */
 export function TagsDialog({
