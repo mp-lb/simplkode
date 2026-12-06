@@ -10,7 +10,7 @@ import type { GitEntry } from "./GitEntry"
 import { GitRepoDetails } from "./GitRepoDetails"
 import { GitRowButton } from "./GitRowButton"
 import { GitRowSummary } from "./GitRowSummary"
-import { resultLabel } from "./resultLabel"
+import { resultProblem } from "./resultProblem"
 import { rowAction } from "./rowAction"
 
 const actionLabels = { commit: "Commit", sync: "Sync", publish: "Publish" }
@@ -109,7 +109,7 @@ export function GitListRow({
 
   const { status } = entry
   const action = rowAction(status)
-  const last = result ? resultLabel(result.status) : null
+  const problem = resultProblem(result)
   const Chevron = open ? ChevronDown : ChevronRight
 
   return (
@@ -134,15 +134,8 @@ export function GitListRow({
         </span>
         {/* The state and action aren't part of the hitbox: clicks there would read as acting on them. */}
         <span className="relative flex shrink-0 items-center gap-3">
-          {last ? (
-            <span
-              className={cn(
-                "text-xs",
-                last.bad ? "text-destructive" : "text-muted-foreground"
-              )}
-            >
-              {last.text}
-            </span>
+          {problem ? (
+            <span className="text-xs text-destructive">{problem}</span>
           ) : null}
           <GitRowSummary status={status} />
           {action ? (

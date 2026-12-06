@@ -1,7 +1,6 @@
 import type { GitRepoResult, GitRepoStatus } from "@mp-lb/simplcode-app"
-import { cn } from "@/lib/utils"
 import { changeKind } from "./changeKind"
-import { resultLabel } from "./resultLabel"
+import { resultProblem } from "./resultProblem"
 
 const SHOWN_CHANGES = 50
 
@@ -12,7 +11,7 @@ const splitPath = (path: string) => {
 
 /**
  * A repo's details, under its row while open: where it is and what it
- * tracks, then (past a divider) its changed files and last few commits.
+ * tracks (and why its last action failed, if it did), then (past a divider) its changed files and last few commits.
  */
 export function GitRepoDetails({
   status,
@@ -22,7 +21,7 @@ export function GitRepoDetails({
   result: GitRepoResult | null
 }) {
   const { changes } = status
-  const last = result ? resultLabel(result.status) : null
+  const problem = resultProblem(result)
 
   return (
     <div className="flex flex-col gap-2 pt-1.5 pr-2 pb-3 pl-8 font-mono text-xs">
@@ -49,17 +48,8 @@ export function GitRepoDetails({
         )}
         {status.worktree ? <span>worktree</span> : null}
       </div>
-      {result ? (
-        <p
-          className={cn(
-            "whitespace-pre-wrap",
-            last?.bad
-              ? "text-destructive"
-              : "text-emerald-600 dark:text-emerald-400"
-          )}
-        >
-          {result.message}
-        </p>
+      {problem && result ? (
+        <p className="whitespace-pre-wrap text-destructive">{result.message}</p>
       ) : null}
       <div className="border-t" />
       {status.error ? (
