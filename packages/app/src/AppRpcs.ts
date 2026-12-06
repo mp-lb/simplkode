@@ -366,14 +366,13 @@ export const AppRpcs = RpcGroup.make(
     error: GitCallError,
     stream: true,
   }),
-  /** Commits every change in one of a session's repos, with `message`. */
+  /**
+   * Commits every change in each targeted repo, one at a time, with
+   * `message`; gives each repo's result, in the repos' order.
+   */
   Rpc.make("gitCommit", {
-    payload: {
-      sessionId: SessionId,
-      repoId: RepoId,
-      message: Schema.NonEmptyString,
-    },
-    success: GitRepoResult,
+    payload: { target: GitTarget, message: Schema.NonEmptyString },
+    success: Schema.Array(GitRepoResult),
     error: GitCallError,
   }),
 );

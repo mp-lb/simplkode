@@ -1,9 +1,4 @@
-import {
-  GitCallError,
-  type GitTarget,
-  type RepoId,
-} from "@mp-lb/simplcode-app";
-import type { SessionId } from "@mp-lb/simplcode-sessions";
+import { GitCallError, type GitTarget } from "@mp-lb/simplcode-app";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import type { AppSettingsStore } from "../makeAppSettings.ts";
@@ -68,24 +63,15 @@ export const gitHandlers = (deps: {
         ),
       ),
     gitCommit: ({
-      sessionId,
-      repoId,
+      target,
       message,
     }: {
-      readonly sessionId: SessionId;
-      readonly repoId: RepoId;
+      readonly target: GitTarget;
       readonly message: string;
     }) =>
-      places({ _tag: "session", sessionId, repoIds: [repoId] }).pipe(
-        Effect.flatMap(([place]) =>
-          place
-            ? commitPlace(place, message)
-            : Effect.fail(
-                new GitCallError({
-                  reason: "not_found",
-                  message: "That repo is not part of this chat.",
-                }),
-              ),
+      places(target).pipe(
+        Effect.flatMap((found) =>
+          Effect.forEach(found, (place) => commitPlace(place, message)),
         ),
       ),
   };

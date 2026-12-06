@@ -3,30 +3,18 @@ import { describe, expect, it, vi } from "vitest"
 import { gitPaletteItems } from "./gitPaletteItems"
 
 describe("gitPaletteItems", () => {
-  it("offers only all-repo status and sync without an open chat with repos", () => {
-    const ids = gitPaletteItems({ chat: null, start: () => {} }).map(
-      (i) => i.id
-    )
+  it("offers all repos without an open chat with repos", () => {
+    const ids = gitPaletteItems({ chat: null, open: () => {} }).map((i) => i.id)
 
-    expect(ids).toEqual(["git-status-all", "git-sync-all"])
+    expect(ids).toEqual(["git-all"])
   })
 
-  it("offers status, sync and commit for the open chat, and no commit for all repos", () => {
-    const start = vi.fn()
-    const items = gitPaletteItems({ chat: "s1" as SessionId, start })
+  it("offers the open chat's repos first, opening the dialog on them", () => {
+    const open = vi.fn()
+    const items = gitPaletteItems({ chat: "s1" as SessionId, open })
 
-    expect(items.map((i) => i.id)).toEqual([
-      "git-status-chat",
-      "git-sync-chat",
-      "git-commit-chat",
-      "git-status-all",
-      "git-sync-all",
-    ])
-
-    items.find((i) => i.id === "git-commit-chat")?.run()
-    expect(start).toHaveBeenCalledWith({
-      action: "commit",
-      scope: { _tag: "chat", sessionId: "s1" },
-    })
+    expect(items.map((i) => i.id)).toEqual(["git-chat", "git-all"])
+    items[0]?.run()
+    expect(open).toHaveBeenCalledWith({ _tag: "chat", sessionId: "s1" })
   })
 })

@@ -2,7 +2,7 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { useRef } from "react"
 import { CommandDialog } from "@/components/ui/command"
 import { gitPaletteItems } from "../git/gitPaletteItems"
-import { gitWorkflowAtom } from "../git/gitWorkflowAtom"
+import { gitDialogAtom } from "../git/gitDialogAtom"
 import { useChatRepos } from "../git/useChatRepos"
 import { useGitEnabled } from "../git/useGitEnabled"
 import { commandsAtom } from "../shortcuts/commandsAtom"
@@ -25,7 +25,7 @@ export function CommandPalette() {
   const currentChat = useAtomValue(currentChatAtom)
   const chatHasRepos = useChatRepos(currentChat).length > 0
   const gitEnabled = useGitEnabled()
-  const startGit = useSetAtom(gitWorkflowAtom)
+  const openGit = useSetAtom(gitDialogAtom)
   // Runs once the palette has closed, so its focus handling is done.
   const picked = useRef<(() => void) | null>(null)
 
@@ -34,7 +34,7 @@ export function CommandPalette() {
     ...(gitEnabled
       ? gitPaletteItems({
           chat: chatHasRepos ? currentChat : null,
-          start: startGit,
+          open: openGit,
         })
       : []),
     ...useChatPaletteItems(),

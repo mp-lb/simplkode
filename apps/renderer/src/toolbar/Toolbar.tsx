@@ -7,7 +7,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { DebugDialog } from "../debug/DebugDialog"
-import { GitWorkflowDialog } from "../git/GitWorkflowDialog"
+import { GitDialog } from "../git/GitDialog"
 import { IntegrationsDialog } from "../integrations/IntegrationsDialog"
 import { ReposDialog } from "../repos/ReposDialog"
 import { CommandPalette } from "../palette/CommandPalette"
@@ -78,7 +78,7 @@ export function Toolbar() {
       <AgentStats />
       <UpdatesDialog />
       <CommandPalette />
-      <GitWorkflowDialog />
+      <GitDialog />
       <ShortcutsDialog />
       <ReposDialog />
       <IntegrationsDialog />
