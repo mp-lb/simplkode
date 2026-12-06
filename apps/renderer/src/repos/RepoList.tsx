@@ -1,23 +1,20 @@
 import type { Repo } from "@mp-lb/simplcode-app"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { RepoCard } from "./RepoCard"
+import { Separator } from "@/components/ui/separator"
+import { RepoGrid } from "./RepoGrid"
 
 /**
  * Every repo as a card, each opening its editor on a click and its menu on a
- * right-click, and a button to add one. `searching` says `repos` are search
+ * right-click, and a button to add one. Pinned repos get their own section
+ * above the rest, split by a divider. `searching` says `repos` are search
  * results, for when none match.
  */
 export function RepoList({
   repos,
   searching,
-  onEdit,
   onAdd,
-  onNewWorktree,
-  onShowWorktrees,
-  onPin,
-  onWriteConfig,
-  onDelete,
+  ...actions
 }: {
   repos: ReadonlyArray<Repo>
   searching: boolean
@@ -29,6 +26,8 @@ export function RepoList({
   onWriteConfig: (repo: Repo) => void
   onDelete: (repo: Repo) => void
 }) {
+  const pinned = repos.filter((repo) => repo.pinned)
+  const others = repos.filter((repo) => !repo.pinned)
   return (
     <div className="flex flex-col gap-3">
       {repos.length === 0 ? (
@@ -36,24 +35,15 @@ export function RepoList({
           {searching ? "No repos match." : "No repos yet."}
         </p>
       ) : (
-        <ul
-          aria-label="Repos"
-          className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-3"
-        >
-          {repos.map((repo) => (
-            <li key={repo.id} className="grid">
-              <RepoCard
-                repo={repo}
-                onEdit={() => onEdit(repo)}
-                onNewWorktree={() => onNewWorktree(repo)}
-                onShowWorktrees={() => onShowWorktrees(repo)}
-                onPin={(pinned) => onPin(repo, pinned)}
-                onWriteConfig={() => onWriteConfig(repo)}
-                onDelete={() => onDelete(repo)}
-              />
-            </li>
-          ))}
-        </ul>
+        <>
+          {pinned.length > 0 && (
+            <RepoGrid label="Pinned repos" repos={pinned} {...actions} />
+          )}
+          {pinned.length > 0 && others.length > 0 && <Separator />}
+          {others.length > 0 && (
+            <RepoGrid label="Repos" repos={others} {...actions} />
+          )}
+        </>
       )}
       <Button variant="outline" className="self-start" onClick={onAdd}>
         <Plus />
