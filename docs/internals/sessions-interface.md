@@ -125,6 +125,7 @@ The protocol is an Effect RPC group, `SessionsRpcs`, so the server and every cli
 ## The words
 
 - **Prompt:** text plus uploaded attachment ids.
+- **Provider:** an entry in `providers`. Its `kind` is `"agent"` (a coding agent harness) or `"quick_chat"` (a model answering text with your own API key: no tools, folders or repos, one access level; see [providers/quickchat.md](providers/quickchat.md)).
 - **Model:** `{ provider, model }`, such as `{ provider: "claude", model: "claude-opus-5-5" }`.
 - **Access:** `ask`, `edits`, `auto` or `full`.
 - **Folders:** optional absolute paths the agent works in besides its own folder, such as the chat's repos. Its harness treats them as its workspace.
