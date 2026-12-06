@@ -6,7 +6,7 @@ import type { GitScope } from "./GitScope"
 const item = (id: string, title: string, run: () => void): PaletteItem => ({
   id,
   title,
-  keywords: ["status", "sync", "commit", "push", "pull", "changes"],
+  keywords: [],
   Icon: GitBranch,
   source: "command",
   group: "Git",
@@ -15,20 +15,22 @@ const item = (id: string, title: string, run: () => void): PaletteItem => ({
   run,
 })
 
-/** The palette's ways into the git dialog: the open chat's repos (when it has some), or every repo. */
+/** The palette's two ways into the git dialog: the open chat's repos (when it has some), or every repo. */
 export function gitPaletteItems({
   chat,
   open,
 }: {
-  /** The open chat, when it has repos. */
-  chat: SessionId | null
+  /** The open chat and how many repos it has, when it has some. */
+  chat: { sessionId: SessionId; repoCount: number } | null
   open: (scope: GitScope) => void
 }): ReadonlyArray<PaletteItem> {
   return [
     ...(chat
       ? [
-          item("git-chat", "Git: this chat", () =>
-            open({ _tag: "chat", sessionId: chat })
+          item(
+            "git-chat",
+            `Git: ${chat.repoCount} ${chat.repoCount === 1 ? "repo" : "repos"}`,
+            () => open({ _tag: "chat", sessionId: chat.sessionId })
           ),
         ]
       : []),

@@ -23,7 +23,7 @@ export function CommandPalette() {
   const [open, setOpen] = useAtom(openDialogAtom)
   const scheme = useAtomValue(shortcutSchemeAtom)
   const currentChat = useAtomValue(currentChatAtom)
-  const chatHasRepos = useChatRepos(currentChat).length > 0
+  const chatRepoCount = useChatRepos(currentChat).length
   const gitEnabled = useGitEnabled()
   const openGit = useSetAtom(gitDialogAtom)
   // Runs once the palette has closed, so its focus handling is done.
@@ -33,7 +33,10 @@ export function CommandPalette() {
     ...paletteCommands(useAtomValue(commandsAtom), scheme),
     ...(gitEnabled
       ? gitPaletteItems({
-          chat: chatHasRepos ? currentChat : null,
+          chat:
+            currentChat && chatRepoCount > 0
+              ? { sessionId: currentChat, repoCount: chatRepoCount }
+              : null,
           open: openGit,
         })
       : []),
