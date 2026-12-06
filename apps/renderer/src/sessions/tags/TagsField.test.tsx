@@ -19,7 +19,11 @@ function Field({ onDone }: { onDone?: () => void }) {
 
   return (
     <>
-      <TagsField tags={tags} onChange={setTags} onDone={onDone} />
+      <TagsField
+        tags={tags}
+        onChange={setTags}
+        {...(onDone ? { onDone } : {})}
+      />
       <output>{tags.join(",")}</output>
     </>
   )
