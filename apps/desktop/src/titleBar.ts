@@ -10,12 +10,12 @@ import {
  */
 const HEIGHT = 31;
 
-// The renderer's default --background and --foreground, for until it has
-// loaded and sent its own (see registerTitleBarColors.ts).
+// Roughly the renderer's default --toolbar and --foreground, for until it has
+// loaded and sent its own (see syncTitleBarColors.ts in apps/renderer).
 const overlayColors = () =>
   nativeTheme.shouldUseDarkColors
-    ? { color: "#0c0a09", symbolColor: "#fafaf9" }
-    : { color: "#ffffff", symbolColor: "#1c1917" };
+    ? { color: "#181513", symbolColor: "#fafaf9" }
+    : { color: "#f2edeb", symbolColor: "#1c1917" };
 
 /**
  * No system title bar: the renderer's toolbar takes its place, and the
