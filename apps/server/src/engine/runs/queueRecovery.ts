@@ -8,6 +8,7 @@ import { continuationStartRetryDelayMs } from "../recovery/RestartBackgroundNote
 import { OrchestratorDispatchError } from "../commands/OrchestratorErrors.ts";
 import type { OrchestratorContext } from "../commands/orchestratorContext.ts";
 import type { QueuedRunStart } from "./queuedRunStart.ts";
+import { heldRunsToRelease } from "./heldRunsToRelease.ts";
 
 /**
  * Keeping the queue moving after a run ends or the server restarts: continuation retries, held
@@ -68,8 +69,7 @@ export const makeQueueRecovery = (ctx: OrchestratorContext & QueuedRunStart) => 
     );
   });
 
-  // A hold waits for a person to review what they queued. Nobody reviews messages from agents,
-  // the server or scheduled tasks, so a later completed run releases those unless it was stopped.
+  // A later completed run releases holds unless it was stopped; see heldRunsToRelease.
   const releaseUnattendedHolds = Effect.fn("Orchestrator.releaseUnattendedHolds")(function* (
     threadId: ThreadId,
     completedRunId: RunId,
@@ -87,19 +87,10 @@ export const makeQueueRecovery = (ctx: OrchestratorContext & QueuedRunStart) => 
     );
     // Only the newest run completing shows the thread moved past the hold; a late or
     // bookkeeping update to an older run, overtaken by a failure or Stop, does not.
-    if (
-      latestExecutedRun(projection.runs)?.id !== completedRunId ||
-      projection.turnItems.length > 0
-    )
-      return;
-    const { messages } = projection;
-    const unattended = new Set(
-      messages
-        .filter((message) => message.createdBy !== "user" || message.scheduledTaskId !== undefined)
-        .map((message) => message.id),
-    );
+    const completedRun = latestExecutedRun(projection.runs);
+    if (completedRun?.id !== completedRunId || projection.turnItems.length > 0) return;
     const now = yield* DateTime.now;
-    const released = held.filter((run) => unattended.has(run.userMessageId));
+    const released = heldRunsToRelease(held, projection.messages, completedRun);
     if (released.length === 0) return;
     yield* writeSystemEvents(
       released.map((run) => ({
