@@ -41,6 +41,10 @@ export { OrganizerError } from "./OrganizerError.ts";
 export { mergeRepoConfig } from "./mergeRepoConfig.ts";
 export { PreparedRepos } from "./PreparedRepos.ts";
 export { Repo, RepoContent } from "./Repo.ts";
+export {
+  REPO_DESCRIPTION_MAX_LENGTH,
+  RepoDescription,
+} from "./RepoDescription.ts";
 export { RepoConfigStatus } from "./RepoConfigStatus.ts";
 export { RepoError } from "./RepoError.ts";
 export { REPO_CONFIG_RELATIVE_PATH, RepoFileConfig } from "./RepoFileConfig.ts";

@@ -25,6 +25,7 @@ interface Row {
   readonly localPath: string;
   readonly remote: string | null;
   readonly type: string;
+  readonly description: string;
   readonly tagsJson: string;
   readonly setupCommand: string;
   readonly createdAt: string;
@@ -56,7 +57,7 @@ const readReposFromDb = (dbPath: string): ReadonlyArray<Repo> => {
     const rows = database
       .prepare(
         `SELECT id, slug, local_path AS "localPath", remote,
-           type, tags_json AS "tagsJson", setup_command AS "setupCommand",
+           type, description, tags_json AS "tagsJson", setup_command AS "setupCommand",
            created_at AS "createdAt", updated_at AS "updatedAt"
          FROM app_repos
          ORDER BY lower(slug)`,
@@ -71,6 +72,7 @@ const readReposFromDb = (dbPath: string): ReadonlyArray<Repo> => {
             localPath: row.localPath,
             remote: row.remote,
             type: row.type,
+            description: row.description,
             tags: Schema.decodeUnknownSync(Tags)(row.tagsJson),
             setupCommand: row.setupCommand,
             // Pins stay on this machine and never reach the file.

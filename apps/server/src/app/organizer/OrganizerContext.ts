@@ -8,6 +8,7 @@ export type OrganizerContext = {
   readonly message: string;
   readonly repos: ReadonlyArray<{
     readonly slug: string;
+    readonly description: string;
     readonly tags: ReadonlyArray<string>;
   }>;
   readonly tagsInUse: ReadonlyArray<string>;

@@ -28,6 +28,7 @@ export function formValuesFromInspection(
     slug: tagPattern.test(name) ? name : "",
     localPath,
     remote: "",
+    description: "",
     tags: [],
     setupCommand: "",
   }

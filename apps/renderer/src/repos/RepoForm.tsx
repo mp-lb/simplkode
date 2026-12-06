@@ -1,5 +1,6 @@
 import {
   REPO_CONFIG_RELATIVE_PATH,
+  REPO_DESCRIPTION_MAX_LENGTH,
   repoTypeTraits,
   type Repo,
   type RepoConfigStatus,
@@ -27,6 +28,7 @@ const blank: RepoFormValues = {
   slug: "",
   localPath: "",
   remote: "",
+  description: "",
   tags: [],
   setupCommand: "",
 }
@@ -82,7 +84,7 @@ export function RepoForm({
   const hints = repoConfigHints(fileConfig, values)
 
   const set =
-    (field: "slug" | "localPath" | "remote" | "setupCommand") =>
+    (field: "slug" | "localPath" | "remote" | "description" | "setupCommand") =>
     (value: string) => {
       setFlushed(false)
       setValues((current) => ({ ...current, [field]: value }))
@@ -93,6 +95,7 @@ export function RepoForm({
     localPath: values.localPath.trim(),
     remote: remote ? values.remote.trim() : null,
     type: values.type,
+    description: values.description.trim(),
     tags: values.tags,
     // Setup runs only in worktrees; a type without them keeps none.
     setupCommand: worktrees ? values.setupCommand.trim() : "",
@@ -195,6 +198,16 @@ export function RepoForm({
           onChange={set("remote")}
         />
       ) : null}
+      <RepoField
+        id="repo-description"
+        label="Description"
+        placeholder={hints.descriptionPlaceholder}
+        hint={hints.descriptionHint}
+        maxLength={REPO_DESCRIPTION_MAX_LENGTH}
+        value={values.description}
+        problem={undefined}
+        onChange={set("description")}
+      />
       {worktrees ? (
         <RepoField
           id="repo-setup-command"

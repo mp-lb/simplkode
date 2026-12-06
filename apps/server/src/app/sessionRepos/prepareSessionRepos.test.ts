@@ -24,6 +24,7 @@ const makeRepo = (setupCommand: string): Repo => {
     localPath: checkout,
     remote: "acme/app",
     type: "github",
+    description: "",
     tags: [],
     setupCommand,
     pinned: false,

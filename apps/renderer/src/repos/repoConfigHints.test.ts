@@ -3,7 +3,11 @@ import { repoConfigHints } from "./repoConfigHints"
 
 describe("repoConfigHints", () => {
   it("falls back to default hints when no repo config is loaded", () => {
-    const hints = repoConfigHints(null, { setupCommand: "", tags: [] })
+    const hints = repoConfigHints(null, {
+      description: "",
+      setupCommand: "",
+      tags: [],
+    })
     expect(hints.setupPlaceholder).toBe("pnpm install")
     expect(hints.setupHint).toMatch(/Runs in each new worktree/)
     expect(hints.tagsHint).toBeNull()
@@ -12,7 +16,7 @@ describe("repoConfigHints", () => {
   it("shows when fields inherit from .simplcode/config.yaml", () => {
     const hints = repoConfigHints(
       { setupCommand: "zap task worktree-setup", tags: ["core", "web"] },
-      { setupCommand: "", tags: [] }
+      { description: "", setupCommand: "", tags: [] }
     )
 
     expect(hints.setupPlaceholder).toBe("zap task worktree-setup")
@@ -25,7 +29,7 @@ describe("repoConfigHints", () => {
   it("shows when app values override .simplcode/config.yaml", () => {
     const hints = repoConfigHints(
       { setupCommand: "zap task worktree-setup", tags: ["core"] },
-      { setupCommand: "pnpm install", tags: ["custom"] }
+      { description: "", setupCommand: "pnpm install", tags: ["custom"] }
     )
 
     expect(hints.setupHint).toContain("Overrides .simplcode/config.yaml")

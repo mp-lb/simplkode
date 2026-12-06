@@ -9,6 +9,7 @@ const repo = (slug: string, type: RepoType): Repo => ({
   remote: type === "github" ? `acme/${slug}` : null,
   type,
   tags: [],
+  description: "",
   setupCommand: "pnpm install",
   pinned: false,
   createdAt: "2026-12-01T00:00:00.000Z",

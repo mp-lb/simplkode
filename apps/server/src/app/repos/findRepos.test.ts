@@ -21,6 +21,7 @@ const added = (slug: string, localPath: string): Repo => ({
   remote: `acme/${slug}`,
   type: "github",
   tags: [],
+  description: "",
   setupCommand: "",
   pinned: false,
   createdAt: "2026-12-01T00:00:00.000Z",
@@ -67,6 +68,7 @@ describe("findRepos", () => {
       remote: "acme/https-app",
       type: "github",
       tags: [],
+      description: "",
       setupCommand: "",
     });
     expect(byName["ssh-app"]?.repo?.remote).toBe("acme/ssh-app");
@@ -100,6 +102,7 @@ describe("findRepos", () => {
       remote: null,
       type: "folder",
       tags: [],
+      description: "",
       setupCommand: "",
     });
     expect(byName["app"]?.repo).toEqual({
@@ -108,6 +111,7 @@ describe("findRepos", () => {
       remote: "acme/app",
       type: "github",
       tags: [],
+      description: "",
       setupCommand: "",
     });
   });

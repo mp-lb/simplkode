@@ -52,6 +52,7 @@ const makeRepo = (id: string, slug: string, localPath: string): Repo => ({
   localPath,
   remote: null,
   tags: [],
+  description: "",
   setupCommand: "",
   pinned: false,
   createdAt: "2026-01-01T00:00:00.000Z" as Repo["createdAt"],

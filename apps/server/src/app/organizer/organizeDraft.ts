@@ -79,7 +79,11 @@ export const organizeDraft = (
     const prompt = buildOrganizerPrompt({
           instructions: organizerInstructions,
           message: input.text,
-          repos: repos.map((repo) => ({ slug: repo.slug, tags: repo.tags })),
+          repos: repos.map((repo) => ({
+            slug: repo.slug,
+            description: repo.description,
+            tags: repo.tags,
+          })),
           tagsInUse,
           recent,
           providers: providers.map((provider) => ({

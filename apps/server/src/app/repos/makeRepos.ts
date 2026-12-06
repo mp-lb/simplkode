@@ -17,6 +17,7 @@ type Row = {
   readonly localPath: string;
   readonly remote: string | null;
   readonly type: string;
+  readonly description: string;
   readonly tagsJson: string;
   readonly setupCommand: string;
   readonly pinned: number;
@@ -37,7 +38,7 @@ export const makeRepos = Effect.gen(function* () {
 
   const rows = yield* sql<Row>`
     SELECT id, slug, local_path AS "localPath", remote,
-      type, tags_json AS "tagsJson", setup_command AS "setupCommand",
+      type, description, tags_json AS "tagsJson", setup_command AS "setupCommand",
       pinned, created_at AS "createdAt", updated_at AS "updatedAt"
     FROM app_repos
   `;
@@ -51,6 +52,7 @@ export const makeRepos = Effect.gen(function* () {
             localPath: row.localPath,
             remote: row.remote,
             type: row.type,
+            description: row.description,
             tags: Schema.decodeUnknownSync(Tags)(row.tagsJson),
             setupCommand: row.setupCommand,
             pinned: row.pinned !== 0,
@@ -101,7 +103,7 @@ export const makeRepos = Effect.gen(function* () {
     Effect.gen(function* () {
       yield* Effect.orDie(sql`
         INSERT INTO app_repos (
-          id, slug, local_path, remote, type, tags_json, setup_command,
+          id, slug, local_path, remote, type, description, tags_json, setup_command,
           pinned, created_at, updated_at
         ) VALUES (
           ${repo.id},
@@ -109,6 +111,7 @@ export const makeRepos = Effect.gen(function* () {
           ${repo.localPath},
           ${repo.remote},
           ${repo.type},
+          ${repo.description},
           ${Schema.encodeSync(Tags)(repo.tags)},
           ${repo.setupCommand},
           ${repo.pinned ? 1 : 0},
@@ -120,6 +123,7 @@ export const makeRepos = Effect.gen(function* () {
           local_path = excluded.local_path,
           remote = excluded.remote,
           type = excluded.type,
+          description = excluded.description,
           tags_json = excluded.tags_json,
           setup_command = excluded.setup_command,
           pinned = excluded.pinned,

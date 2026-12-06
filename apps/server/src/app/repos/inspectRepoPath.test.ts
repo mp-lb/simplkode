@@ -14,6 +14,7 @@ const added = (slug: string, localPath: string): Repo => ({
   remote: null,
   type: "folder",
   tags: [],
+  description: "",
   setupCommand: "",
   pinned: false,
   createdAt: "2026-12-01T00:00:00.000Z",
@@ -45,6 +46,7 @@ describe("inspectRepoPath", () => {
       remote: "acme/app",
       type: "github",
       tags: [],
+      description: "",
       setupCommand: "",
     });
     expect(inspected.config).toEqual({

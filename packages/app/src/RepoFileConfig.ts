@@ -1,4 +1,5 @@
 import * as Schema from "effect/Schema";
+import { RepoDescription } from "./RepoDescription.ts";
 import { RepoSlug } from "./RepoSlug.ts";
 import { RepoType } from "./RepoType.ts";
 import { Tag } from "./Tag.ts";
@@ -14,6 +15,7 @@ export const RepoFileConfig = Schema.Struct({
   slug: Schema.optional(RepoSlug),
   type: Schema.optional(RepoType),
   remote: Schema.optional(Schema.NullOr(Schema.NonEmptyString)),
+  description: Schema.optional(RepoDescription),
   tags: Schema.optional(Schema.Array(Tag)),
   setupCommand: Schema.optional(Schema.String),
 });

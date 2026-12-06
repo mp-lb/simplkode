@@ -6,10 +6,13 @@ Each repository can define its own Simplcode settings in `<repo>/.simplcode/conf
 
 Defined by `RepoFileConfig` in `packages/app/src/RepoFileConfig.ts`. Every field is optional; `localPath` is machine-specific and never stored in the file.
 
+`description` is one sentence on what the repo is (up to 200 characters, `REPO_DESCRIPTION_MAX_LENGTH`). It's optional; preparation lists it next to the repo's slug so it can tell which repos a new chat needs.
+
 ```yaml
 slug: simplcode
 type: github
 remote: mp-lb/simplcode
+description: The Simplcode desktop app, its server and landing page
 tags:
   - desktop
 setupCommand: zap task worktree-setup
@@ -17,10 +20,10 @@ setupCommand: zap task worktree-setup
 
 ## Precedence and reads
 
-- **App settings override repo settings.** Merging (`mergeRepoConfig` in `packages/app/src/mergeRepoConfig.ts`) uses non-empty app values first and falls back to `.simplcode/config.yaml` when app fields are empty/unset (`setupCommand: ""`, `tags: []`, `remote: null`).
+- **App settings override repo settings.** Merging (`mergeRepoConfig` in `packages/app/src/mergeRepoConfig.ts`) uses non-empty app values first and falls back to `.simplcode/config.yaml` when app fields are empty/unset (`description: ""`, `setupCommand: ""`, `tags: []`, `remote: null`).
 - **On-demand reads, no file watcher.** The live `repos` list stays backed by SQLite so it does not jitter on disk edits. Whenever the server actually acts on repo settings — `prepareSessionRepos`, `organizeDraft`, `worktreeHandlers`, and `findRepos` — it reads `<localPath>/.simplcode/config.yaml` fresh off disk (`readRepoConfig` / `resolveRepo`).
 - **Invalid files fail safe.** A missing file returns `missing`; malformed YAML or schema mismatches return `invalid` and are logged as a warning without breaking repo operations.
-- **Discovery (`findRepos`).** Folders with `.simplcode/config.yaml` are inspected for `slug`, `type` (including `folder`), and `remote`. `tags` and `setupCommand` are left empty in the app database on add so `.simplcode/config.yaml` stays the live source of truth until overridden in the app.
+- **Discovery (`findRepos`).** Folders with `.simplcode/config.yaml` are inspected for `slug`, `type` (including `folder`), and `remote`. `description`, `tags` and `setupCommand` are left empty in the app database on add so `.simplcode/config.yaml` stays the live source of truth until overridden in the app.
 
 ## UI and flushing
 

@@ -1,4 +1,10 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -24,6 +30,7 @@ const makeRepo = (localPath: string, overrides?: Partial<Repo>): Repo => ({
   remote: "acme/app",
   type: "github",
   tags: [],
+  description: "",
   setupCommand: "",
   pinned: false,
   createdAt: "2026-12-01T00:00:00.000Z",
@@ -127,6 +134,38 @@ describe("mergeRepoConfig", () => {
   });
 });
 
+describe("repo descriptions", () => {
+  it("falls back to the file's description and lets the app's override it", () => {
+    const dir = makeTempDir();
+    const fileConfig = { description: "The marketing site" };
+
+    expect(mergeRepoConfig(makeRepo(dir), fileConfig).description).toBe(
+      "The marketing site",
+    );
+    expect(
+      mergeRepoConfig(makeRepo(dir, { description: "The app" }), fileConfig)
+        .description,
+    ).toBe("The app");
+  });
+
+  it("writes a description to the file only when there is one", () => {
+    const base = {
+      slug: "app",
+      type: "github" as const,
+      remote: "acme/app",
+      tags: [],
+      setupCommand: "",
+    };
+
+    expect(toRepoFileConfig({ ...base, description: "  " })).not.toHaveProperty(
+      "description",
+    );
+    expect(
+      toRepoFileConfig({ ...base, description: " The app " }).description,
+    ).toBe("The app");
+  });
+});
+
 describe("writeRepoConfig and flushRepoConfig", () => {
   it("writes clean yaml omitting empty fields and preserves existing file settings on flush", async () => {
     const dir = makeTempDir();
@@ -134,6 +173,7 @@ describe("writeRepoConfig and flushRepoConfig", () => {
       slug: "simplcode",
       remote: "mp-lb/simplcode",
       tags: [],
+      description: "",
       setupCommand: "",
     });
 
@@ -164,6 +204,7 @@ describe("writeRepoConfig and flushRepoConfig", () => {
         type: "folder",
         remote: null,
         tags: [],
+        description: "",
         setupCommand: "pnpm install",
       }),
     ).toEqual({

@@ -11,13 +11,14 @@ const repo = (slug: string): Repo => ({
   remote: `acme/${slug}`,
   type: "github",
   tags: [],
+  description: "",
   setupCommand: "",
   pinned: false,
   createdAt: "2026-12-01T00:00:00.000Z",
   updatedAt: "2026-12-01T00:00:00.000Z",
 });
 
-const berth = repo("berth");
+const berth = { ...repo("berth"), description: "Agentic work management" };
 const forum = repo("forum");
 
 const session = (id: string, title: string, createdAt: string) =>
@@ -78,6 +79,7 @@ describe("organizeDraft", () => {
     });
     expect(prompts[0]).toContain("Be playful.");
     expect(prompts[0]).toContain("- fix login | tags: Bugfix | repos: berth");
+    expect(prompts[0]).toContain("- berth: Agentic work management\n- forum\n");
     expect(prompts[0]).toContain("fix the login page in berth");
   });
 

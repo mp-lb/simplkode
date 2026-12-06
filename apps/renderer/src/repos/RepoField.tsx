@@ -13,6 +13,7 @@ export function RepoField({
   problem,
   hint,
   autoFocus,
+  maxLength,
   onChange,
 }: {
   id: string
@@ -22,6 +23,7 @@ export function RepoField({
   problem: string | undefined
   hint?: string
   autoFocus?: boolean
+  maxLength?: number
   onChange: (value: string) => void
 }) {
   return (
@@ -30,6 +32,7 @@ export function RepoField({
       <Input
         id={id}
         autoFocus={autoFocus}
+        maxLength={maxLength}
         placeholder={placeholder}
         value={value}
         aria-invalid={problem !== undefined}

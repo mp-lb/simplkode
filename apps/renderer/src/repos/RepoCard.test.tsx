@@ -11,6 +11,7 @@ const repo = {
   remote: "acme/app",
   type: "github",
   tags: [],
+  description: "",
   setupCommand: "",
 } as unknown as Repo
 

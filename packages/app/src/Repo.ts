@@ -1,5 +1,6 @@
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
+import { RepoDescription } from "./RepoDescription.ts";
 import { RepoId } from "./RepoId.ts";
 import { RepoSlug } from "./RepoSlug.ts";
 import { RepoType } from "./RepoType.ts";
@@ -21,6 +22,13 @@ export const RepoContent = Schema.Struct({
   /** How and where its code is stored; `github` when left out. */
   type: RepoType.pipe(
     Schema.withDecodingDefault(Effect.succeed("github" as const)),
+  ),
+  /**
+   * What it is, in about a sentence, for preparation to pick repos by;
+   * empty for none. Left out, it's empty.
+   */
+  description: RepoDescription.pipe(
+    Schema.withDecodingDefault(Effect.succeed("")),
   ),
   /** The user's tags for it, in the order added, following the same rules as a session's. */
   tags: Schema.Array(Tag),

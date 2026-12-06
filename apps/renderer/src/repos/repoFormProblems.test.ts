@@ -9,6 +9,7 @@ const values: RepoFormValues = {
   localPath: "~/Work/app",
   remote: "acme/app",
   tags: [],
+  description: "",
   setupCommand: "",
 }
 
@@ -35,6 +36,7 @@ describe("repoFormProblems", () => {
             localPath: "",
             remote: "",
             tags: [],
+            description: "",
             setupCommand: "",
           },
           null,

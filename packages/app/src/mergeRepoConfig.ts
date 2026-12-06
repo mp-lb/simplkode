@@ -21,6 +21,11 @@ export function mergeRepoConfig(
         ? (fileConfig.remote ?? null)
         : null;
 
+  const description =
+    repo.description.trim() !== ""
+      ? repo.description
+      : (fileConfig.description?.trim() ?? "");
+
   const tags =
     repo.tags.length > 0
       ? repo.tags
@@ -38,6 +43,7 @@ export function mergeRepoConfig(
   return {
     ...repo,
     remote,
+    description,
     tags,
     setupCommand,
   };

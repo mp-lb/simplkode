@@ -11,6 +11,7 @@ describe("formValuesFromInspection", () => {
           remote: null,
           type: "folder",
           tags: [],
+          description: "",
           setupCommand: "",
         },
         problem: null,
@@ -22,6 +23,7 @@ describe("formValuesFromInspection", () => {
       remote: "",
       type: "folder",
       tags: [],
+      description: "",
       setupCommand: "",
     })
   })

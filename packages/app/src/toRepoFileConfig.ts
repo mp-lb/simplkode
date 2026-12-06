@@ -7,9 +7,13 @@ import { repoTypeTraits } from "./repoTypeTraits.ts";
  * `<repo>/.simplcode/config.yaml`, omitting empty or inapplicable fields.
  */
 export function toRepoFileConfig(
-  repo: Pick<RepoContent, "slug" | "type" | "remote" | "tags" | "setupCommand">,
+  repo: Pick<
+    RepoContent,
+    "slug" | "type" | "remote" | "description" | "tags" | "setupCommand"
+  >,
 ): RepoFileConfig {
   const traits = repoTypeTraits[repo.type];
+  const description = repo.description.trim();
   const tags = [...new Set(repo.tags)];
   const setupCommand = traits.worktrees ? repo.setupCommand.trim() : "";
 
@@ -17,6 +21,7 @@ export function toRepoFileConfig(
     slug: repo.slug,
     type: repo.type,
     ...(traits.remote && repo.remote !== null ? { remote: repo.remote } : {}),
+    ...(description !== "" ? { description } : {}),
     ...(tags.length > 0 ? { tags } : {}),
     ...(setupCommand !== "" ? { setupCommand } : {}),
   };

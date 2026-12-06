@@ -233,6 +233,7 @@ describe("create_draft MCP tool", () => {
             remote: "mp-lb/simplcode",
             type: "github",
             tags: [],
+            description: "",
             setupCommand: "",
           });
           yield* stores.pinnedTags.set(["BugFix"]);
@@ -352,6 +353,7 @@ describe("create_draft MCP tool", () => {
             remote: "mp-lb/simplcode",
             type: "github",
             tags: [],
+            description: "",
             setupCommand: "",
           });
 
