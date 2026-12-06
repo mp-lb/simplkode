@@ -34,6 +34,7 @@ describe("runProgram", () => {
         runProgram(process.execPath, [], { cwd: "/simplcode/no/such/folder" }),
       ),
     );
+
     expect(result).toMatchObject({
       _tag: "Failure",
       failure: {
