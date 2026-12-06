@@ -66,6 +66,14 @@ export const shortcuts = {
     area: "app",
     bindings: { pro: { keys: "mod+comma" }, simple: { keys: "mod+comma" } },
   },
+  toggleQuickChats: {
+    description: "Toggle quick chats",
+    area: "app",
+    bindings: {
+      pro: { keys: "mod+shift+o" },
+      simple: { keys: "mod+shift+o" },
+    },
+  },
   nextChat: {
     description: "Next chat",
     area: "chats",

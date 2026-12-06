@@ -1,5 +1,13 @@
-import { useSetAtom } from "jotai"
-import { Blocks, FolderGit2, Keyboard, Settings } from "lucide-react"
+import { useAtomValue, useSetAtom } from "jotai"
+import {
+  Blocks,
+  FolderGit2,
+  Keyboard,
+  MessageCircle,
+  Settings,
+} from "lucide-react"
+import { appScreenAtom } from "../appScreen/appScreenAtom"
+import { useToggleQuickChats } from "../quickChats/useToggleQuickChats"
 import { Button } from "@/components/ui/button"
 import {
   Tooltip,
@@ -19,7 +27,6 @@ import { DevBadge } from "./DevBadge"
 import { MachineStats } from "./MachineStats"
 import { NewChatButton } from "./NewChatButton"
 import { openDialogAtom } from "./openDialogAtom"
-import { ScreenSwitch } from "./ScreenSwitch"
 import { SearchButton } from "./SearchButton"
 import { SettingsDialog } from "../settings/SettingsDialog"
 import { ToolbarOverflowMenu } from "./ToolbarOverflowMenu"
@@ -34,6 +41,8 @@ import { SetupWizardDialog } from "../wizard/SetupWizardDialog"
  */
 export function Toolbar() {
   const setOpenDialog = useSetAtom(openDialogAtom)
+  const quickChatsShown = useAtomValue(appScreenAtom) === "quickChats"
+  const toggleQuickChats = useToggleQuickChats()
 
   return (
     <header
@@ -46,7 +55,6 @@ export function Toolbar() {
     >
       <DevBadge />
       <NewChatButton />
-      <ScreenSwitch />
       <SearchButton />
       <UpdateReadyButton />
       <ToolbarButton
@@ -55,6 +63,16 @@ export function Toolbar() {
         onClick={() => setOpenDialog("shortcuts")}
       >
         <Keyboard />
+      </ToolbarButton>
+      {/* Tucked in with the icon buttons, so agents keep the spotlight. */}
+      <ToolbarButton
+        label={quickChatsShown ? "Back to agents" : "Quick chats"}
+        hint={quickChatsShown ? null : "Ask any model a quick question"}
+        shortcut="toggleQuickChats"
+        pressed={quickChatsShown}
+        onClick={toggleQuickChats}
+      >
+        <MessageCircle />
       </ToolbarButton>
       <ToolbarButton
         label="Repos"
@@ -95,12 +113,18 @@ export function Toolbar() {
 
 function ToolbarButton({
   label,
+  hint = null,
   shortcut,
+  pressed,
   onClick,
   children,
 }: {
   label: string
+  /** A line under the label in the tooltip, saying what it's for. */
+  hint?: string | null
   shortcut?: ShortcutId
+  /** For a toggle: whether it's on. */
+  pressed?: boolean
   onClick: () => void
   children: React.ReactNode
 }) {
@@ -112,8 +136,9 @@ function ToolbarButton({
         render={
           <Button
             size="icon-sm"
-            variant="ghost"
+            variant={pressed ? "secondary" : "ghost"}
             aria-label={label}
+            aria-pressed={pressed}
             onClick={onClick}
             className="[-webkit-app-region:no-drag]"
           />
@@ -124,6 +149,7 @@ function ToolbarButton({
       <TooltipContent>
         {label}
         {keys ? <span className="text-muted-foreground"> {keys}</span> : null}
+        {hint ? <p className="text-muted-foreground">{hint}</p> : null}
       </TooltipContent>
     </Tooltip>
   )

@@ -48,6 +48,6 @@ Failures are `QuickChatError`s: `not_found`, `no_key`, `invalid_key` or `failed`
 
 ## In the app
 
-The toolbar switches the window between **Agents** and **Quick chats** (`appScreenAtom`). Both screens stay mounted, so switching keeps each one's place; the agents screen's chat shortcuts stand down while it's hidden. "New chat" (and its shortcut) starts a new one of whichever kind is showing.
+Agents are the heart of the app, so quick chats stay out of their way: no tabs, just an icon toggle among the toolbar's icon buttons, whose tooltip says what it's for ("Quick chats: ask any model a quick question"). It's also in the command palette and the shortcuts list as **Toggle quick chats** (`mod+shift+o`). The toggle switches the window between agents and quick chats (`appScreenAtom`). Both screens stay mounted, so switching keeps each one's place; the agents screen's chat shortcuts stand down while it's hidden. "New chat" (and its shortcut) starts a new one of whichever kind is showing.
 
 The quick chat screen (`apps/renderer/src/quickChats/`) has its own sidebar, a simple feed (questions and Markdown answers, each with its time and copy; an answer also shows the model that gave it) and its own composer. What both kinds of chat share lives in `apps/renderer/src/chat/`: the transcript scroller (scroll follow, remembered places, the chat width setting), the footer, the composer's frame, text box and Stop/Send button, and message Markdown, timestamps and copying. The model picker's popover (`ModelPickerPopover`) is shared too.
