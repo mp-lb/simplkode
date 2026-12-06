@@ -14,6 +14,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@mp-lb/simplcode-system": "workspace:*",
     "effect": "4.1.5"
   },
   "devDependencies": {

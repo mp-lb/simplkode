@@ -12,5 +12,7 @@ export { openTerminal } from "./openTerminal.ts";
 export { openUrl } from "./openUrl.ts";
 export { perPlatform } from "./perPlatform.ts";
 export type { Platform } from "./Platform.ts";
+export type { ProgramResult } from "./ProgramResult.ts";
+export { runProgram, type RunProgramOptions } from "./runProgram.ts";
 export { runShellCommand } from "./runShellCommand.ts";
 export { SystemError } from "./SystemError.ts";
