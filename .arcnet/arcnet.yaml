@@ -2,6 +2,27 @@ version: 1
 project: simplcode
 repository: mp-lb/simplcode
 environment: mp-lb
+foundation:
+  repository: mp-lb/arcnet-base
+  projectId: arcnet-simplcode
+  stateBucket: arcnet-simplcode-terraform-state
+  statePrefix: terraform/state/simplcode
+identity:
+  workloadIdentityProvider: projects/74607330441/locations/global/workloadIdentityPools/github/providers/github-actions
+  serviceAccount: arc-deploy@arcnet-simplcode.iam.gserviceaccount.com
+# Remote control's relay. One instance: it joins each person's computer and
+# phones in memory, so they must reach the same one.
+services:
+  relay:
+    module: cloud-run-web
+    domain: relay.simplcode.mp-lb.dev
+    dns-zone: mp-lb.dev
+    dockerfile: .arcnet/relay.Dockerfile
+    params:
+      min-instances: 0
+      max-instances: 1
+      concurrency: 1000
+      cpu-idle: true
 variables:
   store: mp-lb/mp-lb
   paths:
@@ -15,6 +36,21 @@ vercel:
       mode: new
       projectName: arcnet.simplcode.landing-page
       root: apps/landing-page
+    # Remote control's phone page: the renderer built from phone.html.
+    phone:
+      domain: remote.simplcode.mp-lb.dev
+      mode: new
+      projectName: arcnet.simplcode.phone
+      root: apps/renderer
+      framework: static
+      build: [pnpm, --filter, "@mp-lb/simplcode-renderer", phone:build]
+      output: apps/renderer/dist-phone
+      outputConfig:
+        version: 3
+        routes:
+          - handle: filesystem
+          - src: /.*
+            dest: /index.html
 secrets:
   sources:
     - key: ARCNET_STANDARD_SECRETS_KEY

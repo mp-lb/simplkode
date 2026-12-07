@@ -1,4 +1,4 @@
-name: Deploy ArcNet static sites
+name: Deploy ArcNet project and sites
 on:
   push:
     branches: [main]
@@ -6,14 +6,20 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: arcnet-vercel-production
+  group: arcnet-production
   cancel-in-progress: false
 jobs:
   configuration:
     runs-on: blacksmith-4vcpu-ubuntu-2404
+    outputs:
+      provider: ${{ steps.config.outputs.provider }}
+      account: ${{ steps.config.outputs.account }}
+      registry: ${{ steps.config.outputs.registry }}
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v5
+        with:
+          package_json_file: package.json
       - uses: actions/setup-node@v5
         with:
           node-version-file: .node-version
@@ -26,18 +32,44 @@ jobs:
   deploy:
     needs: configuration
     if: github.ref == 'refs/heads/main'
-    environment: arcnet-production
     runs-on: blacksmith-4vcpu-ubuntu-2404
-    timeout-minutes: 30
+    timeout-minutes: 45
+    environment: arcnet-production
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v5
+        with:
+          package_json_file: package.json
       - uses: actions/setup-node@v5
         with:
           node-version-file: .node-version
       - run: pnpm install --frozen-lockfile
-      - name: Deploy referenced static sites
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ needs.configuration.outputs.provider }}
+          service_account: ${{ needs.configuration.outputs.account }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - run: gcloud auth configure-docker "$REGISTRY" --quiet
+        env:
+          REGISTRY: ${{ needs.configuration.outputs.registry }}
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.15.6
+          terraform_wrapper: false
+      - name: Deploy selected services
         run: pnpm exec arcnet deploy
         env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          VERCEL_API_TOKEN: ${{ secrets.VERCEL_API_TOKEN }}
+          UPSTASH_EMAIL: ${{ secrets.UPSTASH_EMAIL }}
+          UPSTASH_API_KEY: ${{ secrets.UPSTASH_API_KEY }}
+          MONGODB_ATLAS_PUBLIC_KEY: ${{ secrets.MONGODB_ATLAS_PUBLIC_KEY }}
+          MONGODB_ATLAS_PRIVATE_KEY: ${{ secrets.MONGODB_ATLAS_PRIVATE_KEY }}
+          ARC_AWS_ACCESS_KEY_ID: ${{ secrets.ARC_AWS_ACCESS_KEY_ID }}
+          ARC_AWS_SECRET_ACCESS_KEY: ${{ secrets.ARC_AWS_SECRET_ACCESS_KEY }}
+          ARCNET_ENV_JSON: ${{ secrets.ARCNET_ENV_JSON }}
           ARCNET_STANDARD_SECRETS_KEY: ${{ secrets.ARCNET_STANDARD_SECRETS_KEY }}
           ARCNET_PROJECT_SECRETS_KEY: ${{ secrets.ARCNET_PROJECT_SECRETS_KEY }}
