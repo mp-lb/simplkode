@@ -7,7 +7,9 @@ import { cn } from "@/lib/utils"
  * the organizer's suggestion, which may still change; typing makes it the
  * user's. A sparkle pulses while the organizer is catching up. While
  * `missing` (kicking off without one), its placeholder asks for it. It
- * names an agent, or a quick chat (a "chat").
+ * names an agent, or a quick chat (a "chat"). An agent's placeholder reads
+ * "Untitled agent", since preparation names it; a quick chat isn't
+ * prepared, so its placeholder asks for a name.
  */
 export function DraftLabelField({
   label,
@@ -33,7 +35,11 @@ export function DraftLabelField({
         aria-label="Label"
         aria-invalid={missing}
         placeholder={
-          missing ? `Give this ${noun} a label` : `Name this ${noun}`
+          missing
+            ? `Give this ${noun} a label`
+            : noun === "agent"
+              ? "Untitled agent"
+              : "Name this chat"
         }
         value={label ?? ""}
         className={cn(
