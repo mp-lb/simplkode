@@ -22,27 +22,27 @@ Each session can carry three labels:
 
 Snoozed, archived and pinned are exclusive: snoozing unarchives and unpins a session, archiving wakes and unpins it, and pinning wakes and unarchives it. Replying to a session clears a snooze or an archive, which brings it back to idle (or keeps it pinned). Tags and repos are independent of all three, and none of them changes a session's tags or repos.
 
-| Call            | What it does                                                                        |
-| --------------- | ----------------------------------------------------------------------------------- |
-| `labels`        | A live list of every session's labels. Unlabelled sessions are left out.            |
-| `snooze`        | Snoozes a session until a time, or wakes it with null.                              |
-| `archive`       | Archives or unarchives a session; archiving starts a job cleaning up its worktrees. |
-| `jobs`          | A live list of the [background jobs](#background-jobs) under way or stuck.          |
-| `retryJob`      | Tries a stuck job again; `force` makes a worktree cleanup discard changes.          |
-| `dismissJob`    | Gives up on a job, leaving what it couldn't do as it is.                            |
-| `deleteArchivedChats` | Starts a job deleting every archived chat that isn't cleaning up.             |
-| `markRead`      | Marks a session read (now) or unread.                                               |
-| `renameTag`     | Renames a tag on every session and among the pinned tags, merging duplicates.       |
-| `deleteTag`     | Removes a tag from every session and from the pinned tags.                          |
-| `pinnedTags`    | A live list of the pinned tags, in order.                                           |
-| `setPinnedTags` | Replaces the pinned tags, in order, dropping duplicates (at most 9).                |
-| `setNotes`      | Replaces a session's notes (up to 500 characters).                                  |
-| `pin`           | Pins or unpins a session.                                                           |
-| `movePin`       | Moves a pinned session to a position among the pinned.                              |
-| `setTags`       | Replaces a session's tags, dropping duplicates.                                     |
-| `setRepos`      | Replaces the repos a session works on; a repo listed twice keeps its first entry.   |
-| `recordImport`  | Records where an imported session came from; archives earlier imports of it.        |
-| `t3Chats`       | T3 Code's importable chats (see [Importing from T3 Code](#importing-from-t3-code)). |
+| Call                  | What it does                                                                        |
+| --------------------- | ----------------------------------------------------------------------------------- |
+| `labels`              | A live list of every session's labels. Unlabelled sessions are left out.            |
+| `snooze`              | Snoozes a session until a time, or wakes it with null.                              |
+| `archive`             | Archives or unarchives a session; archiving starts a job cleaning up its worktrees. |
+| `jobs`                | A live list of the [background jobs](#background-jobs) under way or stuck.          |
+| `retryJob`            | Tries a stuck job again; `force` makes a worktree cleanup discard changes.          |
+| `dismissJob`          | Gives up on a job, leaving what it couldn't do as it is.                            |
+| `deleteArchivedChats` | Starts a job deleting every archived chat that isn't cleaning up.                   |
+| `markRead`            | Marks a session read (now) or unread.                                               |
+| `renameTag`           | Renames a tag on every session and among the pinned tags, merging duplicates.       |
+| `deleteTag`           | Removes a tag from every session and from the pinned tags.                          |
+| `pinnedTags`          | A live list of the pinned tags, in order.                                           |
+| `setPinnedTags`       | Replaces the pinned tags, in order, dropping duplicates (at most 9).                |
+| `setNotes`            | Replaces a session's notes (up to 500 characters).                                  |
+| `pin`                 | Pins or unpins a session.                                                           |
+| `movePin`             | Moves a pinned session to a position among the pinned.                              |
+| `setTags`             | Replaces a session's tags, dropping duplicates.                                     |
+| `setRepos`            | Replaces the repos a session works on; a repo listed twice keeps its first entry.   |
+| `recordImport`        | Records where an imported session came from; archives earlier imports of it.        |
+| `t3Chats`             | T3 Code's importable chats (see [Importing from T3 Code](#importing-from-t3-code)). |
 
 A session with no labels and no tags has no row in `app_session_labels`. Import records live in `app_session_imports`.
 
@@ -77,7 +77,7 @@ A draft is a message not sent yet: a new chat's first prompt (`sessionId` null) 
 - A new chat becomes a draft on its first edit (typing, attaching, picking a model or access level, or giving it tags, notes or a pin) and is listed under Drafts in the sidebar, newest first; sending it starts the chat and deletes the draft. Its id is `draft:<uuid>`.
 - A new chat's heading is its label, edited in place, with buttons for its notes and pin and its notes below (`drafts/DraftHeader.tsx`, using the same `notes/NotesRow.tsx` as a session). Under it are two sections, **Repos** then **Tags** (`repos/DraftRepos.tsx`, `tags/DraftTags.tsx`), each with its items as chips (each with a × to remove it), an empty state ("No repos", "No tags") and a button to add one (**Add tag** opens the same `tags/TagsDialog.tsx` as a session). Once its session starts, the client gives it its labels (`setTags`, `setNotes`, `pin`, `setRepos`). The server makes label changes one at a time, so these calls, sent together, all stick.
 - What the organizer picked (label, repo and tag chips, the worktrees toggle) is greyed, with dashed chips, while it may still change. Editing a field (typing in the label, adding or removing a chip, toggling worktrees) makes it the user's: it's shown normally and the organizer leaves it alone from then on.
-- While the sidebar filters by tag, a new chat suggests those tags as one dashed chip: one click adds them all, and each can then be removed. It's always opt-in.
+- While the sidebar filters unambiguously by tag or repo (a single included chip, or **All of them** match mode), a fresh new chat inherits those repos and tags as user-set so it stays in the current view (`draftSetup/inheritedFilterSetup.ts`); multi-select **Any** filters and exclusions stay opt-in via the pickers.
 - A chat's reply box keeps what's typed as its reply draft (`reply:<session id>`), so switching chats loses nothing; a pencil marks chats with one.
 - Edits save after a short pause, and at once when the composer goes (`drafts/useSaveDraft.ts`). Attachments are saved once uploaded; the sessions interface keeps prepared uploads across restarts (`session_uploads`), so a draft's attachments can still be sent.
 
@@ -142,11 +142,11 @@ The app keeps a list of the user's code repositories (`Repo` in `packages/app`, 
 
 The schema only checks the shape. Saving applies the business rules and fails with a `RepoError`: `slug_taken` when another repo has the slug, and `remote_mismatch` when the remote doesn't fit the type (the repo type's `remoteProblem`; a `github` remote is an owner and a repo name, such as `acme/app`). The form checks the slug and that a type with a remote has one before saving, and shows the server's message otherwise.
 
-| Call         | What it does                                             |
-| ------------ | -------------------------------------------------------- |
-| `repos`      | A live list of every repo.                               |
-| `saveRepo`   | Creates or replaces a repo, or fails with a `RepoError`. |
-| `deleteRepo` | Deletes a repo.                                          |
+| Call          | What it does                                                                                                                                                                                                |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `repos`       | A live list of every repo.                                                                                                                                                                                  |
+| `saveRepo`    | Creates or replaces a repo, or fails with a `RepoError`.                                                                                                                                                    |
+| `deleteRepo`  | Deletes a repo.                                                                                                                                                                                             |
 | `searchFiles` | Searches files and directories inside absolute or `~/` folders (such as a chat's repos) for `@` mentions in the message composer, using `git ls-files` in Git repos and a bounded directory walk elsewhere. |
 
 The toolbar's repos button, next to keyboard shortcuts, or `mod+g` opens the repos dialog (`apps/renderer/src/repos/`), a full-size dialog: the repos as cards in a grid, sorted by slug, where clicking one edits it. Each card shows the slug, local path and tags, and always has room for three rows of tags; a card with more grows, and the others in its row stretch to match (`RepoCard.tsx`) (Delete asks once more) and **Add repo** adds one. In the form, its tags show as chips with an **Add tags** / **Edit tags** button that opens the same tag editor as a session's (`RepoTagsField.tsx`). A new chat starts with its repos' tags added to its own (see [Repos in a new chat](#repos-in-a-new-chat)).
@@ -248,20 +248,20 @@ They're edited in the setup wizard's last step ("How should we prepare your agen
 
 ## The sidebar
 
-**Pinned** chats come first, then the rest, and **snoozed**, **scheduled**, **cleaning up** and **archived** sit at the bottom of the sidebar, out of the way; when the sections outgrow the sidebar, they all scroll together. The tag filter, when on, applies to all of it (drafts aside). Each heading expands and collapses, and the app remembers which are collapsed (cleaning up and archived start collapsed). Empty headings other than idle are hidden.
+**Pinned** chats come first, then the rest, and **snoozed**, **scheduled**, **cleaning up** and **archived** sit at the bottom of the sidebar, out of the way; when the sections outgrow the sidebar, they all scroll together. The tag filter, when on, applies to all of it, drafts and scheduled drafts included (`sidebar/draftFilterTags.ts`). Each heading expands and collapses, and the app remembers which are collapsed (cleaning up and archived start collapsed). Empty headings other than idle are hidden.
 
-| Section     | Holds                                                                          | Order                                |
-| ----------- | ------------------------------------------------------------------------------ | ------------------------------------ |
-| Pinned      | Pinned sessions, even if running or needing attention                          | Dragged into                         |
-| Drafts      | Drafts of new chats (see [Drafts](#drafts))                                    | Most recently edited first           |
-| Idle        | Everything else, including sessions needing the user or whose last turn failed | Waiting, unread, then newest created |
-| Working     | Sessions whose agent is running                                                | Newest created first                 |
-| Snoozed     | Sessions whose snooze hasn't ended, even if running                            | Soonest to wake first                |
-| Scheduled   | Scheduled drafts not due yet (see [Scheduled drafts](#scheduled-drafts))       | Soonest due first                    |
-| Cleaning up | [Background jobs](#background-jobs) under way or stuck, rather than sessions    | Oldest first                         |
+| Section     | Holds                                                                          | Order                                     |
+| ----------- | ------------------------------------------------------------------------------ | ----------------------------------------- |
+| Pinned      | Pinned sessions, even if running or needing attention                          | Dragged into                              |
+| Drafts      | Drafts of new chats (see [Drafts](#drafts))                                    | Most recently edited first                |
+| Idle        | Everything else, including sessions needing the user or whose last turn failed | Waiting, unread, then newest created      |
+| Working     | Sessions whose agent is running                                                | Newest created first                      |
+| Snoozed     | Sessions whose snooze hasn't ended, even if running                            | Soonest to wake first                     |
+| Scheduled   | Scheduled drafts not due yet (see [Scheduled drafts](#scheduled-drafts))       | Soonest due first                         |
+| Cleaning up | [Background jobs](#background-jobs) under way or stuck, rather than sessions   | Oldest first                              |
 | Archived    | Archived sessions, even if running                                             | Most recently archived first, then newest |
 
-A session goes to the first section that fits, in the order archived (in Cleaning up, as its job, while its worktrees are being removed), snoozed, pinned, working, idle. A chat needs attention while it waits on the user (an approval or a question) or, once stopped, while it's unread (`needsAttention.ts`). It stays where it is, and its row shows a dot before the title: a normal one while it waits on the user, a smaller one while it's unread. A pin is where the user put a chat, so it beats sorting by state: a pinned chat never moves, and the Pinned heading gets a dot while any of its chats do; the filter's Needs attention shortcut lists them too. The sidebar wakes itself when the next snooze ends, so the session moves back without a refresh.
+A session goes to the first section that fits, in the order archived (in Cleaning up, as its job, while its worktrees are being removed), snoozed, pinned, working, idle. A chat needs attention while it waits on the user (an approval or a question) or, once stopped, while it's unread (`needsAttention.ts`). Open drafts (one-offs and due scheduled drafts) always need attention too. A session stays where it is, and its row shows a same-size dot before the title: a bright ringed blue dot (`--waiting`) while it waits on input, or a calm blue dot (`--unread`) while its last reply is unread. A pin is where the user put a chat, so it beats sorting by state: a pinned chat never moves, and the Pinned heading gets a dot while any of its chats do; the Needs attention block above the filters lists them too. The sidebar wakes itself when the next snooze ends, so the session moves back without a refresh.
 
 ### Alerts
 
@@ -275,7 +275,7 @@ Each row's menu snoozes (1 hour, tomorrow, and more under **More**; a choice tha
 
 ### Filtering by tag
 
-The top of the sidebar holds the tag filter (`sidebar/SidebarFilters.tsx`) once any chat has tags; there's no search box, as finding a chat by name is the command palette's job (`mod+f`). **Clear** (`mod+u`, shown in its tooltip), shown while the filter hides anything, clears it. The filters apply to the whole sidebar, pinned chats and those needing attention included: a filter is for focus, and a chat that should always show can have the tag. Drafts have no tags, so only the search hides them. While anything filters, a **Needs attention** row under it is a shortcut to the chats that need attention (waiting ones first, pinned ones included) but the filter hides; it's left out when there are none. It shows how many, with a dot, and opens a menu of them; picking one opens it and closes the menu, and the filter stays as it was (`sidebar/FilteredInbox.tsx`).
+The top of the sidebar holds the tag filter (`sidebar/SidebarFilters.tsx`) once any chat has tags; there's no search box, as finding a chat by name is the command palette's job (`mod+f`). **Clear** (`mod+u`, shown in its tooltip), shown while the filter hides anything, clears it. The filters apply to the whole sidebar, pinned chats and drafts included: a filter is for focus, and a chat that should always show can have the tag. While filters hide chats needing attention or open drafts, a **Needs attention** block above the filters (`sidebar/AttentionBlock.tsx`) surfaces them—ordered as held triage chat first, then waiting sessions, woken chats and due scheduled drafts, unread chats, and finally open drafts (`sidebar/orderAttention.ts`), with a pencil icon marking draft rows. Future scheduled drafts stay out of it until due.
 
 Tags work like tabs: clicking one shows just that tag (clicking it again, while it's the only one picked, clears the filter); ⌘-click (Ctrl-click elsewhere) adds a tag or takes it out, as multi-select does in Finder; shift-click hides chats with a tag (struck through) or stops hiding them. Hovering a tag for a moment shows these keys in a tooltip. Clicking a tag in a session's header filters by it too: just that tag with no filter on, or added to the tags shown when one is. A chat shows when it has none of the hidden tags and, if any are shown, any of them, or all of them once two or more are shown and **All of them** is picked. The filter offers the tags of chats that aren't archived, most used first, then alphabetically, each with how many chats have it; snoozed chats don't count, and a tag only they have shows no number (`sidebar/rankTags.ts`). A tag only archived chats have disappears from it, and leaves the selection too, say once its last chat is archived. The first nine tags take `mod+1` to `mod+9`. The filter measures itself before paint (`sidebar/useFitFilterTags.ts`, `sidebar/fitFilterTags.ts`) to show as many tags as fit on one line, reserving room for any picked tags (which are never hidden: picking an overflow tag borrows space from optional chips on that line, and the strip only wraps once picked tags alone exceed one line). Whatever doesn't fit sits behind a **+N** button—also opened anywhere with `mod+shift+f`—that opens a searchable tag switcher listing every tag in rank order (`sidebar/TagOverflowMenu.tsx`), with number shortcuts, active state, pin/unpin buttons, and drag reordering for pinned tags. The filter is remembered on this machine (`sidebar/tagFilterAtom.ts`).
 

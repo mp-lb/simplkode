@@ -5,7 +5,7 @@ import type {
   Prompt,
   SessionId,
 } from "@mp-lb/simplcode-sessions"
-import { useAtom, useSetAtom } from "jotai"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { PenLine } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
@@ -20,13 +20,16 @@ import { SaveDefaultsBanner } from "./SaveDefaultsBanner"
 import { useProviders } from "./data/useProviders"
 import { DraftHeader } from "./drafts/DraftHeader"
 import { draftIds } from "./drafts/draftIds"
+import { isEmptyDraft } from "./drafts/isEmptyDraft"
 import { useDrafts } from "./drafts/useDrafts"
 import { useSaveDraft } from "./drafts/useSaveDraft"
 import { DraftFootnotes } from "./draftSetup/DraftFootnotes"
 import type { DraftSetup } from "./draftSetup/DraftSetup"
+import { inheritedFilterSetup } from "./draftSetup/inheritedFilterSetup"
 import { isUserSet } from "./draftSetup/isUserSet"
 import { OrganizerNotice } from "./draftSetup/OrganizerNotice"
 import { setByUser } from "./draftSetup/setByUser"
+import { toDraftSetup } from "./draftSetup/toDraftSetup"
 import { useDraftSetup } from "./draftSetup/useDraftSetup"
 import { providerKind } from "./kind/providerKind"
 import { ModelPicker } from "./model/ModelPicker"
@@ -39,7 +42,9 @@ import { SetupJobCard } from "./kickoff/SetupJobCard"
 import { useKickoffs } from "./kickoff/useKickoffs"
 import { DraftRepos } from "./repos/DraftRepos"
 import { DraftTags } from "./tags/DraftTags"
+import { useAllTags } from "./tags/useAllTags"
 import { ScheduleBanner } from "./schedules/ScheduleBanner"
+import { tagFilterAtom } from "./sidebar/tagFilterAtom"
 import { useNow } from "./sidebar/useNow"
 import { dueAt } from "./schedules/dueAt"
 import { openDialogAtom } from "../toolbar/openDialogAtom"
@@ -85,15 +90,19 @@ export function DraftComposer({
   const connection = useSessionsConnection()
   const providers = useProviders()
   const repos = useRepos()
+  const allTags = useAllTags()
+  const tagFilter = useAtomValue(tagFilterAtom)
   const drafts = useDrafts()
   const kickoffs = useKickoffs()
   const { schedule: queueSave, flush } = useSaveDraft()
   const options = toModelOptions(providers ?? [])
   const [lastModel, setLastModel] = useAtom(lastModelAtom)
   const [lastAccess, setLastAccess] = useAtom(lastAccessAtom)
+
   const [lastQuickChatModel, setLastQuickChatModel] = useAtom(
     lastQuickChatModelAtom
   )
+
   const setOpenDialog = useSetAtom(openDialogAtom)
 
   // Its id from the first edit, without waiting for the parent to re-render.
@@ -103,20 +112,26 @@ export function DraftComposer({
     draftId ? drafts.byId?.get(draftId) : undefined
   )
 
+  const [initialSetup] = useState(() =>
+    saved
+      ? toDraftSetup(saved)
+      : inheritedFilterSetup(tagFilter, repos, new Set(allTags))
+  )
+
   // The content saved so far; read only when saving.
   const content = useRef<DraftContent>({
     sessionId: null,
-    title: saved?.title ?? null,
+    title: initialSetup.label,
     text: saved?.text ?? "",
     attachments: saved?.attachments ?? [],
-    model: saved?.model ?? null,
+    model: initialSetup.model,
     access: saved?.access ?? null,
-    tags: saved?.tags ?? [],
+    tags: initialSetup.tags,
     notes: saved?.notes ?? "",
     pinned: saved?.pinned ?? false,
-    repoIds: saved?.repoIds ?? [],
-    worktrees: saved?.worktrees ?? false,
-    userSet: saved?.userSet ?? [],
+    repoIds: initialSetup.repoIds,
+    worktrees: initialSetup.worktrees,
+    userSet: initialSetup.userSet,
     schedule: saved?.schedule ?? null,
   })
 
@@ -149,6 +164,7 @@ export function DraftComposer({
     content.current = { ...content.current, ...change }
 
     if (id.current === null) {
+      if (isEmptyDraft(content.current)) return
       id.current = draftIds.newChat()
       onDraftCreated(id.current)
     }
@@ -163,7 +179,7 @@ export function DraftComposer({
   const { watch, dismiss } = kickoffs
 
   const { setup, current, change, organizer } = useDraftSetup({
-    saved,
+    initial: initialSetup,
     text,
     locked: job !== undefined,
     save: saveEdit,

@@ -1,10 +1,9 @@
-import type { Draft, DraftContent } from "@mp-lb/simplcode-app"
+import type { DraftContent } from "@mp-lb/simplcode-app"
 import { useEffect, useRef, useState } from "react"
 import { applyOrganization } from "./applyOrganization"
 import { clearOrganized } from "./clearOrganized"
 import type { DraftSetup } from "./DraftSetup"
 import { sameSetup } from "./sameSetup"
-import { toDraftSetup } from "./toDraftSetup"
 import { toOrganizerRequest } from "./toOrganizerRequest"
 import { useDraftOrganizer } from "./useDraftOrganizer"
 
@@ -16,17 +15,17 @@ import { useDraftOrganizer } from "./useDraftOrganizer"
  * cleared. It doesn't run while `locked` (the draft is being kicked off).
  */
 export function useDraftSetup({
-  saved,
+  initial,
   text,
   locked,
   save,
 }: {
-  saved: Draft | undefined
+  initial: DraftSetup
   text: string
   locked: boolean
   save: (change: Partial<DraftContent>) => void
 }) {
-  const [setup, setSetup] = useState(() => toDraftSetup(saved))
+  const [setup, setSetup] = useState(initial)
   const current = useRef(setup)
   const saveRef = useRef(save)
 

@@ -6,7 +6,7 @@ export function ComposerTextarea(props: ComponentProps<typeof Textarea>) {
   return (
     <Textarea
       aria-label="Message"
-      className="max-h-60 min-h-12 resize-none border-0 px-3 py-2 text-sm shadow-none focus-visible:ring-0 md:text-sm"
+      className="max-h-60 min-h-12 resize-none border-0 px-3 py-2 text-sm shadow-none focus-visible:ring-0 md:text-sm dark:bg-transparent"
       {...props}
     />
   )

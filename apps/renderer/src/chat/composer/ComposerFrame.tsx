@@ -9,7 +9,7 @@ export function ComposerFrame({ className, ...props }: ComponentProps<"form">) {
   return (
     <form
       className={cn(
-        "corner-marks flex flex-col border bg-background has-[textarea:focus]:[--corner-on:1]",
+        "corner-marks flex flex-col border bg-background has-[textarea:focus]:[--corner-on:1] dark:bg-input/30",
         className
       )}
       {...props}

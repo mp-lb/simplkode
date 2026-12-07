@@ -1,5 +1,5 @@
 import type { Draft } from "@mp-lb/simplcode-app"
-import { Trash2 } from "lucide-react"
+import { Pencil, Trash2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {
   SidebarMenuAction,
@@ -16,7 +16,7 @@ import { rowCornerMarks } from "./rowCornerMarks"
 /**
  * A draft of a new chat in the sidebar, with a button to delete it for
  * good. A scheduled one shows when it's next due, or a warning dot once it
- * has come due.
+ * has come due; in Needs attention, a pencil sets it apart from sessions.
  */
 export function DraftRow({
   draft,
@@ -24,6 +24,7 @@ export function DraftRow({
   selected,
   due,
   dueLabel,
+  showDraftIcon = false,
   onSelect,
   onDeleted,
 }: {
@@ -35,6 +36,8 @@ export function DraftRow({
   due: boolean
   /** When a scheduled draft that isn't due yet comes due, briefly. */
   dueLabel: string | null
+  /** Marks the row as a draft when mixed with sessions (Needs attention). */
+  showDraftIcon?: boolean
   onSelect: () => void
   /** Called after the draft is deleted, so an open one can be closed. */
   onDeleted: () => void
@@ -59,7 +62,19 @@ export function DraftRow({
           title={draftTitle(draft)}
           repos={repos}
           tags={draft.tags}
-          leading={due ? <AlertDot label="Scheduled draft due" /> : undefined}
+          leading={
+            due || showDraftIcon ? (
+              <>
+                {due ? <AlertDot label="Scheduled draft due" /> : null}
+                {showDraftIcon ? (
+                  <Pencil
+                    aria-label="Draft"
+                    className="size-3.5! shrink-0 text-muted-foreground"
+                  />
+                ) : null}
+              </>
+            ) : undefined
+          }
         />
       </SidebarMenuButton>
       {dueLabel ? (

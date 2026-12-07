@@ -36,6 +36,8 @@
     --color-destructive: var(--destructive);
     --color-warning: var(--warning);
     --color-scheduled: var(--scheduled);
+    --color-waiting: var(--waiting);
+    --color-unread: var(--unread);
     --color-accent-foreground: var(--accent-foreground);
     --color-accent: var(--accent);
     --color-muted-foreground: var(--muted-foreground);
@@ -84,6 +86,10 @@
     --warning: oklch(0.769 0.188 70.08);
     /* A scheduled draft: editing something that comes back, not a one-off. */
     --scheduled: oklch(0.558 0.288 302.321);
+    /* A chat waiting on the user's input: bright, and ringed in the sidebar. */
+    --waiting: oklch(0.685 0.169 237.323);
+    /* A chat whose last reply is unread: calmer than waiting. */
+    --unread: oklch(0.623 0.214 259.815);
     --border: oklch(0.923 calc(0.004 * var(--tint)) var(--tint-hue));
     --input: oklch(0.923 calc(0.004 * var(--tint)) var(--tint-hue));
     --ring: oklch(0.709 calc(0.01 * var(--tint)) var(--tint-hue));
@@ -157,6 +163,8 @@
     --destructive: oklch(0.704 0.191 22.216);
     --warning: oklch(0.828 0.189 84.429);
     --scheduled: oklch(0.714 0.203 305.504);
+    --waiting: oklch(0.746 0.16 232.661);
+    --unread: oklch(0.707 0.165 254.624);
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
     --ring: oklch(0.553 calc(0.013 * var(--tint)) var(--tint-hue));

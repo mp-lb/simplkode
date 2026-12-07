@@ -1,3 +1,4 @@
+import type { Draft } from "@mp-lb/simplcode-app"
 import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
 import { useAtom, useSetAtom } from "jotai"
 import {
@@ -20,6 +21,7 @@ import { tagEditorAtom } from "../tags/tagEditorAtom"
 import { notesEditorAtom } from "../notes/notesEditorAtom"
 import { renameAtom } from "../title/renameAtom"
 import { chatFilterTags } from "./chatFilterTags"
+import { draftFilterTags } from "./draftFilterTags"
 import { useFilterTags } from "./useFilterTags"
 import {
   clickTag,
@@ -39,6 +41,7 @@ import { useJobs } from "../../jobs/useJobs"
 import { SessionRow } from "./SessionRow"
 import { sessionRowRepos } from "./sessionRowRepos"
 import { needsAttention } from "./needsAttention"
+import { orderAttention } from "./orderAttention"
 import { heldSession } from "./heldSession"
 import { SidebarSection } from "./SidebarSection"
 import { useCollapsedSections } from "./useCollapsedSections"
@@ -132,22 +135,22 @@ export function SessionSidebar({
     excluded: tagFilterState.excluded.filter((tag) => allTags.includes(tag)),
   }
 
-  // A picked tag that no unarchived chat has any more leaves the filter
-  // (say, once its last chat is archived). Not before the labels load.
-  const labelsLoaded = labels.size > 0
+  // A picked tag that no unarchived chat or draft has any more leaves the
+  // filter (say, once its last chat is archived). Not before data loads.
+  const tagsLoaded = labels.size > 0 || (draftsById?.size ?? 0) > 0
 
   const stale = [...tagFilterState.included, ...tagFilterState.excluded].some(
     (tag) => !allTags.includes(tag)
   )
 
   useEffect(() => {
-    if (labelsLoaded && stale)
+    if (tagsLoaded && stale)
       setTagFilter((current) => ({
         ...current,
         included: current.included.filter((tag) => allTags.includes(tag)),
         excluded: current.excluded.filter((tag) => allTags.includes(tag)),
       }))
-  }, [labelsLoaded, stale, allTags, setTagFilter])
+  }, [tagsLoaded, stale, allTags, setTagFilter])
 
   const shows = (tags: ReadonlyArray<string>) => matchesTagFilter(tags, filter)
 
@@ -188,11 +191,17 @@ export function SessionSidebar({
 
   const filtering = isFiltering(filter)
 
-  // The tags apply to every section but drafts, which have none. A chat's
-  // repos count as its tags.
+  // The tags apply to every section, drafts included. A chat's
+  // or draft's repos count as its tags.
   const passes = (session: Session) => {
     const label = labels.get(session.id)
     const tags = chatFilterTags(label, reposById)
+
+    return shows(tags)
+  }
+
+  const passesDraft = (draft: Draft) => {
+    const tags = draftFilterTags(draft, reposById)
 
     return shows(tags)
   }
@@ -204,11 +213,32 @@ export function SessionSidebar({
     ])
   ) as unknown as Record<SectionId, ReadonlyArray<Session>>
 
-  // Needs attention: chats needing the user that the filters hide, so
-  // filtering never buries them. Pinned ones too; snoozed and archived ones
-  // can wait. Chats blocked on the user first: they're likelier to be stuck.
-  // The chat last opened from Needs attention stays on top while it's
-  // selected, even once read or replied to; while the filters still hide it.
+  const allNewChatDrafts = [...(draftsById?.values() ?? [])]
+    .filter((draft) => draft.sessionId === null)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+
+  // One-offs and due scheduled drafts are open drafts (which always need
+  // attention, so hidden ones surface in Needs attention); future scheduled
+  // drafts wait in Scheduled, soonest first.
+  const openDrafts = allNewChatDrafts.filter(
+    (draft) => draft.schedule === null || isDue(draft, now)
+  )
+
+  const drafts = openDrafts.filter(passesDraft)
+  const hiddenDrafts = openDrafts.filter((draft) => !passesDraft(draft))
+
+  const scheduled = allNewChatDrafts
+    .filter(
+      (draft) =>
+        draft.schedule !== null && !isDue(draft, now) && passesDraft(draft)
+    )
+    .sort((a, b) => (dueAt(a) ?? 0) - (dueAt(b) ?? 0))
+
+  // Needs attention: chats needing the user and open drafts that the filters
+  // hide, so filtering never buries them. Pinned ones too; snoozed, future
+  // scheduled and archived ones can wait. The chat last opened from Needs
+  // attention stays on top while it's selected, even once read or replied to,
+  // while the filters still hide it.
   const held = heldSession(
     needsAttentionHold,
     selectedId,
@@ -217,32 +247,20 @@ export function SessionSidebar({
     )
   )
 
-  const attention = [...sorted.pinned, ...sorted.idle]
-    .filter(
-      (session) =>
-        session !== held &&
-        !passes(session) &&
-        needsAttention(session, labels.get(session.id))
-    )
-    .sort(
-      (a, b) => Number(b.status === "waiting") - Number(a.status === "waiting")
-    )
-
-  sections.attention = held ? [held, ...attention] : attention
-
-  const newChatDrafts = [...(draftsById?.values() ?? [])]
-    // Drafts have no tags, so the filter doesn't hide them.
-    .filter((draft) => draft.sessionId === null)
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-
-  // One-offs and due scheduled drafts are drafts; the rest wait, soonest first.
-  const drafts = newChatDrafts.filter(
-    (draft) => draft.schedule === null || isDue(draft, now)
+  const attentionSessions = [...sorted.pinned, ...sorted.idle].filter(
+    (session) =>
+      session !== held &&
+      !passes(session) &&
+      needsAttention(session, labels.get(session.id))
   )
 
-  const scheduled = newChatDrafts
-    .filter((draft) => draft.schedule !== null && !isDue(draft, now))
-    .sort((a, b) => (dueAt(a) ?? 0) - (dueAt(b) ?? 0))
+  const attentionItems = orderAttention({
+    held,
+    sessions: attentionSessions,
+    drafts: hiddenDrafts,
+    labels,
+    now,
+  })
 
   const replyDrafts = new Set(
     [...(draftsById?.values() ?? [])].flatMap((draft) =>
@@ -250,16 +268,20 @@ export function SessionSidebar({
     )
   )
 
-  // Each section's rows by id: sessions' ids, or drafts' for the drafts sections.
+  // Each section's rows by id: sessions' or drafts' ids in display order.
   const rows = (id: SectionId): ReadonlyArray<string> =>
-    id === "drafts"
-      ? drafts.map((draft) => draft.id)
-      : id === "scheduled"
-        ? scheduled.map((draft) => draft.id)
-        : // Cleaning up lists jobs, which aren't selected like chats.
-          id === "cleanup"
-          ? []
-          : sections[id].map((session) => session.id)
+    id === "attention"
+      ? attentionItems.map((item) =>
+          item.kind === "session" ? item.session.id : item.draft.id
+        )
+      : id === "drafts"
+        ? drafts.map((draft) => draft.id)
+        : id === "scheduled"
+          ? scheduled.map((draft) => draft.id)
+          : // Cleaning up lists jobs, which aren't selected like chats.
+            id === "cleanup"
+            ? []
+            : sections[id].map((session) => session.id)
 
   const selected: string | null = selectedId ?? selectedDraftId
   const { collapsed, setCollapsed, toggle } = useCollapsedSections()
@@ -368,14 +390,14 @@ export function SessionSidebar({
     latestRestart.current = restartSelection
   })
 
-  // From once the labels load: the filter only takes in its tags once
+  // From once data loads: the filter only takes in its tags once
   // they're known, which isn't the user changing it.
   useEffect(() => {
-    if (!labelsLoaded || filterKey === previousFilterKey.current) return
+    if (!tagsLoaded || filterKey === previousFilterKey.current) return
     const changed = previousFilterKey.current !== null
     previousFilterKey.current = filterKey
     if (changed) latestRestart.current()
-  }, [filterKey, labelsLoaded])
+  }, [filterKey, tagsLoaded])
 
   // The chat it opens puts the cursor in its message box.
   function selectByKey(id: string) {
@@ -412,6 +434,7 @@ export function SessionSidebar({
 
   // Archiving can be undone; redo archives again the same way.
   const recordUndo = useSetAtom(recordUndoAtom)
+
   const archiveSession = (id: SessionId) => {
     if (!connection) return
     selectNextFrom(id)
@@ -472,11 +495,11 @@ export function SessionSidebar({
 
       if (next) selectByKey(next)
     },
-    // The first chat needing attention other than the selected one, open or
+    // The first item needing attention other than the selected one, open or
     // collapsed.
     nextAttention: () => {
-      const next = sections.attention.find((session) => session.id !== selected)
-      if (next) selectByKey(next.id)
+      const next = rows("attention").find((id) => id !== selected)
+      if (next) selectByKey(next)
     },
     jumpChat: (end) => {
       const target = (end === "first" ? nav.getHead : nav.getTail)(listed())
@@ -567,6 +590,26 @@ export function SessionSidebar({
     />
   )
 
+  const renderDraftRow = (
+    draft: Draft,
+    options: { dueLabel?: string | null; showDraftIcon?: boolean } = {}
+  ) => (
+    <DraftRow
+      key={draft.id}
+      draft={draft}
+      repos={draftRowRepos(draft, reposById)}
+      selected={draft.id === selectedDraftId}
+      due={isDue(draft, now)}
+      dueLabel={options.dueLabel ?? null}
+      showDraftIcon={options.showDraftIcon ?? false}
+      onSelect={() => select(draft.id)}
+      // Deleting the open draft leaves a fresh new chat.
+      onDeleted={() => {
+        if (draft.id === selectedDraftId) select(null)
+      }}
+    />
+  )
+
   const renderSection = ({ id, title }: { id: SectionId; title: string }) => (
     <SidebarSection
       key={id}
@@ -588,28 +631,17 @@ export function SessionSidebar({
       onToggle={() => toggleSection(id)}
     >
       {id === "drafts" || id === "scheduled"
-        ? (id === "drafts" ? drafts : scheduled).map((draft) => (
-            <DraftRow
-              key={draft.id}
-              draft={draft}
-              repos={draftRowRepos(draft, reposById)}
-              selected={draft.id === selectedDraftId}
-              due={isDue(draft, now)}
-              dueLabel={
+        ? (id === "drafts" ? drafts : scheduled).map((draft) =>
+            renderDraftRow(draft, {
+              dueLabel:
                 id === "scheduled" && dueAt(draft) !== null
                   ? formatWake(
                       new Date(dueAt(draft)!).toISOString(),
                       new Date(now)
                     )
-                  : null
-              }
-              onSelect={() => select(draft.id)}
-              // Deleting the open draft leaves a fresh new chat.
-              onDeleted={() => {
-                if (draft.id === selectedDraftId) select(null)
-              }}
-            />
-          ))
+                  : null,
+            })
+          )
         : null}
       {id === "cleanup"
         ? jobs.map((job) => (
@@ -657,8 +689,12 @@ export function SessionSidebar({
             collapsed={!isOpen("attention")}
             onToggle={() => toggleSection("attention")}
           >
-            {sections.attention.map((session) =>
-              renderRow(session, { onSelect: () => select(session.id) })
+            {attentionItems.map((item) =>
+              item.kind === "session"
+                ? renderRow(item.session, {
+                    onSelect: () => select(item.session.id),
+                  })
+                : renderDraftRow(item.draft, { showDraftIcon: true })
             )}
           </AttentionBlock>
         ) : null}
