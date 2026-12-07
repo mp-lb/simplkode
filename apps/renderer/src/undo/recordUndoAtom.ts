@@ -23,5 +23,6 @@ export const recordUndoAtom = atom(null, (get, set, event: NewUndoEvent) => {
   set(undoStackAtom, {
     past: [...past, recorded].slice(-limit),
     future: get(redoingAtom) ? future : [],
+    changedAt: Date.now(),
   })
 })

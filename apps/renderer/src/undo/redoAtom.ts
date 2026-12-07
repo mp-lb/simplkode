@@ -13,7 +13,12 @@ export const redoAtom = atom(null, (get, set) => {
   const handler = event && get(undoHandlersAtom).get(event.eventType)
   if (!event || !handler) return
 
-  set(undoStackAtom, { past, future: future.slice(0, -1) })
+  set(undoStackAtom, {
+    past,
+    future: future.slice(0, -1),
+    changedAt: Date.now(),
+  })
+
   set(redoingAtom, true)
 
   try {

@@ -9,6 +9,11 @@ export const undoAtom = atom(null, (get, set) => {
   const handler = event && get(undoHandlersAtom).get(event.eventType)
   if (!event || !handler) return
 
-  set(undoStackAtom, { past: past.slice(0, -1), future: [...future, event] })
+  set(undoStackAtom, {
+    past: past.slice(0, -1),
+    future: [...future, event],
+    changedAt: Date.now(),
+  })
+
   handler.undo(event)
 })

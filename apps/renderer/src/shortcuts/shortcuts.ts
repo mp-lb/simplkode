@@ -53,18 +53,16 @@ export const shortcuts = {
     area: "app",
     bindings: { pro: { keys: "mod+slash" }, simple: { keys: "mod+slash" } },
   },
-  // Not while typing, where they undo and redo the typing.
+  // In a text field, only until the user types there (useUndoShortcuts).
   undo: {
     description: "Undo",
     area: "app",
     bindings: { pro: { keys: "mod+z" }, simple: { keys: "mod+z" } },
-    whileTyping: false,
   },
   redo: {
     description: "Redo",
     area: "app",
     bindings: { pro: { keys: "mod+shift+z" }, simple: { keys: "mod+shift+z" } },
-    whileTyping: false,
   },
   openRepos: {
     description: "Open repos",

@@ -1,6 +1,8 @@
 # Undo and redo
 
-⌘Z undoes and ⌘⇧Z redoes the user's last undoable action (Ctrl on Windows and Linux). They don't fire while typing, where they undo and redo the typing. For now archiving a chat is the only undoable action.
+⌘Z undoes and ⌘⇧Z redoes the user's last undoable action (Ctrl on Windows and Linux). For now archiving a chat is the only undoable action.
+
+In a text field they go to the app only while there's something to undo (or redo) and the user hasn't typed anywhere since the stack last changed; otherwise they undo and redo the typing (`undo/useUndoShortcuts.ts`). That matters because archiving opens the next chat, whose message box takes the cursor.
 
 The code is in `apps/renderer/src/undo`, on Jotai like the rest of the renderer's state.
 
