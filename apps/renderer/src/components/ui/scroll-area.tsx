@@ -17,10 +17,12 @@ function ScrollArea({
       className={cn("relative", className)}
       {...props}
     >
+      {/* Simplcode: relative, so absolutely positioned content scrolls with
+          the viewport instead of overflowing the page around it. */}
       <ScrollAreaPrimitive.Viewport
         data-slot="scroll-area-viewport"
         className={cn(
-          "size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1",
+          "relative size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1",
           viewportClassName
         )}
       >

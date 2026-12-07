@@ -30,7 +30,8 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 // workflow openings, model switch rows, guest messages, context chips and
 // copying them, snapshots, prompt links, reverting ("Edit from here"), find
 // and image previews. Actions float beside a grouped bubble whenever there's
-// room (T3 keeps them below on touch screens).
+// room (T3 keeps them below on touch screens). The images' row is relative, so
+// its screen-reader heading stays inside the feed rather than stretching the page.
 
 // Drawn inside the media so dark screenshots keep an edge on the dark background.
 const MEDIA_EDGE_CLASS_NAME =
@@ -281,7 +282,7 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
         />
       ) : null}
       {mediaAboveText ? (
-        <div className="flex max-w-[80%] justify-end">
+        <div className="relative flex max-w-[80%] justify-end">
           {/* The heading leads the media so screen readers reach it before the images. */}
           <MessageAuthorHeading>
             {gt("You", { $context: "author of the user's own message" })}
