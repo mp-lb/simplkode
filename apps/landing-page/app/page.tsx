@@ -1,5 +1,6 @@
 import { AnnouncementBar } from "@/components/landing/AnnouncementBar"
 import { AppPreview } from "@/components/landing/preview/AppPreview"
+import { AttentionSection } from "@/components/landing/AttentionSection"
 import { Hero } from "@/components/landing/Hero"
 import { PrivacySection } from "@/components/landing/PrivacySection"
 import { ProvidersSection } from "@/components/landing/ProvidersSection"
@@ -20,6 +21,7 @@ export default async function Page() {
       <main className="flex-1">
         <Hero release={release} />
         <AppPreview />
+        <AttentionSection />
         <ProvidersSection />
         <RemoteControlSection />
         <PrivacySection />

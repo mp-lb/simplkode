@@ -15,9 +15,9 @@ const fontMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "simplkode",
+  title: "simplkode · The quiet console for coding agents",
   description:
-    "One desktop console for Claude Code, OpenCode and Antigravity. See who is running, who is stuck, and who needs you.",
+    "One desktop console for Claude Code, OpenCode and Antigravity. It tells you which agent needs your attention, and keeps the rest quiet.",
 }
 
 export default function RootLayout({

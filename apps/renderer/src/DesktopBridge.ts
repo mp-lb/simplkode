@@ -22,6 +22,11 @@ export type DesktopBridge = {
   folders: {
     /** Opens a folder; false when it isn't one or couldn't be opened. */
     open: (path: string) => Promise<boolean>
+    /**
+     * Asks the user to pick a folder, starting at `startAt` (`~` is the
+     * home folder); the folder picked, written with `~`, or null if none.
+     */
+    pick: (startAt: string) => Promise<string | null>
   }
   /** The system's window buttons, drawn over the toolbar. */
   titleBar: {

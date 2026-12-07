@@ -6,13 +6,14 @@ import { SessionsDataProvider } from "./sessions/data/SessionsDataProvider"
 import { DraftsProvider } from "./sessions/drafts/DraftsProvider"
 import { JobsProvider } from "./jobs/JobsProvider"
 import { SessionsScreen } from "./sessions/SessionsScreen"
+import { OnboardingGate } from "./onboarding/OnboardingGate"
 import { StartupGate } from "./StartupGate"
 import { Toolbar } from "./toolbar/Toolbar"
 
 /**
  * The window: a full-screen loading state while the local server connects and
- * sends the initial chat list, then the toolbar (which is also the title bar)
- * and sessions.
+ * sends the initial chat list, then onboarding the first time, and otherwise
+ * the toolbar (which is also the title bar) and sessions.
  */
 export function App() {
   const desktop = getDesktop()
@@ -33,10 +34,12 @@ export function App() {
           <JobsProvider>
             <TooltipProvider>
               <StartupGate>
-                <div className="flex h-svh flex-col">
-                  <Toolbar />
-                  <SessionsScreen />
-                </div>
+                <OnboardingGate>
+                  <div className="flex h-svh flex-col">
+                    <Toolbar />
+                    <SessionsScreen />
+                  </div>
+                </OnboardingGate>
               </StartupGate>
             </TooltipProvider>
           </JobsProvider>

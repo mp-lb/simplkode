@@ -5,24 +5,25 @@ export function PreviewSidebar() {
   return (
     <aside className="hidden w-[241px] shrink-0 flex-col border-r border-border md:flex">
       <div className="flex-1">
-        <PreviewSidebarSection title="Pinned · 3">
-          <PreviewSidebarItem title="release checklist" meta="# ops" />
-          <PreviewSidebarItem title="review open PRs" meta="# review" />
-          <PreviewSidebarItem title="weekly notes" meta="# notes" />
-        </PreviewSidebarSection>
-        <PreviewSidebarSection title="Running · 3">
-          <PreviewSidebarItem
-            active
-            title="migrate to postgres"
-            meta="▢ api # db # plan"
-          />
+        <PreviewSidebarSection title="Needs attention · 1">
           <PreviewSidebarItem
             title="fix flaky e2e tests"
             meta={
               <>
-                <span className="text-warning">● needs you</span> # ci
+                <span className="text-warning">● waiting for you</span> # ci
               </>
             }
+          />
+        </PreviewSidebarSection>
+        <PreviewSidebarSection title="Pinned · 2">
+          <PreviewSidebarItem title="release checklist" meta="# ops" />
+          <PreviewSidebarItem title="review open PRs" meta="# review" />
+        </PreviewSidebarSection>
+        <PreviewSidebarSection title="Working · 2">
+          <PreviewSidebarItem
+            active
+            title="migrate to postgres"
+            meta="▢ api # db # plan"
           />
           <PreviewSidebarItem title="api rate limiting" meta="▢ api # perf" />
         </PreviewSidebarSection>

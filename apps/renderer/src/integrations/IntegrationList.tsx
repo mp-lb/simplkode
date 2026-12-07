@@ -5,7 +5,7 @@ import { useIntegrations } from "./useIntegrations"
 
 /**
  * Every integration of one kind (coding agents, or quick chat providers)
- * as a card, in a grid. The integration center and the setup wizard share it.
+ * as a card, in a grid. The integration center and onboarding share it.
  */
 export function IntegrationList({
   kind = "agent",

@@ -9,7 +9,6 @@ export const openDialogAtom = atom<
   | "integrations"
   | "importT3"
   | "updates"
-  | "wizard"
   | "debug"
   | null
 >(null)
