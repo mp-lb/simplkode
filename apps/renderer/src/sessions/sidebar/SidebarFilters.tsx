@@ -1,5 +1,4 @@
 import { useSetAtom } from "jotai"
-import { Button } from "@/components/ui/button"
 import {
   Tooltip,
   TooltipContent,
@@ -13,7 +12,7 @@ import { TagFilterPanel } from "./TagFilterPanel"
 
 /**
  * The top of the sidebar: the tag filter when any chat has tags, and Clear
- * (mod+u) while it hides anything. Finding a chat by name is the command
+ * filters (mod+u) below it while it hides anything. Finding a chat by name is the command
  * palette's job (mod+f).
  */
 export function SidebarFilters({
@@ -41,34 +40,30 @@ export function SidebarFilters({
 
   return (
     <div className="flex flex-col gap-2 px-3 py-2">
-      {filtering ? (
-        <div className="flex justify-end">
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  size="xs"
-                  variant="ghost"
-                  className="shrink-0 text-muted-foreground"
-                  onClick={clear}
-                />
-              }
-            >
-              Clear
-            </TooltipTrigger>
-            <TooltipContent>
-              Clear filters
-              <span className="text-muted-foreground"> {clearKeys}</span>
-            </TooltipContent>
-          </Tooltip>
-        </div>
-      ) : null}
       <TagFilterPanel
         tags={tags}
         counts={counts}
         pinned={pinned}
         repos={repos}
       />
+      {filtering ? (
+        <div>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                  onClick={clear}
+                />
+              }
+            >
+              Clear filters
+            </TooltipTrigger>
+            <TooltipContent>{clearKeys}</TooltipContent>
+          </Tooltip>
+        </div>
+      ) : null}
     </div>
   )
 }
