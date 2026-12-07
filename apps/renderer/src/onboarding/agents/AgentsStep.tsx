@@ -20,7 +20,7 @@ export function AgentsStep({ onDone }: { onDone: () => void }) {
       <StepActions
         canContinue={ready.length > 0}
         onContinue={onDone}
-        onSkip={ready.length > 0 ? undefined : onDone}
+        {...(ready.length > 0 ? {} : { onSkip: onDone })}
       />
       <QuickChatsOptIn />
     </div>
