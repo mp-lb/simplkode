@@ -1,6 +1,6 @@
 import { DataExport } from "@mp-lb/simplcode-app"
 import * as Schema from "effect/Schema"
-import type { CallResult } from "../../server/callSessions"
+import type { CallResult } from "../../server/CallResult"
 
 const decode = Schema.decodeUnknownSync(Schema.fromJsonString(DataExport))
 

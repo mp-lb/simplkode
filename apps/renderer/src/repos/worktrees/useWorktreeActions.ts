@@ -1,6 +1,7 @@
 import type { RepoId } from "@mp-lb/simplcode-app"
 import { useMemo } from "react"
-import { type CallResult, callSessions } from "../../server/callSessions"
+import type { CallResult } from "../../server/CallResult"
+import { callSessions } from "../../server/callSessions"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
 
 const notConnected = Promise.resolve<CallResult<never>>({

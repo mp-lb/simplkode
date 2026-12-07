@@ -1,6 +1,6 @@
 import type { T3Chat } from "@mp-lb/simplcode-app"
-import * as Effect from "effect/Effect"
 import { useEffect, useState } from "react"
+import { runCall } from "../../server/runCall"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
 
 /** T3 Code's importable chats, read each time `open` turns true; null while loading. */
@@ -13,14 +13,9 @@ export function useT3Chats(open: boolean): ReadonlyArray<T3Chat> | null {
 
     let current = true
 
-    Effect.runPromise(connection.app.t3Chats()).then(
-      (found) => {
-        if (current) setChats(found)
-      },
-      () => {
-        if (current) setChats([])
-      }
-    )
+    void runCall(connection.app.t3Chats()).then((outcome) => {
+      if (current) setChats(outcome._tag === "success" ? outcome.value : [])
+    })
 
     return () => {
       current = false

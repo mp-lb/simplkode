@@ -1,12 +1,9 @@
 import type { IntegrationId, IntegrationOffer } from "@mp-lb/simplcode-app"
-import * as Cause from "effect/Cause"
-import * as Effect from "effect/Effect"
-import * as Exit from "effect/Exit"
-import * as Fiber from "effect/Fiber"
-import * as Stream from "effect/Stream"
 import { useAtom } from "jotai"
 import { useMemo } from "react"
 import { callSessions } from "../server/callSessions"
+import type { FollowedStream } from "../server/FollowedStream"
+import { followStream } from "../server/followStream"
 import { useSessionsConnection } from "../server/useSessionsConnection"
 import { applyIntegrationEvent } from "./applyIntegrationEvent"
 import type { IntegrationRun } from "./IntegrationRun"
@@ -14,7 +11,7 @@ import { integrationRunsAtom } from "./integrationRunsAtom"
 import { startRun } from "./startRun"
 
 /** Each integration's running call, so it can be stopped from any screen. */
-const running = new Map<IntegrationId, Fiber.Fiber<void, unknown>>()
+const running = new Map<IntegrationId, FollowedStream>()
 
 /** An integration's latest run, and starting, stopping, answering and dismissing it. */
 export function useIntegrationRun(id: IntegrationId) {
@@ -31,10 +28,10 @@ export function useIntegrationRun(id: IntegrationId) {
       })
 
     const stop = () => {
-      const fiber = running.get(id)
+      const call = running.get(id)
 
       running.delete(id)
-      if (fiber) Effect.runFork(Fiber.interrupt(fiber))
+      call?.cancel()
     }
 
     return {
@@ -44,24 +41,17 @@ export function useIntegrationRun(id: IntegrationId) {
         stop()
         setRuns((current) => ({ ...current, [id]: startRun(offer) }))
 
-        const fiber = Effect.runFork(
-          connection.app
-            .runIntegration({ id, action: offer.action })
-            .pipe(
-              Stream.runForEach((event) =>
-                Effect.sync(() =>
-                  update((current) => applyIntegrationEvent(current, event))
-                )
-              )
-            )
+        const call = followStream(
+          connection.app.runIntegration({ id, action: offer.action }),
+          (event) => update((current) => applyIntegrationEvent(current, event))
         )
 
-        running.set(id, fiber)
-        fiber.addObserver((exit) => {
-          if (running.get(id) === fiber) running.delete(id)
+        running.set(id, call)
+        void call.done.then((outcome) => {
+          if (running.get(id) === call) running.delete(id)
 
-          if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause)) {
-            console.error("An integration action's call failed", exit.cause)
+          if (outcome._tag === "failure") {
+            console.error("An integration action's call failed", outcome.cause)
             update((current) => ({
               ...current,
               status: "failed",

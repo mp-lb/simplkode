@@ -1,7 +1,5 @@
 import { OrganizerError } from "@mp-lb/simplcode-app"
-import * as Cause from "effect/Cause"
-import * as Effect from "effect/Effect"
-import * as Exit from "effect/Exit"
+import { runCall } from "../../server/runCall"
 import type { SessionsConnection } from "../../server/SessionsConnection"
 import type { OrganizerOutcome } from "./OrganizerOutcome"
 import type { OrganizerRequest } from "./OrganizerRequest"
@@ -15,22 +13,23 @@ export async function organizeDraftCall(
   request: OrganizerRequest,
   signal: AbortSignal
 ): Promise<OrganizerOutcome> {
-  const exit = await Effect.runPromiseExit(
-    connection.app.organizeDraft(request),
-    { signal }
-  )
+  const outcome = await runCall(connection.app.organizeDraft(request), {
+    signal,
+  })
 
-  if (Exit.isSuccess(exit)) return { ok: true, value: exit.value }
+  if (outcome._tag === "success") return { ok: true, value: outcome.value }
 
-  if (Cause.hasInterruptsOnly(exit.cause))
+  if (outcome._tag === "interrupted")
     return { ok: false, reason: "unavailable", message: "Cancelled." }
 
-  const error = Cause.squash(exit.cause)
+  if (outcome.error instanceof OrganizerError)
+    return {
+      ok: false,
+      reason: outcome.error.reason,
+      message: outcome.error.message,
+    }
 
-  if (error instanceof OrganizerError)
-    return { ok: false, reason: error.reason, message: error.message }
-
-  console.error("The organizer call failed", exit.cause)
+  console.error("The organizer call failed", outcome.cause)
 
   return {
     ok: false,

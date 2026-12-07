@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
-import type { CallResult } from "../../server/callSessions"
+import type { CallResult } from "../../server/CallResult"
 import { useRepoActions } from "../useRepoActions"
 import { CloneRepoRow } from "./CloneRepoRow"
 import type { CloneState } from "./CloneState"

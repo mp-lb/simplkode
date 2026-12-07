@@ -1,11 +1,7 @@
 import type { PreparedRepos } from "@mp-lb/simplcode-app"
 import type { SessionId } from "@mp-lb/simplcode-sessions"
-import * as Cause from "effect/Cause"
-import * as Effect from "effect/Effect"
-import * as Exit from "effect/Exit"
-import * as Fiber from "effect/Fiber"
-import * as Stream from "effect/Stream"
 import { callSessions } from "../../server/callSessions"
+import { followStream } from "../../server/followStream"
 import type { SessionsConnection } from "../../server/SessionsConnection"
 import { applyDraftLabels } from "./applyDraftLabels"
 import { applySetupEvent } from "./applySetupEvent"
@@ -54,29 +50,24 @@ async function prepare(
 ): Promise<PreparedRepos | null> {
   let prepared: PreparedRepos | null = null
 
-  const fiber = Effect.runFork(
-    connection.app
-      .prepareSessionRepos({
-        repoIds: input.repos.repoIds,
-        worktrees: input.repos.worktrees,
-      })
-      .pipe(
-        Stream.runForEach((event) =>
-          Effect.sync(() => {
-            if (event._tag === "ready") prepared = event.prepared
-            update((job) => applySetupEvent(job, event))
-          })
-        )
-      )
+  const setup = followStream(
+    connection.app.prepareSessionRepos({
+      repoIds: input.repos.repoIds,
+      worktrees: input.repos.worktrees,
+    }),
+    (event) => {
+      if (event._tag === "ready") prepared = event.prepared
+      update((job) => applySetupEvent(job, event))
+    }
   )
 
-  // Interrupting the call stops the server's setup, which cleans up after itself.
-  onCancel(() => void Effect.runFork(Fiber.interrupt(fiber)))
+  // Cancelling the call stops the server's setup, which cleans up after itself.
+  onCancel(setup.cancel)
 
-  const exit = await Effect.runPromise(Fiber.await(fiber))
+  const outcome = await setup.done
 
-  if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause)) {
-    console.error("Setting up the chat's repos failed", exit.cause)
+  if (outcome._tag === "failure") {
+    console.error("Setting up the chat's repos failed", outcome.cause)
     update((job) => ({
       ...job,
       phase: "failed",

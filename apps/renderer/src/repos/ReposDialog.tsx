@@ -14,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import type { CallResult } from "../server/callSessions"
+import type { CallResult } from "../server/CallResult"
 import { openDialogAtom } from "../toolbar/openDialogAtom"
 import { useAppSettings } from "../appSettings/useAppSettings"
 import { AddRepo } from "./AddRepo"
