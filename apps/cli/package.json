@@ -1,0 +1,26 @@
+{
+  "name": "@mp-lb/simplcode-cli",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "bin": {
+    "simplcode": "dist/simplcode.mjs"
+  },
+  "scripts": {
+    "build": "tsup",
+    "link:local": "pnpm build && mkdir -p ~/.local/bin && ln -sf \"$PWD/dist/simplcode.mjs\" ~/.local/bin/simplcode",
+    "typecheck": "effect-tsgo tsrs --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@mp-lb/simplcode-app": "workspace:*",
+    "@mp-lb/simplcode-contracts": "workspace:*",
+    "@mp-lb/simplcode-sessions": "workspace:*",
+    "effect": "4.1.5"
+  },
+  "devDependencies": {
+    "@types/node": "24.12.4",
+    "tsup": "8.5.0",
+    "vitest": "5.1.1"
+  }
+}

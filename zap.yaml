@@ -105,6 +105,10 @@ tasks:
   test:
     cmds:
       - pnpm test
+  cli-link:
+    desc: Build the simplcode CLI and link it into ~/.local/bin
+    cmds:
+      - pnpm --filter @mp-lb/simplcode-cli link:local
   desktop-package:
     desc: Build an unsigned local desktop package for this OS
     cmds:

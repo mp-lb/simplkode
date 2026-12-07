@@ -35,6 +35,10 @@ setupCommand: zap task worktree-setup
 - **Write config.yaml** (in the form, or a repo card's right-click menu; `flushRepoConfig` RPC / `apps/server/src/app/repos/flushRepoConfig.ts`) merges app settings over any existing `.simplcode/config.yaml` and writes `<repo>/.simplcode/config.yaml` without committing.
 - The CLI script `apps/server/scripts/flushRepoConfigs.ts` (exposed via `zap task flush-repo-configs -- ...`) flushes configured repos from Simplcode's SQLite database in batch, supporting `--repo`, `--exclude`, `--setup-command`, `--detect-zap`, and `--dry-run`.
 
+## Export and import
+
+Exporting the repo list ([app.md](app.md#export-and-import)) writes the app's own values only. Anything left empty in the app still comes from `.simplcode/config.yaml` after an import, as it did before, so the file and the export don't need to repeat each other.
+
 ## Pins
 
-Repos can be pinned from a repo card's right-click menu (`pinRepo` RPC). The pin is stored in `app_repos.pinned` next to the local path, since both are specific to this machine. It is never written to `.simplcode/config.yaml`. Pinned repos sort first everywhere repos are listed (`sortRepos`).
+Repos can be pinned from a repo card's right-click menu (`pinRepo` RPC). The pin is stored in `app_repos.pinned` next to the local path, since both are specific to this machine. It is never written to `.simplcode/config.yaml`, but it is part of a repo list export. Pinned repos sort first everywhere repos are listed (`sortRepos`).

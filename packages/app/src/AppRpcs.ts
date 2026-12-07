@@ -3,6 +3,7 @@ import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
 import * as Schema from "effect/Schema";
 import { AppSettings } from "./AppSettings.ts";
+import { DataExport } from "./DataExport.ts";
 import { FileMatch } from "./FileMatch.ts";
 import { FoundRepos } from "./FoundRepo.ts";
 import { GitCallError } from "./GitCallError.ts";
@@ -24,6 +25,7 @@ import { Repo, RepoContent } from "./Repo.ts";
 import { RepoConfigStatus } from "./RepoConfigStatus.ts";
 import { RepoError } from "./RepoError.ts";
 import { RepoId } from "./RepoId.ts";
+import { RepoImportPlan } from "./RepoImportPlan.ts";
 import { PinnedTags } from "./PinnedTags.ts";
 import { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
 import { SessionRepo } from "./SessionRepo.ts";
@@ -227,6 +229,25 @@ export const AppRpcs = RpcGroup.make(
   /** Pins a repo to the front of the repo list, or unpins it. */
   Rpc.make("pinRepo", {
     payload: { id: RepoId, pinned: Schema.Boolean },
+    error: RepoError,
+  }),
+  /** Every repo, as a portable copy to save or import elsewhere. */
+  Rpc.make("exportRepos", {
+    success: DataExport,
+  }),
+  /**
+   * Merges exported repos in by slug (ignoring case): adds missing repos and
+   * updates changed fields. `prune` also deletes repos the export doesn't
+   * have. `dryRun` only says what would change. Gives what changed (or
+   * would). Fails as `invalid_import`, changing nothing, if any can't be saved.
+   */
+  Rpc.make("importRepos", {
+    payload: {
+      data: DataExport,
+      prune: Schema.Boolean,
+      dryRun: Schema.Boolean,
+    },
+    success: RepoImportPlan,
     error: RepoError,
   }),
   /**

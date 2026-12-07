@@ -1,25 +1,30 @@
 import type { Repo } from "@mp-lb/simplcode-app"
-import { Plus } from "lucide-react"
+import { Download, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { RepoGrid } from "./RepoGrid"
+import { ImportReposButton } from "./transfer/ImportReposButton"
 
 /**
  * Every repo as a card, each opening its editor on a click and its menu on a
  * right-click, and a button to add one. Pinned repos get their own section
- * above the rest, split by a divider. `searching` says `repos` are search
- * results, for when none match.
+ * above the rest, split by a divider, then buttons to export the list or
+ * import one. `searching` says `repos` are search results, for when none match.
  */
 export function RepoList({
   repos,
   searching,
   onAdd,
+  onExport,
+  onImport,
   ...actions
 }: {
   repos: ReadonlyArray<Repo>
   searching: boolean
   onEdit: (repo: Repo) => void
   onAdd: () => void
+  onExport: () => void
+  onImport: (file: File) => void
   onNewWorktree: (repo: Repo) => void
   onShowWorktrees: (repo: Repo) => void
   onPin: (repo: Repo, pinned: boolean) => void
@@ -45,10 +50,17 @@ export function RepoList({
           )}
         </>
       )}
-      <Button variant="outline" className="self-start" onClick={onAdd}>
-        <Plus />
-        Add repo
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" onClick={onAdd}>
+          <Plus />
+          Add repo
+        </Button>
+        <Button variant="outline" onClick={onExport}>
+          <Download />
+          Export
+        </Button>
+        <ImportReposButton onFile={onImport} />
+      </div>
     </div>
   )
 }

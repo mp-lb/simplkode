@@ -1,4 +1,4 @@
-import type { RepoContent, RepoId } from "@mp-lb/simplcode-app"
+import type { DataExport, RepoContent, RepoId } from "@mp-lb/simplcode-app"
 import { useMemo } from "react"
 import { type CallResult, callSessions } from "../server/callSessions"
 import { useSessionsConnection } from "../server/useSessionsConnection"
@@ -10,8 +10,8 @@ const notConnected: CallResult<never> = {
 
 /**
  * Adds, updates, pins and deletes repos on the local server, writes their
- * config files, and inspects a folder before it's added. The server gives
- * new repos their ids.
+ * config files, inspects a folder before it's added, and exports and imports
+ * the repo list. The server gives new repos their ids.
  */
 export function useRepoActions() {
   const connection = useSessionsConnection()
@@ -41,6 +41,17 @@ export function useRepoActions() {
       flushConfig: (id: RepoId) =>
         connection
           ? callSessions(connection.app.flushRepoConfig({ id }))
+          : Promise.resolve(notConnected),
+      exportAll: () =>
+        connection
+          ? callSessions(connection.app.exportRepos())
+          : Promise.resolve(notConnected),
+      importAll: (
+        data: DataExport,
+        options: { prune: boolean; dryRun: boolean }
+      ) =>
+        connection
+          ? callSessions(connection.app.importRepos({ data, ...options }))
           : Promise.resolve(notConnected),
     }),
     [connection]

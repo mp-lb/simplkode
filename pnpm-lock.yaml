@@ -71,11 +71,36 @@ importers:
         specifier: 4.0.16
         version: 4.0.16(@types/node@20.19.39)(jiti@2.7.0)(jsdom@31.0.1(@noble/hashes@2.0.1))(lightningcss@1.33.0)(tsx@4.20.6)(yaml@2.9.1)
 
+  apps/cli:
+    dependencies:
+      '@mp-lb/simplcode-app':
+        specifier: workspace:*
+        version: link:../../packages/app
+      '@mp-lb/simplcode-contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@mp-lb/simplcode-sessions':
+        specifier: workspace:*
+        version: link:../../packages/sessions
+      effect:
+        specifier: 4.1.5
+        version: 4.1.5(patch_hash=14a7acd734809d8dddbf2c19c4ec01fdd2ffae60a612de42b5ed29860216052a)
+    devDependencies:
+      '@types/node':
+        specifier: 24.12.4
+        version: 24.12.4
+      tsup:
+        specifier: 8.5.0
+        version: 8.5.0(jiti@2.7.0)(postcss@8.5.33)(tsx@4.20.6)(typescript@6.0.3)(yaml@2.9.1)
+      vitest:
+        specifier: 5.1.1
+        version: 5.1.1(@types/node@24.12.4)(jsdom@31.0.1(@noble/hashes@2.0.1))(vite@8.3.8(@types/node@24.12.4)(esbuild@0.25.12)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
+
   apps/desktop:
     dependencies:
       '@mp-lb/electron-kit':
         specifier: 0.1.11
-        version: 0.1.11(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@20.19.39)(esbuild@0.25.12)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
+        version: 0.1.11(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@20.19.39)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
       '@mp-lb/simplcode-core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -8659,12 +8684,12 @@ snapshots:
       commander: 14.0.3
       zod: 4.4.1
 
-  '@mp-lb/electron-kit@0.1.11(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@20.19.39)(esbuild@0.25.12)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))':
+  '@mp-lb/electron-kit@0.1.11(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@20.19.39)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))':
     dependencies:
       electron: 44.11.5
     optionalDependencies:
       react: 19.3.1
-      vite: 8.3.8(@types/node@20.19.39)(esbuild@0.25.12)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1)
+      vite: 8.3.8(@types/node@20.19.39)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1)
 
   '@mp-lb/electron-kit@0.1.11(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@24.19.3)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))':
     dependencies:
@@ -10366,6 +10391,15 @@ snapshots:
       magic-string: 0.30.21
     optionalDependencies:
       vite: 7.3.3(@types/node@24.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.20.6)(yaml@2.9.1)
+
+  '@vitest/mocker@5.1.1(vite@8.3.8(@types/node@24.12.4)(esbuild@0.25.12)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))':
+    dependencies:
+      '@jridgewell/trace-mapping': 0.3.31
+      '@vitest/spy': 5.1.1
+      estree-walker: 3.0.3
+      magic-string: 1.4.5
+    optionalDependencies:
+      vite: 8.3.8(@types/node@24.12.4)(esbuild@0.25.12)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1)
 
   '@vitest/mocker@5.1.1(vite@8.3.8(@types/node@24.12.4)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.0))':
     dependencies:
@@ -14479,6 +14513,34 @@ snapshots:
       - tsx
       - yaml
 
+  tsup@8.5.0(jiti@2.7.0)(postcss@8.5.33)(tsx@4.20.6)(typescript@6.0.3)(yaml@2.9.1):
+    dependencies:
+      bundle-require: 5.1.0(esbuild@0.25.12)
+      cac: 6.7.14
+      chokidar: 4.0.3
+      consola: 3.4.2
+      debug: 4.4.3
+      esbuild: 0.25.12
+      fix-dts-default-cjs-exports: 1.0.1
+      joycon: 3.1.1
+      picocolors: 1.1.1
+      postcss-load-config: 6.0.1(jiti@2.7.0)(postcss@8.5.33)(tsx@4.20.6)(yaml@2.9.1)
+      resolve-from: 5.0.0
+      rollup: 4.60.4
+      source-map: 0.8.0-beta.0
+      sucrase: 3.35.1
+      tinyexec: 0.3.2
+      tinyglobby: 0.2.17
+      tree-kill: 1.2.2
+    optionalDependencies:
+      postcss: 8.5.33
+      typescript: 6.0.3
+    transitivePeerDependencies:
+      - jiti
+      - supports-color
+      - tsx
+      - yaml
+
   tsx@4.20.6:
     dependencies:
       esbuild: 0.25.12
@@ -14733,7 +14795,7 @@ snapshots:
       tsx: 4.20.6
       yaml: 2.9.1
 
-  vite@8.3.8(@types/node@20.19.39)(esbuild@0.25.12)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1):
+  vite@8.3.8(@types/node@20.19.39)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -14742,12 +14804,27 @@ snapshots:
       tinyglobby: 0.2.17
     optionalDependencies:
       '@types/node': 20.19.39
-      esbuild: 0.25.12
+      esbuild: 0.27.7
       fsevents: 2.3.3
       jiti: 2.7.0
       tsx: 4.20.6
       yaml: 2.9.1
     optional: true
+
+  vite@8.3.8(@types/node@24.12.4)(esbuild@0.25.12)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1):
+    dependencies:
+      lightningcss: 1.33.0
+      picomatch: 4.0.7
+      postcss: 8.5.33
+      rolldown: 1.2.19
+      tinyglobby: 0.2.17
+    optionalDependencies:
+      '@types/node': 24.12.4
+      esbuild: 0.25.12
+      fsevents: 2.3.3
+      jiti: 2.7.0
+      tsx: 4.20.6
+      yaml: 2.9.1
 
   vite@8.3.8(@types/node@24.12.4)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.0):
     dependencies:
@@ -14869,6 +14946,28 @@ snapshots:
       - terser
       - tsx
       - yaml
+
+  vitest@5.1.1(@types/node@24.12.4)(jsdom@31.0.1(@noble/hashes@2.0.1))(vite@8.3.8(@types/node@24.12.4)(esbuild@0.25.12)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1)):
+    dependencies:
+      '@types/chai': 5.2.3
+      '@vitest/mocker': 5.1.1(vite@8.3.8(@types/node@24.12.4)(esbuild@0.25.12)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
+      chai: 6.3.0
+      es-module-lexer: 2.3.2
+      expect-type: 1.4.0
+      magic-string: 1.4.5
+      obug: 3.0.0
+      picomatch: 4.0.7
+      std-env: 4.3.0
+      tinybench: 6.2.5
+      tinyexec: 1.4.0
+      tinyglobby: 0.2.17
+      vite: 8.3.8(@types/node@24.12.4)(esbuild@0.25.12)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1)
+      why-is-node-running: 3.2.1
+    optionalDependencies:
+      '@types/node': 24.12.4
+      jsdom: 31.0.1(@noble/hashes@2.0.1)
+    transitivePeerDependencies:
+      - msw
 
   vitest@5.1.1(@types/node@24.12.4)(jsdom@31.0.1(@noble/hashes@2.0.1))(vite@8.3.8(@types/node@24.12.4)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.0)):
     dependencies:

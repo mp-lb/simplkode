@@ -1,7 +1,8 @@
 // Modified from T3 Code: Simplcode's only client is its desktop app. The app starts the server
 // with a bootstrap token, trades it for a bearer session (`/oauth/token`), and opens the
 // sessions socket with a short-lived ticket minted for that session. T3's pairing links,
-// browser sessions, remote and Connect devices, DPoP, scopes and MCP sign-ins are gone.
+// browser sessions, remote and Connect devices, DPoP, scopes and MCP sign-ins are gone. The
+// `simplcode` CLI signs in the same way with its own token (see CLI_TOKEN_SECRET_NAME).
 import {
   AuthAccessTokenType,
   type AuthAccessTokenResult,
@@ -13,6 +14,7 @@ import * as Mac from "effect/crypto/Mac";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
+import * as Hex from "effect/encoding/Hex";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
@@ -21,10 +23,22 @@ import * as HttpServerRequest from "effect/http/HttpServerRequest";
 
 import * as ServerConfig from "../config.ts";
 import { requestUrl } from "../requestUrl.ts";
+import * as ServerSecretStore from "./ServerSecretStore.ts";
 import * as SessionStore from "./SessionStore.ts";
 
 /** The subject of the desktop app's session. */
 export const DESKTOP_BOOTSTRAP_SUBJECT = "desktop-bootstrap";
+
+/** The subject of a `simplcode` CLI session. */
+const CLI_SUBJECT = "cli";
+
+/**
+ * The secret the `simplcode` CLI signs in with: 32 random bytes in the server's secrets folder
+ * (`<home>/userdata/secrets/cli-token.bin`), sent hex-encoded. It's made on first start and kept,
+ * so the CLI reads it straight from disk. Only the user can read that folder, which already holds
+ * the key that signs every session, so it opens nothing new.
+ */
+export const CLI_TOKEN_SECRET_NAME = "cli-token";
 
 // The app trades its token once per launch; a reload re-trades it within this window.
 const DESKTOP_BOOTSTRAP_TTL = Duration.hours(24);
@@ -117,6 +131,8 @@ const toAuthError = (cause: SessionStore.SessionCredentialError) =>
 export const make = Effect.gen(function* () {
   const sessions = yield* SessionStore.SessionStore;
   const config = yield* ServerConfig.ServerConfig;
+  const secrets = yield* ServerSecretStore.ServerSecretStore;
+  const cliToken = Hex.encode(yield* secrets.getOrCreateRandom(CLI_TOKEN_SECRET_NAME, 32));
   const startedAt = yield* DateTime.now;
   const bootstrapExpiresAt = DateTime.add(startedAt, {
     milliseconds: Duration.toMillis(DESKTOP_BOOTSTRAP_TTL),
@@ -142,11 +158,16 @@ export const make = Effect.gen(function* () {
 
   const exchangeBootstrapCredentialForAccessToken: EnvironmentAuth["Service"]["exchangeBootstrapCredentialForAccessToken"] =
     Effect.fn("EnvironmentAuth.exchangeBootstrapCredentialForAccessToken")(function* (credential) {
-      if (!(yield* isDesktopBootstrapToken(credential))) {
+      const subject = matches(credential, cliToken)
+        ? CLI_SUBJECT
+        : (yield* isDesktopBootstrapToken(credential))
+          ? DESKTOP_BOOTSTRAP_SUBJECT
+          : null;
+      if (subject === null) {
         return yield* new ServerAuthInvalidCredentialError({});
       }
       const session = yield* sessions
-        .issue({ subject: DESKTOP_BOOTSTRAP_SUBJECT })
+        .issue({ subject })
         .pipe(Effect.mapError((cause) => new ServerAuthInternalError({ cause })));
       const now = yield* DateTime.now;
       return {

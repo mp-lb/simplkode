@@ -1,4 +1,9 @@
-import { REPO_CONFIG_RELATIVE_PATH, type Repo } from "@mp-lb/simplcode-app"
+import {
+  type DataExport,
+  REPO_CONFIG_RELATIVE_PATH,
+  type Repo,
+  type RepoImportPlan,
+} from "@mp-lb/simplcode-app"
 import { useAtom } from "jotai"
 import { useState } from "react"
 import {
@@ -21,6 +26,9 @@ import { searchRepos } from "./searchRepos"
 import { useRepoActions } from "./useRepoActions"
 import { useFoundRepos } from "./useFoundRepos"
 import { useRepos } from "./useRepos"
+import { downloadJson } from "./transfer/downloadJson"
+import { ImportReposDialog } from "./transfer/ImportReposDialog"
+import { readRepoExport } from "./transfer/readRepoExport"
 import { NewWorktreeDialog } from "./worktrees/NewWorktreeDialog"
 import { WorktreesDialog } from "./worktrees/WorktreesDialog"
 
@@ -33,13 +41,23 @@ type WorktreeView = { kind: "new" | "list"; repo: Repo } | null
 /** What the last action from a repo's menu came to, shown over the list. */
 type Notice = { text: string; failed: boolean } | null
 
-/** Lists the user's repos and adds, edits, pins and deletes them. */
+/** A repo export chosen for import, waiting on the user's confirmation. */
+type Importing = { data: DataExport; filename: string } | null
+
+/** The file a repo export is saved as. */
+const EXPORT_FILENAME = "simplcode-repos.json"
+
+const describeImport = (plan: RepoImportPlan) =>
+  `Imported repos: ${plan.added.length} added, ${plan.updated.length} updated, ${plan.removed.length} deleted.`
+
+/** Lists the user's repos and adds, edits, pins, deletes, exports and imports them. */
 export function ReposDialog() {
   const [open, setOpen] = useAtom(openDialogAtom)
   const [view, setView] = useState<View>({ kind: "list" })
   const [worktreeView, setWorktreeView] = useState<WorktreeView>(null)
   const [deleting, setDeleting] = useState<Repo | null>(null)
   const [notice, setNotice] = useState<Notice>(null)
+  const [importing, setImporting] = useState<Importing>(null)
   const actions = useRepoActions()
   const [query, setQuery] = useState("")
   const repos = useRepos()
@@ -54,6 +72,22 @@ export function ReposDialog() {
         ? { text: `${repo.slug}: ${done}`, failed: false }
         : { text: `${repo.slug}: ${result.message}`, failed: true }
     )
+
+  const exportAll = async () => {
+    const result = await actions.exportAll()
+    if (!result.ok) return setNotice({ text: result.message, failed: true })
+    downloadJson(result.value, EXPORT_FILENAME)
+    setNotice({
+      text: `Exported ${result.value.repos.length} repos to ${EXPORT_FILENAME}.`,
+      failed: false,
+    })
+  }
+
+  const chooseImport = async (file: File) => {
+    const read = readRepoExport(await file.text())
+    if (read.ok) setImporting({ data: read.value, filename: file.name })
+    else setNotice({ text: read.message, failed: true })
+  }
 
   const title =
     view.kind === "list" ? "Repos" : view.repo ? view.repo.slug : "Add repo"
@@ -96,6 +130,8 @@ export function ReposDialog() {
               searching={query.trim() !== ""}
               onEdit={(repo) => setView({ kind: "form", repo })}
               onAdd={() => setView({ kind: "form", repo: null })}
+              onExport={() => void exportAll()}
+              onImport={(file) => void chooseImport(file)}
               onNewWorktree={(repo) => setWorktreeView({ kind: "new", repo })}
               onShowWorktrees={(repo) =>
                 setWorktreeView({ kind: "list", repo })
@@ -134,6 +170,17 @@ export function ReposDialog() {
             )}
           </div>
         )}
+        {importing ? (
+          <ImportReposDialog
+            data={importing.data}
+            filename={importing.filename}
+            onClose={() => setImporting(null)}
+            onImported={(plan) => {
+              setImporting(null)
+              setNotice({ text: describeImport(plan), failed: false })
+            }}
+          />
+        ) : null}
         {deleting ? (
           <DeleteRepoDialog repo={deleting} onClose={() => setDeleting(null)} />
         ) : null}
