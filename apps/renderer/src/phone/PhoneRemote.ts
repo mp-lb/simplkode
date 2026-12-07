@@ -1,4 +1,5 @@
 import type { SessionsConnection } from "../server/SessionsConnection"
+import type { TrackedCall } from "./callTracker"
 import type { PhoneStatus } from "./PhoneStatus"
 
 /** Something that happened on the phone's link, for Connection details. */
@@ -10,7 +11,9 @@ export type PhoneRemote = {
   readonly status: () => PhoneStatus
   /** The latest events, oldest first. */
   readonly log: () => ReadonlyArray<RemoteLogEntry>
-  /** Calls `listener` when the status or log changes; returns how to stop. */
+  /** The latest calls the clients made, with their timings, oldest first. */
+  readonly calls: () => ReadonlyArray<TrackedCall>
+  /** Calls `listener` when the status, log or calls change; returns how to stop. */
   readonly onChange: (listener: () => void) => () => void
   /** The window's own clients, dialling through the bridge. */
   readonly connect: () => Promise<SessionsConnection>

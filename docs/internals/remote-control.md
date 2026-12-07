@@ -73,7 +73,7 @@ The phone page is the renderer itself, built a second time from `apps/renderer/p
 - **Relay address:** the hosted relay, or in development the one on the same computer as the page (`VITE_REMOTE_RELAY_PORT`).
 - **Layout:** one pane at a time (`PhoneSessionsScreen`): the chat list, then a chat or a new one in its place. Opening a chat adds a history entry, so the phone's back gesture returns to the list. Subagents open in their parent's place (`SessionWithSubagents`' `stacked`). The session header holds back and the connection status, and leaves the labels to the list.
 - **Until the chat list arrives** it says how far along it is: reaching the relay, waiting for the computer, checking its version, loading chats, or what failed (including which side to update).
-- **Connection details** (in the list's ⋯ menu, and under the loading state) shows the status, the relay's address and a log of what happened on the link: status changes and streams opening and closing, with reasons. Copy puts the log on the clipboard.
+- **Connection details** (in the list's ⋯ menu, and under the loading state) shows the status and the relay's address, with two tabs. **Events** logs what happened on the link: status changes, the computer's version and the round trip to it, and streams opening and closing, with reasons. **Calls** times each call the clients made (`callTracker`, read from the RPC messages on the streams): how long its first answer and the whole call took, and its chunks, acks and size. Copy puts both on the clipboard.
 - **Signing out** is in the list's ⋯ menu.
 
 ### What the phone can't do

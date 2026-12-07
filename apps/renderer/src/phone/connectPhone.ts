@@ -10,6 +10,7 @@ import {
 } from "@mp-lb/simplcode-sessions"
 import * as Schema from "effect/Schema"
 import type { SessionsConnection } from "../server/SessionsConnection"
+import { callTracker } from "./callTracker"
 import { connectRemoteSessions } from "./connectRemoteSessions"
 import { phoneAccessToken } from "./phoneAccessToken"
 import { phoneRelayUrl } from "./phoneRelayUrl"
@@ -46,6 +47,7 @@ export function connectPhone(): PhoneRemote {
   let connection: Promise<SessionsConnection> | null = null
 
   const changed = () => listeners.forEach((listener) => listener())
+  const calls = callTracker(changed)
 
   const record = (text: string) => {
     log = [...log.slice(1 - keptEntries), { at: Date.now(), text }]
@@ -58,14 +60,24 @@ export function connectPhone(): PhoneRemote {
     record(`Status: ${next}`)
   }
 
-  // Logs the streams opening and closing, both ways.
+  // Logs the streams opening and closing, both ways, and times the calls
+  // on them.
   const noteStream = (envelope: Envelope, from: "phone" | "computer") => {
     if (envelope.t === "open") {
       paths.set(envelope.stream, envelope.path)
       record(`Opened ${envelope.path}`)
-    } else if (envelope.t === "close" && paths.has(envelope.stream)) {
+    } else if (envelope.t === "data") {
+      if (from === "phone")
+        calls.sent(
+          envelope.stream,
+          paths.get(envelope.stream) ?? "?",
+          envelope.data
+        )
+      else calls.received(envelope.stream, envelope.data)
+    } else if (paths.has(envelope.stream)) {
       const path = paths.get(envelope.stream)
       paths.delete(envelope.stream)
+      calls.ended(envelope.stream)
       const reason = envelope.reason ? `: ${envelope.reason}` : ""
       record(`Closed ${path} (by the ${from}${reason})`)
     }
@@ -80,6 +92,7 @@ export function connectPhone(): PhoneRemote {
   // A computer from before descriptors just closes it.
   const checkComputer = () => {
     let answered = false
+    const asked = Date.now()
 
     streams.open(SERVER_DESCRIPTOR_PATH, {
       onMessage: (data) => {
@@ -88,6 +101,7 @@ export function connectPhone(): PhoneRemote {
         answered = true
         const { apiVersion, appVersion } = descriptor.value
         record(`Computer runs Simplcode ${appVersion} (API ${apiVersion})`)
+        record(`Round trip to the computer: ${Date.now() - asked} ms`)
         decide(apiVersion)
       },
       onClose: () => {
@@ -155,6 +169,7 @@ export function connectPhone(): PhoneRemote {
     relayUrl,
     status: () => status,
     log: () => log,
+    calls: calls.calls,
     onChange: (listener) => {
       listeners.add(listener)
 
