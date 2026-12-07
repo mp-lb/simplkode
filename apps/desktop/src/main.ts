@@ -25,6 +25,7 @@ import { remoteAddresses } from "./remote/remoteAddresses";
 import { registerTitleBarColors } from "./registerTitleBarColors";
 import { titleBarOptions } from "./titleBar";
 import { isAppUrl } from "./isAppUrl";
+import { isExternalLink } from "./isExternalLink";
 import { setupUpdates } from "./setupUpdates";
 
 // The renderer is bundled into the app. In development, DESKTOP_DEV_URL points
@@ -78,14 +79,14 @@ const createMainWindow = () => {
   if (linux) window.once("ready-to-show", () => window.show());
 
   window.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith("https://")) void shell.openExternal(url);
+    if (isExternalLink(url)) void shell.openExternal(url);
     return { action: "deny" };
   });
 
   window.webContents.on("will-navigate", (event, url) => {
     if (isAppUrl(url, appUrl)) return;
     event.preventDefault();
-    if (url.startsWith("https://")) void shell.openExternal(url);
+    if (isExternalLink(url)) void shell.openExternal(url);
   });
 
   const stopObserving = handleRendererFailure({
