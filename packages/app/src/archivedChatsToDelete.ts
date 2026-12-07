@@ -16,6 +16,7 @@ export const archivedChatsToDelete = (
       job.task.type === "clean_up_worktrees" ? [job.task.sessionId] : [],
     ),
   );
+
   return [...labels]
     .filter((l) => l.archived && !cleaning.has(l.id))
     .map((l) => l.id);

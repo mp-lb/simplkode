@@ -29,6 +29,7 @@ describe("splitInstructions", () => {
     expect(organizerLabelStyles.find((s) => s.text === labels)?.id).toBe(
       "playful"
     )
+
     expect(organizerTagSchemes.find((s) => s.text === tags)?.id).toBe("work")
   })
 })
@@ -38,6 +39,7 @@ describe("joinInstructions", () => {
     expect(joinInstructions("Short labels.", "Tag by client.")).toBe(
       "Short labels.\n\nTag by client."
     )
+
     expect(joinInstructions("", "Tag by client.")).toBe("Tag by client.")
   })
 })

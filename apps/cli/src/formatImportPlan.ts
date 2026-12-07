@@ -13,18 +13,22 @@ export const formatImportPlan = (plan: RepoImportPlan, dryRun: boolean) => {
     ),
     ...plan.removed.map((slug) => `- ${slug}`),
   ];
+
   const changes = lines.length;
+
   const summary = [
     `${plan.added.length} added`,
     `${plan.updated.length} updated`,
     `${plan.removed.length} removed`,
     `${plan.unchanged} unchanged`,
   ].join(", ");
+
   const verdict =
     changes === 0
       ? "Nothing to change"
       : dryRun
         ? "Dry run, nothing changed"
         : "Imported";
+
   return [...lines, `${verdict}: ${summary}.`].join("\n");
 };

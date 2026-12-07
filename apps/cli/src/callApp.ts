@@ -27,6 +27,7 @@ export const callApp = async <A, E>(
           path: "/app",
         }),
       );
+
       return yield* call(app);
     }).pipe(
       Effect.scoped,

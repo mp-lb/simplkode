@@ -10,6 +10,7 @@ const decode = Schema.decodeUnknownSync(DataExport);
  */
 export const readDataExport = (text: string, source: string): DataExport => {
   let json: unknown;
+
   try {
     json = JSON.parse(text);
   } catch (error) {
@@ -17,6 +18,7 @@ export const readDataExport = (text: string, source: string): DataExport => {
       `${source} isn't valid JSON: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
+
   try {
     return decode(json);
   } catch (error) {

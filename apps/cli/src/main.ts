@@ -31,11 +31,14 @@ const run = async (argv: ReadonlyArray<string>) => {
       help: { type: "boolean", short: "h", default: false },
     },
   });
+
   const [group, command, ...rest] = positionals;
+
   if (values.help || group === undefined) {
     process.stdout.write(usage);
     return;
   }
+
   const server = () =>
     findServer(serverStateDir({ home: values.home, dev: values.dev }));
 
@@ -44,11 +47,13 @@ const run = async (argv: ReadonlyArray<string>) => {
 
   if (group === "repos" && command === "import" && rest.length === 1) {
     const file = rest[0] as string;
+
     // Check the file before looking for the app, so mistakes show either way.
     const data = readDataExport(
       readSource(file),
       file === "-" ? "stdin" : file,
     );
+
     return importRepos({
       server: server(),
       data,
@@ -68,6 +73,7 @@ run(process.argv.slice(2)).catch((error: unknown) => {
       : error instanceof Error
         ? (error.stack ?? error.message)
         : String(error);
+
   process.stderr.write(`simplcode: ${message}\n`);
   process.exitCode = 1;
 });

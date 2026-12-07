@@ -14,6 +14,7 @@ describe("serverStateDir", () => {
     expect(serverStateDir({ dev: false, platform: "linux", env: {} })).toBe(
       join(homedir(), ".config", "Simplcode", "server", "userdata"),
     );
+
     expect(
       serverStateDir({
         dev: true,
@@ -21,6 +22,7 @@ describe("serverStateDir", () => {
         env: { XDG_CONFIG_HOME: "/xdg" },
       }),
     ).toBe(join("/xdg", "Simplcode Dev", "server", "userdata"));
+
     expect(serverStateDir({ dev: false, platform: "darwin", env: {} })).toBe(
       join(
         homedir(),
@@ -31,6 +33,7 @@ describe("serverStateDir", () => {
         "userdata",
       ),
     );
+
     expect(
       serverStateDir({
         dev: false,

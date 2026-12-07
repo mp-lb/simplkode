@@ -29,7 +29,9 @@ export function SessionTranscript({
   return (
     <ChatTranscript
       scrollId={id}
-      latest={last ? { id: last.id, fromUser: last.type === "user" } : undefined}
+      latest={
+        last ? { id: last.id, fromUser: last.type === "user" } : undefined
+      }
       // Files dropped on the feed go to the composer, as in T3 Code.
       onDropFiles={(files) => {
         composer.addFiles(files)

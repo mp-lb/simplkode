@@ -16,12 +16,14 @@ export const serverStateDir = (input: {
   if (input.home) return join(input.home, "userdata");
   const env = input.env ?? process.env;
   const platform = input.platform ?? process.platform;
+
   const appData =
     platform === "darwin"
       ? join(homedir(), "Library", "Application Support")
       : platform === "win32"
         ? (env.APPDATA ?? join(homedir(), "AppData", "Roaming"))
         : (env.XDG_CONFIG_HOME ?? join(homedir(), ".config"));
+
   const appName = input.dev ? "Simplcode Dev" : "Simplcode";
   return join(appData, appName, "server", "userdata");
 };

@@ -8,10 +8,12 @@ const stateDir = (runtime: object | null, token: Buffer | null) => {
   const dir = mkdtempSync(join(tmpdir(), "simplcode-cli-"));
   if (runtime)
     writeFileSync(join(dir, "server-runtime.json"), JSON.stringify(runtime));
+
   if (token) {
     mkdirSync(join(dir, "secrets"));
     writeFileSync(join(dir, "secrets", "cli-token.bin"), token);
   }
+
   return dir;
 };
 

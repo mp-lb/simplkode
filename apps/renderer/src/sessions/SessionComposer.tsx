@@ -64,9 +64,11 @@ export function SessionComposer({
   )
 
   const busy = session.status === "running" || session.status === "waiting"
+
   // A quick chat has one access level, and its model can't be steered.
   const quickChat =
     providerKind(providers, session.model.provider) === "quick_chat"
+
   const drafts = useDrafts()
   const { schedule, cancel } = useSaveDraft()
   const draftId = draftIds.reply(session.id)

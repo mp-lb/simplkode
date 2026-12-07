@@ -1,22 +1,25 @@
-"use client";
+"use client"
 
-import * as React from "react";
-import { EmojiPicker as FrimousseEmojiPicker } from "frimousse";
+import * as React from "react"
+import { EmojiPicker as FrimousseEmojiPicker } from "frimousse"
 
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
+} from "@/components/ui/popover"
+import { cn } from "@/lib/utils"
 
 type EmojiPickerPanelProps = {
-  onClear?: (() => void) | undefined;
-  onSelect: (emoji: string) => void;
-};
+  onClear?: (() => void) | undefined
+  onSelect: (emoji: string) => void
+}
 
 /** The searchable emoji grid on its own, for embedding outside a popover. */
-export const EmojiPickerPanel = ({ onClear, onSelect }: EmojiPickerPanelProps) => (
+export const EmojiPickerPanel = ({
+  onClear,
+  onSelect,
+}: EmojiPickerPanelProps) => (
   <FrimousseEmojiPicker.Root
     className="isolate flex h-[340px] w-[284px] flex-col bg-background text-foreground"
     columns={8}
@@ -29,7 +32,7 @@ export const EmojiPickerPanel = ({ onClear, onSelect }: EmojiPickerPanelProps) =
       />
       {onClear ? (
         <button
-          className="h-9 shrink-0 rounded-md border bg-background px-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="h-9 shrink-0 rounded-md border bg-background px-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
           onClick={onClear}
           type="button"
         >
@@ -37,7 +40,7 @@ export const EmojiPickerPanel = ({ onClear, onSelect }: EmojiPickerPanelProps) =
         </button>
       ) : null}
     </div>
-    <FrimousseEmojiPicker.Viewport className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-1">
+    <FrimousseEmojiPicker.Viewport className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-1">
       <FrimousseEmojiPicker.Loading className="flex h-full items-center justify-center text-sm text-muted-foreground">
         Loading emoji...
       </FrimousseEmojiPicker.Loading>
@@ -45,14 +48,14 @@ export const EmojiPickerPanel = ({ onClear, onSelect }: EmojiPickerPanelProps) =
         No emoji found.
       </FrimousseEmojiPicker.Empty>
       <FrimousseEmojiPicker.List
-        className="select-none pb-2"
+        className="pb-2 select-none"
         components={{
           CategoryHeader: ({ category, className, ...props }) => (
             <div
               {...props}
               className={cn(
-                "sticky top-0 bg-background px-1 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground",
-                className,
+                "sticky top-0 bg-background px-1 pt-2 pb-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase",
+                className
               )}
             >
               {category.label}
@@ -66,7 +69,7 @@ export const EmojiPickerPanel = ({ onClear, onSelect }: EmojiPickerPanelProps) =
               {...props}
               className={cn(
                 "flex size-[33px] items-center justify-center rounded-md text-xl transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none data-[active]:bg-muted",
-                className,
+                className
               )}
               type="button"
             >
@@ -77,26 +80,26 @@ export const EmojiPickerPanel = ({ onClear, onSelect }: EmojiPickerPanelProps) =
       />
     </FrimousseEmojiPicker.Viewport>
   </FrimousseEmojiPicker.Root>
-);
+)
 
 type EmojiPickerProps = {
-  align?: "start" | "center" | "end";
-  "aria-label"?: string;
-  className?: string;
+  align?: "start" | "center" | "end"
+  "aria-label"?: string
+  className?: string
   /** Lets the user remove the emoji, calling `onChange("")`. */
-  clearable?: boolean;
-  disabled?: boolean;
-  onChange: (emoji: string) => void;
-  placeholder?: React.ReactNode;
-  size?: "sm" | "md" | "lg";
-  value?: string;
-};
+  clearable?: boolean
+  disabled?: boolean
+  onChange: (emoji: string) => void
+  placeholder?: React.ReactNode
+  size?: "sm" | "md" | "lg"
+  value?: string
+}
 
 const triggerSizes = {
   sm: "size-8 text-base",
   md: "size-9 text-lg",
   lg: "size-10 text-xl",
-};
+}
 
 /**
  * A square button showing the chosen emoji that opens the picker in a
@@ -114,22 +117,22 @@ export const EmojiPicker = ({
   size = "md",
   value,
 }: EmojiPickerProps) => {
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = React.useState(false)
 
   const choose = (emoji: string) => {
-    onChange(emoji);
-    setOpen(false);
-  };
+    onChange(emoji)
+    setOpen(false)
+  }
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         aria-label={ariaLabel}
         className={cn(
-          "flex shrink-0 items-center justify-center rounded-md border bg-background transition-colors hover:bg-muted focus-visible:border-ring focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
+          "flex shrink-0 items-center justify-center rounded-md border bg-background transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50",
           triggerSizes[size],
           !value && "text-muted-foreground",
-          className,
+          className
         )}
         disabled={disabled}
         type="button"
@@ -143,5 +146,5 @@ export const EmojiPicker = ({
         />
       </PopoverContent>
     </Popover>
-  );
-};
+  )
+}

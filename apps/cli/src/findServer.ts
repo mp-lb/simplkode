@@ -20,6 +20,7 @@ const readOptional = (path: string) => {
 const readRuntimeState = (path: string) => {
   const runtime = readOptional(path);
   if (!runtime) return null;
+
   try {
     return JSON.parse(runtime.toString("utf8")) as {
       readonly pid?: unknown;

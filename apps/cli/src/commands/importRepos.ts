@@ -28,5 +28,6 @@ export const importRepos = async (input: {
         ),
       ),
   );
+
   process.stdout.write(`${formatImportPlan(plan, input.dryRun)}\n`);
 };

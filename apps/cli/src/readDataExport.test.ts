@@ -15,6 +15,7 @@ describe("readDataExport", () => {
         },
       ],
     });
+
     expect(readDataExport(text, "repos.json")).toEqual({
       version: 1,
       repos: [
@@ -48,6 +49,7 @@ describe("readDataExport", () => {
         }),
         "repos.json",
       );
+
     expect(read).toThrow(CliError);
     expect(read).toThrow(
       /repos\.json isn't a Simplcode export[\s\S]*\["repos"\]\[0\]\["slug"\]/,

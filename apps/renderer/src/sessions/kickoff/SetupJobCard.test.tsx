@@ -19,6 +19,7 @@ const renderCard = (phase: SetupJob["phase"]) => {
     onEdit: vi.fn(),
     onRetry: vi.fn(),
   }
+
   render(<SetupJobCard job={job(phase)} {...handlers} />)
   return handlers
 }

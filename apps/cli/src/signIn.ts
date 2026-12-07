@@ -23,9 +23,11 @@ export const signIn = async (server: ServerAddress) => {
       `Couldn't reach Simplcode at ${server.httpBaseUrl}. Is the app still running?`,
     );
   });
+
   const body = (await response.json().catch(() => ({}))) as {
     access_token?: string;
   };
+
   if (!response.ok || !body.access_token)
     throw new CliError(
       `Simplcode refused the CLI's sign-in (${response.status}). Restart the app and try again.`,
