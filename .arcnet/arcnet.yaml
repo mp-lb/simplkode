@@ -17,6 +17,9 @@ services:
     module: cloud-run-web
     domain: relay.simplcode.mp-lb.dev
     dns-zone: mp-lb.dev
+    aliases:
+      - domain: relay.simplkode.com
+        dns-zone: simplkode.com
     dockerfile: .arcnet/relay.Dockerfile
     params:
       min-instances: 0
@@ -33,12 +36,18 @@ vercel:
   sites:
     landing-page:
       domain: simplcode.mp-lb.dev
+      aliases:
+        - domain: simplkode.com
+          dnsZone: simplkode.com
       mode: new
       projectName: arcnet.simplcode.landing-page
       root: apps/landing-page
     # Remote control's phone page: the renderer built from phone.html.
     phone:
       domain: remote.simplcode.mp-lb.dev
+      aliases:
+        - domain: remote.simplkode.com
+          dnsZone: simplkode.com
       mode: new
       projectName: arcnet.simplcode.phone
       root: apps/renderer
