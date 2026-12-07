@@ -2,6 +2,8 @@ import { useSetAtom } from "jotai"
 import { useEffect, useLayoutEffect, useRef } from "react"
 import { sidebarHiddenAtom } from "../layout/sidebarHiddenAtom"
 import { openDialogAtom } from "../toolbar/openDialogAtom"
+import { redoAtom } from "../undo/redoAtom"
+import { undoAtom } from "../undo/undoAtom"
 import { focusChat } from "./focusChat"
 import { newChatAtom } from "./newChatAtom"
 import { useShortcut } from "./useShortcut"
@@ -12,6 +14,8 @@ export function GlobalShortcuts({ onNewChat }: { onNewChat: () => void }) {
   const setOpenDialog = useSetAtom(openDialogAtom)
   const setNewChat = useSetAtom(newChatAtom)
   const setSidebarHidden = useSetAtom(sidebarHiddenAtom)
+  const undo = useSetAtom(undoAtom)
+  const redo = useSetAtom(redoAtom)
 
   // One stable action for the toolbar, running the latest onNewChat.
   const latest = useRef(onNewChat)
@@ -42,6 +46,8 @@ export function GlobalShortcuts({ onNewChat }: { onNewChat: () => void }) {
   useShortcut("openRepos", () => setOpenDialog("repos"))
   useShortcut("openIntegrations", () => setOpenDialog("integrations"))
   useShortcut("openSettings", () => setOpenDialog("settings"))
+  useShortcut("undo", () => undo())
+  useShortcut("redo", () => redo())
   useShortcut("toggleSidebar", () => setSidebarHidden((hidden) => !hidden))
   useTypeToCompose()
 

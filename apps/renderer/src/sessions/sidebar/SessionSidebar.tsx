@@ -57,6 +57,8 @@ import { snoozeMenuAtom } from "../snoozeMenuAtom"
 import { usePinDrag } from "./usePinDrag"
 import { useProviders } from "../data/useProviders"
 import { focusChat } from "../../shortcuts/focusChat"
+import { recordUndoAtom } from "../../undo/recordUndoAtom"
+import { useUndoHandler } from "../../undo/useUndoHandler"
 
 type SessionSidebarProps = {
   selectedId: SessionId | null
@@ -408,10 +410,22 @@ export function SessionSidebar({
     else select(null)
   }
 
+  // Archiving can be undone; redo archives again the same way.
+  const recordUndo = useSetAtom(recordUndoAtom)
   const archiveSession = (id: SessionId) => {
+    if (!connection) return
     selectNextFrom(id)
     archive(id, true)
+    recordUndo({ eventType: "chat.archived", details: { sessionId: id } })
   }
+
+  useUndoHandler("chat.archived", {
+    undo: ({ details }) => {
+      archive(details.sessionId, false)
+      select(details.sessionId)
+    },
+    redo: ({ details }) => archiveSession(details.sessionId),
+  })
 
   const snoozeSession = (id: SessionId, until: Date) => {
     selectNextFrom(id)
