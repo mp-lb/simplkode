@@ -12,17 +12,20 @@ Keys are added in the integration center's **Quick chats** section (`Integration
 
 ## Starting one
 
-Agents are the heart of the app, so starting a quick chat stays out of their way. The new chat composer has a small icon toggle (`KindToggle`) next to the access picker. Its tooltip says what it does. Turned on, the composer:
+Agents are the heart of the app, so starting a quick chat stays out of their way. Being a quick chat is a top-level choice for a new chat, like scheduling it, so its toggle (`KindToggle`) is a small icon button in the new chat's header, beside the schedule button. Its tooltip says what it does. The choice itself isn't saved as a default. Turned on, the new chat:
 
-- offers only quick chat models, defaulting to `lastQuickChatModelAtom` (saved through the same "save as default" banner agents use);
-- hides repos, worktrees and the access picker;
-- launches with no repos.
+- takes a quick chat model, defaulting to `lastQuickChatModelAtom` (saved through the same "save as default" banner agents use), and its model picker offers only quick chat models;
+- drops its repos and worktrees, and hides them and the access picker.
 
-Turned off, the model goes back to the organizer's pick. With no key saved yet, the toggle opens the integration center instead.
+Turned off, the model, repos and worktrees go back to the organizer's picks. With no key saved yet, the toggle opens the integration center instead.
 
 The organizer still picks a quick chat's label and tags. It offers only agent models, and leaves repos empty when the chat's model is a quick chat one.
 
 Once a quick chat is open, its composer has no access picker. A message sent while it answers is queued, as quick chats can't be steered.
+
+## No repos
+
+A quick chat never has repos, so none linger from before it became one. The server holds to that wherever a chat's repos are saved: a draft saved from the app or made over MCP loses its repos and worktrees when its model is a quick chat one (`withoutQuickChatRepos`), and setting a quick chat session's repos leaves it with none.
 
 ## In the sidebar
 

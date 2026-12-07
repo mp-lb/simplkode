@@ -28,6 +28,8 @@ import { zapperHandlers } from "./zapper/zapperHandlers.ts";
 import { organizeDraft } from "./organizer/organizeDraft.ts";
 import type { OrganizerSessions } from "./organizer/OrganizerSessions.ts";
 import { prepareSessionRepos } from "./sessionRepos/prepareSessionRepos.ts";
+import { isQuickChatModel } from "./quickChats/isQuickChatModel.ts";
+import { withoutQuickChatRepos } from "./quickChats/withoutQuickChatRepos.ts";
 import type { SessionImportsStore } from "./makeSessionImports.ts";
 import type { SessionLabelsStore } from "./makeSessionLabels.ts";
 
@@ -83,7 +85,17 @@ export const appHandlers = (deps: {
     movePin: ({ id, position }) => deps.labels.movePin(id, position),
     markRead: ({ id, read }) => deps.labels.markRead(id, read),
     setTags: ({ id, tags }) => deps.labels.setTags(id, tags),
-    setRepos: ({ id, repos }) => deps.labels.setRepos(id, repos),
+    // A quick chat works on no repos.
+    setRepos: ({ id, repos }) =>
+      Effect.gen(function* () {
+        const session = (yield* deps.organizer.list).find(
+          (session) => session.id === id,
+        );
+        const providers = yield* deps.organizer.providers;
+        const quickChat =
+          session !== undefined && isQuickChatModel(session.model, providers);
+        yield* deps.labels.setRepos(id, quickChat ? [] : repos);
+      }),
     prepareSessionRepos: ({ repoIds, worktrees }) =>
       Stream.unwrap(
         Effect.gen(function* () {
@@ -126,7 +138,10 @@ export const appHandlers = (deps: {
         input,
       ),
     drafts: () => deps.drafts.changes,
-    saveDraft: ({ id, content }) => deps.drafts.save(id, content),
+    saveDraft: ({ id, content }) =>
+      Effect.flatMap(deps.organizer.providers, (providers) =>
+        deps.drafts.save(id, withoutQuickChatRepos(content, providers)),
+      ),
     markDraftLaunched: ({ id }) => deps.drafts.markLaunched(id),
     deleteDraft: ({ id }) => deps.drafts.remove(id),
     settings: () => deps.settings.changes,

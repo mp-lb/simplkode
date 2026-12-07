@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils"
 
 /**
  * Switches a new chat between an agent and a quick chat: a question for a
- * model, with no tools, files or repos. A small icon button, so it stays
- * out of the way; its tooltip says what it does.
+ * model, with no tools, files or repos. A small icon button in the new
+ * chat's header, so it stays out of the way; its tooltip says what it does.
  */
 export function KindToggle({
   quickChat,
@@ -40,7 +40,8 @@ export function KindToggle({
       >
         <MessageCircle />
       </TooltipTrigger>
-      <TooltipContent side="top">{label}</TooltipContent>
+      {/* Below, like the header's other buttons. */}
+      <TooltipContent side="bottom">{label}</TooltipContent>
     </Tooltip>
   )
 }

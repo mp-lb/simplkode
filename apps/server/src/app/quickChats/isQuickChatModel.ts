@@ -6,4 +6,7 @@ export const isQuickChatModel = (
   providers: ReadonlyArray<Pick<Provider, "id" | "kind">>,
 ): boolean =>
   model !== null &&
-  providers.some((provider) => provider.id === model.provider && provider.kind === "quick_chat");
+  providers.some(
+    (provider) =>
+      provider.id === model.provider && provider.kind === "quick_chat",
+  );

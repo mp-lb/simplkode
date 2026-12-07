@@ -15,7 +15,7 @@ import { buildOrganizerPrompt } from "./buildOrganizerPrompt.ts";
 import { OrganizerAnswer } from "./OrganizerAnswer.ts";
 import { organizerAnswerJsonSchema } from "./organizerAnswerJsonSchema.ts";
 import type { OrganizerSessions } from "./OrganizerSessions.ts";
-import { isQuickChatModel } from "./isQuickChatModel.ts";
+import { isQuickChatModel } from "../quickChats/isQuickChatModel.ts";
 import { pickModel } from "./pickModel.ts";
 import { pickRepoIds } from "./pickRepoIds.ts";
 import { recentChats } from "./recentChats.ts";

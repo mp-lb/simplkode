@@ -59,4 +59,4 @@ Steering isn't offered, so a message sent while it answers is queued. Requests, 
 
 ## Repos
 
-A quick chat gets no repos. The organizer leaves repos empty and worktrees off when the chat's model is a quick chat one (`apps/server/src/app/organizer/isQuickChatModel.ts`). Tags still apply.
+A quick chat gets no repos. The organizer leaves repos empty and worktrees off when the chat's model is a quick chat one (`apps/server/src/app/quickChats/isQuickChatModel.ts`), and saving a draft or a session's repos holds to the same rule (see [Quick chats](../quick-chats.md#no-repos)). Tags still apply.

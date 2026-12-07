@@ -3,6 +3,7 @@ import type { DraftSchedule } from "@mp-lb/simplcode-app"
 import { type Ref, useState } from "react"
 import { ActionButton } from "../ActionButton"
 import { DraftLabelField } from "../draftSetup/DraftLabelField"
+import { KindToggle } from "../kind/KindToggle"
 import { NotesRow } from "../notes/NotesRow"
 import { ScheduleButton } from "../schedules/ScheduleButton"
 
@@ -15,8 +16,8 @@ export interface DraftLabels {
 
 /**
  * A new chat's heading: its label, edited in place, the buttons for its
- * notes, pin and schedule (and, once it's a draft, to delete it), and its
- * notes below. Locked, everything but deleting is disabled.
+ * notes, pin, schedule and whether it's a quick chat (and, once it's a
+ * draft, to delete it), and its notes below. Locked, everything but deleting is disabled.
  */
 export function DraftHeader({
   label,
@@ -30,6 +31,8 @@ export function DraftHeader({
   onChange,
   schedule,
   onScheduleChange,
+  quickChat,
+  onQuickChatChange,
   onClear,
   locked = false,
 }: {
@@ -44,6 +47,9 @@ export function DraftHeader({
   onChange: (change: Partial<Pick<DraftLabels, "notes" | "pinned">>) => void
   schedule: DraftSchedule | null
   onScheduleChange: (schedule: DraftSchedule | null) => void
+  /** Whether it's a quick chat rather than an agent. */
+  quickChat: boolean
+  onQuickChatChange: (quickChat: boolean) => void
   /** Deletes the draft, leaving an empty new chat; absent until it's a draft. */
   onClear?: (() => void) | undefined
   /** While a kick-off holds the draft: only deleting stays enabled. */
@@ -76,6 +82,10 @@ export function DraftHeader({
               {pinned ? <PinOff /> : <Pin />}
             </ActionButton>
             <ScheduleButton schedule={schedule} onChange={onScheduleChange} />
+            <KindToggle
+              quickChat={quickChat}
+              onToggle={() => onQuickChatChange(!quickChat)}
+            />
           </fieldset>
           {onClear ? (
             <ActionButton label="Delete draft" onClick={onClear}>

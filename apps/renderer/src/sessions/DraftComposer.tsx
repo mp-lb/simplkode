@@ -28,7 +28,6 @@ import { isUserSet } from "./draftSetup/isUserSet"
 import { OrganizerNotice } from "./draftSetup/OrganizerNotice"
 import { setByUser } from "./draftSetup/setByUser"
 import { useDraftSetup } from "./draftSetup/useDraftSetup"
-import { KindToggle } from "./kind/KindToggle"
 import { providerKind } from "./kind/providerKind"
 import { ModelPicker } from "./model/ModelPicker"
 import { lastQuickChatModelAtom } from "./model/lastQuickChatModelAtom"
@@ -185,18 +184,30 @@ export function DraftComposer({
   const model = resolveDraftModel(kindOptions, setup.model ?? kindDefault)
 
   // A quick chat takes its default model (with no API key yet, the
-  // integrations ask for one); an agent goes back to the organizer's pick.
-  const toggleKind = () => {
-    if (quickChat)
+  // integrations ask for one) and drops the repos, as it has none. An agent
+  // goes back to the organizer's picks.
+  const setQuickChat = (next: boolean) => {
+    if (!next)
       return change((current) => ({
         ...current,
         model: null,
-        userSet: current.userSet.filter((field) => field !== "model"),
+        userSet: current.userSet.filter(
+          (field) =>
+            field !== "model" && field !== "repos" && field !== "worktrees"
+        ),
       }))
 
     const choice = resolveDraftModel(ofKind("quick_chat"), lastQuickChatModel)
     if (!choice) return setOpenDialog("integrations")
-    change((current) => setByUser(current, "model", { model: choice }))
+    change((current) =>
+      setByUser(
+        setByUser(setByUser(current, "model", { model: choice }), "repos", {
+          repoIds: [],
+        }),
+        "worktrees",
+        { worktrees: false }
+      )
+    )
   }
 
   const mentions = useMemo(
@@ -234,10 +245,7 @@ export function DraftComposer({
       model,
       access,
       label,
-      // Quick chats have no repos.
-      repos: quickChat
-        ? { repoIds: [], worktrees: false }
-        : { repoIds: final.repoIds, worktrees: final.worktrees },
+      repos: { repoIds: final.repoIds, worktrees: final.worktrees },
       labels: { tags: final.tags, ...notesAndPin },
     })
   }
@@ -294,6 +302,8 @@ export function DraftComposer({
             setSchedule(next)
             saveEdit({ schedule: next })
           }}
+          quickChat={quickChat}
+          onQuickChatChange={setQuickChat}
           onChange={(change) => {
             setNotesAndPin((current) => ({ ...current, ...change }))
             saveEdit(change)
@@ -354,7 +364,6 @@ export function DraftComposer({
             sendingLabel="Preparing"
             trailingControls={
               <>
-                <KindToggle quickChat={quickChat} onToggle={toggleKind} />
                 {quickChat ? null : (
                   <AccessPicker
                     levels={levels}

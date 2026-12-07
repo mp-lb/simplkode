@@ -17,6 +17,8 @@ const renderHeader = (onClear?: () => void, locked = false) =>
         onChange={vi.fn()}
         schedule={null}
         onScheduleChange={vi.fn()}
+        quickChat={false}
+        onQuickChatChange={vi.fn()}
         onClear={onClear}
         locked={locked}
       />

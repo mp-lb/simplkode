@@ -31,7 +31,7 @@ export function AccessPicker({
           <Button
             type="button"
             variant="ghost"
-            size="sm"
+            size="default"
             disabled={disabled}
             aria-label={`Access: ${current.label}`}
           />

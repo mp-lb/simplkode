@@ -15,6 +15,8 @@ import { draftIdForRequest } from "./draftIdForRequest.ts";
 import { resolveDraftModel } from "./resolveDraftModel.ts";
 import { resolveDraftRepos } from "./resolveDraftRepos.ts";
 import { resolveDraftTags } from "./resolveDraftTags.ts";
+import { toProvider } from "../../../sessions/translate/toProvider.ts";
+import { withoutQuickChatRepos } from "../../../app/quickChats/withoutQuickChatRepos.ts";
 
 export interface CreateDraftDeps {
   readonly stores: Pick<
@@ -60,6 +62,8 @@ export const createDraft = (
     const resolvedRepos = yield* resolveDraftRepos(input.repos, repos);
     const resolvedTags = yield* resolveDraftTags(input.tags, tagsInUse);
 
+    const serverProviders = yield* deps.providerRegistry.getProviders;
+
     const resolvedModel =
       input.provider === undefined && input.model === undefined
         ? null
@@ -67,7 +71,7 @@ export const createDraft = (
             provider: input.provider,
             model: input.model,
             callerProviderInstanceId: threadScope.thread.providerInstanceId,
-            serverProviders: yield* deps.providerRegistry.getProviders,
+            serverProviders,
           });
 
     const userSet: Array<DraftField> = [];
@@ -85,28 +89,32 @@ export const createDraft = (
       Effect.provideService(SecureRandom.SecureRandom, deps.random),
     );
 
-    const content: DraftContent = {
-      sessionId: null,
-      title: input.title ?? null,
-      text: input.prompt,
-      attachments: [],
-      model: resolvedModel,
-      access: input.access ?? null,
-      tags: resolvedTags,
-      notes: input.notes?.trim() ?? "",
-      pinned: input.pinned ?? false,
-      repoIds: resolvedRepos.repoIds,
-      worktrees: input.worktrees ?? false,
-      userSet,
-      schedule: null,
-    };
+    // A quick chat has no repos, whatever it was given.
+    const content: DraftContent = withoutQuickChatRepos(
+      {
+        sessionId: null,
+        title: input.title ?? null,
+        text: input.prompt,
+        attachments: [],
+        model: resolvedModel,
+        access: input.access ?? null,
+        tags: resolvedTags,
+        notes: input.notes?.trim() ?? "",
+        pinned: input.pinned ?? false,
+        repoIds: resolvedRepos.repoIds,
+        worktrees: input.worktrees ?? false,
+        userSet,
+        schedule: null,
+      },
+      serverProviders.flatMap((provider) => toProvider(provider) ?? []),
+    );
 
     yield* deps.stores.drafts.save(draftId, content);
 
     return {
       draftId,
       title: content.title,
-      repos: resolvedRepos.slugs,
+      repos: content.repoIds.length > 0 ? resolvedRepos.slugs : [],
       worktrees: content.worktrees,
       tags: content.tags,
       model: content.model,

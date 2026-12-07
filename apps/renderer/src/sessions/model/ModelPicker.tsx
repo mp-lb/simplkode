@@ -86,7 +86,7 @@ export function ModelPicker({
           <Button
             type="button"
             variant="ghost"
-            size={customized ? "sm" : "icon"}
+            size={customized ? "default" : "icon"}
             disabled={disabled}
             className={
               customized
