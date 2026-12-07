@@ -1,6 +1,6 @@
 import type { SessionLabels } from "@mp-lb/simplcode-app"
 import type { Session } from "@mp-lb/simplcode-sessions"
-import { CircleX, Ellipsis, Hourglass, Pencil } from "lucide-react"
+import { CircleX, Ellipsis, Pencil } from "lucide-react"
 import type { HTMLAttributes } from "react"
 import { cn } from "@/lib/utils"
 import {
@@ -28,6 +28,7 @@ import { RowTitle } from "./RowTitle"
 import { rowCornerMarks } from "./rowCornerMarks"
 import { contextKit, dropdownKit } from "./menuKits"
 import { SessionMenuItems } from "./SessionMenuItems"
+import { BrailleLoader } from "@/components/brailleLoader/BrailleLoader"
 import { WorkingLoader } from "@/components/workingLoader/WorkingLoader"
 
 /**
@@ -164,10 +165,10 @@ export function SessionRow({
           ) : session.status === "running" ? (
             <WorkingLoader label="Working" className="mx-[3px]" />
           ) : session.status === "background" ? (
-            // Still working, but only waiting, so it stays still.
-            <Hourglass
-              aria-label="Waiting on background work"
-              className="mx-[3px] size-3.5 text-muted-foreground"
+            // Still working, but only waiting, so a calmer spinner.
+            <BrailleLoader
+              label="Waiting on background work"
+              className="mx-[3px]"
             />
           ) : session.status === "failed" ? (
             <CircleX
