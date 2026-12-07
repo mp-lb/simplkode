@@ -1,18 +1,24 @@
-import { DesktopDownloadButton } from "@/components/DesktopDownloadButton"
-import { getDesktopDownloads } from "@/lib/getDesktopDownloads"
+import { AnnouncementBar } from "@/components/landing/AnnouncementBar"
+import { AppPreview } from "@/components/landing/preview/AppPreview"
+import { Hero } from "@/components/landing/Hero"
+import { SiteFooter } from "@/components/landing/SiteFooter"
+import { SiteHeader } from "@/components/landing/SiteHeader"
+import { getDesktopDownloads } from "@/lib/downloads/getDesktopDownloads"
 
 export const revalidate = 300
 
 export default async function Page() {
-  const { downloads, releaseUrl } = await getDesktopDownloads()
+  const release = await getDesktopDownloads()
 
   return (
-    <main className="flex min-h-svh items-center justify-center p-6">
-      <div className="flex max-w-md min-w-0 flex-col items-center gap-4 text-center">
-        <h1 className="text-3xl font-medium">👾 Simplcode</h1>
-        <p className="text-muted-foreground">A coding agent orchestrator.</p>
-        <DesktopDownloadButton downloads={downloads} releaseUrl={releaseUrl} />
-      </div>
-    </main>
+    <div className="flex min-h-svh flex-col overflow-x-clip">
+      <AnnouncementBar />
+      <SiteHeader />
+      <main className="flex-1">
+        <Hero release={release} />
+        <AppPreview />
+      </main>
+      <SiteFooter />
+    </div>
   )
 }

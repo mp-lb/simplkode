@@ -1,11 +1,10 @@
 import type { Metadata } from "next"
-import { Geist_Mono, IBM_Plex_Sans } from "next/font/google"
+import { Geist_Mono, Inter } from "next/font/google"
 
 import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
 
-const ibmPlexSans = IBM_Plex_Sans({
+const fontSans = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
 })
@@ -16,8 +15,9 @@ const fontMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "Simplcode",
-  description: "A coding agent orchestrator.",
+  title: "simplkode",
+  description:
+    "One desktop console for Claude Code, Codex and the rest. See who is running, who is stuck, and who needs you.",
 }
 
 export default function RootLayout({
@@ -28,17 +28,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      suppressHydrationWarning
       className={cn(
-        "antialiased",
+        "antialiased scheme-dark",
+        fontSans.variable,
         fontMono.variable,
-        "font-sans",
-        ibmPlexSans.variable
+        "font-sans"
       )}
     >
-      <body>
-        <ThemeProvider>{children}</ThemeProvider>
-      </body>
+      <body>{children}</body>
     </html>
   )
 }

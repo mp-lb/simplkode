@@ -33,9 +33,6 @@
       "project": ["src/**/*.{ts,tsx,css}"],
       "ignore": ["src/components/ui/**", "src/components/ui-states/**"]
     },
-    "apps/landing-page": {
-      "ignore": ["**"]
-    },
     "packages/remote-relay": {
       "entry": ["src/main.ts", "src/**/*.test.ts"],
       "project": ["src/**/*.ts"]
