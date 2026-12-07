@@ -102,6 +102,7 @@ describe("RepoForm", () => {
     )
 
     expect(screen.getByLabelText("Description")).toHaveValue("")
+    expect(screen.queryByText(/^Overrides/)).not.toBeInTheDocument()
     save("Save")
 
     await vi.waitFor(() => expect(update).toHaveBeenCalledOnce())
@@ -125,7 +126,9 @@ describe("RepoForm", () => {
     )
 
     expect(screen.getByLabelText("Description")).toHaveValue("Mine")
-    // Only an overridden field can be cleared.
+    // Each field says where its value comes from; only an override resets.
+    expect(screen.getAllByText(/^From/)).toHaveLength(3)
+    expect(screen.getByText(/^Overrides/)).toBeInTheDocument()
     expect(
       screen.queryByRole("button", { name: "Use the repo file's emoji" })
     ).not.toBeInTheDocument()

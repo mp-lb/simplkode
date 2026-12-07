@@ -20,7 +20,7 @@ export function ResetOverrideButton({
       onClick={onReset}
     >
       <Undo2 />
-      Use repo file
+      Reset
     </Button>
   )
 }

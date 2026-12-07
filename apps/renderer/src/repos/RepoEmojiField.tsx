@@ -29,7 +29,14 @@ export function RepoEmojiField({
             : "Choose emoji"
         }
         clearable
-        placeholder={fileEmoji || <SmilePlus className="size-4" />}
+        placeholder={
+          fileEmoji ? (
+            // Dimmed, so an inherited emoji doesn't look like one set here.
+            <span className="opacity-50">{fileEmoji}</span>
+          ) : (
+            <SmilePlus className="size-4" />
+          )
+        }
         value={value}
         onChange={onChange}
       />

@@ -1,7 +1,6 @@
 import {
   REPO_CONFIG_RELATIVE_PATH,
   REPO_DESCRIPTION_MAX_LENGTH,
-  repoOverrides,
   repoTypeTraits,
   type Repo,
   type RepoConfigStatus,
@@ -16,17 +15,17 @@ import { DialogFooter } from "@/components/ui/dialog"
 import { useAppSettings } from "../appSettings/useAppSettings"
 import { defaultLocalPath } from "./defaultLocalPath"
 import { editFormValues } from "./editFormValues"
+import { FieldSource } from "./FieldSource"
 import { LocalPathSummary } from "./LocalPathSummary"
 import { RepoConfigNotice } from "./RepoConfigNotice"
 import { RepoEmojiField } from "./RepoEmojiField"
 import { RepoField } from "./RepoField"
 import { RepoTagsField } from "./RepoTagsField"
 import type { RepoFormValues } from "./RepoFormValues"
-import { repoConfigHints } from "./repoConfigHints"
+import { repoFieldSource } from "./repoFieldSource"
 import { repoFileValues } from "./repoFileValues"
 import { repoFormProblems } from "./repoFormProblems"
 import { RepoTypeField } from "./RepoTypeField"
-import { ResetOverrideButton } from "./ResetOverrideButton"
 import { useRepoActions } from "./useRepoActions"
 
 const blank: RepoFormValues = {
@@ -92,23 +91,21 @@ export function RepoForm({
   const [failure, setFailure] = useState<string | null>(null)
 
   const problems = tried ? repoFormProblems(values, id, repos) : {}
-  const hints = repoConfigHints(fileConfig, values)
 
-  /** A button clearing `field`'s override, when it has one and the file has a value to fall back to. */
-  const resetAction = (field: RepoOverrideField, label: string) =>
-    repoOverrides(values).includes(field) &&
-    repoOverrides(fileValues).includes(field) ? (
-      <ResetOverrideButton
-        field={label}
-        onReset={() => {
-          setFlushed(false)
-          setValues((current) => ({
-            ...current,
-            [field]: field === "tags" ? [] : "",
-          }))
-        }}
-      />
-    ) : null
+  /** Where `field`'s value comes from, beside its label, with a reset for an override. */
+  const sourceOf = (field: RepoOverrideField, label: string) => (
+    <FieldSource
+      source={repoFieldSource(field, values, fileConfig ? fileValues : null)}
+      field={label}
+      onReset={() => {
+        setFlushed(false)
+        setValues((current) => ({
+          ...current,
+          [field]: field === "tags" ? [] : "",
+        }))
+      }}
+    />
+  )
 
   const set =
     (
@@ -208,7 +205,7 @@ export function RepoForm({
         <RepoEmojiField
           value={values.emoji}
           fileEmoji={fileValues.emoji}
-          action={resetAction("emoji", "Emoji")}
+          action={sourceOf("emoji", "Emoji")}
           onChange={set("emoji")}
         />
         <div className="min-w-0 flex-1">
@@ -248,10 +245,10 @@ export function RepoForm({
       <RepoField
         id="repo-description"
         label="Description"
-        placeholder={hints.descriptionPlaceholder}
-        hint={hints.descriptionHint}
+        placeholder={fileValues.description || "What this repo is"}
+        hint="One sentence on what it is, so preparation can tell when a chat needs it."
         maxLength={REPO_DESCRIPTION_MAX_LENGTH}
-        action={resetAction("description", "Description")}
+        action={sourceOf("description", "Description")}
         value={values.description}
         problem={undefined}
         onChange={set("description")}
@@ -260,9 +257,9 @@ export function RepoForm({
         <RepoField
           id="repo-setup-command"
           label="Worktree setup command"
-          placeholder={hints.setupPlaceholder}
-          hint={hints.setupHint}
-          action={resetAction("setupCommand", "Worktree setup command")}
+          placeholder={fileValues.setupCommand || "pnpm install"}
+          hint="Runs in each new worktree before the agent starts. Leave it empty to skip setup."
+          action={sourceOf("setupCommand", "Worktree setup command")}
           value={values.setupCommand}
           problem={undefined}
           onChange={set("setupCommand")}
@@ -271,8 +268,7 @@ export function RepoForm({
       <RepoTagsField
         tags={values.tags}
         inherited={fileValues.tags}
-        hint={hints.tagsHint}
-        action={resetAction("tags", "Tags")}
+        action={sourceOf("tags", "Tags")}
         onChange={(tags) => {
           setFlushed(false)
           setValues((current) => ({ ...current, tags }))

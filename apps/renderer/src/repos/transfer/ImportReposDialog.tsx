@@ -33,9 +33,11 @@ export function ImportReposDialog({
 }) {
   const actions = useRepoActions()
   const [prune, setPrune] = useState(false)
+
   const [preview, setPreview] = useState<CallResult<RepoImportPlan> | null>(
     null
   )
+
   const [failure, setFailure] = useState<string | null>(null)
 
   useEffect(() => {
@@ -43,12 +45,14 @@ export function ImportReposDialog({
     void actions.importAll(data, { prune, dryRun: true }).then((result) => {
       if (current) setPreview(result)
     })
+
     return () => {
       current = false
     }
   }, [actions, data, prune])
 
   const plan = preview?.ok ? preview.value : null
+
   const changes = plan
     ? plan.added.length + plan.updated.length + plan.removed.length
     : 0
