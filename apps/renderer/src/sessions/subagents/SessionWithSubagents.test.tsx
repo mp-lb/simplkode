@@ -7,6 +7,7 @@ import {
   type Transcript,
 } from "@mp-lb/simplcode-sessions"
 import { fireEvent, render, screen, within } from "@testing-library/react"
+import * as Effect from "effect/Effect"
 import * as Stream from "effect/Stream"
 import { useState } from "react"
 import { describe, expect, it } from "vitest"
@@ -100,6 +101,7 @@ const client = {
       state: feeds[id] ?? makeFeedState(),
     }),
   providers: () => Stream.make([]),
+  commands: () => Effect.succeed({ skills: [], slashCommands: [] }),
 } as unknown as SessionsClient
 
 // The app's streams the session view follows (labels, tags, drafts), empty.
