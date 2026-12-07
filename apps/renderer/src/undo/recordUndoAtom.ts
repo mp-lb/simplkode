@@ -5,7 +5,12 @@ import { undoStackAtom } from "./undoStackAtom"
 
 const limit = 100
 
-type NewUndoEvent = Omit<UndoEvent, "id" | "timestamp">
+// Omitted from each kind of event separately, so they stay distinct.
+type NewUndoEvent = UndoEvent extends infer Event
+  ? Event extends UndoEvent
+    ? Omit<Event, "id" | "timestamp">
+    : never
+  : never
 
 /**
  * Records an undoable action the user just did. A new action clears the redo

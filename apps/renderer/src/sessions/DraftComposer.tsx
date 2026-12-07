@@ -108,6 +108,7 @@ export function DraftComposer({
   )
 
   const setOpenDialog = useSetAtom(openDialogAtom)
+
   const [quickChatRequested, setQuickChatRequested] = useAtom(
     quickChatRequestedAtom
   )
@@ -212,6 +213,7 @@ export function DraftComposer({
   // Unless the user names it, a quick chat is labelled by its message.
   const labelOf = (setup: DraftSetup, text: string) =>
     quickChat && !isUserSet(setup, "label") ? quickChatLabel(text) : setup.label
+
   const label = labelOf(setup, text)
 
   // A quick chat takes its default model (with no API key yet, the
