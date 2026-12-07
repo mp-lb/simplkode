@@ -77,7 +77,7 @@
       "artifactName": "simplkode-windows-${arch}.${ext}"
     }
   },
-  "homepage": "https://simplcode.mp-lb.dev",
+  "homepage": "https://simplkode.com",
   "desktopName": "simplkode-desktop.desktop",
   "dependencies": {
     "@mp-lb/electron-kit": "0.1.11",

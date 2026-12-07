@@ -2,7 +2,7 @@
 
 Use simplkode from a phone or another device, without a VPN, Tailscale or port forwarding. You sign in with your **MAP Lab account** in the desktop app and on the phone, and turn remote control on in the desktop app. A **relay** joins the two over outgoing WebSockets: a **bridge** inside the desktop app, and the **phone page**. The relay matches them by account. Each phone pairs with the computer once, with a PIN, and everything between them is **end-to-end encrypted**: the relay can't read it.
 
-Status: deployed on ArcNet, with the relay at `wss://relay.simplcode.mp-lb.dev` (Cloud Run) and the phone page at `https://remote.simplcode.mp-lb.dev/` (Vercel). Parked in December 2026 as working well; what's left is in [To revisit](#to-revisit).
+Status: deployed on ArcNet, with the relay at `wss://relay.simplkode.com` (Cloud Run) and the phone page at `https://remote.simplkode.com/` (Vercel). Parked in December 2026 as working well; what's left is in [To revisit](#to-revisit).
 
 ## Decisions
 
@@ -51,7 +51,7 @@ A MAP Lab account is the Clerk application named MAP Lab, which Forum signs in w
 | production  | `https://clerk.forumlabs.net`                   | `yntdHX49mVNRoiKY` | Releases, the hosted phone page and relay                     |
 | development | `https://closing-peacock-72.clerk.accounts.dev` | `zygSF6J6AX385ZVu` | Dev builds, `phone:dev`, `MAPLAB_ACCOUNTS=development` relays |
 
-They're in `accountConfigs`. Their redirect URIs are `http://127.0.0.1/callback` (the desktop, any port) and the phone page's front page: `https://remote.simplcode.mp-lb.dev/` in production, `http://localhost/` in development. To sign in to a development phone page from a real phone on your network, add its address (`http://<this computer>:<REMOTE_WEB_PORT>/`) to the development client's redirect URIs.
+They're in `accountConfigs`. Their redirect URIs are `http://127.0.0.1/callback` (the desktop, any port) and the phone page's front page: `https://remote.simplkode.com/` in production, `http://localhost/` in development. To sign in to a development phone page from a real phone on your network, add its address (`http://<this computer>:<REMOTE_WEB_PORT>/`) to the development client's redirect URIs.
 
 - **Tokens:** the access token is a JWT for 24 hours, and the refresh token (`offline_access`) keeps you signed in. Refreshing happens five minutes before expiry, one refresh at a time, as refresh tokens rotate. If the issuer refuses a refresh, that device signs out.
 - **New accounts:** the instance makes new accounts set up an organization (Forum's workspaces) before they finish signing in.

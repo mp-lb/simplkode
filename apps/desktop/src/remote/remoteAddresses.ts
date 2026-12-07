@@ -18,6 +18,6 @@ export const remoteAddresses = (build: BuildInfo) =>
           "http://localhost:4791/",
       }
     : {
-        relayUrl: "wss://relay.simplcode.mp-lb.dev",
-        webUrl: "https://remote.simplcode.mp-lb.dev/",
+        relayUrl: "wss://relay.simplkode.com",
+        webUrl: "https://remote.simplkode.com/",
       };

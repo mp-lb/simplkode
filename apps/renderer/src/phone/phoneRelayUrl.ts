@@ -5,4 +5,4 @@
 export const phoneRelayUrl = (): string =>
   import.meta.env.DEV
     ? `ws://${location.hostname}:${import.meta.env.VITE_REMOTE_RELAY_PORT as string}`
-    : "wss://relay.simplcode.mp-lb.dev"
+    : "wss://relay.simplkode.com"
