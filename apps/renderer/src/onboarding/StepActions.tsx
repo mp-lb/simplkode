@@ -8,7 +8,7 @@ export function StepActions({
 }: {
   onContinue: () => void
   canContinue?: boolean
-  onSkip?: () => void
+  onSkip?: (() => void) | undefined
 }) {
   return (
     <div className="flex gap-2">
