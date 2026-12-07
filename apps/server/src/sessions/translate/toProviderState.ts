@@ -15,6 +15,8 @@ export const toProviderState = (provider: ServerProvider): ProviderState => {
           ? false
           : null,
     ready,
-    message: ready ? null : (provider.unavailableReason ?? provider.message ?? null),
+    message: ready
+      ? null
+      : (provider.unavailableReason ?? provider.message ?? null),
   };
 };
