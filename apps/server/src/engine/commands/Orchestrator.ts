@@ -4,7 +4,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";
 import * as EffectOutbox from "../effects/EffectOutbox.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 import * as ThreadCommandExecutor from "./ThreadCommandExecutor.ts";
 import * as ServerSettings from "../../serverSettings.ts";
 import {
@@ -21,7 +21,7 @@ import {
   RunId,
   ThreadId,
   TurnItemId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { CheckpointService } from "../checkpoints/CheckpointService.ts";
 import { CommandPolicy } from "./CommandPolicy.ts";
 import { CommandReceiptStore } from "../storage/CommandReceiptStore.ts";
@@ -159,7 +159,7 @@ export interface OrchestratorShape {
 }
 
 export class Orchestrator extends Context.Service<Orchestrator, OrchestratorShape>()(
-  "simplcode/engine/Orchestrator",
+  "simplkode/engine/Orchestrator",
 ) {}
 
 /** What handling one command produces: the events and effects to commit with its receipt. */

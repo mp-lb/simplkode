@@ -1,4 +1,4 @@
-import type { DraftField, Repo } from "@mp-lb/simplcode-app"
+import type { DraftField, Repo } from "@mp-lb/simplkode-app"
 import { sortTags } from "../../ordering/sortTags"
 import type { TagFilter } from "../sidebar/tagFilter"
 import type { DraftSetup } from "./DraftSetup"

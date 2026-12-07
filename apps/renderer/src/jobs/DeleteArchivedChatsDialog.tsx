@@ -1,4 +1,4 @@
-import { archivedChatsToDelete } from "@mp-lb/simplcode-app"
+import { archivedChatsToDelete } from "@mp-lb/simplkode-app"
 import { useAtom } from "jotai"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"

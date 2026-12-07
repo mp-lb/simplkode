@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import type { ProviderThread } from "@mp-lb/simplcode-contracts";
-import { ContextHandoffBackgroundWorkError } from "@mp-lb/simplcode-provider-core/server/failure";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import type { ProviderThread } from "@mp-lb/simplkode-contracts";
+import { ContextHandoffBackgroundWorkError } from "@mp-lb/simplkode-provider-core/server/failure";
 import type { LoadFromProvider } from "./loadFromProvider.ts";
 import type { TurnStart } from "./turnStartState.ts";
 

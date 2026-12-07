@@ -1,5 +1,5 @@
-import type { GitRepoResult } from "@mp-lb/simplcode-app";
-import { commitAll } from "@mp-lb/simplcode-git";
+import type { GitRepoResult } from "@mp-lb/simplkode-app";
+import { commitAll } from "@mp-lb/simplkode-git";
 import * as Effect from "effect/Effect";
 import type { GitPlace } from "./GitPlace.ts";
 import { placeResult } from "./placeResult.ts";

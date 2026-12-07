@@ -2,17 +2,17 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import * as OpenCode2Client from "../../OpenCode2Client.ts";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import { Session, Skill } from "@opencode/client/effect";
 import { Mcp } from "@opencode/schema/mcp";
-import { parseGoalCommand, type ProviderTurn } from "@mp-lb/simplcode-contracts";
+import { parseGoalCommand, type ProviderTurn } from "@mp-lb/simplkode-contracts";
 import {
   buildRuntimeInstructions,
-} from "@mp-lb/simplcode-provider-core/server/runtimeInstructions";
+} from "@mp-lb/simplkode-provider-core/server/runtimeInstructions";
 import {
   orchestrationSystemPrompt,
-} from "@mp-lb/simplcode-provider-core/server/orchestrationInstructions";
-import { compareSemverVersions } from "@mp-lb/simplcode-shared/semver";
+} from "@mp-lb/simplkode-provider-core/server/orchestrationInstructions";
+import { compareSemverVersions } from "@mp-lb/simplkode-shared/semver";
 import type { ActiveTurn, ThreadState } from "../sessionState.ts";
 import { ref } from "../fields.ts";
 import {
@@ -78,7 +78,7 @@ export const makeOpenCode2SessionStartTurn = (
     const mcpSession = yield* mcpSessions.read(turnInput.threadId);
     const directory = turnInput.runtimePolicy.cwd ?? host.paths.cwd;
     const name = yield* mcpServerNameFor(turnInput.threadId);
-    // An external server may not reach Simplcode's MCP endpoint, as with 1.x.
+    // An external server may not reach simplkode's MCP endpoint, as with 1.x.
     const wanted =
       mcpSession === undefined || connectionCell.value.external
         ? undefined
@@ -112,7 +112,7 @@ export const makeOpenCode2SessionStartTurn = (
           Effect.timeout(INVENTORY_TIMEOUT),
           Effect.as(true),
           Effect.catchCause((cause) =>
-            Effect.logWarning("Could not add Simplcode's MCP server to OpenCode.", cause).pipe(
+            Effect.logWarning("Could not add simplkode's MCP server to OpenCode.", cause).pipe(
               Effect.as(false),
             ),
           ),

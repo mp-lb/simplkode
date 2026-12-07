@@ -14,9 +14,9 @@ export const registerBackend = async () => {
     // runs it from source, as Electron's Node strips types.
     entry: app.isPackaged
       ? join(__dirname, "server.mjs")
-      : join(__dirname, "../../server/src/simplcode/main.ts"),
+      : join(__dirname, "../../server/src/simplkode/main.ts"),
     home: join(app.getPath("userData"), "server"),
-    // ~/Documents/Simplcode, or ~/Documents/Simplcode Dev for a dev build.
+    // ~/Documents/simplkode, or ~/Documents/simplkode dev for a dev build.
     dataDir: join(app.getPath("documents"), app.getName()),
   });
 

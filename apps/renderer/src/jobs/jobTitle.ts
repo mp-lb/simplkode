@@ -1,5 +1,5 @@
-import type { Job } from "@mp-lb/simplcode-app"
-import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
+import type { Job } from "@mp-lb/simplkode-app"
+import type { Session, SessionId } from "@mp-lb/simplkode-sessions"
 
 /**
  * What a job is about, as its row and dialog head it: a worktree cleanup

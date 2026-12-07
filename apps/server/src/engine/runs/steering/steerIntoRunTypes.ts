@@ -14,9 +14,9 @@ import type {
   Run,
   RunAttempt,
   ThreadProjection,
-} from "@mp-lb/simplcode-contracts";
-import type { ProviderAdapterSessionRuntime } from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import type { ProviderSelectionTransitionPlan } from "@mp-lb/simplcode-provider-core/server/selectionTransition";
+} from "@mp-lb/simplkode-contracts";
+import type { ProviderAdapterSessionRuntime } from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import type { ProviderSelectionTransitionPlan } from "@mp-lb/simplkode-provider-core/server/selectionTransition";
 import type { PendingOrchestrationEffect } from "../../effects/EffectOutbox.ts";
 import type { OrchestratorContext } from "../../commands/orchestratorContext.ts";
 

@@ -1,5 +1,5 @@
-import type { SessionLabels } from "@mp-lb/simplcode-app"
-import type { Session } from "@mp-lb/simplcode-sessions"
+import type { SessionLabels } from "@mp-lb/simplkode-app"
+import type { Session } from "@mp-lb/simplkode-sessions"
 import { isWorking } from "../isWorking"
 import { isUnread } from "./isUnread"
 

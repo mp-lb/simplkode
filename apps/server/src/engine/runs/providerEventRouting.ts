@@ -1,4 +1,4 @@
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import {
   isWorkActive,
   type Run,
@@ -9,7 +9,7 @@ import {
   type RunAttemptId,
   type ThreadId,
   type TurnItemId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 export interface ProviderEventRoutingState {
   readonly ownedThreadIds: ReadonlySet<ThreadId>;

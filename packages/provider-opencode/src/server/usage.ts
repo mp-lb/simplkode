@@ -1,11 +1,11 @@
-import { expandHomePath } from "@mp-lb/simplcode-provider-core/server/pathExpansion";
+import { expandHomePath } from "@mp-lb/simplkode-provider-core/server/pathExpansion";
 import {
   totalTokens,
   type ProviderUsageReader,
   type UsageRecord,
-} from "@mp-lb/simplcode-provider-core/server/usage";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
-import * as NodeSqliteClient from "@mp-lb/simplcode-shared/nodeSqliteClient";
+} from "@mp-lb/simplkode-provider-core/server/usage";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
+import * as NodeSqliteClient from "@mp-lb/simplkode-shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";

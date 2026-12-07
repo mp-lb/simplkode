@@ -1,5 +1,5 @@
 /**
- * Simplcode's sessions interface: the one way clients start, drive and watch
+ * simplkode's sessions interface: the one way clients start, drive and watch
  * agent chat sessions. Nothing here knows how the server runs them.
  */
 export { applyFeedEvent } from "./feed/applyFeedEvent.ts";

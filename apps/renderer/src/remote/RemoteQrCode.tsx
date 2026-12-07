@@ -1,4 +1,4 @@
-import type { RemoteState } from "@mp-lb/simplcode-core"
+import type { RemoteState } from "@mp-lb/simplkode-core"
 
 /** The phone page's address as a QR code to scan, and as a link. */
 export function RemoteQrCode({ state }: { state: RemoteState }) {

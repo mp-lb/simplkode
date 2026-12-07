@@ -1,11 +1,11 @@
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
 import * as Hex from "effect/encoding/Hex";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import { Permission } from "@opencode/client/effect";
 import {
   ORCHESTRATION_MCP_SERVER_NAME,
-} from "@mp-lb/simplcode-provider-core/server/orchestrationInstructions";
+} from "@mp-lb/simplkode-provider-core/server/orchestrationInstructions";
 
 export type Rule = Permission.Rule;
 
@@ -29,7 +29,7 @@ export const orchestrationMcpServerName = Effect.fn("orchestrationMcpServerName"
   return `${ORCHESTRATION_MCP_SERVER_NAME}-${Hex.encode(digest).slice(0, 16)}`;
 });
 
-// Last match wins: deny all threads' Simplcode servers, then allow only this thread's.
+// Last match wins: deny all threads' simplkode servers, then allow only this thread's.
 const mcpRules = (mcpServerName: string | null): ReadonlyArray<Rule> =>
   mcpServerName === null
     ? []

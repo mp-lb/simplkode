@@ -1,4 +1,4 @@
-import type { ProviderId } from "@mp-lb/simplcode-sessions"
+import type { ProviderId } from "@mp-lb/simplkode-sessions"
 import { useId, useMemo, useState, type KeyboardEvent } from "react"
 import { detectMentionTrigger } from "./detectMentionTrigger"
 import { filterMentionItems } from "./filterMentionItems"

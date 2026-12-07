@@ -1,5 +1,5 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions";
-import type { SessionError } from "@mp-lb/simplcode-sessions";
+import type { SessionId } from "@mp-lb/simplkode-sessions";
+import type { SessionError } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import type { DraftsStore } from "../makeDrafts.ts";
 import type { SessionLabelsStore } from "../makeSessionLabels.ts";

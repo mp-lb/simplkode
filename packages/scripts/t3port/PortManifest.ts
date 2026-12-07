@@ -2,7 +2,7 @@
 export type PortStatus =
   /** Identical to upstream apart from rewritten package names. */
   | "copied"
-  /** Started from upstream, then changed for Simplcode. */
+  /** Started from upstream, then changed for simplkode. */
   | "modified"
   /** Stands in for an upstream file we don't want yet (or ever). */
   | "stub";
@@ -24,10 +24,10 @@ export type PortManifest = {
     /** Commit new copies are taken from. */
     commit: string;
   };
-  /** Upstream directory → Simplcode directory. Paths mirror inside them. */
+  /** Upstream directory → simplkode directory. Paths mirror inside them. */
   mappings: Record<string, string>;
   /**
-   * Upstream path prefixes for features Simplcode doesn't port. Planning
+   * Upstream path prefixes for features simplkode doesn't port. Planning
    * stops at them; ported code that imports them gets a stub instead.
    */
   cuts: string[];
@@ -36,6 +36,6 @@ export type PortManifest = {
    * stub removes, such as recognizing GitHub remotes.
    */
   skippedTests?: Record<string, string>;
-  /** Keyed by Simplcode path. */
+  /** Keyed by simplkode path. */
   files: Record<string, PortedFile>;
 };

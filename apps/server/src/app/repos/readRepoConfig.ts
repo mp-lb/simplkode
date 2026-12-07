@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import {
   RepoFileConfig,
   type RepoConfigStatus,
-} from "@mp-lb/simplcode-app";
+} from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { parse as parseYaml } from "yaml";
@@ -22,7 +22,7 @@ const errorMessage = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
 /**
- * Reads and validates `<localPath>/.simplcode/config.yaml` off disk.
+ * Reads and validates `<localPath>/.simplkode/config.yaml` off disk.
  * Never fails: a missing file returns `missing`, and malformed YAML or an
  * invalid shape returns `invalid` with a short message.
  */

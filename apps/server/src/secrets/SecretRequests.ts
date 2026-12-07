@@ -10,7 +10,7 @@ import {
   type SecretRequestAnswerInput,
   type ThreadId,
   type TurnItem,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
@@ -87,7 +87,7 @@ export class SecretRequests extends Context.Service<
       readonly value: string;
     }) => Effect.Effect<string, SecretRequestError>;
   }
->()("simplcode/secrets/SecretRequests") {}
+>()("simplkode/secrets/SecretRequests") {}
 
 const make = Effect.gen(function* () {
   const store = yield* ServerSecretStore.ServerSecretStore;

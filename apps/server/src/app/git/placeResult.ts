@@ -1,4 +1,4 @@
-import type { GitRepoResult } from "@mp-lb/simplcode-app";
+import type { GitRepoResult } from "@mp-lb/simplkode-app";
 import type { GitPlace } from "./GitPlace.ts";
 
 /** A git action's result in a place. */

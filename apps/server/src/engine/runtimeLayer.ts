@@ -1,11 +1,11 @@
-// Modified from T3 Code: Simplcode doesn't port workflows, peer links, secret
+// Modified from T3 Code: simplkode doesn't port workflows, peer links, secret
 // requests or feedback cards, so their services aren't wired in.
 import * as Layer from "effect/Layer";
 import * as OrchestrationCommandReceipts from "../persistence/OrchestrationCommandReceipts.ts";
 import * as OrchestrationEventStore from "../persistence/OrchestrationEventStore.ts";
 import * as TextGeneration from "../textGeneration/TextGeneration.ts";
 import * as ProviderAuthService from "../provider/ProviderAuthService.ts";
-import * as ProviderInstallationGate from "@mp-lb/simplcode-provider-core/server/ProviderInstallationGate";
+import * as ProviderInstallationGate from "@mp-lb/simplkode-provider-core/server/ProviderInstallationGate";
 import * as CheckpointCaptureService from "./checkpoints/CheckpointCaptureService.ts";
 import * as CheckpointService from "./checkpoints/CheckpointService.ts";
 import * as CheckpointRollbackService from "./checkpoints/CheckpointRollbackService.ts";
@@ -17,12 +17,12 @@ import * as EffectWorker from "./effects/EffectWorker.ts";
 import * as EventSink from "./storage/EventSink.ts";
 import * as ThreadViewers from "./threads/ThreadViewers.ts";
 import * as EventStore from "./storage/EventStore.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 import * as Orchestrator from "./commands/Orchestrator.ts";
 import * as ProjectionStore from "./storage/projections/ProjectionStore.ts";
 import * as ProjectionMaintenance from "./storage/ProjectionMaintenance.ts";
 import * as ProviderAdapterRegistry from "./providerSessions/ProviderAdapterRegistry.ts";
-import * as ProviderContinuationRequests from "@mp-lb/simplcode-provider-core/server/ProviderContinuationRequests";
+import * as ProviderContinuationRequests from "@mp-lb/simplkode-provider-core/server/ProviderContinuationRequests";
 import * as ProviderContinuationService from "./providerSessions/ProviderContinuationService.ts";
 import * as ThreadTitleRegenerationService from "./threads/ThreadTitleRegenerationService.ts";
 import * as ProviderEventIngestor from "./runs/ProviderEventIngestor.ts";
@@ -279,7 +279,7 @@ const layer = Layer.mergeAll(
   layerProviderAuthServiceProvided,
   layerProviderRuntimeRecoveryProvided,
   layerProjectionMaintenanceProvided,
-  // Simplcode: imported chats write their earlier messages straight to the event sink.
+  // simplkode: imported chats write their earlier messages straight to the event sink.
   layerEventSink,
 );
 

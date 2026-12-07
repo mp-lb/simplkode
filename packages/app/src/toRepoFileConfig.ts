@@ -4,7 +4,7 @@ import { repoTypeTraits } from "./repoTypeTraits.ts";
 
 /**
  * Turns a repo's settings into the clean shape written to
- * `<repo>/.simplcode/config.yaml`, omitting empty or inapplicable fields.
+ * `<repo>/.simplkode/config.yaml`, omitting empty or inapplicable fields.
  */
 export function toRepoFileConfig(
   repo: Pick<

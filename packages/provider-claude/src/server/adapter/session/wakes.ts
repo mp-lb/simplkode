@@ -2,7 +2,7 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import { backgroundWorkNotification } from "@mp-lb/simplcode-provider-core/server/notification";
+import { backgroundWorkNotification } from "@mp-lb/simplkode-provider-core/server/notification";
 import { CLAUDE_PROVIDER } from "../constants.ts";
 import { isClaudeEmptyTaskNotificationSuccess } from "../turnRouting.ts";
 import { claudeSettledSubagentToolUseIds } from "../subagents.ts";

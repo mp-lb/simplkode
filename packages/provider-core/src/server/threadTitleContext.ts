@@ -1,4 +1,4 @@
-import type { ChatAttachment } from "@mp-lb/simplcode-contracts";
+import type { ChatAttachment } from "@mp-lb/simplkode-contracts";
 
 type ThreadTitleMessage = {
   readonly role: "user" | "assistant" | "system" | "reasoning";

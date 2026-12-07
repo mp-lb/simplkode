@@ -1,4 +1,4 @@
-import { AppSettings } from "@mp-lb/simplcode-app";
+import { AppSettings } from "@mp-lb/simplkode-app";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

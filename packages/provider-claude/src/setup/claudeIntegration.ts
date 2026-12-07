@@ -5,8 +5,8 @@ import {
   runScript,
   signInInTerminal,
   type IntegrationDriver,
-} from "@mp-lb/simplcode-integration-core";
-import { addToPath, perPlatform } from "@mp-lb/simplcode-system";
+} from "@mp-lb/simplkode-integration-core";
+import { addToPath, perPlatform } from "@mp-lb/simplkode-system";
 import * as Effect from "effect/Effect";
 import type * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 

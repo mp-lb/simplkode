@@ -1,11 +1,11 @@
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-import * as ProcessRunner from "@mp-lb/simplcode-provider-core/server/processRunner";
+import * as ProcessRunner from "@mp-lb/simplkode-provider-core/server/processRunner";
 
 interface ResolveServerEnvironmentLabelInput {
   readonly cwdBaseName: string;
@@ -194,7 +194,7 @@ const isWsl = Effect.fn("isWsl")(function* () {
 });
 
 // Names this environment instead of the machine, e.g. for staged demos and scenario captures.
-const labelOverride = Config.String("SIMPLCODE_ENVIRONMENT_LABEL").pipe(
+const labelOverride = Config.String("SIMPLKODE_ENVIRONMENT_LABEL").pipe(
   Config.option,
   Config.map(Option.flatMap((label) => Option.fromNullishOr(normalizeLabel(label)))),
 );
@@ -222,5 +222,5 @@ export const resolveServerEnvironmentLabel = Effect.fn("resolveServerEnvironment
     return hostname;
   }
 
-  return normalizeLabel(input.cwdBaseName) ?? "Simplcode environment";
+  return normalizeLabel(input.cwdBaseName) ?? "simplkode environment";
 });

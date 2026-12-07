@@ -1,4 +1,4 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { ArrowLeft, Bot, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { SessionView } from "../SessionView"

@@ -1,4 +1,4 @@
-import type { Repo, RepoId, SessionRepo } from "@mp-lb/simplcode-app"
+import type { Repo, RepoId, SessionRepo } from "@mp-lb/simplkode-app"
 import type { MentionFolder } from "./MentionFolder"
 
 /** Turns a draft's chosen repo ids or a session's linked repos into mention folders. */

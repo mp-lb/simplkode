@@ -4,7 +4,7 @@ import {
   type Repo,
   type RepoId,
   type RepoImportPlan,
-} from "@mp-lb/simplcode-app"
+} from "@mp-lb/simplkode-app"
 import { useAtom } from "jotai"
 import { useEffect, useState } from "react"
 import {
@@ -46,7 +46,7 @@ type Notice = { text: string; failed: boolean } | null
 type Importing = { data: DataExport; filename: string } | null
 
 /** The file a repo export is saved as. */
-const EXPORT_FILENAME = "simplcode-repos.json"
+const EXPORT_FILENAME = "simplkode-repos.json"
 
 const describeImport = (plan: RepoImportPlan) =>
   `Imported repos: ${plan.added.length} added, ${plan.updated.length} updated, ${plan.removed.length} deleted.`
@@ -124,7 +124,7 @@ export function ReposDialog() {
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription className="sr-only">
-            The code repositories Simplcode knows about.
+            The code repositories simplkode knows about.
           </DialogDescription>
         </DialogHeader>
         {view.kind === "list" ? (

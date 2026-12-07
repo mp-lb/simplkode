@@ -1,4 +1,4 @@
-import type { GitRepoResult, GitRepoStatus } from "@mp-lb/simplcode-app"
+import type { GitRepoResult, GitRepoStatus } from "@mp-lb/simplkode-app"
 import { ArrowRight } from "lucide-react"
 import { changeKind } from "./changeKind"
 import { resultProblem } from "./resultProblem"

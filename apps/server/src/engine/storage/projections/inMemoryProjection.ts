@@ -6,7 +6,7 @@ import {
   type Run,
   type Subagent,
   type ThreadProjection,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { withLocalVisibleTurnItems } from "./turnItemVisibility.ts";
 
 function upsertById<T extends { readonly id: string }>(items: ReadonlyArray<T>, next: T): Array<T> {

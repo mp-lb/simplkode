@@ -1,4 +1,4 @@
-import type { RemoteState } from "@mp-lb/simplcode-core"
+import type { RemoteState } from "@mp-lb/simplkode-core"
 import { cn } from "@/lib/utils"
 
 /** A dot for remote control's status: lit when a phone is connected. */

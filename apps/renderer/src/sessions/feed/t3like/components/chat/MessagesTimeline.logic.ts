@@ -7,7 +7,7 @@ import {
 } from "~/client-runtime/state/subagentRuntime";
 import * as Equal from "effect/Equal";
 import { shallow } from "zustand/vanilla/shallow";
-import { claudeResumeCompactionAge } from "@mp-lb/simplcode-shared/claudeCompaction";
+import { claudeResumeCompactionAge } from "@mp-lb/simplkode-shared/claudeCompaction";
 import { IDLE_COMPACTING_LABELS, IDLE_COMPACTION_TITLES } from "~/client-runtime/userMessage";
 import {
   commandDisplayText,
@@ -50,26 +50,26 @@ import {
   type RuntimeRequestId,
   RunId,
   type ToolCallVisibility,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { ThreadRunSummary } from "~/client-runtime/state/models";
 import { formatDuration } from "~/lib/formatDuration";
 import { formatWorkspaceRelativePath } from "../../filePathDisplay";
-import { isHostPath } from "@mp-lb/simplcode-shared/path";
+import { isHostPath } from "@mp-lb/simplkode-shared/path";
 import { m, type MessageResolver } from "../../i18n/messages";
 import {
   collectToolFilePaths,
   dynamicToolTitle,
   formatReadToolLabel,
   formatSearchToolLabel,
-} from "@mp-lb/simplcode-shared/toolActivity";
+} from "@mp-lb/simplkode-shared/toolActivity";
 
-// Modified from T3 Code: the rows Simplcode's feed has. Cut with their
+// Modified from T3 Code: the rows simplkode's feed has. Cut with their
 // features: worktree setup, checkpoints and revert, proposed plans, html
 // renders, MCP apps, sent messages, created threads and other persistent
 // resource cards, handoffs, T3's own MCP tools (their labels and hiding
 // delegation rows), find-in-thread and citations (fold lookups), and the
 // minimap, and the virtualized list's scrolling helpers. An assistant
-// message copies as written (codex directives aren't rendered). Simplcode's
+// message copies as written (codex directives aren't rendered). simplkode's
 // tool labels and durations are English, so they take no resolver.
 
 export function timelineEntryRunId(entry: TimelineEntry): RunId | null {

@@ -2,7 +2,7 @@ import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
 import * as Stream from "effect/Stream";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import { claudeTaskOutputRoot } from "../ClaudeTaskOutputTail.ts";
 import {
   claudeLedgerDelta,
@@ -10,7 +10,7 @@ import {
   claudeReportedContextWindows,
 } from "../../ClaudeTurnTokenUsage.ts";
 import type { HookCallback } from "@anthropic-ai/claude-agent-sdk";
-import { isSubagentAppThread } from "@mp-lb/simplcode-contracts";
+import { isSubagentAppThread } from "@mp-lb/simplkode-contracts";
 import { claudeProgramWasReplaced } from "../../ClaudeExecutable.ts";
 import {
   compileClaudeModelSelection,
@@ -141,7 +141,7 @@ export const makeClaudeSessionQuery = (
   ) {
     const mcpSession = yield* mcpSessions.read(turnInput.threadId);
     // Claude Code defers its goal Stop hook only for its own background tasks, so a goal
-    // re-prompts in a loop while work Simplcode runs that will wake this thread is still running.
+    // re-prompts in a loop while work simplkode runs that will wake this thread is still running.
     const onStop: HookCallback = () =>
       runPromise(
         Effect.gen(function* () {

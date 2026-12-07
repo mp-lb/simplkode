@@ -4,7 +4,7 @@ import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import type { ProviderId, SessionId } from "@mp-lb/simplcode-sessions";
+import type { ProviderId, SessionId } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -15,7 +15,7 @@ import { findChatFolder } from "./findChatFolder.ts";
 const sessionId = "0f3c9a1e-2b4d-4e6f-8a1b-3c5d7e9f1a2b" as SessionId;
 
 const makeDataDir = () =>
-  NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "simplcode-chats-"));
+  NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "simplkode-chats-"));
 
 const create = (chatsDir: string, provider: string) =>
   Effect.runPromise(

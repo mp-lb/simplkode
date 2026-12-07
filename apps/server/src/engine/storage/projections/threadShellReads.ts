@@ -6,11 +6,11 @@ import {
   ProviderInstanceId,
   RunId,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
-import { threadErrorSummary } from "@mp-lb/simplcode-shared/engineThreadError";
+} from "@mp-lb/simplkode-contracts";
+import { threadErrorSummary } from "@mp-lb/simplkode-shared/engineThreadError";
 import {
   derivePendingBackgroundWork,
-} from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
+} from "@mp-lb/simplkode-shared/enginePendingBackgroundWork";
 import { ProjectionStoreReadError } from "./projectionErrors.ts";
 import type { ShellSnapshotOptions } from "./projectionTypes.ts";
 import {

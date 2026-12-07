@@ -1,6 +1,6 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
-import { isWorkActive, type Subagent } from "@mp-lb/simplcode-contracts";
+import { isWorkActive, type Subagent } from "@mp-lb/simplkode-contracts";
 import type { SubagentCall, ThreadState, TurnTerminal } from "../sessionState.ts";
 import { turnTokenUsage } from "../turns.ts";
 import type { OpenCode2SessionInput } from "../adapterContext.ts";

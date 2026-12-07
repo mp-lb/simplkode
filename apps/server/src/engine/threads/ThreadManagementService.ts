@@ -20,10 +20,10 @@ import {
   ProviderInstanceId,
   resolveSettingsProviderInstanceEnabled,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import {
   derivePendingBackgroundWork,
-} from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
+} from "@mp-lb/simplkode-shared/enginePendingBackgroundWork";
 import { ThreadManagementProviderInstanceDisabledError } from "./threadManagementErrors.ts";
 export {
   ThreadManagementError,
@@ -98,7 +98,7 @@ export interface ThreadManagementServiceShape {
 export class ThreadManagementService extends Context.Service<
   ThreadManagementService,
   ThreadManagementServiceShape
->()("simplcode/engine/ThreadManagementService") {}
+>()("simplkode/engine/ThreadManagementService") {}
 
 const make = Effect.gen(function* () {
   const orchestrator = yield* Orchestrator.Orchestrator;

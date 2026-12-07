@@ -2,7 +2,7 @@ import * as Schema from "effect/Schema";
 
 import { ThreadId, TrimmedNonEmptyString, TurnItemId } from "./baseSchemas.ts";
 
-// Modified from T3 Code: Simplcode delivers every answer to an owner-only file, so there are no
+// Modified from T3 Code: simplkode delivers every answer to an owner-only file, so there are no
 // secret refs to consume and no secret provider references to answer with.
 
 /** The http(s) page a secret card may open, or null for anything else. */

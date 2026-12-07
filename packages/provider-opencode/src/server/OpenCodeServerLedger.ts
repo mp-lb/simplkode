@@ -1,4 +1,4 @@
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -9,8 +9,8 @@ import * as Schema from "effect/Schema";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import { writeFileStringAtomically } from "@mp-lb/simplcode-shared/atomicWrite";
-import { signalProcessGroup } from "@mp-lb/simplcode-provider-core/server/processGroup";
+import { writeFileStringAtomically } from "@mp-lb/simplkode-shared/atomicWrite";
+import { signalProcessGroup } from "@mp-lb/simplkode-provider-core/server/processGroup";
 
 const ProcessIdentity = Schema.Struct({ pid: Schema.Int, startTime: Schema.String });
 type ProcessIdentity = typeof ProcessIdentity.Type;
@@ -260,7 +260,7 @@ export const make = Effect.fn("OpenCodeServerLedger.make")(function* (input: {
     ) {
       return;
     }
-    yield* Effect.logInfo("Stopping an OpenCode server left by a previous Simplcode server", {
+    yield* Effect.logInfo("Stopping an OpenCode server left by a previous simplkode server", {
       pid: entry.pgid,
       port: entry.port,
     });

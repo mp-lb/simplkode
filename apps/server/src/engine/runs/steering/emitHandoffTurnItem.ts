@@ -1,5 +1,5 @@
 import * as Effect from "effect/Effect";
-import type { ContextHandoff } from "@mp-lb/simplcode-contracts";
+import type { ContextHandoff } from "@mp-lb/simplkode-contracts";
 import type { OrchestratorContext } from "../../commands/orchestratorContext.ts";
 import type { SteerRestartPlan, SteerState } from "./steerIntoRunTypes.ts";
 

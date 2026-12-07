@@ -1,10 +1,10 @@
 import type {
   ProjectedTurnItem,
   ThreadProjection,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import {
   createTurnItemVisibility,
-} from "@mp-lb/simplcode-shared/engineTimeline";
+} from "@mp-lb/simplkode-shared/engineTimeline";
 
 export function activeLocalTurnItems(
   projection: ThreadProjection,

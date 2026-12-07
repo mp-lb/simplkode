@@ -1,5 +1,5 @@
-import type { Repo, RepoId, SessionLabels } from "@mp-lb/simplcode-app"
-import type { FeedState, Session, SessionId } from "@mp-lb/simplcode-sessions"
+import type { Repo, RepoId, SessionLabels } from "@mp-lb/simplkode-app"
+import type { FeedState, Session, SessionId } from "@mp-lb/simplkode-sessions"
 import * as DateTime from "effect/DateTime"
 import { lastInteractedAt } from "../sidebar/lastInteractedAt"
 

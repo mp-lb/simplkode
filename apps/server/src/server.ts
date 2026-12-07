@@ -1,10 +1,10 @@
-// Modified from T3 Code: Simplcode's server composes only what its sessions
+// Modified from T3 Code: simplkode's server composes only what its sessions
 // need. Startup workers, routes and services of features it doesn't port
 // (cloud and relay, pull requests, issues, previews, terminals, devices,
 // telemetry, speech, self-update) are left out or stubbed. The MCP server
 // serves only the delegation tools.
-import * as ProviderEventLoggers from "@mp-lb/simplcode-provider-core/server/ProviderEventLoggers";
-import * as McpProviderSessions from "@mp-lb/simplcode-provider-core/server/McpProviderSessions";
+import * as ProviderEventLoggers from "@mp-lb/simplkode-provider-core/server/ProviderEventLoggers";
+import * as McpProviderSessions from "@mp-lb/simplkode-provider-core/server/McpProviderSessions";
 import * as AssetSigner from "./assets/AssetSigner.ts";
 // Effect wraps this raw Node HTTP server after its startup and write-error guards attach.
 // @effect-diagnostics nodeBuiltinImport:off
@@ -13,9 +13,9 @@ import * as NodeHttp from "node:http";
 import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { EnvironmentHttpApi } from "@mp-lb/simplcode-contracts";
-import * as FeatureFlags from "@mp-lb/simplcode-shared/FeatureFlags";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+import { EnvironmentHttpApi } from "@mp-lb/simplkode-contracts";
+import * as FeatureFlags from "@mp-lb/simplkode-shared/FeatureFlags";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -42,27 +42,27 @@ import * as McpSessionRegistry from "./mcp/McpSessionRegistry.ts";
 import * as TextGeneration from "./textGeneration/TextGeneration.ts";
 import * as AgentScopeLive from "./process/agentScope.ts";
 import * as ProcessLauncher from "./process/ProcessLauncher.ts";
-import * as SpawnWorker from "@mp-lb/simplcode-provider-core/server/SpawnWorker";
+import * as SpawnWorker from "@mp-lb/simplkode-provider-core/server/SpawnWorker";
 import * as SqlitePersistence from "./persistence/Sqlite.ts";
 import * as ServerLifecycleEvents from "./serverLifecycleEvents.ts";
 import * as ModelManifest from "./provider/ModelManifest.ts";
-import * as ResetCreditCoordinator from "@mp-lb/simplcode-provider-core/server/resetCreditCoordinator";
+import * as ResetCreditCoordinator from "@mp-lb/simplkode-provider-core/server/resetCreditCoordinator";
 import * as EventNdjsonLogger from "./provider/EventNdjsonLogger.ts";
-import * as ProviderLatestVersions from "@mp-lb/simplcode-provider-core/server/ProviderLatestVersions";
+import * as ProviderLatestVersions from "@mp-lb/simplkode-provider-core/server/ProviderLatestVersions";
 import {
   OpenCodeRuntime,
   OpenCodeServerLedger,
-} from "@mp-lb/simplcode-provider-opencode/server";
+} from "@mp-lb/simplkode-provider-opencode/server";
 import * as DocumentText from "./provider/DocumentText.ts";
 import * as SecretResolver from "./secrets/SecretResolver.ts";
 import * as ProviderInstanceRegistryHydration from "./provider/ProviderInstanceRegistryHydration.ts";
-import * as ProcessRunner from "@mp-lb/simplcode-provider-core/server/processRunner";
+import * as ProcessRunner from "@mp-lb/simplkode-provider-core/server/processRunner";
 import * as ServerRuntimeStartup from "./serverRuntimeStartup.ts";
 import * as ServerOwnership from "./serverOwnership.ts";
 import * as ServerSettings from "./serverSettings.ts";
 import * as ProviderHostLive from "./provider/ProviderHostLive.ts";
-import { AntigravityInstallation } from "@mp-lb/simplcode-provider-antigravity/server";
-import * as ProviderInstallationGate from "@mp-lb/simplcode-provider-core/server/ProviderInstallationGate";
+import { AntigravityInstallation } from "@mp-lb/simplkode-provider-antigravity/server";
+import * as ProviderInstallationGate from "@mp-lb/simplkode-provider-core/server/ProviderInstallationGate";
 import * as ProviderRegistry from "./provider/ProviderRegistry.ts";
 import * as ServerEnvironment from "./environment/ServerEnvironment.ts";
 import * as AuthHttp from "./auth/http.ts";
@@ -72,7 +72,7 @@ import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
 import * as RuntimeLayer from "./engine/runtimeLayer.ts";
 import * as ThreadViewers from "./engine/threads/ThreadViewers.ts";
 import { makePersistedServerRuntimeState } from "./serverRuntimeState.ts";
-import * as NetService from "@mp-lb/simplcode-shared/Net";
+import * as NetService from "@mp-lb/simplkode-shared/Net";
 import * as ServerActivation from "./serverActivation.ts";
 
 // Escaped MCP handoff provenance can exceed find-my-way's 100-character segment default.
@@ -82,7 +82,7 @@ const HTTP_ROUTER_CONFIG = {
 
 // Skip Effect's default 20 s grace; WebSocket scope finalizers already close connections gracefully.
 const HTTP_PREEMPTIVE_SHUTDOWN_GRACE_MS = 0;
-// Simplcode: observability isn't ported.
+// simplkode: observability isn't ported.
 const layerApplicationObservability = Layer.empty;
 
 // Share rotation state so driver loggers cannot race.
@@ -90,7 +90,7 @@ const layerProviderEventLoggers = Layer.effect(
   ProviderEventLoggers.ProviderEventLoggers,
   Effect.gen(function* () {
     const { providerEventLogPath } = yield* ServerConfig.ServerConfig;
-    // Simplcode: resource attribution isn't ported.
+    // simplkode: resource attribution isn't ported.
     const store = yield* EventNdjsonLogger.makeEventNdjsonLogStore(providerEventLogPath, {}).pipe(
       Effect.catch((error) =>
         Effect.logWarning(error.message, { error }).pipe(
@@ -174,7 +174,7 @@ const layerRuntimeCoreDependenciesBase = layerOrchestrationApplication.pipe(
   // One gate for the server, below hydration so the Claude adapter sees it: layers memoize by
   // reference, so the runtime layer shares it.
   Layer.provideMerge(ProviderInstallationGate.layer),
-  // Simplcode: Antigravity's installation is restored with its driver.
+  // simplkode: Antigravity's installation is restored with its driver.
   Layer.provideMerge(
     AntigravityInstallation.layer.pipe(
       Layer.provide(ProviderHostLive.layer),
@@ -193,7 +193,7 @@ const layerRuntimeCoreDependencies = layerRuntimeCoreDependenciesBase.pipe(
       McpProviderSessions.layer,
     ),
   ),
-  // Simplcode: OpenCode's runtime is restored with its driver.
+  // simplkode: OpenCode's runtime is restored with its driver.
   Layer.provideMerge(
     OpenCodeRuntime.layer.pipe(
       Layer.provide(
@@ -245,7 +245,7 @@ const layerMakeRoutes = Layer.mergeAll(
     ),
     ServerHttp.layerAssetRoute,
     ServerHttp.layerAttachmentUploadRoute,
-    // Simplcode: clients use only the sessions interface (src/sessions), which
+    // simplkode: clients use only the sessions interface (src/sessions), which
     // calls the engine's services directly; T3's own socket (ws.ts) isn't ported.
     sessionsRoute,
     // The desktop app's own calls (snoozes and the like), beside the sessions interface.

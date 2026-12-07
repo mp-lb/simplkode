@@ -1,11 +1,11 @@
 import * as Effect from "effect/Effect";
-import type * as ProviderEventLoggers from "@mp-lb/simplcode-provider-core/server/ProviderEventLoggers";
+import type * as ProviderEventLoggers from "@mp-lb/simplkode-provider-core/server/ProviderEventLoggers";
 import type { PermissionMode, SDKMessage, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
-import type { ProviderSession, ThreadId } from "@mp-lb/simplcode-contracts";
+import type { ProviderSession, ThreadId } from "@mp-lb/simplkode-contracts";
 import {
   boundProviderEventForLogging,
   shouldPersistProviderEvent,
-} from "@mp-lb/simplcode-provider-core/server/providerEventLogPolicy";
+} from "@mp-lb/simplkode-provider-core/server/providerEventLogPolicy";
 import type { ClaudeAgentSdkQueryOptions } from "./queryTypes.ts";
 import type { ClaudeFlagSettings } from "./queryOptions.ts";
 import { CLAUDE_AGENT_SDK_QUERY_PROTOCOL, CLAUDE_PROVIDER } from "./constants.ts";

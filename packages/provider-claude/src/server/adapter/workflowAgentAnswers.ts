@@ -1,4 +1,4 @@
-import type { WorkflowAgent } from "@mp-lb/simplcode-contracts";
+import type { WorkflowAgent } from "@mp-lb/simplkode-contracts";
 
 import { field, text } from "./unknownField.ts";
 

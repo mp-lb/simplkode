@@ -8,10 +8,10 @@ import {
   type DomainEvent,
   parseGoalCommand,
   PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
-} from "@mp-lb/simplcode-contracts";
-import { modelSelectionsEqual } from "@mp-lb/simplcode-shared/model";
+} from "@mp-lb/simplkode-contracts";
+import { modelSelectionsEqual } from "@mp-lb/simplkode-shared/model";
 import { modelSwitchSince } from "../providerSessions/modelSwitch.ts";
-import { isSlashCommand } from "@mp-lb/simplcode-shared/composerTrigger";
+import { isSlashCommand } from "@mp-lb/simplkode-shared/composerTrigger";
 import {
   goalCommandStopsActiveRun,
   isNativeMaintenanceCommand,

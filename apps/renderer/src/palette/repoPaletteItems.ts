@@ -1,4 +1,4 @@
-import type { Repo } from "@mp-lb/simplcode-app"
+import type { Repo } from "@mp-lb/simplkode-app"
 import type { PaletteItem } from "./PaletteItem"
 
 /** Every repo as a palette item, found by its slug; picking one filters the sidebar to its chats. */

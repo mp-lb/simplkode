@@ -11,7 +11,7 @@ import { syncBranch } from "./syncBranch.ts";
 const run = <A, E>(effect: Effect.Effect<A, E>) => Effect.runPromise(effect);
 
 const folder = () =>
-  realpathSync(mkdtempSync(join(tmpdir(), "simplcode-sync-")));
+  realpathSync(mkdtempSync(join(tmpdir(), "simplkode-sync-")));
 
 const git = (cwd: string, ...args: Array<string>) =>
   execFileSync("git", args, { cwd }).toString();

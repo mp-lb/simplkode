@@ -1,4 +1,4 @@
-import type { Access } from "@mp-lb/simplcode-sessions"
+import type { Access } from "@mp-lb/simplkode-sessions"
 import {
   LockIcon,
   type LucideIcon,

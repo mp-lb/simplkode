@@ -1,5 +1,5 @@
-import { resolveProviderProbeTimeoutMs } from "@mp-lb/simplcode-provider-core/server/snapshotProbe";
-import { parseSemver } from "@mp-lb/simplcode-shared/semver";
+import { resolveProviderProbeTimeoutMs } from "@mp-lb/simplkode-provider-core/server/snapshotProbe";
+import { parseSemver } from "@mp-lb/simplkode-shared/semver";
 import * as Cache from "effect/Cache";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -10,7 +10,7 @@ import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 
 import * as OpenCodeRuntime from "./OpenCodeRuntime.ts";
-import { parseGenericCliVersion } from "@mp-lb/simplcode-provider-core/server/snapshotProbe";
+import { parseGenericCliVersion } from "@mp-lb/simplkode-provider-core/server/snapshotProbe";
 
 export interface ProbedOpenCode {
   readonly generation: "v1" | "v2";
@@ -183,7 +183,7 @@ export const probeOpenCodeRuntime = (
     ? probeOpenCodeServer(settings.serverUrl, settings.serverPassword, environment)
     : probeOpenCodeBinary(settings.binaryPath, environment);
 
-// Only 2.x is kept: 1.x can be upgraded in place while Simplcode runs, and 2.x converts the shared
+// Only 2.x is kept: 1.x can be upgraded in place while simplkode runs, and 2.x converts the shared
 // database, so going back is unsupported.
 export const makeOpenCodeRuntimeProbe = <E>(probe: Effect.Effect<ProbedOpenCode, E>) =>
   Effect.map(

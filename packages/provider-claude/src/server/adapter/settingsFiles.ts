@@ -1,7 +1,7 @@
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import type { Settings as ClaudeSdkSettings } from "@anthropic-ai/claude-agent-sdk";
-import { fromLenientJson } from "@mp-lb/simplcode-shared/schemaJson";
+import { fromLenientJson } from "@mp-lb/simplkode-shared/schemaJson";
 
 export const ClaudeBypassSettings = Schema.StructWithRest(
   Schema.Struct({

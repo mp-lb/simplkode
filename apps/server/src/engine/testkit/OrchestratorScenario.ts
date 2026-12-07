@@ -12,7 +12,7 @@ import type {
   CommandId,
   ThreadId,
   TurnItemId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Clock from "effect/Clock";
 import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";
@@ -26,7 +26,7 @@ import { TestClock } from "effect/testing";
 
 import * as Orchestrator from "../commands/Orchestrator.ts";
 import type { RecordedCommandOutput } from "./CommandOutputRecorder.ts";
-import type { ProviderReplayGate } from "@mp-lb/simplcode-provider-testing/replayGate";
+import type { ProviderReplayGate } from "@mp-lb/simplkode-provider-testing/replayGate";
 
 export type OrchestratorScenarioStep =
   | {

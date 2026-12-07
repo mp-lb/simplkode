@@ -13,7 +13,7 @@ import {
   type ThreadProjection,
   TurnItem,
   TurnItemJson,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { describe, expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import * as Schema from "effect/Schema";
@@ -25,7 +25,7 @@ import {
   projectStoredEventForWire,
 } from "./WireProjection.ts";
 import { threadShellFromProjection } from "../storage/projections/ProjectionStore.ts";
-import { MAX_TOOL_OUTPUT_IMAGES, toolOutputImages } from "@mp-lb/simplcode-shared/toolOutput";
+import { MAX_TOOL_OUTPUT_IMAGES, toolOutputImages } from "@mp-lb/simplkode-shared/toolOutput";
 
 const decodeTurnItem = Schema.decodeUnknownSync(TurnItem);
 const encodeTurnItemJson = Schema.encodeSync(TurnItemJson);

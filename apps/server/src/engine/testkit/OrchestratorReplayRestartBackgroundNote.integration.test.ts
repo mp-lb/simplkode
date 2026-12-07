@@ -1,7 +1,7 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
-import { EventId, ProviderDriverKind, type ProviderReplayEntry } from "@mp-lb/simplcode-contracts";
+import { EventId, ProviderDriverKind, type ProviderReplayEntry } from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -13,7 +13,7 @@ import {
   ClaudeOrchestratorReplayHarness,
   makeClaudeRestartReplayHarness,
 } from "./ClaudeAdapter.testkit.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 import * as EffectWorker from "../effects/EffectWorker.ts";
 import * as EventSink from "../storage/EventSink.ts";
 import * as Orchestrator from "../commands/Orchestrator.ts";
@@ -28,15 +28,15 @@ import {
 import { runOrchestratorProviderReplayScenario } from "./ProviderReplayHarness.ts";
 import * as ProviderReplayHarness from "./ProviderReplayHarness.ts";
 import { runOrchestratorScenario } from "./OrchestratorScenario.ts";
-import { checkpointWorkspace } from "@mp-lb/simplcode-provider-testing/replayWorkspace";
-import { readProviderReplayTranscript } from "@mp-lb/simplcode-provider-testing/replayTranscript";
+import { checkpointWorkspace } from "@mp-lb/simplkode-provider-testing/replayWorkspace";
+import { readProviderReplayTranscript } from "@mp-lb/simplkode-provider-testing/replayTranscript";
 
 const SCENARIO = "claude_background_subagent_after_root";
 const SESSION_ID = "cca274e4-25ae-4171-b972-bbb31118517e";
 const FIRST_AFTER_RESTART = "Is the background subagent done yet?";
 const SECOND_AFTER_RESTART = "Thanks. Anything else?";
 const NOTE = [
-  "Note: the Simplcode server restarted, and this background work was cancelled before it finished. It will not report back on its own, so resume or restart what you still need and wait for its result:",
+  "Note: the simplkode server restarted, and this background work was cancelled before it finished. It will not report back on its own, so resume or restart what you still need and wait for its result:",
   "- subagent: Background subagent test (id a2995bfced8019363; resume it with SendMessage to 'a2995bfced8019363')",
 ].join("\n");
 
@@ -139,7 +139,7 @@ const runRestart = Effect.fn("runRestart")(function* (input: {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const tempDir = yield* Effect.acquireRelease(
-    fs.makeTempDirectory({ prefix: "simplcode-engine-restart-note-" }),
+    fs.makeTempDirectory({ prefix: "simplkode-engine-restart-note-" }),
     (directory) => fs.remove(directory, { recursive: true, force: true }).pipe(Effect.orDie),
   );
   const materialized = yield* materializeFixtureInput({

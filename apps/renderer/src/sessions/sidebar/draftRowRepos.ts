@@ -3,7 +3,7 @@ import {
   type Draft,
   type Repo,
   type RepoId,
-} from "@mp-lb/simplcode-app"
+} from "@mp-lb/simplkode-app"
 import { sortRepos } from "../../ordering/sortRepos"
 import type { RowRepo } from "./RowRepo"
 

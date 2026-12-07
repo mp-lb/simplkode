@@ -1,4 +1,4 @@
-import type { ThreadId } from "@mp-lb/simplcode-contracts";
+import type { ThreadId } from "@mp-lb/simplkode-contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -6,8 +6,8 @@ import * as Ref from "effect/Ref";
 
 import type { McpProviderSessionConfig } from "./mcpSession.ts";
 
-// Simplcode: keeps only each thread's tool server credential. T3 also kept rendered pages,
-// tool results and approval requests for tools Simplcode doesn't serve.
+// simplkode: keeps only each thread's tool server credential. T3 also kept rendered pages,
+// tool results and approval requests for tools simplkode doesn't serve.
 export class McpProviderSessions extends Context.Service<
   McpProviderSessions,
   {

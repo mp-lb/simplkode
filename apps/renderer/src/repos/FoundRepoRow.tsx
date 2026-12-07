@@ -1,4 +1,4 @@
-import { repoTypeTraits, type FoundRepo } from "@mp-lb/simplcode-app"
+import { repoTypeTraits, type FoundRepo } from "@mp-lb/simplkode-app"
 import { Button } from "@/components/ui/button"
 
 /**

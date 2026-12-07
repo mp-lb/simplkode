@@ -1,21 +1,21 @@
 {
-  "name": "@mp-lb/simplcode-cli",
+  "name": "@mp-lb/simplkode-cli",
   "private": true,
   "version": "0.0.1",
   "type": "module",
   "bin": {
-    "simplcode": "dist/simplcode.mjs"
+    "simplkode": "dist/simplkode.mjs"
   },
   "scripts": {
     "build": "tsup",
-    "link:local": "pnpm build && mkdir -p ~/.local/bin && ln -sf \"$PWD/dist/simplcode.mjs\" ~/.local/bin/simplcode",
+    "link:local": "pnpm build && mkdir -p ~/.local/bin && ln -sf \"$PWD/dist/simplkode.mjs\" ~/.local/bin/simplkode",
     "typecheck": "effect-tsgo tsrs --noEmit -p tsconfig.json",
     "test": "vitest run"
   },
   "dependencies": {
-    "@mp-lb/simplcode-app": "workspace:*",
-    "@mp-lb/simplcode-contracts": "workspace:*",
-    "@mp-lb/simplcode-sessions": "workspace:*",
+    "@mp-lb/simplkode-app": "workspace:*",
+    "@mp-lb/simplkode-contracts": "workspace:*",
+    "@mp-lb/simplkode-sessions": "workspace:*",
     "effect": "4.1.5"
   },
   "devDependencies": {

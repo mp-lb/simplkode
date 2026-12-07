@@ -1,4 +1,4 @@
-import type { GitRepoResult } from "@mp-lb/simplcode-app"
+import type { GitRepoResult } from "@mp-lb/simplkode-app"
 import {
   Check,
   ChevronDown,

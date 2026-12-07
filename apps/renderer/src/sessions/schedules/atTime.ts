@@ -1,4 +1,4 @@
-import type { TimeOfDay } from "@mp-lb/simplcode-app"
+import type { TimeOfDay } from "@mp-lb/simplkode-app"
 
 /** The local date `year`-`month`-`day` at `time` on the local clock. */
 export function atTime(

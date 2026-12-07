@@ -1,4 +1,4 @@
-import { DataExport } from "@mp-lb/simplcode-app"
+import { DataExport } from "@mp-lb/simplkode-app"
 import * as Schema from "effect/Schema"
 import type { CallResult } from "../../server/CallResult"
 
@@ -12,7 +12,7 @@ export function readRepoExport(text: string): CallResult<DataExport> {
     return {
       ok: false,
       message:
-        `That file isn't a Simplcode export. ${error instanceof Error ? error.message : ""}`.trim(),
+        `That file isn't a simplkode export. ${error instanceof Error ? error.message : ""}`.trim(),
     }
   }
 }

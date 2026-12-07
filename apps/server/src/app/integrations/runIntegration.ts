@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import type { IntegrationAction, IntegrationEvent, IntegrationId } from "@mp-lb/simplcode-app";
-import type { IntegrationContext } from "@mp-lb/simplcode-integration-core";
-import { ProviderId } from "@mp-lb/simplcode-sessions";
+import type { IntegrationAction, IntegrationEvent, IntegrationId } from "@mp-lb/simplkode-app";
+import type { IntegrationContext } from "@mp-lb/simplkode-integration-core";
+import { ProviderId } from "@mp-lb/simplkode-sessions";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Queue from "effect/Queue";

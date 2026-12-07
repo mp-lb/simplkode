@@ -1,4 +1,4 @@
-import { RepoId } from "@mp-lb/simplcode-app"
+import { RepoId } from "@mp-lb/simplkode-app"
 import { describe, expect, it } from "vitest"
 import { duplicateDraft } from "./duplicateDraft"
 

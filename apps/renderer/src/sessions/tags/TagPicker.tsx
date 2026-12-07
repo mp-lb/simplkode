@@ -1,4 +1,4 @@
-import { tagPattern } from "@mp-lb/simplcode-app"
+import { tagPattern } from "@mp-lb/simplkode-app"
 import { SectionedPicker } from "../draftSetup/SectionedPicker"
 import type { PickerSections } from "../draftSetup/pickerSections"
 

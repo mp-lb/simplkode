@@ -1,4 +1,4 @@
-import type { Transcript, TranscriptEvent } from "@mp-lb/simplcode-sessions";
+import type { Transcript, TranscriptEvent } from "@mp-lb/simplkode-sessions";
 
 const same = (a: unknown, b: unknown) =>
   JSON.stringify(a) === JSON.stringify(b);

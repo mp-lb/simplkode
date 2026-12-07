@@ -1,9 +1,9 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { McpServerStatus as ClaudeMcpServerStatus } from "@anthropic-ai/claude-agent-sdk";
-import type { ProviderThread } from "@mp-lb/simplcode-contracts";
+import type { ProviderThread } from "@mp-lb/simplkode-contracts";
 import { CLAUDE_PROVIDER } from "../constants.ts";
 import type { ActiveClaudeTurnContext, ClaudeLiveQueryContext } from "../sessionState.ts";
 import type { ClaudeSessionInput } from "../adapterContext.ts";

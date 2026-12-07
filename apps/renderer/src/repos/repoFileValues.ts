@@ -1,6 +1,6 @@
-import type { RepoFileConfig } from "@mp-lb/simplcode-app"
+import type { RepoFileConfig } from "@mp-lb/simplkode-app"
 
-/** The overridable settings `<repo>/.simplcode/config.yaml` gives, empty where it gives none. */
+/** The overridable settings `<repo>/.simplkode/config.yaml` gives, empty where it gives none. */
 export function repoFileValues(fileConfig: RepoFileConfig | null) {
   return {
     emoji: fileConfig?.emoji ?? "",

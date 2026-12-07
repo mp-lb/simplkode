@@ -1,12 +1,12 @@
-import * as NetService from "@mp-lb/simplcode-shared/Net";
+import * as NetService from "@mp-lb/simplkode-shared/Net";
 import {
   OtlpHeadersFromString,
   OtlpProtocol,
   type SignalExport,
-} from "@mp-lb/simplcode-shared/observability";
-import * as OtelEnvironment from "@mp-lb/simplcode-shared/otelEnvironment";
-import { parsePersistedServerObservabilitySettings } from "@mp-lb/simplcode-shared/serverSettings";
-import { DesktopBackendBootstrap } from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-shared/observability";
+import * as OtelEnvironment from "@mp-lb/simplkode-shared/otelEnvironment";
+import { parsePersistedServerObservabilitySettings } from "@mp-lb/simplkode-shared/serverSettings";
+import { DesktopBackendBootstrap } from "@mp-lb/simplkode-contracts";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -22,53 +22,53 @@ import { readBootstrapEnvelope } from "../bootstrap.ts";
 import * as ServerConfig from "../config.ts";
 import { expandHomePath, resolveBaseDir } from "../os-jank.ts";
 
-const traceFileConfig = Config.String("SIMPLCODE_TRACE_FILE").pipe(
+const traceFileConfig = Config.String("SIMPLKODE_TRACE_FILE").pipe(
   Config.option,
   Config.map(Option.getOrUndefined),
 );
-const traceMaxFilesConfig = Config.Int("SIMPLCODE_TRACE_MAX_FILES").pipe(
+const traceMaxFilesConfig = Config.Int("SIMPLKODE_TRACE_MAX_FILES").pipe(
   Config.withDefault(10),
 );
 
 const EnvServerConfig = Config.all({
-  logLevel: Config.LogLevel("SIMPLCODE_LOG_LEVEL").pipe(Config.withDefault("Info")),
-  traceMinLevel: Config.LogLevel("SIMPLCODE_TRACE_MIN_LEVEL").pipe(Config.withDefault("Info")),
-  traceTimingEnabled: Config.Boolean("SIMPLCODE_TRACE_TIMING_ENABLED").pipe(Config.withDefault(true)),
+  logLevel: Config.LogLevel("SIMPLKODE_LOG_LEVEL").pipe(Config.withDefault("Info")),
+  traceMinLevel: Config.LogLevel("SIMPLKODE_TRACE_MIN_LEVEL").pipe(Config.withDefault("Info")),
+  traceTimingEnabled: Config.Boolean("SIMPLKODE_TRACE_TIMING_ENABLED").pipe(Config.withDefault(true)),
   traceFile: traceFileConfig,
-  traceMaxBytes: Config.Int("SIMPLCODE_TRACE_MAX_BYTES").pipe(Config.withDefault(10 * 1024 * 1024)),
+  traceMaxBytes: Config.Int("SIMPLKODE_TRACE_MAX_BYTES").pipe(Config.withDefault(10 * 1024 * 1024)),
   traceMaxFiles: traceMaxFilesConfig,
-  traceBatchWindowMs: Config.Int("SIMPLCODE_TRACE_BATCH_WINDOW_MS").pipe(Config.withDefault(1_000)),
-  otlpTracesUrl: Config.String("SIMPLCODE_OTLP_TRACES_URL").pipe(
+  traceBatchWindowMs: Config.Int("SIMPLKODE_TRACE_BATCH_WINDOW_MS").pipe(Config.withDefault(1_000)),
+  otlpTracesUrl: Config.String("SIMPLKODE_OTLP_TRACES_URL").pipe(
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
-  otlpMetricsUrl: Config.String("SIMPLCODE_OTLP_METRICS_URL").pipe(
+  otlpMetricsUrl: Config.String("SIMPLKODE_OTLP_METRICS_URL").pipe(
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
-  otlpLogsUrl: Config.String("SIMPLCODE_OTLP_LOGS_URL").pipe(
+  otlpLogsUrl: Config.String("SIMPLKODE_OTLP_LOGS_URL").pipe(
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
-  otlpExportIntervalMs: Config.Int("SIMPLCODE_OTLP_EXPORT_INTERVAL_MS").pipe(
+  otlpExportIntervalMs: Config.Int("SIMPLKODE_OTLP_EXPORT_INTERVAL_MS").pipe(
     Config.withDefault(10_000),
   ),
-  otlpHeaders: Config.schema(OtlpHeadersFromString, "SIMPLCODE_OTLP_HEADERS").pipe(
+  otlpHeaders: Config.schema(OtlpHeadersFromString, "SIMPLKODE_OTLP_HEADERS").pipe(
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
-  otlpProtocol: Config.schema(OtlpProtocol, "SIMPLCODE_OTLP_PROTOCOL").pipe(
+  otlpProtocol: Config.schema(OtlpProtocol, "SIMPLKODE_OTLP_PROTOCOL").pipe(
     Config.withDefault("http/json"),
   ),
-  mode: Config.schema(ServerConfig.RuntimeMode, "SIMPLCODE_MODE").pipe(
+  mode: Config.schema(ServerConfig.RuntimeMode, "SIMPLKODE_MODE").pipe(
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
-  port: Config.Port("SIMPLCODE_PORT").pipe(Config.option, Config.map(Option.getOrUndefined)),
-  simplcodeHome: Config.String("SIMPLCODE_HOME").pipe(Config.option, Config.map(Option.getOrUndefined)),
-  dataDir: Config.String("SIMPLCODE_DATA_DIR").pipe(Config.option, Config.map(Option.getOrUndefined)),
+  port: Config.Port("SIMPLKODE_PORT").pipe(Config.option, Config.map(Option.getOrUndefined)),
+  simplkodeHome: Config.String("SIMPLKODE_HOME").pipe(Config.option, Config.map(Option.getOrUndefined)),
+  dataDir: Config.String("SIMPLKODE_DATA_DIR").pipe(Config.option, Config.map(Option.getOrUndefined)),
   devUrl: Config.URL("VITE_DEV_SERVER_URL").pipe(Config.option, Config.map(Option.getOrUndefined)),
-  devAllowedOrigins: Config.String("SIMPLCODE_DEV_ALLOWED_ORIGINS").pipe(
+  devAllowedOrigins: Config.String("SIMPLKODE_DEV_ALLOWED_ORIGINS").pipe(
     Config.withDefault(""),
     Config.map((value) =>
       value
@@ -77,21 +77,21 @@ const EnvServerConfig = Config.all({
         .filter((entry) => entry.length > 0),
     ),
   ),
-  noBrowser: Config.Boolean("SIMPLCODE_NO_BROWSER").pipe(
+  noBrowser: Config.Boolean("SIMPLKODE_NO_BROWSER").pipe(
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
-  bootstrapFd: Config.Int("SIMPLCODE_BOOTSTRAP_FD").pipe(
+  bootstrapFd: Config.Int("SIMPLKODE_BOOTSTRAP_FD").pipe(
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
-  logWebSocketEvents: Config.Boolean("SIMPLCODE_LOG_WS_EVENTS").pipe(
+  logWebSocketEvents: Config.Boolean("SIMPLKODE_LOG_WS_EVENTS").pipe(
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
 });
 
-const DevAuthTokenConfig = Config.Redacted("SIMPLCODE_DEV_AUTH_TOKEN").pipe(
+const DevAuthTokenConfig = Config.Redacted("SIMPLKODE_DEV_AUTH_TOKEN").pipe(
   Config.map((token) => Redacted.make(Redacted.value(token).trim())),
   Config.mapEffect((token) =>
     Redacted.value(token).length === 0 || Redacted.value(token).length >= 32
@@ -100,7 +100,7 @@ const DevAuthTokenConfig = Config.Redacted("SIMPLCODE_DEV_AUTH_TOKEN").pipe(
           new Config.ConfigError(
             new Schema.SchemaError(
               new SchemaIssue.InvalidValue({
-                message: "SIMPLCODE_DEV_AUTH_TOKEN must contain at least 32 characters.",
+                message: "SIMPLKODE_DEV_AUTH_TOKEN must contain at least 32 characters.",
               }),
             ),
           ),
@@ -188,11 +188,11 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
     mode === "web" && devUrl !== undefined ? yield* DevAuthTokenConfig : undefined;
   const explicitBaseDir = resolveOptionPrecedence(
     normalizedFlags.baseDir,
-    Option.fromUndefinedOr(env.simplcodeHome),
+    Option.fromUndefinedOr(env.simplkodeHome),
   ).pipe(Option.filter((value) => value.trim().length > 0));
   const baseDir = yield* resolveBaseDir(
     Option.getOrUndefined(
-      resolveOptionPrecedence(explicitBaseDir, Option.fromUndefinedOr(bootstrap?.simplcodeHome)),
+      resolveOptionPrecedence(explicitBaseDir, Option.fromUndefinedOr(bootstrap?.simplkodeHome)),
     ),
   );
   const rawCwd = Option.getOrElse(normalizedFlags.cwd, () => process.cwd());

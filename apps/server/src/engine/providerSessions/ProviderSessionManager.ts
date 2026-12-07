@@ -14,14 +14,14 @@ import * as Scope from "effect/Scope";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
-import * as ProviderInstallationGate from "@mp-lb/simplcode-provider-core/server/ProviderInstallationGate";
-import * as McpProviderSessions from "@mp-lb/simplcode-provider-core/server/McpProviderSessions";
+import * as ProviderInstallationGate from "@mp-lb/simplkode-provider-core/server/ProviderInstallationGate";
+import * as McpProviderSessions from "@mp-lb/simplkode-provider-core/server/McpProviderSessions";
 import * as McpSessionRegistry from "../../mcp/McpSessionRegistry.ts";
 import * as EventSink from "../storage/EventSink.ts";
 import * as CommandOutputHub from "../readModels/CommandOutputHub.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 import * as ProviderEventIngestor from "../runs/ProviderEventIngestor.ts";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import * as ProjectionStore from "../storage/projections/ProjectionStore.ts";
 import {
@@ -33,7 +33,7 @@ import {
   ProviderSessionId,
   type ProviderThreadId,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { providerSessionsTotal, withMetrics } from "../../observability/Metrics.ts";
 import { ProviderWorkspaceMissingError } from "../../provider/Errors.ts";
 import {
@@ -154,7 +154,7 @@ interface ProviderSessionManagerShape {
 export class ProviderSessionManager extends Context.Service<
   ProviderSessionManager,
   ProviderSessionManagerShape
->()("simplcode/engine/ProviderSessionManager") {}
+>()("simplkode/engine/ProviderSessionManager") {}
 
 export interface ProviderSessionManagerLayerOptions {
   readonly idleTimeoutMs?: number;

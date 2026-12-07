@@ -1,4 +1,4 @@
-import type { DevBuildInfo } from "@mp-lb/simplcode-core";
+import type { DevBuildInfo } from "@mp-lb/simplkode-core";
 import { app } from "electron";
 import { join } from "node:path";
 import { describeDevBuild } from "./describeDevBuild";

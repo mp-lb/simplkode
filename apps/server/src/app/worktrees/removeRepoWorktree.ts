@@ -1,7 +1,7 @@
 import { rmdir } from "node:fs/promises";
 import { dirname } from "node:path";
-import { WorktreeError, type Repo } from "@mp-lb/simplcode-app";
-import { removeWorktree } from "@mp-lb/simplcode-git";
+import { WorktreeError, type Repo } from "@mp-lb/simplkode-app";
+import { removeWorktree } from "@mp-lb/simplkode-git";
 import * as Effect from "effect/Effect";
 import { expandHome } from "../repos/expandHome.ts";
 import { findRepoWorktree } from "./findRepoWorktree.ts";
@@ -27,7 +27,7 @@ export const removeRepoWorktree = (
     if (!worktree.managed)
       return yield* new WorktreeError({
         reason: "not_managed",
-        message: `${path} isn't in the worktrees folder, so Simplcode leaves it be.`,
+        message: `${path} isn't in the worktrees folder, so simplkode leaves it be.`,
       });
     if (worktree.state === "locked")
       return yield* new WorktreeError({

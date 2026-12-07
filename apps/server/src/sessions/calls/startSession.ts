@@ -3,7 +3,7 @@ import {
   type Access,
   type ModelChoice,
   type Prompt,
-} from "@mp-lb/simplcode-sessions";
+} from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import { createChatFolder } from "../../chats/createChatFolder.ts";
 import { writeInstructions } from "../../chats/writeInstructions.ts";

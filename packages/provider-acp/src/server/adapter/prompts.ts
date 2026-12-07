@@ -1,8 +1,8 @@
 import * as Effect from "effect/Effect";
-import type * as EffectAcpErrors from "@mp-lb/simplcode-effect-acp/errors";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import type { ProviderFailure } from "@mp-lb/simplcode-contracts";
+import type * as EffectAcpErrors from "@mp-lb/simplkode-effect-acp/errors";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import type { ProviderFailure } from "@mp-lb/simplkode-contracts";
 import { ACP_BUSY_PROMPT_RETRY_INTERVAL } from "./constants.ts";
 import type { AcpAdapterFlavor } from "./flavor.ts";
 

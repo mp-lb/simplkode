@@ -3,7 +3,7 @@ import type {
   AccountBridge,
   BuildInfo,
   RemoteBridge,
-} from "@mp-lb/simplcode-core"
+} from "@mp-lb/simplkode-core"
 
 /** The narrow bridge exposed by apps/desktop/src/preload.ts. */
 export type DesktopBridge = {
@@ -31,6 +31,6 @@ export type DesktopBridge = {
 
 declare global {
   interface Window {
-    simplcode?: DesktopBridge
+    simplkode?: DesktopBridge
   }
 }

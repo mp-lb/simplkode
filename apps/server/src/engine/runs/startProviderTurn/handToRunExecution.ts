@@ -1,5 +1,5 @@
 import type * as Effect from "effect/Effect";
-import { CommandId } from "@mp-lb/simplcode-contracts";
+import { CommandId } from "@mp-lb/simplkode-contracts";
 import * as RunExecutionService from "../RunExecutionService.ts";
 import type { TurnStartContext } from "../turnStartContext.ts";
 import type { TurnStartRunControls } from "../turnStartRunControls.ts";

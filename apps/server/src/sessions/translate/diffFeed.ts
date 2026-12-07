@@ -1,4 +1,4 @@
-import type { FeedEvent, FeedState } from "@mp-lb/simplcode-sessions";
+import type { FeedEvent, FeedState } from "@mp-lb/simplkode-sessions";
 import { toFeedStructure } from "./toFeedStructure.ts";
 
 const same = (a: unknown, b: unknown) =>

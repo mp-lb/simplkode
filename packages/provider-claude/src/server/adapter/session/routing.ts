@@ -5,7 +5,7 @@ import * as Fiber from "effect/Fiber";
 import * as Ref from "effect/Ref";
 import { field, text } from "../unknownField.ts";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import type { ClaudeAgentSdkQuerySession } from "../queryTypes.ts";
 import type { ActiveClaudeTurnContext } from "../sessionState.ts";
 import {

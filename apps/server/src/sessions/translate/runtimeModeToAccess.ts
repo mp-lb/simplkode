@@ -1,5 +1,5 @@
-import type { Access } from "@mp-lb/simplcode-sessions";
-import type { RuntimeMode } from "@mp-lb/simplcode-contracts";
+import type { Access } from "@mp-lb/simplkode-sessions";
+import type { RuntimeMode } from "@mp-lb/simplkode-contracts";
 
 const accessLevels = {
   "approval-required": "ask",

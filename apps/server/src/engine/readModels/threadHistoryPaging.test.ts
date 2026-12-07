@@ -7,7 +7,7 @@ import {
   TurnItemId,
   type ProjectedTurnItem,
   type TurnItem,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { describe, expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 

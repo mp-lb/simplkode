@@ -1,8 +1,8 @@
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import { Session } from "@opencode/client/effect";
-import { isWorkActive } from "@mp-lb/simplcode-contracts";
+import { isWorkActive } from "@mp-lb/simplkode-contracts";
 import type { SubagentCall, ThreadState, Wake } from "../sessionState.ts";
 import { ref } from "../fields.ts";
 import { INTERRUPT_TIMEOUT } from "../constants.ts";

@@ -19,7 +19,7 @@ import {
   RuntimeRequestId,
   ThreadId,
   TurnItemId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 // @effect-diagnostics-next-line nodeBuiltinImport:off -- derive ids are synchronous, so the hash must be too.
 import * as NodeCrypto from "node:crypto";
 

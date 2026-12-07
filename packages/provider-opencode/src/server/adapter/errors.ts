@@ -1,5 +1,5 @@
 import * as OpenCodeRuntime from "../OpenCodeRuntime.ts";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { Event as OpenCodeEvent } from "@opencode-ai/sdk/v2";
 import { readableProviderErrorMessage } from "../providerErrorMessage.ts";
 import { OPENCODE_PROVIDER } from "./constants.ts";

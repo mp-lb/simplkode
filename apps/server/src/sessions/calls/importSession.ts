@@ -6,12 +6,12 @@ import {
   SessionId,
   type Access,
   type ModelChoice,
-} from "@mp-lb/simplcode-sessions";
+} from "@mp-lb/simplkode-sessions";
 import {
   claudeTranscriptMessages,
   claudeTranscriptPath,
   retargetClaudeTranscript,
-} from "@mp-lb/simplcode-provider-claude/server";
+} from "@mp-lb/simplkode-provider-claude/server";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";

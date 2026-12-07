@@ -1,5 +1,5 @@
-import type * as EffectAcpErrors from "@mp-lb/simplcode-effect-acp/errors";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import type * as EffectAcpErrors from "@mp-lb/simplkode-effect-acp/errors";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 
 export function selectAcpAgentAuthMethod(
   authMethods: ReadonlyArray<EffectAcpSchema.AuthMethod> | undefined,

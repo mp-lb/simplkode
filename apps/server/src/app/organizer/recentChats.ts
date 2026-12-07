@@ -1,5 +1,5 @@
-import type { Repo, SessionLabels } from "@mp-lb/simplcode-app";
-import type { Session } from "@mp-lb/simplcode-sessions";
+import type { Repo, SessionLabels } from "@mp-lb/simplkode-app";
+import type { Session } from "@mp-lb/simplkode-sessions";
 import type { RecentChat } from "./RecentChat.ts";
 
 /** How many recent chats the organizer is shown. */

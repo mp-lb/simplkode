@@ -2,7 +2,7 @@ import type { ApiModel } from "./ApiModel.ts";
 import type { ChatTurn } from "./ChatTurn.ts";
 
 /**
- * How Simplcode talks to one model API with the user's own key. Both calls
+ * How simplkode talks to one model API with the user's own key. Both calls
  * throw `KeyRejected` when the API turns the key down, and an `Error` with a
  * message for people otherwise.
  */

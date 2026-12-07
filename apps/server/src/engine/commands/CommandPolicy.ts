@@ -9,9 +9,9 @@ import {
   ThreadProjection,
   ProviderInstanceId,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
-import { isSlashCommand } from "@mp-lb/simplcode-shared/composerTrigger";
-import { latestExecutedRun } from "@mp-lb/simplcode-shared/engineThreadError";
+} from "@mp-lb/simplkode-contracts";
+import { isSlashCommand } from "@mp-lb/simplkode-shared/composerTrigger";
+import { latestExecutedRun } from "@mp-lb/simplkode-shared/engineThreadError";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -240,7 +240,7 @@ interface CommandPolicyShape {
 }
 
 export class CommandPolicy extends Context.Service<CommandPolicy, CommandPolicyShape>()(
-  "simplcode/engine/CommandPolicy",
+  "simplkode/engine/CommandPolicy",
 ) {}
 
 function unsupported(

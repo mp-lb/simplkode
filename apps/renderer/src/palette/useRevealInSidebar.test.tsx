@@ -22,7 +22,7 @@ const setup = () => {
 describe("useRevealInSidebar", () => {
   it("keeps the filter when it already shows the chat", () => {
     const { store, reveal } = setup()
-    act(() => reveal(["bug", "simplcode"]))
+    act(() => reveal(["bug", "simplkode"]))
 
     expect(store.get(tagFilterAtom).included).toEqual(["bug"])
   })

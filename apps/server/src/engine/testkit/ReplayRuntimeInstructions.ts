@@ -1,6 +1,6 @@
-import type { ProviderDriverKind, ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
+import type { ProviderDriverKind, ProviderReplayTranscript } from "@mp-lb/simplkode-contracts";
 
-import { buildRuntimeInstructions } from "@mp-lb/simplcode-provider-core/server/runtimeInstructions";
+import { buildRuntimeInstructions } from "@mp-lb/simplkode-provider-core/server/runtimeInstructions";
 
 export function materializeReplayTranscriptRuntimeInstructions(
   transcript: ProviderReplayTranscript,

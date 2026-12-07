@@ -8,7 +8,7 @@ function ScrollArea({
   children,
   ...props
 }: ScrollAreaPrimitive.Root.Props & {
-  /** Simplcode: classes for the element that scrolls. */
+  /** simplkode: classes for the element that scrolls. */
   viewportClassName?: string
 }) {
   return (
@@ -17,7 +17,7 @@ function ScrollArea({
       className={cn("relative", className)}
       {...props}
     >
-      {/* Simplcode: relative, so absolutely positioned content scrolls with
+      {/* simplkode: relative, so absolutely positioned content scrolls with
           the viewport instead of overflowing the page around it. */}
       <ScrollAreaPrimitive.Viewport
         data-slot="scroll-area-viewport"

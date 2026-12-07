@@ -7,10 +7,10 @@ import * as Ref from "effect/Ref";
 import * as Scope from "effect/Scope";
 import * as Semaphore from "effect/Semaphore";
 import * as SubscriptionRef from "effect/SubscriptionRef";
-import type * as EffectAcpErrors from "@mp-lb/simplcode-effect-acp/errors";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import type * as EffectAcpErrors from "@mp-lb/simplkode-effect-acp/errors";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 import type * as AcpSessionRuntime from "../../AcpSessionRuntime.ts";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type {
   ModelSelection,
   ProviderInteractionMode,
@@ -19,10 +19,10 @@ import type {
   ProviderThreadNativeMetadata,
   ThreadId,
   ThreadTokenUsageSnapshot,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { type AcpToolCallState, makeAcpUnreadToolCalls } from "../../runtimeModel.ts";
 import { makeAcpClientPolicyGrants } from "../../clientPolicy.ts";
-import type { BackgroundWorkReport } from "@mp-lb/simplcode-provider-core/server/notification";
+import type { BackgroundWorkReport } from "@mp-lb/simplkode-provider-core/server/notification";
 import {
   type AcpRuntimeTeardownState,
   type ActiveAcpTurn,

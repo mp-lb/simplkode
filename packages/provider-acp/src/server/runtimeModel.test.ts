@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 
 import {
   decideToolCallUpdateEmission,
@@ -136,7 +136,7 @@ describe("AcpRuntimeModel", () => {
     } as EffectAcpSchema.InitializeResponse);
 
     expect(response.modes).toBeUndefined();
-    expect(response._meta).toMatchObject({ simplcodeSessionLoadReady: "replay_idle" });
+    expect(response._meta).toMatchObject({ simplkodeSessionLoadReady: "replay_idle" });
   });
 
   it("keeps initialize mode state whose modes have null descriptions", () => {
@@ -731,7 +731,7 @@ describe("AcpRuntimeModel", () => {
       { locations: [...inside, {}] },
       { locations: inside, rawInput: { path: 7 } },
       { locations: inside, content: [{ type: "diff", changes: [{ operation: "_swap" }] }] },
-      { locations: inside, content: [{ type: "_simplcode_unknown", originalType: "_patch", raw: {} }] },
+      { locations: inside, content: [{ type: "_simplkode_unknown", originalType: "_patch", raw: {} }] },
     ]) {
       const tracked = trackedToolCall(update);
       // The card still lists the paths it can show.
@@ -1240,7 +1240,7 @@ describe("AcpRuntimeModel", () => {
   it("turns future ACP content and session updates into explicit placeholders", () => {
     expect(
       acpContentBlockDisplayText({
-        type: "_simplcode_unknown",
+        type: "_simplkode_unknown",
         originalType: "chart",
         raw: { type: "chart", points: [] },
       }),
@@ -1250,7 +1250,7 @@ describe("AcpRuntimeModel", () => {
       parseSessionUpdateEvent({
         sessionId: "session-1",
         update: {
-          sessionUpdate: "_simplcode_unknown",
+          sessionUpdate: "_simplkode_unknown",
           originalSessionUpdate: "timeline_update",
           raw: { sessionUpdate: "timeline_update", entries: [] },
         },
@@ -1716,12 +1716,12 @@ describe("embeddedTerminalIdsFromSessionUpdate", () => {
           toolCallId: "call_1",
           status: "in_progress",
           content: [
-            { type: "terminal", terminalId: "simplcode-term-9" },
+            { type: "terminal", terminalId: "simplkode-term-9" },
             { type: "content", content: { type: "text", text: "noise" } },
           ],
         },
       }),
-    ).toEqual({ toolCallId: "call_1", terminalIds: ["simplcode-term-9"] });
+    ).toEqual({ toolCallId: "call_1", terminalIds: ["simplkode-term-9"] });
     expect(
       embeddedTerminalIdsFromSessionUpdate({
         sessionId: "session-1",

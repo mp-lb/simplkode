@@ -2,7 +2,7 @@ import type {
   ProviderUsageLimitsUpdate,
   ServerProvider,
   ServerSettingsError,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type * as Effect from "effect/Effect";
 import type * as Stream from "effect/Stream";
 import type { ProviderMaintenanceCapabilities } from "./maintenance.ts";

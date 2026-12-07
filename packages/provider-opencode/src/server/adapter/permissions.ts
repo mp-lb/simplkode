@@ -1,6 +1,6 @@
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { PermissionRuleset } from "@opencode-ai/sdk/v2";
-import type { ProviderRequestKind } from "@mp-lb/simplcode-contracts";
+import type { ProviderRequestKind } from "@mp-lb/simplkode-contracts";
 import { nonEmptyString, recordString, recordValue } from "./fields.ts";
 
 export type OpenCodePermissionRequestKind = Extract<

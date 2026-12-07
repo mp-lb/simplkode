@@ -1,8 +1,8 @@
-import type { Run, ThreadProjection } from "@mp-lb/simplcode-contracts";
+import type { Run, ThreadProjection } from "@mp-lb/simplkode-contracts";
 import {
   backgroundWorkHoldsCompletion,
   derivePendingBackgroundWork,
-} from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
+} from "@mp-lb/simplkode-shared/enginePendingBackgroundWork";
 
 /**
  * Whether a thread's agent, its latest run over, waits on background work it

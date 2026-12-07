@@ -1,4 +1,4 @@
-import { NOTES_MAX_LENGTH } from "@mp-lb/simplcode-app"
+import { NOTES_MAX_LENGTH } from "@mp-lb/simplkode-app"
 import { useState } from "react"
 import { cn } from "@/lib/utils"
 

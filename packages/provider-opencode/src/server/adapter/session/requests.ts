@@ -4,7 +4,7 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as OpenCodeRuntime from "../../OpenCodeRuntime.ts";
 import type { PermissionRequest, QuestionRequest } from "@opencode-ai/sdk/v2";
-import type { RuntimeRequest, TurnItem } from "@mp-lb/simplcode-contracts";
+import type { RuntimeRequest, TurnItem } from "@mp-lb/simplkode-contracts";
 import { OPENCODE_PROVIDER } from "../constants.ts";
 import {
   type OpenCodeRequestOwner,

@@ -1,8 +1,8 @@
-import { SessionId } from "@mp-lb/simplcode-sessions";
+import { SessionId } from "@mp-lb/simplkode-sessions";
 import {
   isProviderNativeSubagentThread,
   type AppThread,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 /**
  * A session's parent and whether it takes messages. A subagent session is a

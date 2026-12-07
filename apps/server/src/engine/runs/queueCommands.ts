@@ -5,8 +5,8 @@ import type {
   EngineCommand,
   DomainEvent,
   ServerCommand,
-} from "@mp-lb/simplcode-contracts";
-import { isSlashCommand } from "@mp-lb/simplcode-shared/composerTrigger";
+} from "@mp-lb/simplkode-contracts";
+import { isSlashCommand } from "@mp-lb/simplkode-shared/composerTrigger";
 import { isActiveRun } from "../commands/CommandPolicy.ts";
 import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 import { isAutomaticCompletionRun, queuedRunsInDeliveryOrder } from "./QueuedRunOrder.ts";

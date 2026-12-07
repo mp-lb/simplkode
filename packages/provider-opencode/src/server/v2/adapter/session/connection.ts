@@ -8,9 +8,9 @@ import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import * as OpenCode2Client from "../../OpenCode2Client.ts";
 import { Session } from "@opencode/client/effect";
-import { compareSemverVersions } from "@mp-lb/simplcode-shared/semver";
-import { causeErrorTag } from "@mp-lb/simplcode-shared/observability";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import { compareSemverVersions } from "@mp-lb/simplkode-shared/semver";
+import { causeErrorTag } from "@mp-lb/simplkode-shared/observability";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import type { ThreadState, TurnTerminal } from "../sessionState.ts";
 import { stringField, textOf } from "../fields.ts";
 import { LOST_BACKGROUND } from "../errors.ts";
@@ -319,7 +319,7 @@ export const makeOpenCode2SessionConnection = Effect.fnUntraced(function* (
                     status: "failed",
                     failure: makeProviderFailure({
                       message:
-                        "OpenCode ended the turn with an error while Simplcode was reconnecting.",
+                        "OpenCode ended the turn with an error while simplkode was reconnecting.",
                       class: "provider_error",
                     }),
                   }
@@ -415,7 +415,7 @@ export const makeOpenCode2SessionConnection = Effect.fnUntraced(function* (
     };
     currentScopeCell.value = scope;
     yield* Scope.close(previous, Exit.void);
-    // A restarted server forgot Simplcode's MCP servers; the next turn adds them again.
+    // A restarted server forgot simplkode's MCP servers; the next turn adds them again.
     // The gap may have started a pending prompt unseen, so none may set a later wake's boundary.
     for (const state of threads.values()) {
       state.mcp = undefined;
@@ -549,7 +549,7 @@ export const makeOpenCode2SessionConnection = Effect.fnUntraced(function* (
     );
   }).pipe(Effect.repeat(Schedule.spaced("2 seconds")), Effect.forkScoped);
 
-  // External servers outlive Simplcode; stop their turns before losing observation.
+  // External servers outlive simplkode; stop their turns before losing observation.
   if (connectionCell.value.external) {
     yield* Effect.addFinalizer(() =>
       Effect.forEach(

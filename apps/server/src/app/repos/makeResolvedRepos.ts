@@ -4,7 +4,7 @@ import {
   type RepoConfigStatus,
   type RepoId,
   type ResolvedRepo,
-} from "@mp-lb/simplcode-app";
+} from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
@@ -21,7 +21,7 @@ type Read = {
 
 /**
  * The repos with their settings in effect: each stored repo merged with its
- * `.simplcode/config.yaml`, kept live as the stored repos change. There's
+ * `.simplkode/config.yaml`, kept live as the stored repos change. There's
  * no file watcher: a repo's file is read when it's first seen and whenever
  * the app saves it, and again on `refresh`, which the client asks for when
  * the repo list opens and the server does before acting on repo settings.
@@ -55,7 +55,7 @@ export const makeResolvedRepos = (repos: ReposStore) =>
                 const config = yield* readRepoConfig(repo.localPath);
                 if (config._tag === "invalid")
                   yield* Effect.logWarning(
-                    "Ignoring invalid repo .simplcode/config.yaml",
+                    "Ignoring invalid repo .simplkode/config.yaml",
                     { slug: repo.slug, reason: config.message },
                   );
                 reads.set(repo.id, {

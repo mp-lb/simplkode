@@ -1,5 +1,5 @@
 import { vi } from "vite-plus/test";
-import { historyResponseItems } from "@mp-lb/simplcode-provider-core/server/handoffBudget";
+import { historyResponseItems } from "@mp-lb/simplkode-provider-core/server/handoffBudget";
 import { assert, describe, it } from "@effect/vitest";
 import {
   CommandId,
@@ -22,7 +22,7 @@ import {
   ThreadId,
   TurnItemId,
   ProviderDriverKind,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -40,23 +40,23 @@ import {
   ClaudeAppendSystemPromptFileError,
   ClaudeBackgroundWorkBlocksQueryReplacementError,
   ClaudeProviderCapabilities,
-} from "@mp-lb/simplcode-provider-claude/server/adapter";
+} from "@mp-lb/simplkode-provider-claude/server/adapter";
 import { FullProviderCapabilities } from "./FullProviderCapabilities.ts";
-import { AcpProviderCapabilities } from "@mp-lb/simplcode-provider-acp/server/adapter";
+import { AcpProviderCapabilities } from "@mp-lb/simplkode-provider-acp/server/adapter";
 import * as EventSink from "../storage/EventSink.ts";
 import * as Orchestrator from "../commands/Orchestrator.ts";
 import * as EffectWorker from "../effects/EffectWorker.ts";
-import { modelSelectionsEqual } from "@mp-lb/simplcode-shared/model";
+import { modelSelectionsEqual } from "@mp-lb/simplkode-shared/model";
 import * as EffectOutbox from "../effects/EffectOutbox.ts";
 import * as ProviderAdapterRegistry from "../providerSessions/ProviderAdapterRegistry.ts";
 import * as ProviderSessionManager from "../providerSessions/ProviderSessionManager.ts";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import { CLAUDE_MODEL_SELECTION, GROK_MODEL_SELECTION } from "./fixtures/shared.ts";
 import * as ProviderReplayHarness from "./ProviderReplayHarness.ts";
-import { checkpointWorkspace } from "@mp-lb/simplcode-provider-testing/replayWorkspace";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import { checkpointWorkspace } from "@mp-lb/simplkode-provider-testing/replayWorkspace";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 
-// Simplcode: "codex" here names a fake second provider; every adapter in this file is a fake.
+// simplkode: "codex" here names a fake second provider; every adapter in this file is a fake.
 const CODEX_MODEL_SELECTION = {
   instanceId: ProviderInstanceId.make("codex"),
   model: "gpt-6-luna",

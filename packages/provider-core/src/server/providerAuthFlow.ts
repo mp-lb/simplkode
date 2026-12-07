@@ -5,7 +5,7 @@ import {
   type ProviderAuthResponse,
   type ProviderAuthState,
   type ProviderInstanceId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Cause from "effect/Cause";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";

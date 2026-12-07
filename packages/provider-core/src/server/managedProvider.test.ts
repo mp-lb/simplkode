@@ -5,8 +5,8 @@ import {
   ProviderInstanceId,
   ServerSettingsError,
   type ServerProvider,
-} from "@mp-lb/simplcode-contracts";
-import { createModelCapabilities } from "@mp-lb/simplcode-shared/model";
+} from "@mp-lb/simplkode-contracts";
+import { createModelCapabilities } from "@mp-lb/simplkode-shared/model";
 import * as Cache from "effect/Cache";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -110,10 +110,10 @@ function layerProviderHost(input: {
       appVersion: "0.0.0-test",
       paths: {
         cwd: process.cwd(),
-        baseDir: "/simplcode",
-        stateDir: "/simplcode/userdata",
-        providerStatusCacheDir: "/simplcode/caches",
-        attachmentsDir: "/simplcode/userdata/attachments",
+        baseDir: "/simplkode",
+        stateDir: "/simplkode/userdata",
+        providerStatusCacheDir: "/simplkode/caches",
+        attachmentsDir: "/simplkode/userdata/attachments",
       },
       settings: input.settings ?? {
         get: Effect.succeed(DEFAULT_SERVER_SETTINGS),
@@ -529,7 +529,7 @@ describe("makeManagedServerProvider", () => {
                 : count === 2
                   ? Effect.fail(
                       new ServerSettingsError({
-                        settingsPath: "/simplcode/userdata/settings.json",
+                        settingsPath: "/simplkode/userdata/settings.json",
                         operation: "read-file",
                       }),
                     )

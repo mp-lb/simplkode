@@ -2,7 +2,7 @@ import type * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Ref from "effect/Ref";
-import { makeProviderRetryTurnItem } from "@mp-lb/simplcode-provider-core/server/failure";
+import { makeProviderRetryTurnItem } from "@mp-lb/simplkode-provider-core/server/failure";
 import { CLAUDE_PROVIDER } from "../constants.ts";
 import type { ActiveClaudeTurnContext } from "../sessionState.ts";
 import type { ClaudeSessionState } from "./state.ts";

@@ -1,5 +1,5 @@
 {
-  "name": "@mp-lb/simplcode-remote-bridge",
+  "name": "@mp-lb/simplkode-remote-bridge",
   "private": true,
   "version": "0.0.1",
   "type": "module",
@@ -14,12 +14,12 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@mp-lb/simplcode-remote-protocol": "workspace:*",
-    "@mp-lb/simplcode-sessions": "workspace:*",
+    "@mp-lb/simplkode-remote-protocol": "workspace:*",
+    "@mp-lb/simplkode-sessions": "workspace:*",
     "effect": "4.1.5"
   },
   "devDependencies": {
-    "@mp-lb/simplcode-remote-relay": "workspace:*",
+    "@mp-lb/simplkode-remote-relay": "workspace:*",
     "@types/node": "24.12.4",
     "vitest": "5.1.1"
   }

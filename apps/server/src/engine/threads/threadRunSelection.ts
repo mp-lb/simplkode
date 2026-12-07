@@ -1,7 +1,7 @@
 import type {
   Run,
   ThreadProjection,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 export type ThreadManagementTerminalRunStatus = Extract<
   Run["status"],

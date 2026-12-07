@@ -5,7 +5,7 @@ import {
   ProviderThreadId,
   RunId,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

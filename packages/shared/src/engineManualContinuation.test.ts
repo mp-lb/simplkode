@@ -6,7 +6,7 @@ import type {
   ThreadProjection,
   RunAttemptId,
   RunId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 import { unsentManualContinuationSource } from "./engineManualContinuation.ts";
 

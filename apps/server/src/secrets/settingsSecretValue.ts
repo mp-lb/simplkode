@@ -2,8 +2,8 @@ import {
   isSecretReference,
   SettingsSecretUnresolvedError,
   type SettingsSecretValue,
-} from "@mp-lb/simplcode-contracts";
-import type * as SecretResolver from "@mp-lb/simplcode-secret-provider-core/server/SecretResolver";
+} from "@mp-lb/simplkode-contracts";
+import type * as SecretResolver from "@mp-lb/simplkode-secret-provider-core/server/SecretResolver";
 import * as Effect from "effect/Effect";
 
 /**

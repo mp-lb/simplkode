@@ -1,4 +1,4 @@
-import { BuildInfo } from "@mp-lb/simplcode-core";
+import { BuildInfo } from "@mp-lb/simplkode-core";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { buildInfoArgument } from "./buildInfoArgument";

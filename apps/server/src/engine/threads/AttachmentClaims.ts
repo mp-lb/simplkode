@@ -3,10 +3,10 @@ import {
   ChatAttachmentId,
   getProviderAttachmentLimitError,
   type ChatAttachment,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
-import { isSvgAttachment } from "@mp-lb/simplcode-shared/image";
+import { isSvgAttachment } from "@mp-lb/simplkode-shared/image";
 
 import {
   parseThreadSegmentFromAttachmentId,

@@ -1,6 +1,6 @@
-import type { StoredPairing } from "@mp-lb/simplcode-remote-protocol"
+import type { StoredPairing } from "@mp-lb/simplkode-remote-protocol"
 
-const key = "simplcode-remote-pairing"
+const key = "simplkode-remote-pairing"
 
 /** This phone's pairing with the computer, kept so the PIN is needed once. */
 export const storedPairing = {

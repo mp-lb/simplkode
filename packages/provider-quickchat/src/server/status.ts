@@ -1,8 +1,8 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
-import { ProviderDriverKind } from "@mp-lb/simplcode-contracts";
-import { makeManagedServerProvider } from "@mp-lb/simplcode-provider-core/server/managedProvider";
+import { ProviderDriverKind } from "@mp-lb/simplkode-contracts";
+import { makeManagedServerProvider } from "@mp-lb/simplkode-provider-core/server/managedProvider";
 import type { ModelApi } from "../api/ModelApi.ts";
 import type { ApiKeyStore } from "./apiKeyStore.ts";
 import { checkKey } from "./checkKey.ts";

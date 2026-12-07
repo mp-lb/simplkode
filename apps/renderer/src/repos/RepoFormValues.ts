@@ -1,4 +1,4 @@
-import type { RepoType } from "@mp-lb/simplcode-app"
+import type { RepoType } from "@mp-lb/simplkode-app"
 
 /**
  * What the repo form holds while it's being edited. The remote is kept

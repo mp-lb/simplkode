@@ -1,4 +1,4 @@
-import type { IntegrationDriver, ProviderState } from "@mp-lb/simplcode-integration-core";
+import type { IntegrationDriver, ProviderState } from "@mp-lb/simplkode-integration-core";
 import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vitest";
 import { toIntegration } from "./toIntegration.ts";

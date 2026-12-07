@@ -8,9 +8,9 @@ import type {
   ProviderThread,
   ThreadProjection,
   TurnItem,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type * as DateTime from "effect/DateTime";
-import { notificationTurnItem } from "@mp-lb/simplcode-provider-core/server/notification";
+import { notificationTurnItem } from "@mp-lb/simplkode-provider-core/server/notification";
 import type { PendingOrchestrationEffect } from "../../effects/EffectOutbox.ts";
 import type { OrchestratorContext } from "../../commands/orchestratorContext.ts";
 import type { ProviderSwitch } from "./immediateStart.ts";

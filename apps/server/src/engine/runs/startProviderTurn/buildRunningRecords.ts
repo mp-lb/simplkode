@@ -4,7 +4,7 @@ import type {
   ProviderThread,
   Run,
   RunAttempt,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { HandoffContext } from "./handoffContextForThread.ts";
 import type { TurnStart } from "./turnStartState.ts";
 

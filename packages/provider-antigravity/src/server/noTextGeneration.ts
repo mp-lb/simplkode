@@ -1,9 +1,9 @@
-import { TextGenerationError } from "@mp-lb/simplcode-contracts";
+import { TextGenerationError } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
-import * as TextGenerationOperations from "@mp-lb/simplcode-provider-core/server/textGenerationOperations";
+import * as TextGenerationOperations from "@mp-lb/simplkode-provider-core/server/textGenerationOperations";
 
 /**
- * Antigravity's text generation, which always refuses. Simplcode uses
+ * Antigravity's text generation, which always refuses. simplkode uses
  * Antigravity only as a coding agent, the way an IDE does, never for one-off
  * model calls (titles, the organizer): Google doesn't allow a subscription to
  * be used as a cheap model API. The provider also reports it can't generate
@@ -15,7 +15,7 @@ export const noTextGeneration = TextGenerationOperations.fromRunner(
     Effect.fail(
       new TextGenerationError({
         operation: request.operation,
-        detail: "Simplcode uses Antigravity only as a coding agent, not for one-off model calls.",
+        detail: "simplkode uses Antigravity only as a coding agent, not for one-off model calls.",
       }),
     ),
 );

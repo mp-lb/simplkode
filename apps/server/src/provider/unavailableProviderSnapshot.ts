@@ -2,11 +2,11 @@ import {
   ProviderDriverKind,
   type ProviderInstanceId,
   type ServerProvider,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 
-import { buildServerProvider } from "@mp-lb/simplcode-provider-core/server/snapshotProbe";
+import { buildServerProvider } from "@mp-lb/simplkode-provider-core/server/snapshotProbe";
 
 interface UnavailableProviderSnapshotInput {
   readonly driverKind: ProviderDriverKind | string;

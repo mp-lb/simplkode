@@ -1,20 +1,20 @@
 import type * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import {
   dynamicToolTitle,
   formatReadToolLabel,
   formatSearchToolLabel,
-} from "@mp-lb/simplcode-shared/toolActivity";
-import { isWorkspaceImagePreviewPath } from "@mp-lb/simplcode-shared/filePreview";
+} from "@mp-lb/simplkode-shared/toolActivity";
+import { isWorkspaceImagePreviewPath } from "@mp-lb/simplkode-shared/filePreview";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import type {
   ExecutionNode,
   ProviderTurn,
   TurnItem,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { CLAUDE_PROVIDER } from "../constants.ts";
 import type { ActiveClaudeToolCall, ActiveClaudeTurnContext } from "../sessionState.ts";
 import {

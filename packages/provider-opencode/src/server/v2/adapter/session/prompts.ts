@@ -1,11 +1,11 @@
 import * as NodeURL from "node:url";
 import * as Effect from "effect/Effect";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import type { ChatAttachment } from "@mp-lb/simplcode-contracts";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import type { ChatAttachment } from "@mp-lb/simplkode-contracts";
 import {
   isProviderNativeImageAttachment,
   providerMessageTextWithAttachmentPaths,
-} from "@mp-lb/simplcode-provider-core/server/attachmentPrompt";
+} from "@mp-lb/simplkode-provider-core/server/attachmentPrompt";
 import { INVENTORY_TIMEOUT } from "../constants.ts";
 import { skillMentions } from "../turns.ts";
 import type { OpenCode2SessionInput } from "../adapterContext.ts";
@@ -30,7 +30,7 @@ export const makeOpenCode2SessionPrompts = (
 
   const promptFiles = Effect.fnUntraced(function* (attachments: ReadonlyArray<ChatAttachment>) {
     const files: Array<{ uri: string; name: string }> = [];
-    // An external server may not share Simplcode's attachment directory.
+    // An external server may not share simplkode's attachment directory.
     if (connectionCell.value.external) return files;
     for (const attachment of attachments) {
       if (!isProviderNativeImageAttachment(attachment)) continue;

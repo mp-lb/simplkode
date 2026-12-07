@@ -1,4 +1,4 @@
-import { tagPattern } from "@mp-lb/simplcode-app"
+import { tagPattern } from "@mp-lb/simplkode-app"
 
 /** A tag the editor offers: one that exists, or the typed one, new. */
 export interface TagChoice {

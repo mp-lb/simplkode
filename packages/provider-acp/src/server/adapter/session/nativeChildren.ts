@@ -1,11 +1,11 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 import { parseSessionUpdateEvent } from "../../runtimeModel.ts";
 import {
   makeSubagentConversationArtifacts,
-} from "@mp-lb/simplcode-provider-core/server/subagentProjection";
+} from "@mp-lb/simplkode-provider-core/server/subagentProjection";
 import type { ActiveAcpTurn } from "../sessionState.ts";
 import { type AcpNativeChildSession, acpSubagentStatusIsTerminal } from "../subagents.ts";
 import { toolStatus } from "../tools.ts";

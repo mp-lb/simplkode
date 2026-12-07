@@ -1,6 +1,6 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import { startFailureMessage } from "../turnStartFailures.ts";
 import type { TurnStartRunControls } from "../turnStartRunControls.ts";
 import type { StartingRun } from "./turnStartState.ts";

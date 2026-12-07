@@ -2,8 +2,8 @@ import type {
   RepoId,
   ZapperAction,
   ZapperRepoOverview,
-} from "@mp-lb/simplcode-app"
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+} from "@mp-lb/simplkode-app"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useAppSettings } from "../../appSettings/useAppSettings"
 import { useRepos } from "../../repos/useRepos"

@@ -3,7 +3,7 @@ import {
   type MessageId,
   type ConversationMessage,
   type ThreadProjection,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 export function isBufferedProviderNotification(
   message: Pick<

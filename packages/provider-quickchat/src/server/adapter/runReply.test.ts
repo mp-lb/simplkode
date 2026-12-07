@@ -1,12 +1,12 @@
 import { describe, expect, it } from "@effect/vitest";
-import type { ProviderFailure } from "@mp-lb/simplcode-contracts";
+import type { ProviderFailure } from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import type {
   ProviderAdapterEvent,
   ProviderAdapterTurnInput,
-} from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+} from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { ReplyTurn } from "./ReplyTurn.ts";
 import { runReply } from "./runReply.ts";
 

@@ -1,4 +1,4 @@
-/** The operating systems Simplcode knows how to work with. */
+/** The operating systems simplkode knows how to work with. */
 export type Platform = "macos" | "linux" | "windows";
 
 /** A platform's name, for the user. */

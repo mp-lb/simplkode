@@ -4,7 +4,7 @@ import {
   SessionId,
   type Entry,
   type Transcript,
-} from "@mp-lb/simplcode-sessions";
+} from "@mp-lb/simplkode-sessions";
 import { describe, expect, it } from "vite-plus/test";
 
 import { diffTranscript } from "./diffTranscript.ts";

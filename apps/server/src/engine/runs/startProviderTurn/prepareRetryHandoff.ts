@@ -1,6 +1,6 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
-import { historicalMessage } from "@mp-lb/simplcode-provider-core/server/handoffBudget";
+import { historicalMessage } from "@mp-lb/simplkode-provider-core/server/handoffBudget";
 import { isSlashCommandMessage } from "../../providerSessions/ContextHandoffDelivery.ts";
 import type { TurnStartContext } from "../turnStartContext.ts";
 import type { HandoffContext } from "./handoffContextForThread.ts";

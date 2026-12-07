@@ -1,7 +1,7 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { it as effectIt } from "@effect/vitest";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
-import { CommandAvailability, WindowsShellEnvironment } from "@mp-lb/simplcode-shared/shell";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
+import { CommandAvailability, WindowsShellEnvironment } from "@mp-lb/simplkode-shared/shell";
 import * as Effect from "effect/Effect";
 // @effect-diagnostics-next-line nodeBuiltinImport:off -- Observe the existing synchronous shell probe without launching the user's login shell.
 import * as NodeChildProcess from "node:child_process";
@@ -54,7 +54,7 @@ effectIt.effect("hydrates PATH when the desktop handoff is absent", () =>
     Effect.sync(() =>
       vi
         .spyOn(NodeChildProcess, "execFileSync")
-        .mockReturnValue("__SIMPLCODE_ENV_PATH_START__\n/opt/tools/bin\n__SIMPLCODE_ENV_PATH_END__\n"),
+        .mockReturnValue("__SIMPLKODE_ENV_PATH_START__\n/opt/tools/bin\n__SIMPLKODE_ENV_PATH_END__\n"),
     ),
     (probe) =>
       Effect.gen(function* () {
@@ -82,7 +82,7 @@ effectIt.effect("waits longer for a login shell that times out at startup", () =
       vi.spyOn(NodeChildProcess, "execFileSync").mockImplementation((file, _args, options) => {
         // This profile takes 8 seconds while the machine is under load.
         if ((options?.timeout ?? 0) < 8_000) throw timedOut(String(file));
-        return "__SIMPLCODE_ENV_PATH_START__\n/opt/tools/bin\n__SIMPLCODE_ENV_PATH_END__\n";
+        return "__SIMPLKODE_ENV_PATH_START__\n/opt/tools/bin\n__SIMPLKODE_ENV_PATH_END__\n";
       }),
     ),
     () =>
@@ -133,12 +133,12 @@ effectIt.effect("keeps mise's PATH record with the login shell PATH", () =>
         .spyOn(NodeChildProcess, "execFileSync")
         .mockReturnValue(
           [
-            "__SIMPLCODE_ENV_PATH_START__",
+            "__SIMPLKODE_ENV_PATH_START__",
             "/home/me/.local/bin:/mise/installs/claude/latest:/mise/shims",
-            "__SIMPLCODE_ENV_PATH_END__",
-            "__SIMPLCODE_ENV___MISE_DIFF_START__",
+            "__SIMPLKODE_ENV_PATH_END__",
+            "__SIMPLKODE_ENV___MISE_DIFF_START__",
             "mise-diff",
-            "__SIMPLCODE_ENV___MISE_DIFF_END__",
+            "__SIMPLKODE_ENV___MISE_DIFF_END__",
           ].join("\n"),
         ),
     ),
@@ -167,15 +167,15 @@ effectIt.effect(
           .spyOn(NodeChildProcess, "execFileSync")
           .mockReturnValue(
             [
-              "__SIMPLCODE_ENV_PATH_START__",
+              "__SIMPLKODE_ENV_PATH_START__",
               "/opt/homebrew/bin",
-              "__SIMPLCODE_ENV_PATH_END__",
-              "__SIMPLCODE_ENV_JAVA_HOME_START__",
+              "__SIMPLKODE_ENV_PATH_END__",
+              "__SIMPLKODE_ENV_JAVA_HOME_START__",
               "/opt/homebrew/opt/openjdk@17",
-              "__SIMPLCODE_ENV_JAVA_HOME_END__",
-              "__SIMPLCODE_ENV_SIMPLCODE_FEATURE_FLAGS_START__",
+              "__SIMPLKODE_ENV_JAVA_HOME_END__",
+              "__SIMPLKODE_ENV_SIMPLKODE_FEATURE_FLAGS_START__",
               "tanstack_source",
-              "__SIMPLCODE_ENV_SIMPLCODE_FEATURE_FLAGS_END__",
+              "__SIMPLKODE_ENV_SIMPLKODE_FEATURE_FLAGS_END__",
             ].join("\n"),
           ),
       ),
@@ -186,7 +186,7 @@ effectIt.effect(
             SHELL: "/bin/zsh",
             PATH: "/usr/bin",
             JAVA_HOME: "/custom/jdk",
-            SIMPLCODE_FEATURE_FLAGS: "",
+            SIMPLKODE_FEATURE_FLAGS: "",
           };
 
           for (const env of [missing, explicit]) {
@@ -199,8 +199,8 @@ effectIt.effect(
 
           assert.equal(missing.JAVA_HOME, "/opt/homebrew/opt/openjdk@17");
           assert.equal(explicit.JAVA_HOME, "/custom/jdk");
-          assert.equal(missing.SIMPLCODE_FEATURE_FLAGS, "tanstack_source");
-          assert.equal(explicit.SIMPLCODE_FEATURE_FLAGS, "");
+          assert.equal(missing.SIMPLKODE_FEATURE_FLAGS, "tanstack_source");
+          assert.equal(explicit.SIMPLKODE_FEATURE_FLAGS, "");
         }),
       (probe) => Effect.sync(() => probe.mockRestore()),
     ),
@@ -217,8 +217,8 @@ const fnmLoginShell = (dir: string) => {
       `multishell="/run/user/1000/fnm_multishells/$((1000 + n))_17956/bin"`,
       // `fnm env` prepends to the server's PATH the shell inherited (handed over in `path`).
       `path="$multishell:/home/me/.local/share/fnm:$(cat "${dir}/path")"`,
-      'printf "__SIMPLCODE_ENV_PATH_START__\\n%s\\n__SIMPLCODE_ENV_PATH_END__\\n" "$path"',
-      'printf "__SIMPLCODE_ENV_FNM_MULTISHELL_PATH_START__\\n%s\\n__SIMPLCODE_ENV_FNM_MULTISHELL_PATH_END__\\n" "${multishell%/bin}"',
+      'printf "__SIMPLKODE_ENV_PATH_START__\\n%s\\n__SIMPLKODE_ENV_PATH_END__\\n" "$path"',
+      'printf "__SIMPLKODE_ENV_FNM_MULTISHELL_PATH_START__\\n%s\\n__SIMPLKODE_ENV_FNM_MULTISHELL_PATH_END__\\n" "${multishell%/bin}"',
     ].join("\n"),
     { mode: 0o755 },
   );
@@ -227,7 +227,7 @@ const fnmLoginShell = (dir: string) => {
 
 effectIt.effect("re-reading an fnm login shell does not pile up its multishell folders", () =>
   Effect.gen(function* () {
-    const dir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "simplcode-fnm-"));
+    const dir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "simplkode-fnm-"));
     const env: NodeJS.ProcessEnv = { SHELL: fnmLoginShell(dir), PATH: "/usr/bin" };
 
     for (let read = 0; read < 3; read++) {

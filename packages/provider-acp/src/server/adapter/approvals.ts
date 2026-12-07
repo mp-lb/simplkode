@@ -1,6 +1,6 @@
 import type * as Deferred from "effect/Deferred";
-import type * as EffectAcpErrors from "@mp-lb/simplcode-effect-acp/errors";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import type * as EffectAcpErrors from "@mp-lb/simplkode-effect-acp/errors";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 import type {
   ExecutionNode,
   ProviderApprovalDecision,
@@ -9,7 +9,7 @@ import type {
   RuntimeRequest,
   RuntimeRequestId,
   TurnItem,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 export function providerRequestKind(kind: string | "unknown"): ProviderRequestKind {
   switch (kind) {

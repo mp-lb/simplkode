@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { SessionId } from "@mp-lb/simplcode-sessions";
+import { SessionId } from "@mp-lb/simplkode-sessions";
 import {
   archivedChatsToDelete,
   type Job,
   JobId,
   type SessionLabels,
-} from "@mp-lb/simplcode-app";
+} from "@mp-lb/simplkode-app";
 
 const id = (n: number) =>
   SessionId.make(`0000000${n}-0000-4000-8000-000000000000`);

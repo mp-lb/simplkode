@@ -1,5 +1,5 @@
 import * as Effect from "effect/Effect";
-import type { ModelSelection, ThreadProjection } from "@mp-lb/simplcode-contracts";
+import type { ModelSelection, ThreadProjection } from "@mp-lb/simplkode-contracts";
 import { delegatedCompletionWakeDetail } from "../../subagents/delegatedTaskHelpers.ts";
 import type { DispatchModeAdjustments } from "./dispatchModeAdjustments.ts";
 import type { DispatchModeResolution } from "./dispatchModeResolution.ts";

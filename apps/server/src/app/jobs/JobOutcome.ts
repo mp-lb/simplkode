@@ -1,4 +1,4 @@
-import type { CleanupProblem } from "@mp-lb/simplcode-app";
+import type { CleanupProblem } from "@mp-lb/simplkode-app";
 
 /** How a job's task ended: done when it has no problems and no error. */
 export type JobOutcome = {

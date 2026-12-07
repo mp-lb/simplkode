@@ -12,7 +12,7 @@ import { ApprovalText } from "./ApprovalText";
 import { ToolActivityIconView, type WorkEntryIconName } from "./TimelineToolActivityIcon";
 import { WorkLogRow } from "./WorkLog";
 
-// Modified from T3 Code: the row shows what waits; Simplcode's session view
+// Modified from T3 Code: the row shows what waits; simplkode's session view
 // answers it (T3 also offers the composer's approval actions inline). Push
 // hook approvals, which only T3 Code itself asks for, are cut.
 

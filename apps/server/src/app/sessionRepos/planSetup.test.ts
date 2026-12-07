@@ -1,4 +1,4 @@
-import { RepoId, type Repo, type RepoType } from "@mp-lb/simplcode-app";
+import { RepoId, type Repo, type RepoType } from "@mp-lb/simplkode-app";
 import { describe, expect, it } from "vitest";
 import { planSetup } from "./planSetup.ts";
 

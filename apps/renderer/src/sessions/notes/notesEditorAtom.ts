@@ -1,4 +1,4 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { atom } from "jotai"
 
 /** The session whose notes are being edited in its header, if any. */

@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
-import { Job } from "@mp-lb/simplcode-app";
-import * as NodeSqliteClient from "@mp-lb/simplcode-shared/nodeSqliteClient";
+import { Job } from "@mp-lb/simplkode-app";
+import * as NodeSqliteClient from "@mp-lb/simplkode-shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";

@@ -23,7 +23,7 @@ describe("perPlatform", () => {
     );
 
     expect(error.reason).toBe("unsupported_platform");
-    expect(error.message).toMatch(/^Simplcode can't juggle on /);
+    expect(error.message).toMatch(/^simplkode can't juggle on /);
   });
 });
 
@@ -31,7 +31,7 @@ describe("findExecutable", () => {
   posixOnly(
     "finds a runnable file in an extra folder, and skips plain files",
     async () => {
-      const folder = mkdtempSync(join(tmpdir(), "simplcode-system-"));
+      const folder = mkdtempSync(join(tmpdir(), "simplkode-system-"));
       writeFileSync(join(folder, "tool"), "#!/bin/sh\n");
       chmodSync(join(folder, "tool"), 0o755);
       writeFileSync(join(folder, "plain"), "");

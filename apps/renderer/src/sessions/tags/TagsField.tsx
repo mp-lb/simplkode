@@ -1,4 +1,4 @@
-import { tagPattern } from "@mp-lb/simplcode-app"
+import { tagPattern } from "@mp-lb/simplkode-app"
 import { type KeyboardEvent, useId, useState } from "react"
 import { Input } from "@/components/ui/input"
 import { addTag } from "./addTag"

@@ -1,4 +1,4 @@
-import type { DraftSchedule } from "@mp-lb/simplcode-app"
+import type { DraftSchedule } from "@mp-lb/simplkode-app"
 import { CalendarClock } from "lucide-react"
 import { useState } from "react"
 import { cn } from "@/lib/utils"

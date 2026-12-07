@@ -1,4 +1,4 @@
-import type { DraftContent, SessionLabels } from "@mp-lb/simplcode-app"
+import type { DraftContent, SessionLabels } from "@mp-lb/simplkode-app"
 
 /**
  * A new chat's draft set up like a chat: the same repos, tags and worktree

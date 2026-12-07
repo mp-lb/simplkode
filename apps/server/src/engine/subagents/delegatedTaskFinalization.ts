@@ -9,8 +9,8 @@ import {
   type Subagent,
   type RunId,
   type ThreadId,
-} from "@mp-lb/simplcode-contracts";
-import { runRanAfter } from "@mp-lb/simplcode-shared/engineThreadError";
+} from "@mp-lb/simplkode-contracts";
+import { runRanAfter } from "@mp-lb/simplkode-shared/engineThreadError";
 import {
   delegatedTaskAwaitsWork,
   delegatedTaskResultRun,
@@ -24,7 +24,7 @@ import {
   monitorUpdateRunIds,
   SUBAGENT_RESULT_TURN_ITEM_TYPES,
   subagentResultForRun,
-} from "@mp-lb/simplcode-provider-core/server/subagentProjection";
+} from "@mp-lb/simplkode-provider-core/server/subagentProjection";
 import {
   delegatedTaskTerminalStatus,
   isTerminalDelegatedTaskStatus,

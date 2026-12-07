@@ -12,7 +12,7 @@ export type AccountState = {
   readonly error: string | null;
 };
 
-/** The preload's `simplcode.account`: signing in and out of a MAP Lab account. */
+/** The preload's `simplkode.account`: signing in and out of a MAP Lab account. */
 export type AccountBridge = {
   readonly getState: () => Promise<AccountState>;
   /** Opens the sign-in page in the browser; resolves once it's done or failed. */

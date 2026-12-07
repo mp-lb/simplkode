@@ -1,5 +1,5 @@
 import { NotebookPen, Pin, PinOff, X } from "lucide-react"
-import type { DraftSchedule } from "@mp-lb/simplcode-app"
+import type { DraftSchedule } from "@mp-lb/simplkode-app"
 import { type Ref, useState } from "react"
 import { ActionButton } from "../ActionButton"
 import { DraftLabelField } from "../draftSetup/DraftLabelField"

@@ -3,7 +3,7 @@ import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
 import {
   makeProviderTextDeltaCoalescer,
-} from "@mp-lb/simplcode-provider-core/server/ProviderTextDeltaCoalescer";
+} from "@mp-lb/simplkode-provider-core/server/ProviderTextDeltaCoalescer";
 import { CLAUDE_PROVIDER } from "../constants.ts";
 import type { ActiveClaudeTurnContext } from "../sessionState.ts";
 import { buildAssistantArtifacts } from "../messages.ts";

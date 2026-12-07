@@ -1,4 +1,4 @@
-import type { ApplicationStoredEvent } from "@mp-lb/simplcode-contracts";
+import type { ApplicationStoredEvent } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import * as OrchestrationEventStore from "../../persistence/OrchestrationEventStore.ts";

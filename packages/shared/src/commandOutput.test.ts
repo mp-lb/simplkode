@@ -3,7 +3,7 @@ import {
   ThreadId,
   TurnItemId,
   type TurnItem,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 

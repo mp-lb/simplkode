@@ -1,7 +1,7 @@
 // @effect-diagnostics-next-line nodeBuiltinImport:off -- the SDK's spawn hook returns a Node child process.
 import * as NodeChildProcess from "node:child_process";
 
-import { resolveProviderProbeTimeoutMs } from "@mp-lb/simplcode-provider-core/server/snapshotProbe";
+import { resolveProviderProbeTimeoutMs } from "@mp-lb/simplkode-provider-core/server/snapshotProbe";
 import {
   type ClaudeSettings,
   type ModelCapabilities,
@@ -9,7 +9,7 @@ import {
   type ServerProviderModel,
   type ServerProviderSlashCommand,
   type ServerProviderResetCredits,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -20,11 +20,11 @@ import * as Ref from "effect/Ref";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
-import { createModelCapabilities } from "@mp-lb/simplcode-shared/model";
-import { envTrampoline, supportsEnvChdir } from "@mp-lb/simplcode-shared/envTrampoline";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
-import * as SpawnWorker from "@mp-lb/simplcode-provider-core/server/SpawnWorker";
-import { resolveSpawnCommand } from "@mp-lb/simplcode-shared/shell";
+import { createModelCapabilities } from "@mp-lb/simplkode-shared/model";
+import { envTrampoline, supportsEnvChdir } from "@mp-lb/simplkode-shared/envTrampoline";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
+import * as SpawnWorker from "@mp-lb/simplkode-provider-core/server/SpawnWorker";
+import { resolveSpawnCommand } from "@mp-lb/simplkode-shared/shell";
 import {
   query as claudeQuery,
   type ModelInfo as ClaudeModelInfo,
@@ -46,7 +46,7 @@ import {
   providerProbeEnvironment,
   spawnAndCollect,
   type ServerProviderDraft,
-} from "@mp-lb/simplcode-provider-core/server/snapshotProbe";
+} from "@mp-lb/simplkode-provider-core/server/snapshotProbe";
 import { resolveClaudeSdkExecutablePath } from "./ClaudeExecutable.ts";
 import {
   claudeSignedOutMessage,
@@ -58,8 +58,8 @@ import {
   discoverClaudeSkills,
   readClaudeSettingsEnv,
 } from "./skills.ts";
-import type { ProviderWorkspaceSnapshot } from "@mp-lb/simplcode-provider-core/server/driver";
-import { makeUnavailableUsageLimits } from "@mp-lb/simplcode-provider-core/server/usageLimits";
+import type { ProviderWorkspaceSnapshot } from "@mp-lb/simplkode-provider-core/server/driver";
+import { makeUnavailableUsageLimits } from "@mp-lb/simplkode-provider-core/server/usageLimits";
 import {
   type ClaudeScopedLimitNames,
   claudeUsageResponseToLimits,
@@ -698,7 +698,7 @@ export const checkClaudeProviderStatus = Effect.fn("checkClaudeProviderStatus")(
         version: null,
         status: "warning",
         auth: { status: "unknown" },
-        message: "Claude is disabled in Simplcode settings.",
+        message: "Claude is disabled in simplkode settings.",
       },
     });
   }
@@ -939,7 +939,7 @@ export const makePendingClaudeProvider = Effect.fn("ClaudeProvider.makePendingCl
           version: null,
           status: "warning",
           auth: { status: "unknown" },
-          message: "Claude is disabled in Simplcode settings.",
+          message: "Claude is disabled in simplkode settings.",
         },
       });
     }

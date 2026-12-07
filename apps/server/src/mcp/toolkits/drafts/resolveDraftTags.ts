@@ -1,5 +1,5 @@
-import { tagPattern } from "@mp-lb/simplcode-app";
-import { OrchestratorMcpFailure } from "@mp-lb/simplcode-contracts";
+import { tagPattern } from "@mp-lb/simplkode-app";
+import { OrchestratorMcpFailure } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 
 /**

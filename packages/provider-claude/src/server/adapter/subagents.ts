@@ -9,7 +9,7 @@ import type {
   ModelSelection,
   ExecutionNode,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import {
   type ClaudeModelCatalog,
   getClaudeCatalogModelCapabilities,

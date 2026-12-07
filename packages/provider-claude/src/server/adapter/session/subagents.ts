@@ -18,11 +18,11 @@ import type {
   Subagent,
   WorkflowRunHandles,
   RunId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import {
   makeSubagentChildThread,
   subagentThreadTitle,
-} from "@mp-lb/simplcode-provider-core/server/subagentProjection";
+} from "@mp-lb/simplkode-provider-core/server/subagentProjection";
 import {
   CLAUDE_FORKED_SKILL_TRANSCRIPT_POLL,
   CLAUDE_PROVIDER,

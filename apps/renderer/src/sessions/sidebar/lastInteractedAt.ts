@@ -1,4 +1,4 @@
-import type { Session } from "@mp-lb/simplcode-sessions"
+import type { Session } from "@mp-lb/simplkode-sessions"
 
 /**
  * When the user last interacted with a session: their last message to it,

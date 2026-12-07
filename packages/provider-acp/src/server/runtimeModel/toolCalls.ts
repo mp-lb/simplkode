@@ -1,14 +1,14 @@
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 import {
   deriveToolActivityPresentation,
   mergeToolActivityData,
-} from "@mp-lb/simplcode-shared/toolActivity";
+} from "@mp-lb/simplkode-shared/toolActivity";
 import {
   type AcpChangedPaths,
   acpChangedPathsOfToolCall,
   mergeAcpChangedPaths,
 } from "../clientPolicy.ts";
-import type { ToolLifecycleItemType } from "@mp-lb/simplcode-contracts";
+import type { ToolLifecycleItemType } from "@mp-lb/simplkode-contracts";
 import { isRecord } from "./records.ts";
 import { boundToolCallRawOutput, extractTextContentFromToolCallContent } from "./toolCallOutput.ts";
 import { sanitizeAcpToolCallContent } from "./content.ts";

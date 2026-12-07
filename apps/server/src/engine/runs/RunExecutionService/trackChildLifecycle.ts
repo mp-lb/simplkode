@@ -1,6 +1,6 @@
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import {
   backgroundCapableTurnItemTypes,
   isSettledTurnItemStatus,

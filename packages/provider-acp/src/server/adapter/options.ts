@@ -1,7 +1,7 @@
 import type * as Duration from "effect/Duration";
 import type * as Effect from "effect/Effect";
-import type * as ProviderContinuationRequests from "@mp-lb/simplcode-provider-core/server/ProviderContinuationRequests";
-import type { ProviderInstanceId, ThreadId } from "@mp-lb/simplcode-contracts";
+import type * as ProviderContinuationRequests from "@mp-lb/simplkode-provider-core/server/ProviderContinuationRequests";
+import type { ProviderInstanceId, ThreadId } from "@mp-lb/simplkode-contracts";
 import type { AcpAdapterFlavor, AcpAdapterNativeLogging } from "./flavor.ts";
 
 export interface AcpAdapterOptions {

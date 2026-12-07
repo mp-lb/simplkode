@@ -1,14 +1,14 @@
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
-import type * as ProviderEventLoggers from "@mp-lb/simplcode-provider-core/server/ProviderEventLoggers";
-import type * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import { causeErrorTag } from "@mp-lb/simplcode-shared/observability";
-import type { ProviderInstanceId, ProviderSessionId, ThreadId } from "@mp-lb/simplcode-contracts";
+import type * as ProviderEventLoggers from "@mp-lb/simplkode-provider-core/server/ProviderEventLoggers";
+import type * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
+import { causeErrorTag } from "@mp-lb/simplkode-shared/observability";
+import type { ProviderInstanceId, ProviderSessionId, ThreadId } from "@mp-lb/simplkode-contracts";
 import {
   structuralProtocolMethod,
   summarizeNativeProtocolPayload,
-} from "@mp-lb/simplcode-provider-core/server/nativeProtocolLogging";
+} from "@mp-lb/simplkode-provider-core/server/nativeProtocolLogging";
 import { OPENCODE_PROVIDER, OPENCODE_SDK_PROTOCOL } from "./constants.ts";
 
 interface OpenCodeProtocolLogEvent {

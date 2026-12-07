@@ -18,7 +18,7 @@ import {
   SubagentJson as SubagentJsonSchema,
   TurnItemJson as TurnItemJsonSchema,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { ProjectionStoreReadError } from "./projectionErrors.ts";
 
 export const PROJECTION_SCHEMA_VERSION = 2;

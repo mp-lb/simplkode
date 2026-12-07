@@ -1,7 +1,7 @@
-// Modified from T3 Code: Simplcode keeps only the desktop app's sessions. A session is one row
+// Modified from T3 Code: simplkode keeps only the desktop app's sessions. A session is one row
 // in auth_sessions and a signed bearer token; a short-lived signed ticket opens the sessions
 // socket. Browser cookies, renewals, DPoP keys, client listings and revocation are gone.
-import { AuthSessionId } from "@mp-lb/simplcode-contracts";
+import { AuthSessionId } from "@mp-lb/simplkode-contracts";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
@@ -75,7 +75,7 @@ export class SessionStore extends Context.Service<
       token: string,
     ) => Effect.Effect<VerifiedSession, SessionCredentialError>;
   }
->()("simplcode/auth/SessionStore") {}
+>()("simplkode/auth/SessionStore") {}
 
 const SIGNING_SECRET_NAME = "server-signing-key";
 const DEFAULT_SESSION_TTL = Duration.days(30);

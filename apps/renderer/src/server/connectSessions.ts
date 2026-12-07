@@ -1,4 +1,4 @@
-import { sessionsSocketUrl } from "@mp-lb/simplcode-sessions"
+import { sessionsSocketUrl } from "@mp-lb/simplkode-sessions"
 import * as Effect from "effect/Effect"
 import type { DesktopBridge } from "../DesktopBridge"
 import { openSessionsConnection } from "./openSessionsConnection"

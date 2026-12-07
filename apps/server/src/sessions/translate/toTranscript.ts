@@ -2,12 +2,12 @@ import {
   SessionId,
   type Entry,
   type Transcript,
-} from "@mp-lb/simplcode-sessions";
+} from "@mp-lb/simplkode-sessions";
 import type {
   ChatAttachment,
   Subagent,
   ThreadProjection,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 import { waitsOnBackgroundWork } from "./waitsOnBackgroundWork.ts";
 import { busyStatuses } from "./busyStatuses.ts";

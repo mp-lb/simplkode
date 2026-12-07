@@ -1,4 +1,4 @@
-import * as KeyedLock from "@mp-lb/simplcode-shared/KeyedLock";
+import * as KeyedLock from "@mp-lb/simplkode-shared/KeyedLock";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import {
@@ -6,10 +6,10 @@ import {
   isWorkActive,
   type StoredEvent,
   type ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import {
   backgroundWorkHoldsCompletion,
-} from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
+} from "@mp-lb/simplkode-shared/enginePendingBackgroundWork";
 import type { OrchestratorContext } from "./orchestratorContext.ts";
 import type { RunUpdateReactions } from "../runs/runUpdateReactions.ts";
 

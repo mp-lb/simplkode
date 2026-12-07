@@ -2,7 +2,7 @@ import {
   ProviderInstanceId,
   ProviderSetupError,
   type ProviderAuthResponse,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import type { ModelApi } from "../api/ModelApi.ts";
 import { listModels } from "./listModels.ts";

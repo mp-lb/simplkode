@@ -1,5 +1,5 @@
-import type { RepoId } from "@mp-lb/simplcode-app";
-import type { ModelChoice, Provider } from "@mp-lb/simplcode-sessions";
+import type { RepoId } from "@mp-lb/simplkode-app";
+import type { ModelChoice, Provider } from "@mp-lb/simplkode-sessions";
 import { isQuickChatModel } from "./isQuickChatModel.ts";
 
 /**

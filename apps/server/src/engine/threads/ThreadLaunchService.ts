@@ -1,4 +1,4 @@
-// Modified from T3 Code: Simplcode launches every thread into a plain folder that
+// Modified from T3 Code: simplkode launches every thread into a plain folder that
 // already exists (its session's scratch folder), so a launch creates the thread
 // and its first run in one command, with no workspace preparation.
 import {
@@ -12,7 +12,7 @@ import {
   type ProviderInteractionMode,
   type RuntimeMode,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -72,7 +72,7 @@ export class ThreadLaunchService extends Context.Service<
       ThreadLaunchError | ThreadManagement.ThreadManagementProviderInstanceDisabledError
     >;
   }
->()("simplcode/engine/ThreadLaunchService") {}
+>()("simplkode/engine/ThreadLaunchService") {}
 
 const make = Effect.gen(function* () {
   const threads = yield* ThreadManagement.ThreadManagementService;

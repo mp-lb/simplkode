@@ -17,7 +17,7 @@ export default defineConfig([
   // the helper it starts; a dev build runs both from source instead.
   {
     entry: {
-      server: "../server/src/simplcode/main.ts",
+      server: "../server/src/simplkode/main.ts",
       // The server starts this beside itself (ProcessLauncher.ts) on Linux.
       "process-launcher": "../server/src/process-launcher.ts",
     },

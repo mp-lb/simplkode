@@ -9,7 +9,7 @@ import {
   ProviderInstanceId,
   ProviderSetupError,
   type RuntimeMode,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
@@ -18,20 +18,20 @@ import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
-import * as EffectAcpErrors from "@mp-lb/simplcode-effect-acp/errors";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import * as EffectAcpErrors from "@mp-lb/simplkode-effect-acp/errors";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 
 import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
 import * as ServerConfig from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as ProviderHostLive from "./ProviderHostLive.ts";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
-import type * as AcpSessionRuntime from "@mp-lb/simplcode-provider-acp/server/AcpSessionRuntime";
-import type { ServerProvider } from "@mp-lb/simplcode-contracts";
+import type * as AcpSessionRuntime from "@mp-lb/simplkode-provider-acp/server/AcpSessionRuntime";
+import type { ServerProvider } from "@mp-lb/simplkode-contracts";
 import {
   buildAntigravityModelsFromSession,
   makeAntigravityProvider,
-} from "@mp-lb/simplcode-provider-antigravity/server/status";
+} from "@mp-lb/simplkode-provider-antigravity/server/status";
 import { mergeProviderSnapshot } from "./ProviderRegistry.ts";
 
 const decodeSettings = Schema.decodeSync(AntigravitySettings);
@@ -125,7 +125,7 @@ const makeLayerTest = (runBackgroundWork: boolean) =>
     Layer.provideMerge(ServerSettings.layerTest()),
     Layer.provideMerge(ServerSecretStore.layer),
     Layer.provide(
-      ServerConfig.layerTest(process.cwd(), { prefix: "simplcode-antigravity-provider-test-" }).pipe(
+      ServerConfig.layerTest(process.cwd(), { prefix: "simplkode-antigravity-provider-test-" }).pipe(
         Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
       ),
     ),

@@ -131,13 +131,13 @@ describe("OtlpHeadersFromString", () => {
   it.each([
     {
       name: "decodes percent-encoded values",
-      input: "authorization=Basic%20abc%3D%3D,x-tenant=simplcode",
-      expected: { authorization: "Basic abc==", "x-tenant": "simplcode" },
+      input: "authorization=Basic%20abc%3D%3D,x-tenant=simplkode",
+      expected: { authorization: "Basic abc==", "x-tenant": "simplkode" },
     },
     {
       name: "ignores whitespace around separators",
-      input: "authorization=Basic%20abc%3D%3D, x-tenant = simplcode ,",
-      expected: { authorization: "Basic abc==", "x-tenant": "simplcode" },
+      input: "authorization=Basic%20abc%3D%3D, x-tenant = simplkode ,",
+      expected: { authorization: "Basic abc==", "x-tenant": "simplkode" },
     },
     {
       name: "keeps literal equals signs inside a value",

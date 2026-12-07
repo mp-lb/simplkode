@@ -1,6 +1,6 @@
 import * as Effect from "effect/Effect";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import { mcpToolPresentation } from "@mp-lb/simplcode-provider-core/server/mcpToolPresentation";
+import { mcpToolPresentation } from "@mp-lb/simplkode-provider-core/server/mcpToolPresentation";
 import type { ActiveClaudeTurnContext } from "../../sessionState.ts";
 import { claudeTodoSteps } from "../../tasks.ts";
 import { rememberClaudeSubagentLaunch } from "../../subagents.ts";

@@ -1,5 +1,5 @@
-import { SessionError, type AttachmentId } from "@mp-lb/simplcode-sessions";
-import type { ChatAttachment } from "@mp-lb/simplcode-contracts";
+import { SessionError, type AttachmentId } from "@mp-lb/simplkode-sessions";
+import type { ChatAttachment } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import type { SessionsDeps } from "../SessionsDeps.ts";
 

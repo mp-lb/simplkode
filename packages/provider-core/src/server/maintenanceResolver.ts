@@ -2,20 +2,20 @@
 import * as NodeCrypto from "node:crypto";
 export type {
   ProviderMaintenanceCapabilities,
-  } from "@mp-lb/simplcode-provider-core/server/maintenance";
+  } from "@mp-lb/simplkode-provider-core/server/maintenance";
 import type {
   ProviderMaintenanceCapabilities,
   ProviderMaintenanceCommandAction,
-} from "@mp-lb/simplcode-provider-core/server/maintenance";
+} from "@mp-lb/simplkode-provider-core/server/maintenance";
 import {
   ProviderDriverKind,
   type ServerProvider,
   type ServerProviderVersionAdvisory,
-} from "@mp-lb/simplcode-contracts";
-import { compareSemverVersions, satisfiesSemverRange } from "@mp-lb/simplcode-shared/semver";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
-import { causeErrorTag } from "@mp-lb/simplcode-shared/observability";
-import { resolveCommandPath, resolveSpawnCommand } from "@mp-lb/simplcode-shared/shell";
+} from "@mp-lb/simplkode-contracts";
+import { compareSemverVersions, satisfiesSemverRange } from "@mp-lb/simplkode-shared/semver";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
+import { causeErrorTag } from "@mp-lb/simplkode-shared/observability";
+import { resolveCommandPath, resolveSpawnCommand } from "@mp-lb/simplkode-shared/shell";
 import * as Cache from "effect/Cache";
 import * as Config from "effect/Config";
 import * as DateTime from "effect/DateTime";
@@ -753,7 +753,7 @@ const resolveMiseProviderMaintenance = Effect.fn("resolveMiseProviderMaintenance
     // Asked even off mise's usual paths, since `MISE_DATA_DIR` can put installs anywhere.
     const which = nonEmptyString(yield* runProbe(misePath, ["which", miseTool], context.env));
     const resolvedPath = which ? yield* realPath(which) : null;
-    // Through a shim Simplcode runs whatever mise resolves; otherwise the configured binary.
+    // Through a shim simplkode runs whatever mise resolves; otherwise the configured binary.
     const binaryPath = isShim ? resolvedPath : context.realCommandPath;
     if (!binaryPath) return manual(context.realCommandPath);
     const binary = normalizeCommandPath(binaryPath);
@@ -900,7 +900,7 @@ const resolvePackageManagedProviderMaintenance = Effect.fn(
   });
   const commandPaths = [context.resolvedCommandPath, context.realCommandPath];
   const packageName = definition.npmPackageName;
-  // WinGet-managed claude update exits 0 without updating; Simplcode does not run winget upgrade.
+  // WinGet-managed claude update exits 0 without updating; simplkode does not run winget upgrade.
   if (
     definition.provider === "claudeAgent" &&
     context.platform === "win32" &&
@@ -1323,7 +1323,7 @@ const withConfiguredNpmVersionLookup = Effect.fn("withConfiguredNpmVersionLookup
   const services = yield* Effect.context<ProviderMaintenanceResolverServices>();
   const path = yield* Path.Path;
   // `npm view` downloads the whole packument into its cache's tmp directory and a killed npm
-  // leaves it there. A cache only Simplcode writes to can drop that directory without touching another
+  // leaves it there. A cache only simplkode writes to can drop that directory without touching another
   // npm run's files, and lasting across lookups lets npm revalidate instead of re-downloading.
   const cacheDir = npmCacheDir && path.join(npmCacheDir, encodeURIComponent(packageName));
   const lookup = Effect.gen(function* () {
@@ -1439,7 +1439,7 @@ export const makeCachedProviderMaintenanceResolution = Effect.fn(
 
 function manualUpdateMessage(latestVersion: string, installPath: string | undefined): string {
   return installPath
-    ? `Version ${latestVersion} is out. Simplcode runs ${installPath}; update it with the app or tool that installed it.`
+    ? `Version ${latestVersion} is out. simplkode runs ${installPath}; update it with the app or tool that installed it.`
     : `Version ${latestVersion} is out. Update it with the app or tool that installed it.`;
 }
 

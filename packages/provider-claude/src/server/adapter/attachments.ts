@@ -1,18 +1,18 @@
 import * as Effect from "effect/Effect";
 import type * as FileSystem from "effect/FileSystem";
 import * as Stream from "effect/Stream";
-import type * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderHost from "@mp-lb/simplkode-provider-core/server/ProviderHost";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import {
   type ChatAttachment,
   parseGoalCommand,
   PROVIDER_SEND_TURN_MAX_FILE_BYTES,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { type ClaudeSkillTarget, planClaudeSkillDispatch } from "../ClaudeSkillDispatch.ts";
 import {
   providerMessageTextWithAttachmentPaths,
-} from "@mp-lb/simplcode-provider-core/server/attachmentPrompt";
+} from "@mp-lb/simplkode-provider-core/server/attachmentPrompt";
 import { CLAUDE_PROVIDER, encodeClaudeJson } from "./constants.ts";
 
 type ClaudeUserContent = SDKUserMessage["message"]["content"];

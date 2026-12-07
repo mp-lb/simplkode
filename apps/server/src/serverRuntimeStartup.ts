@@ -43,7 +43,7 @@ export class ServerRuntimeStartup extends Context.Service<
       effect: Effect.Effect<A, E>,
     ) => Effect.Effect<A, E | ServerRuntimeStartupError>;
   }
->()("simplcode/serverRuntimeStartup") {}
+>()("simplkode/serverRuntimeStartup") {}
 
 interface QueuedCommand {
   readonly run: Effect.Effect<void, never>;
@@ -240,7 +240,7 @@ const make = Effect.fn("serverRuntimeStartup.make")(function* (options?: Startup
       ),
     });
     yield* Effect.logInfo("engine recovery completed", recovery);
-    // Simplcode: T3's automatic git pull of every project is left out.
+    // simplkode: T3's automatic git pull of every project is left out.
 
     yield* Effect.logDebug("startup phase: waiting for http listener");
     yield* runStartupPhase("http.wait", Deferred.await(httpListening));

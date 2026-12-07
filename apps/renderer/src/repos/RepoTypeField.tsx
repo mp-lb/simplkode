@@ -1,4 +1,4 @@
-import { RepoType, repoTypeTraits } from "@mp-lb/simplcode-app"
+import { RepoType, repoTypeTraits } from "@mp-lb/simplkode-app"
 import { Label } from "@/components/ui/label"
 import {
   Select,

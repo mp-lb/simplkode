@@ -214,7 +214,7 @@ export function truncateTraceAttributes(attributes: TraceAttributes): TraceAttri
   return truncated ?? attributes;
 }
 
-const ROUTINE_ATTRIBUTE = "simplcode.trace.routine";
+const ROUTINE_ATTRIBUTE = "simplkode.trace.routine";
 /** Marks high-volume bookkeeping spans the local trace file may sample. SQLite spans count without it. */
 export const routineSpan = { [ROUTINE_ATTRIBUTE]: true } as const;
 

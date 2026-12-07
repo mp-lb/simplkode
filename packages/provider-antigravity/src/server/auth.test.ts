@@ -2,7 +2,7 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Layer from "effect/Layer";
 import { assert, it } from "@effect/vitest";
-import { ProviderInstanceId, ProviderSetupError, type ProviderAuthState } from "@mp-lb/simplcode-contracts";
+import { ProviderInstanceId, ProviderSetupError, type ProviderAuthState } from "@mp-lb/simplkode-contracts";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -11,19 +11,19 @@ import * as Option from "effect/Option";
 import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
-import * as AcpErrors from "@mp-lb/simplcode-effect-acp/errors";
-import type * as AcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import * as AcpErrors from "@mp-lb/simplkode-effect-acp/errors";
+import type * as AcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 
 import {
   makeAntigravityAuth,
   type AntigravityAuth,
   type AntigravityAuthRuntime,
 } from "./auth.ts";
-import type * as AcpSessionRuntime from "@mp-lb/simplcode-provider-acp/server/AcpSessionRuntime";
+import type * as AcpSessionRuntime from "@mp-lb/simplkode-provider-acp/server/AcpSessionRuntime";
 
 const instanceId = ProviderInstanceId.make("antigravity-auth-test");
-const owner = "simplcode-auth-session-owner";
-const otherOwner = "simplcode-auth-session-other";
+const owner = "simplkode-auth-session-owner";
+const otherOwner = "simplkode-auth-session-other";
 const authorizationUrl =
   "https://accounts.google.com/o/oauth2/v2/auth?response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A51234%2F&state=test-state";
 const callbackUrl = "http://127.0.0.1:51234/?state=test-state&code=test-code";
@@ -346,7 +346,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AntigravityAuth"
       const harness = yield* makeHarness({ interactive: false });
       yield* harness.auth.controller.start(owner);
       yield* Deferred.await(harness.authenticateCalled);
-      const detail = "Antigravity 1.5.0 only serves allowlisted editors, not Simplcode.";
+      const detail = "Antigravity 1.5.0 only serves allowlisted editors, not simplkode.";
       yield* Deferred.fail(
         harness.authenticated,
         new AcpErrors.AcpTransportError({

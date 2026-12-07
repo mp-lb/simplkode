@@ -1,4 +1,4 @@
-import type { DraftSchedule } from "@mp-lb/simplcode-app"
+import type { DraftSchedule } from "@mp-lb/simplkode-app"
 import { atTime } from "./atTime"
 
 const HOUR = 60 * 60 * 1000

@@ -1,4 +1,4 @@
-import { CommandId, NonNegativeInt, ThreadId } from "@mp-lb/simplcode-contracts";
+import { CommandId, NonNegativeInt, ThreadId } from "@mp-lb/simplkode-contracts";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -66,7 +66,7 @@ interface CommandReceiptStoreShape {
 export class CommandReceiptStore extends Context.Service<
   CommandReceiptStore,
   CommandReceiptStoreShape
->()("simplcode/engine/CommandReceiptStore") {}
+>()("simplkode/engine/CommandReceiptStore") {}
 
 const decodeReceipt = Schema.decodeUnknownEffect(
   CommandReceipt.mapFields((fields) => ({

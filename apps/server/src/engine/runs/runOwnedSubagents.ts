@@ -1,7 +1,7 @@
 import type * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
-import type * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import {
   type EventId,
   isWorkActive,
@@ -14,7 +14,7 @@ import {
   type TurnItem,
   type ThreadId,
   type TurnItemId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { isSettledTurnItemStatus } from "./providerEventRouting.ts";
 
 export type ProviderTerminalEvent = Extract<

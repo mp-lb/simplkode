@@ -1,4 +1,4 @@
-import type { FoundRepos, Repo } from "@mp-lb/simplcode-app"
+import type { FoundRepos, Repo } from "@mp-lb/simplkode-app"
 import { useEffect, useState } from "react"
 import { callSessions } from "../server/callSessions"
 import { useSessionsConnection } from "../server/useSessionsConnection"

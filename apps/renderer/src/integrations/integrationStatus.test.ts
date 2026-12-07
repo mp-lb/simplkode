@@ -1,4 +1,4 @@
-import type { Integration } from "@mp-lb/simplcode-app"
+import type { Integration } from "@mp-lb/simplkode-app"
 import { describe, expect, it } from "vitest"
 import { integrationStatus } from "./integrationStatus"
 

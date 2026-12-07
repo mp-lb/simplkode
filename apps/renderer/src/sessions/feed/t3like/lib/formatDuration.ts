@@ -1,4 +1,4 @@
-// Simplcode's copy of T3 Code's formatDuration (packages/shared/src/
+// simplkode's copy of T3 Code's formatDuration (packages/shared/src/
 // orchestrationTimingCopy.ts), which the renderer can't import. Same output.
 export function formatDuration(durationMs: number): string {
   if (!Number.isFinite(durationMs) || durationMs < 0) return "0ms"

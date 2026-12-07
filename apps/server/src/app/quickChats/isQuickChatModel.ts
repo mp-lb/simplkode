@@ -1,4 +1,4 @@
-import type { ModelChoice, Provider } from "@mp-lb/simplcode-sessions";
+import type { ModelChoice, Provider } from "@mp-lb/simplkode-sessions";
 
 /** Whether `model` runs on a quick chat provider, which can't work on repos. */
 export const isQuickChatModel = (

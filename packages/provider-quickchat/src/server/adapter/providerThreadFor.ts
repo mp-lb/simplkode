@@ -4,9 +4,9 @@ import type {
   ProviderSessionId,
   ProviderThread,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type * as DateTime from "effect/DateTime";
-import { derive } from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import { derive } from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 
 /**
  * The provider thread a quick chat runs in. A model API has no threads of

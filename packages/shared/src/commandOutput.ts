@@ -1,4 +1,4 @@
-import type { TurnItem } from "@mp-lb/simplcode-contracts";
+import type { TurnItem } from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";

@@ -10,7 +10,7 @@ import {
   type ProviderTurn,
   type Run,
   type ThreadProjection,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { contextBoundaryOrdinal, isScheduledFreshRun } from "./contextBoundary.ts";
 
 function providerThreadForRun(

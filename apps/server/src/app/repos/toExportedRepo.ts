@@ -1,4 +1,4 @@
-import type { ExportedRepo, ResolvedRepo } from "@mp-lb/simplcode-app";
+import type { ExportedRepo, ResolvedRepo } from "@mp-lb/simplkode-app";
 
 /**
  * `repo` as it's exported: its settings in effect and which the app

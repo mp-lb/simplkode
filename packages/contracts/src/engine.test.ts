@@ -416,24 +416,24 @@ describe("withMessageSenderNote", () => {
     senderThreadId: ThreadId.make("t"),
   } as const;
   it.each([
-    [thread, "Hi", '[Simplcode: the agent in Simplcode thread "t" sent this message, not the user.]\n\nHi'],
-    [thread, "", '[Simplcode: the agent in Simplcode thread "t" sent this message, not the user.]'],
+    [thread, "Hi", '[simplkode: the agent in simplkode thread "t" sent this message, not the user.]\n\nHi'],
+    [thread, "", '[simplkode: the agent in simplkode thread "t" sent this message, not the user.]'],
     [thread, " /git/review staged", " /git/review staged"],
     [thread, "$deploy ship it", "$deploy ship it"],
     [
       thread,
       "$25 left",
-      '[Simplcode: the agent in Simplcode thread "t" sent this message, not the user.]\n\n$25 left',
+      '[simplkode: the agent in simplkode thread "t" sent this message, not the user.]\n\n$25 left',
     ],
     [
       { createdBy: "user", creationSource: "web", scheduledTaskId: ScheduledTaskId.make("s") },
       "Hi",
-      '[Simplcode: scheduled task "s" sent this prompt, not the user typing in this chat.]\n\nHi',
+      '[simplkode: scheduled task "s" sent this prompt, not the user typing in this chat.]\n\nHi',
     ],
     [
       { createdBy: "agent", creationSource: "mcp" },
       "Hi",
-      "[Simplcode: this message came through Simplcode's tools, not from the user typing in this chat.]\n\nHi",
+      "[simplkode: this message came through simplkode's tools, not from the user typing in this chat.]\n\nHi",
     ],
     [{ createdBy: "user", creationSource: "web" }, "Hi", "Hi"],
     [{ createdBy: "agent", creationSource: "server" }, "Hi", "Hi"],

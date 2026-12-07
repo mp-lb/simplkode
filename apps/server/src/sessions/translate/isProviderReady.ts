@@ -1,4 +1,4 @@
-import type { ServerProvider } from "@mp-lb/simplcode-contracts";
+import type { ServerProvider } from "@mp-lb/simplkode-contracts";
 
 /** Whether the engine can start sessions with this provider now. */
 export const isProviderReady = (provider: ServerProvider) =>

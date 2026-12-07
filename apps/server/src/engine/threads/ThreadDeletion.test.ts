@@ -14,12 +14,12 @@ import {
   RunId,
   RuntimeRequestId,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 
 import { FullProviderCapabilities } from "../testkit/FullProviderCapabilities.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 import { applyToProjection, emptyProjection } from "../storage/projections/ProjectionStore.ts";
 import { planThreadDeletion } from "./ThreadDeletion.ts";
 

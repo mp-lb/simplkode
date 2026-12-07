@@ -2,7 +2,7 @@ import type {
   RequestId,
   RequestResponse,
   SessionId,
-} from "@mp-lb/simplcode-sessions"
+} from "@mp-lb/simplkode-sessions"
 import { useState } from "react"
 import { callSessions } from "../server/callSessions"
 import { useSessionsConnection } from "../server/useSessionsConnection"

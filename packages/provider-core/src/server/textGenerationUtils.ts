@@ -1,4 +1,4 @@
-import { TextGenerationError } from "@mp-lb/simplcode-contracts";
+import { TextGenerationError } from "@mp-lb/simplkode-contracts";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

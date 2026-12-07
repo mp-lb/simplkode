@@ -3,11 +3,11 @@ import type {
   ProviderDriverKind,
   ProviderInteractionMode,
   RuntimeMode,
-} from "@mp-lb/simplcode-contracts";
-import { modelSelectionsEqual } from "@mp-lb/simplcode-shared/model";
+} from "@mp-lb/simplkode-contracts";
+import { modelSelectionsEqual } from "@mp-lb/simplkode-shared/model";
 
-import type { ProviderContinuationIdentity } from "@mp-lb/simplcode-provider-core/server/driver";
-import type { ProviderSelectionTransitionPlan } from "@mp-lb/simplcode-provider-core/server/selectionTransition";
+import type { ProviderContinuationIdentity } from "@mp-lb/simplkode-provider-core/server/driver";
+import type { ProviderSelectionTransitionPlan } from "@mp-lb/simplkode-provider-core/server/selectionTransition";
 
 export type ProviderSessionTransition =
   | { readonly type: "reuse" }

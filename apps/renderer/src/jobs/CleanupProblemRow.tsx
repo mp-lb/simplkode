@@ -1,4 +1,4 @@
-import type { CleanupProblem } from "@mp-lb/simplcode-app"
+import type { CleanupProblem } from "@mp-lb/simplkode-app"
 
 /** One worktree a chat's cleanup couldn't remove: its repo, where it is, and why. */
 export function CleanupProblemRow({

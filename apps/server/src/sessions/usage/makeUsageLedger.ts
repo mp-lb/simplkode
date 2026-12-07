@@ -1,4 +1,4 @@
-import type { TokenCounts, TokenUsage } from "@mp-lb/simplcode-sessions";
+import type { TokenCounts, TokenUsage } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import type { UsageTurn } from "./UsageTurn.ts";

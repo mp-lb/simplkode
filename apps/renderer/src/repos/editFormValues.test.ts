@@ -1,4 +1,4 @@
-import type { RepoId, ResolvedRepo } from "@mp-lb/simplcode-app"
+import type { RepoId, ResolvedRepo } from "@mp-lb/simplkode-app"
 import { describe, expect, it } from "vitest"
 import { editFormValues } from "./editFormValues"
 

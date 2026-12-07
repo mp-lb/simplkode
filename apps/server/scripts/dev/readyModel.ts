@@ -1,9 +1,9 @@
-// Simplcode dev tool (not from T3 Code).
+// simplkode dev tool (not from T3 Code).
 import {
   ProviderId,
   type ModelChoice,
   type SessionsClient,
-} from "@mp-lb/simplcode-sessions";
+} from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 

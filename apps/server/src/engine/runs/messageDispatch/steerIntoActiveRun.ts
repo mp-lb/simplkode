@@ -1,5 +1,5 @@
 import * as Effect from "effect/Effect";
-import type { ModelSelection, RunId, ThreadProjection } from "@mp-lb/simplcode-contracts";
+import type { ModelSelection, RunId, ThreadProjection } from "@mp-lb/simplkode-contracts";
 import type { OrchestratorContext } from "../../commands/orchestratorContext.ts";
 import type { Steering } from "../steering.ts";
 import type { DispatchPlan, DispatchRefs } from "./types.ts";

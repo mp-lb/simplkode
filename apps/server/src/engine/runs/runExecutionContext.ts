@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import * as ServerSettings from "../../serverSettings.ts";
 import * as EventSink from "../storage/EventSink.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 import * as ProviderEventIngestor from "./ProviderEventIngestor.ts";
 import * as ThreadCommandExecutor from "../commands/ThreadCommandExecutor.ts";
 import * as TurnItemPositionStore from "../storage/TurnItemPositionStore.ts";

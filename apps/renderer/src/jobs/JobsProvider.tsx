@@ -1,4 +1,4 @@
-import type { Job } from "@mp-lb/simplcode-app"
+import type { Job } from "@mp-lb/simplkode-app"
 import { type ReactNode, useMemo } from "react"
 import { useLiveStream } from "../server/useLiveStream"
 import { useSessionsConnection } from "../server/useSessionsConnection"

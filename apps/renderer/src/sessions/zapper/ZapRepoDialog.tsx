@@ -2,7 +2,7 @@ import type {
   RepoId,
   ZapperAction,
   ZapperRepoOverview,
-} from "@mp-lb/simplcode-app"
+} from "@mp-lb/simplkode-app"
 import { useState } from "react"
 import {
   Dialog,

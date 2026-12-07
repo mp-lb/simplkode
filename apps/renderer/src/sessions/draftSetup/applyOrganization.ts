@@ -1,4 +1,4 @@
-import type { DraftOrganization } from "@mp-lb/simplcode-app"
+import type { DraftOrganization } from "@mp-lb/simplkode-app"
 import { sortTags } from "../../ordering/sortTags"
 import type { DraftSetup } from "./DraftSetup"
 import { isUserSet } from "./isUserSet"

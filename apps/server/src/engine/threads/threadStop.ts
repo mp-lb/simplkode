@@ -8,11 +8,11 @@ import {
   type Run,
   type ServerCommand,
   type RunId,
-} from "@mp-lb/simplcode-contracts";
-import { latestExecutedRun } from "@mp-lb/simplcode-shared/engineThreadError";
+} from "@mp-lb/simplkode-contracts";
+import { latestExecutedRun } from "@mp-lb/simplkode-shared/engineThreadError";
 import {
   derivePendingBackgroundWork,
-} from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
+} from "@mp-lb/simplkode-shared/enginePendingBackgroundWork";
 import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 import { OrchestratorProjectionError } from "../commands/OrchestratorErrors.ts";
 import { hasLiveRun } from "../runs/runHelpers.ts";

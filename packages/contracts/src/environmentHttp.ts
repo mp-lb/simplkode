@@ -106,7 +106,7 @@ export class EnvironmentAuthenticatedAuth extends HttpApiMiddleware.Service<
 }) {}
 
 class EnvironmentMetadataHttpApi extends HttpApiGroup.make("metadata").add(
-  HttpApiEndpoint.get("descriptor", "/.well-known/simplcode/environment", {
+  HttpApiEndpoint.get("descriptor", "/.well-known/simplkode/environment", {
     success: ExecutionEnvironmentDescriptor,
   }),
 ) {}

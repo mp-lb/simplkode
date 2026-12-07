@@ -3,13 +3,13 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 import {
   OrchestratorMcpRequestSecretInput,
   type ServerCommand,
   ThreadId,
   TurnItemId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";

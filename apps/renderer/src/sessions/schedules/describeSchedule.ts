@@ -1,4 +1,4 @@
-import type { DraftSchedule } from "@mp-lb/simplcode-app"
+import type { DraftSchedule } from "@mp-lb/simplkode-app"
 import { formatTimeOfDay } from "./formatTimeOfDay"
 import { ordinal } from "./ordinal"
 import { weekdayName } from "./weekdayName"

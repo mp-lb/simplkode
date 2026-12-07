@@ -4,7 +4,7 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import { type PlanStep, TrimmedNonEmptyString } from "@mp-lb/simplcode-contracts";
+import { type PlanStep, TrimmedNonEmptyString } from "@mp-lb/simplkode-contracts";
 import { resolveClaudeHomePath } from "../ClaudeHome.ts";
 
 export function claudeTodoSteps(input: unknown): ReadonlyArray<PlanStep> {
@@ -50,7 +50,7 @@ function claudeTaskString(value: unknown, key: string): string | undefined {
 }
 
 // A Claude Code mod can hold a tool call until the user acts in its terminal
-// pane. Simplcode cannot provide the requested pane interaction.
+// pane. simplkode cannot provide the requested pane interaction.
 // Passive panes never request focus and keep working.
 export function claudeFocusRequestedPanePlugin(message: SDKMessage): string | null {
   if (message.type !== "system" || claudeTaskField(message, "subtype") !== "ui_panes") return null;

@@ -1,4 +1,4 @@
-import type { ProviderAdapterConversationMessage } from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type { ProviderAdapterConversationMessage } from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { ChatTurn } from "../../api/ChatTurn.ts";
 
 /**

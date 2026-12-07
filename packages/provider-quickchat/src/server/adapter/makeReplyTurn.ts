@@ -1,10 +1,10 @@
 import type {
   ProviderDriverKind,
   ProviderSessionId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type * as DateTime from "effect/DateTime";
-import { derive } from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import type { ProviderAdapterTurnInput } from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import { derive } from "@mp-lb/simplkode-provider-core/server/IdAllocator";
+import type { ProviderAdapterTurnInput } from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { ReplyTurn } from "./ReplyTurn.ts";
 
 /** A turn's reply, with ids derived from its attempt so a retry gets its own. */

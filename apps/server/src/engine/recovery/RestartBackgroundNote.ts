@@ -10,11 +10,11 @@ import {
   type RunAttempt,
   type Subagent,
   type TurnItem,
-} from "@mp-lb/simplcode-contracts";
-import { subagentHoldsCompletion } from "@mp-lb/simplcode-provider-core/server/subagentProjection";
-import { backgroundWorkHoldsCompletion } from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
+} from "@mp-lb/simplkode-contracts";
+import { subagentHoldsCompletion } from "@mp-lb/simplkode-provider-core/server/subagentProjection";
+import { backgroundWorkHoldsCompletion } from "@mp-lb/simplkode-shared/enginePendingBackgroundWork";
 import * as DateTime from "effect/DateTime";
-import { latestRootProviderFailure, runRanAfter } from "@mp-lb/simplcode-shared/engineThreadError";
+import { latestRootProviderFailure, runRanAfter } from "@mp-lb/simplkode-shared/engineThreadError";
 
 type Work = RestartCancelledBackgroundWork;
 type Attempt = Pick<RunAttempt, "id" | "runId">;
@@ -145,7 +145,7 @@ export function restartCancelledBackgroundWorkNote(
 ): string {
   const omitted = work.length - MAX_NOTE_ENTRIES;
   return [
-    `Note: ${cause === "provider_exit" ? "the agent runtime process exited" : "the Simplcode server restarted"}, and this background work was cancelled before it finished. It will not report back on its own, so resume or restart what you still need and wait for its result:`,
+    `Note: ${cause === "provider_exit" ? "the agent runtime process exited" : "the simplkode server restarted"}, and this background work was cancelled before it finished. It will not report back on its own, so resume or restart what you still need and wait for its result:`,
     ...work.slice(0, MAX_NOTE_ENTRIES).map((entry) => `- ${entry.kind}: ${entry.label}`),
     ...(omitted > 0 ? [`- and ${omitted} more`] : []),
   ].join("\n");

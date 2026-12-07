@@ -1,5 +1,5 @@
-import type { DraftContent } from "@mp-lb/simplcode-app"
-import { ProviderId } from "@mp-lb/simplcode-sessions"
+import type { DraftContent } from "@mp-lb/simplkode-app"
+import { ProviderId } from "@mp-lb/simplkode-sessions"
 import { describe, expect, it } from "vitest"
 import { startsDraft } from "./startsDraft"
 

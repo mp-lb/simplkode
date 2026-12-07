@@ -1,5 +1,5 @@
-import { ProviderId } from "@mp-lb/simplcode-sessions";
-import { ProviderInstanceId } from "@mp-lb/simplcode-contracts";
+import { ProviderId } from "@mp-lb/simplkode-sessions";
+import { ProviderInstanceId } from "@mp-lb/simplkode-contracts";
 
 // Each provider is the engine's default instance of a driver, whose id is the
 // driver's kind; only the kinds whose names read badly are renamed.

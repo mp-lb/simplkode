@@ -1,5 +1,5 @@
-import { TrimmedNonEmptyString } from "@mp-lb/simplcode-contracts";
-import { compareSemverVersions, parseSemver } from "@mp-lb/simplcode-shared/semver";
+import { TrimmedNonEmptyString } from "@mp-lb/simplkode-contracts";
+import { compareSemverVersions, parseSemver } from "@mp-lb/simplkode-shared/semver";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

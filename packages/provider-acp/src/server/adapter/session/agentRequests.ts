@@ -3,7 +3,7 @@ import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 import { ACP_PROMPT_ACTIVITY_UPDATES } from "../constants.ts";
 import type { AcpSessionInput } from "../adapterContext.ts";
 import type { AcpSessionState } from "./state.ts";

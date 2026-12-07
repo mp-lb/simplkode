@@ -1,6 +1,6 @@
 import * as Effect from "effect/Effect";
 import { type Permission, Session } from "@opencode/client/effect";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import { openCodePermissionRequestKind } from "../../../adapter.ts";
 import type { NativeForm, ThreadState } from "../sessionState.ts";
 import { deliver, formQuestions, sessionGrantLabel } from "../approvals.ts";
@@ -40,7 +40,7 @@ export const makeOpenCode2SessionApprovals = (
     yield* finishTurn(state, {
       status: "failed",
       failure: makeProviderFailure({
-        message: "OpenCode is waiting on a request Simplcode couldn't answer.",
+        message: "OpenCode is waiting on a request simplkode couldn't answer.",
         class: "provider_error",
       }),
     });
@@ -91,7 +91,7 @@ export const makeOpenCode2SessionApprovals = (
       );
     }
     // Cancel reports user Stop; record failure here and skip that execution end.
-    yield* Effect.logWarning("Declined an OpenCode form Simplcode cannot show.", {
+    yield* Effect.logWarning("Declined an OpenCode form simplkode cannot show.", {
       reason: mapped.unsupported,
     });
     const cancelled = yield* deliver(
@@ -104,7 +104,7 @@ export const makeOpenCode2SessionApprovals = (
     yield* finishTurn(asker, {
       status: "failed",
       failure: makeProviderFailure({
-        message: `OpenCode asked for ${mapped.unsupported}, which Simplcode can't show. The question was declined.`,
+        message: `OpenCode asked for ${mapped.unsupported}, which simplkode can't show. The question was declined.`,
         class: "provider_error",
       }),
     });

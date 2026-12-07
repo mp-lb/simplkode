@@ -1,4 +1,4 @@
-import type { SessionLabels } from "@mp-lb/simplcode-app"
+import type { SessionLabels } from "@mp-lb/simplkode-app"
 
 /**
  * Whether a chat's snooze has ended and the user hasn't opened it since,

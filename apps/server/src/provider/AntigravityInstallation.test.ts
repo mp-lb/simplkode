@@ -2,7 +2,7 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Layer from "effect/Layer";
 import { expect, it } from "@effect/vitest";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 import * as Digest from "effect/crypto/Digest";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -22,10 +22,10 @@ import { HttpClient, HttpClientError, HttpClientResponse } from "effect/http";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import * as AntigravityInstallation from "@mp-lb/simplcode-provider-antigravity/server/AntigravityInstallation";
+import * as AntigravityInstallation from "@mp-lb/simplkode-provider-antigravity/server/AntigravityInstallation";
 import * as ModelManifest from "./ModelManifest.ts";
-import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
-import { type AntigravityCliReleaseAsset } from "@mp-lb/simplcode-provider-antigravity/server/antigravityCliRelease";
+import * as ProviderHost from "@mp-lb/simplkode-provider-core/server/ProviderHost";
+import { type AntigravityCliReleaseAsset } from "@mp-lb/simplkode-provider-antigravity/server/antigravityCliRelease";
 
 const serverContents = "antigravity runtime\n";
 const previousReleaseId = "1".repeat(64);
@@ -119,7 +119,7 @@ const makeHarness = Effect.fn("test.makeAntigravityInstallation")(function* (
   const path = yield* Path.Path;
   const digest = yield* Digest.Digest;
   const baseDir =
-    options.baseDir ?? (yield* fs.makeTempDirectoryScoped({ prefix: "simplcode-agy-test-" }));
+    options.baseDir ?? (yield* fs.makeTempDirectoryScoped({ prefix: "simplkode-agy-test-" }));
   const platform = options.platform ?? hostPlatform;
   const arch = options.arch ?? "x64";
   const archive = options.archive ?? completeArchive;
@@ -186,7 +186,7 @@ const makeHarness = Effect.fn("test.makeAntigravityInstallation")(function* (
     Effect.provideService(HostProcess.Platform, platform),
     Effect.provideService(HostProcess.Architecture, arch),
     Effect.provideService(HostProcess.Environment, { PATH: options.path ?? "" }),
-    // Simplcode: the installation reads compatibility from its ProviderHost, which rates
+    // simplkode: the installation reads compatibility from its ProviderHost, which rates
     // versions against the model manifest as ProviderHostLive does.
     Effect.provide(
       Layer.mock(ProviderHost.ProviderHost)({
@@ -980,7 +980,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("Antigravity inst
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
         const baseDir = yield* fs
-          .makeTempDirectoryScoped({ prefix: "simplcode-agy-cli-test-" })
+          .makeTempDirectoryScoped({ prefix: "simplkode-agy-cli-test-" })
           .pipe(Effect.flatMap((directory) => fs.realPath(directory)));
         const cliDirectory = path.join(baseDir, 'cli" ');
         yield* fs.makeDirectory(cliDirectory);
@@ -1045,7 +1045,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("Antigravity inst
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
         const baseDir = yield* fs
-          .makeTempDirectoryScoped({ prefix: "simplcode-agy-path-test-" })
+          .makeTempDirectoryScoped({ prefix: "simplkode-agy-path-test-" })
           .pipe(Effect.flatMap((directory) => fs.realPath(directory)));
         const externalDirectory = path.join(baseDir, "external");
         const externalExecutable = path.join(externalDirectory, "agy");

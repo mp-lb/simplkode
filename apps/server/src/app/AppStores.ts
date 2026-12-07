@@ -23,7 +23,7 @@ export interface AppStoresShape {
   readonly imports: SessionImportsStore;
   readonly drafts: DraftsStore;
   readonly repos: ReposStore;
-  /** The repos with their `.simplcode/config.yaml` merged in, kept live. */
+  /** The repos with their `.simplkode/config.yaml` merged in, kept live. */
   readonly resolvedRepos: ResolvedReposStore;
   readonly settings: AppSettingsStore;
   readonly pinnedTags: PinnedTagsStore;
@@ -31,10 +31,10 @@ export interface AppStoresShape {
 
 /**
  * The app layer's live SQLite-backed stores, shared between `/app` and
- * Simplcode's MCP tools so drafts created by agents appear live in clients.
+ * simplkode's MCP tools so drafts created by agents appear live in clients.
  */
 export class AppStores extends Context.Service<AppStores, AppStoresShape>()(
-  "simplcode/app/AppStores",
+  "simplkode/app/AppStores",
 ) {}
 
 export const layer = Layer.effect(

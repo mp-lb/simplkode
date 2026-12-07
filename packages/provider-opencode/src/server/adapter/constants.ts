@@ -1,4 +1,4 @@
-import { ProviderDriverKind } from "@mp-lb/simplcode-contracts";
+import { ProviderDriverKind } from "@mp-lb/simplkode-contracts";
 
 export const OPENCODE_PROVIDER = ProviderDriverKind.make("opencode");
 

@@ -1,4 +1,4 @@
-import type { IntegrationAction } from "@mp-lb/simplcode-app"
+import type { IntegrationAction } from "@mp-lb/simplkode-app"
 
 /** One action the integration center ran, or is running, and what it's said so far. */
 export type IntegrationRun = {

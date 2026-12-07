@@ -14,8 +14,8 @@ import {
   ThreadId,
   type AntigravitySettings,
   type ServerProvider,
-} from "@mp-lb/simplcode-contracts";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+} from "@mp-lb/simplkode-contracts";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -29,19 +29,19 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
 import * as ServerConfig from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
-import * as AntigravityInstallation from "@mp-lb/simplcode-provider-antigravity/server/AntigravityInstallation";
+import * as AntigravityInstallation from "@mp-lb/simplkode-provider-antigravity/server/AntigravityInstallation";
 import {
   ANTIGRAVITY_AUTH_STDOUT_PREFIX,
   resolveAntigravityInstanceDirectories,
-} from "@mp-lb/simplcode-provider-antigravity/server/antigravityAuthSupport";
-import * as ProviderEventLoggers from "@mp-lb/simplcode-provider-core/server/ProviderEventLoggers";
+} from "@mp-lb/simplkode-provider-antigravity/server/antigravityAuthSupport";
+import * as ProviderEventLoggers from "@mp-lb/simplkode-provider-core/server/ProviderEventLoggers";
 import * as ModelManifest from "./ModelManifest.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import * as McpProviderSessions from "@mp-lb/simplcode-provider-core/server/McpProviderSessions";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import { knownProviderFailureMessage } from "@mp-lb/simplcode-provider-core/server/failure";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
+import * as McpProviderSessions from "@mp-lb/simplkode-provider-core/server/McpProviderSessions";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import { knownProviderFailureMessage } from "@mp-lb/simplkode-provider-core/server/failure";
 import { resolveProviderCompatibility } from "./providerCompatibility.ts";
-import { AntigravityDriver } from "@mp-lb/simplcode-provider-antigravity/server/driver";
+import { AntigravityDriver } from "@mp-lb/simplkode-provider-antigravity/server/driver";
 import * as ProviderHostLive from "./ProviderHostLive.ts";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 
@@ -70,7 +70,7 @@ const makeHarness = Effect.fn("makeAntigravityDriverHarness")(function* (
   options: {
     readonly config?: Partial<AntigravitySettings>;
     readonly enabled?: boolean;
-    /** Extra instance variables, such as ones a parent Simplcode turn already exported. */
+    /** Extra instance variables, such as ones a parent simplkode turn already exported. */
     readonly environment?: ReadonlyArray<{ readonly name: string; readonly value: string }>;
   } = {},
 ) {
@@ -80,7 +80,7 @@ const makeHarness = Effect.fn("makeAntigravityDriverHarness")(function* (
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const nodePath = yield* HostProcess.ExecutablePath;
   const baseEnv = yield* HostProcess.Environment;
-  const root = yield* fs.makeTempDirectoryScoped({ prefix: "simplcode-antigravity-driver-" });
+  const root = yield* fs.makeTempDirectoryScoped({ prefix: "simplkode-antigravity-driver-" });
   const instanceId = ProviderInstanceId.make(path.basename(root));
   const mockAgentPath = yield* path.fromFileUrl(
     new URL("../../scripts/acp-mock-agent.ts", import.meta.url),
@@ -294,7 +294,7 @@ const makeHarness = Effect.fn("makeAntigravityDriverHarness")(function* (
 });
 
 const layerDeps = ServerConfig.layerTest(process.cwd(), {
-  prefix: "simplcode-antigravity-driver-config-",
+  prefix: "simplkode-antigravity-driver-config-",
 }).pipe(
   Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
   Layer.provideMerge(ServerSettings.layerTest()),
@@ -411,7 +411,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
           })
           .pipe(Effect.flip);
         expect(refused.detail).toContain("only as a coding agent");
-        const workspace = yield* h.fs.makeTempDirectoryScoped({ prefix: "simplcode-ag-chat-" });
+        const workspace = yield* h.fs.makeTempDirectoryScoped({ prefix: "simplkode-ag-chat-" });
         const threadId = ThreadId.make("thread-antigravity-capabilities");
         const runtimePolicy = ProviderAdapter.ProviderAdapterRuntimePolicy.make({
           runtimeMode: "approval-required",
@@ -448,7 +448,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
           },
         ]);
 
-        // The agy CLI rejects `yolo` and `auto_edit`; it stays in `default` and Simplcode answers its requests.
+        // The agy CLI rejects `yolo` and `auto_edit`; it stays in `default` and simplkode answers its requests.
         h.controls.selected = yield* h.makeExecutable("runtime cli", { initialMode: "auto_edit" });
         for (const runtimeMode of ["full-access", "auto-accept-edits"] as const) {
           const requestsBefore = (yield* h.readRequests).length;
@@ -491,17 +491,17 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
   );
 
   it.effect.skipIf(windowsHost)(
-    "gives a thread session its own Simplcode thread environment",
+    "gives a thread session its own simplkode thread environment",
     () =>
       Effect.gen(function* () {
         const h = yield* makeHarness({
-          environment: [{ name: "SIMPLCODE_THREAD_ID", value: "thread-antigravity-ambient" }],
+          environment: [{ name: "SIMPLKODE_THREAD_ID", value: "thread-antigravity-ambient" }],
         });
         yield* h.refresh();
         const threadId = ThreadId.make("thread-antigravity-process-environment");
         yield* Effect.scoped(
           Effect.gen(function* () {
-            const workspace = yield* h.fs.makeTempDirectoryScoped({ prefix: "simplcode-ag-environment-" });
+            const workspace = yield* h.fs.makeTempDirectoryScoped({ prefix: "simplkode-ag-environment-" });
             const runtimePolicy = ProviderAdapter.ProviderAdapterRuntimePolicy.make({
               runtimeMode: "approval-required",
               interactionMode: "default",
@@ -525,20 +525,20 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
         );
         expect(agentLaunches).toHaveLength(2);
         expect(agentLaunches[1]?.environment).toMatchObject({
-          SIMPLCODE_THREAD_ID: threadId,
+          SIMPLKODE_THREAD_ID: threadId,
         });
         // Model refresh and sign-in launches are not part of a thread.
         expect(agentLaunches[0]?.environment).toMatchObject({
-          SIMPLCODE_THREAD_ID: "thread-antigravity-ambient",
+          SIMPLKODE_THREAD_ID: "thread-antigravity-ambient",
         });
         yield* h.assertClosed;
       }),
   );
 
   for (const [agentVersion, expected] of [
-    ["1.4.5", "does not work with this Simplcode release"],
+    ["1.4.5", "does not work with this simplkode release"],
     // 1.5.0 offers Claude and GPT only to allowlisted editors such as Zed.
-    ["1.5.0", "only serves allowlisted editors, not Simplcode"],
+    ["1.5.0", "only serves allowlisted editors, not simplkode"],
   ] as const) {
     it.effect.skipIf(windowsHost)(
       `refuses to open a session on a PATH executable at ${agentVersion}`,
@@ -552,7 +552,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
           const error = yield* Effect.scoped(
             Effect.gen(function* () {
               const workspace = yield* h.fs.makeTempDirectoryScoped({
-                prefix: "simplcode-ag-old-runtime-",
+                prefix: "simplkode-ag-old-runtime-",
               });
               const runtimePolicy = ProviderAdapter.ProviderAdapterRuntimePolicy.make({
                 runtimeMode: "approval-required",
@@ -689,7 +689,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
           config.stateDir,
           instanceId,
         );
-        const home = yield* fs.makeTempDirectoryScoped({ prefix: "simplcode-antigravity-home-" });
+        const home = yield* fs.makeTempDirectoryScoped({ prefix: "simplkode-antigravity-home-" });
         const appDataTemp = path.join(home, "antigravity-acp", "tmp");
         for (const root of [directories.runtimeTemp, appDataTemp]) {
           const orphan = path.join(root, "run-orphan", "_MEI123", "google3");
@@ -729,7 +729,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
           instanceId,
         );
         const home = path.join(
-          yield* fs.makeTempDirectoryScoped({ prefix: "simplcode-antigravity-home-" }),
+          yield* fs.makeTempDirectoryScoped({ prefix: "simplkode-antigravity-home-" }),
           ".gemini",
         );
         const userSkills = path.join(home, "config", "skills");
@@ -800,7 +800,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
         };
         const nativeSessionId = yield* Effect.scoped(
           Effect.gen(function* () {
-            const workspace = yield* h.fs.makeTempDirectoryScoped({ prefix: "simplcode-ag-thought-" });
+            const workspace = yield* h.fs.makeTempDirectoryScoped({ prefix: "simplkode-ag-thought-" });
             const runtimePolicy = ProviderAdapter.ProviderAdapterRuntimePolicy.make({
               runtimeMode: "approval-required",
               interactionMode: "default",
@@ -891,7 +891,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
         yield* Effect.scoped(
           Effect.gen(function* () {
             const workspace = yield* h.fs.makeTempDirectoryScoped({
-              prefix: "simplcode-ag-thought-resume-",
+              prefix: "simplkode-ag-thought-resume-",
             });
             const runtimePolicy = ProviderAdapter.ProviderAdapterRuntimePolicy.make({
               runtimeMode: "approval-required",
@@ -920,7 +920,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
   );
 
   it.effect.skipIf(windowsHost)(
-    "wires Simplcode's HTTP MCP server and instructions when the agent advertises HTTP MCP",
+    "wires simplkode's HTTP MCP server and instructions when the agent advertises HTTP MCP",
     () =>
       Effect.gen(function* () {
         const h = yield* makeHarness();
@@ -945,7 +945,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
         yield* Effect.scoped(
           Effect.gen(function* () {
             const workspace = yield* h.fs.makeTempDirectoryScoped({
-              prefix: "simplcode-ag-mcp-",
+              prefix: "simplkode-ag-mcp-",
             });
             const runtimePolicy = ProviderAdapter.ProviderAdapterRuntimePolicy.make({
               runtimeMode: "auto-accept-edits",
@@ -1020,7 +1020,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
         expect(sessionNews.at(-1)?.params?.mcpServers).toEqual([
           {
             type: "http",
-            name: "simplcode",
+            name: "simplkode",
             url: endpoint,
             headers: [{ name: "Authorization", value: authorizationHeader }],
           },
@@ -1035,7 +1035,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
   );
 
   it.effect.skipIf(windowsHost)(
-    "still wires Simplcode's HTTP MCP server and instructions when agy omits mcpCapabilities",
+    "still wires simplkode's HTTP MCP server and instructions when agy omits mcpCapabilities",
     () =>
       Effect.gen(function* () {
         const h = yield* makeHarness();
@@ -1058,7 +1058,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
         yield* Effect.scoped(
           Effect.gen(function* () {
             const workspace = yield* h.fs.makeTempDirectoryScoped({
-              prefix: "simplcode-ag-unadvertised-mcp-",
+              prefix: "simplkode-ag-unadvertised-mcp-",
             });
             const runtimePolicy = ProviderAdapter.ProviderAdapterRuntimePolicy.make({
               runtimeMode: "auto-accept-edits",
@@ -1134,7 +1134,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
         expect(sessionNews.at(-1)?.params?.mcpServers).toEqual([
           {
             type: "http",
-            name: "simplcode",
+            name: "simplkode",
             url: endpoint,
             headers: [{ name: "Authorization", value: authorizationHeader }],
           },

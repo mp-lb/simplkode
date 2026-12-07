@@ -4,7 +4,7 @@ import {
   type CommandOutputFrame,
   type SubscribeCommandOutputInput,
   type TurnItem,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import {
   appendTerminalOutput,
   EMPTY_TERMINAL_OUTPUT,
@@ -12,8 +12,8 @@ import {
   type TerminalOutputState,
   TERMINAL_OUTPUT_TAIL_CHARS,
   terminalOutputResumeText,
-} from "@mp-lb/simplcode-shared/terminalOutput";
-import { commandItemOutput } from "@mp-lb/simplcode-shared/commandOutput";
+} from "@mp-lb/simplkode-shared/terminalOutput";
+import { commandItemOutput } from "@mp-lb/simplkode-shared/commandOutput";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
@@ -60,7 +60,7 @@ interface CommandOutputHubShape {
 }
 
 export class CommandOutputHub extends Context.Service<CommandOutputHub, CommandOutputHubShape>()(
-  "simplcode/engine/CommandOutputHub",
+  "simplkode/engine/CommandOutputHub",
 ) {}
 
 const isCommandOutputError = Schema.is(CommandOutputError);

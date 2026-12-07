@@ -1,4 +1,4 @@
-import type { DataExport, RepoImportPlan } from "@mp-lb/simplcode-app"
+import type { DataExport, RepoImportPlan } from "@mp-lb/simplkode-app"
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"

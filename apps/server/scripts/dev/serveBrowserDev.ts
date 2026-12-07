@@ -1,12 +1,12 @@
-// Simplcode dev tool (not from T3 Code).
+// simplkode dev tool (not from T3 Code).
 //
 // Runs the server for browser development, as Zap's `server` service:
 //
 //   node scripts/dev/serveBrowserDev.ts --port N --renderer-url URL
 //
-// The renderer signs in with VITE_SIMPLCODE_DEV_AUTH_TOKEN (in .env). Chats
-// live with the dev build's, in ~/Documents/Simplcode Dev (or
-// "Simplcode Dev (<instance>)" for other Zap instances).
+// The renderer signs in with VITE_SIMPLKODE_DEV_AUTH_TOKEN (in .env). Chats
+// live with the dev build's, in ~/Documents/simplkode dev (or
+// "simplkode dev (<instance>)" for other Zap instances).
 import { spawn } from "node:child_process";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -18,28 +18,28 @@ const readFlag = (name: string) => {
   return value;
 };
 
-const devAuthToken = process.env.VITE_SIMPLCODE_DEV_AUTH_TOKEN;
+const devAuthToken = process.env.VITE_SIMPLKODE_DEV_AUTH_TOKEN;
 if (!devAuthToken)
   throw new Error(
-    "VITE_SIMPLCODE_DEV_AUTH_TOKEN isn't set. Run `zap task setup` to create it in .env.",
+    "VITE_SIMPLKODE_DEV_AUTH_TOKEN isn't set. Run `zap task setup` to create it in .env.",
   );
 
 const instance = process.env.ZAPPER_INSTANCE_KEY;
 const appName =
-  instance && instance !== "default" ? `Simplcode Dev (${instance})` : "Simplcode Dev";
+  instance && instance !== "default" ? `simplkode dev (${instance})` : "simplkode dev";
 
 const server = spawn(
   process.execPath,
-  [join(import.meta.dirname, "../../src/simplcode/main.ts"), "--mode", "web"],
+  [join(import.meta.dirname, "../../src/simplkode/main.ts"), "--mode", "web"],
   {
     stdio: "inherit",
     env: {
       ...process.env,
-      SIMPLCODE_PORT: readFlag("port"),
+      SIMPLKODE_PORT: readFlag("port"),
       VITE_DEV_SERVER_URL: readFlag("renderer-url"),
-      SIMPLCODE_DEV_AUTH_TOKEN: devAuthToken,
-      SIMPLCODE_HOME: join(homedir(), ".config", appName, "server"),
-      SIMPLCODE_DATA_DIR: join(homedir(), "Documents", appName),
+      SIMPLKODE_DEV_AUTH_TOKEN: devAuthToken,
+      SIMPLKODE_HOME: join(homedir(), ".config", appName, "server"),
+      SIMPLKODE_DATA_DIR: join(homedir(), "Documents", appName),
     },
   },
 );

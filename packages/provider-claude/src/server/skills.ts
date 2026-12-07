@@ -1,16 +1,16 @@
-import type { ClaudeSettings, ServerProviderSkill } from "@mp-lb/simplcode-contracts";
+import type { ClaudeSettings, ServerProviderSkill } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
-import { tokenizeCliArgs } from "@mp-lb/simplcode-shared/cliArgs";
-import { fromLenientJson } from "@mp-lb/simplcode-shared/schemaJson";
-import { SKILL_MENTION_PATTERN } from "@mp-lb/simplcode-shared/composerInlineTokens";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
+import { tokenizeCliArgs } from "@mp-lb/simplkode-shared/cliArgs";
+import { fromLenientJson } from "@mp-lb/simplkode-shared/schemaJson";
+import { SKILL_MENTION_PATTERN } from "@mp-lb/simplkode-shared/composerInlineTokens";
 import { parse as parseYamlDocument } from "yaml";
 
-import { expandHomePath } from "@mp-lb/simplcode-provider-core/server/pathExpansion";
+import { expandHomePath } from "@mp-lb/simplkode-provider-core/server/pathExpansion";
 
 import { claudeAccountConfigPath, readClaudeOauthAccount } from "./resetCredits.ts";
 
@@ -752,7 +752,7 @@ const decodeSettingsEnv = Schema.decodeUnknownEffect(
   fromLenientJson(Schema.Struct({ env: Schema.optional(SettingsEnv) })),
 );
 
-/** The `env` values Simplcode reads from Claude's user and managed settings; later files win. */
+/** The `env` values simplkode reads from Claude's user and managed settings; later files win. */
 export const readClaudeSettingsEnv = Effect.fn("readClaudeSettingsEnv")(function* (
   config: Pick<ClaudeSettings, "homePath">,
   cwd: string | undefined,

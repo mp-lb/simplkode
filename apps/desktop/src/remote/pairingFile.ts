@@ -1,8 +1,8 @@
-import type { PairedPhone } from "@mp-lb/simplcode-core";
+import type { PairedPhone } from "@mp-lb/simplkode-core";
 import {
   MAX_PIN_TRIES,
   type PairingStore,
-} from "@mp-lb/simplcode-remote-protocol";
+} from "@mp-lb/simplkode-remote-protocol";
 import { safeStorage } from "electron";
 import { randomInt } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";

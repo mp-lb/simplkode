@@ -6,8 +6,8 @@ import {
   REPO_CONFIG_RELATIVE_PATH,
   type RepoContent,
   type ResolvedRepo,
-} from "@mp-lb/simplcode-app";
-import * as NodeSqliteClient from "@mp-lb/simplcode-shared/nodeSqliteClient";
+} from "@mp-lb/simplkode-app";
+import * as NodeSqliteClient from "@mp-lb/simplkode-shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Stream from "effect/Stream";
@@ -21,15 +21,15 @@ import {
   type ResolvedReposStore,
 } from "./makeResolvedRepos.ts";
 
-/** A repo folder whose `.simplcode/config.yaml` holds `yaml`. */
+/** A repo folder whose `.simplkode/config.yaml` holds `yaml`. */
 const folderWithConfig = (yaml: string) => {
-  const dir = mkdtempSync(join(tmpdir(), "simplcode-overrides-"));
+  const dir = mkdtempSync(join(tmpdir(), "simplkode-overrides-"));
   writeConfig(dir, yaml);
   return dir;
 };
 
 const writeConfig = (dir: string, yaml: string) => {
-  mkdirSync(join(dir, ".simplcode"), { recursive: true });
+  mkdirSync(join(dir, ".simplkode"), { recursive: true });
   writeFileSync(join(dir, REPO_CONFIG_RELATIVE_PATH), yaml);
 };
 

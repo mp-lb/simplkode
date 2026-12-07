@@ -1,4 +1,4 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import * as Stream from "effect/Stream"
 import { useMemo } from "react"
 import { useLiveStream } from "../../../server/useLiveStream"

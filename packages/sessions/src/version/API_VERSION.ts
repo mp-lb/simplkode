@@ -1,6 +1,6 @@
 /**
  * The version of the interface clients use: the sessions interface and the
- * app's calls (`@mp-lb/simplcode-app`). The window always matches its own
+ * app's calls (`@mp-lb/simplkode-app`). The window always matches its own
  * server, but a phone may be older or newer than the computer it reaches,
  * so they compare this first and refuse to talk if it differs.
  *

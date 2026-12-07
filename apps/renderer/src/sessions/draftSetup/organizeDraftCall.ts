@@ -1,4 +1,4 @@
-import { OrganizerError } from "@mp-lb/simplcode-app"
+import { OrganizerError } from "@mp-lb/simplkode-app"
 import { runCall } from "../../server/runCall"
 import type { SessionsConnection } from "../../server/SessionsConnection"
 import type { OrganizerOutcome } from "./OrganizerOutcome"

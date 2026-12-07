@@ -1,4 +1,4 @@
-import { SessionError, type ModelChoice } from "@mp-lb/simplcode-sessions";
+import { SessionError, type ModelChoice } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import type { SessionsDeps } from "../SessionsDeps.ts";
 import { toModelSelection } from "../translate/toModelSelection.ts";

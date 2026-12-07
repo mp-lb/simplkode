@@ -1,4 +1,4 @@
-import type { ProviderTurn } from "@mp-lb/simplcode-contracts";
+import type { ProviderTurn } from "@mp-lb/simplkode-contracts";
 import type { ActiveTurn, TurnOwner } from "../sessionState.ts";
 import type { OpenCode2SessionInput } from "../adapterContext.ts";
 import type { OpenCode2SessionState } from "./state.ts";

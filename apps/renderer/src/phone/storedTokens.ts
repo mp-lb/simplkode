@@ -1,6 +1,6 @@
-import type { AccountTokens } from "@mp-lb/simplcode-account"
+import type { AccountTokens } from "@mp-lb/simplkode-account"
 
-const key = "simplcode-account"
+const key = "simplkode-account"
 
 /** The phone's MAP Lab tokens, kept so it stays signed in. */
 export const storedTokens = {

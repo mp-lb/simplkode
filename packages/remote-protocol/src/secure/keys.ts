@@ -3,6 +3,9 @@ import { hmac } from "@noble/hashes/hmac.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { concatBytes, utf8ToBytes } from "@noble/hashes/utils.js";
 
+// The labels below keep the app's name from before the rename to simplkode:
+// saved pairings and phones on either side of it depend on them.
+
 /** A proof that whoever sent it holds `key`, for `role`. */
 export const proofOf = (key: Uint8Array, role: "phone" | "computer") =>
   hmac(sha256, key, utf8ToBytes(`simplcode-proof-${role}`));

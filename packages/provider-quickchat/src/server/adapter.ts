@@ -1,9 +1,9 @@
 import {
   ProviderDriverKind,
   ProviderInstanceId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { ModelApi } from "../api/ModelApi.ts";
 import type { ApiKeyStore } from "./apiKeyStore.ts";
 import { QuickChatCapabilities } from "./adapter/capabilities.ts";

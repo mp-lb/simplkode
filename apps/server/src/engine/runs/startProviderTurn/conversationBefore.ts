@@ -1,5 +1,5 @@
-import type { Run, TurnItem } from "@mp-lb/simplcode-contracts";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type { Run, TurnItem } from "@mp-lb/simplkode-contracts";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 
 export type Conversation = ReadonlyArray<ProviderAdapter.ProviderAdapterConversationMessage>;
 

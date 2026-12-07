@@ -1,4 +1,4 @@
-import type { SessionLabels } from "@mp-lb/simplcode-app";
+import type { SessionLabels } from "@mp-lb/simplkode-app";
 
 /** Whether two sets of labels for a session say the same thing. */
 export const sameLabels = (a: SessionLabels, b: SessionLabels) =>

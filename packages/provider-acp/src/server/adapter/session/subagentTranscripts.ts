@@ -3,9 +3,9 @@ import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
-import type { Subagent, TurnItem } from "@mp-lb/simplcode-contracts";
-import { mcpToolPresentation } from "@mp-lb/simplcode-provider-core/server/mcpToolPresentation";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
+import type { Subagent, TurnItem } from "@mp-lb/simplkode-contracts";
+import { mcpToolPresentation } from "@mp-lb/simplkode-provider-core/server/mcpToolPresentation";
 import {
   acpContentBlockDisplayText,
   type AcpToolCallState,
@@ -13,10 +13,10 @@ import {
   mergeToolCallState,
 } from "../../runtimeModel.ts";
 import { unknownRecord } from "../../clientPolicy.ts";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import {
   makeSubagentConversationArtifacts,
-} from "@mp-lb/simplcode-provider-core/server/subagentProjection";
+} from "@mp-lb/simplkode-provider-core/server/subagentProjection";
 import type { ActiveAcpTurn } from "../sessionState.ts";
 import {
   ACP_SUBAGENT_TRAILING_DRAIN_POLL_MS,

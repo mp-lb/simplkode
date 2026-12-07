@@ -1,4 +1,4 @@
-// Modified from T3 Code: Simplcode ships no ACP registry provider.
+// Modified from T3 Code: simplkode ships no ACP registry provider.
 import {
   defaultInstanceIdForDriver,
   ProviderDriverKind,
@@ -6,10 +6,10 @@ import {
   type ProviderInstanceConfig,
   type ProviderInstanceConfigMap,
   ServerSettings,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as NodeUtil from "node:util";
 
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 import type * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -25,7 +25,7 @@ import * as ProviderInstanceRegistry from "./ProviderInstanceRegistry.ts";
 import * as ProviderInstanceRegistryMutator from "./ProviderInstanceRegistryMutator.ts";
 import * as ProviderOrchestrationAdapterInfrastructure from "./ProviderOrchestrationAdapterInfrastructure.ts";
 import * as ProviderHostLive from "./ProviderHostLive.ts";
-import type * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
+import type * as ProviderHost from "@mp-lb/simplkode-provider-core/server/ProviderHost";
 import type * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
 import * as ServerConfig from "../config.ts";
 

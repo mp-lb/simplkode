@@ -1,4 +1,4 @@
-import type { QueuedPrompt } from "@mp-lb/simplcode-sessions"
+import type { QueuedPrompt } from "@mp-lb/simplkode-sessions"
 import { Pencil, SendHorizontal, X } from "lucide-react"
 import { ActionButton } from "../ActionButton"
 

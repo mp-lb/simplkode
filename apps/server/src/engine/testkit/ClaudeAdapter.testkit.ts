@@ -1,4 +1,4 @@
-import { ClaudeSettings } from "@mp-lb/simplcode-contracts";
+import { ClaudeSettings } from "@mp-lb/simplkode-contracts";
 import {
   type CanUseTool,
   type PermissionResult,
@@ -7,8 +7,8 @@ import {
 } from "@anthropic-ai/claude-agent-sdk";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
-import { ProviderReplayEntry, type ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
+import { ProviderReplayEntry, type ProviderReplayTranscript } from "@mp-lb/simplkode-contracts";
 import * as Cause from "effect/Cause";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -23,18 +23,18 @@ import { resolveAttachmentPath } from "../../attachmentStore.ts";
 import * as ServerConfig from "../../config.ts";
 import * as DocumentText from "../../provider/DocumentText.ts";
 import * as ServerSettings from "../../serverSettings.ts";
-import * as ClaudeAdapter from "@mp-lb/simplcode-provider-claude/server/adapter";
-import { claudeTaskOutputRoot } from "@mp-lb/simplcode-provider-claude/server/adapter/ClaudeTaskOutputTail";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import * as ProviderInstallationGate from "@mp-lb/simplcode-provider-core/server/ProviderInstallationGate";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
+import * as ClaudeAdapter from "@mp-lb/simplkode-provider-claude/server/adapter";
+import { claudeTaskOutputRoot } from "@mp-lb/simplkode-provider-claude/server/adapter/ClaudeTaskOutputTail";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
+import * as ProviderInstallationGate from "@mp-lb/simplkode-provider-core/server/ProviderInstallationGate";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import * as ProviderHost from "@mp-lb/simplkode-provider-core/server/ProviderHost";
 import * as ProviderAdapterRegistry from "../providerSessions/ProviderAdapterRegistry.ts";
 import {
   makeReplayServerConfig,
   type OrchestratorProviderReplayHarness,
 } from "./ProviderReplayHarness.ts";
-import type { ProviderReplayGate } from "@mp-lb/simplcode-provider-testing/replayGate";
+import type { ProviderReplayGate } from "@mp-lb/simplkode-provider-testing/replayGate";
 
 const CLAUDE_AGENT_SDK_REPLAY_PROTOCOL = "claude-agent-sdk.query" as const;
 export const claudeBackgroundWakeResultLabel = (wakeNumber: number) =>
@@ -421,7 +421,7 @@ function stableClaudeQueryOptions(
     tools: options.tools,
     permissionMode: options.permissionMode,
     ...(options.allowedTools === undefined ? {} : { allowedTools: options.allowedTools }),
-    // Simplcode always disallows Claude's plan tools; recordings predate that.
+    // simplkode always disallows Claude's plan tools; recordings predate that.
     ...withoutPlanModeTools(options.disallowedTools),
     ...(options.settings === undefined ? {} : { settings: options.settings }),
     ...(options.allowDangerouslySkipPermissions === true

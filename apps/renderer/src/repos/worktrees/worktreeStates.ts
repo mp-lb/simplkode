@@ -1,4 +1,4 @@
-import type { Worktree } from "@mp-lb/simplcode-app"
+import type { Worktree } from "@mp-lb/simplkode-app"
 
 /** How each worktree state reads, and the badge it shows with. */
 export const worktreeStates: Record<

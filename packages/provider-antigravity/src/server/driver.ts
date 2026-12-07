@@ -4,13 +4,13 @@ import {
   ProviderSetupError,
   RuntimeMode,
   settingsSecretLiteral,
-} from "@mp-lb/simplcode-contracts";
-import { writeFileStringAtomically } from "@mp-lb/simplcode-shared/atomicWrite";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+} from "@mp-lb/simplkode-contracts";
+import { writeFileStringAtomically } from "@mp-lb/simplkode-shared/atomicWrite";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 import {
   NodeRuntimeUnavailableError,
   nodeRuntimeUnavailableMessage,
-} from "@mp-lb/simplcode-shared/nodeRuntime";
+} from "@mp-lb/simplkode-shared/nodeRuntime";
 import * as Digest from "effect/crypto/Digest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Deferred from "effect/Deferred";
@@ -26,13 +26,13 @@ import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as AcpErrors from "@mp-lb/simplcode-effect-acp/errors";
+import * as AcpErrors from "@mp-lb/simplkode-effect-acp/errors";
 
-import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
+import * as ProviderHost from "@mp-lb/simplkode-provider-core/server/ProviderHost";
 import { noTextGeneration } from "./noTextGeneration.ts";
 import { makeAntigravityAuth, type AntigravityAuth } from "./auth.ts";
 import * as AntigravityInstallation from "./AntigravityInstallation.ts";
-import { brokenRuntimeError } from "@mp-lb/simplcode-provider-core/server/providerCompatibility";
+import { brokenRuntimeError } from "@mp-lb/simplkode-provider-core/server/providerCompatibility";
 import * as AntigravityUsage from "./usage.ts";
 import {
   antigravityAuthConfigIssue,
@@ -46,41 +46,41 @@ import {
 } from "./antigravityAuthSupport.ts";
 import {
   antigravityModelOptions,
-  antigravityServesSimplcode,
+  antigravityServesSimplkode,
   antigravitySessionMode,
   antigravityThinkingConfig,
   makeAntigravityAcpRuntime,
   OPEN_MODEL_ACCESS_RELEASE,
   type AntigravityAcpRuntimeInput,
 } from "./acp/AntigravityAcpSupport.ts";
-import type * as AcpSessionRuntime from "@mp-lb/simplcode-provider-acp/server/AcpSessionRuntime";
-import type { ServerProviderDraft } from "@mp-lb/simplcode-provider-core/server/snapshotProbe";
+import type * as AcpSessionRuntime from "@mp-lb/simplkode-provider-acp/server/AcpSessionRuntime";
+import type { ServerProviderDraft } from "@mp-lb/simplkode-provider-core/server/snapshotProbe";
 import {
   removeAntigravitySessionFiles,
   retireAntigravityRuntimeTempDirs,
 } from "./acp/AntigravitySessionFiles.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import * as McpProviderSessions from "@mp-lb/simplcode-provider-core/server/McpProviderSessions";
-import * as ProviderContinuationRequests from "@mp-lb/simplcode-provider-core/server/ProviderContinuationRequests";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
+import * as McpProviderSessions from "@mp-lb/simplkode-provider-core/server/McpProviderSessions";
+import * as ProviderContinuationRequests from "@mp-lb/simplkode-provider-core/server/ProviderContinuationRequests";
 import {
   makeAntigravityAdapter,
   type AntigravityAdapterRuntimeInput,
 } from "./adapter.ts";
-import { makeAcpNativeLoggerFactory } from "@mp-lb/simplcode-provider-acp/server/nativeLogging";
-import { ProviderDriverError } from "@mp-lb/simplcode-provider-core/server/errors";
+import { makeAcpNativeLoggerFactory } from "@mp-lb/simplkode-provider-acp/server/nativeLogging";
+import { ProviderDriverError } from "@mp-lb/simplkode-provider-core/server/errors";
 import {
   AntigravityProbeIncompatibility,
   makeAntigravityProvider,
 } from "./status.ts";
-import * as ProviderEventLoggers from "@mp-lb/simplcode-provider-core/server/ProviderEventLoggers";
-import * as ModelCatalog from "@mp-lb/simplcode-provider-core/server/ModelCatalog";
+import * as ProviderEventLoggers from "@mp-lb/simplkode-provider-core/server/ProviderEventLoggers";
+import * as ModelCatalog from "@mp-lb/simplkode-provider-core/server/ModelCatalog";
 import {
   defaultProviderContinuationIdentity,
   type ProviderDriver,
   type ProviderInstance,
-} from "@mp-lb/simplcode-provider-core/server/driver";
-import { mergeProviderInstanceEnvironment } from "@mp-lb/simplcode-provider-core/server/instanceEnvironment";
-import { withInstanceIdentity } from "@mp-lb/simplcode-provider-core/server/instanceIdentity";
+} from "@mp-lb/simplkode-provider-core/server/driver";
+import { mergeProviderInstanceEnvironment } from "@mp-lb/simplkode-provider-core/server/instanceEnvironment";
+import { withInstanceIdentity } from "@mp-lb/simplkode-provider-core/server/instanceIdentity";
 import { discoverAntigravitySkills, resolveAntigravityUserHome } from "./skills.ts";
 import { migrateAntigravityProfile } from "./migrateAntigravityProfile.ts";
 import { resolveAntigravityHome } from "./resolveAntigravityHome.ts";
@@ -195,7 +195,7 @@ export const AntigravityDriver: ProviderDriver<
       Effect.provideService(Path.Path, path),
     );
     // Only a session reports whether agy offers Auto, so keep the last answer across restarts.
-    const runtimeModesPath = path.join(directories.state, "simplcode-runtime-modes.json");
+    const runtimeModesPath = path.join(directories.state, "simplkode-runtime-modes.json");
     const rememberedRuntimeModes = yield* fileSystem.readFileString(runtimeModesPath).pipe(
       Effect.map((contents) =>
         decodeRememberedRuntimeModes(contents).pipe(
@@ -337,11 +337,11 @@ export const AntigravityDriver: ProviderDriver<
         action,
       });
       if (refused) return refused;
-      if (!antigravityServesSimplcode(version)) {
+      if (!antigravityServesSimplkode(version)) {
         return new ProviderSetupError({
           instanceId,
           operation: "runtime",
-          detail: `Antigravity ${version} only serves allowlisted editors, not Simplcode. ${action} to ${OPEN_MODEL_ACCESS_RELEASE.join(".")} or newer, then retry.`,
+          detail: `Antigravity ${version} only serves allowlisted editors, not simplkode. ${action} to ${OPEN_MODEL_ACCESS_RELEASE.join(".")} or newer, then retry.`,
         });
       }
     });
@@ -436,7 +436,7 @@ export const AntigravityDriver: ProviderDriver<
       input: Pick<AntigravityAcpRuntimeInput, "onAuthorizationUrl">,
     ) {
       const cwd = yield* fileSystem
-        .makeTempDirectoryScoped({ prefix: "simplcode-antigravity-setup-" })
+        .makeTempDirectoryScoped({ prefix: "simplkode-antigravity-setup-" })
         .pipe(
           Effect.mapError(
             () =>
@@ -476,14 +476,14 @@ export const AntigravityDriver: ProviderDriver<
       };
     });
 
-    // The agy CLI ignores Simplcode's browser helper during ACP `authenticate`, so Google sign-in runs its
+    // The agy CLI ignores simplkode's browser helper during ACP `authenticate`, so Google sign-in runs its
     // remote-friendly `--login`, which stores the sign-in where the ACP process reads it.
     const codeLogin = Effect.fn("AntigravityDriver.codeLogin")(function* (input: {
       readonly onAuthorizationUrl: (url: string) => Effect.Effect<void, AcpErrors.AcpError>;
     }) {
       if (auth.authMethod !== "oauth-personal") return undefined;
       const cwd = yield* fileSystem
-        .makeTempDirectoryScoped({ prefix: "simplcode-antigravity-login-" })
+        .makeTempDirectoryScoped({ prefix: "simplkode-antigravity-login-" })
         .pipe(
           Effect.mapError(
             () =>

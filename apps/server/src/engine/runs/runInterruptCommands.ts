@@ -12,11 +12,11 @@ import type {
   ThreadProjection,
   TurnItem,
   RunId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import {
   derivePendingBackgroundWork,
   pendingBackgroundTurnItems,
-} from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
+} from "@mp-lb/simplkode-shared/enginePendingBackgroundWork";
 import type {
   OrchestrationEffectRequest,
   PendingOrchestrationEffect,
@@ -25,7 +25,7 @@ import { isAutomaticCompletionRun, queuedRunsInDeliveryOrder } from "./QueuedRun
 import {
   endOrphanedNativeSubagent,
   endRunlessRootTurns,
-} from "@mp-lb/simplcode-provider-core/server/subagentProjection";
+} from "@mp-lb/simplkode-provider-core/server/subagentProjection";
 import {
   OrchestratorDispatchError,
   OrchestratorProjectionError,

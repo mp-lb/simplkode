@@ -1,9 +1,9 @@
-import { type ResolvedRepo, withoutInherited } from "@mp-lb/simplcode-app"
+import { type ResolvedRepo, withoutInherited } from "@mp-lb/simplkode-app"
 import type { RepoFormValues } from "./RepoFormValues"
 
 /**
  * The repo form's starting values for editing `repo`: its own overrides,
- * with the settings it inherits from its `.simplcode/config.yaml` left
+ * with the settings it inherits from its `.simplkode/config.yaml` left
  * empty, so saving keeps them inherited.
  */
 export function editFormValues(repo: ResolvedRepo): RepoFormValues {

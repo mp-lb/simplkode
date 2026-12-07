@@ -1,5 +1,5 @@
 import * as Effect from "effect/Effect";
-import type { DomainEvent } from "@mp-lb/simplcode-contracts";
+import type { DomainEvent } from "@mp-lb/simplkode-contracts";
 import type { TurnStartContext } from "../turnStartContext.ts";
 import { buildRunningRecords } from "./buildRunningRecords.ts";
 import type { LoadedProviderThread } from "./loadedProviderThread.ts";

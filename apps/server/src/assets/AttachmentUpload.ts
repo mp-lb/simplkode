@@ -5,8 +5,8 @@ import {
   ATTACHMENT_UPLOAD_URL_TTL_MS,
   type AttachmentCreateUploadUrlInput,
   AttachmentUploadSigningKeyError,
-} from "@mp-lb/simplcode-contracts";
-import { isSvgAttachment } from "@mp-lb/simplcode-shared/image";
+} from "@mp-lb/simplkode-contracts";
+import { isSvgAttachment } from "@mp-lb/simplkode-shared/image";
 import * as Clock from "effect/Clock";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";

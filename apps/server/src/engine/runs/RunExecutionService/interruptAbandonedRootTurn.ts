@@ -1,6 +1,6 @@
 import type * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
-import type { ProviderThread, ProviderTurn, ProviderTurnId } from "@mp-lb/simplcode-contracts";
+import type { ProviderThread, ProviderTurn, ProviderTurnId } from "@mp-lb/simplkode-contracts";
 import type { RunExecutionServiceStartRootRunInput } from "../RunExecutionService.ts";
 import { isTerminalProviderTurnStatus } from "./isTerminalProviderTurnStatus.ts";
 

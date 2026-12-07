@@ -97,7 +97,7 @@ type AppThreadLineage = typeof AppThreadLineage.Type;
 export const isListedThreadLineage = (lineage: AppThreadLineage): boolean =>
   lineage.relationshipToParent !== "subagent";
 
-/** Simplcode keeps only the transfers a delegated task records: its spawn and its result. */
+/** simplkode keeps only the transfers a delegated task records: its spawn and its result. */
 export const ContextTransferType = Schema.Literals([
   "subagent_spawn",
   "subagent_result",
@@ -148,7 +148,7 @@ export const ContextTransfer = Schema.Struct({
     "consumed",
     "superseded",
   ]),
-  // Simplcode: only forks resolved a transfer, so a delegated task's has no resolution.
+  // simplkode: only forks resolved a transfer, so a delegated task's has no resolution.
   resolution: Schema.Null,
   createdBy: Actor,
   error: Schema.NullOr(Schema.String),
@@ -330,7 +330,7 @@ export const AppThread = Schema.Struct({
   cwd: Schema.NullOr(TrimmedNonEmptyString),
   activeProviderThreadId: Schema.NullOr(ProviderThreadId),
   lineage: AppThreadLineage,
-  /** A subagent's child thread names the parent's task node it runs; Simplcode has no forks. */
+  /** A subagent's child thread names the parent's task node it runs; simplkode has no forks. */
   forkedFrom: Schema.optional(
     Schema.NullOr(Schema.Struct({ type: Schema.Literal("node"), nodeId: NodeId })),
   ),
@@ -421,11 +421,11 @@ export function withMessageSenderNote(
   const agent = message.createdBy === "agent";
   const note =
     agent && message.senderThreadId !== undefined
-        ? `[Simplcode: the agent in Simplcode thread ${JSON.stringify(message.senderThreadId)} sent this message, not the user.]`
+        ? `[simplkode: the agent in simplkode thread ${JSON.stringify(message.senderThreadId)} sent this message, not the user.]`
         : message.scheduledTaskId !== undefined
-          ? `[Simplcode: scheduled task ${JSON.stringify(message.scheduledTaskId)} sent this prompt, not the user typing in this chat.]`
+          ? `[simplkode: scheduled task ${JSON.stringify(message.scheduledTaskId)} sent this prompt, not the user typing in this chat.]`
           : agent && message.creationSource === "mcp"
-            ? "[Simplcode: this message came through Simplcode's tools, not from the user typing in this chat.]"
+            ? "[simplkode: this message came through simplkode's tools, not from the user typing in this chat.]"
             : undefined;
   if (note === undefined || LEADING_COMMAND.test(text)) return text;
   return text === "" ? note : `${note}\n\n${text}`;
@@ -1225,7 +1225,7 @@ const PlanArtifactBaseFields = {
   detailInTurnItem: Schema.optional(Schema.Literal(true)),
 } as const;
 
-// Simplcode: no plan mode, so the only plan artifact is an agent's to-do list.
+// simplkode: no plan mode, so the only plan artifact is an agent's to-do list.
 export const PlanArtifact = Schema.Union([
   Schema.Struct({
     ...PlanArtifactBaseFields,
@@ -1398,7 +1398,7 @@ export type SecretRequestStatus = typeof SecretRequestStatus.Type;
 
 /**
  * `file`: the value goes to an owner-only file the agent's shell commands can read.
- * Modified from T3 Code: file delivery is the only delivery Simplcode has, so every card
+ * Modified from T3 Code: file delivery is the only delivery simplkode has, so every card
  * records it.
  */
 export const SecretRequestDelivery = Schema.Literal("file");

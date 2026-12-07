@@ -1,4 +1,4 @@
-import type { Repo, RepoId, SessionLabels } from "@mp-lb/simplcode-app"
+import type { Repo, RepoId, SessionLabels } from "@mp-lb/simplkode-app"
 
 /**
  * What the tag filter matches a chat by: its repos' slugs, which count as

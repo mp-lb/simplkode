@@ -1,5 +1,5 @@
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import type { PendingBackgroundTask } from "@mp-lb/simplcode-contracts";
+import type { PendingBackgroundTask } from "@mp-lb/simplkode-contracts";
 
 // background_tasks_changed can include subagents already counted by their lifecycle.
 const CLAUDE_OPAQUE_BACKGROUND_TASK_KINDS: ReadonlyMap<

@@ -1,4 +1,4 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions";
+import type { SessionId } from "@mp-lb/simplkode-sessions";
 import type { Job } from "./Job.ts";
 import type { SessionLabels } from "./SessionLabels.ts";
 

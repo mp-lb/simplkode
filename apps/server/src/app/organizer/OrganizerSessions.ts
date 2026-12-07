@@ -1,4 +1,4 @@
-import type { Provider, Session } from "@mp-lb/simplcode-sessions";
+import type { Provider, Session } from "@mp-lb/simplkode-sessions";
 import type * as Effect from "effect/Effect";
 
 /** The sessions interface calls the organizer uses, like any other client. */

@@ -2,7 +2,7 @@ import type { AccountConfig } from "./AccountConfig.ts";
 
 /**
  * MAP Lab accounts: Clerk's MAP Lab application, which Forum signs in with
- * too. Simplcode is a public OAuth client on each instance (sign-in with
+ * too. simplkode is a public OAuth client on each instance (sign-in with
  * PKCE, no secret). Dev builds and local relays use the development one.
  */
 export const accountConfigs = {

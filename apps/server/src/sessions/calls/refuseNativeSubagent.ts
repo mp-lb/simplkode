@@ -1,5 +1,5 @@
-import { SessionError, type SessionId } from "@mp-lb/simplcode-sessions";
-import { ThreadId } from "@mp-lb/simplcode-contracts";
+import { SessionError, type SessionId } from "@mp-lb/simplkode-sessions";
+import { ThreadId } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import { rejected } from "../rejected.ts";
 import type { SessionsDeps } from "../SessionsDeps.ts";

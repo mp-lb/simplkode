@@ -2,6 +2,8 @@ import { ristretto255, ristretto255_hasher } from "@noble/curves/ed25519.js";
 import { sha512 } from "@noble/hashes/sha2.js";
 import { concatBytes, randomBytes, utf8ToBytes } from "@noble/hashes/utils.js";
 
+// The labels in this folder keep the app's name from before the rename to
+// simplkode: phones and computers on either side of it must agree on them.
 const DST = "simplcode-cpace-ristretto255-v1";
 
 /** A pairing PIN: six digits. */

@@ -1,5 +1,5 @@
 import type * as Effect from "effect/Effect";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type {
   CheckpointScope,
   ContextHandoff,
@@ -10,7 +10,7 @@ import type {
   RunAttempt,
   RunId,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { ProjectionStoreShape } from "../../storage/projections/ProjectionStore.ts";
 import type { TurnStartRunControls } from "../turnStartRunControls.ts";
 

@@ -5,8 +5,8 @@ import type {
   RepoId,
   SessionLabels,
   ZapperRepoOverview,
-} from "@mp-lb/simplcode-app"
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+} from "@mp-lb/simplkode-app"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import * as Effect from "effect/Effect"
 import * as Stream from "effect/Stream"
@@ -107,7 +107,7 @@ const renderZapper = (options: {
 
   const settings: AppSettings = {
     reposFolder: "~/Work",
-    worktreesFolder: "~/Documents/Simplcode/worktrees",
+    worktreesFolder: "~/Documents/simplkode/worktrees",
     organizerInstructions: "",
     integrations: { git: true, zapper: options.enabled },
   }

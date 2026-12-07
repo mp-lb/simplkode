@@ -1,5 +1,5 @@
 import * as OS from "node:os";
-import type { ModelSelection } from "@mp-lb/simplcode-contracts";
+import type { ModelSelection } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import * as ServerSettings from "../../serverSettings.ts";
 import * as TextGeneration from "../../textGeneration/TextGeneration.ts";

@@ -1,4 +1,4 @@
-import type { ModelChoice } from "@mp-lb/simplcode-sessions"
+import type { ModelChoice } from "@mp-lb/simplkode-sessions"
 
 /** A stable key for a model choice. */
 export const modelChoiceKey = (choice: ModelChoice) =>

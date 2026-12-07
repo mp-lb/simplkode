@@ -24,8 +24,8 @@
       "entry": ["src/**/*.test.ts"],
       "project": ["src/**/*.ts"],
       "ignoreDependencies": [
-        "@mp-lb/simplcode-renderer",
-        "@mp-lb/simplcode-server"
+        "@mp-lb/simplkode-renderer",
+        "@mp-lb/simplkode-server"
       ]
     },
     "apps/renderer": {

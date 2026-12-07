@@ -1,7 +1,7 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import { isCompactionCommandMessage } from "@mp-lb/simplcode-contracts";
+import { isCompactionCommandMessage } from "@mp-lb/simplkode-contracts";
 import { isClaudeGoalAcknowledgement } from "../../goals.ts";
 import { assistantTextFromSdkMessage, normalizeClaudeResultText } from "../../messages.ts";
 import type { ActiveClaudeTurnContext } from "../../sessionState.ts";

@@ -1,4 +1,4 @@
-import type { ToolLifecycleItemType } from "@mp-lb/simplcode-contracts";
+import type { ToolLifecycleItemType } from "@mp-lb/simplkode-contracts";
 
 function asRecord(value: unknown): Record<string, unknown> | undefined {
   return value !== null && typeof value === "object" && !Array.isArray(value)

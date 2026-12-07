@@ -8,8 +8,8 @@ import {
   type RunId,
   type ThreadId,
   TurnItemId,
-} from "@mp-lb/simplcode-contracts";
-import { runRanAfter } from "@mp-lb/simplcode-shared/engineThreadError";
+} from "@mp-lb/simplkode-contracts";
+import { runRanAfter } from "@mp-lb/simplkode-shared/engineThreadError";
 import {
   anchorsModelSwitch,
   isModelSwitchCandidate,

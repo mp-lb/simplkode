@@ -223,20 +223,20 @@ export function mergePathEntries(
 }
 
 function envCaptureStart(name: string): string {
-  return `__SIMPLCODE_ENV_${name}_START__`;
+  return `__SIMPLKODE_ENV_${name}_START__`;
 }
 
 function envCaptureEnd(name: string): string {
-  return `__SIMPLCODE_ENV_${name}_END__`;
+  return `__SIMPLKODE_ENV_${name}_END__`;
 }
 
 const DEBUG_TRAP_SHELLS = new Set(["bash", "zsh", "sh", "ksh", "ksh93"]);
-const POSIX_CAPTURE_SYNTAX = { assignment: "__SIMPLCODE_PRINTENV=$(", orElse: " || " };
+const POSIX_CAPTURE_SYNTAX = { assignment: "__SIMPLKODE_PRINTENV=$(", orElse: " || " };
 const PRINTENV_CAPTURE_SYNTAX = new Map(
   [...DEBUG_TRAP_SHELLS, "dash", "ash"].map((shell) => [shell, POSIX_CAPTURE_SYNTAX] as const),
-).set("fish", { assignment: "set -l __SIMPLCODE_PRINTENV (", orElse: "; or " });
+).set("fish", { assignment: "set -l __SIMPLKODE_PRINTENV (", orElse: "; or " });
 // Network PATH entries must be probed inside the shell's deadline, away from the desktop thread.
-const PRINTENV_LOOKUP_COMMAND = `/bin/sh -c 'command -v printenv || { [ -n "$1" ] && PATH="$1" command -v printenv; } || printf %s /usr/bin/printenv' simplcode`;
+const PRINTENV_LOOKUP_COMMAND = `/bin/sh -c 'command -v printenv || { [ -n "$1" ] && PATH="$1" command -v printenv; } || printf %s /usr/bin/printenv' simplkode`;
 
 export function buildEnvironmentCaptureCommand(
   shell: string,
@@ -285,7 +285,7 @@ export function buildEnvironmentCaptureCommand(
       return [
         `printf '%s\\n' '${envCaptureStart(name)}'`,
         supportsFallback
-          ? `printenv ${name}${orElse}"$__SIMPLCODE_PRINTENV" ${name}${orElse}true`
+          ? `printenv ${name}${orElse}"$__SIMPLKODE_PRINTENV" ${name}${orElse}true`
           : `printenv ${name} || true`,
         `printf '%s\\n' '${envCaptureEnd(name)}'`,
       ].join("; ");

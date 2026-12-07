@@ -1,4 +1,4 @@
-import type { RepoId } from "@mp-lb/simplcode-app"
+import type { RepoId } from "@mp-lb/simplkode-app"
 
 /** The repos a new chat works on, and whether in new worktrees. */
 export type RepoSelection = {

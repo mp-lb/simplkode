@@ -1,4 +1,4 @@
-import type { TurnItem } from "@mp-lb/simplcode-contracts";
+import type { TurnItem } from "@mp-lb/simplkode-contracts";
 import { modelSwitchSince } from "../../providerSessions/modelSwitch.ts";
 import type { OrchestratorContext } from "../../commands/orchestratorContext.ts";
 import type {

@@ -1,6 +1,6 @@
 import * as Effect from "effect/Effect";
-import type { ModelSelection, ProviderThread } from "@mp-lb/simplcode-contracts";
-import { modelSelectionsEqual } from "@mp-lb/simplcode-shared/model";
+import type { ModelSelection, ProviderThread } from "@mp-lb/simplkode-contracts";
+import { modelSelectionsEqual } from "@mp-lb/simplkode-shared/model";
 import { modelRef, type ModelRef } from "../models.ts";
 import type { OpenCode2SessionInput } from "../adapterContext.ts";
 import type { OpenCode2SessionState } from "./state.ts";

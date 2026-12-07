@@ -24,7 +24,7 @@ describe("readRepoExport", () => {
     const result = readRepoExport('{"version":2,"repos":[]}')
     expect(result.ok).toBe(false)
     expect(!result.ok && result.message).toMatch(
-      /^That file isn't a Simplcode export/
+      /^That file isn't a simplkode export/
     )
   })
 })

@@ -1,4 +1,4 @@
-import type { HostPowerSnapshot } from "@mp-lb/simplcode-contracts";
+import type { HostPowerSnapshot } from "@mp-lb/simplkode-contracts";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -15,7 +15,7 @@ export class HostPowerMonitor extends Context.Service<
     readonly report: (snapshot: HostPowerSnapshot) => Effect.Effect<void>;
     readonly streamChanges: Stream.Stream<HostPowerSnapshot>;
   }
->()("simplcode/background/HostPowerMonitor") {}
+>()("simplkode/background/HostPowerMonitor") {}
 
 const makeUnknownSnapshot = (
   source: HostPowerSnapshot["source"],
@@ -79,5 +79,5 @@ const make = Effect.fn("background.hostPower.make")(function* (
   });
 });
 
-// Simplcode: the desktop app doesn't report host power, so the state stays unknown.
+// simplkode: the desktop app doesn't report host power, so the state stays unknown.
 export const layer = Layer.effect(HostPowerMonitor, make());

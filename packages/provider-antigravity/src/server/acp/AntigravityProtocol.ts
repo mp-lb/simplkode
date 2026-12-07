@@ -2,27 +2,27 @@ import type {
   ProviderApprovalOption,
   ProviderUserInputAnswers,
   UserInputQuestion,
-} from "@mp-lb/simplcode-contracts";
-import { isWorkspaceImagePreviewPath } from "@mp-lb/simplcode-shared/filePreview";
+} from "@mp-lb/simplkode-contracts";
+import { isWorkspaceImagePreviewPath } from "@mp-lb/simplkode-shared/filePreview";
 import {
   MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH,
   MAX_TOOL_OUTPUT_IMAGES,
-} from "@mp-lb/simplcode-shared/toolOutput";
+} from "@mp-lb/simplkode-shared/toolOutput";
 import * as Option from "effect/Option";
 import * as Predicate from "effect/Predicate";
 import * as Schema from "effect/Schema";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
-import * as AcpWireSchema from "@mp-lb/simplcode-effect-acp/schema-v1";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
+import * as AcpWireSchema from "@mp-lb/simplkode-effect-acp/schema-v1";
 
 import {
   ACP_RAW_INPUT_PATH_KEYS,
   acpChangedPathsOfToolCall,
-} from "@mp-lb/simplcode-provider-acp/server/clientPolicy";
-import type { AcpAdapterFlavor } from "@mp-lb/simplcode-provider-acp/server/adapter";
-import { parseElicitationForm } from "@mp-lb/simplcode-provider-acp/server/elicitationForm";
+} from "@mp-lb/simplkode-provider-acp/server/clientPolicy";
+import type { AcpAdapterFlavor } from "@mp-lb/simplkode-provider-acp/server/adapter";
+import { parseElicitationForm } from "@mp-lb/simplkode-provider-acp/server/elicitationForm";
 import {
   type AcpToolCallState,
-} from "@mp-lb/simplcode-provider-acp/server/runtimeModel";
+} from "@mp-lb/simplkode-provider-acp/server/runtimeModel";
 
 import {
   ANTIGRAVITY_EDIT_DIFF_OMITTED,
@@ -376,7 +376,7 @@ function antigravityClientReadPath(update: {
 
 /**
  * The agent never completes a subagent's `client_view_file` call, then fails every open call
- * with the next unrelated step error. Report reads Simplcode served as completed instead.
+ * with the next unrelated step error. Report reads simplkode served as completed instead.
  */
 export function makeAntigravityReadRepair() {
   type Outcome = "served" | "refused";
@@ -394,7 +394,7 @@ export function makeAntigravityReadRepair() {
     },
     /**
      * Each `fs/read_text_file` request answers the oldest open read of its path, in order.
-     * Returns the call a served read completes, so Simplcode can report it without waiting.
+     * Returns the call a served read completes, so simplkode can report it without waiting.
      */
     attempted: (path: string, served: boolean) => {
       const outcome = served ? "served" : "refused";
@@ -490,7 +490,7 @@ function withoutUntitledToolSummary(
 }
 
 /** Stands in for a content entry the size limits removed or cut, so its paths read as unknown. */
-const UNREAD_TOOL_CONTENT = { type: "_simplcode_unknown", originalType: "unread", raw: null } as const;
+const UNREAD_TOOL_CONTENT = { type: "_simplkode_unknown", originalType: "unread", raw: null } as const;
 
 function namesSamePaths(
   sent: { readonly content: ReadonlyArray<unknown> },

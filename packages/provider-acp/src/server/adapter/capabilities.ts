@@ -1,6 +1,6 @@
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 import type * as AcpSessionRuntime from "../AcpSessionRuntime.ts";
-import type { ProviderCapabilities } from "@mp-lb/simplcode-contracts";
+import type { ProviderCapabilities } from "@mp-lb/simplkode-contracts";
 import { findModelConfigOption } from "../runtimeModel.ts";
 
 /**

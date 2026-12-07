@@ -1,5 +1,5 @@
-import type { DraftContent, DraftField } from "@mp-lb/simplcode-app";
-import { OrchestratorMcpFailure } from "@mp-lb/simplcode-contracts";
+import type { DraftContent, DraftField } from "@mp-lb/simplkode-app";
+import { OrchestratorMcpFailure } from "@mp-lb/simplkode-contracts";
 import * as Digest from "effect/crypto/Digest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";

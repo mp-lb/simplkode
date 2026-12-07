@@ -1,4 +1,4 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 
 /** A chat was archived; unarchiving it undoes that. */
 type ChatArchivedEvent = {

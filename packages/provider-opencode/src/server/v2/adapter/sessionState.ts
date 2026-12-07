@@ -1,6 +1,6 @@
 import type * as DateTime from "effect/DateTime";
 import type * as OpenCode2Client from "../OpenCode2Client.ts";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { OpenCodeEvent } from "@opencode/client/effect";
 import type {
   AppThread,
@@ -16,9 +16,9 @@ import type {
   RuntimeRequest,
   Subagent,
   TurnItem,
-} from "@mp-lb/simplcode-contracts";
-import type { BackgroundWorkReport } from "@mp-lb/simplcode-provider-core/server/notification";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+} from "@mp-lb/simplkode-contracts";
+import type { BackgroundWorkReport } from "@mp-lb/simplkode-provider-core/server/notification";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import type { ModelRef } from "./models.ts";
 import type { Rule, RulesPolicy } from "./permissions.ts";
 

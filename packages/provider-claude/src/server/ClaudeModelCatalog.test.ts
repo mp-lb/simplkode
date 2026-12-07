@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
-import { type ModelSelection, ProviderDriverKind, ProviderInstanceId } from "@mp-lb/simplcode-contracts";
+import { type ModelSelection, ProviderDriverKind, ProviderInstanceId } from "@mp-lb/simplkode-contracts";
 
-import { resolveProviderCatalog, type ModelManifestData } from "@mp-lb/simplcode-provider-core/server/modelManifest";
+import { resolveProviderCatalog, type ModelManifestData } from "@mp-lb/simplkode-provider-core/server/modelManifest";
 import {
   BUNDLED_CLAUDE_MODEL_CATALOG,
   capClaudeCatalogEffort,

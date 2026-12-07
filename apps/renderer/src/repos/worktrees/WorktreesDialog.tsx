@@ -1,4 +1,4 @@
-import type { Repo } from "@mp-lb/simplcode-app"
+import type { Repo } from "@mp-lb/simplkode-app"
 import { Plus } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"

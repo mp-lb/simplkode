@@ -1,4 +1,4 @@
-import type { SessionStatus } from "@mp-lb/simplcode-sessions";
+import type { SessionStatus } from "@mp-lb/simplkode-sessions";
 import { busyStatuses } from "./busyStatuses.ts";
 
 /**

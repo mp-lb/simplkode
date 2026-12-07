@@ -1,11 +1,11 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
-import { isWorkActive, type ProviderThread, type ProviderTurn } from "@mp-lb/simplcode-contracts";
+import { isWorkActive, type ProviderThread, type ProviderTurn } from "@mp-lb/simplkode-contracts";
 import {
   makeSubagentChildThread,
   makeSubagentConversationArtifacts,
   subagentThreadTitle,
-} from "@mp-lb/simplcode-provider-core/server/subagentProjection";
+} from "@mp-lb/simplkode-provider-core/server/subagentProjection";
 import type { SubagentCall, ThreadState } from "../sessionState.ts";
 import { ref } from "../fields.ts";
 import { REQUEST_REPLY_TIMEOUT } from "../approvals.ts";

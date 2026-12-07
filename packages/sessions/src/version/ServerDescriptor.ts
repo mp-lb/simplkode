@@ -7,7 +7,7 @@ export const SERVER_DESCRIPTOR_PATH = "/descriptor";
 export const ServerDescriptor = Schema.Struct({
   /** The server's `API_VERSION`. */
   apiVersion: Schema.Int,
-  /** The Simplcode release it's part of, such as "0.1.3". */
+  /** The simplkode release it's part of, such as "0.1.3". */
   appVersion: Schema.String,
 });
 export type ServerDescriptor = typeof ServerDescriptor.Type;

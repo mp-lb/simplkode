@@ -1,8 +1,8 @@
-import type { IntegrationId } from "@mp-lb/simplcode-app";
+import type { IntegrationId } from "@mp-lb/simplkode-app";
 import type { IntegrationStep } from "./IntegrationStep.ts";
 
 /**
- * One integration: something outside Simplcode it helps you install and
+ * One integration: something outside simplkode it helps you install and
  * connect, such as an agent provider's CLI. A driver is self-contained: it
  * knows, for each platform, how to install it and how to sign in and out.
  * How it stands and testing it come from the engine, so drivers leave them

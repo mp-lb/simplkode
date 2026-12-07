@@ -4,18 +4,18 @@ import {
   ANTIGRAVITY_DEFAULT_MODEL,
   PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
   type ChatAttachment,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Stream from "effect/Stream";
-import * as EffectAcpErrors from "@mp-lb/simplcode-effect-acp/errors";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import * as EffectAcpErrors from "@mp-lb/simplkode-effect-acp/errors";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 
 import {
   applyAntigravityAcpModelSelection,
   antigravityPermissionDisposition,
-  antigravityServesSimplcode,
+  antigravityServesSimplkode,
   antigravitySessionMeta,
   antigravitySessionMode,
   buildAntigravityPrompt,
@@ -57,7 +57,7 @@ function makeModelRuntime(
   };
 }
 
-describe("antigravityServesSimplcode", () => {
+describe("antigravityServesSimplkode", () => {
   // The model manifest accepts the same `v` and `agy_acp_server_` prefixes.
   it.each([
     ["1.5.0", false],
@@ -67,7 +67,7 @@ describe("antigravityServesSimplcode", () => {
     ["agy_acp_server_1.5.12", true],
     ["custom", true],
   ] as const)("%s → %s", (version, serves) => {
-    expect(antigravityServesSimplcode(version)).toBe(serves);
+    expect(antigravityServesSimplkode(version)).toBe(serves);
   });
 });
 
@@ -134,7 +134,7 @@ describe("Antigravity Auto", () => {
     },
   );
 
-  // Simplcode: T3's own MCP server isn't ported, so its calls aren't auto-approved;
+  // simplkode: T3's own MCP server isn't ported, so its calls aren't auto-approved;
   // upstream's "runs only server-qualified T3 MCP calls unasked" cases are removed.
 });
 
@@ -286,9 +286,9 @@ const makeAttachmentFixture = Effect.fn("AntigravityAcpSupportTest.makeAttachmen
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const attachmentsDir = yield* fs.makeTempDirectoryScoped({
-      prefix: "simplcode-antigravity-attachments-",
+      prefix: "simplkode-antigravity-attachments-",
     });
-    // Simplcode: the server's attachment store is out of reach here; any stable path will do.
+    // simplkode: the server's attachment store is out of reach here; any stable path will do.
     const resolveAttachmentPath = (input: {
       readonly attachmentsDir: string;
       readonly attachment: ChatAttachment;

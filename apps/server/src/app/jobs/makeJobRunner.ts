@@ -1,4 +1,4 @@
-import { type Job, JobId, type JobTask } from "@mp-lb/simplcode-app";
+import { type Job, JobId, type JobTask } from "@mp-lb/simplkode-app";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as FiberMap from "effect/FiberMap";

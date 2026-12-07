@@ -1,8 +1,10 @@
 type: fssstack
-name: Simplcode
+name: simplkode
 emoji: 👾
 description: "A coding agent orchestrator."
 githubRepository: mp-lb/simplcode
+# Still the slug from before the rename: ArcNet setup reads it, and the ArcNet
+# project (GCP project, state bucket, release feed) keeps that name.
 projectSlug: simplcode
 packagePrefix: "@mp-lb"
 shadcnPreset: b1ZhP52ye

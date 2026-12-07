@@ -1,6 +1,6 @@
-import type { ServerProvider } from "@mp-lb/simplcode-contracts";
-import type { ProviderState } from "@mp-lb/simplcode-integration-core";
-import type { ProviderId } from "@mp-lb/simplcode-sessions";
+import type { ServerProvider } from "@mp-lb/simplkode-contracts";
+import type { ProviderState } from "@mp-lb/simplkode-integration-core";
+import type { ProviderId } from "@mp-lb/simplkode-sessions";
 import { toInstanceId } from "../translate/providerIds.ts";
 import { toProviderState } from "../translate/toProviderState.ts";
 

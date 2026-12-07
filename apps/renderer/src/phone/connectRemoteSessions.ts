@@ -1,7 +1,7 @@
 import {
   type openStreams,
   remoteWebSocketConstructor,
-} from "@mp-lb/simplcode-remote-protocol"
+} from "@mp-lb/simplkode-remote-protocol"
 import * as Effect from "effect/Effect"
 import { openSessionsConnection } from "../server/openSessionsConnection"
 import type { SessionsConnection } from "../server/SessionsConnection"

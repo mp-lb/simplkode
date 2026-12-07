@@ -1,5 +1,5 @@
-import type { SessionStatus } from "@mp-lb/simplcode-sessions";
-import { isWorkActive, type Subagent } from "@mp-lb/simplcode-contracts";
+import type { SessionStatus } from "@mp-lb/simplkode-sessions";
+import { isWorkActive, type Subagent } from "@mp-lb/simplkode-contracts";
 
 /**
  * A harness's own subagent's session status, from its parent's record of the

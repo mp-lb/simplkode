@@ -1,5 +1,5 @@
-import type { ServerProvider } from "@mp-lb/simplcode-contracts";
-import type { ProviderState } from "@mp-lb/simplcode-integration-core";
+import type { ServerProvider } from "@mp-lb/simplkode-contracts";
+import type { ProviderState } from "@mp-lb/simplkode-integration-core";
 import { isProviderReady } from "./isProviderReady.ts";
 
 /** How the integration center sees one of the engine's providers. */

@@ -2,7 +2,7 @@ import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import {
   AbsolutePath,
   Agent,
@@ -13,11 +13,11 @@ import {
   SessionMessage,
   Skill,
 } from "@opencode/client/effect";
-import type { ProviderThread } from "@mp-lb/simplcode-contracts";
+import type { ProviderThread } from "@mp-lb/simplkode-contracts";
 import {
   providerMessageTextWithAttachmentPaths,
-} from "@mp-lb/simplcode-provider-core/server/attachmentPrompt";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+} from "@mp-lb/simplkode-provider-core/server/attachmentPrompt";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import { OPENCODE_PROVIDER } from "../../../adapter.ts";
 import { malformedModel, sameModel } from "../models.ts";
 import { ref, sessionIdOf } from "../fields.ts";

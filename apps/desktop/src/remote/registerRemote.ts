@@ -1,5 +1,5 @@
-import { simplcodeAdapter, startBridge } from "@mp-lb/simplcode-remote-bridge";
-import type { RemoteState } from "@mp-lb/simplcode-core";
+import { simplkodeAdapter, startBridge } from "@mp-lb/simplkode-remote-bridge";
+import type { RemoteState } from "@mp-lb/simplkode-core";
 import { app, ipcMain } from "electron";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -65,7 +65,7 @@ export const registerRemote = async (input: {
       bridge = startBridge({
         relayUrl: input.relayUrl,
         token: input.account.accessToken,
-        adapter: simplcodeAdapter({
+        adapter: simplkodeAdapter({
           httpBaseUrl: input.server.httpBaseUrl,
           bearerToken: () => input.server.bearerToken,
           appVersion: app.getVersion(),

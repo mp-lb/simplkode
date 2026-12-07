@@ -1,4 +1,4 @@
-import type { ProviderInstanceId } from "@mp-lb/simplcode-contracts";
+import type { ProviderInstanceId } from "@mp-lb/simplkode-contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -27,7 +27,7 @@ export class ProviderInstallationGate extends Context.Service<
       effect: Effect.Effect<A, E, R>,
     ) => Effect.Effect<A, E, R>;
   }
->()("simplcode/provider/ProviderInstallationGate") {}
+>()("simplkode/provider/ProviderInstallationGate") {}
 
 export const layer = Layer.sync(ProviderInstallationGate, () => {
   // Instances are few and configured, so their gates are kept for the server's lifetime.

@@ -5,7 +5,7 @@ import {
   type DomainEvent,
   type ThreadId,
   type TurnItem,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import { EventSink } from "../../engine/storage/EventSink.ts";

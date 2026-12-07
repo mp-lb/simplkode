@@ -5,14 +5,14 @@ import {
   type NodeId,
   type RunId,
   type ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import {
   delegatedTaskAwaitsWork,
   delegatedTaskResultRun,
   delegatedTaskRuns,
   runOutcome,
 } from "../recovery/RestartBackgroundNote.ts";
-import { delegatedTaskProgress } from "@mp-lb/simplcode-provider-core/server/subagentProjection";
+import { delegatedTaskProgress } from "@mp-lb/simplkode-provider-core/server/subagentProjection";
 import { OrchestratorProjectionError } from "../commands/OrchestratorErrors.ts";
 import { isLiveRun } from "../runs/runHelpers.ts";
 import { delegatedTaskTerminalStatus } from "./delegatedTaskHelpers.ts";

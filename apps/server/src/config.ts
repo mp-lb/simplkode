@@ -8,19 +8,19 @@ import * as Path from "effect/Path";
 import type * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 
-import type { OtlpEndpointSource } from "@mp-lb/simplcode-contracts";
+import type { OtlpEndpointSource } from "@mp-lb/simplkode-contracts";
 import { sweepStalePendingAttachments } from "./attachmentStore.ts";
 import { markNoCopyOnWrite } from "./noCopyOnWrite.ts";
-import { DEFAULT_SIGNAL_EXPORT, type SignalExport } from "@mp-lb/simplcode-shared/observability";
-import * as OtelEnvironment from "@mp-lb/simplcode-shared/otelEnvironment";
-import { type ReleaseChannel } from "@mp-lb/simplcode-shared/releaseResource";
+import { DEFAULT_SIGNAL_EXPORT, type SignalExport } from "@mp-lb/simplkode-shared/observability";
+import * as OtelEnvironment from "@mp-lb/simplkode-shared/otelEnvironment";
+import { type ReleaseChannel } from "@mp-lb/simplkode-shared/releaseResource";
 
 // Official release workflows set this telemetry channel; other builds report dev.
-// Unlike __SIMPLCODE_BUILD_CHANNEL__, this is not the sign-in page's latest/nightly channel.
-declare const __SIMPLCODE_TELEMETRY_CHANNEL__: ReleaseChannel | undefined;
+// Unlike __SIMPLKODE_BUILD_CHANNEL__, this is not the sign-in page's latest/nightly channel.
+declare const __SIMPLKODE_TELEMETRY_CHANNEL__: ReleaseChannel | undefined;
 
 export const DEFAULT_PORT = 3773;
-/** Simplcode's server only listens locally. */
+/** simplkode's server only listens locally. */
 export const LISTEN_HOST = "127.0.0.1";
 
 export const RuntimeMode = Schema.Literals(["web", "desktop"]);
@@ -31,9 +31,9 @@ export type StartupPresentation = typeof StartupPresentation.Type;
 
 interface ServerDerivedPaths {
   readonly stateDir: string;
-  /** Simplcode: the folder holding the person's chats and the engine's database. */
+  /** simplkode: the folder holding the person's chats and the engine's database. */
   readonly dataDir: string;
-  /** Simplcode: one folder per chat, `chats/<provider>/<session id>/`. */
+  /** simplkode: one folder per chat, `chats/<provider>/<session id>/`. */
   readonly chatsDir: string;
   readonly dbPath: string;
   readonly keybindingsConfigPath: string;
@@ -55,7 +55,7 @@ interface ServerDerivedPaths {
 
 interface DeriveServerPathsOptions {
   readonly baseDirIsExplicit?: boolean;
-  /** Simplcode: where chats and the database live; the state folder when absent. */
+  /** simplkode: where chats and the database live; the state folder when absent. */
   readonly dataDir?: string | undefined;
 }
 
@@ -95,7 +95,7 @@ export class ServerConfig extends Context.Service<
     readonly shellEnvironmentPrepared?: boolean | undefined;
     readonly logWebSocketEvents: boolean;
   }
->()("simplcode/config/ServerConfig") {
+>()("simplkode/config/ServerConfig") {
   static readonly layerTest = (
     cwd: string,
     baseDirOrPrefix: string | { readonly prefix: string },
@@ -112,7 +112,7 @@ export const deriveServerPaths = Effect.fn(function* (
     baseDir,
     devUrl !== undefined && !options.baseDirIsExplicit ? "dev" : "userdata",
   );
-  // Simplcode: chats and the database live in the data folder (~/Documents/Simplcode for the
+  // simplkode: chats and the database live in the data folder (~/Documents/simplkode for the
   // desktop app). Uploads not yet sent sit beside the chats; a chat's own attachments live in
   // its folder (see attachmentPaths.ts).
   const dataDir = options.dataDir ?? stateDir;

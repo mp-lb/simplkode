@@ -1,5 +1,5 @@
 import * as Effect from "effect/Effect";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { RunExecutionServiceStartRootRunInput } from "../RunExecutionService.ts";
 
 /** The session call that starts the run's provider turn: a resume, a compaction or a new turn. */

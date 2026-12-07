@@ -46,7 +46,7 @@ export function UpdatesDialog() {
         <DialogHeader>
           <DialogTitle>Updates</DialogTitle>
           <DialogDescription>
-            Simplcode {appVersion || "(unknown version)"}
+            simplkode {appVersion || "(unknown version)"}
           </DialogDescription>
         </DialogHeader>
         <p className="text-sm">
@@ -92,7 +92,7 @@ const describeStatus = (status: UpdaterStatus | null) => {
     case "available":
       return `Version ${status.version} is available.`
     case "up-to-date":
-      return "Simplcode is up to date."
+      return "simplkode is up to date."
     case "downloading":
       return `Downloading update (${clampPercent(status.percent)}%)…`
     case "ready":

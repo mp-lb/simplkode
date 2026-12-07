@@ -1,4 +1,4 @@
-import type { FeedState, SessionId } from "@mp-lb/simplcode-sessions"
+import type { FeedState, SessionId } from "@mp-lb/simplkode-sessions"
 
 /** A session's feed state, and how many earlier history pages it was read with. */
 export type FeedWindow = {

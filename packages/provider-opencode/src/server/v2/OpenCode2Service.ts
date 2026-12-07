@@ -1,7 +1,7 @@
 import { Service } from "@opencode/client/effect/service";
-import { AgentScope } from "@mp-lb/simplcode-shared/AgentScope";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
-import { resolveCommandPath, resolveSpawnCommand } from "@mp-lb/simplcode-shared/shell";
+import { AgentScope } from "@mp-lb/simplkode-shared/AgentScope";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
+import { resolveCommandPath, resolveSpawnCommand } from "@mp-lb/simplkode-shared/shell";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
@@ -64,7 +64,7 @@ export const replaceOutdatedService = Effect.fn("OpenCode2Service.replaceOutdate
     // Configured variables below can change PATH, which a bare name would then resolve against.
     const executable = yield* resolveCommandPath(input.binaryPath, { env: input.environment });
     if (executable === null) return;
-    // A scope of its own keeps the service alive when Simplcode's systemd unit stops.
+    // A scope of its own keeps the service alive when simplkode's systemd unit stops.
     const launch = yield* (yield* AgentScope).wrap({
       command: executable,
       args: ["serve", "--service"],

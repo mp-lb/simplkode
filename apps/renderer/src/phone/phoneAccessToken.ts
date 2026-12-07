@@ -1,4 +1,4 @@
-import { AccountRejectedError, freshTokens } from "@mp-lb/simplcode-account"
+import { AccountRejectedError, freshTokens } from "@mp-lb/simplkode-account"
 import { phoneAccountConfig } from "./phoneAccountConfig"
 import { storedTokens } from "./storedTokens"
 

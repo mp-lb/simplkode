@@ -1,4 +1,4 @@
-import type { GitRepoStatus } from "@mp-lb/simplcode-app"
+import type { GitRepoStatus } from "@mp-lb/simplkode-app"
 
 /** What a repo's row does: commit its changes, else sync it, or publish a branch with no upstream. */
 export type RowAction = "commit" | "sync" | "publish"

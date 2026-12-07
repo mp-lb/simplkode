@@ -2,7 +2,7 @@ import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import { addClaudeLedgerUsage, normalizeClaudeTurnTokenUsage } from "../../ClaudeTurnTokenUsage.ts";
 import type { SDKMessage, SDKResultMessage } from "@anthropic-ai/claude-agent-sdk";
 import type {
@@ -11,11 +11,11 @@ import type {
   ProviderFailure,
   ProviderThread,
   ProviderTurn,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import {
   makeProviderFailure,
   makeProviderRetryTurnItem,
-} from "@mp-lb/simplcode-provider-core/server/failure";
+} from "@mp-lb/simplkode-provider-core/server/failure";
 import { type ClaudeAgentSdkQueryRunnerError, claudeProcessExitFailure } from "../errors.ts";
 import { CLAUDE_PROVIDER } from "../constants.ts";
 import type { ActiveClaudeTurnContext, ClaudeLiveQueryContext } from "../sessionState.ts";

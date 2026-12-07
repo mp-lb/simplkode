@@ -1,8 +1,8 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
-import { CommandId, type RunId, type ThreadId } from "@mp-lb/simplcode-contracts";
-import { latestExecutedRun } from "@mp-lb/simplcode-shared/engineThreadError";
+import { CommandId, type RunId, type ThreadId } from "@mp-lb/simplkode-contracts";
+import { latestExecutedRun } from "@mp-lb/simplkode-shared/engineThreadError";
 import { isActiveRun } from "../commands/CommandPolicy.ts";
 import { continuationStartRetryDelayMs } from "../recovery/RestartBackgroundNote.ts";
 import { OrchestratorDispatchError } from "../commands/OrchestratorErrors.ts";

@@ -1,5 +1,5 @@
-import { RuntimeRequestId } from "@mp-lb/simplcode-contracts"
-import type { PendingRequest } from "@mp-lb/simplcode-sessions"
+import { RuntimeRequestId } from "@mp-lb/simplkode-contracts"
+import type { PendingRequest } from "@mp-lb/simplkode-sessions"
 
 /** The approvals the session waits on, by the engine's request ids. */
 export function toPendingApprovalRequestIds(

@@ -1,6 +1,6 @@
 import * as Schema from "effect/Schema";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import { ProviderGoal } from "@mp-lb/simplcode-contracts";
+import { ProviderGoal } from "@mp-lb/simplkode-contracts";
 import { textFromClaudeContent } from "./messages.ts";
 
 // In SDK mode, /goal appears only in transcripts: command output names it and Stop hooks report unmet checks.

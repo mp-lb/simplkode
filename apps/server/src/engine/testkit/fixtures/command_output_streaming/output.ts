@@ -1,6 +1,6 @@
 import { assert } from "@effect/vitest";
-import type { ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
-import { normalizeTerminalOutput, terminalOutputPlainText } from "@mp-lb/simplcode-shared/terminalOutput";
+import type { ProviderReplayTranscript } from "@mp-lb/simplkode-contracts";
+import { normalizeTerminalOutput, terminalOutputPlainText } from "@mp-lb/simplkode-shared/terminalOutput";
 
 import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import {

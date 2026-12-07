@@ -1,4 +1,4 @@
-import type { SecretRequestStatus } from "@mp-lb/simplcode-contracts";
+import type { SecretRequestStatus } from "@mp-lb/simplkode-contracts";
 
 const outcomes: Record<SecretRequestStatus, string> = {
   pending: "waiting for an answer",

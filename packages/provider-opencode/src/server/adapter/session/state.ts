@@ -5,8 +5,8 @@ import * as Effect from "effect/Effect";
 import * as Queue from "effect/Queue";
 import * as Semaphore from "effect/Semaphore";
 import type * as OpenCodeRuntime from "../../OpenCodeRuntime.ts";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import type { ProviderFailure, ProviderSession } from "@mp-lb/simplcode-contracts";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import type { ProviderFailure, ProviderSession } from "@mp-lb/simplkode-contracts";
 import { OPENCODE_PROVIDER } from "../constants.ts";
 import { OpenCodeProviderCapabilities } from "../capabilities.ts";
 import type {

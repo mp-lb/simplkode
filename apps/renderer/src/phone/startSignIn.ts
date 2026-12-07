@@ -1,4 +1,4 @@
-import { authorizeUrl, newPkce, newState } from "@mp-lb/simplcode-account"
+import { authorizeUrl, newPkce, newState } from "@mp-lb/simplkode-account"
 import { pendingSignInKey } from "./pendingSignInKey"
 import { phoneAccountConfig } from "./phoneAccountConfig"
 import { phoneRedirectUri } from "./phoneRedirectUri"

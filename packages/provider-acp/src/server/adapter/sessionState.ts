@@ -1,8 +1,8 @@
 import type * as DateTime from "effect/DateTime";
 import type * as Deferred from "effect/Deferred";
 import type * as Fiber from "effect/Fiber";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type {
   ConversationMessage,
   PlanArtifact,
@@ -11,7 +11,7 @@ import type {
   ProviderThreadNativeMetadata,
   ProviderTurn,
   ThreadTokenUsageSnapshot,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { AcpToolCallState } from "../runtimeModel.ts";
 import type { ActiveAcpSubagent } from "./subagents.ts";
 

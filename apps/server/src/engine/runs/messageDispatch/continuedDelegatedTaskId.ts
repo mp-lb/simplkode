@@ -1,4 +1,4 @@
-import type { ThreadProjection } from "@mp-lb/simplcode-contracts";
+import type { ThreadProjection } from "@mp-lb/simplkode-contracts";
 import { isActiveRun } from "../../commands/CommandPolicy.ts";
 import type { MessageDispatchCommand } from "./types.ts";
 

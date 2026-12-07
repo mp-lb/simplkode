@@ -3,26 +3,26 @@
 // tools, subagents, approvals, results, tasks), adapterContext.ts what every session shares, and
 // adapter/session/ the factories openSession chains to build one session, each from what the
 // earlier ones made.
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import type * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as ProviderInstallationGate from "@mp-lb/simplcode-provider-core/server/ProviderInstallationGate";
-import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
-import type * as McpProviderSessions from "@mp-lb/simplcode-provider-core/server/McpProviderSessions";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import * as ProviderContinuationRequests from "@mp-lb/simplcode-provider-core/server/ProviderContinuationRequests";
-import { ClaudeSettings } from "@mp-lb/simplcode-contracts";
+import * as ProviderInstallationGate from "@mp-lb/simplkode-provider-core/server/ProviderInstallationGate";
+import * as ProviderHost from "@mp-lb/simplkode-provider-core/server/ProviderHost";
+import type * as McpProviderSessions from "@mp-lb/simplkode-provider-core/server/McpProviderSessions";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import * as ProviderContinuationRequests from "@mp-lb/simplkode-provider-core/server/ProviderContinuationRequests";
+import { ClaudeSettings } from "@mp-lb/simplkode-contracts";
 import { resolveClaudeSdkExecutablePath } from "./ClaudeExecutable.ts";
-import { expandHomePath } from "@mp-lb/simplcode-provider-core/server/pathExpansion";
+import { expandHomePath } from "@mp-lb/simplkode-provider-core/server/pathExpansion";
 import { makeClaudeEnvironment, mergeClaudeProcessEnvironment } from "./ClaudeHome.ts";
 import {
   turnScopedSelectionTransition,
-} from "@mp-lb/simplcode-provider-core/server/selectionTransition";
-import type { ProviderDriverCreateInput } from "@mp-lb/simplcode-provider-core/server/driver";
+} from "@mp-lb/simplkode-provider-core/server/selectionTransition";
+import type { ProviderDriverCreateInput } from "@mp-lb/simplkode-provider-core/server/driver";
 import { ClaudeAgentSdkQueryRunner } from "./adapter/queryTypes.ts";
 import { CLAUDE_PROVIDER } from "./adapter/constants.ts";
 import { ClaudeProviderCapabilities } from "./adapter/capabilities.ts";

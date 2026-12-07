@@ -12,7 +12,7 @@ export const waitForServer = async (
   while (Date.now() < deadline && !signal?.aborted) {
     try {
       const response = await fetch(
-        `${httpBaseUrl}/.well-known/simplcode/environment`,
+        `${httpBaseUrl}/.well-known/simplkode/environment`,
         { signal },
       );
 

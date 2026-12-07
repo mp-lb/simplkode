@@ -1,5 +1,5 @@
-import type { GitRepoStatus } from "@mp-lb/simplcode-app";
-import { readStatus } from "@mp-lb/simplcode-git";
+import type { GitRepoStatus } from "@mp-lb/simplkode-app";
+import { readStatus } from "@mp-lb/simplkode-git";
 import * as Effect from "effect/Effect";
 import type { GitPlace } from "./GitPlace.ts";
 

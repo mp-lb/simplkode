@@ -14,7 +14,7 @@ import type {
   ProviderInstanceId,
   RunId,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { isUndeliveredMailboxSteer } from "./NotificationMailbox.ts";
 import { hasLiveRun } from "../runs/runHelpers.ts";
 import {

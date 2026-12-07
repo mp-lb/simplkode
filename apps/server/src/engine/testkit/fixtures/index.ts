@@ -1,4 +1,4 @@
-import { ProviderDriverKind } from "@mp-lb/simplcode-contracts";
+import { ProviderDriverKind } from "@mp-lb/simplkode-contracts";
 
 import { claudeBackgroundSubagentAfterRootInput } from "./claude_background_subagent_after_root/input.ts";
 import { assertClaudeBackgroundSubagentAfterRootOutput } from "./claude_background_subagent_after_root/output.ts";

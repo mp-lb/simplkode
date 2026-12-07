@@ -1,4 +1,4 @@
-import type { ThreadId } from "@mp-lb/simplcode-contracts";
+import type { ThreadId } from "@mp-lb/simplkode-contracts";
 import * as Context from "effect/Context";
 import type * as Effect from "effect/Effect";
 

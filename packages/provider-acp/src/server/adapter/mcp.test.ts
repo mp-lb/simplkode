@@ -2,8 +2,8 @@ import {
   EnvironmentId,
   ProviderInstanceId,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+} from "@mp-lb/simplkode-contracts";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 import { describe, expect, it } from "vitest";
 import { makeToolCallState } from "../runtimeModel/toolCalls.ts";
 import {
@@ -16,7 +16,7 @@ describe("acpOrchestrationMcpServers", () => {
     expect(acpOrchestrationMcpServers(undefined)).toEqual([]);
   });
 
-  it("builds an HTTP MCP server entry for Simplcode's tool server", () => {
+  it("builds an HTTP MCP server entry for simplkode's tool server", () => {
     expect(
       acpOrchestrationMcpServers({
         environmentId: EnvironmentId.make("env-1"),
@@ -30,7 +30,7 @@ describe("acpOrchestrationMcpServers", () => {
     ).toEqual([
       {
         type: "http",
-        name: "simplcode",
+        name: "simplkode",
         url: "http://127.0.0.1:43126/mcp",
         headers: [{ name: "Authorization", value: "Bearer secret-token" }],
       },
@@ -47,13 +47,13 @@ describe("isOrchestrationMcpPermissionRequest", () => {
     options: [{ optionId: "allow-once", name: "Allow", kind: "allow_once" }],
   });
 
-  it("matches Antigravity's proxied MCP tool calls for Simplcode", () => {
+  it("matches Antigravity's proxied MCP tool calls for simplkode", () => {
     const request = permissionRequest({
       toolCallId: "call-1",
       title: "MCP Tool create_draft",
       kind: "execute",
       rawInput: {
-        ServerName: "simplcode",
+        ServerName: "simplkode",
         ToolName: "create_draft",
         Arguments: { prompt: "Write tests" },
       },
@@ -61,10 +61,10 @@ describe("isOrchestrationMcpPermissionRequest", () => {
     expect(isOrchestrationMcpPermissionRequest(request, undefined)).toBe(true);
   });
 
-  it("matches direct MCP metadata and tracked calls for Simplcode", () => {
+  it("matches direct MCP metadata and tracked calls for simplkode", () => {
     const tracked = makeToolCallState({
       toolCallId: "call-2",
-      title: "mcp__simplcode__create_draft",
+      title: "mcp__simplkode__create_draft",
       kind: "other",
     });
     const request = permissionRequest({ toolCallId: "call-2" });

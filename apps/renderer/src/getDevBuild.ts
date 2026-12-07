@@ -1,4 +1,4 @@
-import type { DevBuildInfo } from "@mp-lb/simplcode-core"
+import type { DevBuildInfo } from "@mp-lb/simplkode-core"
 import { getDesktop } from "./getDesktop"
 
 /** The dev build identity, or undefined in a release or a plain browser. */

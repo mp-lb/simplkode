@@ -1,6 +1,6 @@
 import * as Effect from "effect/Effect";
-import type { ProviderThread } from "@mp-lb/simplcode-contracts";
-import { modelSelectionsEqual } from "@mp-lb/simplcode-shared/model";
+import type { ProviderThread } from "@mp-lb/simplkode-contracts";
+import { modelSelectionsEqual } from "@mp-lb/simplkode-shared/model";
 import { contextBoundaryOrdinal } from "../../providerSessions/contextBoundary.ts";
 import { OrchestratorDispatchError } from "../../commands/OrchestratorErrors.ts";
 import { followsCurrentConversation } from "../queueHelpers.ts";

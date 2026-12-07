@@ -1,8 +1,8 @@
-import { TextGenerationError } from "@mp-lb/simplcode-contracts";
+import { TextGenerationError } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
-import * as TextGenerationOperations from "@mp-lb/simplcode-provider-core/server/textGenerationOperations";
-import type { ProviderTextGeneration } from "@mp-lb/simplcode-provider-core/server/textGeneration";
+import * as TextGenerationOperations from "@mp-lb/simplkode-provider-core/server/textGenerationOperations";
+import type { ProviderTextGeneration } from "@mp-lb/simplkode-provider-core/server/textGeneration";
 import type { ModelApi } from "../api/ModelApi.ts";
 import type { ApiKeyStore } from "./apiKeyStore.ts";
 import { collectAnswer } from "./collectAnswer.ts";

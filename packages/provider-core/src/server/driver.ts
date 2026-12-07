@@ -1,4 +1,4 @@
-// Modified from T3 Code: this file is the root of Simplcode's provider contract. Every provider
+// Modified from T3 Code: this file is the root of simplkode's provider contract. Every provider
 // package exports one ProviderDriver; the server registers it and talks to its instances only
 // through the types below. See docs/internals/providers/README.md.
 //
@@ -22,7 +22,7 @@ import type {
   ProviderRuntimeModeLimit,
   ServerProvider,
   ServerProviderWorkspaceSnapshot,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type * as Effect from "effect/Effect";
 import type * as Schema from "effect/Schema";
 import type * as Scope from "effect/Scope";

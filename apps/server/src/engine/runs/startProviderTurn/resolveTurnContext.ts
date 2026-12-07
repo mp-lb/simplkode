@@ -1,6 +1,6 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { makeHandoffContextForThread } from "./handoffContextForThread.ts";
 import type { LoadedProviderThread } from "./loadedProviderThread.ts";
 import type { makePrepareRetryHandoff } from "./prepareRetryHandoff.ts";

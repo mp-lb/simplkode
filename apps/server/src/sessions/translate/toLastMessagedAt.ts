@@ -1,7 +1,7 @@
 import {
   idleCompactionOf,
   type ConversationMessage,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 
 /**

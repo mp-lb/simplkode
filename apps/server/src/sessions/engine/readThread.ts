@@ -1,4 +1,4 @@
-import type { ThreadId } from "@mp-lb/simplcode-contracts";
+import type { ThreadId } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import { buildBoundedThreadProjection } from "../../engine/readModels/threadHistoryPaging.ts";
 import * as ThreadManagementService from "../../engine/threads/ThreadManagementService.ts";

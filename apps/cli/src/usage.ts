@@ -1,7 +1,7 @@
 /** The CLI's help text. */
-export const usage = `Usage: simplcode <command> [options]
+export const usage = `Usage: simplkode <command> [options]
 
-Talks to the running Simplcode app.
+Talks to the running simplkode app.
 
 Commands:
   repos export [--output <file>]             Write every repo as JSON (stdout by default)
@@ -11,7 +11,7 @@ Import adds missing repos and updates changed fields. It only deletes repos
 the file lacks with --prune. --dry-run lists the changes without making them.
 
 Options:
-  --dev           Use the dev build's app (Simplcode Dev)
+  --dev           Use the dev build's app (simplkode dev)
   --home <dir>    Use the server whose home is <dir> (its userdata folder holds its state)
   -h, --help      Show this help
 `;

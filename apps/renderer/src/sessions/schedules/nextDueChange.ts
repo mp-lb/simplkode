@@ -1,4 +1,4 @@
-import type { Draft } from "@mp-lb/simplcode-app"
+import type { Draft } from "@mp-lb/simplkode-app"
 import { dueAt } from "./dueAt"
 
 /** When the next scheduled draft comes due after `now`, or null when none will. */

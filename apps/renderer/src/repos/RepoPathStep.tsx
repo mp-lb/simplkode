@@ -1,4 +1,4 @@
-import type { InspectedRepoPath } from "@mp-lb/simplcode-app"
+import type { InspectedRepoPath } from "@mp-lb/simplkode-app"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { DialogFooter } from "@/components/ui/dialog"
@@ -9,7 +9,7 @@ import { useRepoActions } from "./useRepoActions"
 
 /**
  * Adding a repo starts with its folder: once a path is given, the folder is
- * inspected (its `.simplcode/config.yaml`, else its checkout) and
+ * inspected (its `.simplkode/config.yaml`, else its checkout) and
  * `onInspected` gets what it found, to fill in the rest of the form.
  */
 export function RepoPathStep({
@@ -61,7 +61,7 @@ export function RepoPathStep({
         id="repo-local-path"
         label="Local path"
         placeholder={defaultLocalPath(reposFolder, "my-app") || "~/Work/my-app"}
-        hint="The repo's folder on this machine. Settings in its .simplcode/config.yaml are filled in for you."
+        hint="The repo's folder on this machine. Settings in its .simplkode/config.yaml are filled in for you."
         autoFocus
         value={path}
         problem={problem}

@@ -6,13 +6,13 @@ import {
   secretSetting,
   SettingsSecretValue,
   TrimmedString,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
 export const OpenCodeSettings = makeProviderSettingsSchema(
   {
-    // Simplcode: on by default; it has no settings screen to turn it on.
+    // simplkode: on by default; it has no settings screen to turn it on.
     enabled: Schema.Boolean.pipe(
       Schema.withDecodingDefault(Effect.succeed(true)),
       Schema.annotateKey({ providerSettingsForm: { hidden: true } }),
@@ -31,7 +31,7 @@ export const OpenCodeSettings = makeProviderSettingsSchema(
       Schema.withDecodingDefault(Effect.succeed("")),
       Schema.annotateKey({
         title: "Server URL",
-        description: "Leave blank to let Simplcode spawn the server when needed.",
+        description: "Leave blank to let simplkode spawn the server when needed.",
         providerSettingsForm: {
           placeholder: "http://127.0.0.1:4096",
           clearWhenEmpty: "omit",

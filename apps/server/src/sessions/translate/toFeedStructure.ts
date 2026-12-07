@@ -1,4 +1,4 @@
-import type { FeedState } from "@mp-lb/simplcode-sessions";
+import type { FeedState } from "@mp-lb/simplkode-sessions";
 
 /** The parts of a feed sent whole in a `structure` event. */
 export const toFeedStructure = ({

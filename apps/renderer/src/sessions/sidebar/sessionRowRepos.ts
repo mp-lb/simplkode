@@ -1,4 +1,4 @@
-import type { Repo, RepoId, SessionLabels } from "@mp-lb/simplcode-app"
+import type { Repo, RepoId, SessionLabels } from "@mp-lb/simplkode-app"
 import { sortRepos } from "../../ordering/sortRepos"
 import type { RowRepo } from "./RowRepo"
 

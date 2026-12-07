@@ -39,7 +39,7 @@ export function buildOrganizerPrompt(context: OrganizerContext): string {
     ),
   ];
 
-  return `You are the organizer in Simplcode, an app where a developer runs many AI coding agents at once. They're writing the first message for a new agent, and you set it up so it's easy to find in a long list and starts in the right place. You run again each time they pause typing, so answer for the message as it is now.
+  return `You are the organizer in simplkode, an app where a developer runs many AI coding agents at once. They're writing the first message for a new agent, and you set it up so it's easy to find in a long list and starts in the right place. You run again each time they pause typing, so answer for the message as it is now.
 
 What you pick:
 - label: the agent's name in the list, at most 40 characters. Name what the agent is for, not how it should work. It must differ from every recent agent's label. Leave it empty if the message doesn't say what the agent is for yet.

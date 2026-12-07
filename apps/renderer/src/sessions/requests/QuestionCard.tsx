@@ -1,4 +1,4 @@
-import type { QuestionRequest } from "@mp-lb/simplcode-sessions"
+import type { QuestionRequest } from "@mp-lb/simplkode-sessions"
 import { MessageCircleQuestion } from "lucide-react"
 import { useRef, useState } from "react"
 import { Button } from "@/components/ui/button"

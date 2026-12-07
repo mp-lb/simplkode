@@ -1,5 +1,5 @@
-import { RuntimeRequestId } from "@mp-lb/simplcode-contracts"
-import type { FeedState, PendingRequest } from "@mp-lb/simplcode-sessions"
+import { RuntimeRequestId } from "@mp-lb/simplkode-contracts"
+import type { FeedState, PendingRequest } from "@mp-lb/simplkode-sessions"
 import * as DateTime from "effect/DateTime"
 import type { PendingApproval } from "../session-logic"
 

@@ -1,6 +1,6 @@
-import * as ProviderProcesses from "@mp-lb/simplcode-provider-core/server/ProviderProcesses";
-import * as SpawnWorker from "@mp-lb/simplcode-provider-core/server/SpawnWorker";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+import * as ProviderProcesses from "@mp-lb/simplkode-provider-core/server/ProviderProcesses";
+import * as SpawnWorker from "@mp-lb/simplkode-provider-core/server/SpawnWorker";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 import * as Cause from "effect/Cause";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
@@ -11,8 +11,8 @@ import * as Path from "effect/Path";
 import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as ProcessRunner from "@mp-lb/simplcode-provider-core/server/processRunner";
-import * as ProviderEventLoggers from "@mp-lb/simplcode-provider-core/server/ProviderEventLoggers";
+import * as ProcessRunner from "@mp-lb/simplkode-provider-core/server/processRunner";
+import * as ProviderEventLoggers from "@mp-lb/simplkode-provider-core/server/ProviderEventLoggers";
 import { field, text } from "./unknownField.ts";
 import {
   getSubagentMessages,
@@ -21,8 +21,8 @@ import {
   type SpawnedProcess as ClaudeSpawnedProcess,
   type SpawnOptions as ClaudeSpawnOptions,
 } from "@anthropic-ai/claude-agent-sdk";
-import { AgentScope } from "@mp-lb/simplcode-shared/AgentScope";
-import { providerProcessExitGuidance } from "@mp-lb/simplcode-provider-core/server/failure";
+import { AgentScope } from "@mp-lb/simplkode-shared/AgentScope";
+import { providerProcessExitGuidance } from "@mp-lb/simplkode-provider-core/server/failure";
 import {
   type ClaudeAgentSdkQueryOpenInput,
   ClaudeAgentSdkQueryRunner,
@@ -73,7 +73,7 @@ import {
 
 const CLAUDE_CAN_USE_TOOL_SHADOWED_WARNING = "CLAUDE_SDK_CAN_USE_TOOL_SHADOWED";
 
-// query() warns when canUseTool meets bypassPermissions or bare allowedTools. Simplcode installs
+// query() warns when canUseTool meets bypassPermissions or bare allowedTools. simplkode installs
 // canUseTool in every mode on purpose (AskUserQuestion, ask rules), so it is per-session noise.
 function withoutClaudeCanUseToolShadowedWarning<A>(run: () => A): A {
   const emitWarning = process.emitWarning;

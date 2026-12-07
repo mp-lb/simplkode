@@ -1,4 +1,4 @@
-import type { SessionId, Transcript } from "@mp-lb/simplcode-sessions"
+import type { SessionId, Transcript } from "@mp-lb/simplkode-sessions"
 import type { ComposerHandle } from "../composer/ComposerHandle"
 
 /**

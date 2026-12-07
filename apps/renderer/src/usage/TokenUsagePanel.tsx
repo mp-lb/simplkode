@@ -1,4 +1,4 @@
-import type { TokenUsage } from "@mp-lb/simplcode-sessions"
+import type { TokenUsage } from "@mp-lb/simplkode-sessions"
 import { formatTokens } from "./formatTokens"
 
 const periods = [

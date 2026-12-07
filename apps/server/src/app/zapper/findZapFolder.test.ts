@@ -14,7 +14,7 @@ afterEach(async () => {
 });
 
 const makeTempDir = async () => {
-  const folder = await mkdtemp(join(tmpdir(), "simplcode-zap-"));
+  const folder = await mkdtemp(join(tmpdir(), "simplkode-zap-"));
   folders.push(folder);
   return folder;
 };

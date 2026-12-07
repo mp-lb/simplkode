@@ -1,5 +1,5 @@
-import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
-import { ProviderCredentialError } from "@mp-lb/simplcode-provider-core/server/errors";
+import * as ProviderHost from "@mp-lb/simplkode-provider-core/server/ProviderHost";
+import { ProviderCredentialError } from "@mp-lb/simplkode-provider-core/server/errors";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -46,7 +46,7 @@ export const layer = Layer.effect(
         baseDir: config.baseDir,
         stateDir: config.stateDir,
         providerStatusCacheDir: config.providerStatusCacheDir,
-        // Simplcode: sent attachments live in their chat's folder, so agents may read the chats.
+        // simplkode: sent attachments live in their chat's folder, so agents may read the chats.
         attachmentsDir: config.chatsDir,
       },
       settings: {

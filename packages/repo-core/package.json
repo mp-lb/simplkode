@@ -1,5 +1,5 @@
 {
-  "name": "@mp-lb/simplcode-repo-core",
+  "name": "@mp-lb/simplkode-repo-core",
   "private": true,
   "version": "0.0.1",
   "type": "module",
@@ -13,7 +13,7 @@
     "typecheck": "effect-tsgo tsrs --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@mp-lb/simplcode-app": "workspace:*",
+    "@mp-lb/simplkode-app": "workspace:*",
     "effect": "4.1.5"
   }
 }

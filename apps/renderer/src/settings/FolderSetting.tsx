@@ -1,4 +1,4 @@
-import type { AppSettings } from "@mp-lb/simplcode-app"
+import type { AppSettings } from "@mp-lb/simplkode-app"
 import { useState } from "react"
 import { Input } from "@/components/ui/input"
 import { useAppSettings } from "../appSettings/useAppSettings"

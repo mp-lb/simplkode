@@ -1,4 +1,4 @@
-import type { GitRepoResult } from "@mp-lb/simplcode-app"
+import type { GitRepoResult } from "@mp-lb/simplkode-app"
 import { act, renderHook } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { useResultFlash } from "./useResultFlash"

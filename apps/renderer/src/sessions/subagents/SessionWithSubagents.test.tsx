@@ -1,11 +1,11 @@
-import type { AppClient } from "@mp-lb/simplcode-app"
+import type { AppClient } from "@mp-lb/simplkode-app"
 import {
   ProviderId,
   SessionId,
   type FeedState,
   type SessionsClient,
   type Transcript,
-} from "@mp-lb/simplcode-sessions"
+} from "@mp-lb/simplkode-sessions"
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import * as Effect from "effect/Effect"
 import * as Stream from "effect/Stream"

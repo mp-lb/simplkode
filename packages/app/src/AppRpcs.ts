@@ -1,4 +1,4 @@
-import { ModelChoice, SessionId } from "@mp-lb/simplcode-sessions";
+import { ModelChoice, SessionId } from "@mp-lb/simplkode-sessions";
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
 import * as Schema from "effect/Schema";
@@ -208,7 +208,7 @@ export const AppRpcs = RpcGroup.make(
     payload: { settings: AppSettings },
   }),
   /**
-   * Every repo with its settings in effect (its `.simplcode/config.yaml`
+   * Every repo with its settings in effect (its `.simplkode/config.yaml`
    * filling what the app leaves empty), re-sent whenever any changes or its
    * file is read again.
    */
@@ -217,7 +217,7 @@ export const AppRpcs = RpcGroup.make(
     stream: true,
   }),
   /**
-   * Reads every repo's `.simplcode/config.yaml` off disk again, re-sending
+   * Reads every repo's `.simplkode/config.yaml` off disk again, re-sending
    * `repos` with what changed.
    */
   Rpc.make("refreshRepos", {}),
@@ -279,7 +279,7 @@ export const AppRpcs = RpcGroup.make(
   }),
   /**
    * What the folder at `localPath` (as the user typed it, `~` allowed) would
-   * be added as: read from its `.simplcode/config.yaml`, else its checkout.
+   * be added as: read from its `.simplkode/config.yaml`, else its checkout.
    * Says why it can't be when it's missing, unrecognized or already a repo's.
    */
   Rpc.make("inspectRepoPath", {
@@ -288,7 +288,7 @@ export const AppRpcs = RpcGroup.make(
   }),
   /**
    * Writes a repo's settings (app overrides merged over any existing file) to
-   * `<repo>/.simplcode/config.yaml`, without committing, then clears the
+   * `<repo>/.simplkode/config.yaml`, without committing, then clears the
    * app's overrides, since the file now holds them.
    */
   Rpc.make("flushRepoConfig", {

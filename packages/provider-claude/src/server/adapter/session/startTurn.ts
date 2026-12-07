@@ -3,8 +3,8 @@ import * as Effect from "effect/Effect";
 import * as Path from "effect/Path";
 import * as Ref from "effect/Ref";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import { applyClaudePromptEffortPrefix } from "@mp-lb/simplcode-shared/model";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import { applyClaudePromptEffortPrefix } from "@mp-lb/simplkode-shared/model";
 import { compileClaudeModelSelection } from "../../claudeModelOptions.ts";
 import { permissionModeForClaudeRuntimePolicy } from "../runtimePolicy.ts";
 import {
@@ -326,7 +326,7 @@ export const makeClaudeSessionStartTurn = (
           }
           const nativeItemId = `bypass-policy-downgrade:${context.providerTurnId}`;
           const notice =
-            "Simplcode could not confirm Claude bypass permissions here, so Full access is running with approval checks.";
+            "simplkode could not confirm Claude bypass permissions here, so Full access is running with approval checks.";
           yield* emitProviderEvent({
             type: "turn_item.updated",
             driver: CLAUDE_PROVIDER,

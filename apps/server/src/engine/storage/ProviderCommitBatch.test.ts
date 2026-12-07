@@ -1,7 +1,7 @@
 import { assert, it } from "@effect/vitest";
-import { MessageId, ProviderDriverKind, ProviderTurnId, ThreadId } from "@mp-lb/simplcode-contracts";
-import * as KeyedLock from "@mp-lb/simplcode-shared/KeyedLock";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import { MessageId, ProviderDriverKind, ProviderTurnId, ThreadId } from "@mp-lb/simplkode-contracts";
+import * as KeyedLock from "@mp-lb/simplkode-shared/KeyedLock";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";

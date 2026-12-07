@@ -2,7 +2,7 @@ import {
   type Actor as OrchestrationV2Actor,
   type CreationSource as OrchestrationV2CreationSource,
   type IdleCompaction as OrchestrationV2IdleCompaction,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { msg } from "gt-i18n";
 
 // Modified from T3 Code: guest messages, scheduled tasks (and their legacy

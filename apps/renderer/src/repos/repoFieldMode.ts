@@ -1,8 +1,8 @@
-import type { RepoOverrideField } from "@mp-lb/simplcode-app"
+import type { RepoOverrideField } from "@mp-lb/simplkode-app"
 import type { repoFileValues } from "./repoFileValues"
 
 /**
- * How the repo form shows a field `.simplcode/config.yaml` can set:
+ * How the repo form shows a field `.simplkode/config.yaml` can set:
  * - `inherited`: read-only, showing the file's value, until overridden;
  * - `override`: editable, overriding the file's value, until reset;
  * - `own`: a plain field, the file having no value for it.

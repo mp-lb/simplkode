@@ -2,8 +2,8 @@ import {
   ZapperError,
   type RepoId,
   type ZapperAction,
-} from "@mp-lb/simplcode-app";
-import type { SessionId } from "@mp-lb/simplcode-sessions";
+} from "@mp-lb/simplkode-app";
+import type { SessionId } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import type { AppSettingsStore } from "../makeAppSettings.ts";
 import type { SessionLabelsStore } from "../makeSessionLabels.ts";

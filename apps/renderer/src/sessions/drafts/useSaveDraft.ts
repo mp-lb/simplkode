@@ -1,4 +1,4 @@
-import type { DraftContent } from "@mp-lb/simplcode-app"
+import type { DraftContent } from "@mp-lb/simplkode-app"
 import { useCallback, useEffect, useRef } from "react"
 import { useDrafts } from "./useDrafts"
 

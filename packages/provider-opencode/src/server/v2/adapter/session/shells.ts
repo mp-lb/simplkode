@@ -1,7 +1,7 @@
 import * as Shell from "@opencode/schema/shell";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
-import { compareSemverVersions } from "@mp-lb/simplcode-shared/semver";
+import { compareSemverVersions } from "@mp-lb/simplkode-shared/semver";
 import type { ThreadState } from "../sessionState.ts";
 import { ref, stringField } from "../fields.ts";
 import { INVENTORY_TIMEOUT } from "../constants.ts";

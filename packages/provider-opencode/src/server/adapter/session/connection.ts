@@ -1,16 +1,16 @@
 import * as Effect from "effect/Effect";
 import * as OpenCodeRuntime from "../../OpenCodeRuntime.ts";
-import { ProviderSetupError, settingsSecretLiteral } from "@mp-lb/simplcode-contracts";
-import { brokenVersionDetail } from "@mp-lb/simplcode-provider-core/server/compatibility";
+import { ProviderSetupError, settingsSecretLiteral } from "@mp-lb/simplkode-contracts";
+import { brokenVersionDetail } from "@mp-lb/simplkode-provider-core/server/compatibility";
 import {
   ORCHESTRATION_MCP_SERVER_NAME,
   orchestrationSystemPrompt as makeOrchestrationSystemPrompt,
-} from "@mp-lb/simplcode-provider-core/server/orchestrationInstructions";
+} from "@mp-lb/simplkode-provider-core/server/orchestrationInstructions";
 import { OPENCODE_PROVIDER } from "../constants.ts";
 import type { OpenCodeSessionInput } from "../adapterContext.ts";
 
 /**
- * The session's connection: the OpenCode server it runs on, its SDK client and the Simplcode
+ * The session's connection: the OpenCode server it runs on, its SDK client and the simplkode
  * MCP server.
  */
 export const makeOpenCodeSessionConnection = Effect.fnUntraced(function* (
@@ -49,7 +49,7 @@ export const makeOpenCodeSessionConnection = Effect.fnUntraced(function* (
   });
 
   const mcpSession = yield* mcpSessions.read(input.threadId);
-  // An external server may not reach Simplcode's MCP endpoint.
+  // An external server may not reach simplkode's MCP endpoint.
   const hasOrchestrationMcp = mcpSession !== undefined && !connection.external;
   const orchestrationSystemPrompt = makeOrchestrationSystemPrompt(hasOrchestrationMcp);
   if (hasOrchestrationMcp) {

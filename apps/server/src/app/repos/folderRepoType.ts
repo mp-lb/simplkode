@@ -1,4 +1,4 @@
-import type { RepoTypeDriver } from "@mp-lb/simplcode-repo-core";
+import type { RepoTypeDriver } from "@mp-lb/simplkode-repo-core";
 
 /**
  * A plain folder: where the agent finds the files, with no remote and no

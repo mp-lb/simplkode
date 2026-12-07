@@ -1,5 +1,5 @@
 import * as Effect from "effect/Effect";
-import { isDeliveredProviderTurn } from "@mp-lb/simplcode-contracts";
+import { isDeliveredProviderTurn } from "@mp-lb/simplkode-contracts";
 import type { TurnStartContext } from "../turnStartContext.ts";
 import type { TurnStart } from "./turnStartState.ts";
 

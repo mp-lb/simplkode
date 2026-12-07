@@ -1,6 +1,6 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
-import type { ContextHandoff } from "@mp-lb/simplcode-contracts";
+import type { ContextHandoff } from "@mp-lb/simplkode-contracts";
 import type { TurnStartContext } from "../turnStartContext.ts";
 import type { TurnStart } from "./turnStartState.ts";
 

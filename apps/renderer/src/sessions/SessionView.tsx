@@ -1,4 +1,4 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { type ReactNode, useRef, useState } from "react"
 import { ChatFooter } from "../chat/ChatFooter"
 import type { ComposerHandle } from "./composer/ComposerHandle"

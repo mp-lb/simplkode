@@ -1,6 +1,6 @@
 import * as Effect from "effect/Effect";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import type { ProviderThread } from "@mp-lb/simplcode-contracts";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import type { ProviderThread } from "@mp-lb/simplkode-contracts";
 import { OPENCODE_PROVIDER } from "../../adapter.ts";
 
 export const text = (value: string | undefined, fallback: string) => value?.trim() || fallback;

@@ -1,14 +1,14 @@
-// Modified from T3 Code: Simplcode's only client is its desktop app. The app starts the server
+// Modified from T3 Code: simplkode's only client is its desktop app. The app starts the server
 // with a bootstrap token, trades it for a bearer session (`/oauth/token`), and opens the
 // sessions socket with a short-lived ticket minted for that session. T3's pairing links,
 // browser sessions, remote and Connect devices, DPoP, scopes and MCP sign-ins are gone. The
-// `simplcode` CLI signs in the same way with its own token (see CLI_TOKEN_SECRET_NAME).
+// `simplkode` CLI signs in the same way with its own token (see CLI_TOKEN_SECRET_NAME).
 import {
   AuthAccessTokenType,
   type AuthAccessTokenResult,
   type AuthSessionId,
   type AuthWebSocketTicketResult,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Context from "effect/Context";
 import * as Mac from "effect/crypto/Mac";
 import * as DateTime from "effect/DateTime";
@@ -29,11 +29,11 @@ import * as SessionStore from "./SessionStore.ts";
 /** The subject of the desktop app's session. */
 export const DESKTOP_BOOTSTRAP_SUBJECT = "desktop-bootstrap";
 
-/** The subject of a `simplcode` CLI session. */
+/** The subject of a `simplkode` CLI session. */
 const CLI_SUBJECT = "cli";
 
 /**
- * The secret the `simplcode` CLI signs in with: 32 random bytes in the server's secrets folder
+ * The secret the `simplkode` CLI signs in with: 32 random bytes in the server's secrets folder
  * (`<home>/userdata/secrets/cli-token.bin`), sent hex-encoded. It's made on first start and kept,
  * so the CLI reads it straight from disk. Only the user can read that folder, which already holds
  * the key that signs every session, so it opens nothing new.
@@ -109,7 +109,7 @@ export class EnvironmentAuth extends Context.Service<
       session: Pick<AuthenticatedSession, "sessionId">,
     ) => Effect.Effect<AuthWebSocketTicketResult, ServerAuthInternalError>;
   }
->()("simplcode/auth/EnvironmentAuth") {}
+>()("simplkode/auth/EnvironmentAuth") {}
 
 export function parseBearerToken(request: HttpServerRequest.HttpServerRequest): string | null {
   const header = request.headers["authorization"];
@@ -145,8 +145,8 @@ export const make = Effect.gen(function* () {
     return given.length === wanted.length && Mac.timingSafeEqual(given, wanted);
   };
 
-  // Simplcode: in browser development (web mode with a Vite URL), the renderer signs in with
-  // SIMPLCODE_DEV_AUTH_TOKEN, a fixed local secret that doesn't expire.
+  // simplkode: in browser development (web mode with a Vite URL), the renderer signs in with
+  // SIMPLKODE_DEV_AUTH_TOKEN, a fixed local secret that doesn't expire.
   const devAuthToken =
     config.devAuthToken === undefined ? undefined : Redacted.value(config.devAuthToken);
 

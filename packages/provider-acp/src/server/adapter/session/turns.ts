@@ -10,9 +10,9 @@ import type {
   ProviderThread,
   ProviderTurn,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { AcpToolCallState } from "../../runtimeModel.ts";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import type { ActiveAcpTurn } from "../sessionState.ts";
 import {
   acpSubagentHasPendingBackgroundWork,

@@ -1,4 +1,4 @@
-import type { RunAttemptId, RunId } from "@mp-lb/simplcode-contracts"
+import type { RunAttemptId, RunId } from "@mp-lb/simplkode-contracts"
 import type { TimelineDisclosures } from "./TimelineDisclosures"
 import { useToggleSet } from "./useToggleSet"
 

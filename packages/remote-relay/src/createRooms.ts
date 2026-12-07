@@ -2,7 +2,7 @@ import {
   parseSecureMessage,
   type RelayControl,
   relayCloseCodes,
-} from "@mp-lb/simplcode-remote-protocol";
+} from "@mp-lb/simplkode-remote-protocol";
 import type { WebSocket } from "ws";
 
 /** One person's connections: their computer's bridge, and their phones. */

@@ -1,7 +1,7 @@
 
-import type { AntigravityAuthMethod, ProviderInstanceId } from "@mp-lb/simplcode-contracts";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
-import { resolveNodeExecutable, nodeRuntimeUnavailableMessage } from "@mp-lb/simplcode-shared/nodeRuntime";
+import type { AntigravityAuthMethod, ProviderInstanceId } from "@mp-lb/simplkode-contracts";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
+import { resolveNodeExecutable, nodeRuntimeUnavailableMessage } from "@mp-lb/simplkode-shared/nodeRuntime";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
 import * as Hex from "effect/encoding/Hex";
@@ -12,14 +12,14 @@ import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as AcpErrors from "@mp-lb/simplcode-effect-acp/errors";
+import * as AcpErrors from "@mp-lb/simplkode-effect-acp/errors";
 
-import { collectUint8StreamText } from "@mp-lb/simplcode-provider-core/server/collectStreamText";
-import type * as AcpSessionRuntime from "@mp-lb/simplcode-provider-acp/server/AcpSessionRuntime";
+import { collectUint8StreamText } from "@mp-lb/simplkode-provider-core/server/collectStreamText";
+import type * as AcpSessionRuntime from "@mp-lb/simplkode-provider-acp/server/AcpSessionRuntime";
 
 export const ANTIGRAVITY_AUTH_STDOUT_PREFIX =
   "Open the following link to authenticate the ACP server: ";
-const ANTIGRAVITY_AUTH_BROWSER_MARKER = "__SIMPLCODE_ANTIGRAVITY_AUTH_URL__";
+const ANTIGRAVITY_AUTH_BROWSER_MARKER = "__SIMPLKODE_ANTIGRAVITY_AUTH_URL__";
 export const ANTIGRAVITY_SIGN_IN_REQUIRED_MESSAGE =
   "Sign in to Antigravity in Settings before you continue.";
 
@@ -50,7 +50,7 @@ const browserHelperSource =
   `process.stderr.on("error",()=>process.exit(0)).write(` +
   `"${ANTIGRAVITY_AUTH_BROWSER_MARKER}"+JSON.stringify(process.argv[1])+"\\n",` +
   `()=>process.exit(0))`;
-const browserPreflightUrl = "https://example.invalid/simplcode-antigravity-browser-preflight";
+const browserPreflightUrl = "https://example.invalid/simplkode-antigravity-browser-preflight";
 
 const removedEnvironmentKeys = new Set([
   "GEMINI_API_KEY",
@@ -170,7 +170,7 @@ export function isAntigravitySignInRequiredError(error: unknown): boolean {
 }
 
 interface AntigravityInstanceDirectories {
-  /** Simplcode's own records for the instance; earlier releases kept a private GEMINI_HOME here. */
+  /** simplkode's own records for the instance; earlier releases kept a private GEMINI_HOME here. */
   readonly state: string;
   /** Keep the path short: 120-character archive members under a longer one would exceed Windows' 260-character limit. */
   readonly runtimeTemp: string;
@@ -211,7 +211,7 @@ function antigravityEnvironment(
       : auth.authMethod === "agent-platform" && auth.apiKey
         ? { GOOGLE_API_KEY: auth.apiKey }
         : {};
-  // Each launch unpacks about 1 GB; use Simplcode-owned temp so the driver can reclaim files after force-kill.
+  // Each launch unpacks about 1 GB; use simplkode-owned temp so the driver can reclaim files after force-kill.
   const tempDirectory = runtimeTempDirectory ?? profile.tempDirectory;
   return {
     ...environment,
@@ -275,7 +275,7 @@ export const prepareAntigravityProfile = Effect.fn("prepareAntigravityProfile")(
     helperExecutable.includes("%s")
   ) {
     return yield* authSupportError(
-      "The Simplcode runtime path cannot be used to suppress Antigravity browser launches.",
+      "The simplkode runtime path cannot be used to suppress Antigravity browser launches.",
     );
   }
 
@@ -352,7 +352,7 @@ export const prepareAntigravityProfile = Effect.fn("prepareAntigravityProfile")(
     ),
   );
 
-  // The home may be the user's own ~/.gemini, so only Simplcode's app data is made private.
+  // The home may be the user's own ~/.gemini, so only simplkode's app data is made private.
   yield* fs
     .makeDirectory(geminiHome, { recursive: true })
     .pipe(

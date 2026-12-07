@@ -1,5 +1,5 @@
 import * as Schema from "effect/Schema";
-import { ProviderInstanceId } from "@mp-lb/simplcode-contracts";
+import { ProviderInstanceId } from "@mp-lb/simplkode-contracts";
 
 export class ThreadManagementProviderInstanceDisabledError extends Schema.TaggedError<ThreadManagementProviderInstanceDisabledError>()(
   "ThreadManagementProviderInstanceDisabledError",

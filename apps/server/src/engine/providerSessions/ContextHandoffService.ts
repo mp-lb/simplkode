@@ -6,7 +6,7 @@ import {
   ProviderThreadId,
   RunId,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -21,8 +21,8 @@ import {
   historicalMessage,
   renderHistory,
   selectHistory,
-} from "@mp-lb/simplcode-provider-core/server/handoffBudget";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+} from "@mp-lb/simplkode-provider-core/server/handoffBudget";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 
 class ContextHandoffPrepareError extends Schema.TaggedError<ContextHandoffPrepareError>()(
   "ContextHandoffPrepareError",
@@ -64,7 +64,7 @@ interface ContextHandoffServiceShape {
 export class ContextHandoffService extends Context.Service<
   ContextHandoffService,
   ContextHandoffServiceShape
->()("simplcode/engine/ContextHandoffService") {}
+>()("simplkode/engine/ContextHandoffService") {}
 
 const makeContextHandoffService = Effect.fn("engine.ContextHandoffService.layer")(
   function* () {

@@ -3,15 +3,15 @@ import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
-import * as EffectAcpErrors from "@mp-lb/simplcode-effect-acp/errors";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import * as EffectAcpErrors from "@mp-lb/simplkode-effect-acp/errors";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 import type {
   ExecutionNode,
   ProviderApprovalDecision,
   ProviderUserInputAnswers,
   RuntimeRequest,
   TurnItem,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { parsePermissionRequest } from "../../runtimeModel.ts";
 import { acpClientExecuteDisposition } from "../../clientPolicy.ts";
 import type { ActiveAcpTurn } from "../sessionState.ts";
@@ -449,8 +449,8 @@ export const makeAcpSessionApprovals = (
         Effect.fail(
           EffectAcpErrors.AcpRequestError.internalError(
             disposition === "ask"
-              ? `The active Simplcode runtime policy requires approval for ${operation}. Request permission with session/request_permission before retrying.`
-              : `The active Simplcode runtime policy does not allow ${operation}.`,
+              ? `The active simplkode runtime policy requires approval for ${operation}. Request permission with session/request_permission before retrying.`
+              : `The active simplkode runtime policy does not allow ${operation}.`,
           ),
         ),
       ),

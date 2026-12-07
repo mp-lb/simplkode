@@ -1,9 +1,9 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Semaphore from "effect/Semaphore";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { Part as OpenCodePart, Session as OpenCodeSession } from "@opencode-ai/sdk/v2";
-import type { AppThread, ConversationMessage, ProviderThread } from "@mp-lb/simplcode-contracts";
+import type { AppThread, ConversationMessage, ProviderThread } from "@mp-lb/simplkode-contracts";
 import { OPENCODE_PROVIDER } from "../constants.ts";
 import type { OpenCodeThreadState } from "../sessionState.ts";
 import { unwrapData } from "../errors.ts";

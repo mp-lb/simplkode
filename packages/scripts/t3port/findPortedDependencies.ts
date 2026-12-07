@@ -34,7 +34,7 @@ export const findPortedDependencies = () => {
         (specifier) =>
           !specifier.startsWith(".") &&
           !specifier.startsWith("node:") &&
-          !specifier.startsWith("@mp-lb/simplcode-"),
+          !specifier.startsWith("@mp-lb/simplkode-"),
       )
       .map(packageName)
       .filter((name) => !builtins.has(name));

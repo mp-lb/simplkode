@@ -1,4 +1,4 @@
-import { repoTypeTraits, type Repo, type RepoId } from "@mp-lb/simplcode-app";
+import { repoTypeTraits, type Repo, type RepoId } from "@mp-lb/simplkode-app";
 import type { RepoSetup } from "./RepoSetup.ts";
 
 /**

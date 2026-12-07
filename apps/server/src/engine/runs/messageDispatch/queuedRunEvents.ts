@@ -5,7 +5,7 @@ import type {
   ProviderThread,
   Run,
   ThreadProjection,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type * as DateTime from "effect/DateTime";
 import type { OrchestratorContext } from "../../commands/orchestratorContext.ts";
 import type { DispatchRefs, NewRunRecords } from "./types.ts";

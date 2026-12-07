@@ -1,4 +1,4 @@
-import type { RunAttemptId, RunId } from "@mp-lb/simplcode-contracts"
+import type { RunAttemptId, RunId } from "@mp-lb/simplkode-contracts"
 
 /** Which folds and tool groups of the timeline are open, and their toggles. */
 export type TimelineDisclosures = {

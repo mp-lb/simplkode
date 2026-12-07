@@ -1,13 +1,13 @@
-import * as KeyedLock from "@mp-lb/simplcode-shared/KeyedLock";
+import * as KeyedLock from "@mp-lb/simplkode-shared/KeyedLock";
 import type * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
 import * as EffectOutbox from "../effects/EffectOutbox.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 import * as ThreadCommandExecutor from "./ThreadCommandExecutor.ts";
-import * as ProviderContinuationRequests from "@mp-lb/simplcode-provider-core/server/ProviderContinuationRequests";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderContinuationRequests from "@mp-lb/simplkode-provider-core/server/ProviderContinuationRequests";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import * as ServerSettings from "../../serverSettings.ts";
 import {
   type ChatAttachment,
@@ -23,8 +23,8 @@ import {
   type ProviderInstanceId,
   type RunId,
   type ThreadId,
-} from "@mp-lb/simplcode-contracts";
-import { runRanAfter } from "@mp-lb/simplcode-shared/engineThreadError";
+} from "@mp-lb/simplkode-contracts";
+import { runRanAfter } from "@mp-lb/simplkode-shared/engineThreadError";
 import { CheckpointService } from "../checkpoints/CheckpointService.ts";
 import { CommandPolicy } from "./CommandPolicy.ts";
 import { CommandReceiptStore } from "../storage/CommandReceiptStore.ts";

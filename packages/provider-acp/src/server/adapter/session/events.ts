@@ -3,14 +3,14 @@ import * as Effect from "effect/Effect";
 import * as Equal from "effect/Equal";
 import * as Queue from "effect/Queue";
 import * as Ref from "effect/Ref";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type {
   ProviderFailure,
   ProviderThread,
   ThreadTokenUsageSnapshot,
-} from "@mp-lb/simplcode-contracts";
-import { makeProviderRetryTurnItem } from "@mp-lb/simplcode-provider-core/server/failure";
+} from "@mp-lb/simplkode-contracts";
+import { makeProviderRetryTurnItem } from "@mp-lb/simplkode-provider-core/server/failure";
 import type { ActiveAcpTurn } from "../sessionState.ts";
 import type { ActiveAcpSubagent } from "../subagents.ts";
 import type { AcpSessionInput } from "../adapterContext.ts";

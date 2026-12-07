@@ -1,4 +1,4 @@
-import type { ProviderTurn } from "@mp-lb/simplcode-contracts";
+import type { ProviderTurn } from "@mp-lb/simplkode-contracts";
 
 export function isTerminalProviderTurnStatus(status: ProviderTurn["status"]): boolean {
   return (

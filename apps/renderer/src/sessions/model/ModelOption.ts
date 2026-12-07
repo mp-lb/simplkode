@@ -1,4 +1,4 @@
-import type { ModelChoice, ProviderId } from "@mp-lb/simplcode-sessions"
+import type { ModelChoice, ProviderId } from "@mp-lb/simplkode-sessions"
 
 /** One model the picker offers: a provider and one of its models. */
 export type ModelOption = {

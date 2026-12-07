@@ -9,7 +9,7 @@ import {
   type ThreadProjection,
   isWorkActive,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -20,7 +20,7 @@ import * as Schema from "effect/Schema";
 
 import * as EffectOutbox from "../effects/EffectOutbox.ts";
 import * as EventSink from "../storage/EventSink.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 import * as ProjectionStore from "../storage/projections/ProjectionStore.ts";
 import * as ServerSettings from "../../serverSettings.ts";
 import {
@@ -33,7 +33,7 @@ import { queuedRunsInDeliveryOrder } from "../runs/QueuedRunOrder.ts";
 import {
   endOrphanedNativeSubagent,
   endRunlessRootTurns,
-} from "@mp-lb/simplcode-provider-core/server/subagentProjection";
+} from "@mp-lb/simplkode-provider-core/server/subagentProjection";
 import {
   awaitingProviderThreadId,
   cancelledRosterTaskWork,
@@ -85,7 +85,7 @@ export class ProviderRuntimeRecoveryService extends Context.Service<
     readonly prepareForShutdown: Effect.Effect<void, ProviderRuntimeRecoveryError>;
     readonly recover: Effect.Effect<ProviderRuntimeRecoverySummary, ProviderRuntimeRecoveryError>;
   }
->()("simplcode/engine/ProviderRuntimeRecoveryService") {}
+>()("simplkode/engine/ProviderRuntimeRecoveryService") {}
 
 function nonterminalRuns(projection: ProjectionStore.ProjectionRuntimeRecoveryState) {
   return projection.runs.filter((run) => {

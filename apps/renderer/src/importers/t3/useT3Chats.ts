@@ -1,4 +1,4 @@
-import type { T3Chat } from "@mp-lb/simplcode-app"
+import type { T3Chat } from "@mp-lb/simplkode-app"
 import { useEffect, useState } from "react"
 import { runCall } from "../../server/runCall"
 import { useSessionsConnection } from "../../server/useSessionsConnection"

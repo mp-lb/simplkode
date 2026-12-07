@@ -1,4 +1,4 @@
-project: simplcode
+project: simplkode
 profiles:
   # The relay and the phone page are for remote control (see
   # docs/internals/remote-control.md); they listen on the network so a phone
@@ -24,23 +24,23 @@ links:
     url: http://localhost:${LANDING_PAGE_PORT}
 native:
   server:
-    cmd: pnpm --filter @mp-lb/simplcode-server dev --port ${SERVER_PORT} --renderer-url http://localhost:${RENDERER_PORT}
+    cmd: pnpm --filter @mp-lb/simplkode-server dev --port ${SERVER_PORT} --renderer-url http://localhost:${RENDERER_PORT}
     env: "*"
   renderer:
-    cmd: pnpm --filter @mp-lb/simplcode-renderer dev --host 0.0.0.0 --port ${RENDERER_PORT} --strictPort
+    cmd: pnpm --filter @mp-lb/simplkode-renderer dev --host 0.0.0.0 --port ${RENDERER_PORT} --strictPort
     env: "*"
   desktop:
-    cmd: pnpm --filter @mp-lb/simplcode-desktop dev
+    cmd: pnpm --filter @mp-lb/simplkode-desktop dev
     env: "*"
     depends-on: [renderer]
   landing-page:
-    cmd: pnpm --filter @mp-lb/simplcode-landing-page dev
+    cmd: pnpm --filter @mp-lb/simplkode-landing-page dev
     env: "*"
   remote-relay:
-    cmd: pnpm --filter @mp-lb/simplcode-remote-relay dev --host 0.0.0.0 --port ${REMOTE_RELAY_PORT}
+    cmd: pnpm --filter @mp-lb/simplkode-remote-relay dev --host 0.0.0.0 --port ${REMOTE_RELAY_PORT}
     env: "*"
   remote-web:
-    cmd: pnpm --filter @mp-lb/simplcode-renderer phone:dev --port ${REMOTE_WEB_PORT}
+    cmd: pnpm --filter @mp-lb/simplkode-renderer phone:dev --port ${REMOTE_WEB_PORT}
     env: "*"
 tasks:
   scripts:
@@ -55,9 +55,9 @@ tasks:
     cmds:
       - pnpm exec tsx packages/scripts/t3port/t3Port.ts {{REST}}
   flush-repo-configs:
-    desc: Write repos' Simplcode settings to <repo>/.simplcode/config.yaml without committing
+    desc: Write repos' simplkode settings to <repo>/.simplkode/config.yaml without committing
     cmds:
-      - pnpm --filter @mp-lb/simplcode-server flush-repo-configs {{REST}}
+      - pnpm --filter @mp-lb/simplkode-server flush-repo-configs {{REST}}
   scripts-test:
     cmds:
       - pnpm --dir packages/scripts test
@@ -83,7 +83,7 @@ tasks:
   dev-token:
     desc: Create the browser dev sign-in token in .env if it's missing
     cmds:
-      - grep -q '^VITE_SIMPLCODE_DEV_AUTH_TOKEN=' .env 2>/dev/null || echo "VITE_SIMPLCODE_DEV_AUTH_TOKEN=$(openssl rand -hex 32)" >> .env
+      - grep -q '^VITE_SIMPLKODE_DEV_AUTH_TOKEN=' .env 2>/dev/null || echo "VITE_SIMPLKODE_DEV_AUTH_TOKEN=$(openssl rand -hex 32)" >> .env
   build:
     cmds:
       - pnpm build
@@ -106,17 +106,17 @@ tasks:
     cmds:
       - pnpm test
   cli-link:
-    desc: Build the simplcode CLI and link it into ~/.local/bin
+    desc: Build the simplkode CLI and link it into ~/.local/bin
     cmds:
-      - pnpm --filter @mp-lb/simplcode-cli link:local
+      - pnpm --filter @mp-lb/simplkode-cli link:local
   desktop-package:
     desc: Build an unsigned local desktop package for this OS
     cmds:
       - |
         if [ "$(uname)" = "Darwin" ]; then
-          pnpm --filter @mp-lb/simplcode-desktop package:local
+          pnpm --filter @mp-lb/simplkode-desktop package:local
         else
-          pnpm --filter @mp-lb/simplcode-desktop package:linux-local
+          pnpm --filter @mp-lb/simplkode-desktop package:linux-local
         fi
   worktree-setup:
     cmds:

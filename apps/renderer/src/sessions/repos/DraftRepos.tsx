@@ -1,4 +1,4 @@
-import { type Repo, repoTypeTraits, type RepoId } from "@mp-lb/simplcode-app"
+import { type Repo, repoTypeTraits, type RepoId } from "@mp-lb/simplkode-app"
 import { useAtomValue } from "jotai"
 import { useGitEnabled } from "../../git/useGitEnabled"
 import { useRepos } from "../../repos/useRepos"

@@ -1,5 +1,5 @@
 import * as Effect from "effect/Effect";
-import { CommandId, type ThreadId, type TurnItem } from "@mp-lb/simplcode-contracts";
+import { CommandId, type ThreadId, type TurnItem } from "@mp-lb/simplkode-contracts";
 import { OrchestratorDispatchError } from "../../commands/OrchestratorErrors.ts";
 import { nextRunOrdinal } from "../runHelpers.ts";
 import type { OrchestratorContext } from "../../commands/orchestratorContext.ts";

@@ -7,7 +7,7 @@ import {
   type ProviderAuthState,
   type ProviderInstanceId,
   type ProviderSessionId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Function from "effect/Function";
@@ -18,9 +18,9 @@ import * as Semaphore from "effect/Semaphore";
 import * as ProviderSessionManager from "../engine/providerSessions/ProviderSessionManager.ts";
 import * as ProjectionStore from "../engine/storage/projections/ProjectionStore.ts";
 import * as ProviderInstanceRegistry from "./ProviderInstanceRegistry.ts";
-import type { ProviderAuthController } from "@mp-lb/simplcode-provider-core/server/auth";
+import type { ProviderAuthController } from "@mp-lb/simplkode-provider-core/server/auth";
 
-export type { ProviderAuthController } from "@mp-lb/simplcode-provider-core/server/auth";
+export type { ProviderAuthController } from "@mp-lb/simplkode-provider-core/server/auth";
 
 interface ProviderAuthTarget {
   readonly instanceId: ProviderInstanceId;
@@ -70,7 +70,7 @@ export class ProviderAuthService extends Context.Service<
       },
     ) => Effect.Effect<boolean, ProviderSetupError>;
   }
->()("simplcode/provider/ProviderAuthService") {}
+>()("simplkode/provider/ProviderAuthService") {}
 
 export const makeProviderAuthService = Effect.gen(function* () {
   const registry = yield* ProviderInstanceRegistry.ProviderInstanceRegistry;
@@ -88,7 +88,7 @@ export const makeProviderAuthService = Effect.gen(function* () {
         instanceId,
         operation,
         detail: instance
-          ? "This provider does not support sign-in in Simplcode."
+          ? "This provider does not support sign-in in simplkode."
           : "This provider instance is no longer available.",
       });
     }

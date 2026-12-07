@@ -3,7 +3,7 @@ import { callApp } from "../callApp.ts";
 import type { ServerAddress } from "../findServer.ts";
 
 /**
- * `simplcode repos export [--output <file>]`: writes every repo as a
+ * `simplkode repos export [--output <file>]`: writes every repo as a
  * versioned JSON export to `output`, or stdout.
  */
 export const exportRepos = async (input: {

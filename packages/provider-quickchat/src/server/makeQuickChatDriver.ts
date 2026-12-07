@@ -1,4 +1,4 @@
-import { ProviderDriverKind } from "@mp-lb/simplcode-contracts";
+import { ProviderDriverKind } from "@mp-lb/simplkode-contracts";
 import type * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
@@ -6,9 +6,9 @@ import {
   defaultProviderContinuationIdentity,
   type ProviderDriver,
   type ProviderInstance,
-} from "@mp-lb/simplcode-provider-core/server/driver";
-import { ProviderDriverError } from "@mp-lb/simplcode-provider-core/server/errors";
-import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
+} from "@mp-lb/simplkode-provider-core/server/driver";
+import { ProviderDriverError } from "@mp-lb/simplkode-provider-core/server/errors";
+import * as ProviderHost from "@mp-lb/simplkode-provider-core/server/ProviderHost";
 import type { ModelApi } from "../api/ModelApi.ts";
 import { makeQuickChatAdapter } from "./adapter.ts";
 import { makeApiKeyStore } from "./apiKeyStore.ts";

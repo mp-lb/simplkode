@@ -9,7 +9,7 @@ const DevBuildInfo = Schema.Struct({
 });
 
 /**
- * Identifies which copy of Simplcode a window belongs to: an installed release,
+ * Identifies which copy of simplkode a window belongs to: an installed release,
  * or a development build started by Zap from a checkout.
  */
 export const BuildInfo = Schema.Union([ReleaseBuildInfo, DevBuildInfo]);

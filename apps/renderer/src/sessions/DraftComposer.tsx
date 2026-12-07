@@ -1,10 +1,10 @@
-import type { DraftContent, DraftSchedule } from "@mp-lb/simplcode-app"
+import type { DraftContent, DraftSchedule } from "@mp-lb/simplkode-app"
 import type {
   Access,
   ModelChoice,
   Prompt,
   SessionId,
-} from "@mp-lb/simplcode-sessions"
+} from "@mp-lb/simplkode-sessions"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { PenLine } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"

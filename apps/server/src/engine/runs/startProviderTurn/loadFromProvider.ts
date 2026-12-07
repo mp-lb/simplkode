@@ -1,6 +1,6 @@
 import * as Effect from "effect/Effect";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import type { ProviderThread } from "@mp-lb/simplcode-contracts";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import type { ProviderThread } from "@mp-lb/simplkode-contracts";
 import type { SettleStartFailure } from "./settleStartFailure.ts";
 import type { StartingRun } from "./turnStartState.ts";
 

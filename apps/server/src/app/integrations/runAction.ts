@@ -1,11 +1,11 @@
-import type { IntegrationAction } from "@mp-lb/simplcode-app";
+import type { IntegrationAction } from "@mp-lb/simplkode-app";
 import {
   IntegrationFailed,
   type IntegrationContext,
   type IntegrationDriver,
-} from "@mp-lb/simplcode-integration-core";
-import { ProviderId } from "@mp-lb/simplcode-sessions";
-import { currentPlatform } from "@mp-lb/simplcode-system";
+} from "@mp-lb/simplkode-integration-core";
+import { ProviderId } from "@mp-lb/simplkode-sessions";
+import { currentPlatform } from "@mp-lb/simplkode-system";
 import * as Effect from "effect/Effect";
 import type { IntegrationEngine } from "./IntegrationEngine.ts";
 
@@ -33,7 +33,7 @@ export const runAction = <R>(
   const platform = currentPlatform();
   if (step === undefined || platform === null || !step.platforms.includes(platform))
     return Effect.fail(
-      new IntegrationFailed({ message: `Simplcode can't do that for ${driver.name} on this computer yet.` }),
+      new IntegrationFailed({ message: `simplkode can't do that for ${driver.name} on this computer yet.` }),
     );
   return step.run(context);
 };

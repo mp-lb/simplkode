@@ -2,7 +2,7 @@ import { assert, it } from "@effect/vitest";
 import {
   ProviderInstanceId,
   TextGenerationError,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 
 import { decodeJsonReply, fromRunner } from "./textGenerationOperations.ts";

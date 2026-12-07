@@ -1,7 +1,7 @@
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import type * as SqlClient from "effect/sql/SqlClient";
-import { NodeId, ThreadId } from "@mp-lb/simplcode-contracts";
+import { NodeId, ThreadId } from "@mp-lb/simplkode-contracts";
 
 // The provider batch owns the writer, so no other write can change these rows before it commits.
 export interface ProviderBatchProjection {
@@ -12,7 +12,7 @@ export interface ProviderBatchProjection {
 
 export class ProviderBatchProjectionState extends Context.Reference<
   ProviderBatchProjection | undefined
->("simplcode/engine/ProjectionStore/ProviderBatchProjectionState", {
+>("simplkode/engine/ProjectionStore/ProviderBatchProjectionState", {
   defaultValue: () => undefined,
 }) {}
 

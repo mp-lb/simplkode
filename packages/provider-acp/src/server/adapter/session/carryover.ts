@@ -1,8 +1,8 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
-import type { Subagent } from "@mp-lb/simplcode-contracts";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
+import type { Subagent } from "@mp-lb/simplkode-contracts";
 import { parseSessionUpdateEvent } from "../../runtimeModel.ts";
 import type { ActiveAcpTurn } from "../sessionState.ts";
 import {

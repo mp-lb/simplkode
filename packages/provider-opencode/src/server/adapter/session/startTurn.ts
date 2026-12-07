@@ -2,15 +2,15 @@ import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as OpenCodeRuntime from "../../OpenCodeRuntime.ts";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import { getModelSelectionStringOptionValue } from "@mp-lb/simplcode-shared/model";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import { getModelSelectionStringOptionValue } from "@mp-lb/simplkode-shared/model";
 import {
   buildRuntimeInstructions,
-} from "@mp-lb/simplcode-provider-core/server/runtimeInstructions";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+} from "@mp-lb/simplkode-provider-core/server/runtimeInstructions";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import {
   providerMessageTextWithAttachmentPaths,
-} from "@mp-lb/simplcode-provider-core/server/attachmentPrompt";
+} from "@mp-lb/simplkode-provider-core/server/attachmentPrompt";
 import type { ActiveOpenCodeTurn, OpenCodeThreadState } from "../sessionState.ts";
 import { protocolError } from "../errors.ts";
 import type { OpenCodeSessionInput } from "../adapterContext.ts";

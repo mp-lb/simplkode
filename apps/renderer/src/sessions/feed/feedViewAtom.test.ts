@@ -15,12 +15,12 @@ describe("feedViewAtom", () => {
   })
 
   it("keeps a stored debug view", async () => {
-    localStorage.setItem("simplcode:feed-view", JSON.stringify("raw"))
+    localStorage.setItem("simplkode:feed-view", JSON.stringify("raw"))
     expect(await load()).toBe("raw")
   })
 
   it("falls back from a feed that no longer exists", async () => {
-    localStorage.setItem("simplcode:feed-view", JSON.stringify("mvp"))
+    localStorage.setItem("simplkode:feed-view", JSON.stringify("mvp"))
     expect(await load()).toBe("t3like")
   })
 })

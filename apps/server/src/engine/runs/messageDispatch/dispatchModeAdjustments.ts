@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
-import type { ConversationMessage, RunId, ThreadProjection } from "@mp-lb/simplcode-contracts";
-import { isSlashCommand } from "@mp-lb/simplcode-shared/composerTrigger";
+import type { ConversationMessage, RunId, ThreadProjection } from "@mp-lb/simplkode-contracts";
+import { isSlashCommand } from "@mp-lb/simplkode-shared/composerTrigger";
 import {
   isActiveRun,
   isNativeMaintenanceCommand,

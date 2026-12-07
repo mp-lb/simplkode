@@ -6,7 +6,7 @@ import * as Exit from "effect/Exit";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
 import * as Scope from "effect/Scope";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import type { ActiveAcpTurn } from "../sessionState.ts";
 import { acpSubagentStatusBlocksTurnSettlement } from "../subagents.ts";
 import { toolStatus } from "../tools.ts";
@@ -111,7 +111,7 @@ export const makeAcpSessionPromptInactivity = (
           recorded?.failure ??
             makeProviderFailure({
               class: "provider_error",
-              message: `${flavor.runtimeHarness ?? driver} sent nothing for ${minutes} ${minutes === 1 ? "minute" : "minutes"}, so Simplcode stopped the turn and restarted the agent. Send a message to continue.`,
+              message: `${flavor.runtimeHarness ?? driver} sent nothing for ${minutes} ${minutes === 1 ? "minute" : "minutes"}, so simplkode stopped the turn and restarted the agent. Send a message to continue.`,
             }),
           recorded === undefined
             ? undefined

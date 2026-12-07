@@ -1,11 +1,11 @@
-import type { TurnItem } from "@mp-lb/simplcode-contracts";
-import { parseGrepOutput } from "@mp-lb/simplcode-shared/grepOutput";
-import { formatReadToolLabel, formatSearchToolLabel } from "@mp-lb/simplcode-shared/toolActivity";
+import type { TurnItem } from "@mp-lb/simplkode-contracts";
+import { parseGrepOutput } from "@mp-lb/simplkode-shared/grepOutput";
+import { formatReadToolLabel, formatSearchToolLabel } from "@mp-lb/simplkode-shared/toolActivity";
 import {
   MAX_TOOL_OUTPUT_IMAGES,
   readToolOutputImage,
   type ToolOutputImage,
-} from "@mp-lb/simplcode-shared/toolOutput";
+} from "@mp-lb/simplkode-shared/toolOutput";
 
 export function openCodeToolOutput(
   output: string | undefined,

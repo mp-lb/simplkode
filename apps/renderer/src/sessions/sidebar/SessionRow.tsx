@@ -1,5 +1,5 @@
-import type { SessionLabels } from "@mp-lb/simplcode-app"
-import type { Session } from "@mp-lb/simplcode-sessions"
+import type { SessionLabels } from "@mp-lb/simplkode-app"
+import type { Session } from "@mp-lb/simplkode-sessions"
 import { CircleX, Ellipsis, Pencil } from "lucide-react"
 import type { HTMLAttributes } from "react"
 import { cn } from "@/lib/utils"

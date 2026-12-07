@@ -1,5 +1,5 @@
-import type { FeedState } from "@mp-lb/simplcode-sessions";
-import type { ThreadProjection } from "@mp-lb/simplcode-contracts";
+import type { FeedState } from "@mp-lb/simplkode-sessions";
+import type { ThreadProjection } from "@mp-lb/simplkode-contracts";
 
 /** The feed's input from the engine's thread projection; see `FeedState`. */
 export const toFeedState = (

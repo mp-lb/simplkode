@@ -4,7 +4,7 @@ import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Ref from "effect/Ref";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import type { PendingBackgroundTask } from "@mp-lb/simplcode-contracts";
+import type { PendingBackgroundTask } from "@mp-lb/simplkode-contracts";
 import {
   isClaudeEmptyTaskNotificationSuccess,
   isClaudeTaskNotificationOriginResult,

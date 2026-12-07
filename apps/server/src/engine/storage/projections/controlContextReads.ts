@@ -1,13 +1,13 @@
 import * as Effect from "effect/Effect";
 import {
   unsentManualContinuationSource,
-} from "@mp-lb/simplcode-shared/engineManualContinuation";
-import type { Run, RunAttemptId } from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-shared/engineManualContinuation";
+import type { Run, RunAttemptId } from "@mp-lb/simplkode-contracts";
 import {
   DEFERRED_COMMAND_MESSAGE_CONDITION,
   JAVASCRIPT_TRIM_WHITESPACE,
 } from "./deferredCommandMessage.ts";
-import { routineSpan } from "@mp-lb/simplcode-shared/observability";
+import { routineSpan } from "@mp-lb/simplkode-shared/observability";
 import {
   isProjectionStoreThreadNotFoundError,
   ProjectionStoreReadError,

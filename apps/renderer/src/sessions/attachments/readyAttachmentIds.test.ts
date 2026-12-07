@@ -1,4 +1,4 @@
-import { AttachmentId } from "@mp-lb/simplcode-sessions"
+import { AttachmentId } from "@mp-lb/simplkode-sessions"
 import { describe, expect, it } from "vitest"
 import type { ComposerAttachment } from "./ComposerAttachment"
 import { readyAttachmentIds } from "./readyAttachmentIds"

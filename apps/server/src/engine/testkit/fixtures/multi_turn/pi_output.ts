@@ -1,4 +1,4 @@
-import type { ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
+import type { ProviderReplayTranscript } from "@mp-lb/simplkode-contracts";
 
 import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import { assertPiSettledTokenUsage } from "../simple/pi_output.ts";

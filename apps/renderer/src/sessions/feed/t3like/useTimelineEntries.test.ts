@@ -2,8 +2,8 @@ import type {
   ProjectedTurnItem,
   RunAttempt,
   TurnItem,
-} from "@mp-lb/simplcode-contracts"
-import type { FeedState } from "@mp-lb/simplcode-sessions"
+} from "@mp-lb/simplkode-contracts"
+import type { FeedState } from "@mp-lb/simplkode-sessions"
 import { renderHook } from "@testing-library/react"
 import * as DateTime from "effect/DateTime"
 import { describe, expect, it } from "vitest"

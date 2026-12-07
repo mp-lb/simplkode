@@ -2,7 +2,7 @@ import type {
   ZapperLink,
   ZapperRepoOverview,
   ZapperTask,
-} from "@mp-lb/simplcode-app"
+} from "@mp-lb/simplkode-app"
 import { cn } from "@/lib/utils"
 import { RepoIcon } from "../repos/RepoIcon"
 import { repoTone } from "../repos/repoTone"

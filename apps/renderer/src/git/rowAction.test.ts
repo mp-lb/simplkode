@@ -1,4 +1,4 @@
-import type { GitRepoStatus } from "@mp-lb/simplcode-app"
+import type { GitRepoStatus } from "@mp-lb/simplkode-app"
 import { describe, expect, it } from "vitest"
 import { rowAction } from "./rowAction"
 

@@ -1,6 +1,6 @@
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
-import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
+import * as ProviderHost from "@mp-lb/simplkode-provider-core/server/ProviderHost";
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();

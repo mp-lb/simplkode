@@ -15,14 +15,14 @@ import {
   type TurnItem,
   type RunId,
   type ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import {
   latestExecutedRun,
   latestRootProviderFailure,
-} from "@mp-lb/simplcode-shared/engineThreadError";
+} from "@mp-lb/simplkode-shared/engineThreadError";
 import {
   pendingBackgroundTurnItems,
-} from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
+} from "@mp-lb/simplkode-shared/enginePendingBackgroundWork";
 import { isBufferedProviderNotification } from "../subagents/NotificationMailbox.ts";
 import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 import { makeInterruptResultTurnItem } from "./runInterruptResult.ts";

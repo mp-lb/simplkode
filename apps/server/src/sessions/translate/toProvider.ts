@@ -1,9 +1,9 @@
-import type { Provider } from "@mp-lb/simplcode-sessions";
+import type { Provider } from "@mp-lb/simplkode-sessions";
 import {
   defaultInstanceIdForDriver,
   type ServerProvider,
-} from "@mp-lb/simplcode-contracts";
-import { isQuickChatDriver } from "@mp-lb/simplcode-provider-quickchat/server";
+} from "@mp-lb/simplkode-contracts";
+import { isQuickChatDriver } from "@mp-lb/simplkode-provider-quickchat/server";
 import { isProviderReady } from "./isProviderReady.ts";
 import { toProviderId } from "./providerIds.ts";
 import { runtimeModeToAccess } from "./runtimeModeToAccess.ts";

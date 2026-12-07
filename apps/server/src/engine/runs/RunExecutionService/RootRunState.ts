@@ -1,7 +1,7 @@
 import type * as Fiber from "effect/Fiber";
 import type * as Queue from "effect/Queue";
 import type * as Ref from "effect/Ref";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type {
   NodeId,
   ProviderThread,
@@ -11,7 +11,7 @@ import type {
   ThreadId,
   TurnItem,
   TurnItemId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { makeAssistantStreamingFilter } from "../assistantStreaming.ts";
 import type {
   InheritedBackgroundTurnItemRoute,

@@ -1,4 +1,4 @@
-import { SessionError } from "@mp-lb/simplcode-sessions";
+import { SessionError } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import type { SessionsDeps } from "../SessionsDeps.ts";
 

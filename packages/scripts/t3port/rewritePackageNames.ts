@@ -17,18 +17,18 @@ const rewriteSpecifiers = (
 const unscoped = new RegExp(`^(${unscopedPackages.join("|")})(?=/|$)`);
 
 /**
- * T3 Code's internal packages are published under Simplcode's scope here.
+ * T3 Code's internal packages are published under simplkode's scope here.
  * Only module specifiers change, never strings such as recorded output.
  */
 export const rewritePackageNames = (source: string): string =>
   rewriteSpecifiers(source, (specifier) =>
     specifier
-      .replace(/^@t3tools\//, "@mp-lb/simplcode-")
-      .replace(unscoped, "@mp-lb/simplcode-$1"),
+      .replace(/^@t3tools\//, "@mp-lb/simplkode-")
+      .replace(unscoped, "@mp-lb/simplkode-$1"),
   );
 
 const local = new RegExp(
-  `^@mp-lb/simplcode-(?:(${unscopedPackages.join("|")})(?=/|$)|)`,
+  `^@mp-lb/simplkode-(?:(${unscopedPackages.join("|")})(?=/|$)|)`,
 );
 
 /** Reverses `rewritePackageNames`, so ported files resolve against upstream. */

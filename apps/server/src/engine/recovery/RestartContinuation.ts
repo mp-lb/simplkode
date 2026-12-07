@@ -1,4 +1,4 @@
-import { runRanAfter } from "@mp-lb/simplcode-shared/engineThreadError";
+import { runRanAfter } from "@mp-lb/simplkode-shared/engineThreadError";
 import {
   CommandId,
   isWorkActive,
@@ -7,7 +7,7 @@ import {
   type Run,
   type RunId,
   type ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import type {
@@ -328,8 +328,8 @@ export const continueRestartedRun = Effect.fn("RestartContinuation.continueResta
             input.cause === "provider_exit"
               ? "The agent runtime exited and stopped background work"
               : note.settled
-                ? "Simplcode restarted and stopped background work"
-                : "Simplcode restarted and resumed this turn",
+                ? "simplkode restarted and stopped background work"
+                : "simplkode restarted and resumed this turn",
           detail: text,
         },
         attachments: [],

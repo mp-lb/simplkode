@@ -18,10 +18,10 @@ import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as EffectAcpClient from "@mp-lb/simplcode-effect-acp/client";
-import * as EffectAcpErrors from "@mp-lb/simplcode-effect-acp/errors";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
-import * as EffectAcpProtocol from "@mp-lb/simplcode-effect-acp/protocol";
+import * as EffectAcpClient from "@mp-lb/simplkode-effect-acp/client";
+import * as EffectAcpErrors from "@mp-lb/simplkode-effect-acp/errors";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
+import * as EffectAcpProtocol from "@mp-lb/simplkode-effect-acp/protocol";
 import { type AcpSessionModeState, parseSessionModeState } from "./runtimeModel.ts";
 import {
   type AcpSessionRuntimeEvent,

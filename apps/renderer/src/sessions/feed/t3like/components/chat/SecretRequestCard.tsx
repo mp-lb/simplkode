@@ -12,7 +12,7 @@ import {
 import {
   type ProjectedTurnItem as OrchestrationV2ProjectedTurnItem,
   type SecretRequestAnswerInput,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { T, useGT, useMessages, Var } from "gt-react";
 import {
   CheckIcon,

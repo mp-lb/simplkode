@@ -1,7 +1,7 @@
-import { type TurnItem as OrchestrationV2TurnItem } from "@mp-lb/simplcode-contracts";
+import { type TurnItem as OrchestrationV2TurnItem } from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 
-// Modified from T3 Code: the engine's turn item type under Simplcode's name.
+// Modified from T3 Code: the engine's turn item type under simplkode's name.
 
 export function subagentGroupTiming(
   agents: ReadonlyArray<{

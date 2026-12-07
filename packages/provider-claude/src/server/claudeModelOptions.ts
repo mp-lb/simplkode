@@ -1,10 +1,10 @@
-import type { ModelSelection } from "@mp-lb/simplcode-contracts";
+import type { ModelSelection } from "@mp-lb/simplkode-contracts";
 import {
   getModelSelectionBooleanOptionValue,
   getModelSelectionStringOptionValue,
   getProviderOptionDescriptors,
   resolvePromptInjectedEffort,
-} from "@mp-lb/simplcode-shared/model";
+} from "@mp-lb/simplkode-shared/model";
 
 import {
   BUNDLED_CLAUDE_MODEL_CATALOG,

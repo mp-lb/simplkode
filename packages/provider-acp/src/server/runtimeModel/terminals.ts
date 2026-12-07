@@ -1,4 +1,4 @@
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 
 export interface AcpAgentTerminalState {
   readonly command?: string;

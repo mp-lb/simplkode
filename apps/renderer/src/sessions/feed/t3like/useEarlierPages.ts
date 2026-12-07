@@ -1,4 +1,4 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { useState } from "react"
 
 /** How many earlier history pages the feed asks for; back to none in another session. */

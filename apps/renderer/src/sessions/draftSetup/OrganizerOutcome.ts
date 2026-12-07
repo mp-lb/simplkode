@@ -1,4 +1,4 @@
-import type { DraftOrganization, OrganizerError } from "@mp-lb/simplcode-app"
+import type { DraftOrganization, OrganizerError } from "@mp-lb/simplkode-app"
 
 /** How an organizer call went. */
 export type OrganizerOutcome =

@@ -3,7 +3,7 @@ import type {
   WorkflowAgent,
   WorkflowPhase,
   WorkflowRunHandles,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 import { field, text } from "./unknownField.ts";
 

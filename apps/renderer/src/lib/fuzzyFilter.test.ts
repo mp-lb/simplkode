@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { fuzzyFilter } from "./fuzzyFilter"
 
-const names = ["simplcode", "stackforge", "forum", "berth"]
+const names = ["simplkode", "stackforge", "forum", "berth"]
 const same = (name: string) => name
 
 describe("fuzzyFilter", () => {
@@ -10,7 +10,7 @@ describe("fuzzyFilter", () => {
   })
 
   it("matches letters in order, not just a substring", () => {
-    expect(fuzzyFilter(names, "smpl", same)).toEqual(["simplcode"])
+    expect(fuzzyFilter(names, "smpl", same)).toEqual(["simplkode"])
   })
 
   it("puts the best match first", () => {

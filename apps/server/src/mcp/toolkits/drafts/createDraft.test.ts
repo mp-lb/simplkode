@@ -6,9 +6,9 @@ import {
   ProviderInstanceId,
   ThreadId,
   type ServerProvider,
-} from "@mp-lb/simplcode-contracts";
-import type { SessionId } from "@mp-lb/simplcode-sessions";
-import * as NodeSqliteClient from "@mp-lb/simplcode-shared/nodeSqliteClient";
+} from "@mp-lb/simplkode-contracts";
+import type { SessionId } from "@mp-lb/simplkode-sessions";
+import * as NodeSqliteClient from "@mp-lb/simplkode-shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -131,7 +131,7 @@ const toToolOutcome = (
     : { isFailure: false, result: raw.result as CreateDraftResult };
 
 const mockServerConfig = Layer.mock(ServerConfig.ServerConfig)({
-  dataDir: "/tmp/simplcode-test",
+  dataDir: "/tmp/simplkode-test",
 } as ServerConfig.ServerConfig["Service"]);
 
 const withDraftHarness = <A, E>(
@@ -228,8 +228,8 @@ describe("create_draft MCP tool", () => {
       withDraftHarness(({ stores, call }) =>
         Effect.gen(function* () {
           const repo = yield* stores.repos.create({
-            slug: "simplcode",
-            localPath: "/tmp/simplcode",
+            slug: "simplkode",
+            localPath: "/tmp/simplkode",
             remote: "mp-lb/simplcode",
             type: "github",
             tags: [],
@@ -243,7 +243,7 @@ describe("create_draft MCP tool", () => {
           const outcome = yield* call({
             prompt: "Add unit tests for the new draft tool.",
             title: "Test draft tool",
-            repos: ["SIMPLCODE", "simplcode"],
+            repos: ["SIMPLKODE", "simplkode"],
             worktrees: true,
             tags: ["#bugfix", "followup", "new-tag", "NEW-TAG"],
             notes: "  Mentioned in code review  ",
@@ -256,7 +256,7 @@ describe("create_draft MCP tool", () => {
           assert.isFalse(outcome.isFailure);
           if (outcome.isFailure) return;
           assert.strictEqual(outcome.result.title, "Test draft tool");
-          assert.deepEqual(outcome.result.repos, ["simplcode"]);
+          assert.deepEqual(outcome.result.repos, ["simplkode"]);
           assert.isTrue(outcome.result.worktrees);
           assert.deepEqual(outcome.result.tags, [
             "BugFix",
@@ -349,8 +349,8 @@ describe("create_draft MCP tool", () => {
       withDraftHarness(({ stores, call }) =>
         Effect.gen(function* () {
           yield* stores.repos.create({
-            slug: "simplcode",
-            localPath: "/tmp/simplcode",
+            slug: "simplkode",
+            localPath: "/tmp/simplkode",
             remote: "mp-lb/simplcode",
             type: "github",
             tags: [],
@@ -367,7 +367,7 @@ describe("create_draft MCP tool", () => {
           if (badRepo.isFailure) {
             assert.strictEqual(badRepo.result.code, "invalid_request");
             assert.include(badRepo.result.message, "nope");
-            assert.include(badRepo.result.message, "simplcode");
+            assert.include(badRepo.result.message, "simplkode");
           }
 
           const badTag = yield* call({

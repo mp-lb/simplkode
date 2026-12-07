@@ -3,7 +3,7 @@ import {
   AppThread,
   ProviderInstanceId,
   RuntimeMode,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -11,7 +11,7 @@ import * as Schema from "effect/Schema";
 
 import { readChatFolders } from "../../chats/readChatFolders.ts";
 import * as ProviderInstanceRegistry from "../../provider/ProviderInstanceRegistry.ts";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 
 export class RuntimePolicyResolveError extends Schema.TaggedError<RuntimePolicyResolveError>()(
   "RuntimePolicyResolveError",
@@ -41,7 +41,7 @@ export interface RuntimePolicyShape {
 }
 
 export class RuntimePolicy extends Context.Service<RuntimePolicy, RuntimePolicyShape>()(
-  "simplcode/engine/RuntimePolicy",
+  "simplkode/engine/RuntimePolicy",
 ) {}
 
 function providerRuntimeMode(
@@ -55,7 +55,7 @@ function providerRuntimeMode(
     : "approval-required";
 }
 
-// Simplcode: a thread runs in its own folder; there are no projects. A chat's
+// simplkode: a thread runs in its own folder; there are no projects. A chat's
 // repos, recorded in its chat.json, are the workspace's extra roots, so the
 // harness treats them as its own (no folder list: the chat's instructions
 // already say where its repos are).

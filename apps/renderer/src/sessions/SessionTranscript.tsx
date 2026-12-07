@@ -1,4 +1,4 @@
-import type { SessionId, Transcript } from "@mp-lb/simplcode-sessions"
+import type { SessionId, Transcript } from "@mp-lb/simplkode-sessions"
 import { ChatTranscript } from "../chat/ChatTranscript"
 import type { ComposerHandle } from "./composer/ComposerHandle"
 import { SessionFeed } from "./feed/SessionFeed"

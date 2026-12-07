@@ -1,6 +1,6 @@
 import { stat } from "node:fs/promises";
-import type { Worktree } from "@mp-lb/simplcode-app";
-import { isDirty, type GitWorktree } from "@mp-lb/simplcode-git";
+import type { Worktree } from "@mp-lb/simplkode-app";
+import { isDirty, type GitWorktree } from "@mp-lb/simplkode-git";
 import * as Effect from "effect/Effect";
 import { isInside } from "./isInside.ts";
 

@@ -2,7 +2,7 @@ import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as FiberSet from "effect/FiberSet";
 import * as Schedule from "effect/Schedule";
-import type { StoredEvent, RunId, ThreadId } from "@mp-lb/simplcode-contracts";
+import type { StoredEvent, RunId, ThreadId } from "@mp-lb/simplkode-contracts";
 import { delegatedTaskTerminalStatus } from "../subagents/delegatedTaskHelpers.ts";
 import type { OrchestratorContext } from "../commands/orchestratorContext.ts";
 import type { DelegatedCompletionDelivery } from "../subagents/delegatedCompletionDelivery.ts";

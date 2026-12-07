@@ -52,7 +52,7 @@ describe("readDataExport", () => {
 
     expect(read).toThrow(CliError);
     expect(read).toThrow(
-      /repos\.json isn't a Simplcode export[\s\S]*\["repos"\]\[0\]\["slug"\]/,
+      /repos\.json isn't a simplkode export[\s\S]*\["repos"\]\[0\]\["slug"\]/,
     );
   });
 

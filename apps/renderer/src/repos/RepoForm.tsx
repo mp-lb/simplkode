@@ -9,7 +9,7 @@ import {
   type RepoOverrideField,
   type ResolvedRepo,
   withoutInherited,
-} from "@mp-lb/simplcode-app"
+} from "@mp-lb/simplkode-app"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { DialogFooter } from "@/components/ui/dialog"
@@ -53,7 +53,7 @@ export type AddedFolder = {
 /**
  * Edits or deletes `repo`, or adds the repo in `added`'s folder, starting
  * from what was read from it; its path is changed with `onChangePath`.
- * Settings its `.simplcode/config.yaml` gives show as inherited and stay
+ * Settings its `.simplkode/config.yaml` gives show as inherited and stay
  * empty in the app unless the user overrides them; an override can be
  * cleared back to the file's value. Problems show once saving is tried;
  * `onDone` runs once it's saved, deleted or cancelled.

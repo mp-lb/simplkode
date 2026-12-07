@@ -1,4 +1,4 @@
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type {
   CanUseTool,
   EffortLevel,
@@ -8,12 +8,12 @@ import type {
   Query as ClaudeQuery,
   Settings as ClaudeSdkSettings,
 } from "@anthropic-ai/claude-agent-sdk";
-import { parseCliArgs } from "@mp-lb/simplcode-shared/cliArgs";
+import { parseCliArgs } from "@mp-lb/simplkode-shared/cliArgs";
 import {
   ClaudeSettings,
   type ModelSelection,
   type AppThread,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import {
   claudeLaunchArgDirectories,
   claudeLaunchArgParseOptions,
@@ -26,10 +26,10 @@ import {
 import type { ClaudeModelCatalog } from "../ClaudeModelCatalog.ts";
 import {
   buildRuntimeInstructions,
-} from "@mp-lb/simplcode-provider-core/server/runtimeInstructions";
+} from "@mp-lb/simplkode-provider-core/server/runtimeInstructions";
 import {
   ORCHESTRATION_INSTRUCTIONS,
-} from "@mp-lb/simplcode-provider-core/server/orchestrationInstructions";
+} from "@mp-lb/simplkode-provider-core/server/orchestrationInstructions";
 import { parseClaudeInteger } from "./sleepTimers.ts";
 import {
   CLAUDE_CODE_PRESET_TOOLS,
@@ -92,7 +92,7 @@ export function claudeQueryEnvironment(
 }
 
 // Claude Code's auto tool search sends every MCP schema in full while they fit under a share of the
-// context window, which Simplcode's tools do on 1M models. auto:0 already means on and auto:100 off.
+// context window, which simplkode's tools do on 1M models. auto:0 already means on and auto:100 off.
 export function claudeToolSearchOverride(value: string | undefined): "true" | undefined {
   if (value === undefined) return undefined;
   if (value === "auto") return "true";
@@ -104,7 +104,7 @@ export function claudeToolSearchOverride(value: string | undefined): "true" | un
   return clamped > 0 && clamped < 100 ? "true" : undefined;
 }
 
-// Simplcode: agents act rather than propose plans, so Claude never gets its plan-mode tools.
+// simplkode: agents act rather than propose plans, so Claude never gets its plan-mode tools.
 export const CLAUDE_PLAN_MODE_TOOLS: ReadonlyArray<string> = ["EnterPlanMode", "ExitPlanMode"];
 
 export function makeClaudeQueryOptions(input: {
@@ -153,7 +153,7 @@ export function makeClaudeQueryOptions(input: {
   } = input.settings === undefined
     ? {}
     : parseCliArgs(input.settings.launchArgs, claudeLaunchArgParseOptions).flags;
-  // Simplcode: a plan-mode launch argument is ignored, like the plan tools.
+  // simplkode: a plan-mode launch argument is ignored, like the plan tools.
   const launchArgPermissionMode =
     launchArgPermissionModeRaw === "plan" ? undefined : launchArgPermissionModeRaw;
   // Claude Code overwrites its CLI append text with the SDK's initialize
@@ -230,7 +230,7 @@ export function makeClaudeQueryOptions(input: {
         } as ClaudeSdkSettings);
   const options: ClaudeAgentSdkQueryOptions = {
     model: compiledSelection.apiModelId,
-    // Simplcode names threads; a supplied title skips Claude's redundant naming request.
+    // simplkode names threads; a supplied title skips Claude's redundant naming request.
     ...(input.title === undefined ? {} : { title: input.title }),
     tools: claudeAgentSdkQueryToolsForSdk(selectedTools),
     permissionMode:

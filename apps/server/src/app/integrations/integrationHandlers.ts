@@ -1,4 +1,4 @@
-import type { IntegrationAction, IntegrationId } from "@mp-lb/simplcode-app";
+import type { IntegrationAction, IntegrationId } from "@mp-lb/simplkode-app";
 import type * as Context from "effect/Context";
 import * as Stream from "effect/Stream";
 import { integrationChanges } from "./integrationChanges.ts";

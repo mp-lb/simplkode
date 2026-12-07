@@ -1,4 +1,4 @@
-import type { ZapperRepoOverview } from "@mp-lb/simplcode-app"
+import type { ZapperRepoOverview } from "@mp-lb/simplkode-app"
 import { Button } from "@/components/ui/button"
 
 type ServiceAction = "up" | "down" | "restart"

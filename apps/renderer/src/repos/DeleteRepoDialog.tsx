@@ -1,4 +1,4 @@
-import type { Repo } from "@mp-lb/simplcode-app"
+import type { Repo } from "@mp-lb/simplkode-app"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import {
@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dialog"
 import { useRepoActions } from "./useRepoActions"
 
-/** Asks before deleting `repo` from Simplcode; its folder stays on disk. */
+/** Asks before deleting `repo` from simplkode; its folder stays on disk. */
 export function DeleteRepoDialog({
   repo,
   onClose,

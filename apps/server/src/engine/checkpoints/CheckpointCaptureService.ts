@@ -8,7 +8,7 @@ import {
   type TurnItem,
   RunId,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -17,7 +17,7 @@ import * as Schema from "effect/Schema";
 
 import * as CheckpointService from "./CheckpointService.ts";
 import * as EventSink from "../storage/EventSink.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 import * as ProjectionStore from "../storage/projections/ProjectionStore.ts";
 import { makeInterruptResultTurnItem } from "../runs/runInterruptResult.ts";
 import * as ThreadCommandExecutor from "../commands/ThreadCommandExecutor.ts";
@@ -45,7 +45,7 @@ interface CheckpointCaptureServiceShape {
 export class CheckpointCaptureService extends Context.Service<
   CheckpointCaptureService,
   CheckpointCaptureServiceShape
->()("simplcode/engine/CheckpointCaptureService") {}
+>()("simplkode/engine/CheckpointCaptureService") {}
 
 export const layer: Layer.Layer<
   CheckpointCaptureService,

@@ -1,4 +1,4 @@
-import { openTerminal } from "@mp-lb/simplcode-system";
+import { openTerminal } from "@mp-lb/simplkode-system";
 import * as Effect from "effect/Effect";
 import type { IntegrationContext } from "./IntegrationContext.ts";
 

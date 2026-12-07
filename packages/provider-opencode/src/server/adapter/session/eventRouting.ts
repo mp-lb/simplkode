@@ -1,7 +1,7 @@
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import type { Event as OpenCodeEvent } from "@opencode-ai/sdk/v2";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import type { OpenCodeThreadState } from "../sessionState.ts";
 import { isMessageAbortedError, openCodeErrorMessage, terminalStatusForError } from "../errors.ts";
 import { sessionWorkEventSessionId } from "../threads.ts";

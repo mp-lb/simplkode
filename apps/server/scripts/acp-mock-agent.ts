@@ -9,10 +9,10 @@ import * as Deferred from "effect/Deferred";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
 
-import * as EffectAcpAgent from "@mp-lb/simplcode-effect-acp/agent";
-import * as AcpError from "@mp-lb/simplcode-effect-acp/errors";
-import * as AcpSchema from "@mp-lb/simplcode-effect-acp/schema";
-import type * as AcpCompat from "@mp-lb/simplcode-effect-acp/compat";
+import * as EffectAcpAgent from "@mp-lb/simplkode-effect-acp/agent";
+import * as AcpError from "@mp-lb/simplkode-effect-acp/errors";
+import * as AcpSchema from "@mp-lb/simplkode-effect-acp/schema";
+import type * as AcpCompat from "@mp-lb/simplkode-effect-acp/compat";
 
 import { beginAcpMockPrompt } from "./acpMockCancellationState.ts";
 
@@ -591,7 +591,7 @@ const program = Effect.gen(function* () {
       parameterizedModelPicker = request.capabilities?._meta?.parameterizedModelPicker === true;
       return {
         protocolVersion: 2,
-        info: { name: "simplcode-acp-mock-agent", version: agentVersion },
+        info: { name: "simplkode-acp-mock-agent", version: agentVersion },
         ...(omitInitializeModelState ? {} : { _meta: { modelState: modelState() } }),
         capabilities: {
           session: {
@@ -1986,7 +1986,7 @@ const program = Effect.gen(function* () {
             status: "completed",
             rawOutput: {
               exitCode: 0,
-              stdout: '{ "name": "simplcode" }',
+              stdout: '{ "name": "simplkode" }',
               stderr: "",
             },
           },

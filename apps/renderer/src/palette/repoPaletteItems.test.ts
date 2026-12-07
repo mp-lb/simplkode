@@ -1,4 +1,4 @@
-import type { Repo } from "@mp-lb/simplcode-app"
+import type { Repo } from "@mp-lb/simplkode-app"
 import { describe, expect, it, vi } from "vitest"
 import { repoPaletteItems } from "./repoPaletteItems"
 

@@ -1,5 +1,5 @@
-import { MessageId, ProviderDriverKind, ThreadId } from "@mp-lb/simplcode-contracts";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import { MessageId, ProviderDriverKind, ThreadId } from "@mp-lb/simplkode-contracts";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import * as DateTime from "effect/DateTime";
 import { assert, expect, it, vi } from "vite-plus/test";
 import { makeAssistantStreamingFilter } from "./assistantStreaming.ts";

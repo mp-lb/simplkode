@@ -3,7 +3,7 @@ import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
-import * as EffectAcpErrors from "@mp-lb/simplcode-effect-acp/errors";
+import * as EffectAcpErrors from "@mp-lb/simplkode-effect-acp/errors";
 import type { AcpSessionInput } from "../adapterContext.ts";
 import type { AcpSessionState } from "./state.ts";
 

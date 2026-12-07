@@ -1,6 +1,6 @@
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import type { makeFinalRunEvents } from "../finalRunEvents.ts";
 import type { RunExecutionContext } from "../runExecutionContext.ts";
 import type { RunExecutionServiceStartRootRunInput } from "../RunExecutionService.ts";

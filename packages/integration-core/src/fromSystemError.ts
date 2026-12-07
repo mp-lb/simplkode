@@ -1,4 +1,4 @@
-import type { SystemError } from "@mp-lb/simplcode-system";
+import type { SystemError } from "@mp-lb/simplkode-system";
 import { IntegrationFailed } from "./IntegrationFailed.ts";
 
 /** A system failure, said as the integration's own. */

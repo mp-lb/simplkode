@@ -3,7 +3,7 @@ import type {
   ThreadProjection,
   ProviderReplayTranscript,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import {

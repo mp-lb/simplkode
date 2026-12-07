@@ -1,5 +1,5 @@
-import type { Repo, RepoId, SessionLabels } from "@mp-lb/simplcode-app"
-import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
+import type { Repo, RepoId, SessionLabels } from "@mp-lb/simplkode-app"
+import type { Session, SessionId } from "@mp-lb/simplkode-sessions"
 import { describe, expect, it, vi } from "vitest"
 import { chatPaletteItems } from "./chatPaletteItems"
 
@@ -28,7 +28,7 @@ const label = (
   } as SessionLabels,
 ]
 
-const repo = { id: "r1" as RepoId, slug: "simplcode" } as Repo
+const repo = { id: "r1" as RepoId, slug: "simplkode" } as Repo
 
 const items = (open = vi.fn(), reveal = vi.fn()) =>
   chatPaletteItems({
@@ -57,7 +57,7 @@ describe("chatPaletteItems", () => {
   })
 
   it("finds a chat by its repos and tags", () => {
-    expect(items()[0]?.keywords).toEqual(["simplcode", "bug", ""])
+    expect(items()[0]?.keywords).toEqual(["simplkode", "bug", ""])
   })
 
   it("shows the chat in the sidebar, by its filter tags, then opens it", () => {
@@ -65,7 +65,7 @@ describe("chatPaletteItems", () => {
     const reveal = vi.fn()
     items(open, reveal)[0]?.run()
 
-    expect(reveal).toHaveBeenCalledWith(["simplcode", "bug"])
+    expect(reveal).toHaveBeenCalledWith(["simplkode", "bug"])
     expect(open).toHaveBeenCalledWith("a")
   })
 })

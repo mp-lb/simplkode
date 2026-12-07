@@ -1,6 +1,6 @@
 import * as DateTime from "effect/DateTime";
 import type { Part as OpenCodePart } from "@opencode-ai/sdk/v2";
-import type { ProviderTurn } from "@mp-lb/simplcode-contracts";
+import type { ProviderTurn } from "@mp-lb/simplkode-contracts";
 
 export type OpenCodeStepUsage = Pick<
   Extract<OpenCodePart, { readonly type: "step-finish" }>,

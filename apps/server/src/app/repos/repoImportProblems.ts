@@ -1,4 +1,4 @@
-import type { ExportedRepo } from "@mp-lb/simplcode-app";
+import type { ExportedRepo } from "@mp-lb/simplkode-app";
 import { repoTypes } from "./repoTypes.ts";
 
 /**

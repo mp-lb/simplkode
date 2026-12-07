@@ -1,4 +1,4 @@
-import type { DraftSchedule } from "@mp-lb/simplcode-app"
+import type { DraftSchedule } from "@mp-lb/simplkode-app"
 
 /** A schedule of another kind, keeping its time of day where both have one. */
 export function switchKind(

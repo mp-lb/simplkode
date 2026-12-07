@@ -1,5 +1,5 @@
-import type { Repo } from "@mp-lb/simplcode-app";
-import { listWorktrees } from "@mp-lb/simplcode-git";
+import type { Repo } from "@mp-lb/simplkode-app";
+import { listWorktrees } from "@mp-lb/simplkode-git";
 import * as Effect from "effect/Effect";
 import { expandHome } from "../repos/expandHome.ts";
 import { gitFailure } from "./gitFailure.ts";

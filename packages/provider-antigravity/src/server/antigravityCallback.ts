@@ -1,7 +1,7 @@
 // @effect-diagnostics nodeBuiltinImport:off - node:http sends the one-shot loopback callback with no proxy, redirect handling, or response logging.
 import * as NodeHttp from "node:http";
 
-import { ProviderSetupError, type ProviderInstanceId } from "@mp-lb/simplcode-contracts";
+import { ProviderSetupError, type ProviderInstanceId } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 
 interface AntigravityPendingCallback {

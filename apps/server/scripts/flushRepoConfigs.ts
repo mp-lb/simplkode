@@ -10,7 +10,7 @@ import {
   Tag,
   toRepoFileConfig,
   type RepoFileConfig,
-} from "@mp-lb/simplcode-app";
+} from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
@@ -38,12 +38,12 @@ const decodeRepo = Schema.decodeUnknownSync(Repo);
 
 const usage = `Usage: flush-repo-configs [options]
 
-Writes configured Simplcode repo settings out to <repo>/.simplcode/config.yaml
+Writes configured simplkode repo settings out to <repo>/.simplkode/config.yaml
 without committing anything.
 
 Options:
-  --db <path>             SQLite database path (default: ~/Documents/Simplcode/state.sqlite)
-  --dev                   Use ~/Documents/Simplcode Dev/state.sqlite
+  --db <path>             SQLite database path (default: ~/Documents/simplkode/state.sqlite)
+  --dev                   Use ~/Documents/simplkode dev/state.sqlite
   --repo <slug>           Only flush the given repo slug (repeatable, case-insensitive)
   --exclude <slug>        Skip the given repo slug (repeatable, case-insensitive)
   --setup-command <cmd>   Override worktree setupCommand for matched worktree-capable repos
@@ -138,7 +138,7 @@ const dbPath = expandHome(
     join(
       homedir(),
       "Documents",
-      values.dev ? "Simplcode Dev" : "Simplcode",
+      values.dev ? "simplkode dev" : "simplkode",
       "state.sqlite",
     ),
 );

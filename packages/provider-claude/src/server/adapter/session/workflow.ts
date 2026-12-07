@@ -19,8 +19,8 @@ import type {
   Subagent,
   SubagentWorkflow,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
-import { makeSubagentChildThread } from "@mp-lb/simplcode-provider-core/server/subagentProjection";
+} from "@mp-lb/simplkode-contracts";
+import { makeSubagentChildThread } from "@mp-lb/simplkode-provider-core/server/subagentProjection";
 import { CLAUDE_PROVIDER, WORKFLOW_MEMBER_TRANSCRIPT_FLUSH_MS } from "../constants.ts";
 import type { ActiveClaudeSubagent, ActiveClaudeToolCall } from "../sessionState.ts";
 import { type ClaudeSubagentProjectionTarget, isClaudeTranscriptTurnEnd } from "../subagents.ts";

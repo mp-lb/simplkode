@@ -1,4 +1,4 @@
-import type { AccountBridge, AccountState } from "@mp-lb/simplcode-core";
+import type { AccountBridge, AccountState } from "@mp-lb/simplkode-core";
 import type { IpcRenderer } from "electron";
 import { accountChannels } from "./accountChannels";
 

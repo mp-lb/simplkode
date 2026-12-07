@@ -5,8 +5,8 @@ import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import type {
   PendingBackgroundTask,
   ProviderThread,
-} from "@mp-lb/simplcode-contracts";
-import type { BackgroundWorkReport } from "@mp-lb/simplcode-provider-core/server/notification";
+} from "@mp-lb/simplkode-contracts";
+import type { BackgroundWorkReport } from "@mp-lb/simplkode-provider-core/server/notification";
 import { CLAUDE_PROVIDER } from "../constants.ts";
 import {
   claudePendingBackgroundTasksFromRoster,

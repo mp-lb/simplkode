@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RepoId, type Repo } from "@mp-lb/simplcode-app";
+import { RepoId, type Repo } from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vitest";
 import { findRepos } from "./findRepos.ts";
@@ -31,7 +31,7 @@ const added = (slug: string, localPath: string): Repo => ({
 
 describe("findRepos", () => {
   it("lists the folder's Git repos and why some can't be added", async () => {
-    const root = mkdtempSync(join(tmpdir(), "simplcode-repos-"));
+    const root = mkdtempSync(join(tmpdir(), "simplkode-repos-"));
     gitRepo(join(root, "https-app"), "https://github.com/acme/https-app.git");
     gitRepo(join(root, "ssh-app"), "git@github.com:acme/ssh-app.git");
     gitRepo(join(root, "gitlab-app"), "https://gitlab.com/acme/app");
@@ -81,17 +81,17 @@ describe("findRepos", () => {
     expect(byName["worktree"]?.problem).toMatch(/worktree/);
   });
 
-  it("uses .simplcode/config.yaml for discovered repos and leaves its emoji, tags and setupCommand to the file rather than app overrides", async () => {
-    const root = mkdtempSync(join(tmpdir(), "simplcode-repos-cfg-"));
-    mkdirSync(join(root, "notes", ".simplcode"), { recursive: true });
+  it("uses .simplkode/config.yaml for discovered repos and leaves its emoji, tags and setupCommand to the file rather than app overrides", async () => {
+    const root = mkdtempSync(join(tmpdir(), "simplkode-repos-cfg-"));
+    mkdirSync(join(root, "notes", ".simplkode"), { recursive: true });
     writeFileSync(
-      join(root, "notes", ".simplcode", "config.yaml"),
+      join(root, "notes", ".simplkode", "config.yaml"),
       'slug: my-notes\ntype: folder\nemoji: "📝"\ntags:\n  - docs\n',
     );
     gitRepo(join(root, "app"), "https://github.com/acme/app.git");
-    mkdirSync(join(root, "app", ".simplcode"), { recursive: true });
+    mkdirSync(join(root, "app", ".simplkode"), { recursive: true });
     writeFileSync(
-      join(root, "app", ".simplcode", "config.yaml"),
+      join(root, "app", ".simplkode", "config.yaml"),
       "setupCommand: zap task worktree-setup\ntags:\n  - core\n",
     );
 

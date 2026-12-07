@@ -2,7 +2,7 @@ import {
   DEFAULT_ORGANIZER_INSTRUCTIONS,
   organizerLabelStyles,
   organizerTagSchemes,
-} from "@mp-lb/simplcode-app"
+} from "@mp-lb/simplkode-app"
 import { describe, expect, it } from "vitest"
 import { joinInstructions } from "./joinInstructions"
 import { splitInstructions } from "./splitInstructions"

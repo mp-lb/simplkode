@@ -9,7 +9,7 @@ import type {
   Run,
   RunAttempt,
   RunId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { resolveMessageDispatch } from "../../commands/CommandPolicy.ts";
 import type { PendingOrchestrationEffect } from "../../effects/EffectOutbox.ts";
 

@@ -3,12 +3,12 @@ import {
   type SecretAnswer,
   SessionError,
   type SessionId,
-} from "@mp-lb/simplcode-sessions";
+} from "@mp-lb/simplkode-sessions";
 import {
   ThreadId,
   TurnItemId,
   type SecretRequestAnswerInput,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import type { SessionsDeps } from "../SessionsDeps.ts";
 

@@ -1,4 +1,4 @@
-import type { JobId } from "@mp-lb/simplcode-app"
+import type { JobId } from "@mp-lb/simplkode-app"
 import { atom } from "jotai"
 
 /** The job whose dialog is open, or null. */

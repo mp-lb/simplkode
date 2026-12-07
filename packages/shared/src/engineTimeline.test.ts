@@ -1,4 +1,4 @@
-import { NodeId, RunId } from "@mp-lb/simplcode-contracts";
+import { NodeId, RunId } from "@mp-lb/simplkode-contracts";
 import { DateTime } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 

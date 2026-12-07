@@ -1,5 +1,5 @@
-import type { T3Chat } from "@mp-lb/simplcode-app"
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+import type { T3Chat } from "@mp-lb/simplkode-app"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { useAtom, useAtomValue } from "jotai"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"

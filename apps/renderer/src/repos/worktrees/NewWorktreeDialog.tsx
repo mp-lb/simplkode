@@ -1,4 +1,4 @@
-import { type Repo, tagPattern } from "@mp-lb/simplcode-app"
+import { type Repo, tagPattern } from "@mp-lb/simplkode-app"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import {

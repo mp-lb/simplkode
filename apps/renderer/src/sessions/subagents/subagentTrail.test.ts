@@ -1,4 +1,4 @@
-import { SessionId } from "@mp-lb/simplcode-sessions"
+import { SessionId } from "@mp-lb/simplkode-sessions"
 import { describe, expect, it } from "vitest"
 import { openInTrail } from "./subagentTrail"
 

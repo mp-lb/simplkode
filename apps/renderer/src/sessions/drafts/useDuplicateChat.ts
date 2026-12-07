@@ -1,4 +1,4 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { useEffect, useRef } from "react"
 import { useSessionLabels } from "../data/useSessionLabels"
 import { draftIds } from "./draftIds"

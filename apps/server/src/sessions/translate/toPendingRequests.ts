@@ -1,5 +1,5 @@
-import { RequestId, type PendingRequest } from "@mp-lb/simplcode-sessions";
-import type { ThreadProjection } from "@mp-lb/simplcode-contracts";
+import { RequestId, type PendingRequest } from "@mp-lb/simplkode-sessions";
+import type { ThreadProjection } from "@mp-lb/simplkode-contracts";
 import { approvalTitles } from "./approvalTitles.ts";
 import { toApprovalOptions } from "./toApprovalOptions.ts";
 

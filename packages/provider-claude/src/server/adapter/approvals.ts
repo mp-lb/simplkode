@@ -1,7 +1,7 @@
 import * as NodeUtil from "node:util";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
-import { toMcpElicitationResponse } from "@mp-lb/simplcode-provider-core/server/McpElicitation";
+import { toMcpElicitationResponse } from "@mp-lb/simplkode-provider-core/server/McpElicitation";
 import type {
   CanUseTool,
   ElicitationRequest,
@@ -18,7 +18,7 @@ import type {
   ProviderApprovalOption,
   ProviderRequestKind,
   ProviderUserInputAnswers,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 const CLAUDE_NO_STANDING_GRANT_OPTIONS = [
   { decision: "decline", label: "Decline" },

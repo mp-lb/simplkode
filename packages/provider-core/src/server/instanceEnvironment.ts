@@ -1,6 +1,6 @@
-import type { ProviderInstanceEnvironment } from "@mp-lb/simplcode-contracts";
-import { stripAppImageRuntimeEnv } from "@mp-lb/simplcode-shared/appImageRuntimeEnv";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+import type { ProviderInstanceEnvironment } from "@mp-lb/simplkode-contracts";
+import { stripAppImageRuntimeEnv } from "@mp-lb/simplkode-shared/appImageRuntimeEnv";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 import * as Effect from "effect/Effect";
 
 import { expandHomeVariable } from "./pathExpansion.ts";

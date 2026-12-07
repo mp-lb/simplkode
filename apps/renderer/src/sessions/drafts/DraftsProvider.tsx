@@ -1,4 +1,4 @@
-import type { Draft } from "@mp-lb/simplcode-app"
+import type { Draft } from "@mp-lb/simplkode-app"
 import { type ReactNode, useMemo, useRef } from "react"
 import { callSessions } from "../../server/callSessions"
 import { useLiveStream } from "../../server/useLiveStream"

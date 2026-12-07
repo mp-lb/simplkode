@@ -1,14 +1,14 @@
-import type { IntegrationId } from "@mp-lb/simplcode-app";
-import type { IntegrationDriver } from "@mp-lb/simplcode-integration-core";
-import { antigravityIntegration } from "@mp-lb/simplcode-provider-antigravity/setup";
-import type { AntigravityInstallation } from "@mp-lb/simplcode-provider-antigravity/server/AntigravityInstallation";
-import { claudeIntegration } from "@mp-lb/simplcode-provider-claude/setup";
-import { openCodeIntegration } from "@mp-lb/simplcode-provider-opencode/setup";
+import type { IntegrationId } from "@mp-lb/simplkode-app";
+import type { IntegrationDriver } from "@mp-lb/simplkode-integration-core";
+import { antigravityIntegration } from "@mp-lb/simplkode-provider-antigravity/setup";
+import type { AntigravityInstallation } from "@mp-lb/simplkode-provider-antigravity/server/AntigravityInstallation";
+import { claudeIntegration } from "@mp-lb/simplkode-provider-claude/setup";
+import { openCodeIntegration } from "@mp-lb/simplkode-provider-opencode/setup";
 import {
   anthropicIntegration,
   openAiIntegration,
   openRouterIntegration,
-} from "@mp-lb/simplcode-provider-quickchat/setup";
+} from "@mp-lb/simplkode-provider-quickchat/setup";
 import type * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 /** What the integrations' steps need from the server. */

@@ -1,4 +1,4 @@
-import type { SessionLabels } from "@mp-lb/simplcode-app"
+import type { SessionLabels } from "@mp-lb/simplkode-app"
 import { useRecent } from "./useRecent"
 
 const tagsOf = (labels: SessionLabels) => labels.tags

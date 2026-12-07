@@ -1,4 +1,4 @@
-import type { Run, TurnItem } from "@mp-lb/simplcode-contracts";
+import type { Run, TurnItem } from "@mp-lb/simplkode-contracts";
 import { describe, expect, it } from "vitest";
 import { conversationBefore } from "./conversationBefore.ts";
 

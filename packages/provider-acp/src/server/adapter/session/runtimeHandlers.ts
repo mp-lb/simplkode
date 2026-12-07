@@ -4,11 +4,11 @@ import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
 import type * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
-import * as EffectAcpErrors from "@mp-lb/simplcode-effect-acp/errors";
-import type * as EffectAcpProtocol from "@mp-lb/simplcode-effect-acp/protocol";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import * as EffectAcpErrors from "@mp-lb/simplkode-effect-acp/errors";
+import type * as EffectAcpProtocol from "@mp-lb/simplkode-effect-acp/protocol";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 import type * as AcpSessionRuntime from "../../AcpSessionRuntime.ts";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import {
   type AcpToolCallState,
   parsePermissionRequest,

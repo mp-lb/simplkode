@@ -1,16 +1,16 @@
-import type { ClaudeSettings } from "@mp-lb/simplcode-contracts";
+import type { ClaudeSettings } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import * as Path from "effect/Path";
 
-import { expandHomePath } from "@mp-lb/simplcode-provider-core/server/pathExpansion";
+import { expandHomePath } from "@mp-lb/simplkode-provider-core/server/pathExpansion";
 import {
   parseTimestampMs,
   tokenCount,
   type ProviderUsageReader,
   type TranscriptUsageFormat,
   type UsageRecord,
-} from "@mp-lb/simplcode-provider-core/server/usage";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+} from "@mp-lb/simplkode-provider-core/server/usage";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 
 // Claude Code uses this model for local placeholders that never reached the API.
 const CLAUDE_SYNTHETIC_MODEL = "<synthetic>";

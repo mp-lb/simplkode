@@ -4,7 +4,7 @@ import {
   type Repo,
   type RepoId,
   type SetupEvent,
-} from "@mp-lb/simplcode-app";
+} from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import { expandHome } from "../repos/expandHome.ts";

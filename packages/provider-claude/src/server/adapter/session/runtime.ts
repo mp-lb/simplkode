@@ -4,8 +4,8 @@ import * as Effect from "effect/Effect";
 import * as Queue from "effect/Queue";
 import * as Ref from "effect/Ref";
 import * as Stream from "effect/Stream";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import type { ProviderThread } from "@mp-lb/simplcode-contracts";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import type { ProviderThread } from "@mp-lb/simplkode-contracts";
 import { compileClaudeModelSelection } from "../../claudeModelOptions.ts";
 import {
   isProviderAdapterRollbackThreadError,
@@ -143,12 +143,12 @@ export const makeClaudeSessionRuntime = Effect.fnUntraced(function* (
     ensureThread: Effect.fn("ClaudeAdapter.ensureThread")(
       function* (threadInput: ProviderAdapter.ProviderAdapterEnsureThreadInput) {
         const createdAt = yield* DateTime.now;
-        // Simplcode: Claude's session id is the app thread's own, so the chat folder, the
+        // simplkode: Claude's session id is the app thread's own, so the chat folder, the
         // session and Claude's transcript share one id. Claude needs a UUID.
         const nativeThreadId = UUID_PATTERN.test(threadInput.threadId)
           ? threadInput.threadId
           : yield* queryRunner.allocateSessionId;
-        // Simplcode: an imported chat starts with Claude's conversation already on disk, so
+        // simplkode: an imported chat starts with Claude's conversation already on disk, so
         // its first turn resumes it; opening it with sessionId fails "already in use".
         if (
           nativeThreadId === threadInput.threadId &&

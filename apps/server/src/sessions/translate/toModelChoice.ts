@@ -1,5 +1,5 @@
-import type { ModelChoice } from "@mp-lb/simplcode-sessions";
-import type { ModelSelection } from "@mp-lb/simplcode-contracts";
+import type { ModelChoice } from "@mp-lb/simplkode-sessions";
+import type { ModelSelection } from "@mp-lb/simplkode-contracts";
 import { toProviderId } from "./providerIds.ts";
 
 /** Our model choice for one of the engine's model selections. */

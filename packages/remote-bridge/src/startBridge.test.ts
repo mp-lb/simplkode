@@ -2,8 +2,8 @@ import {
   connectSecurePhone,
   type PairingStore,
   type StoredPairing,
-} from "@mp-lb/simplcode-remote-protocol";
-import { startRelay } from "@mp-lb/simplcode-remote-relay";
+} from "@mp-lb/simplkode-remote-protocol";
+import { startRelay } from "@mp-lb/simplkode-remote-relay";
 import { afterEach, describe, expect, it } from "vitest";
 import { echoAdapter } from "./echoAdapter.ts";
 import { startBridge } from "./startBridge.ts";

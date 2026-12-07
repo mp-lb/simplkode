@@ -1,4 +1,4 @@
-import { runShellCommand } from "@mp-lb/simplcode-system";
+import { runShellCommand } from "@mp-lb/simplkode-system";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import type { IntegrationContext } from "./IntegrationContext.ts";

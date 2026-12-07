@@ -1,13 +1,13 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import type { DomainEvent, ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
+import type { DomainEvent, ProviderReplayTranscript } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import { checkpointWorkspace } from "@mp-lb/simplcode-provider-testing/replayWorkspace";
-import { readProviderReplayTranscript } from "@mp-lb/simplcode-provider-testing/replayTranscript";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
+import { checkpointWorkspace } from "@mp-lb/simplkode-provider-testing/replayWorkspace";
+import { readProviderReplayTranscript } from "@mp-lb/simplkode-provider-testing/replayTranscript";
 import type { ProviderInstanceRegistry } from "../../provider/ProviderInstanceRegistry.ts";
 import { provideDeterministicTestRuntime } from "./DeterministicRuntime.ts";
 import { ORCHESTRATOR_REPLAY_FIXTURES } from "./fixtures/index.ts";
@@ -207,7 +207,7 @@ export function findReplayFixture(name: string) {
  * provider file's `describe`. `run` picks the harness for each variant.
  */
 /**
- * Simplcode: fixtures whose checks depend on git. This one asserted ordering that held only
+ * simplkode: fixtures whose checks depend on git. This one asserted ordering that held only
  * while git checkpoint capture delayed the root's wake.
  */
 const SKIPPED_FIXTURES = new Set(["claude_background_subagent_after_root"]);

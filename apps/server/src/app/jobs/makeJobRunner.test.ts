@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
-import type { CleanupProblem, JobTask } from "@mp-lb/simplcode-app";
-import * as NodeSqliteClient from "@mp-lb/simplcode-shared/nodeSqliteClient";
-import { SessionId } from "@mp-lb/simplcode-sessions";
+import type { CleanupProblem, JobTask } from "@mp-lb/simplkode-app";
+import * as NodeSqliteClient from "@mp-lb/simplkode-shared/nodeSqliteClient";
+import { SessionId } from "@mp-lb/simplkode-sessions";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 

@@ -9,8 +9,8 @@ import * as Option from "effect/Option";
 import * as Predicate from "effect/Predicate";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
-import { decodeJsonResult } from "@mp-lb/simplcode-shared/schemaJson";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+import { decodeJsonResult } from "@mp-lb/simplkode-shared/schemaJson";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 
 class BootstrapFdStatError extends Schema.TaggedError<BootstrapFdStatError>()(
   "BootstrapFdStatError",

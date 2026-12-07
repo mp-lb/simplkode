@@ -1,8 +1,8 @@
 // @effect-diagnostics nodeBuiltinImport:off
 import * as NodeOS from "node:os";
 
-import type { ProviderId, SessionId } from "@mp-lb/simplcode-sessions";
-import { claudeTranscriptPath } from "@mp-lb/simplcode-provider-claude/server";
+import type { ProviderId, SessionId } from "@mp-lb/simplkode-sessions";
+import { claudeTranscriptPath } from "@mp-lb/simplkode-provider-claude/server";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";

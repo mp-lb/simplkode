@@ -1,4 +1,4 @@
-import type { ProviderDriverKind } from "@mp-lb/simplcode-contracts";
+import type { ProviderDriverKind } from "@mp-lb/simplkode-contracts";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -9,20 +9,20 @@ import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 import { HttpClient, HttpClientResponse } from "effect/http";
 
-import { writeFileStringAtomically } from "@mp-lb/simplcode-shared/atomicWrite";
+import { writeFileStringAtomically } from "@mp-lb/simplkode-shared/atomicWrite";
 import { ServerConfig } from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
-import { hasValidClaudeManifestAdapters } from "@mp-lb/simplcode-provider-claude/server";
+import { hasValidClaudeManifestAdapters } from "@mp-lb/simplkode-provider-claude/server";
 import { resolveProviderCompatibility } from "./providerCompatibility.ts";
 import {
   BUNDLED_MODEL_MANIFEST,
   ModelManifestSchema as CoreModelManifestSchema,
   resolveProviderCatalog,
   type ModelManifestData,
-} from "@mp-lb/simplcode-provider-core/server/modelManifest";
+} from "@mp-lb/simplkode-provider-core/server/modelManifest";
 
 export { BUNDLED_MODEL_MANIFEST, resolveProviderCatalog, type ModelManifestData };
-import * as ModelCatalog from "@mp-lb/simplcode-provider-core/server/ModelCatalog";
+import * as ModelCatalog from "@mp-lb/simplkode-provider-core/server/ModelCatalog";
 
 const MODEL_MANIFEST_URL =
   "https://raw.githubusercontent.com/pingdotgg/t3code/main/apps/server/src/provider/model-manifest.json";
@@ -89,7 +89,7 @@ export class ModelManifest extends Context.Service<
     /** Process-shared fetches must survive the triggering instance's teardown. */
     readonly refreshInBackground: Effect.Effect<void>;
   }
->()("simplcode/provider/ModelManifest") {}
+>()("simplkode/provider/ModelManifest") {}
 
 const BundledOnlyModelManifest: ModelManifest["Service"] = {
   current: Effect.succeed(BUNDLED_MODEL_MANIFEST),

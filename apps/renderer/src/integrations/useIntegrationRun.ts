@@ -1,4 +1,4 @@
-import type { IntegrationId, IntegrationOffer } from "@mp-lb/simplcode-app"
+import type { IntegrationId, IntegrationOffer } from "@mp-lb/simplkode-app"
 import { useAtom } from "jotai"
 import { useMemo } from "react"
 import { callSessions } from "../server/callSessions"

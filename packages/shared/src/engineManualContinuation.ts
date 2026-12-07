@@ -2,7 +2,7 @@ import {
   isDeliveredProviderTurn,
   type Run,
   type ThreadProjection,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 export function unsentManualContinuationSource(
   run: Pick<Run, "manualContinuationOfRunId"> | undefined,

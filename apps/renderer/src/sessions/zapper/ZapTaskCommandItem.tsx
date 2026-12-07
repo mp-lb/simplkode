@@ -1,4 +1,4 @@
-import type { ZapperTask } from "@mp-lb/simplcode-app"
+import type { ZapperTask } from "@mp-lb/simplkode-app"
 import { CommandItem } from "@/components/ui/command"
 import {
   Tooltip,

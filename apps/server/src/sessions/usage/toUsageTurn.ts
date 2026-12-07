@@ -1,4 +1,4 @@
-import type { ProviderTurn } from "@mp-lb/simplcode-contracts";
+import type { ProviderTurn } from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 import type { UsageTurn } from "./UsageTurn.ts";
 

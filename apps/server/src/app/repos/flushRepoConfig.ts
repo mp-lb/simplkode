@@ -4,13 +4,13 @@ import {
   type Repo,
   type RepoError,
   type RepoFileConfig,
-} from "@mp-lb/simplcode-app";
+} from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import { readRepoConfig } from "./readRepoConfig.ts";
 import { writeRepoConfig } from "./writeRepoConfig.ts";
 
 /**
- * Flushes `repo`'s settings out to `<repo.localPath>/.simplcode/config.yaml`,
+ * Flushes `repo`'s settings out to `<repo.localPath>/.simplkode/config.yaml`,
  * without committing. Any existing valid repo config is read first so fields
  * not set in the app are preserved; `overrides`, if given, take top priority.
  */

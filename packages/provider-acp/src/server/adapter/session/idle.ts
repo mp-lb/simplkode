@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
-import * as EffectAcpErrors from "@mp-lb/simplcode-effect-acp/errors";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import * as EffectAcpErrors from "@mp-lb/simplkode-effect-acp/errors";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import type { ActiveAcpTurn } from "../sessionState.ts";
 import { acpUnfinishedStopMessage } from "../prompts.ts";
 import type { AcpSessionInput } from "../adapterContext.ts";

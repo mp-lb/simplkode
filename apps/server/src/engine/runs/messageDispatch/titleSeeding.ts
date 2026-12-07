@@ -1,7 +1,7 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
-import type { AppThread, ThreadProjection } from "@mp-lb/simplcode-contracts";
+import type { AppThread, ThreadProjection } from "@mp-lb/simplkode-contracts";
 import { isNativeMaintenanceCommand } from "../../commands/CommandPolicy.ts";
 import { applyToProjection } from "../../storage/projections/ProjectionStore.ts";
 import { isPlaceholderThreadTitle } from "../../threads/placeholderThreadTitle.ts";

@@ -3,8 +3,8 @@ import {
   WorktreeError,
   type Repo,
   type RepoId,
-} from "@mp-lb/simplcode-app";
-import { openFolder } from "@mp-lb/simplcode-system";
+} from "@mp-lb/simplkode-app";
+import { openFolder } from "@mp-lb/simplkode-system";
 import * as Effect from "effect/Effect";
 import type { AppSettingsStore } from "../makeAppSettings.ts";
 import type { ResolvedReposStore } from "../repos/makeResolvedRepos.ts";

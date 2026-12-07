@@ -1,5 +1,5 @@
 import * as Schema from "effect/Schema";
-import { ProviderInstanceId, ProviderSessionId } from "@mp-lb/simplcode-contracts";
+import { ProviderInstanceId, ProviderSessionId } from "@mp-lb/simplkode-contracts";
 import { ProviderWorkspaceMissingError } from "../../provider/Errors.ts";
 import { ProviderSessionReleaseReason } from "./liveSessions.ts";
 

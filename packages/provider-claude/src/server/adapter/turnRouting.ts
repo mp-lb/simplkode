@@ -1,4 +1,4 @@
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { SDKMessage, SDKResultMessage } from "@anthropic-ai/claude-agent-sdk";
 import type { ClaudeLiveQueryContext } from "./sessionState.ts";
 import { terminalStatusFromResult } from "./turnResults.ts";

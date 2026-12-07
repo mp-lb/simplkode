@@ -6,16 +6,16 @@ import type {
   PlanStep,
   ProviderFailure,
   TurnItem,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { readableProviderErrorMessage } from "../../../providerErrorMessage.ts";
 import {
   backgroundWorkNotification,
   type BackgroundWorkReport,
-} from "@mp-lb/simplcode-provider-core/server/notification";
+} from "@mp-lb/simplkode-provider-core/server/notification";
 import {
   makeProviderFailure,
   makeProviderRetryTurnItem,
-} from "@mp-lb/simplcode-provider-core/server/failure";
+} from "@mp-lb/simplkode-provider-core/server/failure";
 import type { ActiveTurn, EventOf, ThreadState, TurnTerminal } from "../sessionState.ts";
 import { ref } from "../fields.ts";
 import type { NativeTodoList } from "../schemas.ts";
@@ -198,7 +198,7 @@ export const makeOpenCode2SessionTurnItems = (
     });
   });
 
-  // Simplcode's own prompts are sent while their turn is active, so only other clients reach here.
+  // simplkode's own prompts are sent while their turn is active, so only other clients reach here.
   const emitExternalPrompt = Effect.fnUntraced(function* (
     state: ThreadState,
     turn: ActiveTurn,

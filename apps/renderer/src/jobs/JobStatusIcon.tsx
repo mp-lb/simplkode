@@ -1,4 +1,4 @@
-import type { Job } from "@mp-lb/simplcode-app"
+import type { Job } from "@mp-lb/simplkode-app"
 import { TriangleAlert } from "lucide-react"
 import { Spinner } from "@/components/Spinner"
 

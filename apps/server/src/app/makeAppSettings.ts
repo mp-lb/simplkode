@@ -4,7 +4,7 @@ import {
   DEFAULT_INTEGRATION_SETTINGS,
   DEFAULT_ORGANIZER_INSTRUCTIONS,
   DEFAULT_REPOS_FOLDER,
-} from "@mp-lb/simplcode-app";
+} from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";

@@ -2,8 +2,8 @@ import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as OpenCodeRuntime from "../../OpenCodeRuntime.ts";
-import type { ProviderFailure } from "@mp-lb/simplcode-contracts";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import type { ProviderFailure } from "@mp-lb/simplkode-contracts";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import { OPENCODE_PROVIDER } from "../constants.ts";
 import type {
   ActiveOpenCodeTurn,

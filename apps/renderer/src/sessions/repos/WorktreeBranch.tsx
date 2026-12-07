@@ -1,4 +1,4 @@
-import type { RepoId } from "@mp-lb/simplcode-app"
+import type { RepoId } from "@mp-lb/simplkode-app"
 import { useWorktrees } from "../../repos/worktrees/useWorktrees"
 
 /**

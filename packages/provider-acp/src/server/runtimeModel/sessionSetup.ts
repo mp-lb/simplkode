@@ -1,6 +1,6 @@
 import * as Schema from "effect/Schema";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
-import * as EffectAcpSchemaV1 from "@mp-lb/simplcode-effect-acp/schema-v1";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
+import * as EffectAcpSchemaV1 from "@mp-lb/simplkode-effect-acp/schema-v1";
 
 export const isSessionModeState = Schema.is(EffectAcpSchemaV1.SessionModeState);
 

@@ -1,5 +1,5 @@
 {
-  "name": "@mp-lb/simplcode-remote-relay",
+  "name": "@mp-lb/simplkode-remote-relay",
   "private": true,
   "version": "0.0.1",
   "type": "module",
@@ -15,8 +15,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@mp-lb/simplcode-account": "workspace:*",
-    "@mp-lb/simplcode-remote-protocol": "workspace:*",
+    "@mp-lb/simplkode-account": "workspace:*",
+    "@mp-lb/simplkode-remote-protocol": "workspace:*",
     "jose": "6.2.18",
     "ws": "8.23.0"
   },

@@ -30,7 +30,7 @@ export const openStreams = (send: (envelope: Envelope) => void) => {
   };
 
   return {
-    /** Opens a stream to `path` on the computer's Simplcode server. */
+    /** Opens a stream to `path` on the computer's simplkode server. */
     open: (
       path: string,
       handlers: {

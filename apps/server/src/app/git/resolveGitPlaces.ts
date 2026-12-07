@@ -3,7 +3,7 @@ import {
   type GitTarget,
   type Repo,
   type SessionLabels,
-} from "@mp-lb/simplcode-app";
+} from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import { expandHome } from "../repos/expandHome.ts";
 import { sessionRepoEntries } from "../sessionRepos/sessionRepoEntries.ts";

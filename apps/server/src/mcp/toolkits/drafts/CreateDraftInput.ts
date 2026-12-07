@@ -1,9 +1,9 @@
-import { NOTES_MAX_LENGTH } from "@mp-lb/simplcode-app";
+import { NOTES_MAX_LENGTH } from "@mp-lb/simplkode-app";
 import {
   OrchestratorMcpClientRequestId,
   TrimmedNonEmptyString,
-} from "@mp-lb/simplcode-contracts";
-import { Access, SESSION_TITLE_MAX_LENGTH } from "@mp-lb/simplcode-sessions";
+} from "@mp-lb/simplkode-contracts";
+import { Access, SESSION_TITLE_MAX_LENGTH } from "@mp-lb/simplkode-sessions";
 import * as Schema from "effect/Schema";
 
 const PROMPT_MAX_LENGTH = 120_000;

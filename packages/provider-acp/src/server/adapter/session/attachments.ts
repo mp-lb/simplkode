@@ -1,19 +1,19 @@
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import type { ChatAttachment } from "@mp-lb/simplcode-contracts";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import type { ChatAttachment } from "@mp-lb/simplkode-contracts";
 import {
   buildRuntimeInstructions,
-} from "@mp-lb/simplcode-provider-core/server/runtimeInstructions";
+} from "@mp-lb/simplkode-provider-core/server/runtimeInstructions";
 import {
   orchestrationSystemPrompt,
-} from "@mp-lb/simplcode-provider-core/server/orchestrationInstructions";
+} from "@mp-lb/simplkode-provider-core/server/orchestrationInstructions";
 import {
   isProviderNativeImageAttachment,
   providerMessageTextWithAttachmentPaths,
-} from "@mp-lb/simplcode-provider-core/server/attachmentPrompt";
+} from "@mp-lb/simplkode-provider-core/server/attachmentPrompt";
 import type { AcpSessionInput } from "../adapterContext.ts";
 import type { AcpSessionState } from "./state.ts";
 import type { AcpSessionOpen } from "./open.ts";

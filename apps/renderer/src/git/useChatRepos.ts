@@ -1,4 +1,4 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { useRepos } from "../repos/useRepos"
 import { useSessionLabels } from "../sessions/data/useSessionLabels"
 import type { ChatRepo } from "./ChatRepo"

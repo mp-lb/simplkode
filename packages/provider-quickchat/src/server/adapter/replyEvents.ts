@@ -1,6 +1,6 @@
 import type * as DateTime from "effect/DateTime";
-import { derive } from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import type { ProviderAdapterEvent } from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import { derive } from "@mp-lb/simplkode-provider-core/server/IdAllocator";
+import type { ProviderAdapterEvent } from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { ReplyTurn } from "./ReplyTurn.ts";
 
 /** How far the reply has got: still arriving, or ended one of three ways. */

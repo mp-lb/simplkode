@@ -1,4 +1,4 @@
-import type { RepoType } from "@mp-lb/simplcode-app";
+import type { RepoType } from "@mp-lb/simplkode-app";
 import type * as Effect from "effect/Effect";
 import type { RepoCloneFailed } from "./RepoCloneFailed.ts";
 import type { RepoNotRecognized } from "./RepoNotRecognized.ts";

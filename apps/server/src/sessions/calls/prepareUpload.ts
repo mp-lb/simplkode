@@ -2,13 +2,13 @@ import {
   AttachmentId,
   type Upload,
   type UploadRequest,
-} from "@mp-lb/simplcode-sessions";
+} from "@mp-lb/simplkode-sessions";
 import {
   ChatAttachmentId,
   isProviderSendTurnSupportedImageMimeType,
   PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
   type ChatAttachment,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import { rejected } from "../rejected.ts";
 import type { SessionsDeps } from "../SessionsDeps.ts";

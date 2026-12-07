@@ -4,8 +4,8 @@ import { join } from "node:path";
 /**
  * Where the desktop app's local server keeps its state (`server-runtime.json`
  * and `secrets/`): `<server home>/userdata`. The server home is `server` in
- * Electron's `userData` folder for the app, `Simplcode` or (for a dev
- * build) `Simplcode Dev`, unless `home` names it.
+ * Electron's `userData` folder for the app, `simplkode` or (for a dev
+ * build) `simplkode dev`, unless `home` names it.
  */
 export const serverStateDir = (input: {
   readonly home?: string | undefined;
@@ -24,6 +24,6 @@ export const serverStateDir = (input: {
         ? (env.APPDATA ?? join(homedir(), "AppData", "Roaming"))
         : (env.XDG_CONFIG_HOME ?? join(homedir(), ".config"));
 
-  const appName = input.dev ? "Simplcode Dev" : "Simplcode";
+  const appName = input.dev ? "simplkode dev" : "simplkode";
   return join(appData, appName, "server", "userdata");
 };

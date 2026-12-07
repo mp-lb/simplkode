@@ -1,12 +1,12 @@
 import {
   connectSecurePhone,
   type RefuseReason,
-} from "@mp-lb/simplcode-remote-protocol"
+} from "@mp-lb/simplkode-remote-protocol"
 import {
   apiCompatibility,
   SERVER_DESCRIPTOR_PATH,
   ServerDescriptor,
-} from "@mp-lb/simplcode-sessions"
+} from "@mp-lb/simplkode-sessions"
 import * as Schema from "effect/Schema"
 import type { SessionsConnection } from "../server/SessionsConnection"
 import { callTracker } from "./callTracker"
@@ -118,7 +118,7 @@ export function connectPhone(): PhoneRemote {
       securingTimer = setTimeout(() => {
         securingTimedOut = true
         record(
-          "The computer didn't answer: Simplcode there predates encryption"
+          "The computer didn't answer: simplkode there predates encryption"
         )
 
         update()
@@ -157,13 +157,13 @@ export function connectPhone(): PhoneRemote {
         if (descriptor._tag === "None") return
         answered = true
         const { apiVersion, appVersion } = descriptor.value
-        record(`Computer runs Simplcode ${appVersion} (API ${apiVersion})`)
+        record(`Computer runs simplkode ${appVersion} (API ${apiVersion})`)
         record(`Round trip to the computer: ${Date.now() - asked} ms`)
         decide(apiVersion)
       },
       onClose: () => {
         if (answered || phone.security().step !== "secure") return
-        record("Computer runs Simplcode from before version checks")
+        record("Computer runs simplkode from before version checks")
         decide(versionBeforeDescriptor)
       },
     })

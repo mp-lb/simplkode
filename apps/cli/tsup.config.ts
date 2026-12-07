@@ -1,9 +1,9 @@
 import { defineConfig } from "tsup";
 
-// One self-contained file, so the linked `simplcode` runs without the
+// One self-contained file, so the linked `simplkode` runs without the
 // workspace's TypeScript sources or node_modules.
 export default defineConfig({
-  entry: { simplcode: "src/main.ts" },
+  entry: { simplkode: "src/main.ts" },
   format: ["esm"],
   outExtension: () => ({ js: ".mjs" }),
   platform: "node",

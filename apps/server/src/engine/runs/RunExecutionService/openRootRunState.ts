@@ -10,7 +10,7 @@ import type {
   ThreadId,
   TurnItem,
   TurnItemId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { makeAssistantStreamingFilter } from "../assistantStreaming.ts";
 import {
   makeProviderEventRoutingState,

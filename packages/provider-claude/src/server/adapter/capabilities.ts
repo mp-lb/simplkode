@@ -1,4 +1,4 @@
-import type { ProviderCapabilities } from "@mp-lb/simplcode-contracts";
+import type { ProviderCapabilities } from "@mp-lb/simplkode-contracts";
 
 export const ClaudeProviderCapabilities = {
   sessions: {

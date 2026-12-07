@@ -1,5 +1,5 @@
 import * as Stream from "effect/Stream";
-import type { CommandEvent } from "@mp-lb/simplcode-system";
+import type { CommandEvent } from "@mp-lb/simplkode-system";
 
 // Output is sent at most this often, so a chatty command doesn't flood the socket.
 const BATCH_WINDOW = "100 millis";

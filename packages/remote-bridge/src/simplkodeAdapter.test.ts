@@ -1,8 +1,8 @@
-import { API_VERSION, SERVER_DESCRIPTOR_PATH } from "@mp-lb/simplcode-sessions";
+import { API_VERSION, SERVER_DESCRIPTOR_PATH } from "@mp-lb/simplkode-sessions";
 import { describe, expect, it } from "vitest";
-import { simplcodeAdapter } from "./simplcodeAdapter.ts";
+import { simplkodeAdapter } from "./simplkodeAdapter.ts";
 
-const adapter = simplcodeAdapter({
+const adapter = simplkodeAdapter({
   httpBaseUrl: "http://127.0.0.1:1",
   bearerToken: async () => "token",
   appVersion: "1.2.3",
@@ -20,7 +20,7 @@ const open = (path: string) =>
     },
   );
 
-describe("simplcodeAdapter", () => {
+describe("simplkodeAdapter", () => {
   it("answers the descriptor itself, then closes", async () => {
     const { messages } = await open(SERVER_DESCRIPTOR_PATH);
     expect(messages.map((m) => JSON.parse(m) as unknown)).toEqual([

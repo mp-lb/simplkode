@@ -1,4 +1,4 @@
-import type { RemoteBridge, RemoteState } from "@mp-lb/simplcode-core";
+import type { RemoteBridge, RemoteState } from "@mp-lb/simplkode-core";
 import type { IpcRenderer } from "electron";
 import { remoteChannels } from "./remoteChannels";
 

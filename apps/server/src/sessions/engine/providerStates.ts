@@ -1,4 +1,4 @@
-import type { ProviderId } from "@mp-lb/simplcode-sessions";
+import type { ProviderId } from "@mp-lb/simplkode-sessions";
 import * as Stream from "effect/Stream";
 import * as Effect from "effect/Effect";
 import * as ProviderRegistry from "../../provider/ProviderRegistry.ts";

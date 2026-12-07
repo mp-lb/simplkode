@@ -6,8 +6,8 @@ import {
   type ExportedRepo,
   type Repo,
   type RepoContent,
-} from "@mp-lb/simplcode-app";
-import * as NodeSqliteClient from "@mp-lb/simplcode-shared/nodeSqliteClient";
+} from "@mp-lb/simplkode-app";
+import * as NodeSqliteClient from "@mp-lb/simplkode-shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 

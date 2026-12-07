@@ -7,9 +7,9 @@ import {
   agentScopeCommand,
   type AgentScopeShape,
   type AgentSystemdScope,
-} from "@mp-lb/simplcode-shared/AgentScope";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
-import { resolveCommandPath } from "@mp-lb/simplcode-shared/shell";
+} from "@mp-lb/simplkode-shared/AgentScope";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
+import { resolveCommandPath } from "@mp-lb/simplkode-shared/shell";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
@@ -17,12 +17,12 @@ import * as Path from "effect/Path";
 import * as Semaphore from "effect/Semaphore";
 
 import * as ServerConfig from "../config.ts";
-import * as ProcessRunner from "@mp-lb/simplcode-provider-core/server/processRunner";
+import * as ProcessRunner from "@mp-lb/simplkode-provider-core/server/processRunner";
 import * as ProviderProcesses from "./providerProcesses.ts";
 
-const AGENT_SLICE = "app-simplcode-agents.slice";
+const AGENT_SLICE = "app-simplkode-agents.slice";
 // Owns every agent slice and competes with the server's unit or scope under app.slice.
-const AGENTS_PARENT_SLICE = "app-simplcode.slice";
+const AGENTS_PARENT_SLICE = "app-simplkode.slice";
 // Low weights yield CPU and disk to the server under contention, where the user manager
 // has those controllers: current systemd delegates cpu, rarely io. TasksMax keeps agents
 // below logind's 33% per-user task limit, leaving forks for the server.
@@ -30,7 +30,7 @@ const AGENTS_PARENT_PROPERTIES = ["CPUWeight=10", "IOWeight=10", "TasksMax=25%"]
 
 function ownedAgentSlice(stateDir: string): string {
   const hash = NodeCrypto.createHash("sha256").update(stateDir).digest("hex").slice(0, 12);
-  return `app-simplcode-agents-${hash}.slice`;
+  return `app-simplkode-agents-${hash}.slice`;
 }
 
 const GiB = 1024 ** 3;
@@ -362,7 +362,7 @@ const make = Effect.gen(function* () {
   );
 
   const stop = Effect.fn("AgentScope.stop")(function* (unit: string) {
-    if (!unit.startsWith("simplcode-") || !unit.endsWith(".scope")) return;
+    if (!unit.startsWith("simplkode-") || !unit.endsWith(".scope")) return;
     const scope = yield* systemd;
     if (scope === undefined) return;
     const state = yield* readScope(scope.systemctl, unit);
@@ -442,7 +442,7 @@ const make = Effect.gen(function* () {
       const scope = yield* systemd;
       if (scope === undefined) return agentScopeCommand({ command: resolved, args, shell });
       yield* scope.applyMemoryLimits;
-      const unit = `simplcode-${name}-${NodeCrypto.randomUUID().slice(0, 8)}.scope`;
+      const unit = `simplkode-${name}-${NodeCrypto.randomUUID().slice(0, 8)}.scope`;
       // A continuing shared scope cannot attribute a tool's OOM to one thread.
       // Clear the launch thread's previous scope instead.
       const continuing = shared === true && scope.supportsOomPolicy;

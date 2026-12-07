@@ -1,5 +1,5 @@
-import type { QueuedPromptId, SessionId } from "@mp-lb/simplcode-sessions";
-import { RunId, ThreadId } from "@mp-lb/simplcode-contracts";
+import type { QueuedPromptId, SessionId } from "@mp-lb/simplkode-sessions";
+import { RunId, ThreadId } from "@mp-lb/simplkode-contracts";
 import { newIds } from "../newIds.ts";
 import type { SessionsDeps } from "../SessionsDeps.ts";
 import { dispatch } from "./dispatch.ts";

@@ -1,4 +1,4 @@
-// Modified from T3 Code: Simplcode doesn't poll CLIProxy usage-limit hubs, so that case is removed.
+// Modified from T3 Code: simplkode doesn't poll CLIProxy usage-limit hubs, so that case is removed.
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import {
@@ -7,11 +7,11 @@ import {
   MessageId,
   ProviderDriverKind,
   type ProviderReplayEntry,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 
 import { ClaudeOrchestratorReplayHarness } from "./ClaudeAdapter.testkit.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 import * as Orchestrator from "../commands/Orchestrator.ts";
 import { userFacingDispatchErrorMessage } from "../commands/UserFacingErrors.ts";
 import { provideDeterministicTestRuntime } from "./DeterministicRuntime.ts";
@@ -30,7 +30,7 @@ import {
   runReplayFixture,
   type ReplayFixtureCase,
 } from "./ProviderReplayFixtures.ts";
-import { readProviderReplayTranscript } from "@mp-lb/simplcode-provider-testing/replayTranscript";
+import { readProviderReplayTranscript } from "@mp-lb/simplkode-provider-testing/replayTranscript";
 
 const readTranscript = Effect.fn("readClaudeReplayFixture")(function* (file: URL) {
   return yield* readProviderReplayTranscript(file);

@@ -2,7 +2,7 @@ import {
   EXPORTED_REPO_FIELDS,
   type ExportedRepo,
   type ExportedRepoField,
-} from "@mp-lb/simplcode-app";
+} from "@mp-lb/simplkode-app";
 
 const sameValue = (a: unknown, b: unknown) =>
   Array.isArray(a) && Array.isArray(b)

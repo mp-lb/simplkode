@@ -1,4 +1,4 @@
-import type { ModelChoice, Provider } from "@mp-lb/simplcode-sessions";
+import type { ModelChoice, Provider } from "@mp-lb/simplkode-sessions";
 
 /** `choice` if it names a real provider and one of its models, else null. */
 export function pickModel(

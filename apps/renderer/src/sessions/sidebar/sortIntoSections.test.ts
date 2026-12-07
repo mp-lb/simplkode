@@ -1,5 +1,5 @@
-import type { SessionLabels } from "@mp-lb/simplcode-app"
-import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
+import type { SessionLabels } from "@mp-lb/simplkode-app"
+import type { Session, SessionId } from "@mp-lb/simplkode-sessions"
 import { describe, expect, it } from "vitest"
 import { nextWake } from "./nextWake"
 import { sortIntoSections } from "./sortIntoSections"

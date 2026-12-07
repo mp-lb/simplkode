@@ -1,4 +1,4 @@
-import type { Session } from "@mp-lb/simplcode-sessions"
+import type { Session } from "@mp-lb/simplkode-sessions"
 import { describe, expect, it } from "vitest"
 import { needsAttention } from "./needsAttention"
 

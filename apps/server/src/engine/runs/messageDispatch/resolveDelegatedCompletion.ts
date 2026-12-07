@@ -1,5 +1,5 @@
 import * as Effect from "effect/Effect";
-import type { ConversationMessage, ThreadProjection } from "@mp-lb/simplcode-contracts";
+import type { ConversationMessage, ThreadProjection } from "@mp-lb/simplkode-contracts";
 import { isUndeliveredMailboxSteer } from "../../subagents/NotificationMailbox.ts";
 import { OrchestratorDispatchError } from "../../commands/OrchestratorErrors.ts";
 import type { DispatchMode, MessageDispatchCommand } from "./types.ts";

@@ -1,5 +1,5 @@
 {
-  "name": "@mp-lb/simplcode-repo-github",
+  "name": "@mp-lb/simplkode-repo-github",
   "private": true,
   "version": "0.0.1",
   "type": "module",
@@ -14,8 +14,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@mp-lb/simplcode-git": "workspace:*",
-    "@mp-lb/simplcode-repo-core": "workspace:*",
+    "@mp-lb/simplkode-git": "workspace:*",
+    "@mp-lb/simplkode-repo-core": "workspace:*",
     "effect": "4.1.5"
   },
   "devDependencies": {

@@ -1,5 +1,5 @@
 import type * as DateTime from "effect/DateTime";
-import type { ProviderAdapterEvent } from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type { ProviderAdapterEvent } from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { ReplyOutcome } from "./ReplyOutcome.ts";
 import { replyOrdinal } from "./replyEvents.ts";
 import type { ReplyTurn } from "./ReplyTurn.ts";

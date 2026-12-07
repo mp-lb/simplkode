@@ -16,7 +16,7 @@ export const ExportedRepo = Schema.Struct({
   ),
   /**
    * Which of its settings the app overrides; the others come from its
-   * `.simplcode/config.yaml`, so importing leaves them empty in the app.
+   * `.simplkode/config.yaml`, so importing leaves them empty in the app.
    * Left out (as in older exports), every value is the app's own.
    */
   overrides: Schema.optional(Schema.Array(RepoOverrideField)),

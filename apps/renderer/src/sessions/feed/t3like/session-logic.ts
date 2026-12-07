@@ -14,7 +14,7 @@ import {
   type ToolActivitySurface,
   type ToolActivityIcon,
   type ToolActivitySource,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { extractToolActivityPresentation } from "~/client-runtime/work-log/toolPresentation";
 import type { ThreadPendingApproval } from "~/client-runtime/state/threadRequests";
 import {
@@ -22,7 +22,7 @@ import {
   collectToolFilePaths,
   formatReadToolLabel,
   formatSearchToolLabel,
-} from "@mp-lb/simplcode-shared/toolActivity";
+} from "@mp-lb/simplkode-shared/toolActivity";
 import {
   contextCompactionLabel,
   workEntryIndicatesToolFailure,
@@ -45,7 +45,7 @@ export type WorkLogToolLifecycleStatus =
   | "stopped";
 
 export interface WorkLogEntry {
-  readonly questionAnswer?: import("@mp-lb/simplcode-contracts").UserInputAttachmentAnswerPayload;
+  readonly questionAnswer?: import("@mp-lb/simplkode-contracts").UserInputAttachmentAnswerPayload;
   readonly id: string;
   readonly createdAt: string;
   readonly runId?: RunId | null;

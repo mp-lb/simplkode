@@ -1,5 +1,5 @@
-import type { IntegrationAction, IntegrationEvent } from "@mp-lb/simplcode-app";
-import { IntegrationFailed, type ProviderState } from "@mp-lb/simplcode-integration-core";
+import type { IntegrationAction, IntegrationEvent } from "@mp-lb/simplkode-app";
+import { IntegrationFailed, type ProviderState } from "@mp-lb/simplkode-integration-core";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import { describe, expect, it } from "vitest";

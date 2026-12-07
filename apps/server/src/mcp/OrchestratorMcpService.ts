@@ -1,5 +1,5 @@
-// Modified from T3 Code: Simplcode serves only the delegation tools (delegate_task, task_status,
-// task_cancel) and request_secret. Children run in their parent's folder: Simplcode has no
+// Modified from T3 Code: simplkode serves only the delegation tools (delegate_task, task_status,
+// task_cancel) and request_secret. Children run in their parent's folder: simplkode has no
 // projects or worktrees, and T3's default isolation ("shared") ran a child in its parent's
 // checkout. Secrets are always delivered as files (no secretRef). Linked environments, scheduled
 // tasks, thread listing and messaging, and capability listing are left out.
@@ -34,8 +34,8 @@ import {
   latestProviderTurnForAttempt,
   SECRET_REQUEST_UNSAVED_NOTE,
   TurnItemId,
-} from "@mp-lb/simplcode-contracts";
-import { runRanAfter } from "@mp-lb/simplcode-shared/engineThreadError";
+} from "@mp-lb/simplkode-contracts";
+import { runRanAfter } from "@mp-lb/simplkode-shared/engineThreadError";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
@@ -54,7 +54,7 @@ import {
   delegatedTaskProgress,
   delegatedTaskReportRuns,
   monitorUpdateRunIds,
-} from "@mp-lb/simplcode-provider-core/server/subagentProjection";
+} from "@mp-lb/simplkode-provider-core/server/subagentProjection";
 import type {
   ProjectionRecordField,
   ProjectionRecordFilter,
@@ -79,7 +79,7 @@ import {
   resolveRuntimeMode,
   taskPrompt,
 } from "./delegatedTaskModes.ts";
-import { hasPendingBackgroundSubagent } from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
+import { hasPendingBackgroundSubagent } from "@mp-lb/simplkode-shared/enginePendingBackgroundWork";
 import * as SecretRequests from "../secrets/SecretRequests.ts";
 
 // Return recoverable handles before common MCP client timeouts expire.
@@ -144,7 +144,7 @@ export interface OrchestratorMcpServiceShape {
 export class OrchestratorMcpService extends Context.Service<
   OrchestratorMcpService,
   OrchestratorMcpServiceShape
->()("simplcode/mcp/OrchestratorMcpService") {}
+>()("simplkode/mcp/OrchestratorMcpService") {}
 
 export const isThreadManagementError = Schema.is(ThreadManagementService.ThreadManagementError);
 
@@ -1323,7 +1323,7 @@ const make = Effect.gen(function* () {
             .pipe(Effect.mapError(threadManagementFailure));
         }
       });
-      // Checked above. Simplcode has no per-dispatch mode limit, so a user raising one of these
+      // Checked above. simplkode has no per-dispatch mode limit, so a user raising one of these
       // threads meanwhile still has it stopped.
       const stopWithinLimit = stopChild;
       // A follow-up that lost its child run stays running on the parent, while its

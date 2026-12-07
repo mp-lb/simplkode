@@ -16,9 +16,9 @@ import {
   RunId,
   RuntimeRequestId,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Context from "effect/Context";
-import * as NodeSqliteClient from "@mp-lb/simplcode-shared/nodeSqliteClient";
+import * as NodeSqliteClient from "@mp-lb/simplkode-shared/nodeSqliteClient";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";
@@ -269,7 +269,7 @@ export interface EffectOutboxShape {
 }
 
 export class EffectOutbox extends Context.Service<EffectOutbox, EffectOutboxShape>()(
-  "simplcode/engine/EffectOutbox",
+  "simplkode/engine/EffectOutbox",
 ) {}
 
 type EffectRow = {

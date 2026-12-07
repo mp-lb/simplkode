@@ -5,7 +5,7 @@ import {
   type EngineCommand,
   type DomainEvent,
   type ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 import {
   OrchestratorProjectionError,

@@ -21,7 +21,7 @@ export function App() {
   if (!server) {
     return (
       <main className="flex h-svh items-center justify-center p-6">
-        <p role="alert">Open Simplcode in the desktop app.</p>
+        <p role="alert">Open simplkode in the desktop app.</p>
       </main>
     )
   }

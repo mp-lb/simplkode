@@ -5,13 +5,13 @@ import * as Exit from "effect/Exit";
 import * as Ref from "effect/Ref";
 import * as Scope from "effect/Scope";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import type * as EffectAcpErrors from "@mp-lb/simplcode-effect-acp/errors";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import type * as EffectAcpErrors from "@mp-lb/simplkode-effect-acp/errors";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 import type * as AcpSessionRuntime from "../../AcpSessionRuntime.ts";
-import type { ThreadId } from "@mp-lb/simplcode-contracts";
-import { AgentScope, AgentScopeThreadId } from "@mp-lb/simplcode-shared/AgentScope";
+import type { ThreadId } from "@mp-lb/simplkode-contracts";
+import { AgentScope, AgentScopeThreadId } from "@mp-lb/simplkode-shared/AgentScope";
 import { unreadToolCallUpdate } from "../../runtimeModel.ts";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import { acpOrchestrationMcpServers } from "../mcp.ts";
 import { acpThreadEnvironment } from "../threads.ts";
 import { emptySnapshotState } from "../sessionState.ts";
@@ -223,7 +223,7 @@ export const makeAcpSessionRuntimeProcess = (
         elicitation: { form: {}, ...(flavor.onUrlElicitation ? { url: {} } : {}) },
         ...(flavor.clientCapabilitiesMeta ? { _meta: flavor.clientCapabilitiesMeta } : {}),
       },
-      clientInfo: { name: "simplcode", version: "0.0.0" },
+      clientInfo: { name: "simplkode", version: "0.0.0" },
       onTermination: (error) =>
         Effect.sync(() => agentRequests.clear()).pipe(Effect.andThen(onTermination(error))),
       ...(promptInactivityTimeoutMillis === undefined

@@ -4,14 +4,14 @@ import type {
   StoredEvent,
   ThreadProjection,
   TurnItem,
-} from "@mp-lb/simplcode-contracts";
-import { MCP_APP_OUTPUT_KEY, readMcpAppReference } from "@mp-lb/simplcode-shared/mcpApp";
+} from "@mp-lb/simplkode-contracts";
+import { MCP_APP_OUTPUT_KEY, readMcpAppReference } from "@mp-lb/simplkode-shared/mcpApp";
 import {
   commandIndicatesFailure,
   compactDynamicToolOutput,
   omitToolOutputImageData,
   toolOutputImages,
-} from "@mp-lb/simplcode-shared/toolOutput";
+} from "@mp-lb/simplkode-shared/toolOutput";
 
 const MAX_DETAIL_STRING_BYTES = 32_768;
 const MAX_DYNAMIC_VALUE_BYTES = 16_384;

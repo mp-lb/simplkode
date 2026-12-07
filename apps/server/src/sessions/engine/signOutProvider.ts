@@ -1,5 +1,5 @@
-import { IntegrationFailed } from "@mp-lb/simplcode-integration-core";
-import type { ProviderId } from "@mp-lb/simplcode-sessions";
+import { IntegrationFailed } from "@mp-lb/simplkode-integration-core";
+import type { ProviderId } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import * as ProviderAuthService from "../../provider/ProviderAuthService.ts";
 import { toInstanceId } from "../translate/providerIds.ts";

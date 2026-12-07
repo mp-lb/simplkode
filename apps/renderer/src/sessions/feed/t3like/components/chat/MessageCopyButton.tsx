@@ -6,7 +6,7 @@ import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 // Modified from T3 Code: a failed copy is logged (T3 anchors an error toast to
-// the button, and Simplcode's feed has no toasts).
+// the button, and simplkode's feed has no toasts).
 
 export const MessageCopyButton = memo(function MessageCopyButton({
   text,

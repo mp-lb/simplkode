@@ -14,7 +14,7 @@ import {
   RunAttemptId,
   RunId,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -26,7 +26,7 @@ import * as Stream from "effect/Stream";
 import { FullProviderCapabilities } from "../testkit/FullProviderCapabilities.ts";
 import * as EventSink from "../storage/EventSink.ts";
 import * as ProjectionStore from "../storage/projections/ProjectionStore.ts";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import * as ProviderSessionManager from "../providerSessions/ProviderSessionManager.ts";
 import * as ProviderTurnControlService from "./ProviderTurnControlService.ts";
 
@@ -412,7 +412,7 @@ it.effect("steers a running turn with its sender", () =>
     assert.equal(steered.length, 1);
     assert.equal(
       steered[0]!.message.text,
-      '[Simplcode: the agent in Simplcode thread "thread:steer-sender" sent this message, not the user.]\n\nWhat did the app report?',
+      '[simplkode: the agent in simplkode thread "thread:steer-sender" sent this message, not the user.]\n\nWhat did the app report?',
     );
   }),
 );

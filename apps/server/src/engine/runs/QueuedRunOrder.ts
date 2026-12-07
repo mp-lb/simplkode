@@ -1,4 +1,4 @@
-import type { Run, ThreadProjection } from "@mp-lb/simplcode-contracts";
+import type { Run, ThreadProjection } from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 
 export function isAutomaticCompletionRun(

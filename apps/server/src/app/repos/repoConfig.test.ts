@@ -14,14 +14,14 @@ import {
   resolveRepoSettings,
   toRepoFileConfig,
   type Repo,
-} from "@mp-lb/simplcode-app";
+} from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vitest";
 import { flushRepoConfig } from "./flushRepoConfig.ts";
 import { readRepoConfig } from "./readRepoConfig.ts";
 import { writeRepoConfig } from "./writeRepoConfig.ts";
 
-const makeTempDir = () => mkdtempSync(join(tmpdir(), "simplcode-repo-cfg-"));
+const makeTempDir = () => mkdtempSync(join(tmpdir(), "simplkode-repo-cfg-"));
 
 const makeRepo = (localPath: string, overrides?: Partial<Repo>): Repo => ({
   id: RepoId.make(crypto.randomUUID()),
@@ -40,7 +40,7 @@ const makeRepo = (localPath: string, overrides?: Partial<Repo>): Repo => ({
 });
 
 describe("readRepoConfig", () => {
-  it("returns missing when .simplcode/config.yaml does not exist", async () => {
+  it("returns missing when .simplkode/config.yaml does not exist", async () => {
     const dir = makeTempDir();
     const status = await Effect.runPromise(readRepoConfig(dir));
     expect(status).toEqual({ _tag: "missing" });
@@ -48,7 +48,7 @@ describe("readRepoConfig", () => {
 
   it("loads a valid config.yaml with all or a subset of fields", async () => {
     const dir = makeTempDir();
-    mkdirSync(join(dir, ".simplcode"), { recursive: true });
+    mkdirSync(join(dir, ".simplkode"), { recursive: true });
     writeFileSync(
       join(dir, REPO_CONFIG_RELATIVE_PATH),
       [
@@ -78,7 +78,7 @@ describe("readRepoConfig", () => {
 
   it("loads an empty yaml file as an empty config object", async () => {
     const dir = makeTempDir();
-    mkdirSync(join(dir, ".simplcode"), { recursive: true });
+    mkdirSync(join(dir, ".simplkode"), { recursive: true });
     writeFileSync(join(dir, REPO_CONFIG_RELATIVE_PATH), "# comment only\n");
 
     const status = await Effect.runPromise(readRepoConfig(dir));
@@ -87,7 +87,7 @@ describe("readRepoConfig", () => {
 
   it("returns invalid for malformed yaml or schema errors", async () => {
     const dir = makeTempDir();
-    mkdirSync(join(dir, ".simplcode"), { recursive: true });
+    mkdirSync(join(dir, ".simplkode"), { recursive: true });
     writeFileSync(join(dir, REPO_CONFIG_RELATIVE_PATH), "tags: [bad tag!]\n");
 
     const status = await Effect.runPromise(readRepoConfig(dir));
@@ -170,7 +170,7 @@ describe("repo descriptions", () => {
 
 describe("repo emojis", () => {
   const writeConfig = (dir: string, yaml: string) => {
-    mkdirSync(join(dir, ".simplcode"), { recursive: true });
+    mkdirSync(join(dir, ".simplkode"), { recursive: true });
     writeFileSync(join(dir, REPO_CONFIG_RELATIVE_PATH), yaml);
   };
 
@@ -209,7 +209,7 @@ describe("writeRepoConfig and flushRepoConfig", () => {
   it("writes clean yaml omitting empty fields and preserves existing file settings on flush", async () => {
     const dir = makeTempDir();
     const repo = makeRepo(dir, {
-      slug: "simplcode",
+      slug: "simplkode",
       remote: "mp-lb/simplcode",
       tags: [],
       emoji: "",
@@ -226,7 +226,7 @@ describe("writeRepoConfig and flushRepoConfig", () => {
     // Flushing app settings preserves the file's setupCommand when app has none.
     await Effect.runPromise(flushRepoConfig(repo));
     const yamlText = readFileSync(writtenPath, "utf8");
-    expect(yamlText).toContain("slug: simplcode");
+    expect(yamlText).toContain("slug: simplkode");
     expect(yamlText).toContain("type: github");
     expect(yamlText).toContain("remote: mp-lb/simplcode");
     expect(yamlText).toContain("setupCommand: zap task worktree-setup");

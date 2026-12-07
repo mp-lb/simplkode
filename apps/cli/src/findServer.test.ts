@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { findServer } from "./findServer.ts";
 
 const stateDir = (runtime: object | null, token: Buffer | null) => {
-  const dir = mkdtempSync(join(tmpdir(), "simplcode-cli-"));
+  const dir = mkdtempSync(join(tmpdir(), "simplkode-cli-"));
   if (runtime)
     writeFileSync(join(dir, "server-runtime.json"), JSON.stringify(runtime));
 
@@ -29,7 +29,7 @@ describe("findServer", () => {
 
   it("says the app isn't running when there's no server", () => {
     expect(() => findServer(stateDir(null, null))).toThrow(
-      /Simplcode isn't running/,
+      /simplkode isn't running/,
     );
   });
 
@@ -37,7 +37,7 @@ describe("findServer", () => {
     // Pids this high are beyond any OS's limit.
     const gone = { ...running, pid: 2 ** 30 };
     expect(() => findServer(stateDir(gone, Buffer.from([1])))).toThrow(
-      /Simplcode isn't running/,
+      /simplkode isn't running/,
     );
   });
 

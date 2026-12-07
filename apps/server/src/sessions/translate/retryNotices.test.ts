@@ -1,4 +1,4 @@
-import type { TurnItem } from "@mp-lb/simplcode-contracts";
+import type { TurnItem } from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vitest";
 import { toEntry } from "./toEntry.ts";

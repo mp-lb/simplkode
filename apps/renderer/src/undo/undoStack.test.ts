@@ -1,4 +1,4 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { createStore } from "jotai"
 import { describe, expect, it, vi } from "vitest"
 import { recordUndoAtom } from "./recordUndoAtom"

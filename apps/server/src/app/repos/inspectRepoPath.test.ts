@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RepoId, type Repo } from "@mp-lb/simplcode-app";
+import { RepoId, type Repo } from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vitest";
 import { inspectRepoPath } from "./inspectRepoPath.ts";
@@ -24,9 +24,9 @@ const added = (slug: string, localPath: string): Repo => ({
 
 describe("inspectRepoPath", () => {
   it("reads the repo from its checkout, leaving the file's settings inherited", async () => {
-    const root = mkdtempSync(join(tmpdir(), "simplcode-inspect-"));
+    const root = mkdtempSync(join(tmpdir(), "simplkode-inspect-"));
     const path = join(root, "app");
-    mkdirSync(join(path, ".simplcode"), { recursive: true });
+    mkdirSync(join(path, ".simplkode"), { recursive: true });
     execFileSync("git", ["init", "-q"], { cwd: path });
     execFileSync(
       "git",
@@ -34,7 +34,7 @@ describe("inspectRepoPath", () => {
       { cwd: path },
     );
     writeFileSync(
-      join(path, ".simplcode", "config.yaml"),
+      join(path, ".simplkode", "config.yaml"),
       'slug: my-app\nemoji: "🔧"\nsetupCommand: pnpm install\n',
     );
 
@@ -58,7 +58,7 @@ describe("inspectRepoPath", () => {
   });
 
   it("refuses a folder another repo uses", async () => {
-    const root = mkdtempSync(join(tmpdir(), "simplcode-inspect-"));
+    const root = mkdtempSync(join(tmpdir(), "simplkode-inspect-"));
 
     const inspected = await Effect.runPromise(
       inspectRepoPath(root, [added("notes", `${root}/`)]),

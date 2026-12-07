@@ -5,7 +5,7 @@ import {
   runWorkStartedAt,
   type ThreadProjection,
   RunId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 /** Run ordinals can skip values: a queued run moves past newer runs when it starts. */
 export function nextRunOrdinal(projection: Pick<ThreadProjection, "runs">): number {

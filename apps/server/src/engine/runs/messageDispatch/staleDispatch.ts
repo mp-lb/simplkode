@@ -1,12 +1,12 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
-import type { ThreadProjection } from "@mp-lb/simplcode-contracts";
+import type { ThreadProjection } from "@mp-lb/simplkode-contracts";
 import {
   latestExecutedRun,
   latestRootProviderFailure,
   runRanAfter,
   usageLimitBlockedRun,
-} from "@mp-lb/simplcode-shared/engineThreadError";
+} from "@mp-lb/simplkode-shared/engineThreadError";
 import { isActiveRun } from "../../commands/CommandPolicy.ts";
 import {
   cancelledBeforeStart,

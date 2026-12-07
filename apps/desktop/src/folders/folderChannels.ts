@@ -1,4 +1,4 @@
-/** IPC channels behind the preload's `simplcode.folders`. */
+/** IPC channels behind the preload's `simplkode.folders`. */
 export const folderChannels = {
-  open: "simplcode:folders:open",
+  open: "simplkode:folders:open",
 } as const;

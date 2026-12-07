@@ -3,7 +3,7 @@ import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import type * as OpenCode2Client from "../../OpenCode2Client.ts";
 import { readableProviderErrorMessage } from "../../../providerErrorMessage.ts";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import type { ActiveTurn, SubagentCall, ThreadState } from "../sessionState.ts";
 import { stringField, subagentOutput, textOf } from "../fields.ts";
 import { decodeGoal } from "../schemas.ts";
@@ -541,7 +541,7 @@ export const makeOpenCode2SessionEvents = (
     ) {
       const text = event.data.item.payload.text;
       if (state.subagent !== undefined) state.subagent.prompt ??= text;
-      // Simplcode's own prompts can be admitted after a failed submit ended their turn.
+      // simplkode's own prompts can be admitted after a failed submit ended their turn.
       else if (!isOwnPrompt(event.data.inboxID)) {
         state.externalPrompts.set(event.data.inboxID, {
           text,

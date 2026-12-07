@@ -12,10 +12,10 @@ export const renderBootstrap = (input: {
     mode: "desktop",
     noBrowser: true,
     port: input.port,
-    simplcodeHome: input.home,
+    simplkodeHome: input.home,
     dataDir: input.dataDir,
     desktopBootstrapToken: input.token,
     // Electron inherits the person's shell environment on every platform
-    // Simplcode targets, so the server needn't hydrate PATH itself.
+    // simplkode targets, so the server needn't hydrate PATH itself.
     shellEnvironmentPrepared: true,
   })}\n`;

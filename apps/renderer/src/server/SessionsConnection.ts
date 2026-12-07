@@ -1,5 +1,5 @@
-import type { AppClient } from "@mp-lb/simplcode-app"
-import type { SessionsClient } from "@mp-lb/simplcode-sessions"
+import type { AppClient } from "@mp-lb/simplkode-app"
+import type { SessionsClient } from "@mp-lb/simplkode-sessions"
 
 /** A live connection to the local server: the sessions interface and the app's own calls. */
 export type SessionsConnection = {

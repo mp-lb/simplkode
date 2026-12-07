@@ -1,4 +1,4 @@
-import type { ToolActivityIcon, ToolActivitySource } from "@mp-lb/simplcode-contracts";
+import type { ToolActivityIcon, ToolActivitySource } from "@mp-lb/simplkode-contracts";
 
 export function normalizeMcpText(value: unknown, maxLength = 160): string | undefined {
   if (typeof value !== "string") return undefined;

@@ -1,4 +1,4 @@
-import type { SessionsClient } from "@mp-lb/simplcode-sessions"
+import type { SessionsClient } from "@mp-lb/simplkode-sessions"
 import { callSessions } from "../../server/callSessions"
 import type { ComposerAttachment } from "./ComposerAttachment"
 import { uploadBytes } from "./uploadBytes"

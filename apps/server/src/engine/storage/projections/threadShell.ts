@@ -4,7 +4,7 @@ import {
   latestUnheldRun,
   threadErrorSummary,
   usageLimitRunPresentedAsLatest,
-} from "@mp-lb/simplcode-shared/engineThreadError";
+} from "@mp-lb/simplkode-shared/engineThreadError";
 import {
   idleCompactionOf,
   type PendingRuntimeRequestSummary,
@@ -17,10 +17,10 @@ import {
   RuntimeRequestId,
   ThreadId,
   type TurnItem,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import {
   derivePendingBackgroundWork,
-} from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
+} from "@mp-lb/simplkode-shared/enginePendingBackgroundWork";
 import { activeLocalTurnItems } from "./turnItemVisibility.ts";
 
 export function pendingRuntimeRequestSummary(

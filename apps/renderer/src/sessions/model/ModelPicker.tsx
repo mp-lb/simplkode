@@ -1,4 +1,4 @@
-import type { ModelChoice } from "@mp-lb/simplcode-sessions"
+import type { ModelChoice } from "@mp-lb/simplkode-sessions"
 import { Blocks } from "lucide-react"
 import { useSetAtom } from "jotai"
 import { useMemo, useState } from "react"

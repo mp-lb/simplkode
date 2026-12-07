@@ -1,5 +1,5 @@
 import * as Schema from "effect/Schema";
-import { CommandId, ProviderInstanceId, ThreadId } from "@mp-lb/simplcode-contracts";
+import { CommandId, ProviderInstanceId, ThreadId } from "@mp-lb/simplkode-contracts";
 
 export class OrchestratorDispatchError extends Schema.TaggedError<OrchestratorDispatchError>()(
   "OrchestratorDispatchError",

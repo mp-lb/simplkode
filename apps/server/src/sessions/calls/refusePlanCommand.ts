@@ -1,10 +1,10 @@
-import { SessionError, type Prompt } from "@mp-lb/simplcode-sessions";
+import { SessionError, type Prompt } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 
 const PLAN_COMMAND = /^\/plan(?:\s|$)/i;
 
 /**
- * Simplcode has no plan mode, but some harnesses (Antigravity, and possibly
+ * simplkode has no plan mode, but some harnesses (Antigravity, and possibly
  * Claude Code) enter one from a typed `/plan` command, so prompts can't use it.
  */
 export const refusePlanCommand = (prompt: Prompt) =>

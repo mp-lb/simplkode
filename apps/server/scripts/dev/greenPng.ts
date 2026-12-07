@@ -1,4 +1,4 @@
-// Simplcode dev tool (not from T3 Code).
+// simplkode dev tool (not from T3 Code).
 import { crc32, deflateSync } from "node:zlib";
 
 const chunk = (type: string, data: Buffer) => {

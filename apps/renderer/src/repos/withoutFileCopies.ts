@@ -2,7 +2,7 @@ import {
   REPO_OVERRIDE_FIELDS,
   type RepoContent,
   type RepoOverrideField,
-} from "@mp-lb/simplcode-app"
+} from "@mp-lb/simplkode-app"
 import type { repoFileValues } from "./repoFileValues"
 
 const same = (

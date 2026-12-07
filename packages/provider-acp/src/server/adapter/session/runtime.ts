@@ -9,12 +9,12 @@ import * as Queue from "effect/Queue";
 import * as Ref from "effect/Ref";
 import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
-import * as EffectAcpErrors from "@mp-lb/simplcode-effect-acp/errors";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import type { ModelSelection, ProviderThread } from "@mp-lb/simplcode-contracts";
+import * as EffectAcpErrors from "@mp-lb/simplkode-effect-acp/errors";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import type { ModelSelection, ProviderThread } from "@mp-lb/simplkode-contracts";
 import {
   providerMessageTextWithAttachmentPaths,
-} from "@mp-lb/simplcode-provider-core/server/attachmentPrompt";
+} from "@mp-lb/simplkode-provider-core/server/attachmentPrompt";
 import { acpThreadEnvironment, makeProviderThread, nativeThreadId } from "../threads.ts";
 import { emptySnapshotState } from "../sessionState.ts";
 import { acpSubagentHasPendingBackgroundWork } from "../subagents.ts";
@@ -249,7 +249,7 @@ export const makeAcpSessionRuntime = Effect.fnUntraced(function* (
     ...(canReportBackgroundWork
       ? { hasPendingBackgroundWork: sessionHasPendingBackgroundWork }
       : {}),
-    // Root-subscription probe: only Simplcode's own trailing transcript reads. Replacement checks
+    // Root-subscription probe: only simplkode's own trailing transcript reads. Replacement checks
     // (includeSubagents) keep the session-wide answer they used before this probe existed.
     hasPendingBackgroundWorkForThread: (providerThread, options) =>
       options?.includeSubagents === true

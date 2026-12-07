@@ -3,7 +3,7 @@ import type { ThemeTemperature } from "./themeTemperatures"
 
 /** How the greys are tinted. */
 export const themeTemperatureAtom = atomWithStorage<ThemeTemperature>(
-  "simplcode:theme-temperature",
+  "simplkode:theme-temperature",
   "warm",
   undefined,
   { getOnInit: true }

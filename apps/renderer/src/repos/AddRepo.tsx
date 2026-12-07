@@ -1,4 +1,4 @@
-import type { Repo } from "@mp-lb/simplcode-app"
+import type { Repo } from "@mp-lb/simplkode-app"
 import { useState } from "react"
 import { formValuesFromInspection } from "./formValuesFromInspection"
 import { type AddedFolder, RepoForm } from "./RepoForm"
@@ -7,7 +7,7 @@ import { RepoPathStep } from "./RepoPathStep"
 /**
  * Adds a repo in two steps: its folder first, then the rest of its
  * settings, filled in from what's in the folder (its
- * `.simplcode/config.yaml`, else its checkout), so a repo whose file covers
+ * `.simplkode/config.yaml`, else its checkout), so a repo whose file covers
  * everything only needs confirming.
  */
 export function AddRepo({

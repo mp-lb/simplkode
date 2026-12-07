@@ -1,4 +1,4 @@
-import type { ProviderCapabilities } from "@mp-lb/simplcode-contracts";
+import type { ProviderCapabilities } from "@mp-lb/simplkode-contracts";
 
 /**
  * A quick chat is a model answering text: one reply per turn, streamed, that

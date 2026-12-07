@@ -1,4 +1,4 @@
-import { ProviderDriverKind } from "@mp-lb/simplcode-contracts";
+import { ProviderDriverKind } from "@mp-lb/simplkode-contracts";
 import {
   makeCachedProviderMaintenanceResolution,
   makePackageManagedProviderMaintenanceResolver,
@@ -6,9 +6,9 @@ import {
   resolveProviderMaintenanceCapabilitiesEffect,
   type ProviderMaintenanceCapabilities,
   type ProviderMaintenanceResolverServices,
-} from "@mp-lb/simplcode-provider-core/server/maintenanceResolver";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
-import { fromLenientJson } from "@mp-lb/simplcode-shared/schemaJson";
+} from "@mp-lb/simplkode-provider-core/server/maintenanceResolver";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
+import { fromLenientJson } from "@mp-lb/simplkode-shared/schemaJson";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";

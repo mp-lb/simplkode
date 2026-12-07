@@ -1,5 +1,5 @@
-import { checkoutKind, remoteUrl, sshRemoteToUrl } from "@mp-lb/simplcode-git";
-import { RepoNotRecognized } from "@mp-lb/simplcode-repo-core";
+import { checkoutKind, remoteUrl, sshRemoteToUrl } from "@mp-lb/simplkode-git";
+import { RepoNotRecognized } from "@mp-lb/simplkode-repo-core";
 import * as Effect from "effect/Effect";
 import { githubRemoteFromUrl } from "./githubRemoteFromUrl.ts";
 

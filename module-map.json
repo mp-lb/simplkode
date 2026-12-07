@@ -2,206 +2,221 @@
   "schemaVersion": 1,
   "nodes": [
     {
-      "name": "@mp-lb/simplcode-app",
-      "dependencies": [
-        "@mp-lb/simplcode-sessions"
-      ]
-    },
-    {
-      "name": "@mp-lb/simplcode-contracts",
+      "name": "@mp-lb/simplkode-account",
       "dependencies": []
     },
     {
-      "name": "@mp-lb/simplcode-core",
+      "name": "@mp-lb/simplkode-app",
+      "dependencies": [
+        "@mp-lb/simplkode-sessions"
+      ]
+    },
+    {
+      "name": "@mp-lb/simplkode-cli",
+      "dependencies": [
+        "@mp-lb/simplkode-app",
+        "@mp-lb/simplkode-contracts",
+        "@mp-lb/simplkode-sessions"
+      ]
+    },
+    {
+      "name": "@mp-lb/simplkode-contracts",
       "dependencies": []
     },
     {
-      "name": "@mp-lb/simplcode-desktop",
-      "dependencies": [
-        "@mp-lb/simplcode-core",
-        "@mp-lb/simplcode-remote-bridge",
-        "@mp-lb/simplcode-remote-protocol",
-        "@mp-lb/simplcode-remote-relay",
-        "@mp-lb/simplcode-renderer",
-        "@mp-lb/simplcode-server"
-      ]
-    },
-    {
-      "name": "@mp-lb/simplcode-effect-acp",
+      "name": "@mp-lb/simplkode-core",
       "dependencies": []
     },
     {
-      "name": "@mp-lb/simplcode-git",
+      "name": "@mp-lb/simplkode-desktop",
       "dependencies": [
-        "@mp-lb/simplcode-system"
+        "@mp-lb/simplkode-account",
+        "@mp-lb/simplkode-core",
+        "@mp-lb/simplkode-remote-bridge",
+        "@mp-lb/simplkode-remote-protocol",
+        "@mp-lb/simplkode-remote-relay",
+        "@mp-lb/simplkode-renderer",
+        "@mp-lb/simplkode-server"
       ]
     },
     {
-      "name": "@mp-lb/simplcode-integration-core",
-      "dependencies": [
-        "@mp-lb/simplcode-app",
-        "@mp-lb/simplcode-system"
-      ]
-    },
-    {
-      "name": "@mp-lb/simplcode-landing-page",
+      "name": "@mp-lb/simplkode-effect-acp",
       "dependencies": []
     },
     {
-      "name": "@mp-lb/simplcode-provider-acp",
+      "name": "@mp-lb/simplkode-git",
       "dependencies": [
-        "@mp-lb/simplcode-contracts",
-        "@mp-lb/simplcode-effect-acp",
-        "@mp-lb/simplcode-provider-core",
-        "@mp-lb/simplcode-shared"
+        "@mp-lb/simplkode-system"
       ]
     },
     {
-      "name": "@mp-lb/simplcode-provider-antigravity",
+      "name": "@mp-lb/simplkode-integration-core",
       "dependencies": [
-        "@mp-lb/simplcode-contracts",
-        "@mp-lb/simplcode-effect-acp",
-        "@mp-lb/simplcode-integration-core",
-        "@mp-lb/simplcode-provider-acp",
-        "@mp-lb/simplcode-provider-core",
-        "@mp-lb/simplcode-shared"
+        "@mp-lb/simplkode-app",
+        "@mp-lb/simplkode-system"
       ]
     },
     {
-      "name": "@mp-lb/simplcode-provider-claude",
-      "dependencies": [
-        "@mp-lb/simplcode-contracts",
-        "@mp-lb/simplcode-integration-core",
-        "@mp-lb/simplcode-provider-core",
-        "@mp-lb/simplcode-shared",
-        "@mp-lb/simplcode-system"
-      ]
-    },
-    {
-      "name": "@mp-lb/simplcode-provider-core",
-      "dependencies": [
-        "@mp-lb/simplcode-contracts",
-        "@mp-lb/simplcode-shared"
-      ]
-    },
-    {
-      "name": "@mp-lb/simplcode-provider-opencode",
-      "dependencies": [
-        "@mp-lb/simplcode-contracts",
-        "@mp-lb/simplcode-integration-core",
-        "@mp-lb/simplcode-provider-core",
-        "@mp-lb/simplcode-shared",
-        "@mp-lb/simplcode-system"
-      ]
-    },
-    {
-      "name": "@mp-lb/simplcode-provider-quickchat",
-      "dependencies": [
-        "@mp-lb/simplcode-app",
-        "@mp-lb/simplcode-contracts",
-        "@mp-lb/simplcode-integration-core",
-        "@mp-lb/simplcode-provider-core"
-      ]
-    },
-    {
-      "name": "@mp-lb/simplcode-provider-testing",
-      "dependencies": [
-        "@mp-lb/simplcode-contracts",
-        "@mp-lb/simplcode-shared"
-      ]
-    },
-    {
-      "name": "@mp-lb/simplcode-remote-bridge",
-      "dependencies": [
-        "@mp-lb/simplcode-remote-protocol",
-        "@mp-lb/simplcode-remote-relay",
-        "@mp-lb/simplcode-sessions"
-      ]
-    },
-    {
-      "name": "@mp-lb/simplcode-remote-protocol",
+      "name": "@mp-lb/simplkode-landing-page",
       "dependencies": []
     },
     {
-      "name": "@mp-lb/simplcode-remote-relay",
+      "name": "@mp-lb/simplkode-provider-acp",
       "dependencies": [
-        "@mp-lb/simplcode-remote-protocol"
+        "@mp-lb/simplkode-contracts",
+        "@mp-lb/simplkode-effect-acp",
+        "@mp-lb/simplkode-provider-core",
+        "@mp-lb/simplkode-shared"
       ]
     },
     {
-      "name": "@mp-lb/simplcode-renderer",
+      "name": "@mp-lb/simplkode-provider-antigravity",
       "dependencies": [
-        "@mp-lb/simplcode-app",
-        "@mp-lb/simplcode-contracts",
-        "@mp-lb/simplcode-core",
-        "@mp-lb/simplcode-remote-protocol",
-        "@mp-lb/simplcode-sessions",
-        "@mp-lb/simplcode-shared"
+        "@mp-lb/simplkode-contracts",
+        "@mp-lb/simplkode-effect-acp",
+        "@mp-lb/simplkode-integration-core",
+        "@mp-lb/simplkode-provider-acp",
+        "@mp-lb/simplkode-provider-core",
+        "@mp-lb/simplkode-shared"
       ]
     },
     {
-      "name": "@mp-lb/simplcode-repo-core",
+      "name": "@mp-lb/simplkode-provider-claude",
       "dependencies": [
-        "@mp-lb/simplcode-app"
+        "@mp-lb/simplkode-contracts",
+        "@mp-lb/simplkode-integration-core",
+        "@mp-lb/simplkode-provider-core",
+        "@mp-lb/simplkode-shared",
+        "@mp-lb/simplkode-system"
       ]
     },
     {
-      "name": "@mp-lb/simplcode-repo-github",
+      "name": "@mp-lb/simplkode-provider-core",
       "dependencies": [
-        "@mp-lb/simplcode-git",
-        "@mp-lb/simplcode-repo-core"
+        "@mp-lb/simplkode-contracts",
+        "@mp-lb/simplkode-shared"
       ]
     },
     {
-      "name": "@mp-lb/simplcode-scripts",
+      "name": "@mp-lb/simplkode-provider-opencode",
+      "dependencies": [
+        "@mp-lb/simplkode-contracts",
+        "@mp-lb/simplkode-integration-core",
+        "@mp-lb/simplkode-provider-core",
+        "@mp-lb/simplkode-shared",
+        "@mp-lb/simplkode-system"
+      ]
+    },
+    {
+      "name": "@mp-lb/simplkode-provider-quickchat",
+      "dependencies": [
+        "@mp-lb/simplkode-app",
+        "@mp-lb/simplkode-contracts",
+        "@mp-lb/simplkode-integration-core",
+        "@mp-lb/simplkode-provider-core"
+      ]
+    },
+    {
+      "name": "@mp-lb/simplkode-provider-testing",
+      "dependencies": [
+        "@mp-lb/simplkode-contracts",
+        "@mp-lb/simplkode-shared"
+      ]
+    },
+    {
+      "name": "@mp-lb/simplkode-remote-bridge",
+      "dependencies": [
+        "@mp-lb/simplkode-remote-protocol",
+        "@mp-lb/simplkode-remote-relay",
+        "@mp-lb/simplkode-sessions"
+      ]
+    },
+    {
+      "name": "@mp-lb/simplkode-remote-protocol",
       "dependencies": []
     },
     {
-      "name": "@mp-lb/simplcode-secret-provider-core",
+      "name": "@mp-lb/simplkode-remote-relay",
       "dependencies": [
-        "@mp-lb/simplcode-contracts"
+        "@mp-lb/simplkode-account",
+        "@mp-lb/simplkode-remote-protocol"
       ]
     },
     {
-      "name": "@mp-lb/simplcode-server",
+      "name": "@mp-lb/simplkode-renderer",
       "dependencies": [
-        "@mp-lb/simplcode-app",
-        "@mp-lb/simplcode-contracts",
-        "@mp-lb/simplcode-effect-acp",
-        "@mp-lb/simplcode-git",
-        "@mp-lb/simplcode-integration-core",
-        "@mp-lb/simplcode-provider-acp",
-        "@mp-lb/simplcode-provider-antigravity",
-        "@mp-lb/simplcode-provider-claude",
-        "@mp-lb/simplcode-provider-core",
-        "@mp-lb/simplcode-provider-opencode",
-        "@mp-lb/simplcode-provider-quickchat",
-        "@mp-lb/simplcode-provider-testing",
-        "@mp-lb/simplcode-remote-bridge",
-        "@mp-lb/simplcode-remote-protocol",
-        "@mp-lb/simplcode-remote-relay",
-        "@mp-lb/simplcode-repo-core",
-        "@mp-lb/simplcode-repo-github",
-        "@mp-lb/simplcode-secret-provider-core",
-        "@mp-lb/simplcode-sessions",
-        "@mp-lb/simplcode-shared",
-        "@mp-lb/simplcode-system"
+        "@mp-lb/simplkode-account",
+        "@mp-lb/simplkode-app",
+        "@mp-lb/simplkode-contracts",
+        "@mp-lb/simplkode-core",
+        "@mp-lb/simplkode-remote-protocol",
+        "@mp-lb/simplkode-sessions",
+        "@mp-lb/simplkode-shared"
       ]
     },
     {
-      "name": "@mp-lb/simplcode-sessions",
+      "name": "@mp-lb/simplkode-repo-core",
       "dependencies": [
-        "@mp-lb/simplcode-contracts"
+        "@mp-lb/simplkode-app"
       ]
     },
     {
-      "name": "@mp-lb/simplcode-shared",
+      "name": "@mp-lb/simplkode-repo-github",
       "dependencies": [
-        "@mp-lb/simplcode-contracts"
+        "@mp-lb/simplkode-git",
+        "@mp-lb/simplkode-repo-core"
       ]
     },
     {
-      "name": "@mp-lb/simplcode-system",
+      "name": "@mp-lb/simplkode-scripts",
+      "dependencies": []
+    },
+    {
+      "name": "@mp-lb/simplkode-secret-provider-core",
+      "dependencies": [
+        "@mp-lb/simplkode-contracts"
+      ]
+    },
+    {
+      "name": "@mp-lb/simplkode-server",
+      "dependencies": [
+        "@mp-lb/simplkode-app",
+        "@mp-lb/simplkode-contracts",
+        "@mp-lb/simplkode-effect-acp",
+        "@mp-lb/simplkode-git",
+        "@mp-lb/simplkode-integration-core",
+        "@mp-lb/simplkode-provider-acp",
+        "@mp-lb/simplkode-provider-antigravity",
+        "@mp-lb/simplkode-provider-claude",
+        "@mp-lb/simplkode-provider-core",
+        "@mp-lb/simplkode-provider-opencode",
+        "@mp-lb/simplkode-provider-quickchat",
+        "@mp-lb/simplkode-provider-testing",
+        "@mp-lb/simplkode-remote-bridge",
+        "@mp-lb/simplkode-remote-protocol",
+        "@mp-lb/simplkode-remote-relay",
+        "@mp-lb/simplkode-repo-core",
+        "@mp-lb/simplkode-repo-github",
+        "@mp-lb/simplkode-secret-provider-core",
+        "@mp-lb/simplkode-sessions",
+        "@mp-lb/simplkode-shared",
+        "@mp-lb/simplkode-system"
+      ]
+    },
+    {
+      "name": "@mp-lb/simplkode-sessions",
+      "dependencies": [
+        "@mp-lb/simplkode-contracts"
+      ]
+    },
+    {
+      "name": "@mp-lb/simplkode-shared",
+      "dependencies": [
+        "@mp-lb/simplkode-contracts"
+      ]
+    },
+    {
+      "name": "@mp-lb/simplkode-system",
       "dependencies": []
     }
   ],

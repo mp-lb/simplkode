@@ -1,4 +1,4 @@
-import { relayCloseCodes } from "@mp-lb/simplcode-remote-protocol";
+import { relayCloseCodes } from "@mp-lb/simplkode-remote-protocol";
 import { afterEach, describe, expect, it } from "vitest";
 import type { RelayLimits } from "./RelayLimits.ts";
 import { startRelay } from "./startRelay.ts";

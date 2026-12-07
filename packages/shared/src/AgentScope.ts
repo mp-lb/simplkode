@@ -90,14 +90,14 @@ export function agentScopeCommand(input: {
 }): AgentScopeCommand {
   const { command, args, scope, shell = "/bin/sh" } = input;
   if (scope === undefined) {
-    return { command: shell, args: ["-c", LAUNCH_SCRIPT, "simplcode-agent", command, ...args] };
+    return { command: shell, args: ["-c", LAUNCH_SCRIPT, "simplkode-agent", command, ...args] };
   }
   return {
     command: shell,
     args: [
       "-c",
       SCOPED_LAUNCH_SCRIPT,
-      "simplcode-agent",
+      "simplkode-agent",
       scope.runtimeDir,
       scope.systemdRun,
       "--user",

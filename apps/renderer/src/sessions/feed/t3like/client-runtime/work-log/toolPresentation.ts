@@ -1,11 +1,11 @@
-import { isWorkspaceImagePreviewPath } from "@mp-lb/simplcode-shared/mediaPreview";
-import { COMPUTER_USE_TOOL_SOURCE, dynamicToolSurface } from "@mp-lb/simplcode-shared/toolActivity";
+import { isWorkspaceImagePreviewPath } from "@mp-lb/simplkode-shared/mediaPreview";
+import { COMPUTER_USE_TOOL_SOURCE, dynamicToolSurface } from "@mp-lb/simplkode-shared/toolActivity";
 import type {
   ToolActivityIcon,
   ToolActivityNativeAppReference,
   ToolActivitySource,
   ToolActivitySurface,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 export interface ExtractedToolActivityPresentation {
   readonly viewedImagePath?: string;

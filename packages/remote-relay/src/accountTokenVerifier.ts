@@ -1,11 +1,11 @@
-import type { AccountConfig } from "@mp-lb/simplcode-account";
+import type { AccountConfig } from "@mp-lb/simplkode-account";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import type { TokenVerifier } from "./TokenVerifier.ts";
 
 /**
- * Verifies access tokens Simplcode's client got from the MAP Lab issuer:
+ * Verifies access tokens simplkode's client got from the MAP Lab issuer:
  * signed by the issuer (its published keys), unexpired, and issued to
- * Simplcode rather than another app on the same accounts.
+ * simplkode rather than another app on the same accounts.
  */
 export const accountTokenVerifier = (config: AccountConfig): TokenVerifier => {
   const keys = createRemoteJWKSet(

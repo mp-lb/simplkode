@@ -8,7 +8,7 @@ import {
   type ThreadProjection,
   type TurnItem,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 
 export function delegatedTasksStopEffect(command: {

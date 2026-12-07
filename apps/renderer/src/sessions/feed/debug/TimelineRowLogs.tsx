@@ -1,4 +1,4 @@
-import type { FeedState, Transcript } from "@mp-lb/simplcode-sessions"
+import type { FeedState, Transcript } from "@mp-lb/simplkode-sessions"
 import { useFeedTimeline } from "../t3like/timeline/useFeedTimeline"
 import { DebugLog } from "./DebugLog"
 

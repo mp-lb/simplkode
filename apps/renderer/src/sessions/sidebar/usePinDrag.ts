@@ -1,5 +1,5 @@
-import type { SessionLabels } from "@mp-lb/simplcode-app"
-import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
+import type { SessionLabels } from "@mp-lb/simplkode-app"
+import type { Session, SessionId } from "@mp-lb/simplkode-sessions"
 import { type DragEvent, useState } from "react"
 import { callSessions } from "../../server/callSessions"
 import { useSessionsConnection } from "../../server/useSessionsConnection"

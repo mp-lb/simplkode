@@ -3,8 +3,8 @@ import {
   ThreadProjection,
   ProviderSessionId,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
-import { modelSelectionsEqual } from "@mp-lb/simplcode-shared/model";
+} from "@mp-lb/simplkode-contracts";
+import { modelSelectionsEqual } from "@mp-lb/simplkode-shared/model";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -46,7 +46,7 @@ interface ProviderSwitchServiceShape {
 export class ProviderSwitchService extends Context.Service<
   ProviderSwitchService,
   ProviderSwitchServiceShape
->()("simplcode/engine/ProviderSwitchService") {}
+>()("simplkode/engine/ProviderSwitchService") {}
 
 const isLiveProviderSession = (
   session: ThreadProjection["providerSessions"][number],

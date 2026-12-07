@@ -1,6 +1,6 @@
 import * as Effect from "effect/Effect";
-import type { Run } from "@mp-lb/simplcode-contracts";
-import { unsentManualContinuationSource } from "@mp-lb/simplcode-shared/engineManualContinuation";
+import type { Run } from "@mp-lb/simplkode-contracts";
+import { unsentManualContinuationSource } from "@mp-lb/simplkode-shared/engineManualContinuation";
 import { ProviderTurnStartError } from "../turnStartFailures.ts";
 import type { TurnStartContext } from "../turnStartContext.ts";
 import { pendingHandoffsForRun } from "./pendingHandoffsForRun.ts";

@@ -1,8 +1,8 @@
-/** IPC channels behind the preload's `simplcode.account`. */
+/** IPC channels behind the preload's `simplkode.account`. */
 export const accountChannels = {
-  getState: "simplcode:account:get-state",
-  signIn: "simplcode:account:sign-in",
-  signOut: "simplcode:account:sign-out",
+  getState: "simplkode:account:get-state",
+  signIn: "simplkode:account:sign-in",
+  signOut: "simplkode:account:sign-out",
   /** Main to window: the state changed. */
-  state: "simplcode:account:state",
+  state: "simplkode:account:state",
 } as const;

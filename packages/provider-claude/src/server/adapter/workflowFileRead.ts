@@ -3,9 +3,9 @@ import * as NodeFS from "node:fs";
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 
-import { OrchestrationWorkflowFileError } from "@mp-lb/simplcode-contracts";
+import { OrchestrationWorkflowFileError } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 
 export interface WorkflowFileIdentity {
   readonly dev: number;

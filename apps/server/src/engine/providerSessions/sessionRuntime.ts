@@ -4,7 +4,7 @@ import * as Exit from "effect/Exit";
 import type * as Queue from "effect/Queue";
 import type * as Ref from "effect/Ref";
 import * as Stream from "effect/Stream";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import { normalizeModelMetricLabel } from "../../observability/Attributes.ts";
 import {
   providerTurnDuration,

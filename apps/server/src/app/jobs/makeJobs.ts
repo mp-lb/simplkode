@@ -1,4 +1,4 @@
-import { Job, type JobId } from "@mp-lb/simplcode-app";
+import { Job, type JobId } from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";

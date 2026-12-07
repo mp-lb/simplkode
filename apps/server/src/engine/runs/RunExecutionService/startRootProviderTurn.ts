@@ -3,7 +3,7 @@ import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Fiber from "effect/Fiber";
 import * as Ref from "effect/Ref";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import type { ProjectionStoreError } from "../../storage/projections/ProjectionStore.ts";
 import type { makeFinalRunEvents } from "../finalRunEvents.ts";
 import type { RunExecutionServiceStartRootRunInput } from "../RunExecutionService.ts";

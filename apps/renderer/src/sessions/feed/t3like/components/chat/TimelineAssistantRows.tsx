@@ -27,7 +27,7 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
   return (
     <>
       <div className="relative min-w-0 px-1 py-0.5">
-        <MessageAuthorHeading>Simplcode</MessageAuthorHeading>
+        <MessageAuthorHeading>simplkode</MessageAuthorHeading>
         <div data-thread-find-text="true">
           <ChatMarkdown
             text={messageText}

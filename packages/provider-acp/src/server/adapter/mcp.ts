@@ -1,13 +1,13 @@
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
-import type * as McpProviderSession from "@mp-lb/simplcode-provider-core/server/mcpSession";
-import { ORCHESTRATION_MCP_SERVER_NAME } from "@mp-lb/simplcode-provider-core/server/orchestrationInstructions";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
+import type * as McpProviderSession from "@mp-lb/simplkode-provider-core/server/mcpSession";
+import { ORCHESTRATION_MCP_SERVER_NAME } from "@mp-lb/simplkode-provider-core/server/orchestrationInstructions";
 import {
   type AcpToolCallState,
   extractMcpToolCallIdentity,
 } from "../runtimeModel.ts";
 import { makeToolCallState } from "../runtimeModel/toolCalls.ts";
 
-/** Simplcode's `/mcp` server entry for ACP agents that advertise HTTP MCP support. */
+/** simplkode's `/mcp` server entry for ACP agents that advertise HTTP MCP support. */
 export function acpOrchestrationMcpServers(
   session: McpProviderSession.McpProviderSessionConfig | undefined,
 ): ReadonlyArray<EffectAcpSchema.McpServer> {
@@ -22,17 +22,17 @@ export function acpOrchestrationMcpServers(
   ];
 }
 
-const isSimplcodeServer = (toolCall: AcpToolCallState | undefined): boolean =>
+const isSimplkodeServer = (toolCall: AcpToolCallState | undefined): boolean =>
   toolCall !== undefined &&
   extractMcpToolCallIdentity(toolCall)?.server.toLowerCase() ===
     ORCHESTRATION_MCP_SERVER_NAME;
 
-/** True when a permission request targets Simplcode's own `/mcp` server. */
+/** True when a permission request targets simplkode's own `/mcp` server. */
 export function isOrchestrationMcpPermissionRequest(
   request: EffectAcpSchema.RequestPermissionRequest,
   knownTool: AcpToolCallState | undefined,
 ): boolean {
-  if (isSimplcodeServer(knownTool)) return true;
+  if (isSimplkodeServer(knownTool)) return true;
   const fromRequest = makeToolCallState(
     {
       toolCallId: request.toolCall.toolCallId,
@@ -47,5 +47,5 @@ export function isOrchestrationMcpPermissionRequest(
     },
     { fallbackStatus: "pending" },
   );
-  return isSimplcodeServer(fromRequest);
+  return isSimplkodeServer(fromRequest);
 }

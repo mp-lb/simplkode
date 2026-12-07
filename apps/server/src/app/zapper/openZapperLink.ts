@@ -1,5 +1,5 @@
-import { ZapperError } from "@mp-lb/simplcode-app";
-import { openUrl } from "@mp-lb/simplcode-system";
+import { ZapperError } from "@mp-lb/simplkode-app";
+import { openUrl } from "@mp-lb/simplkode-system";
 import { LinksCommand, Zapper } from "@mp-lb/zapper-sdk";
 import * as Effect from "effect/Effect";
 

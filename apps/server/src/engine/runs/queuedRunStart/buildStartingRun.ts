@@ -1,4 +1,4 @@
-import type { Run } from "@mp-lb/simplcode-contracts";
+import type { Run } from "@mp-lb/simplkode-contracts";
 import { wakeWorkStartedAt } from "../runHelpers.ts";
 import type { QueuedExecution } from "./prepareQueuedExecution.ts";
 import type {

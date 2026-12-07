@@ -1,10 +1,10 @@
-import type { SecretRequestAnswerInput } from "@mp-lb/simplcode-contracts"
+import type { SecretRequestAnswerInput } from "@mp-lb/simplkode-contracts"
 import {
   RequestId,
   type SecretAnswer,
   SessionError,
   type SessionId,
-} from "@mp-lb/simplcode-sessions"
+} from "@mp-lb/simplkode-sessions"
 import * as Cause from "effect/Cause"
 import * as Effect from "effect/Effect"
 import * as Exit from "effect/Exit"

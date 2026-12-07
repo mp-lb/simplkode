@@ -2,7 +2,7 @@ import type {
   ZapperLink,
   ZapperRepoOverview,
   ZapperTask,
-} from "@mp-lb/simplcode-app"
+} from "@mp-lb/simplkode-app"
 import { Link2, Play, Square } from "lucide-react"
 import {
   DropdownMenu,

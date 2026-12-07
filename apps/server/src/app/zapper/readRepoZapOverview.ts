@@ -1,4 +1,4 @@
-import type { RepoId, ZapperRepoOverview, ZapperTask, ZapperTaskParam } from "@mp-lb/simplcode-app";
+import type { RepoId, ZapperRepoOverview, ZapperTask, ZapperTaskParam } from "@mp-lb/simplkode-app";
 import { LinksCommand, StatusCommand, Zapper } from "@mp-lb/zapper-sdk";
 import * as Effect from "effect/Effect";
 

@@ -1,6 +1,6 @@
 import { TimelinePendingApprovalRow } from "./TimelinePendingApprovalRow";
 import { WorkLogButton, WorkLogList, WorkLogRow } from "./WorkLog";
-import { type ToolActivityIcon } from "@mp-lb/simplcode-contracts";
+import { type ToolActivityIcon } from "@mp-lb/simplkode-contracts";
 import { liveThoughtLine } from "~/client-runtime/work-log/presentation";
 import { tickTextContent } from "~/lib/tickTextContent";
 import { observeVisibleAnimation } from "../../lib/visibleAnimation";

@@ -1,8 +1,8 @@
 import * as Effect from "effect/Effect";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import { SessionMessage } from "@opencode/client/effect";
-import type { ProviderThread, ProviderTurn } from "@mp-lb/simplcode-contracts";
-import { SKILL_MENTION_PATTERN } from "@mp-lb/simplcode-shared/composerInlineTokens";
+import type { ProviderThread, ProviderTurn } from "@mp-lb/simplkode-contracts";
+import { SKILL_MENTION_PATTERN } from "@mp-lb/simplkode-shared/composerInlineTokens";
 import { OPENCODE_PROVIDER } from "../../adapter.ts";
 import type { ActiveTurn } from "./sessionState.ts";
 
@@ -17,12 +17,12 @@ const isWakeTurn = (turn: ProviderTurn) =>
 // msg_ IDs cannot cross sessions; include session identity because engine IDs repeat across environments.
 // Pre-acknowledgement IDs also establish fork/rollback boundaries.
 export const turnPromptId = (sessionId: string, attemptId: string) =>
-  SessionMessage.ID.make(`msg_simplcode_turn_${sessionId}:${attemptId}`);
+  SessionMessage.ID.make(`msg_simplkode_turn_${sessionId}:${attemptId}`);
 
 export const steerPromptId = (sessionId: string, messageId: string) =>
-  SessionMessage.ID.make(`msg_simplcode_steer_${sessionId}:${messageId}`);
+  SessionMessage.ID.make(`msg_simplkode_steer_${sessionId}:${messageId}`);
 
-export const isOwnPrompt = (inboxId: string) => inboxId.startsWith("msg_simplcode_");
+export const isOwnPrompt = (inboxId: string) => inboxId.startsWith("msg_simplkode_");
 
 export const promptOf = (turn: ProviderTurn) => {
   const nativeId = turn.nativeTurnRef?.nativeId;
@@ -47,7 +47,7 @@ export const boundaryAfter = (
       new ProviderAdapter.ProviderAdapterProtocolError({
         driver: OPENCODE_PROVIDER,
         detail:
-          "This OpenCode conversation has turns from an earlier Simplcode version, so it can't be cut there.",
+          "This OpenCode conversation has turns from an earlier simplkode version, so it can't be cut there.",
       }),
     );
   }
@@ -57,7 +57,7 @@ export const boundaryAfter = (
   );
 };
 
-// Simplcode: no plan mode, so sessions always use OpenCode's build agent.
+// simplkode: no plan mode, so sessions always use OpenCode's build agent.
 export const agentFor = (_input: ProviderAdapter.ProviderAdapterTurnInput) => "build";
 
 export const commandOf = (text: string) => {

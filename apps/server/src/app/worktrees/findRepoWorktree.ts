@@ -1,4 +1,4 @@
-import { WorktreeError, type Repo } from "@mp-lb/simplcode-app";
+import { WorktreeError, type Repo } from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import { listRepoWorktrees } from "./listRepoWorktrees.ts";
 

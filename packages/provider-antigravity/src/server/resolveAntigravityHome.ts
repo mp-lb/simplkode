@@ -1,4 +1,4 @@
-import { expandHomePath } from "@mp-lb/simplcode-provider-core/server/pathExpansion";
+import { expandHomePath } from "@mp-lb/simplkode-provider-core/server/pathExpansion";
 import * as Effect from "effect/Effect";
 import * as Path from "effect/Path";
 

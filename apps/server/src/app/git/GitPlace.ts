@@ -1,4 +1,4 @@
-import type { Repo } from "@mp-lb/simplcode-app";
+import type { Repo } from "@mp-lb/simplkode-app";
 
 /** A repo and the folder a git call works in: a session's worktree, or the repo's checkout. */
 export type GitPlace = {

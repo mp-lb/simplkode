@@ -36,7 +36,7 @@ describe("attachmentStore", () => {
 
   it("plans pending attachment claims with direct filename lookups", () => {
     const attachmentsDir = NodeFS.mkdtempSync(
-      NodePath.join(NodeOS.tmpdir(), "simplcode-attachment-claim-"),
+      NodePath.join(NodeOS.tmpdir(), "simplkode-attachment-claim-"),
     );
     try {
       const uuid = "00000000-0000-4000-8000-000000000001";
@@ -65,7 +65,7 @@ describe("attachmentStore", () => {
 
   it("rejects thread-owned attachments even when thread segments collide", () => {
     const attachmentsDir = NodeFS.mkdtempSync(
-      NodePath.join(NodeOS.tmpdir(), "simplcode-attachment-ownership-"),
+      NodePath.join(NodeOS.tmpdir(), "simplkode-attachment-ownership-"),
     );
     try {
       const attachmentId = "a-b-00000000-0000-4000-8000-000000000003";
@@ -82,7 +82,7 @@ describe("attachmentStore", () => {
 
   it("removes expired pending and partial files without touching thread attachments", () => {
     const attachmentsDir = NodeFS.mkdtempSync(
-      NodePath.join(NodeOS.tmpdir(), "simplcode-attachment-sweep-"),
+      NodePath.join(NodeOS.tmpdir(), "simplkode-attachment-sweep-"),
     );
     try {
       const now = 1_800_000_000_000;

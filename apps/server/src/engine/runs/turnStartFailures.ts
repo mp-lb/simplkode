@@ -1,6 +1,6 @@
 import * as Predicate from "effect/Predicate";
 import * as Schema from "effect/Schema";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import {
   isDeliveredProviderTurn,
   NodeId,
@@ -10,8 +10,8 @@ import {
   type ThreadProjection,
   RunAttemptId,
   RunId,
-} from "@mp-lb/simplcode-contracts";
-import { knownProviderFailureMessage } from "@mp-lb/simplcode-provider-core/server/failure";
+} from "@mp-lb/simplkode-contracts";
+import { knownProviderFailureMessage } from "@mp-lb/simplkode-provider-core/server/failure";
 
 export class ProviderTurnStartError extends Schema.TaggedError<ProviderTurnStartError>()(
   "ProviderTurnStartError",

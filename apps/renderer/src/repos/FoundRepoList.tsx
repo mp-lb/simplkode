@@ -1,4 +1,4 @@
-import type { FoundRepo, FoundRepos, RepoContent } from "@mp-lb/simplcode-app"
+import type { FoundRepo, FoundRepos, RepoContent } from "@mp-lb/simplkode-app"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { FoundRepoRow } from "./FoundRepoRow"

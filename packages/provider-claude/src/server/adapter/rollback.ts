@@ -1,6 +1,6 @@
 import * as Effect from "effect/Effect";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import { isCompactionCommandMessage } from "@mp-lb/simplcode-contracts";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import { isCompactionCommandMessage } from "@mp-lb/simplkode-contracts";
 import { CLAUDE_PROVIDER } from "./constants.ts";
 import { claudeTurnCursor, isTerminalProviderTurn } from "./threads.ts";
 

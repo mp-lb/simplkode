@@ -36,7 +36,7 @@ export type PairedPhone = {
 };
 
 /**
- * The preload's `simplcode.remote`: remote control's state, turning it on
+ * The preload's `simplkode.remote`: remote control's state, turning it on
  * and off, and pairing (a new PIN, removing a phone).
  */
 export type RemoteBridge = {

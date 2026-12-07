@@ -1,5 +1,5 @@
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
-import type { ProviderTurn, TurnTokenUsage } from "@mp-lb/simplcode-contracts";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
+import type { ProviderTurn, TurnTokenUsage } from "@mp-lb/simplkode-contracts";
 
 /** A prompt-steered turn spans several prompts, each reporting its own usage. */
 export function addAcpUsage(

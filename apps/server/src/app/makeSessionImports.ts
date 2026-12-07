@@ -1,4 +1,4 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions";
+import type { SessionId } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";
 

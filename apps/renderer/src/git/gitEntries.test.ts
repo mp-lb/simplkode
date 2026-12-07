@@ -1,5 +1,5 @@
-import type { GitRepoStatus } from "@mp-lb/simplcode-app"
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+import type { GitRepoStatus } from "@mp-lb/simplkode-app"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { describe, expect, it } from "vitest"
 import { gitEntries } from "./gitEntries"
 

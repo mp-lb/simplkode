@@ -1,4 +1,4 @@
-import type { PendingRequest, RequestResponse } from "@mp-lb/simplcode-sessions"
+import type { PendingRequest, RequestResponse } from "@mp-lb/simplkode-sessions"
 import { ApprovalCard } from "./ApprovalCard"
 import { QuestionCard } from "./QuestionCard"
 

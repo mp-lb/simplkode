@@ -1,4 +1,4 @@
-import { type InspectedRepoPath, tagPattern } from "@mp-lb/simplcode-app"
+import { type InspectedRepoPath, tagPattern } from "@mp-lb/simplkode-app"
 import type { RepoFormValues } from "./RepoFormValues"
 
 /**

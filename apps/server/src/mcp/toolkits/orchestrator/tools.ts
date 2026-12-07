@@ -1,4 +1,4 @@
-// Modified from T3 Code: Simplcode serves only the delegation tools and request_secret, which
+// Modified from T3 Code: simplkode serves only the delegation tools and request_secret, which
 // always delivers a file (no secretRef).
 import {
   OrchestratorMcpDelegateTaskInput,
@@ -9,7 +9,7 @@ import {
   OrchestratorMcpTaskCancelInput,
   OrchestratorMcpTaskCancelResult,
   OrchestratorMcpTaskStatusInput,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { Tool, Toolkit } from "effect/ai";
 
 import * as McpInvocationContext from "../../McpInvocationContext.ts";

@@ -18,7 +18,7 @@ import {
   type ProviderReplayTranscript,
   type ProviderUserInputAnswers,
   type RuntimeMode,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Predicate from "effect/Predicate";
@@ -27,7 +27,7 @@ import type {
   OrchestratorScenarioResult,
   OrchestratorScenarioStep,
 } from "../OrchestratorScenario.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 import type { RuntimePolicyOverride } from "../../providerSessions/RuntimePolicy.ts";
 
 export const SIMPLE_PROMPT = "Respond with the following text: fixture simple ok";
@@ -1316,7 +1316,7 @@ export function assertNoAcpClientFileOrTerminalRequests(transcript: ProviderRepl
   assert.deepInclude(
     frames.find((frame) => frame.method === "initialize")?.params?.clientCapabilities ?? {},
     { fs: { readTextFile: false, writeTextFile: false }, terminal: false },
-    "Simplcode must not advertise client fs or terminals",
+    "simplkode must not advertise client fs or terminals",
   );
   assert.deepEqual(
     frames.flatMap((frame) =>
@@ -1325,7 +1325,7 @@ export function assertNoAcpClientFileOrTerminalRequests(transcript: ProviderRepl
         : [],
     ),
     [],
-    "the agent must not route file or terminal work through Simplcode",
+    "the agent must not route file or terminal work through simplkode",
   );
 }
 

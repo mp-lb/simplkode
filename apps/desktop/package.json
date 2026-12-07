@@ -1,13 +1,13 @@
 {
-  "name": "@mp-lb/simplcode-desktop",
-  "productName": "Simplcode",
+  "name": "@mp-lb/simplkode-desktop",
+  "productName": "simplkode",
   "version": "0.1.3",
   "private": true,
   "type": "commonjs",
   "main": "dist/main.js",
   "scripts": {
     "dev": "pnpm build && electron .",
-    "build": "rm -rf dist && tsup && pnpm --filter @mp-lb/simplcode-renderer build && rm -rf dist/renderer && cp -R ../renderer/dist dist/renderer",
+    "build": "rm -rf dist && tsup && pnpm --filter @mp-lb/simplkode-renderer build && rm -rf dist/renderer && cp -R ../renderer/dist dist/renderer",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "package": "pnpm build && electron-builder --mac --publish never",
@@ -15,9 +15,9 @@
     "package:linux-local": "pnpm build && electron-builder --linux --dir --publish never"
   },
   "devDependencies": {
-    "@mp-lb/simplcode-remote-relay": "workspace:*",
-    "@mp-lb/simplcode-renderer": "workspace:*",
-    "@mp-lb/simplcode-server": "workspace:*",
+    "@mp-lb/simplkode-remote-relay": "workspace:*",
+    "@mp-lb/simplkode-renderer": "workspace:*",
+    "@mp-lb/simplkode-server": "workspace:*",
     "@types/node": "20.19.39",
     "@types/qrcode": "1.5.5",
     "electron": "44.11.5",
@@ -28,7 +28,7 @@
   },
   "build": {
     "appId": "dev.mp-lb.simplcode",
-    "productName": "Simplcode",
+    "productName": "simplkode",
     "directories": {
       "output": "out",
       "buildResources": "assets"
@@ -47,7 +47,7 @@
       "hardenedRuntime": true,
       "notarize": true
     },
-    "artifactName": "Simplcode-${arch}.${ext}",
+    "artifactName": "simplkode-${arch}.${ext}",
     "linux": {
       "target": [
         "deb",
@@ -55,17 +55,17 @@
       ],
       "icon": "assets/icon-linux.png",
       "category": "Development",
-      "executableName": "simplcode-desktop",
+      "executableName": "simplkode-desktop",
       "maintainer": "MAP Lab",
       "description": "A coding agent orchestrator."
     },
     "deb": {
       "packageName": "simplcode-desktop",
-      "artifactName": "Simplcode-linux-${arch}.${ext}"
+      "artifactName": "simplkode-linux-${arch}.${ext}"
     },
     "rpm": {
       "packageName": "simplcode-desktop",
-      "artifactName": "Simplcode-linux-${arch}.${ext}"
+      "artifactName": "simplkode-linux-${arch}.${ext}"
     },
     "win": {
       "target": [
@@ -74,17 +74,17 @@
       "icon": "assets/icon.png"
     },
     "nsis": {
-      "artifactName": "Simplcode-windows-${arch}.${ext}"
+      "artifactName": "simplkode-windows-${arch}.${ext}"
     }
   },
   "homepage": "https://simplcode.mp-lb.dev",
-  "desktopName": "simplcode-desktop.desktop",
+  "desktopName": "simplkode-desktop.desktop",
   "dependencies": {
     "@mp-lb/electron-kit": "0.1.11",
-    "@mp-lb/simplcode-account": "workspace:*",
-    "@mp-lb/simplcode-core": "workspace:*",
-    "@mp-lb/simplcode-remote-bridge": "workspace:*",
-    "@mp-lb/simplcode-remote-protocol": "workspace:*",
+    "@mp-lb/simplkode-account": "workspace:*",
+    "@mp-lb/simplkode-core": "workspace:*",
+    "@mp-lb/simplkode-remote-bridge": "workspace:*",
+    "@mp-lb/simplkode-remote-protocol": "workspace:*",
     "effect": "4.1.5",
     "electron-updater": "6.8.11",
     "qrcode": "1.5.4"

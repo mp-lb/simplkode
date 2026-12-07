@@ -1,5 +1,5 @@
-import type { JobTask } from "@mp-lb/simplcode-app";
-import type { SessionError, SessionId } from "@mp-lb/simplcode-sessions";
+import type { JobTask } from "@mp-lb/simplkode-app";
+import type { SessionError, SessionId } from "@mp-lb/simplkode-sessions";
 import type * as Effect from "effect/Effect";
 import { cleanUpSessionWorktrees } from "../cleanup/cleanUpSessionWorktrees.ts";
 import type { AppSettingsStore } from "../makeAppSettings.ts";

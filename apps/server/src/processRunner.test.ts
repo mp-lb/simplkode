@@ -1,5 +1,5 @@
 // @effect-diagnostics nodeBuiltinImport:off - A test kills the helper mid-handoff and watches its child through a FIFO.
-import { isWindowsCommandNotFound } from "@mp-lb/simplcode-provider-core/server/snapshotProbe";
+import { isWindowsCommandNotFound } from "@mp-lb/simplkode-provider-core/server/snapshotProbe";
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodeModule from "node:module";
@@ -18,11 +18,11 @@ import * as PlatformError from "effect/PlatformError";
 import * as Sink from "effect/Sink";
 import * as Stream from "effect/Stream";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
-import { SpawnExecutableResolution } from "@mp-lb/simplcode-shared/shell";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
+import { SpawnExecutableResolution } from "@mp-lb/simplkode-shared/shell";
 
 import * as ProcessLauncher from "./process/ProcessLauncher.ts";
-import * as ProcessRunner from "@mp-lb/simplcode-provider-core/server/processRunner";
+import * as ProcessRunner from "@mp-lb/simplkode-provider-core/server/processRunner";
 
 type ChildProcessCommand = {
   readonly command: string;
@@ -383,7 +383,7 @@ describe("ProcessRunner.layer", () => {
       Effect.gen(function* () {
         const runner = yield* ProcessRunner.ProcessRunner;
         const error = yield* runner
-          .run({ command: "simplcode-missing-command", args: [] })
+          .run({ command: "simplkode-missing-command", args: [] })
           .pipe(Effect.flip);
 
         expect(error._tag).toBe("ProcessSpawnError");
@@ -448,12 +448,12 @@ describe("ProcessRunner.layer", () => {
       Effect.gen(function* () {
         const runner = yield* ProcessRunner.ProcessRunner;
         const error = yield* runner
-          .run({ command: "true", args: [], env: { SIMPLCODE_TOKEN: "secret\0value" } })
+          .run({ command: "true", args: [], env: { SIMPLKODE_TOKEN: "secret\0value" } })
           .pipe(Effect.flip);
 
         expect(error._tag).toBe("ProcessSpawnError");
         expect((error.cause as PlatformError.PlatformError).reason._tag).toBe("BadArgument");
-        expect(String(error.cause)).toContain("SIMPLCODE_TOKEN");
+        expect(String(error.cause)).toContain("SIMPLKODE_TOKEN");
         expect(String(error.cause)).not.toContain("secret");
       }).pipe(Effect.provide(layerLaunched.pipe(Layer.provide(NodeServices.layer)))),
   );

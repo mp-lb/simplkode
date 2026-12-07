@@ -1,4 +1,4 @@
-import type { FeedState } from "@mp-lb/simplcode-sessions"
+import type { FeedState } from "@mp-lb/simplkode-sessions"
 import { useMemo } from "react"
 import { useSessionsConnection } from "../../../server/useSessionsConnection"
 import { useIncrementalTimelineEntries } from "./hooks/useIncrementalTimelineEntries"
@@ -8,7 +8,7 @@ const noOptimisticMessages: never[] = []
 
 /**
  * T3's timeline entries for a session's feed state, derived incrementally as
- * T3's chat view does. Simplcode has no optimistic sends: the composer waits
+ * T3's chat view does. simplkode has no optimistic sends: the composer waits
  * for the engine. Attachment URLs resolve against the server, so the rows can
  * load them.
  */

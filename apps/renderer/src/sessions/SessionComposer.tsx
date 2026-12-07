@@ -1,4 +1,4 @@
-import type { AttachmentId, Delivery, Session } from "@mp-lb/simplcode-sessions"
+import type { AttachmentId, Delivery, Session } from "@mp-lb/simplkode-sessions"
 import type { Ref } from "react"
 import { useMemo } from "react"
 import { StopAgentShortcut } from "../chat/composer/StopAgentShortcut"

@@ -1,5 +1,5 @@
-import type { FeedState } from "@mp-lb/simplcode-sessions"
-import { SessionId } from "@mp-lb/simplcode-sessions"
+import type { FeedState } from "@mp-lb/simplkode-sessions"
+import { SessionId } from "@mp-lb/simplkode-sessions"
 import type { FeedProps } from "../FeedProps"
 import {
   MessagesTimeline,

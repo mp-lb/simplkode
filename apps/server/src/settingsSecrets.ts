@@ -1,4 +1,4 @@
-// Modified from T3 Code: Simplcode ships only the Claude, OpenCode and Antigravity drivers
+// Modified from T3 Code: simplkode ships only the Claude, OpenCode and Antigravity drivers
 // (plus contracts' built-ins), so the packaged provider clients are gone.
 import {
   AntigravitySettings,
@@ -12,7 +12,7 @@ import {
   type UsageLimitSourceId,
   isSecretReference,
   secretSettingsFields,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Predicate from "effect/Predicate";
 export const SECRET_REDACTED = "\u2022\u2022\u2022\u2022\u2022\u2022";
 

@@ -1,4 +1,4 @@
-import type { Draft, DraftContent } from "@mp-lb/simplcode-app"
+import type { Draft, DraftContent } from "@mp-lb/simplkode-app"
 import { createContext } from "react"
 
 /** The app's drafts by id (null until they've loaded), and how to change them. */

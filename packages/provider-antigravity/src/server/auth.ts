@@ -2,7 +2,7 @@ import {
   ProviderSetupError,
   type ProviderAuthState,
   type ProviderInstanceId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -17,9 +17,9 @@ import * as Scope from "effect/Scope";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
-import * as AcpErrors from "@mp-lb/simplcode-effect-acp/errors";
+import * as AcpErrors from "@mp-lb/simplkode-effect-acp/errors";
 
-import type * as AcpSessionRuntime from "@mp-lb/simplcode-provider-acp/server/AcpSessionRuntime";
+import type * as AcpSessionRuntime from "@mp-lb/simplkode-provider-acp/server/AcpSessionRuntime";
 import {
   antigravityLoginResponse,
   parseAntigravityAuthorizationUrl,
@@ -29,7 +29,7 @@ import {
   forwardAntigravityCallback,
   validateAntigravityCallbackUrl,
 } from "./antigravityCallback.ts";
-import type { ProviderAuthController } from "@mp-lb/simplcode-provider-core/server/auth";
+import type { ProviderAuthController } from "@mp-lb/simplkode-provider-core/server/auth";
 
 const AUTH_TIMEOUT_MS = 300_000;
 // Once initialized, a healthy agent shows the Google link within seconds; its bundled Python has no
@@ -113,7 +113,7 @@ interface AntigravityAuthOptions<
   readonly onSignedOut: Effect.Effect<void>;
   readonly forwardCallback?: (callback: URL) => Effect.Effect<void, ProviderSetupError>;
   readonly usesBrowser?: boolean;
-  /** Undefined when the runtime signs in through ACP `authenticate` and Simplcode's browser helper. */
+  /** Undefined when the runtime signs in through ACP `authenticate` and simplkode's browser helper. */
   readonly codeLogin?: (input: {
     readonly onAuthorizationUrl: (url: string) => Effect.Effect<void, AcpErrors.AcpError>;
   }) => Effect.Effect<

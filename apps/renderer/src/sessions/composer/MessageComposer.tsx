@@ -1,5 +1,5 @@
-import type { DraftAttachment } from "@mp-lb/simplcode-app"
-import type { AttachmentId } from "@mp-lb/simplcode-sessions"
+import type { DraftAttachment } from "@mp-lb/simplkode-app"
+import type { AttachmentId } from "@mp-lb/simplkode-sessions"
 import { ArrowUp } from "lucide-react"
 import {
   type ComponentType,

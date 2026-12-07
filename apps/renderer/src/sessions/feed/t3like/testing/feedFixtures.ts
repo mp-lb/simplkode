@@ -4,7 +4,7 @@ import type {
   ProviderTurn,
   Run,
   TurnItem,
-} from "@mp-lb/simplcode-contracts"
+} from "@mp-lb/simplkode-contracts"
 import * as DateTime from "effect/DateTime"
 
 /** A time on the test day, `second` seconds after 10:00. */

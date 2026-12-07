@@ -1,4 +1,4 @@
-import type { ProviderFailure } from "@mp-lb/simplcode-contracts";
+import type { ProviderFailure } from "@mp-lb/simplkode-contracts";
 import type { ProviderTerminalEvent } from "../runOwnedSubagents.ts";
 import type { RunExecutionContext } from "../runExecutionContext.ts";
 import type { RunExecutionServiceStartRootRunInput } from "../RunExecutionService.ts";

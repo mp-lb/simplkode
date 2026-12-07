@@ -1,4 +1,4 @@
-import type { FeedState, Transcript } from "@mp-lb/simplcode-sessions"
+import type { FeedState, Transcript } from "@mp-lb/simplkode-sessions"
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 import type { ComposerHandle } from "../../composer/ComposerHandle"

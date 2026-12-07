@@ -5,14 +5,14 @@ import type * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 import type * as Scope from "effect/Scope";
 import type * as Semaphore from "effect/Semaphore";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import {
   ModelSelection,
   type ProviderThread,
   ProviderSessionId,
   type ProviderThreadId,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 export const busyTurnPrefix = (providerThreadId: ProviderThreadId) => `${providerThreadId}#`;
 

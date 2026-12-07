@@ -1,5 +1,5 @@
 import * as Effect from "effect/Effect";
-import type { ProviderThread } from "@mp-lb/simplcode-contracts";
+import type { ProviderThread } from "@mp-lb/simplkode-contracts";
 import { deliverContextHandoffs } from "../../providerSessions/ContextHandoffDelivery.ts";
 import type { makeHandoffContextForThread } from "./handoffContextForThread.ts";
 import type { LoadedProviderThread } from "./loadedProviderThread.ts";

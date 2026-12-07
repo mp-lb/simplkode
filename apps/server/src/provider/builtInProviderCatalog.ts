@@ -1,6 +1,6 @@
-import type { ProviderDriverKind, ProviderInstanceId, ServerProvider } from "@mp-lb/simplcode-contracts";
+import type { ProviderDriverKind, ProviderInstanceId, ServerProvider } from "@mp-lb/simplkode-contracts";
 import type * as Stream from "effect/Stream";
-import type { ManagedServerProvider } from "@mp-lb/simplcode-provider-core/server/snapshot";
+import type { ManagedServerProvider } from "@mp-lb/simplkode-provider-core/server/snapshot";
 
 export type ProviderSnapshotSource = {
   readonly instanceId: ProviderInstanceId;

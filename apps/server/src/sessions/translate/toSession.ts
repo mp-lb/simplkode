@@ -1,6 +1,6 @@
-import { SessionId, type Session } from "@mp-lb/simplcode-sessions";
-import type { ThreadShell } from "@mp-lb/simplcode-contracts";
-import { backgroundWorkHoldsCompletion } from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
+import { SessionId, type Session } from "@mp-lb/simplkode-sessions";
+import type { ThreadShell } from "@mp-lb/simplkode-contracts";
+import { backgroundWorkHoldsCompletion } from "@mp-lb/simplkode-shared/enginePendingBackgroundWork";
 import * as DateTime from "effect/DateTime";
 import { runtimeModeToAccess } from "./runtimeModeToAccess.ts";
 import { toModelChoice } from "./toModelChoice.ts";

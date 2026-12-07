@@ -96,7 +96,7 @@ describe("StartupGate", () => {
       renderGate(connect)
 
       expect(
-        await screen.findByText("Could not connect to Simplcode")
+        await screen.findByText("Could not connect to simplkode")
       ).toBeVisible()
 
       expect(

@@ -5,7 +5,7 @@ import type {
   UsageReadError,
   UsageSource,
   UsageTokenTotals,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type * as Effect from "effect/Effect";
 import type * as Schema from "effect/Schema";
 

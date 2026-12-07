@@ -1,4 +1,4 @@
-import type { ProviderRequestKind } from "@mp-lb/simplcode-contracts";
+import type { ProviderRequestKind } from "@mp-lb/simplkode-contracts";
 
 /** What each kind of approval asks for. */
 export const approvalTitles: Record<ProviderRequestKind, string> = {

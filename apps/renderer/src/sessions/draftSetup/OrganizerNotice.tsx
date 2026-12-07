@@ -1,4 +1,4 @@
-import type { OrganizerError } from "@mp-lb/simplcode-app"
+import type { OrganizerError } from "@mp-lb/simplkode-app"
 import { TriangleAlert } from "lucide-react"
 
 /**

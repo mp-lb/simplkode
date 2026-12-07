@@ -8,11 +8,11 @@ const load = (env: Record<string, string>) =>
   OtelEnvironment.load.pipe(Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env }))));
 
 const SPEC_OFF =
-  "OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it; set SIMPLCODE_OTEL_SDK_DISABLED=false to export anyway";
-const SIMPLCODE_OFF =
-  "SIMPLCODE_OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it";
+  "OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it; set SIMPLKODE_OTEL_SDK_DISABLED=false to export anyway";
+const SIMPLKODE_OFF =
+  "SIMPLKODE_OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it";
 const specIgnored = (value: string) =>
-  `OTEL_SDK_DISABLED=${value} was read as false; the OpenTelemetry specification recognizes only the string true, so use OTEL_SDK_DISABLED=true or SIMPLCODE_OTEL_SDK_DISABLED to say it any other way`;
+  `OTEL_SDK_DISABLED=${value} was read as false; the OpenTelemetry specification recognizes only the string true, so use OTEL_SDK_DISABLED=true or SIMPLKODE_OTEL_SDK_DISABLED to say it any other way`;
 
 describe("OtelEnvironment", () => {
   it.effect.each([
@@ -24,18 +24,18 @@ describe("OtelEnvironment", () => {
       disabled: false,
       warnings: [specIgnored("1")],
     },
-    { name: "simplcode 1", env: { SIMPLCODE_OTEL_SDK_DISABLED: "1" }, disabled: true, warnings: [SIMPLCODE_OFF] },
+    { name: "simplkode 1", env: { SIMPLKODE_OTEL_SDK_DISABLED: "1" }, disabled: true, warnings: [SIMPLKODE_OFF] },
     {
-      name: "simplcode false overrides spec true",
-      env: { SIMPLCODE_OTEL_SDK_DISABLED: "false", OTEL_SDK_DISABLED: "true" },
+      name: "simplkode false overrides spec true",
+      env: { SIMPLKODE_OTEL_SDK_DISABLED: "false", OTEL_SDK_DISABLED: "true" },
       disabled: false,
       warnings: [],
     },
     {
-      name: "unreadable simplcode warns and falls through",
-      env: { SIMPLCODE_OTEL_SDK_DISABLED: "maybe", OTEL_SDK_DISABLED: "true" },
+      name: "unreadable simplkode warns and falls through",
+      env: { SIMPLKODE_OTEL_SDK_DISABLED: "maybe", OTEL_SDK_DISABLED: "true" },
       disabled: true,
-      warnings: ["SIMPLCODE_OTEL_SDK_DISABLED=maybe is not a yes or a no and was ignored", SPEC_OFF],
+      warnings: ["SIMPLKODE_OTEL_SDK_DISABLED=maybe is not a yes or a no and was ignored", SPEC_OFF],
     },
   ])("$name", ({ env, disabled, warnings }) =>
     Effect.gen(function* () {
@@ -140,13 +140,13 @@ describe("OtelEnvironment", () => {
       {
         name: "the kill switch wins outright over a valid endpoint",
         env: {
-          SIMPLCODE_OTEL_SDK_DISABLED: "true",
+          SIMPLKODE_OTEL_SDK_DISABLED: "true",
           OTEL_EXPORTER_OTLP_ENDPOINT: "https://collector:4318/base",
         },
         traces: "Unset",
         metrics: "Unset",
         logs: "Unset",
-        warnings: [SIMPLCODE_OFF],
+        warnings: [SIMPLKODE_OFF],
       },
       {
         name: "an exporter of none turns off only its signal",
@@ -237,9 +237,9 @@ describe("OtelEnvironment", () => {
   );
 
   describe("resolveSignalEndpoint", () => {
-    const simplcodeExport = {
+    const simplkodeExport = {
       protocol: "http/json",
-      headers: { "x-key": "simplcode" },
+      headers: { "x-key": "simplkode" },
       exportIntervalMs: 5_000,
     } as const;
     const withLogs = (logs: OtelEnvironment.OtelSignal, disabled = false) => ({
@@ -255,20 +255,20 @@ describe("OtelEnvironment", () => {
     });
     it.each([
       {
-        name: "SIMPLCODE_OTLP_*_URL wins over a signal the OTEL variables turned off",
+        name: "SIMPLKODE_OTLP_*_URL wins over a signal the OTEL variables turned off",
         otel: withLogs(OtelEnvironment.OtelSignal.Off()),
-        simplcodeUrl: "http://simplcode:4318/v1/logs",
+        simplkodeUrl: "http://simplkode:4318/v1/logs",
         expected: {
-          url: "http://simplcode:4318/v1/logs",
-          export: simplcodeExport,
+          url: "http://simplkode:4318/v1/logs",
+          export: simplkodeExport,
           source: "environment" as const,
-          variable: "SIMPLCODE_OTLP_LOGS_URL",
+          variable: "SIMPLKODE_OTLP_LOGS_URL",
         },
       },
       {
         name: "an OTEL endpoint brings its headers and protocol over the fallback",
         otel: withLogs(otelExport),
-        simplcodeUrl: " ",
+        simplkodeUrl: " ",
         expected: {
           url: "http://otel:4318/v1/logs",
           export: {
@@ -283,47 +283,47 @@ describe("OtelEnvironment", () => {
       {
         name: "a signal the OTEL variables turned off does not fall through",
         otel: withLogs(OtelEnvironment.OtelSignal.Off()),
-        simplcodeUrl: undefined,
+        simplkodeUrl: undefined,
         expected: undefined,
       },
       {
         name: "an unset signal takes the first non-blank fallback",
         otel: withLogs(OtelEnvironment.OtelSignal.Unset()),
-        simplcodeUrl: undefined,
+        simplkodeUrl: undefined,
         expected: {
           url: "http://settings:4318/v1/logs",
-          export: simplcodeExport,
+          export: simplkodeExport,
           source: "settings" as const,
         },
       },
       {
         name: "a desktop bootstrap URL that differs from the setting wins as the desktop's own",
         otel: withLogs(OtelEnvironment.OtelSignal.Unset()),
-        simplcodeUrl: undefined,
+        simplkodeUrl: undefined,
         bootstrapUrl: "http://desktop:4318/v1/logs",
         expected: {
           url: "http://desktop:4318/v1/logs",
-          export: simplcodeExport,
+          export: simplkodeExport,
           source: "bootstrap" as const,
         },
       },
       {
         name: "a desktop bootstrap URL that forwards the setting counts as the setting",
         otel: withLogs(OtelEnvironment.OtelSignal.Unset()),
-        simplcodeUrl: undefined,
+        simplkodeUrl: undefined,
         bootstrapUrl: " http://settings:4318/v1/logs ",
         expected: {
           url: "http://settings:4318/v1/logs",
-          export: simplcodeExport,
+          export: simplkodeExport,
           source: "settings" as const,
         },
       },
-    ])("$name", ({ otel, simplcodeUrl, bootstrapUrl = "", expected }) => {
+    ])("$name", ({ otel, simplkodeUrl, bootstrapUrl = "", expected }) => {
       assert.deepStrictEqual(
         OtelEnvironment.resolveSignalEndpoint(
           otel,
           "logs",
-          { url: simplcodeUrl, export: simplcodeExport },
+          { url: simplkodeUrl, export: simplkodeExport },
           { bootstrapUrl, settingsUrl: "http://settings:4318/v1/logs" },
         ),
         expected,
@@ -334,19 +334,19 @@ describe("OtelEnvironment", () => {
   it.effect("an exporter of none keeps the Settings endpoint from re-enabling its signal", () =>
     Effect.gen(function* () {
       const otel = yield* load({ OTEL_LOGS_EXPORTER: "none" });
-      const simplcode = {
+      const simplkode = {
         url: undefined,
         export: { protocol: "http/json", headers: undefined, exportIntervalMs: 10_000 },
       } as const;
       assert.strictEqual(
-        OtelEnvironment.resolveSignalEndpoint(otel, "logs", simplcode, {
+        OtelEnvironment.resolveSignalEndpoint(otel, "logs", simplkode, {
           bootstrapUrl: undefined,
           settingsUrl: "http://settings:4318/v1/logs",
         }),
         undefined,
       );
       assert.strictEqual(
-        OtelEnvironment.resolveSignalEndpoint(otel, "traces", simplcode, {
+        OtelEnvironment.resolveSignalEndpoint(otel, "traces", simplkode, {
           bootstrapUrl: undefined,
           settingsUrl: "http://settings:4318/v1/traces",
         })?.url,

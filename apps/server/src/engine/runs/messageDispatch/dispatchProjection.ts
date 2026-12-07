@@ -1,6 +1,6 @@
 import * as Effect from "effect/Effect";
 import type * as Ref from "effect/Ref";
-import type { DomainEvent, ThreadProjection } from "@mp-lb/simplcode-contracts";
+import type { DomainEvent, ThreadProjection } from "@mp-lb/simplkode-contracts";
 import type { OrchestratorContext } from "../../commands/orchestratorContext.ts";
 import type { MessageDispatchCommand } from "./types.ts";
 

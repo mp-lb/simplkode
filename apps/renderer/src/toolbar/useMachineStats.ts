@@ -1,4 +1,4 @@
-import type { MachineStats } from "@mp-lb/simplcode-app"
+import type { MachineStats } from "@mp-lb/simplkode-app"
 import { useMemo } from "react"
 import { useLiveStream } from "../server/useLiveStream"
 import { useSessionsConnection } from "../server/useSessionsConnection"

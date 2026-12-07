@@ -1,5 +1,5 @@
-import type { TurnItem as OrchestrationV2TurnItem } from "@mp-lb/simplcode-contracts";
-import { isWorkActive as isOrchestrationV2WorkActive } from "@mp-lb/simplcode-contracts";
+import type { TurnItem as OrchestrationV2TurnItem } from "@mp-lb/simplkode-contracts";
+import { isWorkActive as isOrchestrationV2WorkActive } from "@mp-lb/simplkode-contracts";
 import { mFallback, msg } from "gt-i18n";
 import type { MFunctionType } from "gt-i18n/types";
 

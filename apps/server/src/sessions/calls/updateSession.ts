@@ -1,5 +1,5 @@
-import type { Access, ModelChoice, SessionId } from "@mp-lb/simplcode-sessions";
-import { ThreadId } from "@mp-lb/simplcode-contracts";
+import type { Access, ModelChoice, SessionId } from "@mp-lb/simplkode-sessions";
+import { ThreadId } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import { newIds } from "../newIds.ts";
 import type { SessionsDeps } from "../SessionsDeps.ts";

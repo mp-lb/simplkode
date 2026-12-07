@@ -1,4 +1,4 @@
-import type { Provider } from "@mp-lb/simplcode-sessions"
+import type { Provider } from "@mp-lb/simplkode-sessions"
 import type { ModelOption } from "./ModelOption"
 import { modelChoiceKey } from "./modelChoiceKey"
 

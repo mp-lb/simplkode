@@ -3,8 +3,8 @@ import * as NodeFS from "node:fs";
 import * as NodeFSP from "node:fs/promises";
 import * as NodeSqlite from "node:sqlite";
 import * as NodeURL from "node:url";
-import type { AcpSubagentTranscriptEntry } from "@mp-lb/simplcode-provider-acp/server/adapter";
-import type { AcpToolCallState } from "@mp-lb/simplcode-provider-acp/server/runtimeModel";
+import type { AcpSubagentTranscriptEntry } from "@mp-lb/simplkode-provider-acp/server/adapter";
+import type { AcpToolCallState } from "@mp-lb/simplkode-provider-acp/server/runtimeModel";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -161,7 +161,7 @@ export function protoFields(bytes: Uint8Array): ReadonlyArray<readonly [number, 
   return fields;
 }
 
-// Keep a leading byte order mark: Simplcode stores launch text with it.
+// Keep a leading byte order mark: simplkode stores launch text with it.
 const textDecoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 const messages = (bytes: Uint8Array, field: number) =>
   protoFields(bytes).flatMap(([number, value]) => (number === field ? [value] : []));
@@ -336,7 +336,7 @@ function findInvokeRecord(
     // An unreadable record could be an identical launch, so uniqueness is unproven.
     if (record === undefined) return undefined;
     if (record.toolCallId !== undefined && claimed.has(record.toolCallId)) continue;
-    // Simplcode stored the launch from the bounded tool payload, so bound the record the same way.
+    // simplkode stored the launch from the bounded tool payload, so bound the record the same way.
     const described = describeAntigravitySubagentLaunches(
       record.launches.map((launch) => ({
         role: boundAntigravityToolText(launch.role),

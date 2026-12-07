@@ -6,7 +6,7 @@ import {
   type PairingStore,
   parseEnvelope,
   type PhoneMessage,
-} from "@mp-lb/simplcode-remote-protocol";
+} from "@mp-lb/simplkode-remote-protocol";
 import type { RemoteAdapter } from "./RemoteAdapter.ts";
 
 type Local = ReturnType<RemoteAdapter["open"]>;

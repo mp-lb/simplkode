@@ -1,4 +1,4 @@
-import type { HistoricalMessage } from "@mp-lb/simplcode-contracts";
+import type { HistoricalMessage } from "@mp-lb/simplkode-contracts";
 import {
   ChatAttachment,
   CheckpointId,
@@ -34,7 +34,7 @@ import {
   RunId,
   ThreadId,
   TurnItemId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Context from "effect/Context";
 import * as Schema from "effect/Schema";
 import type * as Effect from "effect/Effect";

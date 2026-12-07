@@ -8,7 +8,7 @@ import { checkoutKind } from "./checkoutKind.ts";
 import { remoteUrl } from "./remoteUrl.ts";
 import { runGit } from "./runGit.ts";
 
-const temp = () => mkdtempSync(join(tmpdir(), "simplcode-git-"));
+const temp = () => mkdtempSync(join(tmpdir(), "simplkode-git-"));
 
 describe("git", () => {
   it("tells checkouts from linked folders and plain ones", async () => {

@@ -1,4 +1,4 @@
-import type { EndpointStatus } from "@mp-lb/simplcode-remote-protocol"
+import type { EndpointStatus } from "@mp-lb/simplkode-remote-protocol"
 
 /**
  * Where the phone is: the relay connection's status until the computer is

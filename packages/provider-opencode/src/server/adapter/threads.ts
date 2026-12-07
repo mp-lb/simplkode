@@ -1,12 +1,12 @@
 import type * as DateTime from "effect/DateTime";
-import type * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import type * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 import type { Event as OpenCodeEvent, Session as OpenCodeSession } from "@opencode-ai/sdk/v2";
 import type {
   ProviderInstanceId,
   ProviderRef,
   ProviderThread,
   ProviderTurn,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { protocolError } from "./errors.ts";
 import { dateTimeFromEpoch } from "./fields.ts";
 import { OPENCODE_PROVIDER } from "./constants.ts";

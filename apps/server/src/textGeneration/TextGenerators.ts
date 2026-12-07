@@ -7,9 +7,9 @@ import {
   TextGeneratorError,
   type TextGeneratorModel,
   textGeneratorForSelection,
-} from "@mp-lb/simplcode-contracts";
-import * as TextGenerationOperations from "@mp-lb/simplcode-provider-core/server/textGenerationOperations";
-import * as SecretResolver from "@mp-lb/simplcode-secret-provider-core/server/SecretResolver";
+} from "@mp-lb/simplkode-contracts";
+import * as TextGenerationOperations from "@mp-lb/simplkode-provider-core/server/textGenerationOperations";
+import * as SecretResolver from "@mp-lb/simplkode-secret-provider-core/server/SecretResolver";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Equal from "effect/Equal";
@@ -39,7 +39,7 @@ export class TextGenerators extends Context.Service<
       input: ListTextGeneratorModelsInput,
     ) => Effect.Effect<ListTextGeneratorModelsResult, TextGeneratorError>;
   }
->()("simplcode/textGeneration/TextGenerators") {}
+>()("simplkode/textGeneration/TextGenerators") {}
 
 interface CachedModels {
   readonly config: TextGeneratorConfig;

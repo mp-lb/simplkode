@@ -1,10 +1,10 @@
 import {
   ProviderInstanceId,
   ProviderSetupError,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
-import * as ProviderAuthFlow from "@mp-lb/simplcode-provider-core/server/providerAuthFlow";
+import * as ProviderAuthFlow from "@mp-lb/simplkode-provider-core/server/providerAuthFlow";
 import type { ModelApi } from "../api/ModelApi.ts";
 import type { ApiKeyStore } from "./apiKeyStore.ts";
 import { API_KEY_FIELD, checkNewKey } from "./checkNewKey.ts";

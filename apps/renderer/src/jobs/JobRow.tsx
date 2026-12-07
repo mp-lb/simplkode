@@ -1,4 +1,4 @@
-import type { Job } from "@mp-lb/simplcode-app"
+import type { Job } from "@mp-lb/simplkode-app"
 import { useSetAtom } from "jotai"
 import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
 import { jobSummary } from "./jobSummary"

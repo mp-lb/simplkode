@@ -1,6 +1,6 @@
 import * as Duration from "effect/Duration";
 import * as Schema from "effect/Schema";
-import { defaultInstanceIdForDriver, ProviderDriverKind } from "@mp-lb/simplcode-contracts";
+import { defaultInstanceIdForDriver, ProviderDriverKind } from "@mp-lb/simplkode-contracts";
 
 export const CLAUDE_PROVIDER = ProviderDriverKind.make("claudeAgent");
 

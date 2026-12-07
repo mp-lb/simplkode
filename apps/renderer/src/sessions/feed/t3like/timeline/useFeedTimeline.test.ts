@@ -1,4 +1,4 @@
-import type { FeedState } from "@mp-lb/simplcode-sessions"
+import type { FeedState } from "@mp-lb/simplkode-sessions"
 import { act, renderHook } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import {

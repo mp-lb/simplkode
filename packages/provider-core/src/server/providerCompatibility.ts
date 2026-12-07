@@ -7,8 +7,8 @@ import {
   ServerProviderCompatibilityStatus,
   type ProviderInstanceId,
   type ServerProviderCompatibilityAdvisory,
-} from "@mp-lb/simplcode-contracts";
-import { satisfiesSemverRange } from "@mp-lb/simplcode-shared/semver";
+} from "@mp-lb/simplkode-contracts";
+import { satisfiesSemverRange } from "@mp-lb/simplkode-shared/semver";
 import * as Schema from "effect/Schema";
 
 import { brokenVersionDetail } from "./compatibility.ts";

@@ -1,4 +1,4 @@
-import type { EngineCommand } from "@mp-lb/simplcode-contracts";
+import type { EngineCommand } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import { rejected } from "../rejected.ts";
 import type { SessionsDeps } from "../SessionsDeps.ts";

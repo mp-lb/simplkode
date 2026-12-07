@@ -1,4 +1,4 @@
-import { MAX_PINNED_TAGS } from "@mp-lb/simplcode-app"
+import { MAX_PINNED_TAGS } from "@mp-lb/simplkode-app"
 
 /** Whether another tag can be pinned. */
 export const canPinAnother = (pinned: ReadonlyArray<string>) =>

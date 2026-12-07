@@ -2,7 +2,7 @@ import {
   withoutInherited,
   type ExportedRepo,
   type Repo,
-} from "@mp-lb/simplcode-app";
+} from "@mp-lb/simplkode-app";
 
 /** What the app stores for `repo`, in the exported shape an import compares. */
 export const storedRepo = (repo: Repo): ExportedRepo => ({
@@ -19,7 +19,7 @@ export const storedRepo = (repo: Repo): ExportedRepo => ({
 
 /**
  * What the app stores for an imported `repo`: the values it overrides, the
- * rest left empty to come from its `.simplcode/config.yaml`. An export
+ * rest left empty to come from its `.simplkode/config.yaml`. An export
  * without `overrides` (an older one) holds only the app's own values.
  */
 export const importedRepo = ({

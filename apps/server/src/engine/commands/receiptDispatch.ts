@@ -7,7 +7,7 @@ import type {
   StoredEvent,
   Subagent,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { CommandReceipt } from "../storage/CommandReceiptStore.ts";
 import { withCommandMetrics } from "../../observability/Metrics.ts";
 import {

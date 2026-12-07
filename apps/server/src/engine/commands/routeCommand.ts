@@ -5,7 +5,7 @@ import type {
   DomainEvent,
   ServerCommand,
   RunId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type {
   OrchestrationEffectRequest,
   PendingOrchestrationEffect,

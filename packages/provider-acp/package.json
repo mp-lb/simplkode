@@ -1,5 +1,5 @@
 {
-  "name": "@mp-lb/simplcode-provider-acp",
+  "name": "@mp-lb/simplkode-provider-acp",
   "private": true,
   "version": "0.0.1",
   "type": "module",
@@ -14,10 +14,10 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@mp-lb/simplcode-contracts": "workspace:*",
-    "@mp-lb/simplcode-effect-acp": "workspace:*",
-    "@mp-lb/simplcode-provider-core": "workspace:*",
-    "@mp-lb/simplcode-shared": "workspace:*",
+    "@mp-lb/simplkode-contracts": "workspace:*",
+    "@mp-lb/simplkode-effect-acp": "workspace:*",
+    "@mp-lb/simplkode-provider-core": "workspace:*",
+    "@mp-lb/simplkode-shared": "workspace:*",
     "diff": "8.0.3",
     "effect": "4.1.5"
   },

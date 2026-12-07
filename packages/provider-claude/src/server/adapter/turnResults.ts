@@ -5,13 +5,13 @@ import type {
   SDKRateLimitInfo,
   SDKResultMessage,
 } from "@anthropic-ai/claude-agent-sdk";
-import { compareSemverVersions } from "@mp-lb/simplcode-shared/semver";
+import { compareSemverVersions } from "@mp-lb/simplkode-shared/semver";
 import type {
   ProviderFailure,
   ProviderTurn,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { ClaudeScopedLimitNames } from "../usageLimits.ts";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import { withoutTrailingHighSurrogate } from "./toolResults.ts";
 
 /** Exclude CLI-internal "[ede_diagnostic] ..." telemetry from error banners. */

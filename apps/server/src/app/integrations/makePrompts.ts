@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { IntegrationEvent } from "@mp-lb/simplcode-app";
+import type { IntegrationEvent } from "@mp-lb/simplkode-app";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 

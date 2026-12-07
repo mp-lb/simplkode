@@ -8,7 +8,7 @@ import {
   RunAttemptId,
   ThreadId,
   withMessageSenderNote,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type * as DateTime from "effect/DateTime";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -17,7 +17,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import * as EventSink from "../storage/EventSink.ts";
 import * as ProjectionStore from "../storage/projections/ProjectionStore.ts";
 import * as ProviderSessionManager from "../providerSessions/ProviderSessionManager.ts";
@@ -107,7 +107,7 @@ export interface ProviderTurnControlServiceShape {
 export class ProviderTurnControlService extends Context.Service<
   ProviderTurnControlService,
   ProviderTurnControlServiceShape
->()("simplcode/engine/ProviderTurnControlService") {}
+>()("simplkode/engine/ProviderTurnControlService") {}
 
 export const layer: Layer.Layer<
   ProviderTurnControlService,

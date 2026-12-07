@@ -1,5 +1,5 @@
 import * as Schema from "effect/Schema";
-import { CommandId } from "@mp-lb/simplcode-contracts";
+import { CommandId } from "@mp-lb/simplkode-contracts";
 
 export class RunExecutionStartError extends Schema.TaggedError<RunExecutionStartError>()(
   "RunExecutionStartError",

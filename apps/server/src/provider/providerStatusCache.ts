@@ -2,14 +2,14 @@ import {
   type ProviderInstanceId,
   type ServerProvider,
   ServerProvider as ServerProviderSchema,
-} from "@mp-lb/simplcode-contracts";
-import { causeErrorTag } from "@mp-lb/simplcode-shared/observability";
+} from "@mp-lb/simplkode-contracts";
+import { causeErrorTag } from "@mp-lb/simplkode-shared/observability";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
-import { writeFileStringAtomically } from "@mp-lb/simplcode-shared/atomicWrite";
+import { writeFileStringAtomically } from "@mp-lb/simplkode-shared/atomicWrite";
 
 const decodeProviderStatusCache = Schema.decodeUnknownEffect(
   Schema.fromJsonString(ServerProviderSchema),

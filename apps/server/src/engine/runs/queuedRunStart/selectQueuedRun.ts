@@ -1,6 +1,6 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
-import type { RunId, ThreadId, ThreadProjection } from "@mp-lb/simplcode-contracts";
+import type { RunId, ThreadId, ThreadProjection } from "@mp-lb/simplkode-contracts";
 import { isActiveRun } from "../../commands/CommandPolicy.ts";
 import {
   nextQueuedRun,

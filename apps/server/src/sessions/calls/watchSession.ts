@@ -3,8 +3,8 @@ import {
   type SessionId,
   type Transcript,
   type TranscriptEvent,
-} from "@mp-lb/simplcode-sessions";
-import { ThreadId, type ChatAttachment } from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-sessions";
+import { ThreadId, type ChatAttachment } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import { nativeSubagentParent } from "../engine/nativeSubagentParent.ts";

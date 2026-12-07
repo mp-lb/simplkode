@@ -5,12 +5,12 @@ import {
   RuntimeRequestId,
   ThreadId,
   type ThreadProjection,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import * as ProjectionStore from "../storage/projections/ProjectionStore.ts";
 import * as ProviderSessionManager from "../providerSessions/ProviderSessionManager.ts";
 import * as RuntimeRequestService from "./RuntimeRequestService.ts";

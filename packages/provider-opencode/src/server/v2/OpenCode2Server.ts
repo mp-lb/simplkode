@@ -1,4 +1,4 @@
-import { resolveProviderProbeTimeoutMs } from "@mp-lb/simplcode-provider-core/server/snapshotProbe";
+import { resolveProviderProbeTimeoutMs } from "@mp-lb/simplkode-provider-core/server/snapshotProbe";
 // One OpenCode 2 process serves all directories; share it across instance threads.
 import type { OpenCodeClient } from "@opencode/client/effect";
 import * as Context from "effect/Context";
@@ -40,7 +40,7 @@ export class OpenCode2Server extends Context.Service<
 
 /**
  * OpenCode 2 always requires one and prints a generated one to stdout
- * otherwise, so Simplcode supplies its own and keeps it in memory.
+ * otherwise, so simplkode supplies its own and keeps it in memory.
  */
 const generatePassword = Effect.gen(function* () {
   const random = yield* SecureRandom.SecureRandom;

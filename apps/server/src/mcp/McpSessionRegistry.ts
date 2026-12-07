@@ -1,5 +1,5 @@
 // Modified from T3 Code: credentials carry only the orchestration capability.
-import { ProviderInstanceId, ThreadId } from "@mp-lb/simplcode-contracts";
+import { ProviderInstanceId, ThreadId } from "@mp-lb/simplkode-contracts";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";
@@ -12,8 +12,8 @@ import * as NetAddress from "effect/net/NetAddress";
 
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as McpInvocationContext from "./McpInvocationContext.ts";
-import * as McpProviderSession from "@mp-lb/simplcode-provider-core/server/mcpSession";
-import { routineSpan } from "@mp-lb/simplcode-shared/observability";
+import * as McpProviderSession from "@mp-lb/simplkode-provider-core/server/mcpSession";
+import { routineSpan } from "@mp-lb/simplkode-shared/observability";
 
 export interface McpCredentialRequest {
   readonly threadId: ThreadId;
@@ -39,7 +39,7 @@ export interface McpSessionRegistryShape {
 export class McpSessionRegistry extends Context.Service<
   McpSessionRegistry,
   McpSessionRegistryShape
->()("simplcode/mcp/McpSessionRegistry") {}
+>()("simplkode/mcp/McpSessionRegistry") {}
 
 interface AliveMark {
   readonly wallMs: number;

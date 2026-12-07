@@ -1,4 +1,4 @@
-import type { SkillScope } from "@mp-lb/simplcode-sessions"
+import type { SkillScope } from "@mp-lb/simplkode-sessions"
 import {
   FileText,
   Folder,

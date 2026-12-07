@@ -9,7 +9,7 @@ import type {
   UserMessageInputIntent as OrchestrationV2UserMessageInputIntent,
   RunId,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 export type SessionPhase = "disconnected" | "connecting" | "ready" | "running";
 

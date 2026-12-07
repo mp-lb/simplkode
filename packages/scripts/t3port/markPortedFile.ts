@@ -1,7 +1,7 @@
 import { manifestFile } from "./manifestFile";
 import type { PortStatus } from "./PortManifest";
 
-/** Records that a Simplcode file now differs from upstream, or is a stub. */
+/** Records that a simplkode file now differs from upstream, or is a stub. */
 export const markPortedFile = (
   target: string,
   status: PortStatus,

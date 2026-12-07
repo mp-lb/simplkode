@@ -1,5 +1,5 @@
-import { RepoId } from "@mp-lb/simplcode-app"
-import { ProviderId } from "@mp-lb/simplcode-sessions"
+import { RepoId } from "@mp-lb/simplkode-app"
+import { ProviderId } from "@mp-lb/simplkode-sessions"
 import { describe, expect, it } from "vitest"
 import { applyOrganization } from "./applyOrganization"
 import { clearOrganized } from "./clearOrganized"

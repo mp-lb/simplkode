@@ -1,4 +1,4 @@
-import { ProviderId } from "@mp-lb/simplcode-sessions";
+import { ProviderId } from "@mp-lb/simplkode-sessions";
 import { describe, expect, it } from "vite-plus/test";
 
 import { accessToRuntimeMode } from "./accessToRuntimeMode.ts";

@@ -1,5 +1,5 @@
-import type { Draft } from "@mp-lb/simplcode-app"
-import type { Session } from "@mp-lb/simplcode-sessions"
+import type { Draft } from "@mp-lb/simplkode-app"
+import type { Session } from "@mp-lb/simplkode-sessions"
 
 /** A row surfaced in Needs attention above the filters: a session or an open draft. */
 export type AttentionItem =

@@ -6,13 +6,13 @@ import {
   ProviderDriverKind,
   settingsSecretLiteral,
   TextGenerationError,
-} from "@mp-lb/simplcode-contracts";
-import { brokenVersionDetail } from "@mp-lb/simplcode-provider-core/server/compatibility";
+} from "@mp-lb/simplkode-contracts";
+import { brokenVersionDetail } from "@mp-lb/simplkode-provider-core/server/compatibility";
 import type { OpenCodeSettings } from "../settings.ts";
-import { getModelSelectionStringOptionValue } from "@mp-lb/simplcode-shared/model";
+import { getModelSelectionStringOptionValue } from "@mp-lb/simplkode-shared/model";
 
-import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
-import * as TextGenerationOperations from "@mp-lb/simplcode-provider-core/server/textGenerationOperations";
+import * as ProviderHost from "@mp-lb/simplkode-provider-core/server/ProviderHost";
+import * as TextGenerationOperations from "@mp-lb/simplkode-provider-core/server/textGenerationOperations";
 import * as OpenCodeRuntime from "./OpenCodeRuntime.ts";
 import * as OpenCodeServerOwner from "./OpenCodeServerOwner.ts";
 
@@ -220,7 +220,7 @@ export const makeOpenCodeTextGeneration = Effect.fn("makeOpenCodeTextGeneration"
           try: (signal) =>
             client.session.create(
               {
-                title: `Simplcode ${input.operation}`,
+                title: `simplkode ${input.operation}`,
                 // OpenCode Zen refuses free-model requests that carry no tools, so keep read.
                 permission: [
                   { permission: "*", pattern: "*", action: "deny" },

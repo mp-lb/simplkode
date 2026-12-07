@@ -1,4 +1,4 @@
-import type { Weekday } from "@mp-lb/simplcode-app"
+import type { Weekday } from "@mp-lb/simplkode-app"
 import { Button } from "@/components/ui/button"
 import { weekdayName } from "./weekdayName"
 

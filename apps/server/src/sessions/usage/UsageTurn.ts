@@ -1,7 +1,7 @@
 /** One provider turn's tokens, as the ledger keeps them. */
 export interface UsageTurn {
   readonly providerTurnId: string;
-  /** Simplcode's provider id: the harness that ran the turn. */
+  /** simplkode's provider id: the harness that ran the turn. */
   readonly provider: string;
   /** The model the provider reported, or `unknown`. */
   readonly model: string;

@@ -12,7 +12,7 @@ const legacyLinks = [
 ] as const;
 
 /**
- * Instances used to run `agy` with a private GEMINI_HOME inside Simplcode's state. Moves that
+ * Instances used to run `agy` with a private GEMINI_HOME inside simplkode's state. Moves that
  * profile's chats and sign-in (its `antigravity-acp` app data) into the instance's home, and
  * leaves a link behind so paths recorded inside the old conversations still resolve.
  */
@@ -34,7 +34,7 @@ export const migrateAntigravityProfile = Effect.fn("migrateAntigravityProfile")(
     if ((yield* isLink(legacyAppData)) || !(yield* fs.exists(legacyAppData))) return;
     if (yield* fs.exists(appData)) {
       yield* Effect.logWarning(
-        "Antigravity's old private profile was not moved: the home already has Simplcode's app data.",
+        "Antigravity's old private profile was not moved: the home already has simplkode's app data.",
         { legacyAppData, appData },
       );
       return;
@@ -53,7 +53,7 @@ export const migrateAntigravityProfile = Effect.fn("migrateAntigravityProfile")(
       const link = path.join(input.legacyProfile, ...segments);
       if (yield* isLink(link)) yield* fs.remove(link);
     }
-    yield* fs.remove(path.join(input.legacyProfile, ".simplcode-rule-copies.json"), {
+    yield* fs.remove(path.join(input.legacyProfile, ".simplkode-rule-copies.json"), {
       force: true,
     });
     yield* Effect.logInfo("Moved Antigravity's chats and sign-in into its home.", { appData });

@@ -1,5 +1,5 @@
-import type { Repo, SessionLabels, SessionRepo } from "@mp-lb/simplcode-app";
-import type { SessionId } from "@mp-lb/simplcode-sessions";
+import type { Repo, SessionLabels, SessionRepo } from "@mp-lb/simplkode-app";
+import type { SessionId } from "@mp-lb/simplkode-sessions";
 
 export type SessionRepoEntry = {
   readonly repo: Repo;

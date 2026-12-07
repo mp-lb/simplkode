@@ -6,11 +6,11 @@ import * as Fiber from "effect/Fiber";
 import * as Ref from "effect/Ref";
 import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import {
   knownProviderFailureMessage,
   makeProviderFailure,
-} from "@mp-lb/simplcode-provider-core/server/failure";
+} from "@mp-lb/simplkode-provider-core/server/failure";
 import { userFacingDatabaseErrorMessage } from "../../commands/UserFacingErrors.ts";
 import type { makeFinalRunEvents } from "../finalRunEvents.ts";
 import type { RunExecutionContext } from "../runExecutionContext.ts";

@@ -55,7 +55,7 @@ const createMainWindow = () => {
       width: 1280,
       height: 850,
       show: !linux,
-      title: devIdentity?.title ?? "Simplcode",
+      title: devIdentity?.title ?? "simplkode",
       ...titleBarOptions(),
       icon: devIdentity
         ? devIcon

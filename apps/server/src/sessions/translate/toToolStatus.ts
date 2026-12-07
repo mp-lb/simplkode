@@ -1,4 +1,4 @@
-import type { ToolEntry } from "@mp-lb/simplcode-sessions";
+import type { ToolEntry } from "@mp-lb/simplkode-sessions";
 
 /** A tool entry's status from the engine's turn item status. */
 export const toToolStatus = (status: string): ToolEntry["status"] =>

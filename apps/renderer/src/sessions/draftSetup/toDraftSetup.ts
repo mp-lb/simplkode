@@ -1,4 +1,4 @@
-import type { Draft } from "@mp-lb/simplcode-app"
+import type { Draft } from "@mp-lb/simplkode-app"
 import type { DraftSetup } from "./DraftSetup"
 
 /** A saved draft's setup, or a blank one for a new chat. */

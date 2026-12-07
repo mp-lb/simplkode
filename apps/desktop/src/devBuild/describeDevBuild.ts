@@ -1,4 +1,4 @@
-import type { DevBuildInfo } from "@mp-lb/simplcode-core";
+import type { DevBuildInfo } from "@mp-lb/simplkode-core";
 
 const toSlug = (value: string) =>
   value
@@ -12,11 +12,11 @@ const toSlug = (value: string) =>
  */
 export const describeDevBuild = ({ instance, branch }: DevBuildInfo) => {
   const isDefault = instance === "default";
-  const name = isDefault ? "Simplcode Dev" : `Simplcode Dev (${instance})`;
+  const name = isDefault ? "simplkode dev" : `simplkode dev (${instance})`;
 
   return {
     name,
     title: branch ? `${name} · ${branch}` : name,
-    appId: isDefault ? "simplcode-dev" : `simplcode-dev-${toSlug(instance)}`,
+    appId: isDefault ? "simplkode-dev" : `simplkode-dev-${toSlug(instance)}`,
   };
 };

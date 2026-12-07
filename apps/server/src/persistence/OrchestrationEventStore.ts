@@ -6,9 +6,9 @@ import {
   StoredEvent,
   ThreadId,
   type DomainEvent,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Context from "effect/Context";
-import * as NodeSqliteClient from "@mp-lb/simplcode-shared/nodeSqliteClient";
+import * as NodeSqliteClient from "@mp-lb/simplkode-shared/nodeSqliteClient";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as Effect from "effect/Effect";
 import { identity } from "effect/Function";
@@ -104,7 +104,7 @@ export class OrchestrationEventStore extends Context.Service<
       readonly filter?: (event: ApplicationStoredEvent) => boolean;
     }) => Stream.Stream<A, OrchestrationEventStoreError>;
   }
->()("simplcode/persistence/OrchestrationEventStore") {}
+>()("simplkode/persistence/OrchestrationEventStore") {}
 
 const READ_PAGE_SIZE = 500;
 

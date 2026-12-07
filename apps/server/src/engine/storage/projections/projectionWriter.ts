@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import type * as Statement from "effect/sql/Statement";
-import { isQueuedProviderThreadPlaceholder } from "@mp-lb/simplcode-contracts";
-import { MCP_APP_OUTPUT_KEY } from "@mp-lb/simplcode-shared/mcpApp";
+import { isQueuedProviderThreadPlaceholder } from "@mp-lb/simplkode-contracts";
+import { MCP_APP_OUTPUT_KEY } from "@mp-lb/simplkode-shared/mcpApp";
 import { ProjectionStoreApplyEventError } from "./projectionErrors.ts";
 import { ProviderBatchProjectionState, writeThreadTouches } from "./providerBatchProjection.ts";
 import {

@@ -1,7 +1,7 @@
-import { resolveProviderProbeTimeoutMs } from "@mp-lb/simplcode-provider-core/server/snapshotProbe";
+import { resolveProviderProbeTimeoutMs } from "@mp-lb/simplkode-provider-core/server/snapshotProbe";
 import * as NodeURL from "node:url";
 
-import type { ChatAttachment, ModelSelection, ProviderApprovalDecision } from "@mp-lb/simplcode-contracts";
+import type { ChatAttachment, ModelSelection, ProviderApprovalDecision } from "@mp-lb/simplkode-contracts";
 import {
   createOpencodeClient,
   type Agent,
@@ -32,19 +32,19 @@ import * as Base64Url from "effect/encoding/Base64Url";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import { signalProcessGroup } from "@mp-lb/simplcode-provider-core/server/processGroup";
-import { isWindowsCommandNotFound } from "@mp-lb/simplcode-provider-core/server/snapshotProbe";
+import { signalProcessGroup } from "@mp-lb/simplkode-provider-core/server/processGroup";
+import { isWindowsCommandNotFound } from "@mp-lb/simplkode-provider-core/server/snapshotProbe";
 import * as OpenCodeServerLedger from "./OpenCodeServerLedger.ts";
-import { collectStreamAsString } from "@mp-lb/simplcode-provider-core/server/snapshotProbe";
-import * as NetService from "@mp-lb/simplcode-shared/Net";
-import { AgentScope } from "@mp-lb/simplcode-shared/AgentScope";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+import { collectStreamAsString } from "@mp-lb/simplkode-provider-core/server/snapshotProbe";
+import * as NetService from "@mp-lb/simplkode-shared/Net";
+import { AgentScope } from "@mp-lb/simplkode-shared/AgentScope";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 import {
   DEFAULT_VARIANT_CHOICE_ID,
   getModelSelectionStringOptionValue,
-} from "@mp-lb/simplcode-shared/model";
-import { parseSemver } from "@mp-lb/simplcode-shared/semver";
-import { resolveSpawnCommand } from "@mp-lb/simplcode-shared/shell";
+} from "@mp-lb/simplkode-shared/model";
+import { parseSemver } from "@mp-lb/simplkode-shared/semver";
+import { resolveSpawnCommand } from "@mp-lb/simplkode-shared/shell";
 const encodeUnknownJsonStringExit = Schema.encodeUnknownExit(Schema.fromJsonString(Schema.Unknown));
 const OPENCODE_EMPTY_CONFIG_CONTENT = "{}";
 
@@ -623,7 +623,7 @@ const makeOpenCodeRuntime = Effect.gen(function* () {
       shared: true,
     });
     const spawnCommand = yield* resolveCommand(launch.command, launch.args, input.environment);
-    // A server Simplcode starts always has a password; without a configured one it is generated and
+    // A server simplkode starts always has a password; without a configured one it is generated and
     // kept in memory.
     const serverPassword =
       resolveOpenCodeServerPassword({

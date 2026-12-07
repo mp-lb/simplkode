@@ -1,11 +1,11 @@
-// Modified from T3 Code: Simplcode issues tool server credentials only to its own threads,
+// Modified from T3 Code: simplkode issues tool server credentials only to its own threads,
 // for delegation, so a scope has no outside clients, links or other capabilities.
 import {
   type EnvironmentId,
   OrchestratorMcpFailure,
   type ProviderInstanceId,
   type ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 
@@ -30,12 +30,12 @@ export interface McpInvocationScope {
 export class McpInvocationContext extends Context.Service<
   McpInvocationContext,
   McpInvocationScope
->()("simplcode/mcp/McpInvocationContext") {}
+>()("simplkode/mcp/McpInvocationContext") {}
 
 const threadCallerRequired = (operation: string) =>
   new OrchestratorMcpFailure({
     code: "thread_credential_required",
-    message: `${operation} acts as the calling Simplcode thread, so it needs an agent running inside Simplcode.`,
+    message: `${operation} acts as the calling simplkode thread, so it needs an agent running inside simplkode.`,
   });
 
 export type McpThreadInvocationScope = McpInvocationScope & { readonly thread: McpThreadCaller };

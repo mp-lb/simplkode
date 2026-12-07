@@ -1,5 +1,5 @@
-import { cloneRepo } from "@mp-lb/simplcode-git";
-import { RepoCloneFailed } from "@mp-lb/simplcode-repo-core";
+import { cloneRepo } from "@mp-lb/simplkode-git";
+import { RepoCloneFailed } from "@mp-lb/simplkode-repo-core";
 import * as Effect from "effect/Effect";
 
 /**

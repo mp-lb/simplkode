@@ -1,4 +1,4 @@
-import type { ExportedRepo, Repo, RepoImportPlan } from "@mp-lb/simplcode-app";
+import type { ExportedRepo, Repo, RepoImportPlan } from "@mp-lb/simplkode-app";
 import { changedRepoFields } from "./changedRepoFields.ts";
 import { importedRepo, storedRepo } from "./storedRepo.ts";
 

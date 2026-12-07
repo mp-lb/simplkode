@@ -12,7 +12,7 @@ import { WizardProgress } from "./WizardProgress"
 import { wizardSteps } from "./wizardSteps"
 
 /**
- * Walks through setting Simplcode up, one step at a time, filling the
+ * Walks through setting simplkode up, one step at a time, filling the
  * window. Each step saves as you go, so closing early keeps what's done.
  */
 export function SetupWizardDialog() {

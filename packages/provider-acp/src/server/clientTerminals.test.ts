@@ -8,7 +8,7 @@ import * as TestClock from "effect/testing/TestClock";
 import * as Result from "effect/Result";
 import * as Stream from "effect/Stream";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 
 import {
   makeAcpClientTerminals,
@@ -103,30 +103,30 @@ describe("AcpClientTerminals", () => {
       const terminals = yield* makeAcpClientTerminals({
         defaultCwd: process.cwd(),
         environmentForSession: (sessionId) =>
-          sessionId === "unknown" ? undefined : { SIMPLCODE_THREAD_ID: sessionId },
+          sessionId === "unknown" ? undefined : { SIMPLKODE_THREAD_ID: sessionId },
       });
       yield* Effect.addFinalizer(() => terminals.disposeAll);
-      inheritedEnvironment.SIMPLCODE_TEST_INHERITED = "refreshed";
+      inheritedEnvironment.SIMPLKODE_TEST_INHERITED = "refreshed";
 
       for (const [sessionId, expected] of [
-        ["session-a", "session-a|refreshed|SIMPLCODE_TEST_OVERRIDE=request"],
-        ["session-b", "session-b|refreshed|SIMPLCODE_TEST_OVERRIDE=request"],
-        ["unknown", "|refreshed|SIMPLCODE_TEST_OVERRIDE=inherited"],
+        ["session-a", "session-a|refreshed|SIMPLKODE_TEST_OVERRIDE=request"],
+        ["session-b", "session-b|refreshed|SIMPLKODE_TEST_OVERRIDE=request"],
+        ["unknown", "|refreshed|SIMPLKODE_TEST_OVERRIDE=inherited"],
       ] as const) {
         const created = yield* terminals.create({
           sessionId,
           command: process.execPath,
           args: [
             "-e",
-            "const env = process.env; process.stdout.write([env.SIMPLCODE_THREAD_ID ?? '', env.SIMPLCODE_TEST_INHERITED, ...Object.keys(env).filter((name) => name.toUpperCase() === 'SIMPLCODE_TEST_OVERRIDE').map((name) => name + '=' + env[name])].join('|'))",
+            "const env = process.env; process.stdout.write([env.SIMPLKODE_THREAD_ID ?? '', env.SIMPLKODE_TEST_INHERITED, ...Object.keys(env).filter((name) => name.toUpperCase() === 'SIMPLKODE_TEST_OVERRIDE').map((name) => name + '=' + env[name])].join('|'))",
           ],
           ...(sessionId === "unknown"
             ? {}
             : {
                 env: [
-                  { name: "SIMPLCODE_TEST_OVERRIDE", value: "first" },
-                  { name: "simplcode_Test_Override", value: "second" },
-                  { name: "SIMPLCODE_TEST_OVERRIDE", value: "request" },
+                  { name: "SIMPLKODE_TEST_OVERRIDE", value: "first" },
+                  { name: "simplkode_Test_Override", value: "second" },
+                  { name: "SIMPLKODE_TEST_OVERRIDE", value: "request" },
                 ],
               }),
         });
@@ -137,9 +137,9 @@ describe("AcpClientTerminals", () => {
     }).pipe(
       Effect.provideService(HostProcess.Environment, {
         ...process.env,
-        SIMPLCODE_THREAD_ID: "launching-thread",
-        SIMPLCODE_TEST_INHERITED: "kept",
-        SIMPLCODE_TEST_OVERRIDE: "inherited",
+        SIMPLKODE_THREAD_ID: "launching-thread",
+        SIMPLKODE_TEST_INHERITED: "kept",
+        SIMPLKODE_TEST_OVERRIDE: "inherited",
       }),
       // Exercise Windows' case-insensitive variable names on every OS.
       Effect.provideService(HostProcess.Platform, "win32"),
@@ -152,12 +152,12 @@ describe("AcpClientTerminals", () => {
       const terminals = yield* makeAcpClientTerminals({
         defaultCwd: process.cwd(),
         shellCommands: true,
-        environmentForSession: () => ({ SIMPLCODE_THREAD_ID: "mailbox-probe" }),
+        environmentForSession: () => ({ SIMPLKODE_THREAD_ID: "mailbox-probe" }),
       });
       yield* Effect.addFinalizer(() => terminals.disposeAll);
       const terminal = yield* terminals.create({
         sessionId: "devin",
-        command: 'printf "%s\\n" "$SIMPLCODE_THREAD_ID" | tr a-z A-Z',
+        command: 'printf "%s\\n" "$SIMPLKODE_THREAD_ID" | tr a-z A-Z',
       });
       const exit = yield* terminals.waitForExit({ sessionId: "devin", ...terminal });
       const output = yield* terminals.output({ sessionId: "devin", ...terminal });
@@ -503,14 +503,14 @@ describe("resolveEmbeddedTerminalContent", () => {
         toolCallId: "call-1",
         content: [
           { type: "content" as const, content: { type: "text" as const, text: "before" } },
-          { type: "terminal" as const, terminalId: "simplcode-term-1" },
-          { type: "terminal" as const, terminalId: "simplcode-term-unknown" },
+          { type: "terminal" as const, terminalId: "simplkode-term-1" },
+          { type: "terminal" as const, terminalId: "simplkode-term-unknown" },
         ],
       },
     };
 
     const resolved = resolveEmbeddedTerminalContent(notification, (sessionId, terminalId) =>
-      sessionId === "session" && terminalId === "simplcode-term-1"
+      sessionId === "session" && terminalId === "simplkode-term-1"
         ? { output: "compiled 3 files", truncated: false, exitStatus: undefined }
         : undefined,
     );
@@ -519,7 +519,7 @@ describe("resolveEmbeddedTerminalContent", () => {
       content: [
         { type: "content", content: { type: "text", text: "before" } },
         { type: "content", content: { type: "text", text: "compiled 3 files" } },
-        { type: "content", content: { type: "text", text: "[terminal simplcode-term-unknown]" } },
+        { type: "content", content: { type: "text", text: "[terminal simplkode-term-unknown]" } },
       ],
     });
   });

@@ -1,9 +1,9 @@
-import type { TurnItemId } from "@mp-lb/simplcode-contracts";
+import type { TurnItemId } from "@mp-lb/simplkode-contracts";
 import {
   appendTerminalOutput,
   EMPTY_TERMINAL_OUTPUT,
   type TerminalOutputState,
-} from "@mp-lb/simplcode-shared/terminalOutput";
+} from "@mp-lb/simplkode-shared/terminalOutput";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -20,7 +20,7 @@ export interface RecordedCommandOutput {
 export class CommandOutputRecorder extends Context.Service<
   CommandOutputRecorder,
   { readonly snapshot: Effect.Effect<ReadonlyMap<TurnItemId, RecordedCommandOutput>> }
->()("simplcode/engine/testkit/CommandOutputRecorder") {}
+>()("simplkode/engine/testkit/CommandOutputRecorder") {}
 
 export const layer: Layer.Layer<
   CommandOutputHub.CommandOutputHub | CommandOutputRecorder,

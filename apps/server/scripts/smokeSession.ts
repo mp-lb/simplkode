@@ -1,12 +1,12 @@
-// Simplcode dev tool (not from T3 Code): starts the server the way the desktop
+// simplkode dev tool (not from T3 Code): starts the server the way the desktop
 // app does, signs in with a bootstrap token, and runs one real session through
 // the sessions interface, printing the transcript as it streams.
 //
-//   pnpm --filter @mp-lb/simplcode-server smoke [message] [provider] [model]
+//   pnpm --filter @mp-lb/simplkode-server smoke [message] [provider] [model]
 import {
   makeSessionsClient,
   sessionsSocketUrl,
-} from "@mp-lb/simplcode-sessions";
+} from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 
 import { followSession } from "./dev/followSession.ts";
@@ -14,7 +14,7 @@ import { isFinished } from "./dev/isFinished.ts";
 import { readyModel } from "./dev/readyModel.ts";
 import { startDevServer } from "./dev/startDevServer.ts";
 
-const message = process.argv[2] ?? "Reply with exactly: hello from simplcode";
+const message = process.argv[2] ?? "Reply with exactly: hello from simplkode";
 const providerId = process.argv[3] ?? "claude";
 const modelId = process.argv[4];
 const { httpBaseUrl, bearerToken } = await startDevServer();

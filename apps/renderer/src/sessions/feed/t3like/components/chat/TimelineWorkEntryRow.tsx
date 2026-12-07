@@ -8,7 +8,7 @@ import {
 } from "~/client-runtime/work-log/userInput";
 import { notificationChildThreadId } from "~/client-runtime/state/threadExecution";
 import { toolGroupAction, workEntryViewedImagePath } from "~/client-runtime/work-log/presentation";
-import { claudeSkillInvocation } from "@mp-lb/simplcode-shared/toolActivity";
+import { claudeSkillInvocation } from "@mp-lb/simplkode-shared/toolActivity";
 import { T, useGT, useMessages } from "gt-react";
 import { memo, use, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
@@ -52,7 +52,7 @@ import {
 // environment), viewed images load by path, and the subagent notification and
 // question answer rows read the feed. Cut: T3's thread-read tool labels and
 // links, MCP sign-in, retrying workspace preparation, image galleries, and
-// attachments in question answers (Simplcode's transcript doesn't serve them).
+// attachments in question answers (simplkode's transcript doesn't serve them).
 
 const toolCallExpandedBodyClassName =
   "max-h-64 cursor-text overflow-auto whitespace-pre-wrap break-words font-mono text-secondary-label text-(length:--font-size-code,var(--text-2xs)) leading-relaxed select-text";
@@ -484,7 +484,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
 function QuestionAnswerHistory({
   answer,
 }: {
-  answer: import("@mp-lb/simplcode-contracts").UserInputAttachmentAnswerPayload;
+  answer: import("@mp-lb/simplkode-contracts").UserInputAttachmentAnswerPayload;
 }) {
   return (
     <div className="ms-7 mt-2 space-y-2" onClick={stopRowToggle}>

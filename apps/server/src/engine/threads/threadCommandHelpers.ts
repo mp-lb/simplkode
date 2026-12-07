@@ -1,4 +1,4 @@
-import { CommandId, MessageId, ThreadId } from "@mp-lb/simplcode-contracts";
+import { CommandId, MessageId, ThreadId } from "@mp-lb/simplkode-contracts";
 import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 
 export function pendingThreadTitleGenerationEffect(

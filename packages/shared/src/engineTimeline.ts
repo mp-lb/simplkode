@@ -3,7 +3,7 @@ import type {
   RunAttempt,
   TurnItem,
   UserMessageInputIntent,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 type TimelineRun = Pick<Run, "id" | "status"> &
   Partial<Pick<Run, "startedAt">>;

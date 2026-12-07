@@ -1,4 +1,4 @@
-import { SessionsRpcs } from "@mp-lb/simplcode-sessions";
+import { SessionsRpcs } from "@mp-lb/simplkode-sessions";
 import { answerSecret } from "./calls/answerSecret.ts";
 import { askModel } from "./calls/askModel.ts";
 import { deleteSession } from "./calls/deleteSession.ts";

@@ -1,16 +1,16 @@
 import type {
   ContextHandoff,
   ProviderThread,
-} from "@mp-lb/simplcode-contracts";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import { ContextHandoffBudgetError } from "@mp-lb/simplcode-provider-core/server/failure";
+} from "@mp-lb/simplkode-contracts";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import { ContextHandoffBudgetError } from "@mp-lb/simplkode-provider-core/server/failure";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import {
   historyCost,
   renderHistory,
   selectHistory,
-} from "@mp-lb/simplcode-provider-core/server/handoffBudget";
+} from "@mp-lb/simplkode-provider-core/server/handoffBudget";
 
 // A first word with a second slash is a path, not a command.
 const SLASH_COMMAND = /^\s*\/[^\s/]+(?:\s|$)/u;

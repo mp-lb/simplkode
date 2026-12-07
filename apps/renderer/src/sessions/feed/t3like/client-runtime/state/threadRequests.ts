@@ -4,12 +4,12 @@ import type {
   ProviderApprovalPushHooks,
   ProviderRequestKind,
   RuntimeRequestId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { mFallback, msg } from "gt-i18n";
 import type { MFunctionType } from "gt-i18n/types";
 
 // Modified from T3 Code: what an approval row shows. Responding, feedback,
-// questions, push hook details and the request atoms are cut: Simplcode's
+// questions, push hook details and the request atoms are cut: simplkode's
 // session view answers requests, and the feed derives pending approvals from
 // the transcript (timeline/toPendingApprovals.ts).
 
@@ -259,7 +259,7 @@ export function fullAccessOverrideExplanation(
       )
     : resolve(
         msg(
-          "Full access skips approvals, but the agent still stops for a few safety checks of its own that no setting can skip, such as a delete whose path it can't verify. Simplcode can't turn these off, so check the request and approve it if it's what you expect.",
+          "Full access skips approvals, but the agent still stops for a few safety checks of its own that no setting can skip, such as a delete whose path it can't verify. simplkode can't turn these off, so check the request and approve it if it's what you expect.",
         ),
       );
 }

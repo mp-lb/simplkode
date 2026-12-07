@@ -1,5 +1,5 @@
 import * as Effect from "effect/Effect";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 import {
   type AcpToolCallState,
   applyAcpAgentTerminalUpdate,

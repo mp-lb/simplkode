@@ -1,4 +1,4 @@
-import type { DraftAttachment } from "@mp-lb/simplcode-app"
+import type { DraftAttachment } from "@mp-lb/simplkode-app"
 import type { ComposerAttachment } from "./ComposerAttachment"
 
 /** The uploaded attachments, as a draft keeps them; ones still uploading or failed are left out. */

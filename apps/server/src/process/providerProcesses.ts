@@ -4,9 +4,9 @@ import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
-import * as AcpSessionRuntime from "@mp-lb/simplcode-provider-acp/server/AcpSessionRuntime";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
-import { ProviderProcesses } from "@mp-lb/simplcode-provider-core/server/ProviderProcesses";
+import * as AcpSessionRuntime from "@mp-lb/simplkode-provider-acp/server/AcpSessionRuntime";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
+import { ProviderProcesses } from "@mp-lb/simplkode-provider-core/server/ProviderProcesses";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";

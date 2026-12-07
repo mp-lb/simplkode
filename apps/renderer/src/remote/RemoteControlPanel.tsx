@@ -1,4 +1,4 @@
-import type { AccountState, RemoteState } from "@mp-lb/simplcode-core"
+import type { AccountState, RemoteState } from "@mp-lb/simplkode-core"
 import { Switch } from "@/components/ui/switch"
 import { AccountFooter } from "../account/AccountFooter"
 import { AccountSignIn } from "../account/AccountSignIn"
@@ -42,7 +42,7 @@ export function RemoteControlPanel({
         {header}
         <AccountSignIn
           state={account}
-          reason="Use Simplcode from your phone. Sign in with your MAP Lab account here and on your phone."
+          reason="Use simplkode from your phone. Sign in with your MAP Lab account here and on your phone."
         />
       </div>
     )

@@ -1,10 +1,10 @@
-import { RepoError, withoutInherited, type RepoId } from "@mp-lb/simplcode-app";
+import { RepoError, withoutInherited, type RepoId } from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import { flushRepoConfig } from "./flushRepoConfig.ts";
 import type { ReposStore } from "./makeRepos.ts";
 
 /**
- * Writes repo `id`'s settings to its `.simplcode/config.yaml` (see
+ * Writes repo `id`'s settings to its `.simplkode/config.yaml` (see
  * `flushRepoConfig`), then clears its app overrides: the file holds them
  * now, so later edits to it take effect.
  */

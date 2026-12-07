@@ -7,15 +7,15 @@ import * as Fiber from "effect/Fiber";
 import * as Ref from "effect/Ref";
 import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import {
   isWorkActive,
   type TurnItem,
   type ProviderThreadId,
   type ProviderTurnId,
   type ThreadId,
-} from "@mp-lb/simplcode-contracts";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+} from "@mp-lb/simplkode-contracts";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import { type LiveSessionEntry, sessionKey } from "./liveSessions.ts";
 import type { SessionManagerContext } from "./sessionManagerContext.ts";
 import type { SessionSubscribers } from "./sessionSubscribers.ts";

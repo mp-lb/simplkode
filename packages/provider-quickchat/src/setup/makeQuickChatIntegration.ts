@@ -1,5 +1,5 @@
-import type { IntegrationId } from "@mp-lb/simplcode-app";
-import type { IntegrationDriver } from "@mp-lb/simplcode-integration-core";
+import type { IntegrationId } from "@mp-lb/simplkode-app";
+import type { IntegrationDriver } from "@mp-lb/simplkode-integration-core";
 import * as Effect from "effect/Effect";
 import type { ModelApi } from "../api/ModelApi.ts";
 

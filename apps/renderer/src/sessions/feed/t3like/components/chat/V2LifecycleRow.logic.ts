@@ -1,7 +1,7 @@
-import type { Subagent as OrchestrationV2Subagent } from "@mp-lb/simplcode-contracts";
+import type { Subagent as OrchestrationV2Subagent } from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 
-// Modified from T3 Code: the engine's subagent type under Simplcode's name.
+// Modified from T3 Code: the engine's subagent type under simplkode's name.
 
 const ACTIVE_SUBAGENT_STATUSES = new Set<OrchestrationV2Subagent["status"]>([
   "pending",

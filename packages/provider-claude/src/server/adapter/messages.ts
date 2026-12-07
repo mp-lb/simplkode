@@ -1,13 +1,13 @@
 import type * as DateTime from "effect/DateTime";
-import type * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { SDKAssistantMessage, SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import type {
   ConversationMessage,
   ExecutionNode,
   ProviderTurn,
   TurnItem,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { CLAUDE_PROVIDER } from "./constants.ts";
 
 export function textFromClaudeContent(content: SDKAssistantMessage["message"]["content"]): string {

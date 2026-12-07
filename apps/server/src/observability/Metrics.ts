@@ -7,52 +7,52 @@ import { dual } from "effect/Function";
 
 import { compactMetricAttributes, outcomeFromExit } from "./Attributes.ts";
 
-export const orchestrationCommandsTotal = Metric.counter("simplcode_orchestration_commands_total", {
+export const orchestrationCommandsTotal = Metric.counter("simplkode_orchestration_commands_total", {
   description: "Total orchestration commands dispatched, by outcome.",
   incremental: true,
 });
 
-export const orchestrationCommandDuration = Metric.timer("simplcode_orchestration_command_duration", {
+export const orchestrationCommandDuration = Metric.timer("simplkode_orchestration_command_duration", {
   description: "Orchestration command handling duration, excluding thread dispatch lock wait.",
 });
 
 export const orchestrationEffectClaimsTotal = Metric.counter(
-  "simplcode_orchestration_effect_claims_total",
+  "simplkode_orchestration_effect_claims_total",
   {
     description: "Total completed orchestration effect outbox claim attempts by result.",
     incremental: true,
   },
 );
 
-export const orchestrationEffectQueueWait = Metric.timer("simplcode_orchestration_effect_queue_wait", {
+export const orchestrationEffectQueueWait = Metric.timer("simplkode_orchestration_effect_queue_wait", {
   description:
     "Time from an orchestration effect's temporal availability until claim, including same-thread blocking.",
 });
 
-export const providerSessionsTotal = Metric.counter("simplcode_provider_sessions_total", {
+export const providerSessionsTotal = Metric.counter("simplkode_provider_sessions_total", {
   description: "Total provider session lifecycle operations.",
   incremental: true,
 });
 
-export const providerTurnsTotal = Metric.counter("simplcode_provider_turns_total", {
+export const providerTurnsTotal = Metric.counter("simplkode_provider_turns_total", {
   description: "Total provider turn lifecycle operations.",
   incremental: true,
 });
 
-export const providerTurnDuration = Metric.timer("simplcode_provider_turn_duration", {
+export const providerTurnDuration = Metric.timer("simplkode_provider_turn_duration", {
   description: "Time for the provider adapter to start a turn, not how long the turn runs.",
 });
 
-export const runsTotal = Metric.counter("simplcode_runs_total", {
+export const runsTotal = Metric.counter("simplkode_runs_total", {
   description: "Runs that finished, by outcome. A later rollback does not count again.",
   incremental: true,
 });
 
-export const runDuration = Metric.timer("simplcode_run_duration", {
+export const runDuration = Metric.timer("simplkode_run_duration", {
   description: "Wall time of a run, from when it started to its terminal status.",
 });
 
-export const runQueueWait = Metric.timer("simplcode_run_queue_wait", {
+export const runQueueWait = Metric.timer("simplkode_run_queue_wait", {
   description: "Time a run waited between being requested and starting.",
 });
 

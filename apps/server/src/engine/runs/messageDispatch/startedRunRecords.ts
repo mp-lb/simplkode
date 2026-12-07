@@ -11,9 +11,9 @@ import type {
   RunId,
   ThreadProjection,
   TurnItem,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type * as DateTime from "effect/DateTime";
-import type * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import type * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 import { modelSwitchSince } from "../../providerSessions/modelSwitch.ts";
 import { wakeWorkStartedAt } from "../runHelpers.ts";
 import type { DispatchPlan, MessageDispatchCommand, NewRunRecords } from "./types.ts";

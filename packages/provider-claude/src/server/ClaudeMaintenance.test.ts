@@ -5,12 +5,12 @@ import {
   ProviderDriverKind,
   ProviderInstanceId,
   type ServerProvider,
-} from "@mp-lb/simplcode-contracts";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
-import { enrichProviderSnapshotWithVersionAdvisory } from "@mp-lb/simplcode-provider-core/server/maintenanceResolver";
-import * as ProviderLatestVersions from "@mp-lb/simplcode-provider-core/server/ProviderLatestVersions";
-import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
-import { makeManagedServerProvider } from "@mp-lb/simplcode-provider-core/server/managedProvider";
+} from "@mp-lb/simplkode-contracts";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
+import { enrichProviderSnapshotWithVersionAdvisory } from "@mp-lb/simplkode-provider-core/server/maintenanceResolver";
+import * as ProviderLatestVersions from "@mp-lb/simplkode-provider-core/server/ProviderLatestVersions";
+import * as ProviderHost from "@mp-lb/simplkode-provider-core/server/ProviderHost";
+import { makeManagedServerProvider } from "@mp-lb/simplkode-provider-core/server/managedProvider";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";

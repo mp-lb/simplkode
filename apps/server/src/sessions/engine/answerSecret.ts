@@ -1,4 +1,4 @@
-import type { SecretRequestAnswerInput } from "@mp-lb/simplcode-contracts";
+import type { SecretRequestAnswerInput } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import * as SecretRequests from "../../secrets/SecretRequests.ts";
 

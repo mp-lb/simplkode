@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import * as Schema from "effect/Schema";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
-import * as AcpWireSchema from "@mp-lb/simplcode-effect-acp/schema-v1";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
+import * as AcpWireSchema from "@mp-lb/simplkode-effect-acp/schema-v1";
 
 import {
   extractAntigravityUserInputQuestion,
@@ -19,10 +19,10 @@ import {
 import {
   mergeToolCallState,
   parseSessionUpdateEvent,
-} from "@mp-lb/simplcode-provider-acp/server/runtimeModel";
-import { acpToolCallDiffPatch } from "@mp-lb/simplcode-provider-acp/server/adapter";
-import { acpChangedPathsOfToolCall } from "@mp-lb/simplcode-provider-acp/server/clientPolicy";
-import { MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH, toolOutputImages } from "@mp-lb/simplcode-shared/toolOutput";
+} from "@mp-lb/simplkode-provider-acp/server/runtimeModel";
+import { acpToolCallDiffPatch } from "@mp-lb/simplkode-provider-acp/server/adapter";
+import { acpChangedPathsOfToolCall } from "@mp-lb/simplkode-provider-acp/server/clientPolicy";
+import { MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH, toolOutputImages } from "@mp-lb/simplkode-shared/toolOutput";
 
 const isSessionNotification = Schema.is(AcpWireSchema.SessionNotification);
 
@@ -676,7 +676,7 @@ describe("Antigravity tool results", () => {
     );
   });
 
-  it("keeps bounded screenshot bytes from Simplcode MCP tool results", () => {
+  it("keeps bounded screenshot bytes from simplkode MCP tool results", () => {
     const png =
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=";
     const tooLarge = "A".repeat(MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH + 4);
@@ -828,7 +828,7 @@ describe("Antigravity served reads", () => {
       },
     }).update;
 
-  it("credits a read Simplcode served before the agent announced it", () => {
+  it("credits a read simplkode served before the agent announced it", () => {
     const reads = makeAntigravityReadRepair();
     reads.attempted("/repo/a.ts", true);
     const announced = reads.repair({

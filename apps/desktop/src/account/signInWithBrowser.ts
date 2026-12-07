@@ -5,7 +5,7 @@ import {
   exchangeCode,
   newPkce,
   newState,
-} from "@mp-lb/simplcode-account";
+} from "@mp-lb/simplkode-account";
 import { shell } from "electron";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -13,7 +13,7 @@ import type { AddressInfo } from "node:net";
 const TIMEOUT_MS = 5 * 60_000;
 
 const page = (message: string) =>
-  `<!doctype html><meta charset="utf-8"><title>Simplcode</title><body style="font:16px system-ui;display:grid;place-items:center;height:90vh"><p>${message}</p>`;
+  `<!doctype html><meta charset="utf-8"><title>simplkode</title><body style="font:16px system-ui;display:grid;place-items:center;height:90vh"><p>${message}</p>`;
 
 /**
  * Signs in to a MAP Lab account in the system browser: listens on a
@@ -45,8 +45,8 @@ export const signInWithBrowser = (
         .end(
           page(
             ok
-              ? "Signed in. You can close this tab and go back to Simplcode."
-              : "Sign-in didn't finish. Try again from Simplcode.",
+              ? "Signed in. You can close this tab and go back to simplkode."
+              : "Sign-in didn't finish. Try again from simplkode.",
           ),
         );
 

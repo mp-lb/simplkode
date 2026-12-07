@@ -18,7 +18,7 @@ import {
   PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
   type ThreadProjection,
   DomainEvent,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -49,11 +49,11 @@ import * as RuntimeRequestService from "../runtimeRequests/RuntimeRequestService
 import * as ThreadCommandExecutor from "../commands/ThreadCommandExecutor.ts";
 import * as ThreadManagementService from "../threads/ThreadManagementService.ts";
 import * as ThreadTitleRegenerationService from "../threads/ThreadTitleRegenerationService.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 import { FullProviderCapabilities } from "../testkit/FullProviderCapabilities.ts";
 import * as ProjectionMaintenance from "../storage/ProjectionMaintenance.ts";
 import * as ProjectionStore from "../storage/projections/ProjectionStore.ts";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import * as ProviderSessionManager from "../providerSessions/ProviderSessionManager.ts";
 import * as ProviderTurnStart from "./ProviderTurnStartService.ts";
 import * as RunExecutionService from "./RunExecutionService.ts";
@@ -946,7 +946,7 @@ effectIt.effect(
           failure: {
             class: "unknown",
             message:
-              "Simplcode could not start this turn. Send the message again; if it keeps failing, check the server logs.",
+              "simplkode could not start this turn. Send the message again; if it keeps failing, check the server logs.",
           },
         },
       ]);

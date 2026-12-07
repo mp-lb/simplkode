@@ -17,7 +17,7 @@ minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - '@mp-lb/*'
 
-# Simplcode runs the person's installed Claude Code, so skip the SDK's
+# simplkode runs the person's installed Claude Code, so skip the SDK's
 # bundled per-platform binaries (as T3 Code does).
 overrides:
   "@anthropic-ai/claude-agent-sdk>@anthropic-ai/claude-agent-sdk-darwin-arm64": "-"

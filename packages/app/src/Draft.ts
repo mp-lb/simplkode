@@ -3,7 +3,7 @@ import {
   AttachmentId,
   ModelChoice,
   SessionId,
-} from "@mp-lb/simplcode-sessions";
+} from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { DraftField } from "./DraftField.ts";

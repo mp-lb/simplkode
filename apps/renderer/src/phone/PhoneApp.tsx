@@ -9,7 +9,7 @@ import { PhoneSessionsScreen } from "./PhoneSessionsScreen"
 import { PhoneSignIn } from "./PhoneSignIn"
 import { useRemoteStatus } from "./useRemoteStatus"
 
-/** The phone page: Simplcode's sessions, through your computer. */
+/** The phone page: simplkode's sessions, through your computer. */
 export function PhoneApp({ remote }: { remote: PhoneRemote | null }) {
   if (!remote) return <PhoneSignIn />
 

@@ -1,6 +1,6 @@
 // Generate endpoints return 403 on the free tier; use and remove a temporary prompt session.
 import { AbsolutePath, Location, Model, Provider, Session } from "@opencode/client/effect";
-import { TextGenerationError } from "@mp-lb/simplcode-contracts";
+import { TextGenerationError } from "@mp-lb/simplkode-contracts";
 import * as NodeURL from "node:url";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -8,11 +8,11 @@ import * as FileSystem from "effect/FileSystem";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 
-import { isProviderNativeImageAttachment } from "@mp-lb/simplcode-provider-core/server/attachmentPrompt";
-import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
+import { isProviderNativeImageAttachment } from "@mp-lb/simplkode-provider-core/server/attachmentPrompt";
+import * as ProviderHost from "@mp-lb/simplkode-provider-core/server/ProviderHost";
 import * as OpenCode2Server from "./OpenCode2Server.ts";
 import * as OpenCodeRuntime from "../OpenCodeRuntime.ts";
-import * as TextGenerationOperations from "@mp-lb/simplcode-provider-core/server/textGenerationOperations";
+import * as TextGenerationOperations from "@mp-lb/simplkode-provider-core/server/textGenerationOperations";
 
 const isTextGenerationError = Schema.is(TextGenerationError);
 
@@ -119,7 +119,7 @@ const runOnServer = Effect.fn("Opencode2TextGeneration.runOnServer")(function* (
   // either request can stall while the event stream stays connected.
   const generate = Effect.gen(function* () {
     const session = yield* client.session.create({
-      title: `Simplcode ${input.operation}`,
+      title: `simplkode ${input.operation}`,
       location: Location.PublicRef.make({ directory: AbsolutePath.make(input.cwd) }),
       model: Model.Ref.make({
         providerID: Provider.ID.make(parsed.providerID),
@@ -135,7 +135,7 @@ const runOnServer = Effect.fn("Opencode2TextGeneration.runOnServer")(function* (
         .pipe(Effect.timeout("5 seconds"), Effect.ignore({ log: true })),
     );
     const images: Array<{ uri: string; name: string }> = [];
-    // As in the adapter: an external server may not share Simplcode's attachment directory, and
+    // As in the adapter: an external server may not share simplkode's attachment directory, and
     // OpenCode rejects the whole prompt if an attached file is missing.
     for (const attachment of connection.external ? [] : (input.attachments ?? [])) {
       if (!isProviderNativeImageAttachment(attachment)) continue;

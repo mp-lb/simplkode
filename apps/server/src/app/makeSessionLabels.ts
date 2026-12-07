@@ -1,5 +1,5 @@
-import type { RepoId, SessionLabels, SessionRepo } from "@mp-lb/simplcode-app";
-import type { SessionId } from "@mp-lb/simplcode-sessions";
+import type { RepoId, SessionLabels, SessionRepo } from "@mp-lb/simplkode-app";
+import type { SessionId } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import * as Semaphore from "effect/Semaphore";
 import * as SqlClient from "effect/sql/SqlClient";

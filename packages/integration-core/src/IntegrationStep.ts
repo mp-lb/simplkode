@@ -1,4 +1,4 @@
-import type { Platform } from "@mp-lb/simplcode-system";
+import type { Platform } from "@mp-lb/simplkode-system";
 import type * as Effect from "effect/Effect";
 import type { IntegrationContext } from "./IntegrationContext.ts";
 import type { IntegrationFailed } from "./IntegrationFailed.ts";

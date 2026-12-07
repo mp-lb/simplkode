@@ -1,7 +1,7 @@
 import {
   SESSION_TITLE_MAX_LENGTH,
   type SessionId,
-} from "@mp-lb/simplcode-sessions"
+} from "@mp-lb/simplkode-sessions"
 import { useAtom } from "jotai"
 import { Check, X } from "lucide-react"
 import { useState } from "react"

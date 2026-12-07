@@ -1,4 +1,4 @@
-import { MessageId, RunId, type Run } from "@mp-lb/simplcode-contracts";
+import { MessageId, RunId, type Run } from "@mp-lb/simplkode-contracts";
 import { describe, expect, it } from "vite-plus/test";
 import { heldRunsToRelease } from "./heldRunsToRelease.ts";
 

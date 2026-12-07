@@ -1,4 +1,4 @@
-import type { EngineCommand } from "@mp-lb/simplcode-contracts";
+import type { EngineCommand } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import * as ThreadManagementService from "../../engine/threads/ThreadManagementService.ts";
 import * as ThreadMessageIntake from "../../engine/threads/ThreadMessageIntake.ts";

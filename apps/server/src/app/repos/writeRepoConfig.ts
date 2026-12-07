@@ -1,14 +1,14 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import { RepoError, type RepoFileConfig } from "@mp-lb/simplcode-app";
+import { RepoError, type RepoFileConfig } from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import { stringify as stringifyYaml } from "yaml";
 import { repoConfigPath } from "./repoConfigPath.ts";
 import { repoTypes } from "./repoTypes.ts";
 
 /**
- * Writes `config` to `<localPath>/.simplcode/config.yaml`, creating the
- * `.simplcode` folder if needed, without touching Git. Returns the path written.
+ * Writes `config` to `<localPath>/.simplkode/config.yaml`, creating the
+ * `.simplkode` folder if needed, without touching Git. Returns the path written.
  */
 export const writeRepoConfig = (
   localPath: string,

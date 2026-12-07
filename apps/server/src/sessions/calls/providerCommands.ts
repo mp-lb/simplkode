@@ -6,8 +6,8 @@ import {
   SessionError,
   type ProviderCommands,
   type ProviderId,
-} from "@mp-lb/simplcode-sessions";
-import { expandHomePath } from "@mp-lb/simplcode-provider-core/server/pathExpansion";
+} from "@mp-lb/simplkode-sessions";
+import { expandHomePath } from "@mp-lb/simplkode-provider-core/server/pathExpansion";
 import * as Effect from "effect/Effect";
 import type { SessionsDeps } from "../SessionsDeps.ts";
 import { toInstanceId } from "../translate/providerIds.ts";

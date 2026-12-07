@@ -1,5 +1,5 @@
-import { makeAppClient } from "@mp-lb/simplcode-app"
-import { makeSessionsClient } from "@mp-lb/simplcode-sessions"
+import { makeAppClient } from "@mp-lb/simplkode-app"
+import { makeSessionsClient } from "@mp-lb/simplkode-sessions"
 import * as Effect from "effect/Effect"
 import * as Scope from "effect/Scope"
 import type { SessionsConnection } from "./SessionsConnection"

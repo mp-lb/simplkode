@@ -5,7 +5,7 @@ import type * as Fiber from "effect/Fiber";
 import * as Queue from "effect/Queue";
 import * as Ref from "effect/Ref";
 import * as Semaphore from "effect/Semaphore";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { WorkflowAgentMetadata } from "../workflowAgentAnswers.ts";
 import type { WorkflowAgentTranscriptCursor } from "../workflowAgentTranscript.ts";
 import type { ClaudeLedgerUsage } from "../../ClaudeTurnTokenUsage.ts";
@@ -19,9 +19,9 @@ import type {
   Subagent,
   ProviderThreadId,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { claudeProgramReader } from "../../ClaudeExecutable.ts";
-import type { BackgroundWorkReport } from "@mp-lb/simplcode-provider-core/server/notification";
+import type { BackgroundWorkReport } from "@mp-lb/simplkode-provider-core/server/notification";
 import type { ClaudeAgentSdkQuerySession } from "../queryTypes.ts";
 import { providerSession } from "../threads.ts";
 import type {
@@ -148,8 +148,8 @@ export const makeClaudeSessionState = Effect.fnUntraced(function* (ctx: ClaudeSe
     new Map<string, ProviderThread>(),
   );
   const goalsByNativeThread = new Map<string, ProviderGoal | null>();
-  // The title Simplcode last applied to each native session, so a turn renames it only when the
-  // thread title changed. A native `/rename` Simplcode never applied survives later turns.
+  // The title simplkode last applied to each native session, so a turn renames it only when the
+  // thread title changed. A native `/rename` simplkode never applied survives later turns.
   const appliedSessionTitles = new Map<string, string>();
   const goalCheckedTurns = new Set<string>();
   // Background subagents can finish after root settlement; retain their registry for wake evidence and hydration.

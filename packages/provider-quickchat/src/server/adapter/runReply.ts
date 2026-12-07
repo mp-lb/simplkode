@@ -1,10 +1,10 @@
-import type { ProviderFailure } from "@mp-lb/simplcode-contracts";
+import type { ProviderFailure } from "@mp-lb/simplkode-contracts";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Stream from "effect/Stream";
-import type { ProviderAdapterEvent } from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type { ProviderAdapterEvent } from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import { endEvents } from "./endEvents.ts";
 import type { ReplyOutcome } from "./ReplyOutcome.ts";
 import { replyEvents } from "./replyEvents.ts";

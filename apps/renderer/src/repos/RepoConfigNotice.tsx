@@ -1,10 +1,10 @@
 import {
   REPO_CONFIG_RELATIVE_PATH,
   type RepoConfigStatus,
-} from "@mp-lb/simplcode-app"
+} from "@mp-lb/simplkode-app"
 
 /**
- * Quiet note in the repo form saying whether `<repo>/.simplcode/config.yaml`
+ * Quiet note in the repo form saying whether `<repo>/.simplkode/config.yaml`
  * is active (and overridden by values set in the app) or couldn't be read.
  */
 export function RepoConfigNotice({

@@ -2,11 +2,11 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
 import type { SDKAPIRetryMessage } from "@anthropic-ai/claude-agent-sdk";
-import type { ProviderRetry } from "@mp-lb/simplcode-contracts";
+import type { ProviderRetry } from "@mp-lb/simplkode-contracts";
 import {
   makeProviderRetryTurnItem,
   PROVIDER_RETRY_BUDGET_MS,
-} from "@mp-lb/simplcode-provider-core/server/failure";
+} from "@mp-lb/simplkode-provider-core/server/failure";
 import { CLAUDE_PROVIDER } from "../../constants.ts";
 import type { ActiveClaudeProviderRetry, ActiveClaudeTurnContext } from "../../sessionState.ts";
 import { providerFailureFromApiRetry } from "../../turnResults.ts";

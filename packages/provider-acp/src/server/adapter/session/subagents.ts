@@ -2,12 +2,12 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
 import * as Semaphore from "effect/Semaphore";
-import type { Subagent } from "@mp-lb/simplcode-contracts";
+import type { Subagent } from "@mp-lb/simplkode-contracts";
 import {
   makeSubagentChildThread,
   makeSubagentConversationArtifacts,
   subagentThreadTitle,
-} from "@mp-lb/simplcode-provider-core/server/subagentProjection";
+} from "@mp-lb/simplkode-provider-core/server/subagentProjection";
 import { makeProviderThread } from "../threads.ts";
 import type { ActiveAcpTurn } from "../sessionState.ts";
 import { acpSubagentStatusIsTerminal, type ActiveAcpSubagent } from "../subagents.ts";

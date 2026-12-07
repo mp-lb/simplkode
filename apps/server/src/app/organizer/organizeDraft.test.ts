@@ -1,5 +1,5 @@
-import { RepoId, type Repo, type SessionLabels } from "@mp-lb/simplcode-app";
-import type { Session } from "@mp-lb/simplcode-sessions";
+import { RepoId, type Repo, type SessionLabels } from "@mp-lb/simplkode-app";
+import type { Session } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vitest";
 import { organizeDraft } from "./organizeDraft.ts";

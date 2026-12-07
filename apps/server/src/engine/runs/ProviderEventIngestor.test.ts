@@ -22,7 +22,7 @@ import {
   RunId,
   RuntimeRequestId,
   TurnItemId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -36,17 +36,17 @@ import * as SqlError from "effect/sql/SqlError";
 import * as Stream from "effect/Stream";
 import * as Tracer from "effect/Tracer";
 
-import { toolOutputImages } from "@mp-lb/simplcode-shared/toolOutput";
+import { toolOutputImages } from "@mp-lb/simplkode-shared/toolOutput";
 import * as SqlitePersistence from "../../persistence/Sqlite.ts";
 import * as EventSink from "../storage/EventSink.ts";
 import * as EventStore from "../storage/EventStore.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 import * as ProjectionStore from "../storage/projections/ProjectionStore.ts";
 import * as ProviderEventIngestor from "./ProviderEventIngestor.ts";
 import * as ThreadCommandExecutor from "../commands/ThreadCommandExecutor.ts";
 import * as ProviderInstanceRegistry from "../../provider/ProviderInstanceRegistry.ts";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import {
   makeProviderEventRoutingState,
   type ProviderEventRouteIdentity,
@@ -619,7 +619,7 @@ layer("ProviderEventIngestor", (it) => {
             createdAt: now,
             updatedAt: now,
           },
-          retainedNativeTurnIds: ["turn-started-outside-simplcode", "kept-turn"],
+          retainedNativeTurnIds: ["turn-started-outside-simplkode", "kept-turn"],
         },
       });
 

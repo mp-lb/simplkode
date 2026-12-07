@@ -17,7 +17,7 @@ import {
   RunId,
   type RuntimeRequestId,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -25,14 +25,14 @@ import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 import * as SqlError from "effect/sql/SqlError";
 
-import { AgentScope } from "@mp-lb/simplcode-shared/AgentScope";
-import { modelSelectionsEqual } from "@mp-lb/simplcode-shared/model";
+import { AgentScope } from "@mp-lb/simplkode-shared/AgentScope";
+import { modelSelectionsEqual } from "@mp-lb/simplkode-shared/model";
 import * as ProviderInstanceRegistry from "../../provider/ProviderInstanceRegistry.ts";
 import * as EventSink from "../storage/EventSink.ts";
 import * as ProjectionStore from "../storage/projections/ProjectionStore.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import { makeProviderFailureTurnItem } from "@mp-lb/simplcode-provider-core/server/failure";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import { makeProviderFailureTurnItem } from "@mp-lb/simplkode-provider-core/server/failure";
 import * as ThreadCommandExecutor from "../commands/ThreadCommandExecutor.ts";
 import { stripUnservedToolOutputImageBytes } from "./toolOutputImageBytes.ts";
 import { boundFileChangeForStorage } from "../readModels/WireProjection.ts";
@@ -222,7 +222,7 @@ export interface ProviderEventIngestorShape {
 export class ProviderEventIngestor extends Context.Service<
   ProviderEventIngestor,
   ProviderEventIngestorShape
->()("simplcode/engine/ProviderEventIngestor") {}
+>()("simplkode/engine/ProviderEventIngestor") {}
 
 function compactUndefined<T extends Record<string, unknown>>(record: T): T {
   return Object.fromEntries(Object.entries(record).filter(([, value]) => value !== undefined)) as T;

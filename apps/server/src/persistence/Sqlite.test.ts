@@ -7,8 +7,8 @@ import type * as NodeWorkerThreads from "node:worker_threads";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
-import * as NodeSqliteClient from "@mp-lb/simplcode-shared/nodeSqliteClient";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
+import * as NodeSqliteClient from "@mp-lb/simplkode-shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as SqlClient from "effect/sql/SqlClient";
@@ -49,7 +49,7 @@ const openDeletedTempFiles = () =>
 it.effect.skipIf(HostProcess.Platform.defaultValue() !== "linux")(
   "keeps a write transaction's statement journal off the temp directory",
   () => {
-    const tempDir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "simplcode-sqlite-temp-"));
+    const tempDir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "simplkode-sqlite-temp-"));
     const persistence = SqlitePersistence.layerFromPath(
       NodePath.join(tempDir, "state.sqlite"),
     ).pipe(Layer.provide(NodeServices.layer));
@@ -78,7 +78,7 @@ it.effect.skipIf(HostProcess.Platform.defaultValue() !== "linux")(
 );
 
 it.effect("drops planner statistics a database already has", () => {
-  const tempDir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "simplcode-sqlite-stats-"));
+  const tempDir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "simplkode-sqlite-stats-"));
   const dbPath = NodePath.join(tempDir, "state.sqlite");
   const persistence = () =>
     SqlitePersistence.layerFromPath(dbPath).pipe(Layer.provide(NodeServices.layer));
@@ -119,7 +119,7 @@ it.effect("drops planner statistics a database already has", () => {
 });
 
 it.effect("migrates an existing database on a read-write worker connection", () => {
-  const tempDir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "simplcode-sqlite-upgrade-"));
+  const tempDir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "simplkode-sqlite-upgrade-"));
   const dbPath = NodePath.join(tempDir, "state.sqlite");
 
   return Effect.gen(function* () {
@@ -156,7 +156,7 @@ it.effect("migrates an existing database on a read-write worker connection", () 
 });
 
 it.effect("names a database file that is not SQLite", () => {
-  const tempDir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "simplcode-sqlite-notadb-"));
+  const tempDir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "simplkode-sqlite-notadb-"));
   const dbPath = NodePath.join(tempDir, "state.sqlite");
   NodeFS.writeFileSync(dbPath, "not a db\n");
 
@@ -178,7 +178,7 @@ it.effect("names a database file that is not SQLite", () => {
   );
 });
 
-const ownSimplcodeHome = Effect.fn(function* () {
+const ownSimplkodeHome = Effect.fn(function* () {
   const { serverRuntimeStatePath } = yield* ServerConfig.ServerConfig;
   yield* ServerOwnership.acquireServerOwnership(serverRuntimeStatePath);
 });
@@ -199,12 +199,12 @@ const migrationLedgerExists = Effect.gen(function* () {
   return rows.length > 0;
 });
 
-const layerSimplcodeHome = ServerConfig.layerTest(process.cwd(), { prefix: "simplcode-sqlite-cli-" });
+const layerSimplkodeHome = ServerConfig.layerTest(process.cwd(), { prefix: "simplkode-sqlite-cli-" });
 
 it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("layerCliConfig", (it) => {
-  it.effect("does not migrate a Simplcode home a running server owns", () =>
+  it.effect("does not migrate a simplkode home a running server owns", () =>
     Effect.gen(function* () {
-      yield* ownSimplcodeHome();
+      yield* ownSimplkodeHome();
 
       const opened = yield* Effect.void.pipe(
         Effect.provide(SqlitePersistence.layerCliConfig),
@@ -216,15 +216,15 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("layerCliConfig",
       if (opened._tag === "Failure") {
         assert.instanceOf(opened.failure, SqlitePersistence.ServerOwnsDatabaseError);
       }
-    }).pipe(Effect.scoped, Effect.provide(layerSimplcodeHome)),
+    }).pipe(Effect.scoped, Effect.provide(layerSimplkodeHome)),
   );
 
-  it.effect("opens a current Simplcode home while a running server owns it", () =>
+  it.effect("opens a current simplkode home while a running server owns it", () =>
     Effect.gen(function* () {
       yield* migrate;
-      yield* ownSimplcodeHome();
+      yield* ownSimplkodeHome();
 
       yield* Effect.void.pipe(Effect.provide(SqlitePersistence.layerCliConfig));
-    }).pipe(Effect.scoped, Effect.provide(layerSimplcodeHome)),
+    }).pipe(Effect.scoped, Effect.provide(layerSimplkodeHome)),
   );
 });

@@ -1,5 +1,5 @@
 import { basename } from "node:path";
-import type { InspectedRepoPath, Repo } from "@mp-lb/simplcode-app";
+import type { InspectedRepoPath, Repo } from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import { expandHome } from "./expandHome.ts";
 import { inspectRepoFolder } from "./inspectRepoFolder.ts";
@@ -7,7 +7,7 @@ import { readRepoConfig } from "./readRepoConfig.ts";
 
 /**
  * What the folder at `localPath` (as the user typed it) would be added as,
- * beside `repos`, and what its `.simplcode/config.yaml` says. A folder
+ * beside `repos`, and what its `.simplkode/config.yaml` says. A folder
  * another repo already uses can't be added again.
  */
 export const inspectRepoPath = (

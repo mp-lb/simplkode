@@ -1,4 +1,4 @@
-import { ZapperError, type ZapperAction } from "@mp-lb/simplcode-app";
+import { ZapperError, type ZapperAction } from "@mp-lb/simplkode-app";
 import {
   DownCommand,
   RestartCommand,

@@ -3,13 +3,13 @@ import {
   ProviderInstanceId,
   type ProviderSession,
   type ProviderTurnId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { ModelApi } from "../../api/ModelApi.ts";
 import type { ApiKeyStore } from "../apiKeyStore.ts";
 import { answerStream } from "./answerStream.ts";
@@ -18,7 +18,7 @@ import { makeReplyTurn } from "./makeReplyTurn.ts";
 import { providerThreadFor } from "./providerThreadFor.ts";
 import { replyFailure } from "./replyFailure.ts";
 import { runReply } from "./runReply.ts";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 
 /** How long Stop waits for a reply to end before saying so. */
 const STOP_TIMEOUT = "10 seconds";

@@ -22,7 +22,7 @@ export const findPortFrontier = () => {
     const contents = readFileSync(join(manifestFile.repoRoot, target), "utf8");
 
     const specifiers = findImportSpecifiers(contents).map((specifier) =>
-      specifier.replace(/^@mp-lb\/simplcode-/, "@t3tools/"),
+      specifier.replace(/^@mp-lb\/simplkode-/, "@t3tools/"),
     );
 
     for (const specifier of specifiers) {

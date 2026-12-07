@@ -2,11 +2,11 @@ import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import * as McpProviderSessions from "@mp-lb/simplcode-provider-core/server/McpProviderSessions";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import { AgentScope } from "@mp-lb/simplcode-shared/AgentScope";
+import * as ProviderHost from "@mp-lb/simplkode-provider-core/server/ProviderHost";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
+import * as McpProviderSessions from "@mp-lb/simplkode-provider-core/server/McpProviderSessions";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import { AgentScope } from "@mp-lb/simplkode-shared/AgentScope";
 import type { AcpAdapterOptions } from "./options.ts";
 
 /** What every session of one ACP adapter shares: its options, flavor, services and capabilities. */

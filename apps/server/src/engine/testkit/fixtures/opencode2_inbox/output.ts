@@ -1,5 +1,5 @@
 import { assert } from "@effect/vitest";
-import type { ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
+import type { ProviderReplayTranscript } from "@mp-lb/simplkode-contracts";
 
 import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import {
@@ -58,6 +58,6 @@ export function assertOpenCode2InboxOutput(
   assert.deepEqual([shell?.status, shell?.runId], ["completed", first?.id]);
 
   for (const turn of [...turnOf(first), ...turnOf(queued)]) {
-    assert.match(turn.nativeTurnRef?.nativeId ?? "", /^msg_simplcode_turn_/);
+    assert.match(turn.nativeTurnRef?.nativeId ?? "", /^msg_simplkode_turn_/);
   }
 }

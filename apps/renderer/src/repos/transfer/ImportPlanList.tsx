@@ -1,4 +1,4 @@
-import type { RepoImportPlan } from "@mp-lb/simplcode-app"
+import type { RepoImportPlan } from "@mp-lb/simplkode-app"
 
 /** The repos an import adds, updates (with the fields) and removes. */
 export function ImportPlanList({ plan }: { plan: RepoImportPlan }) {

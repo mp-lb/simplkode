@@ -1,6 +1,6 @@
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
-import type { EngineUserInputQuestion, ProviderApprovalDecision } from "@mp-lb/simplcode-contracts";
+import type { EngineUserInputQuestion, ProviderApprovalDecision } from "@mp-lb/simplkode-contracts";
 import type { NativeForm } from "./sessionState.ts";
 import { text } from "./fields.ts";
 

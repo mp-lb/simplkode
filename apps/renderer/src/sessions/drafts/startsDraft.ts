@@ -1,4 +1,4 @@
-import type { DraftContent } from "@mp-lb/simplcode-app"
+import type { DraftContent } from "@mp-lb/simplkode-app"
 
 /**
  * Whether a new chat holds enough to become a draft: something the user

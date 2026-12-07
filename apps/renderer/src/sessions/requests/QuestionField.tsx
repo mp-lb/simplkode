@@ -1,4 +1,4 @@
-import type { Question } from "@mp-lb/simplcode-sessions"
+import type { Question } from "@mp-lb/simplkode-sessions"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { toggleAnswer } from "./toggleAnswer"

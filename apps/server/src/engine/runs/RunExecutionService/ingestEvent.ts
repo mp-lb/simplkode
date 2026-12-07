@@ -2,7 +2,7 @@ import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { RunExecutionContext } from "../runExecutionContext.ts";
 import type { RunExecutionServiceStartRootRunInput } from "../RunExecutionService.ts";
 import type { makeFinalizeRootRun } from "./finalizeRootRun.ts";

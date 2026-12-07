@@ -5,7 +5,7 @@ import {
   ProviderDriverKind,
   type ServerProviderModel,
   type ServerProviderUpdateRequiredModel,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { ModelInfo as ClaudeModelInfo } from "@anthropic-ai/claude-agent-sdk";
 import * as Option from "effect/Option";
 import {
@@ -13,8 +13,8 @@ import {
   getProviderOptionCurrentValue,
   getProviderOptionDescriptors,
   readCustomModelEntries,
-} from "@mp-lb/simplcode-shared/model";
-import { compareSemverVersions } from "@mp-lb/simplcode-shared/semver";
+} from "@mp-lb/simplkode-shared/model";
+import { compareSemverVersions } from "@mp-lb/simplkode-shared/semver";
 
 import {
   type ClaudeCodeCompatibility,
@@ -22,8 +22,8 @@ import {
   decodeClaudeModelAdapter,
   decodeClaudeProfileAdapter,
 } from "./ClaudeModelManifest.ts";
-import * as ModelCatalog from "@mp-lb/simplcode-provider-core/server/ModelCatalog";
-import { BUNDLED_MODEL_MANIFEST, resolveProviderCatalog } from "@mp-lb/simplcode-provider-core/server/modelManifest";
+import * as ModelCatalog from "@mp-lb/simplkode-provider-core/server/ModelCatalog";
+import { BUNDLED_MODEL_MANIFEST, resolveProviderCatalog } from "@mp-lb/simplkode-provider-core/server/modelManifest";
 
 const CLAUDE = ProviderDriverKind.make("claudeAgent");
 const EMPTY_CAPABILITIES: ModelCapabilities = { optionDescriptors: [] };

@@ -1,11 +1,11 @@
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 import * as Predicate from "effect/Predicate";
 import * as Effect from "effect/Effect";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as ChildProcess from "effect/process/ChildProcess";
 import { field } from "./unknownField.ts";
-import { spawnAndCollect } from "@mp-lb/simplcode-provider-core/server/snapshotProbe";
+import { spawnAndCollect } from "@mp-lb/simplkode-provider-core/server/snapshotProbe";
 import { isClaudeTranscriptConversationLine } from "./subagents.ts";
 import { encodeClaudeJson } from "./constants.ts";
 import { ClaudeAgentSdkQueryRunnerError } from "./errors.ts";

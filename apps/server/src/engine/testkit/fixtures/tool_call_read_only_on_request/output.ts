@@ -1,5 +1,5 @@
 import { assert } from "@effect/vitest";
-import type { TurnItem, ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
+import type { TurnItem, ProviderReplayTranscript } from "@mp-lb/simplkode-contracts";
 
 import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import {
@@ -75,7 +75,7 @@ export function assertToolCallReadOnlyOnRequestGrokOutput(
     };
     return frame.method === "session/request_permission" ? [frame.params?.toolCall?.kind] : [];
   });
-  assert.deepEqual(permissionKinds, ["edit"], "Grok must ask Simplcode before its own write");
+  assert.deepEqual(permissionKinds, ["edit"], "Grok must ask simplkode before its own write");
 
   const approval = projectionFor(result, transcript.scenario).turnItems.find(
     (item) => item.type === "approval_request",

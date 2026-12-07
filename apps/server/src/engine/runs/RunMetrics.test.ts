@@ -9,7 +9,7 @@ import {
   type DomainEvent,
   type Run,
   type StoredEvent,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -64,7 +64,7 @@ const runSnapshots = (provider: string) =>
     Effect.map((snapshots) =>
       snapshots.filter(
         (snapshot) =>
-          snapshot.id.startsWith("simplcode_run") && snapshot.attributes?.["provider"] === provider,
+          snapshot.id.startsWith("simplkode_run") && snapshot.attributes?.["provider"] === provider,
       ),
     ),
   );
@@ -91,7 +91,7 @@ describe("makeRunOutcomeRecorder", () => {
 
       const snapshots = yield* runSnapshots("p1");
       const byId = (id: string) => snapshots.find((snapshot) => snapshot.id === id);
-      const counter = byId("simplcode_runs_total");
+      const counter = byId("simplkode_runs_total");
       assert.strictEqual(counter?.type === "Counter" ? counter.state.count : undefined, 1);
       assert.deepStrictEqual(counter?.attributes, {
         provider: "p1",
@@ -103,8 +103,8 @@ describe("makeRunOutcomeRecorder", () => {
         const snapshot = byId(id);
         return snapshot?.type === "Histogram" ? snapshot.state.sum : undefined;
       };
-      assert.strictEqual(histogramSum("simplcode_run_queue_wait"), 30_000);
-      assert.strictEqual(histogramSum("simplcode_run_duration"), 600_000);
+      assert.strictEqual(histogramSum("simplkode_run_queue_wait"), 30_000);
+      assert.strictEqual(histogramSum("simplkode_run_duration"), 600_000);
     }),
   );
 
@@ -267,7 +267,7 @@ describe("EventSink run outcomes", () => {
         assert.strictEqual(terminalEvents.length, 1);
         assert.strictEqual(unrelatedEvents.length, 1);
         const counter = (yield* runSnapshots("p-sink")).find(
-          (snapshot) => snapshot.id === "simplcode_runs_total",
+          (snapshot) => snapshot.id === "simplkode_runs_total",
         );
         assert.strictEqual(counter?.type === "Counter" ? counter.state.count : undefined, 1);
         assert.strictEqual(counter?.attributes?.["delegated"], "true");

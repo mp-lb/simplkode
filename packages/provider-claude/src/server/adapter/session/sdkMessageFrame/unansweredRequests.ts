@@ -3,7 +3,7 @@ import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Ref from "effect/Ref";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import { PROVIDER_RETRY_BUDGET_MS } from "@mp-lb/simplcode-provider-core/server/failure";
+import { PROVIDER_RETRY_BUDGET_MS } from "@mp-lb/simplkode-provider-core/server/failure";
 import type { ClaudeAgentSdkQuerySession } from "../../queryTypes.ts";
 import type { ActiveClaudeTurnContext, ClaudeLiveQueryContext } from "../../sessionState.ts";
 import { claudePromptLifecycle } from "../../turnRouting.ts";

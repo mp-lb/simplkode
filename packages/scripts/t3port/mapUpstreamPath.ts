@@ -1,5 +1,5 @@
 /**
- * Maps an upstream path into Simplcode using the longest matching directory
+ * Maps an upstream path into simplkode using the longest matching directory
  * mapping. Returns undefined when the path's area isn't being ported.
  */
 export const mapUpstreamPath = (

@@ -1,12 +1,12 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Queue from "effect/Queue";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import {
   isWorkActive,
   type ProviderSession,
   type ProviderThread,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { SubagentCall, ThreadState } from "../sessionState.ts";
 import { stringField } from "../fields.ts";
 import type { OpenCode2SessionInput } from "../adapterContext.ts";
@@ -179,7 +179,7 @@ export const makeOpenCode2SessionThreads = (ctx: OpenCode2SessionInput & OpenCod
     });
 
   const syncRoster = Effect.fnUntraced(function* (state: ThreadState) {
-    const roster: Array<import("@mp-lb/simplcode-contracts").PendingBackgroundTask> =
+    const roster: Array<import("@mp-lb/simplkode-contracts").PendingBackgroundTask> =
       runningCalls(state)
         .filter((call) => call.background)
         .map((call) => ({

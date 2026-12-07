@@ -1,4 +1,4 @@
-import { runProgram } from "@mp-lb/simplcode-system";
+import { runProgram } from "@mp-lb/simplkode-system";
 import * as Effect from "effect/Effect";
 import { GitError } from "./GitError.ts";
 

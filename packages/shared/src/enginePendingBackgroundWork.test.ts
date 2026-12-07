@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { ProviderInstanceId, ProviderThreadId } from "@mp-lb/simplcode-contracts";
+import { ProviderInstanceId, ProviderThreadId } from "@mp-lb/simplkode-contracts";
 import { derivePendingBackgroundWork } from "./enginePendingBackgroundWork.ts";
 
 describe("derivePendingBackgroundWork", () => {

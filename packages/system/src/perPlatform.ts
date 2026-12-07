@@ -5,7 +5,7 @@ import { SystemError } from "./SystemError.ts";
 
 /**
  * Picks this platform's way of doing something. A platform left out (or one
- * Simplcode doesn't support at all) fails as `unsupported_platform`, saying
+ * simplkode doesn't support at all) fails as `unsupported_platform`, saying
  * what couldn't be done, so callers fail gracefully instead of guessing.
  */
 export const perPlatform = <A>(
@@ -18,7 +18,7 @@ export const perPlatform = <A>(
     ? Effect.fail(
         new SystemError({
           reason: "unsupported_platform",
-          message: `Simplcode can't ${what} on ${platform === null ? process.platform : platformNames[platform]} yet.`,
+          message: `simplkode can't ${what} on ${platform === null ? process.platform : platformNames[platform]} yet.`,
         }),
       )
     : Effect.succeed(way);

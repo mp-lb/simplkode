@@ -1,5 +1,5 @@
 import * as Effect from "effect/Effect";
-import type { ProviderThread } from "@mp-lb/simplcode-contracts";
+import type { ProviderThread } from "@mp-lb/simplkode-contracts";
 import { acpProviderItemNativeId } from "../threads.ts";
 import type { AcpSessionInput } from "../adapterContext.ts";
 

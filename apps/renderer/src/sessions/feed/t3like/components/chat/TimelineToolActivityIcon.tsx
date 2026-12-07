@@ -1,4 +1,4 @@
-import { type ToolActivityIcon } from "@mp-lb/simplcode-contracts";
+import { type ToolActivityIcon } from "@mp-lb/simplkode-contracts";
 import { use, useState } from "react";
 import {
   BotIcon,

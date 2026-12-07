@@ -1,5 +1,5 @@
-import type { ResolvedRepo, SessionLabels } from "@mp-lb/simplcode-app"
-import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
+import type { ResolvedRepo, SessionLabels } from "@mp-lb/simplkode-app"
+import type { Session, SessionId } from "@mp-lb/simplkode-sessions"
 
 /**
  * The shared live snapshots powering the sidebar and toolbar; each field is

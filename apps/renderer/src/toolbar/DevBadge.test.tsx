@@ -4,11 +4,11 @@ import type { DesktopBridge } from "../DesktopBridge"
 import { DevBadge } from "./DevBadge"
 
 const installBuild = (build: DesktopBridge["build"]) => {
-  window.simplcode = { build } as DesktopBridge
+  window.simplkode = { build } as DesktopBridge
 }
 
 afterEach(() => {
-  delete window.simplcode
+  delete window.simplkode
 })
 
 describe("DevBadge", () => {
@@ -26,7 +26,7 @@ describe("DevBadge", () => {
     const { container } = render(<DevBadge />)
     expect(container).toBeEmptyDOMElement()
 
-    delete window.simplcode
+    delete window.simplkode
     const browser = render(<DevBadge />)
     expect(browser.container).toBeEmptyDOMElement()
   })

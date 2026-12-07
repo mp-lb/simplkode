@@ -38,7 +38,7 @@ describe("Metrics", () => {
     });
     const layer = OtlpMetrics.layer({
       url: "http://localhost:4318/v1/metrics",
-      resource: { serviceName: "simplcode-test" },
+      resource: { serviceName: "simplkode-test" },
       exportInterval: "1 hour",
       shutdownTimeout: "1 second",
     }).pipe(

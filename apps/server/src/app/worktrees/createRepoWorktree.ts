@@ -1,7 +1,7 @@
 import { mkdir, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { WorktreeError, type Repo } from "@mp-lb/simplcode-app";
-import { addWorktree } from "@mp-lb/simplcode-git";
+import { WorktreeError, type Repo } from "@mp-lb/simplkode-app";
+import { addWorktree } from "@mp-lb/simplkode-git";
 import * as Effect from "effect/Effect";
 import { expandHome } from "../repos/expandHome.ts";
 import { gitFailure } from "./gitFailure.ts";

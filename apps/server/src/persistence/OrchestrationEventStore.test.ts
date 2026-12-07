@@ -8,7 +8,7 @@ import {
   TurnItemId,
   type ApplicationStoredEvent,
   type DomainEvent,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { assert, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";

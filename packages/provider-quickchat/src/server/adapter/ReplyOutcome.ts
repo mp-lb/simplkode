@@ -1,4 +1,4 @@
-import type { ProviderFailure } from "@mp-lb/simplcode-contracts";
+import type { ProviderFailure } from "@mp-lb/simplkode-contracts";
 
 /** How a reply ended. */
 export type ReplyOutcome =

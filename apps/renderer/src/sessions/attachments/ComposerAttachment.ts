@@ -1,4 +1,4 @@
-import type { AttachmentId } from "@mp-lb/simplcode-sessions"
+import type { AttachmentId } from "@mp-lb/simplkode-sessions"
 
 /**
  * A file added to the composer, uploaded to the local server as soon as it's

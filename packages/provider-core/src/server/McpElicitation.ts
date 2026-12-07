@@ -1,4 +1,4 @@
-import type { ProviderApprovalDecision } from "@mp-lb/simplcode-contracts";
+import type { ProviderApprovalDecision } from "@mp-lb/simplkode-contracts";
 import * as Schema from "effect/Schema";
 
 const NullableMcpElicitationString = Schema.NullOr(Schema.String);
@@ -98,7 +98,7 @@ export function toMcpElicitationResponse(
     return { action: decision };
   }
 
-  // Simplcode cannot answer these itself. `decline` reads as the user's refusal, and a browser plugin may
+  // simplkode cannot answer these itself. `decline` reads as the user's refusal, and a browser plugin may
   // save it as a thread-wide site denial; `cancel` leaves no saved decision.
   if (payload.mode === "url") {
     return { action: "cancel" };

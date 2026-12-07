@@ -5,12 +5,12 @@ import { createBaseEslintConfig } from "@mp-lb/fssstack-config/eslint";
 // so they stay diffable against upstream, and type-aware linting of their type
 // graph exhausts memory. t3-port.json names them: its mappings, plus the
 // packages ported files were moved into (such as the provider packages).
-// Simplcode's own files inside them are kept to Prettier and the typecheck
+// simplkode's own files inside them are kept to Prettier and the typecheck
 // instead.
 const manifest = JSON.parse(
   readFileSync(new URL("./t3-port.json", import.meta.url), "utf8"),
 );
-// The renderer is Simplcode's own apart from the feed's T3-like folder, so
+// The renderer is simplkode's own apart from the feed's T3-like folder, so
 // only that folder is left out there.
 const portedFeed = "apps/renderer/src/sessions/feed/t3like";
 const portedPackages = [

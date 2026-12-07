@@ -17,7 +17,7 @@ const usage = `Port code from T3 Code (see docs/internals/t3-port.md).
       Show what porting the entries takes, leaves first, stopping at cut
       prefixes (features to stub instead). Lists the stubs needed.
       --copy-through copies every mapped, unported file up to that layer.
-  tests [simplcode-path-prefix...] [--verbose]
+  tests [simplkode-path-prefix...] [--verbose]
       Copy upstream tests for ported files whose imports are all available,
       only under the given paths when any are passed.
       --verbose lists the tests still waiting and what they need.
@@ -25,7 +25,7 @@ const usage = `Port code from T3 Code (see docs/internals/t3-port.md).
       List npm packages that ported files import, with T3's versions.
   frontier
       List upstream files that ported code imports but isn't ported yet.
-  mark <simplcode-path> <copied|modified|stub> [upstream-path]
+  mark <simplkode-path> <copied|modified|stub> [upstream-path]
       Record that a ported file was changed, or that a file stubs one.`;
 
 const [command, ...args] = process.argv.slice(2);

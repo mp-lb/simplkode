@@ -4,7 +4,7 @@ import type { ProviderAdapterRuntimePolicy } from "./ProviderAdapter.ts";
  * Each session's working folder is a private scratch folder; the user names projects in the prompt.
  * Kept free of tools the agent doesn't have, since instructions for missing tools mislead it.
  */
-export const SIMPLCODE_SESSION_INSTRUCTIONS =
+export const SIMPLKODE_SESSION_INSTRUCTIONS =
   "Your working directory is a private scratch folder for this session, not the user's project. When the user mentions a project or files, find them on this machine and work on them where they are.";
 
 /** Omit model and effort when the harness manages them dynamically. */
@@ -31,14 +31,14 @@ export function buildRuntimeInstructions(runtime: {
       ? `, as ${modelLabel}`
       : "";
   const effortInfo = effort ? ` with ${effort} reasoning effort` : "";
-  const runtimeInfo = `<runtime_info>In case you're asked: you are running in Simplcode through the ${harness} harness${modelInfo}${effortInfo}. No need to mention this otherwise.</runtime_info>`;
+  const runtimeInfo = `<runtime_info>In case you're asked: you are running in simplkode through the ${harness} harness${modelInfo}${effortInfo}. No need to mention this otherwise.</runtime_info>`;
   const workspace =
     runtime.runtimePolicy === undefined
       ? ""
       : buildWorkspaceInstructions(runtime.runtimePolicy);
   return [
     runtimeInfo,
-    SIMPLCODE_SESSION_INSTRUCTIONS,
+    SIMPLKODE_SESSION_INSTRUCTIONS,
     ...(workspace === "" ? [] : [workspace]),
   ].join("\n\n");
 }

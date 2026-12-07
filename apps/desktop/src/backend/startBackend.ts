@@ -3,13 +3,13 @@ import { randomBytes } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import type { Writable } from "node:stream";
-import { exchangeBootstrapToken } from "@mp-lb/simplcode-core";
+import { exchangeBootstrapToken } from "@mp-lb/simplkode-core";
 import { findFreePort } from "./findFreePort";
 import { renderBootstrap } from "./renderBootstrap";
 import { stopChild } from "./stopChild";
 import { waitForServer } from "./waitForServer";
 
-// Matches SERVER_EXIT_CODE_STATE_DIR_OWNED in @mp-lb/simplcode-contracts.
+// Matches SERVER_EXIT_CODE_STATE_DIR_OWNED in @mp-lb/simplkode-contracts.
 const STATE_DIR_OWNED_EXIT_CODE = 78;
 const LOCK_RETRY_ATTEMPTS = 20;
 const LOCK_RETRY_DELAY_MS = 250;
@@ -38,11 +38,11 @@ const delay = (ms: number, signal: AbortSignal) =>
  * resolves once the server is up and has accepted the bootstrap token.
  */
 export const startBackend = async (input: {
-  /** apps/server/src/simplcode/main.ts, or its bundle once packaged. */
+  /** apps/server/src/simplkode/main.ts, or its bundle once packaged. */
   entry: string;
   /** The server's home folder: settings, logs, caches. */
   home: string;
-  /** The person's chats and the engine's database, such as ~/Documents/Simplcode. */
+  /** The person's chats and the engine's database, such as ~/Documents/simplkode. */
   dataDir: string;
 }) => {
   const port = await findFreePort();
@@ -127,7 +127,7 @@ export const startBackend = async (input: {
           return await exchangeBootstrapToken(
             httpBaseUrl,
             token,
-            "Simplcode desktop",
+            "simplkode desktop",
           );
         } catch (error: unknown) {
           const exitCode =

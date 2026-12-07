@@ -1,4 +1,4 @@
-import type { Access, Provider, ProviderId } from "@mp-lb/simplcode-sessions"
+import type { Access, Provider, ProviderId } from "@mp-lb/simplkode-sessions"
 
 const all: ReadonlyArray<Access> = ["ask", "edits", "auto", "full"]
 

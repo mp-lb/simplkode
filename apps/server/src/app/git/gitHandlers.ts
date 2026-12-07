@@ -1,4 +1,4 @@
-import { GitCallError, type GitTarget } from "@mp-lb/simplcode-app";
+import { GitCallError, type GitTarget } from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import type { AppSettingsStore } from "../makeAppSettings.ts";

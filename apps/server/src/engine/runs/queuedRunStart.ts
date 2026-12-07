@@ -8,8 +8,8 @@ import {
   type ThreadProjection,
   type RunId,
   type ThreadId,
-} from "@mp-lb/simplcode-contracts";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+} from "@mp-lb/simplkode-contracts";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import { OrchestratorProjectionError } from "../commands/OrchestratorErrors.ts";
 import { nextQueuedRun } from "./queueHelpers.ts";
 import type { OrchestratorContext } from "../commands/orchestratorContext.ts";

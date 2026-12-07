@@ -1,4 +1,4 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions";
+import type { SessionId } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import type { JobOutcome } from "../jobs/JobOutcome.ts";
 import type { AppSettingsStore } from "../makeAppSettings.ts";

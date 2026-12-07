@@ -1,4 +1,4 @@
-import type { BuildInfo } from "@mp-lb/simplcode-core";
+import type { BuildInfo } from "@mp-lb/simplkode-core";
 import { app } from "electron";
 import { execFileSync } from "node:child_process";
 

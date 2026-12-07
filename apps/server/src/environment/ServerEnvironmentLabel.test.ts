@@ -1,5 +1,5 @@
 import { assert, it } from "@effect/vitest";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
@@ -9,7 +9,7 @@ import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
 import { ChildProcessSpawner } from "effect/process";
 
-import * as ProcessRunner from "@mp-lb/simplcode-provider-core/server/processRunner";
+import * as ProcessRunner from "@mp-lb/simplkode-provider-core/server/processRunner";
 import { resolveServerEnvironmentLabel } from "./ServerEnvironmentLabel.ts";
 
 const neverExits = ChildProcessSpawner.make(() =>

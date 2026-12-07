@@ -1,8 +1,8 @@
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
-import { type ChatAttachment, type ModelSelection, TextGenerationError } from "@mp-lb/simplcode-contracts";
-import { extractJsonObject } from "@mp-lb/simplcode-shared/schemaJson";
+import { type ChatAttachment, type ModelSelection, TextGenerationError } from "@mp-lb/simplkode-contracts";
+import { extractJsonObject } from "@mp-lb/simplkode-shared/schemaJson";
 
 import type { ProviderTextGeneration } from "./textGeneration.ts";
 import {

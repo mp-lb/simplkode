@@ -1,4 +1,4 @@
-// Simplcode dev tool (not from T3 Code): runs real sessions through the
+// simplkode dev tool (not from T3 Code): runs real sessions through the
 // sessions interface covering an image attachment, an approval, a chat's
 // repos as its agent's working folders, a question, stopping, a harness's own
 // subagent (and stopping one), a delegated subagent and resuming a session
@@ -8,21 +8,21 @@
 // import records are kept, and imports a Claude conversation into a new
 // session that carries it on, and serves an image on disk to clients.
 //
-//   pnpm --filter @mp-lb/simplcode-server e2e [provider] [model]
+//   pnpm --filter @mp-lb/simplkode-server e2e [provider] [model]
 //
 // E2E_SCENARIOS=subagent,subagentStop runs only the named scenarios.
 // remoteControl reaches this server like a phone would: through a relay and
 // a bridge, with the same sessions and app clients the window uses (signed
 // in to the relay with a stand-in account).
-import { makeAppClient } from "@mp-lb/simplcode-app";
-import { simplcodeAdapter, startBridge } from "@mp-lb/simplcode-remote-bridge";
+import { makeAppClient } from "@mp-lb/simplkode-app";
+import { simplkodeAdapter, startBridge } from "@mp-lb/simplkode-remote-bridge";
 import {
   connectSecurePhone,
   remoteWebSocketConstructor,
   type SecurePhone,
   type StoredPairing,
-} from "@mp-lb/simplcode-remote-protocol";
-import { startRelay } from "@mp-lb/simplcode-remote-relay";
+} from "@mp-lb/simplkode-remote-protocol";
+import { startRelay } from "@mp-lb/simplkode-remote-relay";
 import {
   makeSessionsClient,
   sessionsSocketUrl,
@@ -32,7 +32,7 @@ import {
   type ToolEntry,
   type Upload,
   type Transcript,
-} from "@mp-lb/simplcode-sessions";
+} from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import {
   existsSync,
@@ -914,7 +914,7 @@ const remoteControl = (client: SessionsClient) =>
       Effect.sync(() =>
         startBridge({
           ...signedIn,
-          adapter: simplcodeAdapter({
+          adapter: simplkodeAdapter({
             httpBaseUrl,
             bearerToken: async () => bearerToken,
             appVersion: "e2e",
@@ -1082,7 +1082,7 @@ const importConversation = (client: SessionsClient, model: ModelChoice) =>
 const localImage = (client: SessionsClient, _model: ModelChoice) =>
   Effect.gen(function* () {
     console.log("\n# local image");
-    const folder = mkdtempSync(join(tmpdir(), "simplcode-image-"));
+    const folder = mkdtempSync(join(tmpdir(), "simplkode-image-"));
     const image = join(folder, "shot.png");
     writeFileSync(image, greenPng());
     writeFileSync(join(folder, "notes.txt"), "secret");
@@ -1146,8 +1146,8 @@ const editAsks = (
 const repoFolders = (client: SessionsClient, model: ModelChoice) =>
   Effect.gen(function* () {
     console.log("\n# repo folders");
-    const repo = mkdtempSync(join(tmpdir(), "simplcode-repo-"));
-    const outside = mkdtempSync(join(tmpdir(), "simplcode-outside-"));
+    const repo = mkdtempSync(join(tmpdir(), "simplkode-repo-"));
+    const outside = mkdtempSync(join(tmpdir(), "simplkode-outside-"));
 
     const inRepo = yield* editAsks(client, model, join(repo, "inside.txt"), [
       repo,

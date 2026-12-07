@@ -1,7 +1,7 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
-import type { FoundRepo, FoundRepos, Repo } from "@mp-lb/simplcode-app";
-import { checkoutKind } from "@mp-lb/simplcode-git";
+import type { FoundRepo, FoundRepos, Repo } from "@mp-lb/simplkode-app";
+import { checkoutKind } from "@mp-lb/simplkode-git";
 import * as Effect from "effect/Effect";
 import { expandHome } from "./expandHome.ts";
 import { inspectRepoFolder } from "./inspectRepoFolder.ts";
@@ -11,7 +11,7 @@ import { readRepoConfig } from "./readRepoConfig.ts";
  * The folders in `folder` (the repos folder as set, such as `~/Work`) that
  * aren't among `repos`, each with the repo it would be added as or why it
  * can't be. Hidden folders and folders that have neither Git nor a
- * `.simplcode/config.yaml` are left out; a missing folder finds nothing.
+ * `.simplkode/config.yaml` are left out; a missing folder finds nothing.
  */
 export const findRepos = (folder: string, repos: ReadonlyArray<Repo>) =>
   Effect.gen(function* () {

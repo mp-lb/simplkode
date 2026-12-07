@@ -1,8 +1,8 @@
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 import { parseSessionUpdateEvent } from "../../runtimeModel.ts";
-import type { BackgroundWorkReport } from "@mp-lb/simplcode-provider-core/server/notification";
+import type { BackgroundWorkReport } from "@mp-lb/simplkode-provider-core/server/notification";
 import type { ActiveAcpTurn } from "../sessionState.ts";
 import { toolStatus } from "../tools.ts";
 import type { AcpSessionInput } from "../adapterContext.ts";

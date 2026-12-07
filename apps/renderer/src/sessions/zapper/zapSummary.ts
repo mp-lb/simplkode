@@ -1,4 +1,4 @@
-import type { ZapperRepoOverview } from "@mp-lb/simplcode-app"
+import type { ZapperRepoOverview } from "@mp-lb/simplkode-app"
 
 /** Counts and status text for a repo's Zapper services. */
 export function zapSummary(overview: ZapperRepoOverview) {

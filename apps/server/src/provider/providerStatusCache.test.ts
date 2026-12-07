@@ -4,8 +4,8 @@ import {
   ProviderDriverKind,
   ProviderInstanceId,
   type ServerProvider,
-} from "@mp-lb/simplcode-contracts";
-import { createModelCapabilities } from "@mp-lb/simplcode-shared/model";
+} from "@mp-lb/simplkode-contracts";
+import { createModelCapabilities } from "@mp-lb/simplkode-shared/model";
 import { assert, it } from "@effect/vitest";
 
 import { hydrateCachedProvider, isCachedProviderCorrelated } from "./providerStatusCache.ts";
@@ -133,7 +133,7 @@ it.layer(NodeServices.layer)("providerStatusCache", (it) => {
       version: null,
       status: "disabled",
       auth: { status: "unknown" },
-      message: "Codex is disabled in Simplcode settings.",
+      message: "Codex is disabled in simplkode settings.",
     });
 
     assert.deepStrictEqual(

@@ -1,4 +1,4 @@
-import { ProviderId, type Provider } from "@mp-lb/simplcode-sessions"
+import { ProviderId, type Provider } from "@mp-lb/simplkode-sessions"
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import * as Effect from "effect/Effect"
 import * as Stream from "effect/Stream"

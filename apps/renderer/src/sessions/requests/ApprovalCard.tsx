@@ -1,7 +1,7 @@
 import type {
   ApprovalDecision,
   ApprovalRequest,
-} from "@mp-lb/simplcode-sessions"
+} from "@mp-lb/simplkode-sessions"
 import { ShieldAlert } from "lucide-react"
 import { useRef } from "react"
 import { Button } from "@/components/ui/button"

@@ -1,4 +1,4 @@
-import type { ThreadId } from "@mp-lb/simplcode-contracts";
+import type { ThreadId } from "@mp-lb/simplkode-contracts";
 import * as Stream from "effect/Stream";
 import type { SessionsDeps } from "../SessionsDeps.ts";
 

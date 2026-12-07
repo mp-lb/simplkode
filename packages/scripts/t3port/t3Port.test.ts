@@ -27,17 +27,17 @@ test("maps upstream paths by the longest matching directory", () => {
   assert.equal(mapUpstreamPath("apps/server/src/bin.ts", mappings), undefined);
 });
 
-test("rewrites T3 package names to Simplcode's scope", () => {
+test("rewrites T3 package names to simplkode's scope", () => {
   assert.equal(
     rewritePackageNames(
       `import { A } from "@t3tools/contracts";\nimport "@t3tools/shared/x";`,
     ),
-    `import { A } from "@mp-lb/simplcode-contracts";\nimport "@mp-lb/simplcode-shared/x";`,
+    `import { A } from "@mp-lb/simplkode-contracts";\nimport "@mp-lb/simplkode-shared/x";`,
   );
 
   assert.equal(
     rewritePackageNames(`import { C } from "effect-codex-app-server/client";`),
-    `import { C } from "@mp-lb/simplcode-effect-codex-app-server/client";`,
+    `import { C } from "@mp-lb/simplkode-effect-codex-app-server/client";`,
   );
 
   assert.equal(rewritePackageNames(`import "effect";`), `import "effect";`);

@@ -3,9 +3,9 @@ import * as NodePath from "node:path";
 import * as Effect from "effect/Effect";
 import * as Scope from "effect/Scope";
 import * as ChildProcess from "effect/process/ChildProcess";
-import * as EffectAcpErrors from "@mp-lb/simplcode-effect-acp/errors";
-import { resolveSpawnCommand } from "@mp-lb/simplcode-shared/shell";
-import { AgentScope, AgentScopeThreadId } from "@mp-lb/simplcode-shared/AgentScope";
+import * as EffectAcpErrors from "@mp-lb/simplkode-effect-acp/errors";
+import { resolveSpawnCommand } from "@mp-lb/simplkode-shared/shell";
+import { AgentScope, AgentScopeThreadId } from "@mp-lb/simplkode-shared/AgentScope";
 import { spawnExtendsEnv } from "./options.ts";
 import {
   makeLinuxCgroupController,
@@ -95,7 +95,7 @@ export const makeAcpRuntimeSpawn = Effect.fnUntraced(function* (ctx: AcpRuntimeS
       : {
           ...options.spawn.env,
           ELECTRON_RUN_AS_NODE: "1",
-          SIMPLCODE_ACP_CGROUP_WRAPPER: "1",
+          SIMPLKODE_ACP_CGROUP_WRAPPER: "1",
         };
   const child = yield* spawner
     .spawn(

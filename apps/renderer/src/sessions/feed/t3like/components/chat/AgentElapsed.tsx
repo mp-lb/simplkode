@@ -1,5 +1,5 @@
-import { isWorkActive as isOrchestrationV2WorkActive, type Subagent } from "@mp-lb/simplcode-contracts";
-import { deriveSubagentElapsedMs } from "@mp-lb/simplcode-shared/orchestrationTiming";
+import { isWorkActive as isOrchestrationV2WorkActive, type Subagent } from "@mp-lb/simplkode-contracts";
+import { deriveSubagentElapsedMs } from "@mp-lb/simplkode-shared/orchestrationTiming";
 import { msg, useMessages } from "gt-react";
 import type { MessageResolver } from "~/i18n/messages";
 import { tickTextContent } from "~/lib/tickTextContent";

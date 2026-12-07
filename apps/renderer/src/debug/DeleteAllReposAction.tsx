@@ -5,7 +5,7 @@ import { useRepos } from "../repos/useRepos"
 import { SettingRow } from "../settings/SettingRow"
 
 /**
- * Deletes every repo from Simplcode (their folders stay on disk), after a
+ * Deletes every repo from simplkode (their folders stay on disk), after a
  * second click to confirm.
  */
 export function DeleteAllReposAction() {

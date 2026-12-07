@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import * as Schedule from "effect/Schedule";
 import { Session } from "@opencode/client/effect";
-import { causeErrorTag } from "@mp-lb/simplcode-shared/observability";
+import { causeErrorTag } from "@mp-lb/simplkode-shared/observability";
 import {
   agentPaths,
   type Rule,

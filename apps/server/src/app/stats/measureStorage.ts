@@ -5,7 +5,7 @@ import { claudeChatFolders } from "./claudeChatFolders.ts";
 import { folderSize } from "./folderSize.ts";
 
 /**
- * The disk space chats take: Simplcode's data folder (the database, chat
+ * The disk space chats take: simplkode's data folder (the database, chat
  * folders and uploads; its worktrees, which are the user's code, aside) and
  * what Claude keeps for those chats. Null when the data folder can't be
  * measured at all.

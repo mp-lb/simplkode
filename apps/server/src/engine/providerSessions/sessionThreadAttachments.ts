@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import type { ProviderInstanceId, ProviderSessionId, ThreadId } from "@mp-lb/simplcode-contracts";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import type { ProviderInstanceId, ProviderSessionId, ThreadId } from "@mp-lb/simplkode-contracts";
 import { type PreparedMcpCredential, sessionKey } from "./liveSessions.ts";
 import type { SessionManagerContext } from "./sessionManagerContext.ts";
 import type { SessionMcpCredentials } from "./sessionMcpCredentials.ts";

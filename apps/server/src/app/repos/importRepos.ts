@@ -2,7 +2,7 @@ import {
   type DataExport,
   RepoError,
   type RepoImportPlan,
-} from "@mp-lb/simplcode-app";
+} from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import type { ReposStore } from "./makeRepos.ts";
 import { planRepoImport } from "./planRepoImport.ts";

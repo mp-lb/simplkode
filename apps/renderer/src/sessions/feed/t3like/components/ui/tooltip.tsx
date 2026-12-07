@@ -9,7 +9,7 @@ import {
 
 import { cn } from "~/lib/utils";
 
-// Modified from T3 Code: Simplcode's window has no overlaid native titlebar,
+// Modified from T3 Code: simplkode's window has no overlaid native titlebar,
 // so tooltips keep Base UI's padding at the top too. The provider and the
 // scroll dismiss area aren't used: the session view owns the scroller.
 

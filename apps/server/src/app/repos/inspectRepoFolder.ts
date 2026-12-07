@@ -3,7 +3,7 @@ import {
   tagPattern,
   type FoundRepo,
   type RepoType,
-} from "@mp-lb/simplcode-app";
+} from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import { readRepoConfig } from "./readRepoConfig.ts";
 import { repoTypes } from "./repoTypes.ts";
@@ -14,7 +14,7 @@ const drivers = Object.values(repoTypes).flatMap((driver) =>
 
 /**
  * The repo folder `name` (at `path`, written `localPath` as the user would)
- * would be added as, or why it can't be. Reads `<path>/.simplcode/config.yaml`
+ * would be added as, or why it can't be. Reads `<path>/.simplkode/config.yaml`
  * if present for its slug, type and remote, leaving emoji, description, tags
  * and setupCommand empty so they're inherited from the file rather than
  * stored as app overrides; otherwise its name becomes the slug and the first

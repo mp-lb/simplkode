@@ -74,6 +74,6 @@ run(process.argv.slice(2)).catch((error: unknown) => {
         ? (error.stack ?? error.message)
         : String(error);
 
-  process.stderr.write(`simplcode: ${message}\n`);
+  process.stderr.write(`simplkode: ${message}\n`);
   process.exitCode = 1;
 });

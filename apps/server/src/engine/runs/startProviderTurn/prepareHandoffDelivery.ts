@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import * as Semaphore from "effect/Semaphore";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import type { ContextHandoff } from "@mp-lb/simplcode-contracts";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import type { ContextHandoff } from "@mp-lb/simplkode-contracts";
 import {
   deliverContextHandoffs,
   withInlineContext,

@@ -1,6 +1,6 @@
 import * as Effect from "effect/Effect";
-import { modelSelectionsEqual } from "@mp-lb/simplcode-shared/model";
-import { isDeliveredProviderTurn, type ProviderThread } from "@mp-lb/simplcode-contracts";
+import { modelSelectionsEqual } from "@mp-lb/simplkode-shared/model";
+import { isDeliveredProviderTurn, type ProviderThread } from "@mp-lb/simplkode-contracts";
 import {
   attachmentTokenAllowance,
   contextUsageForHandoff,
@@ -8,7 +8,7 @@ import {
   handoffBudget,
   historicalMessage,
   latestNativeContextUsage,
-} from "@mp-lb/simplcode-provider-core/server/handoffBudget";
+} from "@mp-lb/simplkode-provider-core/server/handoffBudget";
 import type { TurnStartContext } from "../turnStartContext.ts";
 import type { TurnStart } from "./turnStartState.ts";
 

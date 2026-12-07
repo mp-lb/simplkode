@@ -1,7 +1,7 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
-import type { ConversationMessage } from "@mp-lb/simplcode-contracts";
+import type { ConversationMessage } from "@mp-lb/simplkode-contracts";
 import type { ActiveAcpTurn, ActiveTextSegment, ActiveTextStream } from "../sessionState.ts";
 import { ACP_TEXT_FLUSH_INTERVAL } from "../constants.ts";
 import type { AcpSessionInput } from "../adapterContext.ts";

@@ -1,4 +1,4 @@
-import { DataExport } from "@mp-lb/simplcode-app";
+import { DataExport } from "@mp-lb/simplkode-app";
 import * as Schema from "effect/Schema";
 import { CliError } from "./CliError.ts";
 
@@ -23,7 +23,7 @@ export const readDataExport = (text: string, source: string): DataExport => {
     return decode(json);
   } catch (error) {
     throw new CliError(
-      `${source} isn't a Simplcode export: ${error instanceof Error ? error.message : String(error)}`,
+      `${source} isn't a simplkode export: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
 };

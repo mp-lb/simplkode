@@ -1,6 +1,6 @@
-// Simplcode: a provider that supports every engine feature, for tests of the engine itself.
+// simplkode: a provider that supports every engine feature, for tests of the engine itself.
 // It was the Codex adapter's capability set before Codex was dropped.
-import type { ProviderCapabilities } from "@mp-lb/simplcode-contracts";
+import type { ProviderCapabilities } from "@mp-lb/simplkode-contracts";
 
 export const FullProviderCapabilities = {
   sessions: {

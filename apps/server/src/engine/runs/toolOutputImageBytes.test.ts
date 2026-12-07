@@ -1,9 +1,9 @@
-import { NodeId, ThreadId, TurnItemId, type TurnItem } from "@mp-lb/simplcode-contracts";
+import { NodeId, ThreadId, TurnItemId, type TurnItem } from "@mp-lb/simplkode-contracts";
 import {
   MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH,
   MAX_TOOL_OUTPUT_IMAGES,
   toolOutputImages,
-} from "@mp-lb/simplcode-shared/toolOutput";
+} from "@mp-lb/simplkode-shared/toolOutput";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 

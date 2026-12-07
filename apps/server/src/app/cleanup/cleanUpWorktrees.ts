@@ -1,4 +1,4 @@
-import type { CleanupProblem, Repo, SessionRepo } from "@mp-lb/simplcode-app";
+import type { CleanupProblem, Repo, SessionRepo } from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import { removeSessionWorktree } from "./removeSessionWorktree.ts";
 

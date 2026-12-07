@@ -1,6 +1,6 @@
 import type * as DateTime from "effect/DateTime";
 import type { ToolPart } from "@opencode-ai/sdk/v2";
-import type { ExecutionNode, TurnItem } from "@mp-lb/simplcode-contracts";
+import type { ExecutionNode, TurnItem } from "@mp-lb/simplkode-contracts";
 import { openCodeCommandFailed } from "../toolItems.ts";
 import { dateTimeFromEpoch, recordString, recordValue } from "./fields.ts";
 

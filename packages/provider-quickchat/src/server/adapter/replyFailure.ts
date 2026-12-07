@@ -1,5 +1,5 @@
-import type { ProviderFailure } from "@mp-lb/simplcode-contracts";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import type { ProviderFailure } from "@mp-lb/simplkode-contracts";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import { KeyRejected } from "../../api/KeyRejected.ts";
 import { errorMessage } from "../errorMessage.ts";
 

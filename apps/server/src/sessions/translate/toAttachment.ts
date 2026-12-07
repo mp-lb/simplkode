@@ -1,5 +1,5 @@
-import { AttachmentId, type Attachment } from "@mp-lb/simplcode-sessions";
-import type { ChatAttachment } from "@mp-lb/simplcode-contracts";
+import { AttachmentId, type Attachment } from "@mp-lb/simplkode-sessions";
+import type { ChatAttachment } from "@mp-lb/simplkode-contracts";
 
 /** Our attachment for one of the engine's chat attachments; null for unknown kinds. */
 export const toAttachment = (

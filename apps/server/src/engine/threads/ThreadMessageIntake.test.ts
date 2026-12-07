@@ -16,7 +16,7 @@ import {
   type ServerCommand,
   type StoredEvent,
   type UserInputAttachments,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -38,7 +38,7 @@ const dispatchCommand = (command: EngineCommand) =>
   ThreadMessageIntake.dispatchCommand(command);
 
 const layerIntakeTest = ServerConfig.layerTest(process.cwd(), {
-  prefix: "simplcode-question-intake-",
+  prefix: "simplkode-question-intake-",
 }).pipe(
   Layer.provideMerge(DocumentText.layer.pipe(Layer.provideMerge(NodeServices.layer))),
   Layer.provideMerge(ServerSettings.layerTest()),

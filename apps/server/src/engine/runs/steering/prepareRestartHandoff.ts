@@ -1,5 +1,5 @@
 import * as Effect from "effect/Effect";
-import type { ContextHandoff, ProviderThread } from "@mp-lb/simplcode-contracts";
+import type { ContextHandoff, ProviderThread } from "@mp-lb/simplkode-contracts";
 import { contextBoundaryOrdinal } from "../../providerSessions/contextBoundary.ts";
 import { OrchestratorProviderAdapterError } from "../../commands/OrchestratorErrors.ts";
 import { rootProviderThreadsForProvider } from "../../providerSessions/providerThreadSelection.ts";

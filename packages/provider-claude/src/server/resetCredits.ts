@@ -2,8 +2,8 @@ import type {
   ProviderConsumeResetCreditOutcome,
   ServerProviderResetCreditOption,
   ServerProviderResetCredits,
-} from "@mp-lb/simplcode-contracts";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+} from "@mp-lb/simplkode-contracts";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

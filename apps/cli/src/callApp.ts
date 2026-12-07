@@ -1,5 +1,5 @@
-import { type AppClient, makeAppClient } from "@mp-lb/simplcode-app";
-import { sessionsSocketUrl } from "@mp-lb/simplcode-sessions";
+import { type AppClient, makeAppClient } from "@mp-lb/simplkode-app";
+import { sessionsSocketUrl } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import { CliError } from "./CliError.ts";
 import type { ServerAddress } from "./findServer.ts";
@@ -36,7 +36,7 @@ export const callApp = async <A, E>(
         orElse: () =>
           Effect.fail(
             new CliError(
-              `Simplcode at ${server.httpBaseUrl} stopped answering.`,
+              `simplkode at ${server.httpBaseUrl} stopped answering.`,
             ),
           ),
       }),

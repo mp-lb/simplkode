@@ -3,8 +3,8 @@ import {
   RepoError,
   WorktreeError,
   ZapperError,
-} from "@mp-lb/simplcode-app"
-import { SessionError } from "@mp-lb/simplcode-sessions"
+} from "@mp-lb/simplkode-app"
+import { SessionError } from "@mp-lb/simplkode-sessions"
 import type { CallOutcome } from "./CallOutcome"
 import type { CallResult } from "./CallResult"
 

@@ -1,5 +1,5 @@
 import * as Effect from "effect/Effect";
-import type { ThreadProjection, ThreadId } from "@mp-lb/simplcode-contracts";
+import type { ThreadProjection, ThreadId } from "@mp-lb/simplkode-contracts";
 import {
   isProjectionStoreReadError,
   isProjectionStoreThreadNotFoundError,

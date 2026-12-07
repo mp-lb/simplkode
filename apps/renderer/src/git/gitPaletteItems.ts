@@ -1,4 +1,4 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import type { PaletteItem } from "../palette/PaletteItem"
 import type { ShortcutBinding } from "../shortcuts/shortcuts"
 import type { GitScope } from "./GitScope"

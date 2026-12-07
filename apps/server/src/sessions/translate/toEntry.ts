@@ -2,8 +2,8 @@ import {
   SessionId,
   type Attachment,
   type Entry,
-} from "@mp-lb/simplcode-sessions";
-import type { ChatAttachment, TurnItem } from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-sessions";
+import type { ChatAttachment, TurnItem } from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 import { describeValue } from "./describeValue.ts";
 import { firstLine } from "./firstLine.ts";

@@ -1,4 +1,4 @@
-import { PinnedTags } from "@mp-lb/simplcode-app";
+import { PinnedTags } from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";

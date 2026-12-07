@@ -1,4 +1,4 @@
-import type { RepoId, Worktree } from "@mp-lb/simplcode-app"
+import type { RepoId, Worktree } from "@mp-lb/simplkode-app"
 import { useCallback, useEffect, useState } from "react"
 import { callSessions } from "../../server/callSessions"
 import { useSessionsConnection } from "../../server/useSessionsConnection"

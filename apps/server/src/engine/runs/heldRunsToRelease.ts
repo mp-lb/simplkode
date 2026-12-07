@@ -1,4 +1,4 @@
-import type { ConversationMessage, Run } from "@mp-lb/simplcode-contracts";
+import type { ConversationMessage, Run } from "@mp-lb/simplkode-contracts";
 
 /**
  * The held queued runs a completed run releases. A hold waits for a person to review what they

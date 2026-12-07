@@ -1,4 +1,4 @@
-import { MAX_PINNED_TAGS } from "@mp-lb/simplcode-app";
+import { MAX_PINNED_TAGS } from "@mp-lb/simplkode-app";
 
 /** Pinned tags as stored: the first of any duplicates, and no more than fit. */
 export const tidyPinnedTags = (tags: ReadonlyArray<string>) =>

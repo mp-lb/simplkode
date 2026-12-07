@@ -1,4 +1,4 @@
-import { ModelChoice } from "@mp-lb/simplcode-sessions";
+import { ModelChoice } from "@mp-lb/simplkode-sessions";
 import * as Schema from "effect/Schema";
 import { RepoId } from "./RepoId.ts";
 import { Tag } from "./Tag.ts";

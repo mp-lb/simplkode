@@ -4,8 +4,8 @@ import {
   stripSlashPrefixedWindowsDrive,
   isHostPath,
   isWindowsAbsolutePath,
-} from "@mp-lb/simplcode-shared/path";
-import { formatFilePathPosition, splitFilePathPosition } from "@mp-lb/simplcode-shared/fileLinks";
+} from "@mp-lb/simplkode-shared/path";
+import { formatFilePathPosition, splitFilePathPosition } from "@mp-lb/simplkode-shared/fileLinks";
 
 function normalizePathSeparators(path: string): string {
   return path.replaceAll("\\", "/");

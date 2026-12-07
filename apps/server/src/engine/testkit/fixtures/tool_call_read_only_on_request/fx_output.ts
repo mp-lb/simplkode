@@ -1,5 +1,5 @@
 import { assert } from "@effect/vitest";
-import type { ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
+import type { ProviderReplayTranscript } from "@mp-lb/simplkode-contracts";
 
 import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import {
@@ -47,5 +47,5 @@ export function assertToolCallReadOnlyOnRequestFxOutput(
     };
     return frame.method === "session/request_permission" ? [frame.params?.toolCall?.kind] : [];
   });
-  assert.deepEqual(permissionKinds, ["edit"], "fx must ask Simplcode before its own write");
+  assert.deepEqual(permissionKinds, ["edit"], "fx must ask simplkode before its own write");
 }

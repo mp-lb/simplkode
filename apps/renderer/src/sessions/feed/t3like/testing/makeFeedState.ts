@@ -1,4 +1,4 @@
-import type { FeedState } from "@mp-lb/simplcode-sessions"
+import type { FeedState } from "@mp-lb/simplkode-sessions"
 
 /** A feed state for tests: an empty thread `t1`, plus the parts given. */
 export function makeFeedState(parts: Partial<FeedState> = {}): FeedState {

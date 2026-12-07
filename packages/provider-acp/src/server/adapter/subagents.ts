@@ -1,7 +1,7 @@
 import type * as DateTime from "effect/DateTime";
 import type * as Deferred from "effect/Deferred";
 import type * as Semaphore from "effect/Semaphore";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 import type {
   ExecutionNode,
   ProviderThreadId,
@@ -9,7 +9,7 @@ import type {
   Subagent,
   ThreadId,
   TurnItem,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { ActiveAcpTurn } from "./sessionState.ts";
 import type { AcpSubagentTranscriptEntry } from "./flavor.ts";
 

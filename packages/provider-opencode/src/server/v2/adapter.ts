@@ -6,11 +6,11 @@
 import * as Effect from "effect/Effect";
 import * as Scope from "effect/Scope";
 import * as OpenCode2Server from "./OpenCode2Server.ts";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import type { ProviderInstanceId } from "@mp-lb/simplcode-contracts";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import type { ProviderInstanceId } from "@mp-lb/simplkode-contracts";
 import {
   turnScopedSelectionTransition,
-} from "@mp-lb/simplcode-provider-core/server/selectionTransition";
+} from "@mp-lb/simplkode-provider-core/server/selectionTransition";
 import { OpenCode2ProviderCapabilities } from "./adapter/capabilities.ts";
 import { makeOpenCode2AdapterContext } from "./adapter/adapterContext.ts";
 import { makeOpenCode2SessionState } from "./adapter/session/state.ts";

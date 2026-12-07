@@ -8,7 +8,7 @@ import type {
   SpawnedProcess as ClaudeSpawnedProcess,
   SpawnOptions as ClaudeSpawnOptions,
 } from "@anthropic-ai/claude-agent-sdk";
-import { signalProcessGroup } from "@mp-lb/simplcode-provider-core/server/processGroup";
+import { signalProcessGroup } from "@mp-lb/simplkode-provider-core/server/processGroup";
 
 // fd 4 gates the launch until the server has recorded the process it is about to become.
 // The shell enters the cwd itself: as a native cwd, a mount that hangs chdir freezes the server.
@@ -41,7 +41,7 @@ export function spawnClaudeProcessGroup(
     [
       "-c",
       CLAUDE_GROUP_WATCH_SCRIPT,
-      "simplcode-claude",
+      "simplkode-claude",
       cwd.startsWith("/") ? cwd : `./${cwd}`,
       options.command,
       ...options.args,

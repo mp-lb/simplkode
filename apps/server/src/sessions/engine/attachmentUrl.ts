@@ -1,4 +1,4 @@
-import type { ChatAttachmentId } from "@mp-lb/simplcode-contracts";
+import type { ChatAttachmentId } from "@mp-lb/simplkode-contracts";
 import { issueAssetUrl } from "../../assets/AssetAccess.ts";
 
 /** A signed, expiring URL for an attachment's bytes. */

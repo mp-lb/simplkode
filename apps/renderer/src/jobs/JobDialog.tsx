@@ -1,4 +1,4 @@
-import type { Job } from "@mp-lb/simplcode-app"
+import type { Job } from "@mp-lb/simplkode-app"
 import { useAtom, useAtomValue } from "jotai"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"

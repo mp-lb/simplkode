@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import type { AttachmentId } from "@mp-lb/simplcode-sessions"
+import type { AttachmentId } from "@mp-lb/simplkode-sessions"
 import type { ComposerAttachment } from "../attachments/ComposerAttachment"
 import { attachmentDetail } from "./attachmentDetail"
 

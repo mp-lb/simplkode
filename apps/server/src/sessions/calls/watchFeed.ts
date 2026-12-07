@@ -3,8 +3,8 @@ import {
   type FeedEvent,
   type FeedState,
   type SessionId,
-} from "@mp-lb/simplcode-sessions";
-import { ThreadId } from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-sessions";
+import { ThreadId } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import type { SessionsDeps } from "../SessionsDeps.ts";

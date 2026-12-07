@@ -1,6 +1,6 @@
 import { assert } from "@effect/vitest";
-import type { ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
-import { derivePendingBackgroundWork } from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
+import type { ProviderReplayTranscript } from "@mp-lb/simplkode-contracts";
+import { derivePendingBackgroundWork } from "@mp-lb/simplkode-shared/enginePendingBackgroundWork";
 
 import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import { cancelledTurnItemWork } from "../../../recovery/RestartBackgroundNote.ts";

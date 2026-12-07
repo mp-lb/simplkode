@@ -1,4 +1,4 @@
-import type { GitRepoResult, GitTarget } from "@mp-lb/simplcode-app"
+import type { GitRepoResult, GitTarget } from "@mp-lb/simplkode-app"
 import type { CallResult } from "../server/CallResult"
 import { followStream } from "../server/followStream"
 import type { SessionsConnection } from "../server/SessionsConnection"

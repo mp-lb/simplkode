@@ -12,14 +12,14 @@ import {
   type ThreadProjection,
   type TurnItem,
   type ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { isActiveRun } from "../commands/CommandPolicy.ts";
 import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 import type { ProjectionRecords } from "../storage/projections/ProjectionStore.ts";
 import {
   endOrphanedNativeSubagent,
   endRunlessRootTurns,
-} from "@mp-lb/simplcode-provider-core/server/subagentProjection";
+} from "@mp-lb/simplkode-provider-core/server/subagentProjection";
 import {
   isOrchestratorProjectionError,
   OrchestratorDispatchError,

@@ -8,14 +8,14 @@ import {
   ProviderInstanceId,
   type ThreadId,
   TurnItemId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import {
   appendTerminalOutput,
   EMPTY_TERMINAL_OUTPUT,
   normalizeTerminalOutput,
   TERMINAL_OUTPUT_TAIL_CHARS,
   type TerminalOutputState,
-} from "@mp-lb/simplcode-shared/terminalOutput";
+} from "@mp-lb/simplkode-shared/terminalOutput";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -27,7 +27,7 @@ import * as SqlitePersistence from "../../persistence/Sqlite.ts";
 import * as CommandOutputHub from "./CommandOutputHub.ts";
 import * as EventSink from "../storage/EventSink.ts";
 import * as EventStore from "../storage/EventStore.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 import * as ProjectionStore from "../storage/projections/ProjectionStore.ts";
 
 const layerTestDatabase = SqlitePersistence.layerMemory;

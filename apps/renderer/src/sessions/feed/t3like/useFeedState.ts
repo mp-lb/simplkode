@@ -1,4 +1,4 @@
-import type { FeedState, SessionId } from "@mp-lb/simplcode-sessions"
+import type { FeedState, SessionId } from "@mp-lb/simplkode-sessions"
 import { useFeedWindow } from "./useFeedWindow"
 
 /** What the T3-like feed is built from, live; null until its snapshot arrives. */

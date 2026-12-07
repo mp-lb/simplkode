@@ -1,5 +1,5 @@
-import type * as ProviderEventLoggers from "@mp-lb/simplcode-provider-core/server/ProviderEventLoggers";
-import type { ProviderInstanceId } from "@mp-lb/simplcode-contracts";
+import type * as ProviderEventLoggers from "@mp-lb/simplkode-provider-core/server/ProviderEventLoggers";
+import type { ProviderInstanceId } from "@mp-lb/simplkode-contracts";
 import { OpenCodeSettings } from "../../settings.ts";
 
 export interface OpenCodeAdapterOptions {

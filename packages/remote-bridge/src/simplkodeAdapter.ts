@@ -3,7 +3,7 @@ import {
   SERVER_DESCRIPTOR_PATH,
   type ServerDescriptor,
   sessionsSocketUrl,
-} from "@mp-lb/simplcode-sessions";
+} from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import type { RemoteAdapter } from "./RemoteAdapter.ts";
 
@@ -11,15 +11,15 @@ import type { RemoteAdapter } from "./RemoteAdapter.ts";
 const REMOTE_PATHS = ["/sessions", "/app"];
 
 /**
- * Connects the phone's streams to Simplcode's local server: each stream on
+ * Connects the phone's streams to simplkode's local server: each stream on
  * an allowed path becomes that WebSocket, signed in like the app window
  * (a fresh ticket from `bearerToken`). Messages sent before it opens wait.
  * The descriptor's stream is answered here: one message, then it closes.
  */
-export const simplcodeAdapter = (server: {
+export const simplkodeAdapter = (server: {
   readonly httpBaseUrl: string;
   readonly bearerToken: () => Promise<string>;
-  /** This Simplcode release, for the descriptor. */
+  /** This simplkode release, for the descriptor. */
   readonly appVersion: string;
 }): RemoteAdapter => ({
   open: (path, { onMessage, onClose }) => {

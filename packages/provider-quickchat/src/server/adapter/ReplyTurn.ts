@@ -2,9 +2,9 @@ import type {
   ProviderDriverKind,
   ProviderSessionId,
   ProviderTurnId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type * as DateTime from "effect/DateTime";
-import type { ProviderAdapterTurnInput } from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type { ProviderAdapterTurnInput } from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 
 /** One turn's reply, as its events name it. */
 export interface ReplyTurn {

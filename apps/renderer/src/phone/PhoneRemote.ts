@@ -1,4 +1,4 @@
-import type { RefuseReason } from "@mp-lb/simplcode-remote-protocol"
+import type { RefuseReason } from "@mp-lb/simplkode-remote-protocol"
 import type { SessionsConnection } from "../server/SessionsConnection"
 import type { TrackedCall } from "./callTracker"
 import type { PhoneStatus } from "./PhoneStatus"

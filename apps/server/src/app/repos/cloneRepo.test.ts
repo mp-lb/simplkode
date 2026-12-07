@@ -2,8 +2,8 @@ import { mkdtempSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { assert, describe, it } from "@effect/vitest";
-import type { RepoContent } from "@mp-lb/simplcode-app";
-import * as NodeSqliteClient from "@mp-lb/simplcode-shared/nodeSqliteClient";
+import type { RepoContent } from "@mp-lb/simplkode-app";
+import * as NodeSqliteClient from "@mp-lb/simplkode-shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
 
 import { runMigrations } from "../../persistence/Migrations.ts";
@@ -41,7 +41,7 @@ describe("missingRepos", () => {
     withDb(
       Effect.gen(function* () {
         const repos = yield* setup;
-        const here = realpathSync(mkdtempSync(join(tmpdir(), "simplcode-")));
+        const here = realpathSync(mkdtempSync(join(tmpdir(), "simplkode-")));
         yield* repos.create(content("zeta"));
         yield* repos.create(content("Alpha"));
         yield* repos.create(content("present", { localPath: here }));
@@ -63,7 +63,7 @@ describe("cloneRepo", () => {
     withDb(
       Effect.gen(function* () {
         const repos = yield* setup;
-        const here = realpathSync(mkdtempSync(join(tmpdir(), "simplcode-")));
+        const here = realpathSync(mkdtempSync(join(tmpdir(), "simplkode-")));
         const repo = yield* repos.create(content("app", { localPath: here }));
 
         const error = yield* Effect.flip(cloneRepo(repos, repo.id));

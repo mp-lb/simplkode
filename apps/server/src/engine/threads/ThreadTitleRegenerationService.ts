@@ -6,7 +6,7 @@ import {
   type ServerSettingsError,
   TextGenerationError,
   type ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -20,8 +20,8 @@ import * as TextGeneration from "../../textGeneration/TextGeneration.ts";
 import type { OrchestratorError } from "../commands/Orchestrator.ts";
 import * as ThreadManagementService from "./ThreadManagementService.ts";
 
-import { formatThreadTitleContext } from "@mp-lb/simplcode-provider-core/server/threadTitleContext";
-export { formatThreadTitleContext } from "@mp-lb/simplcode-provider-core/server/threadTitleContext";
+import { formatThreadTitleContext } from "@mp-lb/simplkode-provider-core/server/threadTitleContext";
+export { formatThreadTitleContext } from "@mp-lb/simplkode-provider-core/server/threadTitleContext";
 
 export class ThreadTitleRegenerationService extends Context.Service<
   ThreadTitleRegenerationService,
@@ -39,7 +39,7 @@ export class ThreadTitleRegenerationService extends Context.Service<
       | ThreadManagementService.ThreadManagementProviderInstanceDisabledError
     >;
   }
->()("simplcode/engine/ThreadTitleRegenerationService") {}
+>()("simplkode/engine/ThreadTitleRegenerationService") {}
 
 type Outcome =
   | { readonly status: "renamed"; readonly title: string }

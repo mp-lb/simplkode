@@ -9,7 +9,7 @@ import {
   type ProviderSession,
   type ThreadShell,
   type ProviderAuthState,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Deferred from "effect/Deferred";
@@ -22,8 +22,8 @@ import * as SubscriptionRef from "effect/SubscriptionRef";
 
 import * as ProjectionStore from "../engine/storage/projections/ProjectionStore.ts";
 import * as ProviderSessionManager from "../engine/providerSessions/ProviderSessionManager.ts";
-import { AcpProviderCapabilities } from "@mp-lb/simplcode-provider-acp/server/adapter";
-import type { ProviderInstance } from "@mp-lb/simplcode-provider-core/server/driver";
+import { AcpProviderCapabilities } from "@mp-lb/simplkode-provider-acp/server/adapter";
+import type { ProviderInstance } from "@mp-lb/simplkode-provider-core/server/driver";
 import * as ProviderAuthService from "./ProviderAuthService.ts";
 import * as ProviderInstanceRegistry from "./ProviderInstanceRegistry.ts";
 

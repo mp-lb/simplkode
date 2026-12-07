@@ -2,7 +2,7 @@ import type {
   ProviderFailure,
   Run,
   TurnItem,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 
 type ErrorTurnItem = Extract<TurnItem, { type: "error" }>;

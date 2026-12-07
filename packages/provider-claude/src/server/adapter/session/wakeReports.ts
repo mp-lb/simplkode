@@ -1,6 +1,6 @@
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
-import type { BackgroundWorkReport } from "@mp-lb/simplcode-provider-core/server/notification";
+import type { BackgroundWorkReport } from "@mp-lb/simplkode-provider-core/server/notification";
 import type { ClaudeSessionState } from "./state.ts";
 
 /** Recording what background work reported, for the turn that wakes the agent. */

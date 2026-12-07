@@ -1,4 +1,4 @@
-import type { FileMatch } from "@mp-lb/simplcode-app";
+import type { FileMatch } from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import { expandHome } from "../repos/expandHome.ts";
 import { listFolderEntries } from "./listFolderEntries.ts";

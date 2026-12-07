@@ -1,5 +1,5 @@
-import type { ApprovalDecision } from "@mp-lb/simplcode-sessions";
-import type { ProviderApprovalDecision } from "@mp-lb/simplcode-contracts";
+import type { ApprovalDecision } from "@mp-lb/simplkode-sessions";
+import type { ProviderApprovalDecision } from "@mp-lb/simplkode-contracts";
 
 /** Our approval decisions and the engine's, both ways. */
 export const approvalDecisions = {

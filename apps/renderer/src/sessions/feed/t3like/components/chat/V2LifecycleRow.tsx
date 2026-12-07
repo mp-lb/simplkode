@@ -13,7 +13,7 @@ import {
   type ProviderDriverKind,
   type ThreadId,
   type NodeId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { TimestampFormat } from "../../timestampFormat";
 import { BotIcon, ChevronRightIcon, CircleStopIcon, EraserIcon } from "lucide-react";
 import { formatShortTimestamp } from "../../timestampFormat";
@@ -25,7 +25,7 @@ import { TimelineRowCtx, type TimelineSubagent } from "./timelineRowContext";
 
 // Modified from T3 Code: run interrupts, subagents and fresh sessions.
 // Subagents read their live state from the feed's turn items (T3 reads its
-// thread projection), show Simplcode's provider logos, and open their session
+// thread projection), show simplkode's provider logos, and open their session
 // with a click (T3 also opens them beside the chat or in a linked
 // environment, and shows a hover card). Handoffs, forks, created threads and
 // model switch rows are cut.

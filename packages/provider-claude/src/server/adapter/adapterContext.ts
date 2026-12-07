@@ -1,16 +1,16 @@
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as McpProviderSessions from "@mp-lb/simplcode-provider-core/server/McpProviderSessions";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as McpProviderSessions from "@mp-lb/simplkode-provider-core/server/McpProviderSessions";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import {
   resolveSettings as resolveClaudeSettings,
   type Settings as ClaudeSdkSettings,
 } from "@anthropic-ai/claude-agent-sdk";
-import type { ModelSelection, ThreadId } from "@mp-lb/simplcode-contracts";
+import type { ModelSelection, ThreadId } from "@mp-lb/simplkode-contracts";
 import { discoverClaudeSkills } from "../skills.ts";
 import { compileClaudeModelSelection } from "../claudeModelOptions.ts";
 import { claudeLocalSettingsDirectory, resolveClaudeHomePath } from "../ClaudeHome.ts";

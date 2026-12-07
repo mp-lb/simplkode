@@ -1,4 +1,4 @@
-import type { DraftAttachment } from "@mp-lb/simplcode-app"
+import type { DraftAttachment } from "@mp-lb/simplkode-app"
 import { useCallback, useState } from "react"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
 import type { ComposerAttachment } from "./ComposerAttachment"

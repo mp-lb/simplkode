@@ -2,12 +2,12 @@ import * as Effect from "effect/Effect";
 import type * as FileSystem from "effect/FileSystem";
 import type * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import {
   type PermissionMode,
   resolveSettings as resolveClaudeSettings,
 } from "@anthropic-ai/claude-agent-sdk";
-import { ClaudeSettings, type ProviderRuntimeModeLimitReason } from "@mp-lb/simplcode-contracts";
+import { ClaudeSettings, type ProviderRuntimeModeLimitReason } from "@mp-lb/simplkode-contracts";
 import { CLAUDE_READ_ONLY_ALLOWED_TOOLS, type ClaudeAgentSdkQueryTools } from "./queryTypes.ts";
 import {
   type ClaudeBypassSettings,
@@ -224,7 +224,7 @@ export const resolveClaudeModeAvailability = Effect.fn("ClaudeAdapter.resolveMod
     const sources = [resolved.effective, home, remote, launch].map(claudeBypassAvailability);
     const autoDisabledBy = new Set<ProviderRuntimeModeLimitReason>();
     if (claudeBypassAvailability(remote).autoDisabled) autoDisabledBy.add("managed-settings");
-    // Simplcode's own launch arguments and a custom Claude home are the person's, like user settings.
+    // simplkode's own launch arguments and a custom Claude home are the person's, like user settings.
     if ([home, launch].some((source) => claudeBypassAvailability(source).autoDisabled)) {
       autoDisabledBy.add("user-settings");
     }

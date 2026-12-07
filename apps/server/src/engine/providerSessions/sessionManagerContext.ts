@@ -1,4 +1,4 @@
-import * as KeyedLock from "@mp-lb/simplcode-shared/KeyedLock";
+import * as KeyedLock from "@mp-lb/simplkode-shared/KeyedLock";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as FiberSet from "effect/FiberSet";
@@ -6,23 +6,23 @@ import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
 import * as SubscriptionRef from "effect/SubscriptionRef";
-import * as ProviderInstallationGate from "@mp-lb/simplcode-provider-core/server/ProviderInstallationGate";
-import * as McpProviderSessions from "@mp-lb/simplcode-provider-core/server/McpProviderSessions";
+import * as ProviderInstallationGate from "@mp-lb/simplkode-provider-core/server/ProviderInstallationGate";
+import * as McpProviderSessions from "@mp-lb/simplkode-provider-core/server/McpProviderSessions";
 import * as ServerSettings from "../../serverSettings.ts";
 import * as McpSessionRegistry from "../../mcp/McpSessionRegistry.ts";
 import * as EventSink from "../storage/EventSink.ts";
 import * as CommandOutputHub from "../readModels/CommandOutputHub.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 import * as ProviderEventIngestor from "../runs/ProviderEventIngestor.ts";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import * as ProjectionStore from "../storage/projections/ProjectionStore.ts";
-import { AgentScope } from "@mp-lb/simplcode-shared/AgentScope";
+import { AgentScope } from "@mp-lb/simplkode-shared/AgentScope";
 import type {
   PromptSuggestion,
   ProviderSessionId,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { LiveSessionEntry } from "./liveSessions.ts";
 import { ProviderSessionActivityError } from "./sessionManagerErrors.ts";
 import type { ProviderSessionManagerLayerOptions } from "./ProviderSessionManager.ts";

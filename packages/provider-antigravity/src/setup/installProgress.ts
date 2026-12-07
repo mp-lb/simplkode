@@ -1,4 +1,4 @@
-import type { ProviderInstallState } from "@mp-lb/simplcode-contracts";
+import type { ProviderInstallState } from "@mp-lb/simplkode-contracts";
 
 /** What an Antigravity install is doing, for the user, or null when it's at rest. */
 export const installProgress = (state: ProviderInstallState): string | null => {

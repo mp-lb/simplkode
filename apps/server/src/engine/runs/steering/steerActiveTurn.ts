@@ -1,6 +1,6 @@
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
-import { modelSelectionsEqual } from "@mp-lb/simplcode-shared/model";
+import { modelSelectionsEqual } from "@mp-lb/simplkode-shared/model";
 import type { PendingOrchestrationEffect } from "../../effects/EffectOutbox.ts";
 import type { AppendSteeringMessage } from "./appendSteeringMessage.ts";
 import type { SteerState } from "./steerIntoRunTypes.ts";

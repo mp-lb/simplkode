@@ -238,11 +238,11 @@ describe("rejectRequestsUntilServing", () => {
       "text/html",
     );
     const startupHtml = startup.body;
-    expect(startupHtml).toContain("Starting Simplcode");
+    expect(startupHtml).toContain("Starting simplkode");
     expect(startupHtml).not.toContain("<script>");
     expect(startup.headers["cache-control"]).toBe("no-store");
     expect(startup.headers["content-security-policy"]).toContain("default-src 'none'");
-    const status = await fetchResponse(port, "/.well-known/simplcode/environment");
+    const status = await fetchResponse(port, "/.well-known/simplkode/environment");
     expect(JSON.parse(status.body)).toEqual({ status: "starting" });
 
     const earlyUpgrade = await fetchResponse(port, "/rpc", true);

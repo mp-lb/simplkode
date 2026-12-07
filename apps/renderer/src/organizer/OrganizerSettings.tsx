@@ -4,7 +4,7 @@ import {
   ORGANIZER_INSTRUCTIONS_MAX_LENGTH,
   organizerLabelStyles,
   organizerTagSchemes,
-} from "@mp-lb/simplcode-app"
+} from "@mp-lb/simplkode-app"
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"

@@ -1,5 +1,5 @@
-import type { PreparedRepos } from "@mp-lb/simplcode-app"
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+import type { PreparedRepos } from "@mp-lb/simplkode-app"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { callSessions } from "../../server/callSessions"
 import type { SessionsConnection } from "../../server/SessionsConnection"
 import type { DraftLabels } from "../drafts/DraftHeader"

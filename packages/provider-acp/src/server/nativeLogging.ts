@@ -1,15 +1,15 @@
-import type { ProviderDriverKind, ThreadId } from "@mp-lb/simplcode-contracts";
-import { causeErrorTag } from "@mp-lb/simplcode-shared/observability";
+import type { ProviderDriverKind, ThreadId } from "@mp-lb/simplkode-contracts";
+import { causeErrorTag } from "@mp-lb/simplkode-shared/observability";
 import * as Cause from "effect/Cause";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 
-import type * as ProviderEventLoggers from "@mp-lb/simplcode-provider-core/server/ProviderEventLoggers";
+import type * as ProviderEventLoggers from "@mp-lb/simplkode-provider-core/server/ProviderEventLoggers";
 import {
   structuralProtocolMethod,
   summarizeNativeProtocolPayload,
-} from "@mp-lb/simplcode-provider-core/server/nativeProtocolLogging";
+} from "@mp-lb/simplkode-provider-core/server/nativeProtocolLogging";
 import type * as AcpSessionRuntime from "./AcpSessionRuntime.ts";
 
 function formatRequestLogPayload(event: AcpSessionRuntime.AcpSessionRequestLogEvent) {

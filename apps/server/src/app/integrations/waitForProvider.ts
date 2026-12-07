@@ -1,4 +1,4 @@
-import { IntegrationFailed, type ProviderState } from "@mp-lb/simplcode-integration-core";
+import { IntegrationFailed, type ProviderState } from "@mp-lb/simplkode-integration-core";
 import * as Effect from "effect/Effect";
 
 const EVERY = "5 seconds";

@@ -4,9 +4,9 @@ import type {
   ProviderThread,
   RunId,
   ThreadProjection,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type * as DateTime from "effect/DateTime";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import { contextBoundaryOrdinal } from "../../providerSessions/contextBoundary.ts";
 import {
   isHandoffSourceRun,

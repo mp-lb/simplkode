@@ -15,7 +15,7 @@ import { ProviderOptionSelection } from "./model.ts";
 import { ProviderInstanceId } from "./providerInstance.ts";
 import { secretRequestPageUrl } from "./secretRequest.ts";
 
-// Simplcode: only the delegation tools (delegate_task, task_status, task_cancel) and
+// simplkode: only the delegation tools (delegate_task, task_status, task_cancel) and
 // request_secret are served.
 
 /** True when `value` holds no lone UTF-16 surrogate. */

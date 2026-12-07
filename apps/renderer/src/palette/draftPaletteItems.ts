@@ -1,4 +1,4 @@
-import type { Draft, Repo, RepoId } from "@mp-lb/simplcode-app"
+import type { Draft, Repo, RepoId } from "@mp-lb/simplkode-app"
 import { draftTitle } from "../sessions/drafts/draftTitle"
 import type { PaletteItem } from "./PaletteItem"
 

@@ -1,4 +1,4 @@
-import type { AttachmentId } from "@mp-lb/simplcode-sessions"
+import type { AttachmentId } from "@mp-lb/simplkode-sessions"
 import type { ComposerAttachment } from "./ComposerAttachment"
 
 /** The uploaded attachment ids, or null while any upload isn't ready. */

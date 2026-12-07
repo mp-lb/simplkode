@@ -1,4 +1,4 @@
-import type { RefuseReason } from "@mp-lb/simplcode-remote-protocol"
+import type { RefuseReason } from "@mp-lb/simplkode-remote-protocol"
 
 /** Why the phone needs the PIN again, for the person holding it. */
 export const pinProblemText: Record<RefuseReason, string> = {

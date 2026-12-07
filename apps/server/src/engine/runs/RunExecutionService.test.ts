@@ -29,7 +29,7 @@ import {
   ServerSettingsError,
   ThreadId,
   TurnItemId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
 import * as Exit from "effect/Exit";
@@ -50,8 +50,8 @@ import { toPersistenceSqlError } from "../../persistence/Errors.ts";
 import * as ServerSettings from "../../serverSettings.ts";
 import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 import * as EventSink from "../storage/EventSink.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import * as ProjectionStore from "../storage/projections/ProjectionStore.ts";
 import * as ProviderCommitBatch from "../storage/ProviderCommitBatch.ts";
 import * as ProviderEventIngestor from "./ProviderEventIngestor.ts";

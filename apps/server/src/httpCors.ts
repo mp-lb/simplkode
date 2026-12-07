@@ -1,4 +1,4 @@
-import { ORCHESTRATION_PROTOCOL_HEADER } from "@mp-lb/simplcode-contracts";
+import { ORCHESTRATION_PROTOCOL_HEADER } from "@mp-lb/simplkode-contracts";
 
 export const browserApiCorsAllowedMethods = ["GET", "POST", "OPTIONS"] as const;
 export const browserApiCorsAllowedHeaders = [
@@ -10,7 +10,7 @@ export const browserApiCorsAllowedHeaders = [
   ORCHESTRATION_PROTOCOL_HEADER,
 ] as const;
 
-export const DESKTOP_RENDERER_ORIGINS = ["simplcode://app", "simplcode-dev://app"] as const;
+export const DESKTOP_RENDERER_ORIGINS = ["simplkode://app", "simplkode-dev://app"] as const;
 
 /** MCP refuses every browser Origin with 403, so the browser CORS layer must not answer for it. */
 export const MCP_HTTP_PATH = "/mcp";

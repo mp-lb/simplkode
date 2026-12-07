@@ -11,11 +11,11 @@ let bridge: DesktopBridge | undefined
 export const getBrowserDevBridge = (): DesktopBridge | undefined => {
   if (!import.meta.env.DEV) return undefined
 
-  const httpBaseUrl = import.meta.env.VITE_SIMPLCODE_SERVER_URL as
+  const httpBaseUrl = import.meta.env.VITE_SIMPLKODE_SERVER_URL as
     | string
     | undefined
 
-  const devAuthToken = import.meta.env.VITE_SIMPLCODE_DEV_AUTH_TOKEN as
+  const devAuthToken = import.meta.env.VITE_SIMPLKODE_DEV_AUTH_TOKEN as
     | string
     | undefined
 

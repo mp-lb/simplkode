@@ -1,4 +1,4 @@
-/** IPC channels behind the preload's `simplcode.titleBar`. */
+/** IPC channels behind the preload's `simplkode.titleBar`. */
 export const titleBarChannels = {
-  setColors: "simplcode:title-bar:set-colors",
+  setColors: "simplkode:title-bar:set-colors",
 } as const;

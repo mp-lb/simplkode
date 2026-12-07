@@ -3,7 +3,7 @@ import {
   type SessionId,
   type Transcript,
   type TranscriptEvent,
-} from "@mp-lb/simplcode-sessions"
+} from "@mp-lb/simplkode-sessions"
 import { useMemo } from "react"
 import { useLiveStream } from "../../server/useLiveStream"
 import { useSessionsConnection } from "../../server/useSessionsConnection"

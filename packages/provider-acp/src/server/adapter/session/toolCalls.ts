@@ -1,8 +1,8 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
-import type { TurnItem } from "@mp-lb/simplcode-contracts";
-import { mcpToolPresentation } from "@mp-lb/simplcode-provider-core/server/mcpToolPresentation";
+import type { TurnItem } from "@mp-lb/simplkode-contracts";
+import { mcpToolPresentation } from "@mp-lb/simplkode-provider-core/server/mcpToolPresentation";
 import {
   type AcpToolCallState,
   extractMcpToolCallIdentity,

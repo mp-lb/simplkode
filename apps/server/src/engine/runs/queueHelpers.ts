@@ -3,13 +3,13 @@ import {
   latestExecutedRun,
   latestRootProviderFailure,
   usageLimitBlockedRun,
-} from "@mp-lb/simplcode-shared/engineThreadError";
+} from "@mp-lb/simplkode-shared/engineThreadError";
 import type {
   ModelSelection,
   ConversationMessage,
   Run,
   ThreadProjection,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { isBufferedProviderNotification } from "../subagents/NotificationMailbox.ts";
 import { queuedRunsInDeliveryOrder } from "./QueuedRunOrder.ts";
 

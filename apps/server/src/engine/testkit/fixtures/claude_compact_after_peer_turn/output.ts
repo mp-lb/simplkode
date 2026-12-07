@@ -1,5 +1,5 @@
 import { assert } from "@effect/vitest";
-import type { ThreadProjection, ProviderReplayTranscript } from "@mp-lb/simplcode-contracts";
+import type { ThreadProjection, ProviderReplayTranscript } from "@mp-lb/simplkode-contracts";
 
 import type { OrchestratorScenarioResult } from "../../OrchestratorScenario.ts";
 import { assertSemanticProjectionIntegrity, projectionFor } from "../shared.ts";

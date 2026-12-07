@@ -3,22 +3,22 @@
 // types, token usage, prompt admission, the protocol log, permissions, tools, threads, errors),
 // adapterContext.ts what every session shares, and adapter/session/ the factories openSession
 // chains to build one session, each from what the earlier ones made.
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 import * as Effect from "effect/Effect";
-import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
-import * as McpProviderSessions from "@mp-lb/simplcode-provider-core/server/McpProviderSessions";
-import * as ProviderEventLoggers from "@mp-lb/simplcode-provider-core/server/ProviderEventLoggers";
+import * as ProviderHost from "@mp-lb/simplkode-provider-core/server/ProviderHost";
+import * as McpProviderSessions from "@mp-lb/simplkode-provider-core/server/McpProviderSessions";
+import * as ProviderEventLoggers from "@mp-lb/simplkode-provider-core/server/ProviderEventLoggers";
 import * as OpenCodeRuntime from "./OpenCodeRuntime.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import { OpenCodeSettings } from "../settings.ts";
 import {
   mergeProviderInstanceEnvironment,
-} from "@mp-lb/simplcode-provider-core/server/instanceEnvironment";
+} from "@mp-lb/simplkode-provider-core/server/instanceEnvironment";
 import {
   turnScopedSelectionTransition,
-} from "@mp-lb/simplcode-provider-core/server/selectionTransition";
-import type { ProviderDriverCreateInput } from "@mp-lb/simplcode-provider-core/server/driver";
+} from "@mp-lb/simplkode-provider-core/server/selectionTransition";
+import type { ProviderDriverCreateInput } from "@mp-lb/simplkode-provider-core/server/driver";
 import type { OpenCodeAdapterOptions } from "./adapter/options.ts";
 import { OPENCODE_PROVIDER } from "./adapter/constants.ts";
 import { OpenCodeProviderCapabilities } from "./adapter/capabilities.ts";

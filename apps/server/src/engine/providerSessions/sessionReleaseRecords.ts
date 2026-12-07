@@ -7,7 +7,7 @@ import * as FiberSet from "effect/FiberSet";
 import * as Ref from "effect/Ref";
 import * as Schedule from "effect/Schedule";
 import type * as EffectOutbox from "../effects/EffectOutbox.ts";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import {
   CommandId,
   isWorkActive,
@@ -20,7 +20,7 @@ import {
   type ProviderSessionId,
   type RunId,
   type ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import {
   awaitingProviderThreadId,
   cancelledRosterTaskWork,
@@ -31,7 +31,7 @@ import {
 import {
   endOrphanedNativeSubagent,
   endRunlessRootTurns,
-} from "@mp-lb/simplcode-provider-core/server/subagentProjection";
+} from "@mp-lb/simplkode-provider-core/server/subagentProjection";
 import {
   type LiveSessionEntry,
   type ProviderSessionReleaseReason,

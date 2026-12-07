@@ -1,4 +1,4 @@
-import type { Draft } from "@mp-lb/simplcode-app"
+import type { Draft } from "@mp-lb/simplkode-app"
 import { CalendarClock } from "lucide-react"
 import { formatWake } from "../sidebar/formatWake"
 import { describeSchedule } from "./describeSchedule"

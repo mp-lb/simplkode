@@ -1,4 +1,4 @@
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -10,11 +10,11 @@ import {
   readWorkflowAgentTranscript,
 } from "../workflowAgentTranscript.ts";
 import type { SDKAssistantMessage } from "@anthropic-ai/claude-agent-sdk";
-import type { ExecutionNode, ThreadId } from "@mp-lb/simplcode-contracts";
-import { mcpToolPresentation } from "@mp-lb/simplcode-provider-core/server/mcpToolPresentation";
+import type { ExecutionNode, ThreadId } from "@mp-lb/simplkode-contracts";
+import { mcpToolPresentation } from "@mp-lb/simplkode-provider-core/server/mcpToolPresentation";
 import {
   makeSubagentConversationArtifacts,
-} from "@mp-lb/simplcode-provider-core/server/subagentProjection";
+} from "@mp-lb/simplkode-provider-core/server/subagentProjection";
 import { CLAUDE_PROVIDER, WORKFLOW_MEMBER_TRANSCRIPT_FLUSH_MS } from "../constants.ts";
 import type { ActiveClaudeSubagent, ActiveClaudeTurnContext } from "../sessionState.ts";
 import {

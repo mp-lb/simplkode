@@ -10,8 +10,8 @@ export const DesktopBackendBootstrap = Schema.Struct({
   noBrowser: Schema.Boolean,
   port: PortSchema,
   // Omit in WSL to use the Linux home instead of the mapped Windows directory.
-  simplcodeHome: Schema.optional(Schema.String),
-  // Simplcode: where chats and the engine's database live. Defaults to the server's state folder.
+  simplkodeHome: Schema.optional(Schema.String),
+  // simplkode: where chats and the engine's database live. Defaults to the server's state folder.
   dataDir: Schema.optional(Schema.String),
   desktopBootstrapToken: Schema.String,
   // Absent means the backend must hydrate PATH, as WSL and older desktops require.

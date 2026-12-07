@@ -1,18 +1,18 @@
 import type { ThreadRunSummary } from "~/client-runtime/state/models";
-import type { RuntimeRequestId } from "@mp-lb/simplcode-contracts";
+import type { RuntimeRequestId } from "@mp-lb/simplkode-contracts";
 import {
   type RunAttemptId,
   type RunId,
   type ThreadId,
   type TurnItem as OrchestrationV2TurnItem,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { createContext } from "react";
 import type { PendingApproval } from "../../session-logic";
 import { type MessagesTimelineRow } from "./MessagesTimeline.logic";
 import { type TimestampFormat } from "../../timestampFormat";
 import type { SecretRequestAnswer } from "./SecretRequestCard";
 
-// Modified from T3 Code: what Simplcode's feed has. Environments, diffs, side
+// Modified from T3 Code: what simplkode's feed has. Environments, diffs, side
 // threads, worktrees, citations, forks, reverting, artifact templates, HTML
 // renders, MCP apps, find, guest views, terminals, image previews and the
 // virtualized list's scroll anchors are cut; replies go to the session's

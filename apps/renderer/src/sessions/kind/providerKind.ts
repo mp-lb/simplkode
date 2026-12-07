@@ -1,4 +1,4 @@
-import type { Provider, ProviderId } from "@mp-lb/simplcode-sessions"
+import type { Provider, ProviderId } from "@mp-lb/simplkode-sessions"
 
 /** Whether a provider runs agents or quick chats; an agent while it's unknown. */
 export function providerKind(

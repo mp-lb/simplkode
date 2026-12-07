@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
-import type { DraftContent } from "@mp-lb/simplcode-app";
-import * as NodeSqliteClient from "@mp-lb/simplcode-shared/nodeSqliteClient";
-import type { SessionId } from "@mp-lb/simplcode-sessions";
+import type { DraftContent } from "@mp-lb/simplkode-app";
+import * as NodeSqliteClient from "@mp-lb/simplkode-shared/nodeSqliteClient";
+import type { SessionId } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 

@@ -1,5 +1,5 @@
-import type { Draft, SessionLabels } from "@mp-lb/simplcode-app"
-import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
+import type { Draft, SessionLabels } from "@mp-lb/simplkode-app"
+import type { Session, SessionId } from "@mp-lb/simplkode-sessions"
 import {
   cleanup,
   fireEvent,

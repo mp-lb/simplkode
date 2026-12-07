@@ -24,8 +24,8 @@ export const AppSettings = Schema.Struct({
   ),
   /**
    * The folder the app keeps worktrees in, as `<folder>/<repo slug>/<name>`.
-   * It defaults to `worktrees` in the app's data folder (`~/Documents/Simplcode`,
-   * or `Simplcode Dev` for a dev build); the server fills that in.
+   * It defaults to `worktrees` in the app's data folder (`~/Documents/simplkode`,
+   * or `simplkode dev` for a dev build); the server fills that in.
    */
   worktreesFolder: Schema.NonEmptyString,
   /**

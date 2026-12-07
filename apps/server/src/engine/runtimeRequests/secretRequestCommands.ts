@@ -5,7 +5,7 @@ import type {
   DomainEvent,
   InternalCommand,
   TurnItem,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import {
   OrchestratorDispatchError,
   OrchestratorProjectionError,

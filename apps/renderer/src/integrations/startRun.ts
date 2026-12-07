@@ -1,4 +1,4 @@
-import type { IntegrationOffer } from "@mp-lb/simplcode-app"
+import type { IntegrationOffer } from "@mp-lb/simplkode-app"
 import type { IntegrationRun } from "./IntegrationRun"
 
 /** A run of `offer` that's just been asked for. */

@@ -1,8 +1,8 @@
-import { RequestId, SessionId } from "@mp-lb/simplcode-sessions";
+import { RequestId, SessionId } from "@mp-lb/simplkode-sessions";
 import {
   SecretRequestError,
   type SecretRequestAnswerInput,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vite-plus/test";
 import type { SessionsDeps } from "../SessionsDeps.ts";

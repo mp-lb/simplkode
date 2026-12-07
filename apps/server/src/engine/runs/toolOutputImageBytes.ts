@@ -1,9 +1,9 @@
-import type { TurnItem } from "@mp-lb/simplcode-contracts";
+import type { TurnItem } from "@mp-lb/simplkode-contracts";
 import {
   MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH,
   readToolOutputImage,
   toolOutputImageBlocks,
-} from "@mp-lb/simplcode-shared/toolOutput";
+} from "@mp-lb/simplkode-shared/toolOutput";
 
 const IMAGE_MIME_KEYS = ["mimeType", "mime_type", "media_type", "type"] as const;
 const IMAGE_BODY_KEYS = new Set(["data", "blob", "base64"]);

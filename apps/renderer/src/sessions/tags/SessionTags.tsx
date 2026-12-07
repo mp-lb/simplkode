@@ -1,4 +1,4 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { useSetAtom } from "jotai"
 import { useSessionLabels } from "../data/useSessionLabels"
 import { filterByTag } from "../sidebar/tagFilter"

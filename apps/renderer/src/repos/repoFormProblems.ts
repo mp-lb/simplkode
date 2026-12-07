@@ -3,7 +3,7 @@ import {
   type RepoId,
   repoTypeTraits,
   tagPattern,
-} from "@mp-lb/simplcode-app"
+} from "@mp-lb/simplkode-app"
 import type { RepoFormValues } from "./RepoFormValues"
 
 export type RepoFormProblems = Partial<Record<keyof RepoFormValues, string>>

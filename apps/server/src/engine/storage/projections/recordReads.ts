@@ -4,7 +4,7 @@ import {
   type ConversationMessage,
   type RunId,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import {
   ProjectionStoreReadError,
   ProjectionStoreThreadNotFoundError,

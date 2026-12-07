@@ -1,4 +1,4 @@
-// Simplcode dev tool (not from T3 Code).
+// simplkode dev tool (not from T3 Code).
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { mkdtempSync } from "node:fs";
@@ -9,7 +9,7 @@ import {
   AuthAccessTokenType,
   AuthEnvironmentBootstrapTokenType,
   AuthTokenExchangeGrantType,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 /**
  * Starts the server the way the desktop app does, in a fresh home (or the
@@ -19,11 +19,11 @@ import {
 export async function startDevServer(port = 3795, existingHome?: string) {
   const httpBaseUrl = `http://127.0.0.1:${port}`;
   const token = randomBytes(32).toString("hex");
-  const home = existingHome ?? mkdtempSync(join(tmpdir(), "simplcode-smoke-"));
+  const home = existingHome ?? mkdtempSync(join(tmpdir(), "simplkode-smoke-"));
   const server = spawn(
     process.execPath,
     [
-      join(import.meta.dirname, "../../src/simplcode/main.ts"),
+      join(import.meta.dirname, "../../src/simplkode/main.ts"),
       "--bootstrap-fd",
       "3",
     ],
@@ -41,7 +41,7 @@ export async function startDevServer(port = 3795, existingHome?: string) {
       mode: "desktop",
       noBrowser: true,
       port,
-      simplcodeHome: home,
+      simplkodeHome: home,
       desktopBootstrapToken: token,
       shellEnvironmentPrepared: true,
     })}\n`,
@@ -59,7 +59,7 @@ export async function startDevServer(port = 3795, existingHome?: string) {
     if (server.exitCode !== null)
       throw new Error(`The server exited (code ${server.exitCode}).`);
     try {
-      if ((await fetch(`${httpBaseUrl}/.well-known/simplcode/environment`)).ok)
+      if ((await fetch(`${httpBaseUrl}/.well-known/simplkode/environment`)).ok)
         break;
     } catch {}
     await new Promise((resolve) => setTimeout(resolve, 500));

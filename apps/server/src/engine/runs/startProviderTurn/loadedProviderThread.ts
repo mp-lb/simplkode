@@ -1,4 +1,4 @@
-import type { ContextHandoff, ProviderThread, TurnItem } from "@mp-lb/simplcode-contracts";
+import type { ContextHandoff, ProviderThread, TurnItem } from "@mp-lb/simplkode-contracts";
 import type { HandoffContext } from "./handoffContextForThread.ts";
 import type { RetryHandoff } from "./prepareRetryHandoff.ts";
 

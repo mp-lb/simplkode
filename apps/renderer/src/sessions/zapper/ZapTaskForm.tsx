@@ -1,4 +1,4 @@
-import type { ZapperTask } from "@mp-lb/simplcode-app"
+import type { ZapperTask } from "@mp-lb/simplkode-app"
 import { useState, type FormEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"

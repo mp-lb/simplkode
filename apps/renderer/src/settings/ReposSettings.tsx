@@ -1,4 +1,4 @@
-import { DEFAULT_REPOS_FOLDER } from "@mp-lb/simplcode-app"
+import { DEFAULT_REPOS_FOLDER } from "@mp-lb/simplkode-app"
 import { FolderSetting } from "./FolderSetting"
 
 export function ReposSettings() {
@@ -13,8 +13,8 @@ export function ReposSettings() {
       <FolderSetting
         setting="worktreesFolder"
         label="Worktrees folder"
-        description="Where Simplcode keeps worktrees, as <folder>/<repo>/<name>."
-        placeholder="~/Documents/Simplcode/worktrees"
+        description="Where simplkode keeps worktrees, as <folder>/<repo>/<name>."
+        placeholder="~/Documents/simplkode/worktrees"
       />
     </div>
   )

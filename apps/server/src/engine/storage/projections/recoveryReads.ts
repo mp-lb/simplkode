@@ -1,7 +1,7 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
-import { RunId, ThreadId } from "@mp-lb/simplcode-contracts";
-import { threadErrorSummary } from "@mp-lb/simplcode-shared/engineThreadError";
+import { RunId, ThreadId } from "@mp-lb/simplkode-contracts";
+import { threadErrorSummary } from "@mp-lb/simplkode-shared/engineThreadError";
 import {
   isProjectionStoreThreadNotFoundError,
   ProjectionStoreReadError,

@@ -1,12 +1,12 @@
-import type { ClaudeSettings, ProviderInstanceEnvironment } from "@mp-lb/simplcode-contracts";
+import type { ClaudeSettings, ProviderInstanceEnvironment } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
-import { mergeProviderInstanceEnvironment } from "@mp-lb/simplcode-provider-core/server/instanceEnvironment";
-import { expandHomePath } from "@mp-lb/simplcode-provider-core/server/pathExpansion";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+import { mergeProviderInstanceEnvironment } from "@mp-lb/simplkode-provider-core/server/instanceEnvironment";
+import { expandHomePath } from "@mp-lb/simplkode-provider-core/server/pathExpansion";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 
 import { readClaudeSettingsEnv } from "./skills.ts";
 
@@ -45,7 +45,7 @@ export const makeClaudeEnvironment = Effect.fn("makeClaudeEnvironment")(function
   };
 });
 
-// A Claude Code session that launched Simplcode exports these. A claude spawned with them acts as part of
+// A Claude Code session that launched simplkode exports these. A claude spawned with them acts as part of
 // that session: its session id, messaging socket and token, and effort.
 const CLAUDE_HOST_SESSION_VARIABLES = [
   "CLAUDECODE",
@@ -63,8 +63,8 @@ const CLAUDE_HOST_SESSION_VARIABLES = [
 ];
 
 /**
- * Base env for the Claude processes Simplcode runs, before `makeClaudeEnvironment`.
- * Claude Code reads its entrypoint from the process env, not its settings `env`, so Simplcode applies that override itself.
+ * Base env for the Claude processes simplkode runs, before `makeClaudeEnvironment`.
+ * Claude Code reads its entrypoint from the process env, not its settings `env`, so simplkode applies that override itself.
  */
 export const mergeClaudeProcessEnvironment = Effect.fn("mergeClaudeProcessEnvironment")(function* (
   config: Pick<ClaudeSettings, "homePath">,
@@ -73,11 +73,11 @@ export const mergeClaudeProcessEnvironment = Effect.fn("mergeClaudeProcessEnviro
 ) {
   const baseEnvironment: NodeJS.ProcessEnv = {
     ...hostEnvironment,
-    CLAUDE_CODE_ENTRYPOINT: "simplcode",
+    CLAUDE_CODE_ENTRYPOINT: "simplkode",
   };
   for (const name of CLAUDE_HOST_SESSION_VARIABLES) delete baseEnvironment[name];
   // The desktop runs the server as Node through Electron. Commands Claude runs inherit its env, so
-  // an Electron app they start (Simplcode itself, VS Code) would run as Node and exit.
+  // an Electron app they start (simplkode itself, VS Code) would run as Node and exit.
   delete baseEnvironment.ELECTRON_RUN_AS_NODE;
   const environment = yield* mergeProviderInstanceEnvironment(instanceEnvironment, baseEnvironment);
   const settingsEntrypoint = (yield* readClaudeSettingsEnv(config, undefined, environment))

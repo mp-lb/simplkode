@@ -73,13 +73,13 @@ importers:
 
   apps/cli:
     dependencies:
-      '@mp-lb/simplcode-app':
+      '@mp-lb/simplkode-app':
         specifier: workspace:*
         version: link:../../packages/app
-      '@mp-lb/simplcode-contracts':
+      '@mp-lb/simplkode-contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@mp-lb/simplcode-sessions':
+      '@mp-lb/simplkode-sessions':
         specifier: workspace:*
         version: link:../../packages/sessions
       effect:
@@ -101,16 +101,16 @@ importers:
       '@mp-lb/electron-kit':
         specifier: 0.1.11
         version: 0.1.11(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@20.19.39)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
-      '@mp-lb/simplcode-account':
+      '@mp-lb/simplkode-account':
         specifier: workspace:*
         version: link:../../packages/account
-      '@mp-lb/simplcode-core':
+      '@mp-lb/simplkode-core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@mp-lb/simplcode-remote-bridge':
+      '@mp-lb/simplkode-remote-bridge':
         specifier: workspace:*
         version: link:../../packages/remote-bridge
-      '@mp-lb/simplcode-remote-protocol':
+      '@mp-lb/simplkode-remote-protocol':
         specifier: workspace:*
         version: link:../../packages/remote-protocol
       effect:
@@ -123,13 +123,13 @@ importers:
         specifier: 1.5.4
         version: 1.5.4
     devDependencies:
-      '@mp-lb/simplcode-remote-relay':
+      '@mp-lb/simplkode-remote-relay':
         specifier: workspace:*
         version: link:../../packages/remote-relay
-      '@mp-lb/simplcode-renderer':
+      '@mp-lb/simplkode-renderer':
         specifier: workspace:*
         version: link:../renderer
-      '@mp-lb/simplcode-server':
+      '@mp-lb/simplkode-server':
         specifier: workspace:*
         version: link:../server
       '@types/node':
@@ -238,25 +238,25 @@ importers:
       '@mp-lb/electron-kit':
         specifier: 0.1.11
         version: 0.1.11(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@24.19.3)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
-      '@mp-lb/simplcode-account':
+      '@mp-lb/simplkode-account':
         specifier: workspace:*
         version: link:../../packages/account
-      '@mp-lb/simplcode-app':
+      '@mp-lb/simplkode-app':
         specifier: workspace:*
         version: link:../../packages/app
-      '@mp-lb/simplcode-contracts':
+      '@mp-lb/simplkode-contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@mp-lb/simplcode-core':
+      '@mp-lb/simplkode-core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@mp-lb/simplcode-remote-protocol':
+      '@mp-lb/simplkode-remote-protocol':
         specifier: workspace:*
         version: link:../../packages/remote-protocol
-      '@mp-lb/simplcode-sessions':
+      '@mp-lb/simplkode-sessions':
         specifier: workspace:*
         version: link:../../packages/sessions
-      '@mp-lb/simplcode-shared':
+      '@mp-lb/simplkode-shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@tailwindcss/vite':
@@ -368,55 +368,55 @@ importers:
       '@effect/platform-node-shared':
         specifier: 4.1.5
         version: 4.1.5(patch_hash=06952843c6f431ca83c78762fd18d23cda76883801049ee311feced2438ecf14)(effect@4.1.5(patch_hash=14a7acd734809d8dddbf2c19c4ec01fdd2ffae60a612de42b5ed29860216052a))
-      '@mp-lb/simplcode-app':
+      '@mp-lb/simplkode-app':
         specifier: workspace:*
         version: link:../../packages/app
-      '@mp-lb/simplcode-contracts':
+      '@mp-lb/simplkode-contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@mp-lb/simplcode-effect-acp':
+      '@mp-lb/simplkode-effect-acp':
         specifier: workspace:*
         version: link:../../packages/effect-acp
-      '@mp-lb/simplcode-git':
+      '@mp-lb/simplkode-git':
         specifier: workspace:*
         version: link:../../packages/git
-      '@mp-lb/simplcode-integration-core':
+      '@mp-lb/simplkode-integration-core':
         specifier: workspace:*
         version: link:../../packages/integration-core
-      '@mp-lb/simplcode-provider-acp':
+      '@mp-lb/simplkode-provider-acp':
         specifier: workspace:*
         version: link:../../packages/provider-acp
-      '@mp-lb/simplcode-provider-antigravity':
+      '@mp-lb/simplkode-provider-antigravity':
         specifier: workspace:*
         version: link:../../packages/provider-antigravity
-      '@mp-lb/simplcode-provider-claude':
+      '@mp-lb/simplkode-provider-claude':
         specifier: workspace:*
         version: link:../../packages/provider-claude
-      '@mp-lb/simplcode-provider-core':
+      '@mp-lb/simplkode-provider-core':
         specifier: workspace:*
         version: link:../../packages/provider-core
-      '@mp-lb/simplcode-provider-opencode':
+      '@mp-lb/simplkode-provider-opencode':
         specifier: workspace:*
         version: link:../../packages/provider-opencode
-      '@mp-lb/simplcode-provider-quickchat':
+      '@mp-lb/simplkode-provider-quickchat':
         specifier: workspace:*
         version: link:../../packages/provider-quickchat
-      '@mp-lb/simplcode-repo-core':
+      '@mp-lb/simplkode-repo-core':
         specifier: workspace:*
         version: link:../../packages/repo-core
-      '@mp-lb/simplcode-repo-github':
+      '@mp-lb/simplkode-repo-github':
         specifier: workspace:*
         version: link:../../packages/repo-github
-      '@mp-lb/simplcode-secret-provider-core':
+      '@mp-lb/simplkode-secret-provider-core':
         specifier: workspace:*
         version: link:../../packages/secret-provider-core
-      '@mp-lb/simplcode-sessions':
+      '@mp-lb/simplkode-sessions':
         specifier: workspace:*
         version: link:../../packages/sessions
-      '@mp-lb/simplcode-shared':
+      '@mp-lb/simplkode-shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@mp-lb/simplcode-system':
+      '@mp-lb/simplkode-system':
         specifier: workspace:*
         version: link:../../packages/system
       '@mp-lb/zapper-sdk':
@@ -447,16 +447,16 @@ importers:
       '@effect/vitest':
         specifier: 4.1.5
         version: 4.1.5(effect@4.1.5(patch_hash=14a7acd734809d8dddbf2c19c4ec01fdd2ffae60a612de42b5ed29860216052a))(vitest@5.1.1(@types/node@24.12.4)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.3.8(@types/node@24.12.4)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.0)))
-      '@mp-lb/simplcode-provider-testing':
+      '@mp-lb/simplkode-provider-testing':
         specifier: workspace:*
         version: link:../../packages/provider-testing
-      '@mp-lb/simplcode-remote-bridge':
+      '@mp-lb/simplkode-remote-bridge':
         specifier: workspace:*
         version: link:../../packages/remote-bridge
-      '@mp-lb/simplcode-remote-protocol':
+      '@mp-lb/simplkode-remote-protocol':
         specifier: workspace:*
         version: link:../../packages/remote-protocol
-      '@mp-lb/simplcode-remote-relay':
+      '@mp-lb/simplkode-remote-relay':
         specifier: workspace:*
         version: link:../../packages/remote-relay
       '@types/node':
@@ -484,7 +484,7 @@ importers:
 
   packages/app:
     dependencies:
-      '@mp-lb/simplcode-sessions':
+      '@mp-lb/simplkode-sessions':
         specifier: workspace:*
         version: link:../sessions
       effect:
@@ -531,7 +531,7 @@ importers:
 
   packages/git:
     dependencies:
-      '@mp-lb/simplcode-system':
+      '@mp-lb/simplkode-system':
         specifier: workspace:*
         version: link:../system
       effect:
@@ -547,10 +547,10 @@ importers:
 
   packages/integration-core:
     dependencies:
-      '@mp-lb/simplcode-app':
+      '@mp-lb/simplkode-app':
         specifier: workspace:*
         version: link:../app
-      '@mp-lb/simplcode-system':
+      '@mp-lb/simplkode-system':
         specifier: workspace:*
         version: link:../system
       effect:
@@ -566,16 +566,16 @@ importers:
 
   packages/provider-acp:
     dependencies:
-      '@mp-lb/simplcode-contracts':
+      '@mp-lb/simplkode-contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@mp-lb/simplcode-effect-acp':
+      '@mp-lb/simplkode-effect-acp':
         specifier: workspace:*
         version: link:../effect-acp
-      '@mp-lb/simplcode-provider-core':
+      '@mp-lb/simplkode-provider-core':
         specifier: workspace:*
         version: link:../provider-core
-      '@mp-lb/simplcode-shared':
+      '@mp-lb/simplkode-shared':
         specifier: workspace:*
         version: link:../shared
       diff:
@@ -600,22 +600,22 @@ importers:
 
   packages/provider-antigravity:
     dependencies:
-      '@mp-lb/simplcode-contracts':
+      '@mp-lb/simplkode-contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@mp-lb/simplcode-effect-acp':
+      '@mp-lb/simplkode-effect-acp':
         specifier: workspace:*
         version: link:../effect-acp
-      '@mp-lb/simplcode-integration-core':
+      '@mp-lb/simplkode-integration-core':
         specifier: workspace:*
         version: link:../integration-core
-      '@mp-lb/simplcode-provider-acp':
+      '@mp-lb/simplkode-provider-acp':
         specifier: workspace:*
         version: link:../provider-acp
-      '@mp-lb/simplcode-provider-core':
+      '@mp-lb/simplkode-provider-core':
         specifier: workspace:*
         version: link:../provider-core
-      '@mp-lb/simplcode-shared':
+      '@mp-lb/simplkode-shared':
         specifier: workspace:*
         version: link:../shared
       diff:
@@ -655,19 +655,19 @@ importers:
       '@anthropic-ai/sdk':
         specifier: 0.93.0
         version: 0.93.0(zod@4.4.3)
-      '@mp-lb/simplcode-contracts':
+      '@mp-lb/simplkode-contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@mp-lb/simplcode-integration-core':
+      '@mp-lb/simplkode-integration-core':
         specifier: workspace:*
         version: link:../integration-core
-      '@mp-lb/simplcode-provider-core':
+      '@mp-lb/simplkode-provider-core':
         specifier: workspace:*
         version: link:../provider-core
-      '@mp-lb/simplcode-shared':
+      '@mp-lb/simplkode-shared':
         specifier: workspace:*
         version: link:../shared
-      '@mp-lb/simplcode-system':
+      '@mp-lb/simplkode-system':
         specifier: workspace:*
         version: link:../system
       diff:
@@ -698,10 +698,10 @@ importers:
       '@effect/platform-node-shared':
         specifier: 4.1.5
         version: 4.1.5(patch_hash=06952843c6f431ca83c78762fd18d23cda76883801049ee311feced2438ecf14)(effect@4.1.5(patch_hash=14a7acd734809d8dddbf2c19c4ec01fdd2ffae60a612de42b5ed29860216052a))
-      '@mp-lb/simplcode-contracts':
+      '@mp-lb/simplkode-contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@mp-lb/simplcode-shared':
+      '@mp-lb/simplkode-shared':
         specifier: workspace:*
         version: link:../shared
       effect:
@@ -723,19 +723,19 @@ importers:
 
   packages/provider-opencode:
     dependencies:
-      '@mp-lb/simplcode-contracts':
+      '@mp-lb/simplkode-contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@mp-lb/simplcode-integration-core':
+      '@mp-lb/simplkode-integration-core':
         specifier: workspace:*
         version: link:../integration-core
-      '@mp-lb/simplcode-provider-core':
+      '@mp-lb/simplkode-provider-core':
         specifier: workspace:*
         version: link:../provider-core
-      '@mp-lb/simplcode-shared':
+      '@mp-lb/simplkode-shared':
         specifier: workspace:*
         version: link:../shared
-      '@mp-lb/simplcode-system':
+      '@mp-lb/simplkode-system':
         specifier: workspace:*
         version: link:../system
       '@opencode-ai/sdk':
@@ -772,16 +772,16 @@ importers:
       '@anthropic-ai/sdk':
         specifier: 0.93.0
         version: 0.93.0(zod@4.4.3)
-      '@mp-lb/simplcode-app':
+      '@mp-lb/simplkode-app':
         specifier: workspace:*
         version: link:../app
-      '@mp-lb/simplcode-contracts':
+      '@mp-lb/simplkode-contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@mp-lb/simplcode-integration-core':
+      '@mp-lb/simplkode-integration-core':
         specifier: workspace:*
         version: link:../integration-core
-      '@mp-lb/simplcode-provider-core':
+      '@mp-lb/simplkode-provider-core':
         specifier: workspace:*
         version: link:../provider-core
       effect:
@@ -800,10 +800,10 @@ importers:
 
   packages/provider-testing:
     dependencies:
-      '@mp-lb/simplcode-contracts':
+      '@mp-lb/simplkode-contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@mp-lb/simplcode-shared':
+      '@mp-lb/simplkode-shared':
         specifier: workspace:*
         version: link:../shared
       effect:
@@ -822,17 +822,17 @@ importers:
 
   packages/remote-bridge:
     dependencies:
-      '@mp-lb/simplcode-remote-protocol':
+      '@mp-lb/simplkode-remote-protocol':
         specifier: workspace:*
         version: link:../remote-protocol
-      '@mp-lb/simplcode-sessions':
+      '@mp-lb/simplkode-sessions':
         specifier: workspace:*
         version: link:../sessions
       effect:
         specifier: 4.1.5
         version: 4.1.5(patch_hash=14a7acd734809d8dddbf2c19c4ec01fdd2ffae60a612de42b5ed29860216052a)
     devDependencies:
-      '@mp-lb/simplcode-remote-relay':
+      '@mp-lb/simplkode-remote-relay':
         specifier: workspace:*
         version: link:../remote-relay
       '@types/node':
@@ -863,10 +863,10 @@ importers:
 
   packages/remote-relay:
     dependencies:
-      '@mp-lb/simplcode-account':
+      '@mp-lb/simplkode-account':
         specifier: workspace:*
         version: link:../account
-      '@mp-lb/simplcode-remote-protocol':
+      '@mp-lb/simplkode-remote-protocol':
         specifier: workspace:*
         version: link:../remote-protocol
       jose:
@@ -888,7 +888,7 @@ importers:
 
   packages/repo-core:
     dependencies:
-      '@mp-lb/simplcode-app':
+      '@mp-lb/simplkode-app':
         specifier: workspace:*
         version: link:../app
       effect:
@@ -897,10 +897,10 @@ importers:
 
   packages/repo-github:
     dependencies:
-      '@mp-lb/simplcode-git':
+      '@mp-lb/simplkode-git':
         specifier: workspace:*
         version: link:../git
-      '@mp-lb/simplcode-repo-core':
+      '@mp-lb/simplkode-repo-core':
         specifier: workspace:*
         version: link:../repo-core
       effect:
@@ -922,7 +922,7 @@ importers:
 
   packages/secret-provider-core:
     dependencies:
-      '@mp-lb/simplcode-contracts':
+      '@mp-lb/simplkode-contracts':
         specifier: workspace:*
         version: link:../contracts
       effect:
@@ -938,7 +938,7 @@ importers:
 
   packages/sessions:
     dependencies:
-      '@mp-lb/simplcode-contracts':
+      '@mp-lb/simplkode-contracts':
         specifier: workspace:*
         version: link:../contracts
       effect:
@@ -951,7 +951,7 @@ importers:
 
   packages/shared:
     dependencies:
-      '@mp-lb/simplcode-contracts':
+      '@mp-lb/simplkode-contracts':
         specifier: workspace:*
         version: link:../contracts
       effect:

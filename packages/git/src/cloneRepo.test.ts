@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { cloneRepo } from "./cloneRepo.ts";
 
 const temp = () =>
-  realpathSync(mkdtempSync(join(tmpdir(), "simplcode-clone-")));
+  realpathSync(mkdtempSync(join(tmpdir(), "simplkode-clone-")));
 
 const source = () => {
   const path = temp();

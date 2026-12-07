@@ -1,4 +1,4 @@
-import type { RunId } from "@mp-lb/simplcode-contracts"
+import type { RunId } from "@mp-lb/simplkode-contracts"
 import type { ThreadRunSummary } from "../client-runtime/state/models"
 
 /** What T3's chat view tells its timeline about the session's runs. */

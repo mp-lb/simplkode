@@ -1,4 +1,4 @@
-import type { GitRepoStatus } from "@mp-lb/simplcode-app"
+import type { GitRepoStatus } from "@mp-lb/simplkode-app"
 import { cn } from "@/lib/utils"
 
 const tones = {

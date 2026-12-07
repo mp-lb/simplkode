@@ -1,4 +1,4 @@
-import { SessionsRpcs } from "@mp-lb/simplcode-sessions";
+import { SessionsRpcs } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import { HttpRouter } from "effect/http";
 import * as Layer from "effect/Layer";

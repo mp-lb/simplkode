@@ -1,11 +1,11 @@
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
-import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
-import * as McpProviderSessions from "@mp-lb/simplcode-provider-core/server/McpProviderSessions";
+import * as ProviderHost from "@mp-lb/simplkode-provider-core/server/ProviderHost";
+import * as McpProviderSessions from "@mp-lb/simplkode-provider-core/server/McpProviderSessions";
 import * as OpenCodeRuntime from "../OpenCodeRuntime.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import * as ProviderContinuationRequests from "@mp-lb/simplcode-provider-core/server/ProviderContinuationRequests";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
+import * as ProviderContinuationRequests from "@mp-lb/simplkode-provider-core/server/ProviderContinuationRequests";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { OpenCodeAdapterOptions } from "./options.ts";
 
 /**

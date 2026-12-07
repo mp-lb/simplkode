@@ -7,7 +7,7 @@ import { sidebarWidth } from "./sidebarWidth"
  * in the renderer's localStorage, which Electron keeps in the app's data folder.
  */
 export const sidebarWidthAtom = atomWithStorage<number>(
-  "simplcode.sidebar.width",
+  "simplkode.sidebar.width",
   sidebarWidth.default,
   {
     getItem: (key) => {

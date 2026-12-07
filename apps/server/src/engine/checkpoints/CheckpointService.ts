@@ -1,4 +1,4 @@
-// Modified from T3 Code: Simplcode doesn't integrate with git, so no folder takes
+// Modified from T3 Code: simplkode doesn't integrate with git, so no folder takes
 // snapshots. Every checkpoint is recorded as missing, which is enough to rewind
 // the conversation; files are never captured or restored.
 import {
@@ -10,14 +10,14 @@ import {
   ProviderThreadId,
   RunId,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Context from "effect/Context";
 import type * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 
 const ROOT_CHECKPOINT_SCOPE_NAME = "root";
 
@@ -82,7 +82,7 @@ interface CheckpointServiceShape {
 export class CheckpointService extends Context.Service<
   CheckpointService,
   CheckpointServiceShape
->()("simplcode/engine/CheckpointService") {}
+>()("simplkode/engine/CheckpointService") {}
 
 function checkpointIdForScopeOrdinal(
   idAllocator: IdAllocator.IdAllocator["Service"],

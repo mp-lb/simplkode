@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import * as Semaphore from "effect/Semaphore";
 import type * as OpenCodeRuntime from "../../OpenCodeRuntime.ts";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { OpenCodeThreadState } from "../sessionState.ts";
 import { isOpenCodeNotFound } from "../errors.ts";
 import type { OpenCodeSessionConnection } from "./connection.ts";

@@ -52,7 +52,7 @@ vercel:
       projectName: arcnet.simplcode.phone
       root: apps/renderer
       framework: static
-      build: [pnpm, --filter, "@mp-lb/simplcode-renderer", phone:build]
+      build: [pnpm, --filter, "@mp-lb/simplkode-renderer", phone:build]
       output: apps/renderer/dist-phone
       outputConfig:
         version: 3

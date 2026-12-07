@@ -1,9 +1,9 @@
-import type { SlashCommand } from "@mp-lb/simplcode-sessions";
-import type { ServerProviderSlashCommand } from "@mp-lb/simplcode-contracts";
+import type { SlashCommand } from "@mp-lb/simplkode-sessions";
+import type { ServerProviderSlashCommand } from "@mp-lb/simplkode-contracts";
 
 /**
  * Translates provider slash commands for clients: omits `/plan` (which
- * Simplcode refuses) and deduplicates by name (case-insensitive).
+ * simplkode refuses) and deduplicates by name (case-insensitive).
  */
 export const toSlashCommands = (
   commands: ReadonlyArray<ServerProviderSlashCommand> | undefined,

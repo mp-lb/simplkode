@@ -1,7 +1,7 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
-import type { Run } from "@mp-lb/simplcode-contracts";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import type { Run } from "@mp-lb/simplkode-contracts";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import type { TurnStartContext } from "../turnStartContext.ts";
 import type { TurnStartRunControls } from "../turnStartRunControls.ts";
 import type { StartingRun } from "./turnStartState.ts";

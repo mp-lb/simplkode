@@ -1,4 +1,4 @@
-import type { FeedState } from "@mp-lb/simplcode-sessions"
+import type { FeedState } from "@mp-lb/simplkode-sessions"
 import type { ThreadStructure } from "../client-runtime/state/models"
 
 /**

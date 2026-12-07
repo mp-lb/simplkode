@@ -1,8 +1,8 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { AppSettings, Repo, SessionLabels } from "@mp-lb/simplcode-app";
-import type { SessionId } from "@mp-lb/simplcode-sessions";
+import type { AppSettings, Repo, SessionLabels } from "@mp-lb/simplkode-app";
+import type { SessionId } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import { afterEach, describe, expect, it } from "vitest";
@@ -17,7 +17,7 @@ afterEach(async () => {
 });
 
 const makeTempDir = async () => {
-  const folder = await mkdtemp(join(tmpdir(), "simplcode-zap-handler-"));
+  const folder = await mkdtemp(join(tmpdir(), "simplkode-zap-handler-"));
   folders.push(folder);
   return folder;
 };

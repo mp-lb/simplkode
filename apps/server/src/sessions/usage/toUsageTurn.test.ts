@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ProviderTurn } from "@mp-lb/simplcode-contracts";
+import type { ProviderTurn } from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 
 import { toUsageTurn } from "./toUsageTurn.ts";

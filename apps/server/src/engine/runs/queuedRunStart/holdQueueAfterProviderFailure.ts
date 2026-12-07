@@ -4,11 +4,11 @@ import {
   resolveProviderInstanceEnabled,
   type RunId,
   type ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import {
   latestExecutedRun,
   latestRootProviderFailure,
-} from "@mp-lb/simplcode-shared/engineThreadError";
+} from "@mp-lb/simplkode-shared/engineThreadError";
 import { isBufferedProviderNotification } from "../../subagents/NotificationMailbox.ts";
 import { queuedRunsInDeliveryOrder } from "../QueuedRunOrder.ts";
 import type { OrchestratorContext } from "../../commands/orchestratorContext.ts";

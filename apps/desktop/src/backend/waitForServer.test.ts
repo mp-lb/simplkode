@@ -16,7 +16,7 @@ describe("waitForServer", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://127.0.0.1:4321/.well-known/simplcode/environment",
+      "http://127.0.0.1:4321/.well-known/simplkode/environment",
       expect.objectContaining({ signal: undefined }),
     );
   });

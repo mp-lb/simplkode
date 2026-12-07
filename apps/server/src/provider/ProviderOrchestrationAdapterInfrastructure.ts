@@ -1,9 +1,9 @@
-// Modified from T3 Code: Simplcode ships no Cursor or Codex provider, so their runners are gone.
+// Modified from T3 Code: simplkode ships no Cursor or Codex provider, so their runners are gone.
 import * as Layer from "effect/Layer";
 
-import * as ClaudeAdapter from "@mp-lb/simplcode-provider-claude/server";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import * as ProviderContinuationRequests from "@mp-lb/simplcode-provider-core/server/ProviderContinuationRequests";
+import * as ClaudeAdapter from "@mp-lb/simplkode-provider-claude/server";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
+import * as ProviderContinuationRequests from "@mp-lb/simplkode-provider-core/server/ProviderContinuationRequests";
 
 export type ProviderOrchestrationAdapterInfrastructure =
   | ClaudeAdapter.ClaudeAgentSdkQueryRunner

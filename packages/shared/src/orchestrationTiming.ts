@@ -1,7 +1,7 @@
 import {
   isWorkActive as isOrchestrationV2WorkActive,
   type Subagent as OrchestrationV2Subagent,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 // Modified from T3 Code: the subagent timer only; the feed formats other
 // durations itself.

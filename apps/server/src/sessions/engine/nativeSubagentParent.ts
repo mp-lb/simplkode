@@ -2,7 +2,7 @@ import {
   isProviderNativeSubagentThread,
   type AppThread,
   type ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 /**
  * The parent of a harness's own subagent (a child thread its provider runs);

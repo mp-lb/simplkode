@@ -18,7 +18,7 @@ export const Integration = Schema.Struct({
   version: Schema.NullOr(Schema.String),
   /** Whether it's signed in; null when that isn't known yet, or it needs no sign-in. */
   signedIn: Schema.NullOr(Schema.Boolean),
-  /** Whether Simplcode can use it now, such as start chats with a provider. */
+  /** Whether simplkode can use it now, such as start chats with a provider. */
   ready: Schema.Boolean,
   /** What's wrong or missing, when it isn't ready. */
   message: Schema.NullOr(Schema.String),

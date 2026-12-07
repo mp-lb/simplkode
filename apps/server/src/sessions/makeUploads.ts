@@ -1,4 +1,4 @@
-import { ChatAttachment } from "@mp-lb/simplcode-contracts";
+import { ChatAttachment } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";

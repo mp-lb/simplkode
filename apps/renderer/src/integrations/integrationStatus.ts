@@ -1,4 +1,4 @@
-import type { Integration } from "@mp-lb/simplcode-app"
+import type { Integration } from "@mp-lb/simplkode-app"
 
 /** How an integration stands, in a word or two, and whether that's good. */
 export function integrationStatus(integration: Integration): {

@@ -1,4 +1,4 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import type { KickoffInput } from "./KickoffInput"
 
 export type JobStepStatus = "pending" | "running" | "done" | "failed"

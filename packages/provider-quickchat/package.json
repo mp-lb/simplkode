@@ -1,5 +1,5 @@
 {
-  "name": "@mp-lb/simplcode-provider-quickchat",
+  "name": "@mp-lb/simplkode-provider-quickchat",
   "private": true,
   "version": "0.0.1",
   "type": "module",
@@ -15,10 +15,10 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "0.93.0",
-    "@mp-lb/simplcode-app": "workspace:*",
-    "@mp-lb/simplcode-contracts": "workspace:*",
-    "@mp-lb/simplcode-integration-core": "workspace:*",
-    "@mp-lb/simplcode-provider-core": "workspace:*",
+    "@mp-lb/simplkode-app": "workspace:*",
+    "@mp-lb/simplkode-contracts": "workspace:*",
+    "@mp-lb/simplkode-integration-core": "workspace:*",
+    "@mp-lb/simplkode-provider-core": "workspace:*",
     "effect": "4.1.5"
   },
   "devDependencies": {

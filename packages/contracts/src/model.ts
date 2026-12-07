@@ -125,7 +125,7 @@ const PI_DRIVER_KIND = ProviderDriverKind.make("pi");
 const ACP_REGISTRY_DRIVER_KIND = ProviderDriverKind.make("acpRegistry");
 const OPENCODE_DRIVER_KIND = ProviderDriverKind.make("opencode");
 
-// Simplcode: Claude is the default provider.
+// simplkode: Claude is the default provider.
 const DEFAULT_MODEL = "claude-opus-5-5";
 export const DEFAULT_TEXT_GENERATION_MODEL = "claude-haiku-5-5";
 /** Keep the official Antigravity session's current model. Never send this ID to ACP. */
@@ -170,7 +170,7 @@ export const PROVIDER_DISPLAY_NAMES: Partial<Record<ProviderDriverKind, string>>
   [ACP_REGISTRY_DRIVER_KIND]: "ACP Registry",
   [PI_DRIVER_KIND]: "Pi",
   [OPENCODE_DRIVER_KIND]: "OpenCode",
-  // Simplcode's quick chat providers: model APIs used with the user's own key.
+  // simplkode's quick chat providers: model APIs used with the user's own key.
   [ProviderDriverKind.make("openai")]: "OpenAI",
   [ProviderDriverKind.make("anthropic")]: "Anthropic",
   [ProviderDriverKind.make("openrouter")]: "OpenRouter",

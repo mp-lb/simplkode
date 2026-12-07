@@ -8,7 +8,7 @@ import { createRemoteBridge } from "./remote/createRemoteBridge";
 import { readBuildInfoArgument } from "./devBuild/readBuildInfoArgument";
 import { titleBarChannels } from "./titleBarChannels";
 
-contextBridge.exposeInMainWorld("simplcode", {
+contextBridge.exposeInMainWorld("simplkode", {
   build: readBuildInfoArgument(process.argv),
   updater: createUpdaterBridge(ipcRenderer),
   server: createServerBridge(ipcRenderer),

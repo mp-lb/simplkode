@@ -6,7 +6,7 @@ import type {
   ExecutionNode,
   RuntimeRequest,
   TurnItem,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { PendingRequest, ThreadState } from "../sessionState.ts";
 import { ref } from "../fields.ts";
 import { ACTIVE_CHECK_TIMEOUT } from "../constants.ts";

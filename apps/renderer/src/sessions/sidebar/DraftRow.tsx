@@ -1,4 +1,4 @@
-import type { Draft } from "@mp-lb/simplcode-app"
+import type { Draft } from "@mp-lb/simplkode-app"
 import { Pencil, Trash2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {

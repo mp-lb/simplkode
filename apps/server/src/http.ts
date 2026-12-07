@@ -1,8 +1,8 @@
 import * as Mime from "effect/http/Mime";
 import {
   EnvironmentHttpApi,
-} from "@mp-lb/simplcode-contracts";
-import { hostPreviewMimeTypeFromExtension } from "@mp-lb/simplcode-shared/filePreview";
+} from "@mp-lb/simplkode-contracts";
+import { hostPreviewMimeTypeFromExtension } from "@mp-lb/simplkode-shared/filePreview";
 import * as ByteSize from "effect/ByteSize";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

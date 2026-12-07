@@ -1,27 +1,27 @@
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import type { ModelSelection, ProviderInstanceId } from "@mp-lb/simplcode-contracts";
+import type { ModelSelection, ProviderInstanceId } from "@mp-lb/simplkode-contracts";
 import {
   isProviderAvailable,
   isProviderTextGenerationCapable,
   resolveSettingsProviderInstanceEnabled,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
-import { exhaustedUsageWindow } from "@mp-lb/simplcode-shared/usageLimits";
-import { fallbackTextGenerationModelSelection } from "@mp-lb/simplcode-shared/serverSettings";
+import { exhaustedUsageWindow } from "@mp-lb/simplkode-shared/usageLimits";
+import { fallbackTextGenerationModelSelection } from "@mp-lb/simplkode-shared/serverSettings";
 import * as ServerSettings from "../serverSettings.ts";
-import type { ProviderTextGeneration } from "@mp-lb/simplcode-provider-core/server/textGeneration";
-import { TextGenerationError } from "@mp-lb/simplcode-contracts";
+import type { ProviderTextGeneration } from "@mp-lb/simplkode-provider-core/server/textGeneration";
+import { TextGenerationError } from "@mp-lb/simplkode-contracts";
 
-import * as ProviderInstallationGate from "@mp-lb/simplcode-provider-core/server/ProviderInstallationGate";
+import * as ProviderInstallationGate from "@mp-lb/simplkode-provider-core/server/ProviderInstallationGate";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
-import type { ProviderInstance } from "@mp-lb/simplcode-provider-core/server/driver";
+import type { ProviderInstance } from "@mp-lb/simplkode-provider-core/server/driver";
 import * as TextGenerators from "./TextGenerators.ts";
-import * as TextGenerationOperations from "@mp-lb/simplcode-provider-core/server/textGenerationOperations";
+import * as TextGenerationOperations from "@mp-lb/simplkode-provider-core/server/textGenerationOperations";
 
 export class TextGeneration extends Context.Service<TextGeneration, ProviderTextGeneration>()(
-  "simplcode/textGeneration/TextGeneration",
+  "simplkode/textGeneration/TextGeneration",
 ) {}
 
 type TextGenerationOp = "generateThreadTitle" | "generateJson";

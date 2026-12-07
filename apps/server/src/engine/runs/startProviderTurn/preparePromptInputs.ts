@@ -1,9 +1,9 @@
 import * as Effect from "effect/Effect";
-import { withMessageSenderNote } from "@mp-lb/simplcode-contracts";
+import { withMessageSenderNote } from "@mp-lb/simplkode-contracts";
 import {
   DEFAULT_HANDOFF_TOKEN_CAP,
   handoffTokenCapConfig,
-} from "@mp-lb/simplcode-provider-core/server/handoffBudget";
+} from "@mp-lb/simplkode-provider-core/server/handoffBudget";
 import { isSlashCommandMessage } from "../../providerSessions/ContextHandoffDelivery.ts";
 import {
   cohortWasStopped,

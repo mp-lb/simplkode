@@ -2,12 +2,12 @@ import type {
   EngineCommand,
   DomainEvent,
   ThreadProjection,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 
 import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
-import type * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import type * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 
 interface ThreadDeletionPlan {
   readonly events: ReadonlyArray<DomainEvent>;

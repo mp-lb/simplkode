@@ -1,4 +1,4 @@
-import type { QueuedPrompt, SessionId } from "@mp-lb/simplcode-sessions"
+import type { QueuedPrompt, SessionId } from "@mp-lb/simplkode-sessions"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
 import { useSessionCall } from "../useSessionCall"
 import type { ComposerHandle } from "./ComposerHandle"

@@ -1,8 +1,10 @@
-import type { ProviderOptionChoice, ProviderOptionDescriptor } from "@mp-lb/simplcode-contracts";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import type { ProviderOptionChoice, ProviderOptionDescriptor } from "@mp-lb/simplkode-contracts";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 
 import type { AcpSessionModeState } from "./runtimeModel.ts";
 
+// These ids keep the app's name from before the rename to simplkode: saved
+// model selections hold them.
 export const ACP_SESSION_MODE_OPTION_ID = "_simplcode/session-mode";
 
 /** Encodes a valid empty ACP choice as a non-empty engine ID; map back before applying. */

@@ -2,7 +2,7 @@ import {
   AuthAccessTokenType,
   AuthEnvironmentBootstrapTokenType,
   AuthTokenExchangeGrantType,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { CliError } from "./CliError.ts";
 import type { ServerAddress } from "./findServer.ts";
 
@@ -16,11 +16,11 @@ export const signIn = async (server: ServerAddress) => {
       subject_token: server.token,
       subject_token_type: AuthEnvironmentBootstrapTokenType,
       requested_token_type: AuthAccessTokenType,
-      client_label: "Simplcode CLI",
+      client_label: "simplkode CLI",
     }),
   }).catch(() => {
     throw new CliError(
-      `Couldn't reach Simplcode at ${server.httpBaseUrl}. Is the app still running?`,
+      `Couldn't reach simplkode at ${server.httpBaseUrl}. Is the app still running?`,
     );
   });
 
@@ -30,7 +30,7 @@ export const signIn = async (server: ServerAddress) => {
 
   if (!response.ok || !body.access_token)
     throw new CliError(
-      `Simplcode refused the CLI's sign-in (${response.status}). Restart the app and try again.`,
+      `simplkode refused the CLI's sign-in (${response.status}). Restart the app and try again.`,
     );
   return body.access_token;
 };

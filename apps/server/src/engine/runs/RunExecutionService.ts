@@ -7,8 +7,8 @@ import * as Schema from "effect/Schema";
 import * as McpSessionRegistry from "../../mcp/McpSessionRegistry.ts";
 import * as ServerSettings from "../../serverSettings.ts";
 import * as EventSink from "../storage/EventSink.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import * as ProviderEventIngestor from "./ProviderEventIngestor.ts";
 import * as ThreadCommandExecutor from "../commands/ThreadCommandExecutor.ts";
 import * as TurnItemPositionStore from "../storage/TurnItemPositionStore.ts";
@@ -29,7 +29,7 @@ import {
   type ProviderThreadId,
   type RunAttemptId,
   type ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { ProjectionStoreError } from "../storage/projections/ProjectionStore.ts";
 import type { InheritedBackgroundTurnItemRoute } from "./providerEventRouting.ts";
 import { makeRunExecutionContext } from "./runExecutionContext.ts";
@@ -122,7 +122,7 @@ interface RunExecutionServiceShape {
 export class RunExecutionService extends Context.Service<
   RunExecutionService,
   RunExecutionServiceShape
->()("simplcode/engine/RunExecutionService") {}
+>()("simplkode/engine/RunExecutionService") {}
 
 export const layer: Layer.Layer<
   RunExecutionService,

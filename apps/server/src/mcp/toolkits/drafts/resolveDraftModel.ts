@@ -3,8 +3,8 @@ import {
   type ProviderInstanceId,
   type ServerProvider,
   type ServerProviderModel,
-} from "@mp-lb/simplcode-contracts";
-import type { ModelChoice, Provider } from "@mp-lb/simplcode-sessions";
+} from "@mp-lb/simplkode-contracts";
+import type { ModelChoice, Provider } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import { toProviderId } from "../../../sessions/translate/providerIds.ts";
 import { toProvider } from "../../../sessions/translate/toProvider.ts";
@@ -65,7 +65,7 @@ const readyProvidersHint = (entries: ReadonlyArray<ProviderEntry>): string => {
 
 /**
  * Resolves an optional `provider` / `model` suggestion for a draft against the
- * server's live provider snapshots. Accepts both Simplcode provider ids (e.g.
+ * server's live provider snapshots. Accepts both simplkode provider ids (e.g.
  * `claude`) and engine instance ids (e.g. `claudeAgent`), plus model aliases.
  */
 export const resolveDraftModel = (input: {

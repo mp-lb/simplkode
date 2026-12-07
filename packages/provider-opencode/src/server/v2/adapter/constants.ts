@@ -2,7 +2,7 @@
 
 export const INTERRUPT_TIMEOUT = 10_000;
 
-export const INSTRUCTIONS_KEY = "simplcode";
+export const INSTRUCTIONS_KEY = "simplkode";
 
 export const INVENTORY_TIMEOUT = "5 seconds";
 

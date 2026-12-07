@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import type * as Statement from "effect/sql/Statement";
-import { IDLE_COMPACTION_TEXT, type ThreadId } from "@mp-lb/simplcode-contracts";
+import { IDLE_COMPACTION_TEXT, type ThreadId } from "@mp-lb/simplkode-contracts";
 import { DEFERRED_WORK_ITEM_TYPES } from "../../readModels/threadHistoryPaging.ts";
 import {
   isProjectionStoreThreadNotFoundError,

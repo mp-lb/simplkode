@@ -1,4 +1,4 @@
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 import type { AcpToolCallState } from "./toolCalls.ts";
 import { isRecord } from "./records.ts";
 

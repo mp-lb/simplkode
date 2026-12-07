@@ -1,4 +1,4 @@
-import type { Integration } from "@mp-lb/simplcode-app"
+import type { Integration } from "@mp-lb/simplkode-app"
 import { Spinner } from "@/components/Spinner"
 import { IntegrationCard } from "./IntegrationCard"
 import { useIntegrations } from "./useIntegrations"

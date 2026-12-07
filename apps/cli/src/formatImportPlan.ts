@@ -1,4 +1,4 @@
-import type { RepoImportPlan } from "@mp-lb/simplcode-app";
+import type { RepoImportPlan } from "@mp-lb/simplkode-app";
 
 /**
  * Lists what an import changed, or with `dryRun` would change: one line per

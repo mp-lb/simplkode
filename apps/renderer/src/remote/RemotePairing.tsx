@@ -1,4 +1,4 @@
-import type { RemoteState } from "@mp-lb/simplcode-core"
+import type { RemoteState } from "@mp-lb/simplkode-core"
 import { RefreshCw, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { getDesktop } from "../getDesktop"

@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { RepoError, type RepoId } from "@mp-lb/simplcode-app";
+import { RepoError, type RepoId } from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import { expandHome } from "./expandHome.ts";
 import type { ReposStore } from "./makeRepos.ts";

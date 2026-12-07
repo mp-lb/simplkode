@@ -2,8 +2,8 @@ import type {
   RepoId,
   ZapperRepoOverview,
   ZapperTask,
-} from "@mp-lb/simplcode-app"
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+} from "@mp-lb/simplkode-app"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { RefreshCw, Zap } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"

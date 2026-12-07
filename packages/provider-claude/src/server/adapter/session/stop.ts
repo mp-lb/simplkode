@@ -2,7 +2,7 @@ import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import { CLAUDE_PROVIDER, CLAUDE_STOP_CONFIRM_TIMEOUT_MS } from "../constants.ts";
 import type { ClaudeSessionInput } from "../adapterContext.ts";
 import type { ClaudeSessionState } from "./state.ts";

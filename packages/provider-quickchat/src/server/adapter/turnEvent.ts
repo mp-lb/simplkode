@@ -1,6 +1,6 @@
-import type { ProviderTurn } from "@mp-lb/simplcode-contracts";
+import type { ProviderTurn } from "@mp-lb/simplkode-contracts";
 import type * as DateTime from "effect/DateTime";
-import type { ProviderAdapterEvent } from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type { ProviderAdapterEvent } from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { ReplyTurn } from "./ReplyTurn.ts";
 
 /** The provider turn as it now stands. */

@@ -5,8 +5,8 @@ import { assert, describe, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
-import type { ProviderFailure } from "@mp-lb/simplcode-contracts";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
+import type { ProviderFailure } from "@mp-lb/simplkode-contracts";
 
 import { watchAntigravityPromptOutcome } from "./AntigravityTurnOutcome.ts";
 

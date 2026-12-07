@@ -3,7 +3,7 @@ import type { RepoFileConfig } from "./RepoFileConfig.ts";
 import { repoTypeTraits } from "./repoTypeTraits.ts";
 
 /**
- * Combines a repo's app settings with its `.simplcode/config.yaml`: app
+ * Combines a repo's app settings with its `.simplkode/config.yaml`: app
  * settings take priority, and empty/unset app fields fall back to the file.
  */
 export function mergeRepoConfig(

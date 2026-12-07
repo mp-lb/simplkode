@@ -1,5 +1,5 @@
-import type { DraftField, RepoId } from "@mp-lb/simplcode-app"
-import type { ModelChoice } from "@mp-lb/simplcode-sessions"
+import type { DraftField, RepoId } from "@mp-lb/simplkode-app"
+import type { ModelChoice } from "@mp-lb/simplkode-sessions"
 
 /**
  * What a new chat will be: its label, tags, repos and model, whether it

@@ -1,4 +1,4 @@
-import type { GitRepoResult, GitRepoStatus, RepoId } from "@mp-lb/simplcode-app"
+import type { GitRepoResult, GitRepoStatus, RepoId } from "@mp-lb/simplkode-app"
 import { useState } from "react"
 import { callSessions } from "../server/callSessions"
 import { useSessionsConnection } from "../server/useSessionsConnection"

@@ -9,7 +9,7 @@ import {
   ProviderInstanceId,
   TextGenerationError,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
@@ -27,7 +27,7 @@ import * as ThreadManagement from "./ThreadManagementService.ts";
 import * as ThreadTitleRegeneration from "./ThreadTitleRegenerationService.ts";
 import * as ProviderReplayHarness from "../testkit/ProviderReplayHarness.ts";
 import { placeholderThreadTitle } from "./placeholderThreadTitle.ts";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 
 const modelSelection = {
   instanceId: ProviderInstanceId.make("codex"),
@@ -54,7 +54,7 @@ function makeHarness(
     layerRegistry,
     { databaseLayer: layerDatabase, runEffectWorker: false },
   );
-  // Simplcode doesn't ship Codex, so the stand-in "codex" instance must be turned on.
+  // simplkode doesn't ship Codex, so the stand-in "codex" instance must be turned on.
   const layerServerSettings = ServerSettings.layerTest({
     providerInstances: { [modelSelection.instanceId]: { driver: "codex", enabled: true } },
   });

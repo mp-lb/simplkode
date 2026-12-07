@@ -1,9 +1,9 @@
-/** IPC channels behind the preload's `simplcode.remote`. */
+/** IPC channels behind the preload's `simplkode.remote`. */
 export const remoteChannels = {
-  getState: "simplcode:remote:get-state",
-  setEnabled: "simplcode:remote:set-enabled",
-  newPin: "simplcode:remote:new-pin",
-  removePhone: "simplcode:remote:remove-phone",
+  getState: "simplkode:remote:get-state",
+  setEnabled: "simplkode:remote:set-enabled",
+  newPin: "simplkode:remote:new-pin",
+  removePhone: "simplkode:remote:remove-phone",
   /** Main to window: the state changed. */
-  state: "simplcode:remote:state",
+  state: "simplkode:remote:state",
 } as const;

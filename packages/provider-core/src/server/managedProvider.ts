@@ -2,8 +2,8 @@ import {
   DEFAULT_PROVIDER_HEALTH_REFRESH_INTERVAL,
   type ServerProvider,
   ServerSettingsError,
-} from "@mp-lb/simplcode-contracts";
-import { resolveServerBackgroundActivitySettings } from "@mp-lb/simplcode-shared/backgroundActivitySettings";
+} from "@mp-lb/simplkode-contracts";
+import { resolveServerBackgroundActivitySettings } from "@mp-lb/simplkode-shared/backgroundActivitySettings";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -63,7 +63,7 @@ const FAILED_CHECK_RECHECK_DELAY = "30 seconds";
  * True inside a `checkProvider` whose failure over a ready provider is discarded for a recheck.
  * A provider that also records check results in its own state must leave that failure out of it.
  */
-export const DeferringFailedCheck = Context.Reference<boolean>("simplcode/provider/DeferringFailedCheck", {
+export const DeferringFailedCheck = Context.Reference<boolean>("simplkode/provider/DeferringFailedCheck", {
   defaultValue: () => false,
 });
 

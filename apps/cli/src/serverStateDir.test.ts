@@ -12,7 +12,7 @@ describe("serverStateDir", () => {
 
   it("follows Electron's userData folder on each platform", () => {
     expect(serverStateDir({ dev: false, platform: "linux", env: {} })).toBe(
-      join(homedir(), ".config", "Simplcode", "server", "userdata"),
+      join(homedir(), ".config", "simplkode", "server", "userdata"),
     );
 
     expect(
@@ -21,14 +21,14 @@ describe("serverStateDir", () => {
         platform: "linux",
         env: { XDG_CONFIG_HOME: "/xdg" },
       }),
-    ).toBe(join("/xdg", "Simplcode Dev", "server", "userdata"));
+    ).toBe(join("/xdg", "simplkode dev", "server", "userdata"));
 
     expect(serverStateDir({ dev: false, platform: "darwin", env: {} })).toBe(
       join(
         homedir(),
         "Library",
         "Application Support",
-        "Simplcode",
+        "simplkode",
         "server",
         "userdata",
       ),
@@ -40,6 +40,6 @@ describe("serverStateDir", () => {
         platform: "win32",
         env: { APPDATA: "C:/AppData" },
       }),
-    ).toBe(join("C:/AppData", "Simplcode", "server", "userdata"));
+    ).toBe(join("C:/AppData", "simplkode", "server", "userdata"));
   });
 });

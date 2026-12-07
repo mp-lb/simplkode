@@ -1,4 +1,4 @@
-import type { AccountState } from "@mp-lb/simplcode-core"
+import type { AccountState } from "@mp-lb/simplkode-core"
 import { Button } from "@/components/ui/button"
 import { getDesktop } from "../getDesktop"
 

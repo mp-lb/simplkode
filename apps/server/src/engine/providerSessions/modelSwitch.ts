@@ -3,9 +3,9 @@ import {
   type ModelSelection,
   type ThreadProjection,
   type TurnItem,
-} from "@mp-lb/simplcode-contracts";
-import { modelSelectionsEqual } from "@mp-lb/simplcode-shared/model";
-import { runRanAfter } from "@mp-lb/simplcode-shared/engineThreadError";
+} from "@mp-lb/simplkode-contracts";
+import { modelSelectionsEqual } from "@mp-lb/simplkode-shared/model";
+import { runRanAfter } from "@mp-lb/simplkode-shared/engineThreadError";
 
 /**
  * Clients hide pending queued messages, fold async answers into their question, and replace

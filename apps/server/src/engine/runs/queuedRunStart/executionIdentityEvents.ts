@@ -1,4 +1,4 @@
-import type { DomainEvent } from "@mp-lb/simplcode-contracts";
+import type { DomainEvent } from "@mp-lb/simplkode-contracts";
 import type { QueuedExecution } from "./prepareQueuedExecution.ts";
 import type { QueuedProviderPlan, QueuedRunStartTarget } from "./queuedRunStartTypes.ts";
 

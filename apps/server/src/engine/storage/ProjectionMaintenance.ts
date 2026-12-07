@@ -1,5 +1,5 @@
-import type { ThreadId } from "@mp-lb/simplcode-contracts";
-import * as NodeSqliteClient from "@mp-lb/simplcode-shared/nodeSqliteClient";
+import type { ThreadId } from "@mp-lb/simplkode-contracts";
+import * as NodeSqliteClient from "@mp-lb/simplkode-shared/nodeSqliteClient";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
@@ -47,7 +47,7 @@ interface ProjectionMaintenanceShape {
 export class ProjectionMaintenance extends Context.Service<
   ProjectionMaintenance,
   ProjectionMaintenanceShape
->()("simplcode/engine/ProjectionMaintenance") {}
+>()("simplkode/engine/ProjectionMaintenance") {}
 
 // Reconnect replay and command-id retries read this tail; older cursors resync from a snapshot.
 const RETAINED_EVENT_HISTORY = Duration.days(1);

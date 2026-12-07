@@ -11,7 +11,7 @@ import {
   resolveSettingsProviderInstanceEnabled,
   TrimmedNonEmptyString,
   TurnItemId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 import {
   OrchestratorDispatchError,
@@ -38,7 +38,7 @@ const decodeUserInputAnswers = Schema.decodeUnknownEffect(
 );
 
 const RUNTIME_REQUEST_DELIVERY_FAILED_MESSAGE =
-  "Simplcode could not confirm that your answer reached the agent. If the run stays stuck, stop it and try again.";
+  "simplkode could not confirm that your answer reached the agent. If the run stays stuck, stop it and try again.";
 
 /** Answering approvals and questions, and recording failed deliveries. */
 export const makeRuntimeRequestCommands = (

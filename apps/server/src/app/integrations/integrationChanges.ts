@@ -1,6 +1,6 @@
-import type { Integration } from "@mp-lb/simplcode-app";
-import { ProviderId } from "@mp-lb/simplcode-sessions";
-import { currentPlatform } from "@mp-lb/simplcode-system";
+import type { Integration } from "@mp-lb/simplkode-app";
+import { ProviderId } from "@mp-lb/simplkode-sessions";
+import { currentPlatform } from "@mp-lb/simplkode-system";
 import * as Stream from "effect/Stream";
 import { integrationDrivers } from "./integrationDrivers.ts";
 import type { IntegrationEngine } from "./IntegrationEngine.ts";

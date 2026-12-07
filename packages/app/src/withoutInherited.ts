@@ -13,7 +13,7 @@ const empty = {
 
 /**
  * `repo` with every overridable field not in `overrides` emptied, so it's
- * inherited from the repo's `.simplcode/config.yaml` instead of stored.
+ * inherited from the repo's `.simplkode/config.yaml` instead of stored.
  */
 export const withoutInherited = <
   T extends Pick<RepoContent, RepoOverrideField>,

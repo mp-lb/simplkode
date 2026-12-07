@@ -3,7 +3,7 @@ import { createStore, Provider } from "jotai"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { sidebarWidth } from "./sidebarWidth"
 
-const STORAGE_KEY = "simplcode.sidebar.width"
+const STORAGE_KEY = "simplkode.sidebar.width"
 
 const originalOffsetWidth = Object.getOwnPropertyDescriptor(
   HTMLElement.prototype,

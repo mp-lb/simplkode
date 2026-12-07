@@ -1,4 +1,4 @@
-import * as NodeSqliteClient from "@mp-lb/simplcode-shared/nodeSqliteClient";
+import * as NodeSqliteClient from "@mp-lb/simplkode-shared/nodeSqliteClient";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -27,7 +27,7 @@ import {
   RuntimeRequestId,
   ThreadId,
   TurnItemId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { type ProjectionStoreError } from "./projectionErrors.ts";
 import {
   type ProjectionCheckpointCaptureContext,
@@ -345,7 +345,7 @@ export interface ProjectionStoreShape
 export type ProjectionWindow = Parameters<ProjectionStoreShape["getThreadSnapshotWindow"]>[1];
 
 export class ProjectionStore extends Context.Service<ProjectionStore, ProjectionStoreShape>()(
-  "simplcode/engine/ProjectionStore",
+  "simplkode/engine/ProjectionStore",
 ) {}
 
 export const layer: Layer.Layer<ProjectionStore, never, SqlClient.SqlClient> = Layer.effect(

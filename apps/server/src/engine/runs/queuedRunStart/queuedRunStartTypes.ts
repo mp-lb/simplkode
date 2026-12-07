@@ -12,7 +12,7 @@ import type {
   ThreadId,
   ThreadProjection,
   TurnItem,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { OrchestratorContext } from "../../commands/orchestratorContext.ts";
 
 /** The queued run a start picked, with the model selection it starts on. */

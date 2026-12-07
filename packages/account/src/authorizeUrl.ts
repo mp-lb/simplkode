@@ -1,6 +1,6 @@
 import type { AccountConfig } from "./AccountConfig.ts";
 
-/** Scopes Simplcode asks for: who you are, and a refresh token to stay signed in. */
+/** Scopes simplkode asks for: who you are, and a refresh token to stay signed in. */
 const SCOPES = "openid profile email offline_access";
 
 /** The issuer's sign-in page, which comes back to `redirectUri` with a code. */

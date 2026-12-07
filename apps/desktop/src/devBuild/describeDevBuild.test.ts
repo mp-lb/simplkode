@@ -6,9 +6,9 @@ describe("describeDevBuild", () => {
     expect(
       describeDevBuild({ kind: "dev", instance: "default", branch: "main" }),
     ).toEqual({
-      name: "Simplcode Dev",
-      title: "Simplcode Dev · main",
-      appId: "simplcode-dev",
+      name: "simplkode dev",
+      title: "simplkode dev · main",
+      appId: "simplkode-dev",
     });
   });
 
@@ -16,9 +16,9 @@ describe("describeDevBuild", () => {
     expect(
       describeDevBuild({ kind: "dev", instance: "Agent Tabs", branch: null }),
     ).toEqual({
-      name: "Simplcode Dev (Agent Tabs)",
-      title: "Simplcode Dev (Agent Tabs)",
-      appId: "simplcode-dev-agent-tabs",
+      name: "simplkode dev (Agent Tabs)",
+      title: "simplkode dev (Agent Tabs)",
+      appId: "simplkode-dev-agent-tabs",
     });
   });
 });

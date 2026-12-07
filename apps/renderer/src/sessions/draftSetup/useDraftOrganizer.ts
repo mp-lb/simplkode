@@ -1,4 +1,4 @@
-import type { DraftOrganization, OrganizerError } from "@mp-lb/simplcode-app"
+import type { DraftOrganization, OrganizerError } from "@mp-lb/simplkode-app"
 import { useEffect, useRef, useState } from "react"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
 import { createOrganizerRunner } from "./createOrganizerRunner"

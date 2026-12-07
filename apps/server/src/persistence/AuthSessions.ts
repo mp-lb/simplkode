@@ -1,5 +1,5 @@
 import * as Context from "effect/Context";
-import * as NodeSqliteClient from "@mp-lb/simplcode-shared/nodeSqliteClient";
+import * as NodeSqliteClient from "@mp-lb/simplkode-shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -7,7 +7,7 @@ import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as SqlSchema from "effect/sql/SqlSchema";
 
-import { AuthSessionId } from "@mp-lb/simplcode-contracts";
+import { AuthSessionId } from "@mp-lb/simplkode-contracts";
 
 import {
   type AuthSessionRepositoryError,
@@ -56,7 +56,7 @@ export class AuthSessionRepository extends Context.Service<
       input: GetAuthSessionByIdInput,
     ) => Effect.Effect<Option.Option<AuthSessionRecord>, AuthSessionRepositoryError>;
   }
->()("simplcode/persistence/AuthSessions/AuthSessionRepository") {}
+>()("simplkode/persistence/AuthSessions/AuthSessionRepository") {}
 
 const AuthSessionRawDbRow = Schema.Struct({
   sessionId: Schema.String,

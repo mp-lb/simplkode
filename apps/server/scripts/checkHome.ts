@@ -1,13 +1,13 @@
-// Simplcode dev tool (not from T3 Code): starts the server on an existing
+// simplkode dev tool (not from T3 Code): starts the server on an existing
 // server home and opens every session in it, to check saved data still loads
 // after contract changes. Point it at a copy, never the app's live home:
 //
-//   cp -a ~/.config/"Simplcode Dev"/server /tmp/home-copy
-//   pnpm --filter @mp-lb/simplcode-server check-home /tmp/home-copy
+//   cp -a ~/.config/"simplkode dev"/server /tmp/home-copy
+//   pnpm --filter @mp-lb/simplkode-server check-home /tmp/home-copy
 import {
   makeSessionsClient,
   sessionsSocketUrl,
-} from "@mp-lb/simplcode-sessions";
+} from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import { startDevServer } from "./dev/startDevServer.ts";

@@ -1,6 +1,6 @@
 // @effect-diagnostics nodeBuiltinImport:off
-import type { RuntimeMode } from "@mp-lb/simplcode-contracts";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import type { RuntimeMode } from "@mp-lb/simplkode-contracts";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 

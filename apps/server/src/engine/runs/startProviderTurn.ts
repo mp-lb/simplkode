@@ -1,6 +1,6 @@
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
-import type { Run } from "@mp-lb/simplcode-contracts";
+import type { Run } from "@mp-lb/simplkode-contracts";
 import {
   CUT_TURN_SETTLED,
   isProviderTurnStartError,

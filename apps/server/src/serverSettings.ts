@@ -11,7 +11,7 @@ import {
   isSecretReference,
   type SecretReference,
   withIdleCompaction,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Cache from "effect/Cache";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
@@ -31,16 +31,16 @@ import * as SchemaTransformation from "effect/SchemaTransformation";
 import * as Semaphore from "effect/Semaphore";
 import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
-import { writeFileStringAtomically } from "@mp-lb/simplcode-shared/atomicWrite";
-import { resolveSymlinkTarget } from "@mp-lb/simplcode-shared/symlink";
+import { writeFileStringAtomically } from "@mp-lb/simplkode-shared/atomicWrite";
+import { resolveSymlinkTarget } from "@mp-lb/simplkode-shared/symlink";
 import * as ServerConfig from "./config.ts";
-import { type DeepPartial, deepMerge } from "@mp-lb/simplcode-shared/Struct";
-import { fromJsonStringPretty, fromLenientJson } from "@mp-lb/simplcode-shared/schemaJson";
+import { type DeepPartial, deepMerge } from "@mp-lb/simplkode-shared/Struct";
+import { fromJsonStringPretty, fromLenientJson } from "@mp-lb/simplkode-shared/schemaJson";
 import {
   applyServerSettingsPatch,
   fallbackTextGenerationModelSelection,
   isModelSelectionProviderEnabled,
-} from "@mp-lb/simplcode-shared/serverSettings";
+} from "@mp-lb/simplkode-shared/serverSettings";
 import * as ServerSecretStore from "./auth/ServerSecretStore.ts";
 import { watchDirectoryReplacements } from "./watchDirectoryReplacements.ts";
 
@@ -142,7 +142,7 @@ function applyProviderInstanceMutation(
   return { ...settings, providerInstances };
 }
 
-// Simplcode ships no external secret providers, so settings can't name one.
+// simplkode ships no external secret providers, so settings can't name one.
 function ensureSecretProviderWritesAllowed(
   patch: ServerSettingsPatch,
   settingsPath: string,
@@ -207,7 +207,7 @@ export class ServerSettingsService extends Context.Service<
     /** Subscribe before reading a snapshot to retain changes before lazy stream startup. */
     readonly subscribeChanges: Effect.Effect<Stream.Stream<ServerSettings>, never, Scope.Scope>;
   }
->()("simplcode/serverSettings/ServerSettingsService") {
+>()("simplkode/serverSettings/ServerSettingsService") {
   static readonly layerTest = (overrides: DeepPartial<ServerSettings> = {}) =>
     layerTest(overrides);
 }

@@ -1,6 +1,6 @@
-// Modified from T3 Code: Simplcode has no git, so finalizing a run only records its checkpoint;
+// Modified from T3 Code: simplkode has no git, so finalizing a run only records its checkpoint;
 // there is no workspace or repository status to refresh.
-import { CheckpointScopeId, RunId, ThreadId } from "@mp-lb/simplcode-contracts";
+import { CheckpointScopeId, RunId, ThreadId } from "@mp-lb/simplkode-contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -28,7 +28,7 @@ export class RunFinalizationService extends Context.Service<
       readonly scopeId: CheckpointScopeId;
     }) => Effect.Effect<void, RunFinalizationError>;
   }
->()("simplcode/engine/RunFinalizationService") {}
+>()("simplkode/engine/RunFinalizationService") {}
 
 const make = Effect.gen(function* () {
   const checkpointCapture = yield* CheckpointCapture.CheckpointCaptureService;

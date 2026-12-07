@@ -1,14 +1,14 @@
-import type * as McpProviderSession from "@mp-lb/simplcode-provider-core/server/mcpSession";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as McpProviderSession from "@mp-lb/simplkode-provider-core/server/mcpSession";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { Options as ClaudeQueryOptions } from "@anthropic-ai/claude-agent-sdk";
 import {
   ORCHESTRATION_MCP_SERVER_NAME,
-} from "@mp-lb/simplcode-provider-core/server/orchestrationInstructions";
+} from "@mp-lb/simplkode-provider-core/server/orchestrationInstructions";
 import { type ClaudeRuntimeQueryPolicy, claudeRuntimeQueryPolicyKey } from "./runtimePolicy.ts";
 
 // Claude Code defers MCP tools behind ToolSearch, so the agent only finds them when told how.
 export const CLAUDE_ORCHESTRATION_TOOL_SEARCH_INSTRUCTIONS = `
-Simplcode tools are deferred: load one with ToolSearch (\`select:mcp__${ORCHESTRATION_MCP_SERVER_NAME}__delegate_task\`) before you call it.
+simplkode tools are deferred: load one with ToolSearch (\`select:mcp__${ORCHESTRATION_MCP_SERVER_NAME}__delegate_task\`) before you call it.
 `;
 
 const CLAUDE_ORCHESTRATION_MCP_TOOL_WILDCARD = `mcp__${ORCHESTRATION_MCP_SERVER_NAME}__*`;
@@ -20,7 +20,7 @@ const CLAUDE_READ_ONLY_ORCHESTRATION_MCP_ALLOWED_TOOLS: ReadonlyArray<string> = 
 // than Claude's default 60 s timeout.
 const CLAUDE_ORCHESTRATION_MCP_TOOL_TIMEOUT_MS = 65 * 60 * 1_000;
 
-// allowedTools pre-approves calls; tools controls availability. Pre-approve Simplcode's tools for
+// allowedTools pre-approves calls; tools controls availability. Pre-approve simplkode's tools for
 // headless modes, limited to annotated read-only tools in read-only sandboxes.
 export function claudeMcpQueryOverrides(input: {
   readonly mcpSession: McpProviderSession.McpProviderSessionConfig | undefined;

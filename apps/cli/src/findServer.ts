@@ -56,12 +56,12 @@ export const findServer = (stateDir: string): ServerAddress => {
     !isRunning(state.pid)
   )
     throw new CliError(
-      `Simplcode isn't running (no server found in ${stateDir}). Open the app and try again.`,
+      `simplkode isn't running (no server found in ${stateDir}). Open the app and try again.`,
     );
   const token = readOptional(join(stateDir, "secrets", "cli-token.bin"));
   if (!token || token.length === 0)
     throw new CliError(
-      "This version of Simplcode doesn't accept the CLI yet. Update the app, restart it and try again.",
+      "This version of simplkode doesn't accept the CLI yet. Update the app, restart it and try again.",
     );
   return { httpBaseUrl: state.origin, token: token.toString("hex") };
 };

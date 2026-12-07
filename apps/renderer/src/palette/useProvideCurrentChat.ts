@@ -1,4 +1,4 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { useSetAtom } from "jotai"
 import { useEffect } from "react"
 import { currentChatAtom } from "./currentChatAtom"

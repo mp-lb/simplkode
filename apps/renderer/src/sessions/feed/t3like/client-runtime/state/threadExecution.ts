@@ -3,7 +3,7 @@ import {
   latestUnheldRun,
   threadErrorSummary,
   usageLimitRunPresentedAsLatest,
-} from "@mp-lb/simplcode-shared/engineThreadError";
+} from "@mp-lb/simplkode-shared/engineThreadError";
 import {
   isWorkActive as isOrchestrationV2WorkActive,
   isProviderNativeSubagentThread,
@@ -18,11 +18,11 @@ import {
   type RunId,
   type EngineNotificationSource as OrchestrationV2NotificationSource,
   type ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import {
   backgroundWorkHoldsCompletion,
   derivePendingBackgroundWork,
-} from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
+} from "@mp-lb/simplkode-shared/enginePendingBackgroundWork";
 import * as DateTime from "effect/DateTime";
 
 import {
@@ -36,7 +36,7 @@ import { msg } from "gt-i18n";
 // and activity runs, provider starting, runless subagent work, and the
 // runtime summary's status, active run and activity start). A run summary has
 // no assistant message id or plan ref, the runtime summary no error source,
-// and background work no pull request watches. Simplcode's messages are
+// and background work no pull request watches. simplkode's messages are
 // English, so a provider starting label is its message.
 
 const ACTIVITY_RUN_STATUSES = new Set(["starting", "running", "waiting"]);

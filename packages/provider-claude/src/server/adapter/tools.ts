@@ -1,6 +1,6 @@
 import * as Schema from "effect/Schema";
 import type { WebSearchOutput } from "@anthropic-ai/claude-agent-sdk/sdk-tools";
-import type { TurnItem, ProviderRequestKind } from "@mp-lb/simplcode-contracts";
+import type { TurnItem, ProviderRequestKind } from "@mp-lb/simplkode-contracts";
 
 type ClaudeToolItemType = Extract<
   TurnItem["type"],

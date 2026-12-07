@@ -1,4 +1,4 @@
-import { OrchestratorMcpFailure } from "@mp-lb/simplcode-contracts";
+import { OrchestratorMcpFailure } from "@mp-lb/simplkode-contracts";
 import { Tool, Toolkit } from "effect/ai";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import { CreateDraftInput } from "./CreateDraftInput.ts";
@@ -6,7 +6,7 @@ import { CreateDraftResult } from "./CreateDraftResult.ts";
 
 const CreateDraftTool = Tool.make("create_draft", {
   description:
-    "Create a draft for a new chat in Simplcode's Drafts section for the user to review and launch later. Nothing runs until the user launches it. Write a self-contained `prompt`; omit optional setup fields you want preparation to pick.",
+    "Create a draft for a new chat in simplkode's Drafts section for the user to review and launch later. Nothing runs until the user launches it. Write a self-contained `prompt`; omit optional setup fields you want preparation to pick.",
   parameters: CreateDraftInput,
   success: CreateDraftResult,
   failure: OrchestratorMcpFailure,

@@ -1,5 +1,5 @@
-import type { WebSearchResult } from "@mp-lb/simplcode-contracts";
-import { mcpToolResultOutput } from "@mp-lb/simplcode-shared/toolOutput";
+import type { WebSearchResult } from "@mp-lb/simplkode-contracts";
+import { mcpToolResultOutput } from "@mp-lb/simplkode-shared/toolOutput";
 import { FILE_HEADERS_ONLY, formatPatch, structuredPatch } from "diff";
 import type { AcpToolCallState } from "../runtimeModel.ts";
 import { unknownRecord } from "../clientPolicy.ts";

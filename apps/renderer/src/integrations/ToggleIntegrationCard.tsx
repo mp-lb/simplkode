@@ -1,4 +1,4 @@
-import type { IntegrationSettings } from "@mp-lb/simplcode-app"
+import type { IntegrationSettings } from "@mp-lb/simplkode-app"
 import type { LucideIcon } from "lucide-react"
 import {
   Card,

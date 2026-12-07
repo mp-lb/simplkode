@@ -1,7 +1,7 @@
 import { msg } from "gt-react";
 import type { MarkdownExtensions } from "../ChatMarkdown";
 import { toolGroupAction } from "~/client-runtime/work-log/presentation";
-import { isJavaScriptReplTool } from "@mp-lb/simplcode-shared/toolActivity";
+import { isJavaScriptReplTool } from "@mp-lb/simplkode-shared/toolActivity";
 import { formatWorkspaceRelativePath } from "../../filePathDisplay";
 import { m, type MessageResolver } from "../../i18n/messages";
 import { type TimelineWorkEntry, type TimelineRow } from "./timelineRowContext";
@@ -9,7 +9,7 @@ import { type WorkEntryIconName } from "./TimelineToolActivityIcon";
 
 // Modified from T3 Code: T3's own MCP tool presentations, pull request, browser,
 // device and created thread groups are cut, and the surrogate pair check from
-// shared's citations (which Simplcode doesn't port) lives here.
+// shared's citations (which simplkode doesn't port) lives here.
 
 export function toolGroupSummaryIconName(
   kind: Extract<TimelineRow, { kind: "work-toggle" }>["summaryKind"],

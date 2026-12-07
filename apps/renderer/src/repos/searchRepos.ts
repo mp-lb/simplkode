@@ -1,4 +1,4 @@
-import type { FoundRepos, Repo } from "@mp-lb/simplcode-app"
+import type { FoundRepos, Repo } from "@mp-lb/simplkode-app"
 import { fuzzyFilter } from "../lib/fuzzyFilter"
 
 /**

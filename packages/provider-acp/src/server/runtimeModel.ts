@@ -2,11 +2,11 @@
 // into events. runtimeModel/ holds the rest of the model by concern: tool calls, their output and
 // update coalescing, terminals, content, session setup and modes, plans, permissions, MCP tool
 // identities, unread tool calls and load replay.
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 import type {
   ProviderThreadNativeMetadata,
   ThreadTokenUsageSnapshot,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { type AcpPlanUpdate, normalizePlanStepStatus } from "./runtimeModel/plans.ts";
 import {
   type AcpToolCallState,
@@ -377,7 +377,7 @@ export function parseSessionUpdateEvent(params: EffectAcpSchema.SessionNotificat
       });
       break;
     }
-    case "_simplcode_unknown": {
+    case "_simplkode_unknown": {
       events.push({
         _tag: "UnknownUpdate",
         updateType: boundedContentMetadata(upd.originalSessionUpdate, 128) || "unknown",

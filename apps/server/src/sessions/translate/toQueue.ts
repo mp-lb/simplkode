@@ -1,5 +1,5 @@
-import { QueuedPromptId, type QueuedPrompt } from "@mp-lb/simplcode-sessions";
-import type { ThreadProjection } from "@mp-lb/simplcode-contracts";
+import { QueuedPromptId, type QueuedPrompt } from "@mp-lb/simplkode-sessions";
+import type { ThreadProjection } from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 
 /**

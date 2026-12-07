@@ -1,4 +1,4 @@
-import type { DraftContent } from "@mp-lb/simplcode-app"
+import type { DraftContent } from "@mp-lb/simplkode-app"
 import { useEffect, useRef, useState } from "react"
 import { applyOrganization } from "./applyOrganization"
 import { clearOrganized } from "./clearOrganized"

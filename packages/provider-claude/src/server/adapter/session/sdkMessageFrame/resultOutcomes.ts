@@ -4,7 +4,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import type { SDKResultMessage } from "@anthropic-ai/claude-agent-sdk";
 import { customClaudeApiEndpointHost, readClaudeSettingsEnv } from "../../../skills.ts";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import type { ActiveClaudeTurnContext, ClaudeLiveQueryContext } from "../../sessionState.ts";
 import {
   claudeRewrittenVersion,

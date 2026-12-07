@@ -32,7 +32,7 @@ import Migration0027 from "./Migrations/027_RepoDescriptions.ts";
 import Migration0028 from "./Migrations/028_RepoEmojis.ts";
 import Migration0029 from "./Migrations/029_TokenUsage.ts";
 
-// Simplcode: T3 Code's migration history is collapsed into one baseline. Add
+// simplkode: T3 Code's migration history is collapsed into one baseline. Add
 // schema changes as new entries after it.
 const migrationEntries = [
   [1, "Baseline", Migration0001],

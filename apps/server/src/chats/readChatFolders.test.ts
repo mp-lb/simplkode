@@ -4,7 +4,7 @@ import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import type { ProviderId, SessionId } from "@mp-lb/simplcode-sessions";
+import type { ProviderId, SessionId } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -15,7 +15,7 @@ const sessionId = "6a1d3f2e-9b8c-4d7e-a6f5-0e1d2c3b4a59" as SessionId;
 
 const makeChatsDir = () =>
   NodePath.join(
-    NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "simplcode-chats-")),
+    NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "simplkode-chats-")),
     "chats",
   );
 

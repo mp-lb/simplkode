@@ -1,4 +1,4 @@
-import type { MachineStats } from "@mp-lb/simplcode-app";
+import type { MachineStats } from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
 import * as Schedule from "effect/Schedule";

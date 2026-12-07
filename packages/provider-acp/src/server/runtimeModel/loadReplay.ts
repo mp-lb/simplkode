@@ -3,7 +3,7 @@ import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 import { isRecord } from "./records.ts";
 import { acpContentBlockDisplayText } from "./content.ts";
 import { isSessionModeState } from "./sessionSetup.ts";
@@ -88,7 +88,7 @@ export function syntheticLoadSessionResponseFromInitialize(
   return {
     ...(modes ? { modes } : {}),
     _meta: {
-      simplcodeSessionLoadReady: "replay_idle",
+      simplkodeSessionLoadReady: "replay_idle",
     },
   };
 }

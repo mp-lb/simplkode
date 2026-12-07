@@ -1,5 +1,5 @@
-import type { Job } from "@mp-lb/simplcode-app";
-import type { SessionId } from "@mp-lb/simplcode-sessions";
+import type { Job } from "@mp-lb/simplkode-app";
+import type { SessionId } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import type { JobRunner } from "../jobs/makeJobRunner.ts";
 import type { JobsStore } from "../jobs/makeJobs.ts";

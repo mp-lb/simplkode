@@ -1,4 +1,4 @@
-import type { Provider } from "@mp-lb/simplcode-sessions"
+import type { Provider } from "@mp-lb/simplkode-sessions"
 import { useMemo } from "react"
 import { useLiveStream } from "../../server/useLiveStream"
 import { useSessionsConnection } from "../../server/useSessionsConnection"

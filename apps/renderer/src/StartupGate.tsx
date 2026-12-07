@@ -31,7 +31,7 @@ export function StartupGate({ children }: { children: ReactNode }) {
       <main className="grid h-svh w-full place-items-center bg-background p-6 [-webkit-app-region:drag]">
         <div className="[-webkit-app-region:no-drag]">
           <RetryErrorState
-            title="Could not connect to Simplcode"
+            title="Could not connect to simplkode"
             description={error}
             onRetry={retry}
           />

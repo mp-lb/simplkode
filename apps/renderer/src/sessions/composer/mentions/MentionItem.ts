@@ -1,4 +1,4 @@
-import type { Skill, SlashCommand } from "@mp-lb/simplcode-sessions"
+import type { Skill, SlashCommand } from "@mp-lb/simplkode-sessions"
 
 /** One selectable entry in the composer's mention/command menu. */
 export type MentionItem =

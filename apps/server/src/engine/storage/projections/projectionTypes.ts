@@ -22,7 +22,7 @@ import {
   RunId,
   RuntimeRequestId,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 export type ProjectionRecoveryKind =
   | "queued-runs"

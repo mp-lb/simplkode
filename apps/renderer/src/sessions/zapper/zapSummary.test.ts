@@ -1,4 +1,4 @@
-import type { RepoId, ZapperRepoOverview } from "@mp-lb/simplcode-app"
+import type { RepoId, ZapperRepoOverview } from "@mp-lb/simplkode-app"
 import { describe, expect, it } from "vitest"
 import { zapSummary } from "./zapSummary"
 

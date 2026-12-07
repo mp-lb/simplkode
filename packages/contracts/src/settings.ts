@@ -222,7 +222,7 @@ const antigravityGcpFieldVisibility = {
 
 export const AntigravitySettings = makeProviderSettingsSchema(
   {
-    // Simplcode: on by default; it has no settings screen to turn it on.
+    // simplkode: on by default; it has no settings screen to turn it on.
     enabled: Schema.Boolean.pipe(
       Schema.withDecodingDefault(Effect.succeed(true)),
       Schema.annotateKey({ providerSettingsForm: { hidden: true } }),
@@ -531,7 +531,7 @@ export const providerInstanceConfigEnabledFlag = (config: unknown): boolean | un
 };
 
 // Must match each driver's enabled decoding default.
-// Simplcode: every provider it ships (Claude, OpenCode, Antigravity) is on
+// simplkode: every provider it ships (Claude, OpenCode, Antigravity) is on
 // by default; it has no settings screen to turn one on.
 const DEFAULT_DISABLED_PROVIDER_DRIVERS: ReadonlySet<ProviderDriverKind> = new Set(
   ["cursor", "grok", "fx", "kiro", "muse", "pi"].map((driver) => ProviderDriverKind.make(driver)),

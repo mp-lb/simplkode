@@ -1,6 +1,6 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
-import type { PlanArtifact, PlanStep } from "@mp-lb/simplcode-contracts";
+import type { PlanArtifact, PlanStep } from "@mp-lb/simplkode-contracts";
 import type { AcpPlanUpdate } from "../../runtimeModel.ts";
 import type { ActiveAcpTurn } from "../sessionState.ts";
 import { nonEmptyText } from "../toolResults.ts";
@@ -112,7 +112,7 @@ export const makeAcpSessionPlans = (
         ...(update.explanation == null ? {} : { explanation: update.explanation }),
       };
     } else {
-      // Simplcode: no plan mode, so a plan sent as a document isn't shown.
+      // simplkode: no plan mode, so a plan sent as a document isn't shown.
       return;
     }
     planState.latest = plan;

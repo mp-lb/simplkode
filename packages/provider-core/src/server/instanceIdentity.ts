@@ -1,7 +1,7 @@
-import type { ProviderDriverKind, ServerProvider } from "@mp-lb/simplcode-contracts";
+import type { ProviderDriverKind, ServerProvider } from "@mp-lb/simplkode-contracts";
 
-import type { ProviderInstance } from "@mp-lb/simplcode-provider-core/server/driver";
-import type { ServerProviderDraft } from "@mp-lb/simplcode-provider-core/server/snapshotProbe";
+import type { ProviderInstance } from "@mp-lb/simplkode-provider-core/server/driver";
+import type { ServerProviderDraft } from "@mp-lb/simplkode-provider-core/server/snapshotProbe";
 
 export const withInstanceIdentity =
   (input: {

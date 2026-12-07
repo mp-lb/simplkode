@@ -1,4 +1,4 @@
-import { repoWebUrl, type Repo } from "@mp-lb/simplcode-app"
+import { repoWebUrl, type Repo } from "@mp-lb/simplkode-app"
 import { Globe } from "lucide-react"
 import { displayRemoteUrl } from "./displayRemoteUrl"
 import { RepoDetail } from "./RepoDetail"

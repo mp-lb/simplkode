@@ -1,4 +1,4 @@
-import { ClaudeSettings, ProviderDriverKind } from "@mp-lb/simplcode-contracts";
+import { ClaudeSettings, ProviderDriverKind } from "@mp-lb/simplkode-contracts";
 import * as Cache from "effect/Cache";
 import type * as Cause from "effect/Cause";
 import * as Duration from "effect/Duration";
@@ -15,20 +15,20 @@ import { HttpClient } from "effect/http";
 import { ChildProcessSpawner } from "effect/process";
 
 import { makeClaudeTextGeneration } from "./textGeneration.ts";
-import * as ProviderLatestVersions from "@mp-lb/simplcode-provider-core/server/ProviderLatestVersions";
-import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
-import { expandHomePath } from "@mp-lb/simplcode-provider-core/server/pathExpansion";
-import * as ProviderEventLoggers from "@mp-lb/simplcode-provider-core/server/ProviderEventLoggers";
+import * as ProviderLatestVersions from "@mp-lb/simplkode-provider-core/server/ProviderLatestVersions";
+import * as ProviderHost from "@mp-lb/simplkode-provider-core/server/ProviderHost";
+import { expandHomePath } from "@mp-lb/simplkode-provider-core/server/pathExpansion";
+import * as ProviderEventLoggers from "@mp-lb/simplkode-provider-core/server/ProviderEventLoggers";
 import {
   createClaudeAdapter,
   resolveClaudeModeAvailability,
   type ClaudeAdapterDriverEnv,
 } from "./adapter.ts";
-import { ProviderDriverError } from "@mp-lb/simplcode-provider-core/server/errors";
+import { ProviderDriverError } from "@mp-lb/simplkode-provider-core/server/errors";
 import { claudeUsageReader } from "./usage.ts";
 import { makeClaudeScopedLimitNames } from "./usageLimits.ts";
 import * as ClaudeResetCredits from "./resetCredits.ts";
-import * as ResetCreditCoordinator from "@mp-lb/simplcode-provider-core/server/resetCreditCoordinator";
+import * as ResetCreditCoordinator from "@mp-lb/simplkode-provider-core/server/resetCreditCoordinator";
 import {
   checkClaudeProviderStatus,
   makePendingClaudeProvider,
@@ -36,8 +36,8 @@ import {
   probeClaudeWorkspaceSnapshot,
   type ClaudeCapabilitiesProbe,
 } from "./status.ts";
-import { makeManagedServerProvider } from "@mp-lb/simplcode-provider-core/server/managedProvider";
-import * as ModelCatalog from "@mp-lb/simplcode-provider-core/server/ModelCatalog";
+import { makeManagedServerProvider } from "@mp-lb/simplkode-provider-core/server/managedProvider";
+import * as ModelCatalog from "@mp-lb/simplkode-provider-core/server/ModelCatalog";
 import {
   resolveClaudeModelCatalog,
   scopeClaudeUpgradeMessageToChannel,
@@ -50,21 +50,21 @@ import {
   defaultProviderContinuationIdentity,
   type ProviderDriver,
   type ProviderInstance,
-} from "@mp-lb/simplcode-provider-core/server/driver";
-import { withInstanceIdentity } from "@mp-lb/simplcode-provider-core/server/instanceIdentity";
-import { enrichProviderSnapshotWithVersionAdvisory } from "@mp-lb/simplcode-provider-core/server/maintenanceResolver";
+} from "@mp-lb/simplkode-provider-core/server/driver";
+import { withInstanceIdentity } from "@mp-lb/simplkode-provider-core/server/instanceIdentity";
+import { enrichProviderSnapshotWithVersionAdvisory } from "@mp-lb/simplkode-provider-core/server/maintenanceResolver";
 import {
   haveProviderSnapshotSettingsChanged,
   makeProviderSnapshotSettingsSource,
   type ProviderSnapshotSettings,
-} from "@mp-lb/simplcode-provider-core/server/snapshotSettings";
+} from "@mp-lb/simplkode-provider-core/server/snapshotSettings";
 import {
   makeClaudeCapabilitiesCacheKey,
   makeClaudeContinuationGroupKey,
   mergeClaudeProcessEnvironment,
   resolveClaudeHomePath,
 } from "./ClaudeHome.ts";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 import { makeClaudeMaintenanceResolution } from "./ClaudeMaintenance.ts";
 const decodeClaudeSettings = Schema.decodeSync(ClaudeSettings);
 

@@ -9,12 +9,12 @@ import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import { resolveSpawnCommand } from "@mp-lb/simplcode-shared/shell";
+import { resolveSpawnCommand } from "@mp-lb/simplkode-shared/shell";
 import {
   collectUint8StreamText,
   decodeUtf8,
   type CollectedUint8StreamText,
-} from "@mp-lb/simplcode-provider-core/server/collectStreamText";
+} from "@mp-lb/simplkode-provider-core/server/collectStreamText";
 
 export interface ProcessRunInput {
   readonly command: string;
@@ -142,7 +142,7 @@ export class ProcessRunner extends Context.Service<
   {
     readonly run: (input: ProcessRunInput) => Effect.Effect<ProcessRunOutput, ProcessRunError>;
   }
->()("simplcode/processRunner") {}
+>()("simplkode/processRunner") {}
 
 const DEFAULT_TIMEOUT = "60 seconds";
 // Keep SIGTERM-ignoring helpers from blocking timeouts or graceful shutdown.

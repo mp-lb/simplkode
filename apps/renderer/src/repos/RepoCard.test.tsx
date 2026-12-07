@@ -1,4 +1,4 @@
-import type { Repo } from "@mp-lb/simplcode-app"
+import type { Repo } from "@mp-lb/simplkode-app"
 import { fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import type { DesktopBridge } from "../DesktopBridge"
@@ -30,7 +30,7 @@ const renderCard = (onEdit = vi.fn(), onPin = vi.fn()) =>
   )
 
 afterEach(() => {
-  delete window.simplcode
+  delete window.simplkode
 })
 
 describe("RepoCard", () => {
@@ -44,7 +44,7 @@ describe("RepoCard", () => {
 
   it("opens the repo's folder without opening its editor", () => {
     const open = vi.fn(async () => true)
-    window.simplcode = { folders: { open } } as unknown as DesktopBridge
+    window.simplkode = { folders: { open } } as unknown as DesktopBridge
     const onEdit = vi.fn()
     renderCard(onEdit)
 

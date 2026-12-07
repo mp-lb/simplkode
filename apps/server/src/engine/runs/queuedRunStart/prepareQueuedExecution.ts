@@ -1,5 +1,5 @@
 import * as Effect from "effect/Effect";
-import type { ContextHandoff, ProviderThread, RunId } from "@mp-lb/simplcode-contracts";
+import type { ContextHandoff, ProviderThread, RunId } from "@mp-lb/simplkode-contracts";
 import {
   OrchestratorDispatchError,
   OrchestratorProjectionError,

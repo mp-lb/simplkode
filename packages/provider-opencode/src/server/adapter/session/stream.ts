@@ -5,7 +5,7 @@ import * as Queue from "effect/Queue";
 import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import * as OpenCodeRuntime from "../../OpenCodeRuntime.ts";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import type { OpenCodeSessionConnection } from "./connection.ts";
 import type { OpenCodeSessionState } from "./state.ts";
 import type { OpenCodeSessionEvents } from "./events.ts";

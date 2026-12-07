@@ -1,4 +1,4 @@
-import type { ZapperTask } from "@mp-lb/simplcode-app"
+import type { ZapperTask } from "@mp-lb/simplkode-app"
 import { Loader2, Workflow } from "lucide-react"
 import { useState } from "react"
 import {

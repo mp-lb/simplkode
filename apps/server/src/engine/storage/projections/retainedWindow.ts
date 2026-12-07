@@ -1,5 +1,5 @@
 import * as Effect from "effect/Effect";
-import type { ThreadId } from "@mp-lb/simplcode-contracts";
+import type { ThreadId } from "@mp-lb/simplkode-contracts";
 import {
   DEFERRED_WORK_ITEM_TYPES,
   THREAD_HISTORY_INLINE_WORK_ITEM_LIMIT,

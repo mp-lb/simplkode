@@ -1,4 +1,4 @@
-import * as KeyedLock from "@mp-lb/simplcode-shared/KeyedLock";
+import * as KeyedLock from "@mp-lb/simplkode-shared/KeyedLock";
 import * as Effect from "effect/Effect";
 import {
   isWorkActive,
@@ -7,7 +7,7 @@ import {
   type Subagent,
   type ProviderInstanceId,
   type ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { PreparedMcpCredential } from "./liveSessions.ts";
 import type { SessionManagerContext } from "./sessionManagerContext.ts";
 
@@ -60,7 +60,7 @@ export const makeSessionMcpCredentials = Effect.fnUntraced(function* (ctx: Sessi
   const mcpPrepareLock = yield* KeyedLock.make<ThreadId>();
   /**
    * Serialize prepares per thread so concurrent rotations cannot revoke each other's credentials.
-   * Simplcode: every credential carries only the orchestration capability (the delegation tools).
+   * simplkode: every credential carries only the orchestration capability (the delegation tools).
    */
   const prepareMcpSession = (
     threadId: ThreadId,

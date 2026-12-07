@@ -4,10 +4,10 @@ import * as NodeCrypto from "node:crypto";
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 
-import type { ThreadId } from "@mp-lb/simplcode-contracts";
-import type * as ProviderEventLoggers from "@mp-lb/simplcode-provider-core/server/ProviderEventLoggers";
-import { makeAsyncRotatingFileSink } from "@mp-lb/simplcode-shared/logging";
-import { errorTag } from "@mp-lb/simplcode-shared/observability";
+import type { ThreadId } from "@mp-lb/simplkode-contracts";
+import type * as ProviderEventLoggers from "@mp-lb/simplkode-provider-core/server/ProviderEventLoggers";
+import { makeAsyncRotatingFileSink } from "@mp-lb/simplkode-shared/logging";
+import { errorTag } from "@mp-lb/simplkode-shared/observability";
 import * as Clock from "effect/Clock";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -29,7 +29,7 @@ import {
   shouldPersistProviderEvent,
   summarizeProviderEvent,
   type EventNdjsonStream,
-} from "@mp-lb/simplcode-provider-core/server/providerEventLogPolicy";
+} from "@mp-lb/simplkode-provider-core/server/providerEventLogPolicy";
 
 export { boundProviderEventForLogging, shouldPersistProviderEvent, type EventNdjsonStream };
 

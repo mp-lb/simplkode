@@ -4,8 +4,8 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import type * as PlatformError from "effect/PlatformError";
 import * as Result from "effect/Result";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
-import { resolveSymlinkTarget } from "@mp-lb/simplcode-shared/symlink";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
+import { resolveSymlinkTarget } from "@mp-lb/simplkode-shared/symlink";
 
 /** Windows open-file locks block renames; the same codes can mean permanent denial, so bound retries. */
 const isWindowsRenameLock = (error: PlatformError.PlatformError) => {
@@ -51,7 +51,7 @@ export const writeFileStringAtomically = (input: {
       const tempDirectory = yield* Effect.acquireRelease(
         fs.makeTempDirectory({
           directory: targetDirectory,
-          prefix: "simplcode-write-",
+          prefix: "simplkode-write-",
         }),
         (directory) => fs.remove(directory, { recursive: true }).pipe(Effect.ignore({ log: true })),
       );

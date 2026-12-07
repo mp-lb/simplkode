@@ -1,5 +1,5 @@
 {
-  "name": "@mp-lb/simplcode-provider-testing",
+  "name": "@mp-lb/simplkode-provider-testing",
   "private": true,
   "version": "0.0.1",
   "type": "module",
@@ -14,8 +14,8 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@mp-lb/simplcode-contracts": "workspace:*",
-    "@mp-lb/simplcode-shared": "workspace:*",
+    "@mp-lb/simplkode-contracts": "workspace:*",
+    "@mp-lb/simplkode-shared": "workspace:*",
     "effect": "4.1.5"
   },
   "devDependencies": {

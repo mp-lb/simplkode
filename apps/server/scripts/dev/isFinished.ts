@@ -1,5 +1,5 @@
-// Simplcode dev tool (not from T3 Code).
-import type { Transcript } from "@mp-lb/simplcode-sessions";
+// simplkode dev tool (not from T3 Code).
+import type { Transcript } from "@mp-lb/simplkode-sessions";
 
 /** The agent is idle and has finished at least one reply. */
 export const isFinished = (transcript: Transcript) =>

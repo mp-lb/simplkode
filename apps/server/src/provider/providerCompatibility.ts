@@ -2,13 +2,13 @@ import type {
   ProviderDriverKind,
   ServerProvider,
   ServerProviderCompatibilityAdvisory,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import {
   brokenRuntimeError,
   compilePattern,
   ProviderCompatibilityPolicy,
-} from "@mp-lb/simplcode-provider-core/server/providerCompatibility";
-import { satisfiesSemverRange } from "@mp-lb/simplcode-shared/semver";
+} from "@mp-lb/simplkode-provider-core/server/providerCompatibility";
+import { satisfiesSemverRange } from "@mp-lb/simplkode-shared/semver";
 import packageJson from "../../package.json" with { type: "json" };
 
 export { brokenRuntimeError, ProviderCompatibilityPolicy };
@@ -34,11 +34,11 @@ export function resolveProviderCompatibility(
       : "unknown";
   const message =
     status === "broken"
-      ? "This provider version is known to be incompatible with this Simplcode release."
+      ? "This provider version is known to be incompatible with this simplkode release."
       : status === "unsupported"
-        ? "This provider version is outside the supported range for this Simplcode release."
+        ? "This provider version is outside the supported range for this simplkode release."
         : status === "graceful"
-          ? "This provider version has limited compatibility with this Simplcode release."
+          ? "This provider version has limited compatibility with this simplkode release."
           : null;
   const recommendedVersion = policy.recommendedVersion ?? null;
   const recommendedRange = policy.recommendedRange ?? null;

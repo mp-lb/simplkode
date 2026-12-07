@@ -1,5 +1,5 @@
 import * as Schema from "effect/Schema";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 
 /**
  * Raised when an agent does not accept the session's model selection: the

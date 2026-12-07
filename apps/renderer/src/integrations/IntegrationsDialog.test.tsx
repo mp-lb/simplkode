@@ -1,4 +1,4 @@
-import type { AppSettings, Integration } from "@mp-lb/simplcode-app"
+import type { AppSettings, Integration } from "@mp-lb/simplkode-app"
 import { fireEvent, render, screen } from "@testing-library/react"
 import * as Effect from "effect/Effect"
 import * as Stream from "effect/Stream"
@@ -11,7 +11,7 @@ import { IntegrationsDialog } from "./IntegrationsDialog"
 
 const settings: AppSettings = {
   reposFolder: "~/Work",
-  worktreesFolder: "~/Documents/Simplcode/worktrees",
+  worktreesFolder: "~/Documents/simplkode/worktrees",
   organizerInstructions: "",
   integrations: { git: true, zapper: false },
 }

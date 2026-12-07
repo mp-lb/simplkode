@@ -1,9 +1,9 @@
 import { useState } from "react"
 import type { SectionId } from "./SectionId"
 
-const STORAGE_KEY = "simplcode.sidebar.sections"
+const STORAGE_KEY = "simplkode.sidebar.sections"
 /** Before archiving: the collapsed sections (settled included), as a list. */
-const OLD_STORAGE_KEY = "simplcode.sidebar.collapsed"
+const OLD_STORAGE_KEY = "simplkode.sidebar.collapsed"
 
 // Archived sessions, and those cleaning up, are out of the way until asked for.
 const DEFAULT_COLLAPSED: ReadonlySet<SectionId> = new Set([

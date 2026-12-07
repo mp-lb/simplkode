@@ -8,8 +8,8 @@ import {
   type EnvironmentInternalErrorReason,
   EnvironmentAuthenticatedAuth,
   EnvironmentAuthenticatedPrincipal,
-} from "@mp-lb/simplcode-contracts";
-import { causeErrorTag } from "@mp-lb/simplcode-shared/observability";
+} from "@mp-lb/simplkode-contracts";
+import { causeErrorTag } from "@mp-lb/simplkode-shared/observability";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as HttpEffect from "effect/http/HttpEffect";

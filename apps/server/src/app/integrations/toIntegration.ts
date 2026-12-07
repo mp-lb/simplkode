@@ -1,10 +1,10 @@
-import type { Integration, IntegrationAction, IntegrationOffer } from "@mp-lb/simplcode-app";
+import type { Integration, IntegrationAction, IntegrationOffer } from "@mp-lb/simplkode-app";
 import type {
   IntegrationDriver,
   IntegrationStep,
   ProviderState,
-} from "@mp-lb/simplcode-integration-core";
-import type { Platform } from "@mp-lb/simplcode-system";
+} from "@mp-lb/simplkode-integration-core";
+import type { Platform } from "@mp-lb/simplkode-system";
 
 const usualLabels: Record<IntegrationAction, string> = {
   install: "Install",
@@ -48,7 +48,7 @@ export const toIntegration = (
     signedIn: state.signedIn,
     ready: state.ready,
     // Not being installed says it all; the engine's own words for it point
-    // at settings Simplcode doesn't have.
+    // at settings simplkode doesn't have.
     message: state.installed ? state.message : null,
     offers: [
       offer("install", driver.install),

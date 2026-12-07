@@ -1,4 +1,4 @@
-import type { ProviderInstanceId } from "@mp-lb/simplcode-contracts";
+import type { ProviderInstanceId } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import * as ProviderRegistry from "../../provider/ProviderRegistry.ts";
 

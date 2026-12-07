@@ -8,7 +8,7 @@ import { searchFiles } from "./searchFiles.ts";
 const tempDirs: string[] = [];
 
 const makeDir = async () => {
-  const dir = await mkdtemp(join(tmpdir(), "simplcode-search-files-"));
+  const dir = await mkdtemp(join(tmpdir(), "simplkode-search-files-"));
   tempDirs.push(dir);
   return dir;
 };

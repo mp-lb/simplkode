@@ -1,4 +1,4 @@
-import type { SessionLabels } from "@mp-lb/simplcode-app"
+import type { SessionLabels } from "@mp-lb/simplkode-app"
 import { isSnoozed } from "./isSnoozed"
 
 /**

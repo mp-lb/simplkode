@@ -6,7 +6,7 @@ describe("renderBootstrap", () => {
     const line = renderBootstrap({
       port: 4100,
       home: "/data",
-      dataDir: "/docs/Simplcode",
+      dataDir: "/docs/simplkode",
       token: "abc",
     });
 
@@ -14,8 +14,8 @@ describe("renderBootstrap", () => {
     expect(JSON.parse(line)).toMatchObject({
       mode: "desktop",
       port: 4100,
-      simplcodeHome: "/data",
-      dataDir: "/docs/Simplcode",
+      simplkodeHome: "/data",
+      dataDir: "/docs/simplkode",
       desktopBootstrapToken: "abc",
     });
   });

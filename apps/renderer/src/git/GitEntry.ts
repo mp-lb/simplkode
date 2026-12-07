@@ -1,4 +1,4 @@
-import type { GitRepoStatus } from "@mp-lb/simplcode-app"
+import type { GitRepoStatus } from "@mp-lb/simplkode-app"
 
 /** One row of the git list: a bulk action, or a repo. */
 export type GitEntry =

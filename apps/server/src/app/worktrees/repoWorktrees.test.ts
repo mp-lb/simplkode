@@ -2,14 +2,14 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RepoId, type Repo } from "@mp-lb/simplcode-app";
+import { RepoId, type Repo } from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vitest";
 import { createRepoWorktree } from "./createRepoWorktree.ts";
 import { listRepoWorktrees } from "./listRepoWorktrees.ts";
 import { removeRepoWorktree } from "./removeRepoWorktree.ts";
 
-const temp = () => realpathSync(mkdtempSync(join(tmpdir(), "simplcode-rw-")));
+const temp = () => realpathSync(mkdtempSync(join(tmpdir(), "simplkode-rw-")));
 
 const setup = () => {
   const checkout = temp();

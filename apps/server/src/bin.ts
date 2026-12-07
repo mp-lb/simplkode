@@ -1,5 +1,5 @@
 // Stub for T3 Code's apps/server/src/bin.ts.
-// Simplcode starts the server from simplcode/main.ts; this entry only runs the
+// simplkode starts the server from simplkode/main.ts; this entry only runs the
 // worker subcommands ported server code spawns (`__document-text`).
 import { extractDocumentText } from "./provider/documentTextWorker.ts";
 

@@ -1,5 +1,5 @@
 import * as Effect from "effect/Effect";
-import type { ContextHandoff, ProviderThread } from "@mp-lb/simplcode-contracts";
+import type { ContextHandoff, ProviderThread } from "@mp-lb/simplkode-contracts";
 import type { OrchestratorContext } from "../../commands/orchestratorContext.ts";
 import type { PrepareRestartHandoff } from "./prepareRestartHandoff.ts";
 import type {

@@ -1,13 +1,13 @@
 import type * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
-import type * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type {
   ProviderDriverKind,
   ProviderInstanceId,
   ProviderThread,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 function acpScopedNativeId(instanceId: ProviderInstanceId, nativeId: string): string {
   return `provider-instance:${encodeURIComponent(instanceId)}:${nativeId}`;
@@ -27,7 +27,7 @@ export function acpProviderItemNativeId(input: {
 // thread. Claude and Codex sessions set the same variable (PortScanner.AGENT_THREAD_ENV; a
 // string literal here because this package cannot reach apps/server).
 export function acpThreadEnvironment(threadId: ThreadId | null): NodeJS.ProcessEnv | undefined {
-  return threadId === null ? undefined : { SIMPLCODE_THREAD_ID: threadId };
+  return threadId === null ? undefined : { SIMPLKODE_THREAD_ID: threadId };
 }
 
 export function nativeThreadId(

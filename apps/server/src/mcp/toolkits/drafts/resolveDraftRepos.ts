@@ -1,5 +1,5 @@
-import type { Repo, RepoId } from "@mp-lb/simplcode-app";
-import { OrchestratorMcpFailure } from "@mp-lb/simplcode-contracts";
+import type { Repo, RepoId } from "@mp-lb/simplkode-app";
+import { OrchestratorMcpFailure } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 
 export interface ResolvedDraftRepos {

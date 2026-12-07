@@ -1,4 +1,4 @@
-import { applyFeedEvent, type FeedState } from "@mp-lb/simplcode-sessions";
+import { applyFeedEvent, type FeedState } from "@mp-lb/simplkode-sessions";
 import { describe, expect, it } from "vite-plus/test";
 
 import { diffFeed } from "./diffFeed.ts";

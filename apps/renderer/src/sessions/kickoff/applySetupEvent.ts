@@ -1,4 +1,4 @@
-import type { SetupEvent } from "@mp-lb/simplcode-app"
+import type { SetupEvent } from "@mp-lb/simplkode-app"
 import type { JobStep, SetupJob } from "./SetupJob"
 import { startStep } from "./startStep"
 import { trimOutput } from "./trimOutput"

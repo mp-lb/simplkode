@@ -17,13 +17,13 @@ import type {
   ProviderTurnId,
   ThreadId,
   TurnItemId,
-} from "@mp-lb/simplcode-contracts";
-import { backgroundWorkHoldsCompletion } from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
-import { runRanAfter } from "@mp-lb/simplcode-shared/engineThreadError";
+} from "@mp-lb/simplkode-contracts";
+import { backgroundWorkHoldsCompletion } from "@mp-lb/simplkode-shared/enginePendingBackgroundWork";
+import { runRanAfter } from "@mp-lb/simplkode-shared/engineThreadError";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import { derive } from "./IdAllocator.ts";
-import { isWorkActive, latestProviderTurnForAttempt } from "@mp-lb/simplcode-contracts";
+import { isWorkActive, latestProviderTurnForAttempt } from "@mp-lb/simplkode-contracts";
 
 function trimmed(value: string | null | undefined): string | undefined {
   const result = value?.trim();
@@ -53,7 +53,7 @@ export function subagentThreadTitle(input: {
 export function makeSubagentChildThread(input: {
   readonly parentThread: AppThread;
   readonly childThreadId: ThreadId;
-  /** Only a delegated task's child names its task node; Simplcode's native children don't. */
+  /** Only a delegated task's child names its task node; simplkode's native children don't. */
   readonly parentNodeId?: NodeId;
   readonly activeProviderThreadId: ProviderThreadId | null;
   readonly providerInstanceId: ProviderInstanceId;

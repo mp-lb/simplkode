@@ -1,4 +1,4 @@
-import { Access } from "@mp-lb/simplcode-sessions";
+import { Access } from "@mp-lb/simplkode-sessions";
 import * as Schema from "effect/Schema";
 
 /** Output schema for the `create_draft` MCP tool. */

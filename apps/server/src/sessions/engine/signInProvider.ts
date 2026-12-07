@@ -1,10 +1,10 @@
-import type { ProviderAuthState, ProviderInstanceId } from "@mp-lb/simplcode-contracts";
+import type { ProviderAuthState, ProviderInstanceId } from "@mp-lb/simplkode-contracts";
 import {
   IntegrationFailed,
   openPage,
   type IntegrationContext,
-} from "@mp-lb/simplcode-integration-core";
-import type { ProviderId } from "@mp-lb/simplcode-sessions";
+} from "@mp-lb/simplkode-integration-core";
+import type { ProviderId } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Stream from "effect/Stream";

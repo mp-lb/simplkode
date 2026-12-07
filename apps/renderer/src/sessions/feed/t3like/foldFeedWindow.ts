@@ -2,7 +2,7 @@ import {
   applyFeedEvent,
   type FeedEvent,
   type SessionId,
-} from "@mp-lb/simplcode-sessions"
+} from "@mp-lb/simplkode-sessions"
 import type { FeedWindow } from "./FeedWindow"
 
 /**

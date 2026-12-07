@@ -1,5 +1,5 @@
-// Modified from T3 Code: Simplcode's tool server at /mcp serves the delegation toolkit (plus
-// request_secret) and Simplcode's own draft toolkit, to credentials the provider session manager
+// Modified from T3 Code: simplkode's tool server at /mcp serves the delegation toolkit (plus
+// request_secret) and simplkode's own draft toolkit, to credentials the provider session manager
 // issues each thread. T3's other toolkits, outside clients (OAuth), links, mode limits, webhooks,
 // tool search and analytics are left out.
 import * as Context from "effect/Context";
@@ -27,7 +27,7 @@ const unauthorized = (presentedToken: boolean) =>
   HttpServerResponse.jsonUnsafe(
     {
       error: "invalid_mcp_credential",
-      message: "A valid Simplcode MCP credential is required.",
+      message: "A valid simplkode MCP credential is required.",
     },
     {
       status: 401,
@@ -165,7 +165,7 @@ const layerOrchestratorToolkit = toolkitRegistration(
 const layerDraftToolkit = toolkitRegistration(DraftToolkit, draftHandlers);
 
 export const layer = McpServer.layerHttp({
-  name: "Simplcode",
+  name: "simplkode",
   version: packageJson.version,
   path: MCP_HTTP_PATH,
   protocols: mcpProtocols,

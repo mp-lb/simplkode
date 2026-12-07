@@ -1,4 +1,4 @@
-import { AppRpcs } from "@mp-lb/simplcode-app";
+import { AppRpcs } from "@mp-lb/simplkode-app";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import type * as FileSystem from "effect/FileSystem";

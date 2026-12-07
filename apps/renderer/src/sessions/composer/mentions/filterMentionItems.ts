@@ -1,5 +1,5 @@
-import type { FileMatch } from "@mp-lb/simplcode-app"
-import type { Skill, SlashCommand } from "@mp-lb/simplcode-sessions"
+import type { FileMatch } from "@mp-lb/simplkode-app"
+import type { Skill, SlashCommand } from "@mp-lb/simplkode-sessions"
 import type { MentionFolder } from "./MentionFolder"
 import type { MentionItem } from "./MentionItem"
 import type { MentionTrigger } from "./MentionTrigger"

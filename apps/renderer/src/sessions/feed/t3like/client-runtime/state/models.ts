@@ -5,7 +5,7 @@ import type {
   ProviderDriverKind,
   ProviderInstanceId,
   RunId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 // Modified from T3 Code: only the run and runtime summaries the feed derives
 // (see threadExecution.ts). A thread's structure is what the feed state

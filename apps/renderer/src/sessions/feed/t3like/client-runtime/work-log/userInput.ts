@@ -1,6 +1,6 @@
-import { type UserInputAttachmentAnswerPayload } from "@mp-lb/simplcode-contracts";
+import { type UserInputAttachmentAnswerPayload } from "@mp-lb/simplkode-contracts";
 
-// Modified from T3 Code: answers are shown as stored (Simplcode has no
+// Modified from T3 Code: answers are shown as stored (simplkode has no
 // composer context chips to turn back into display text).
 
 function record(value: unknown): Record<string, unknown> | undefined {

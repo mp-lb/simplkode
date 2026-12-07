@@ -1,4 +1,4 @@
-import type { Session } from "@mp-lb/simplcode-sessions";
+import type { Session } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import type { SessionsDeps } from "../SessionsDeps.ts";

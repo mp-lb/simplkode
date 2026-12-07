@@ -1,5 +1,5 @@
-import type { RepoId } from "@mp-lb/simplcode-app"
-import type { ModelChoice } from "@mp-lb/simplcode-sessions"
+import type { RepoId } from "@mp-lb/simplkode-app"
+import type { ModelChoice } from "@mp-lb/simplkode-sessions"
 
 /** What the organizer is asked with: the message, and what the user has set (null where it picks). */
 export type OrganizerRequest = {

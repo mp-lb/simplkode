@@ -1,4 +1,4 @@
-import type { FeedState } from "@mp-lb/simplcode-sessions"
+import type { FeedState } from "@mp-lb/simplkode-sessions"
 import { m } from "../i18n/messages"
 import {
   deriveLatestThreadRun,
@@ -14,7 +14,7 @@ import { toThreadStructure } from "./toThreadStructure"
 
 /**
  * The run inputs of T3's timeline, derived from the feed state as T3's chat
- * view derives them from its thread. Simplcode sends nothing optimistically,
+ * view derives them from its thread. simplkode sends nothing optimistically,
  * so no send is ever busy and the timer has no local start.
  */
 export function deriveFeedRunState(feed: FeedState): FeedRunState {

@@ -1,8 +1,8 @@
 /*
  * From T3 Code's apps/web/src/index.css: the theme tokens, utilities and chat
  * markdown styles the T3-like feed's rows use. T3's tokens map onto
- * Simplcode's theme (apps/renderer/src/index.css): its contrast-adjusted
- * colors are Simplcode's plain ones, and the status colors (info, success,
+ * simplkode's theme (apps/renderer/src/index.css): its contrast-adjusted
+ * colors are simplkode's plain ones, and the status colors (info, success,
  * warning, tool errors) and the message bubble are T3's, defined here.
  */
 

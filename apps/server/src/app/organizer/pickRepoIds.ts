@@ -1,4 +1,4 @@
-import type { Repo, RepoId } from "@mp-lb/simplcode-app";
+import type { Repo, RepoId } from "@mp-lb/simplkode-app";
 
 /** The ids of the repos `slugs` name (ignoring case), each once; unknown slugs are dropped. */
 export function pickRepoIds(

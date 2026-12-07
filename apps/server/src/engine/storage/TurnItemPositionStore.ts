@@ -1,4 +1,4 @@
-import { TurnItem, RunId, ThreadId, TurnItemId } from "@mp-lb/simplcode-contracts";
+import { TurnItem, RunId, ThreadId, TurnItemId } from "@mp-lb/simplkode-contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -36,7 +36,7 @@ interface TurnItemPositionStoreShape {
 export class TurnItemPositionStore extends Context.Service<
   TurnItemPositionStore,
   TurnItemPositionStoreShape
->()("simplcode/engine/TurnItemPositionStore") {}
+>()("simplkode/engine/TurnItemPositionStore") {}
 
 export const layer: Layer.Layer<TurnItemPositionStore, never, SqlClient.SqlClient> = Layer.effect(
   TurnItemPositionStore,

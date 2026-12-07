@@ -1,4 +1,4 @@
-import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
+import type { Session, SessionId } from "@mp-lb/simplkode-sessions"
 
 /**
  * The chat Needs attention holds on top: the one last opened from it, while

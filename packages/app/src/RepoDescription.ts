@@ -4,7 +4,7 @@ import * as Schema from "effect/Schema";
 export const REPO_DESCRIPTION_MAX_LENGTH = 200;
 
 /**
- * What a repo is, in a sentence, such as "The Simplcode desktop app".
+ * What a repo is, in a sentence, such as "The simplkode desktop app".
  * Preparation reads it to pick a new chat's repos. Empty for none.
  */
 export const RepoDescription = Schema.String.check(

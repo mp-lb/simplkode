@@ -1,4 +1,4 @@
-import type { DraftField } from "@mp-lb/simplcode-app"
+import type { DraftField } from "@mp-lb/simplkode-app"
 import type { DraftSetup } from "./DraftSetup"
 
 /** `setup` with the user's change to `field`, which is theirs from now on. */

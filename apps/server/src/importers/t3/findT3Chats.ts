@@ -4,7 +4,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-import type { T3Chat } from "@mp-lb/simplcode-app";
+import type { T3Chat } from "@mp-lb/simplkode-app";
 
 interface ThreadRow {
   readonly thread_id: string;

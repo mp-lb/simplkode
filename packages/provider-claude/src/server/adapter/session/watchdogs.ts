@@ -2,11 +2,11 @@ import type * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
-import type { ProviderFailure } from "@mp-lb/simplcode-contracts";
+import type { ProviderFailure } from "@mp-lb/simplkode-contracts";
 import {
   makeProviderFailure,
   PROVIDER_RETRY_BUDGET_MS,
-} from "@mp-lb/simplcode-provider-core/server/failure";
+} from "@mp-lb/simplkode-provider-core/server/failure";
 import { CLAUDE_STOP_CONFIRM_TIMEOUT_MS } from "../constants.ts";
 import type { ActiveClaudeTurnContext } from "../sessionState.ts";
 import type { ClaudeSessionState } from "./state.ts";

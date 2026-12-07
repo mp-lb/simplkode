@@ -1,11 +1,11 @@
-import { EnvironmentMachineKind } from "@mp-lb/simplcode-contracts";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+import { EnvironmentMachineKind } from "@mp-lb/simplkode-contracts";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 
-import * as ProcessRunner from "@mp-lb/simplcode-provider-core/server/processRunner";
+import * as ProcessRunner from "@mp-lb/simplkode-provider-core/server/processRunner";
 
 const DMI_ROOT = "/sys/class/dmi/id";
 const KERNEL_RELEASE_PATH = "/proc/sys/kernel/osrelease";
@@ -147,7 +147,7 @@ const detectLinuxMachineKind = Effect.fn("detectLinuxMachineKind")(function* () 
 // Overrides detection, e.g. for staged demos on a VM that should read as a laptop.
 const machineKindOverride = Config.schema(
   EnvironmentMachineKind,
-  "SIMPLCODE_ENVIRONMENT_MACHINE_KIND",
+  "SIMPLKODE_ENVIRONMENT_MACHINE_KIND",
 ).pipe(Config.option);
 
 export const detectServerEnvironmentMachineKind = Effect.fn("detectServerEnvironmentMachineKind")(

@@ -1,5 +1,5 @@
-import type { QueuedPromptId, SessionId } from "@mp-lb/simplcode-sessions";
-import { RunId, ThreadId } from "@mp-lb/simplcode-contracts";
+import type { QueuedPromptId, SessionId } from "@mp-lb/simplkode-sessions";
+import { RunId, ThreadId } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import { newIds } from "../newIds.ts";
 import { rejected } from "../rejected.ts";

@@ -1,4 +1,4 @@
-import type { DataExport, RepoContent, RepoId } from "@mp-lb/simplcode-app"
+import type { DataExport, RepoContent, RepoId } from "@mp-lb/simplkode-app"
 import { useMemo } from "react"
 import type { CallResult } from "../server/CallResult"
 import { callSessions } from "../server/callSessions"

@@ -1,4 +1,4 @@
-import { tagPattern } from "@mp-lb/simplcode-app";
+import { tagPattern } from "@mp-lb/simplkode-app";
 
 /** How many tags the organizer may give one session. */
 const MAX_TAGS = 5;

@@ -1,4 +1,4 @@
-import type { Weekday } from "@mp-lb/simplcode-app"
+import type { Weekday } from "@mp-lb/simplkode-app"
 
 // 2023-01-01 was a Sunday, so its week's days line up with `Date.getDay()`.
 const sunday = new Date(2023, 0, 1)

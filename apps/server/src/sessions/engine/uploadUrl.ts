@@ -1,4 +1,4 @@
-import type { AttachmentCreateUploadUrlInput } from "@mp-lb/simplcode-contracts";
+import type { AttachmentCreateUploadUrlInput } from "@mp-lb/simplkode-contracts";
 import { issueAttachmentUploadUrl } from "../../assets/AttachmentUpload.ts";
 
 /** A signed URL the client POSTs an attachment's bytes to. */

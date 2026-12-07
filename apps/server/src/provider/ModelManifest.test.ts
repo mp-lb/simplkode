@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { ProviderDriverKind } from "@mp-lb/simplcode-contracts";
-import * as ModelCatalog from "@mp-lb/simplcode-provider-core/server/ModelCatalog";
+import { ProviderDriverKind } from "@mp-lb/simplkode-contracts";
+import * as ModelCatalog from "@mp-lb/simplkode-provider-core/server/ModelCatalog";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";

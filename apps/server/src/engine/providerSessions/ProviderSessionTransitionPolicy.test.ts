@@ -1,5 +1,5 @@
 import { assert, it } from "@effect/vitest";
-import { ProviderDriverKind, ProviderInstanceId } from "@mp-lb/simplcode-contracts";
+import { ProviderDriverKind, ProviderInstanceId } from "@mp-lb/simplkode-contracts";
 
 import { decideProviderSessionTransition } from "./ProviderSessionTransitionPolicy.ts";
 

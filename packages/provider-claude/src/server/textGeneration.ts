@@ -8,19 +8,19 @@ import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
-import { type ClaudeSettings, TextGenerationError } from "@mp-lb/simplcode-contracts";
-import { resolveSpawnCommand } from "@mp-lb/simplcode-shared/shell";
+import { type ClaudeSettings, TextGenerationError } from "@mp-lb/simplkode-contracts";
+import { resolveSpawnCommand } from "@mp-lb/simplkode-shared/shell";
 
-import * as TextGenerationOperations from "@mp-lb/simplcode-provider-core/server/textGenerationOperations";
+import * as TextGenerationOperations from "@mp-lb/simplkode-provider-core/server/textGenerationOperations";
 import {
   normalizeCliError,
   toJsonSchemaObject,
-} from "@mp-lb/simplcode-provider-core/server/textGenerationUtils";
+} from "@mp-lb/simplkode-provider-core/server/textGenerationUtils";
 import {
   getModelSelectionBooleanOptionValue,
   getModelSelectionStringOptionValue,
   getProviderOptionDescriptors,
-} from "@mp-lb/simplcode-shared/model";
+} from "@mp-lb/simplkode-shared/model";
 import {
   BUNDLED_CLAUDE_MODEL_CATALOG,
   type ClaudeModelCatalog,
@@ -36,7 +36,7 @@ import {
   makeClaudeEnvironment,
 } from "./ClaudeHome.ts";
 import { readClaudeLaunchArgSettings } from "./adapter.ts";
-import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
+import * as ProviderHost from "@mp-lb/simplkode-provider-core/server/ProviderHost";
 
 const CLAUDE_TIMEOUT_MS = 180_000;
 const NO_SESSION_PERSISTENCE = "--no-session-persistence";
@@ -183,7 +183,7 @@ export const makeClaudeTextGeneration = Effect.fn("makeClaudeTextGeneration")(fu
     const workingDirectory =
       operation === "generateThreadTitle" || operation === "generateJson"
         ? yield* fileSystem
-            .makeTempDirectoryScoped({ prefix: "simplcode-claude-title-" })
+            .makeTempDirectoryScoped({ prefix: "simplkode-claude-title-" })
             .pipe(
               Effect.mapError((cause) =>
                 normalizeCliError("claude", operation, cause, "Failed to create title directory"),
@@ -200,7 +200,7 @@ export const makeClaudeTextGeneration = Effect.fn("makeClaudeTextGeneration")(fu
       jsonSchema ?? toJsonSchemaObject(outputSchemaJson),
       "Failed to encode structured output schema.",
     );
-    // Simplcode: a one-off JSON question (the organizer, asked as the user
+    // simplkode: a one-off JSON question (the organizer, asked as the user
     // types) has to be quick. Claude Code's structured output costs extra
     // model turns, and thinking adds more, so unless the model selection
     // says otherwise it runs at low effort without thinking, and the reply

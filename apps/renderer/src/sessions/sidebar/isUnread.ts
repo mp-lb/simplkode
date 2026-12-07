@@ -1,5 +1,5 @@
-import type { SessionLabels } from "@mp-lb/simplcode-app"
-import type { Session } from "@mp-lb/simplcode-sessions"
+import type { SessionLabels } from "@mp-lb/simplkode-app"
+import type { Session } from "@mp-lb/simplkode-sessions"
 
 /** Whether the agent has written since the user last read the session. */
 export function isUnread(

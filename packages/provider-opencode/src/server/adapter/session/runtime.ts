@@ -5,12 +5,12 @@ import * as Option from "effect/Option";
 import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
 import * as OpenCodeRuntime from "../../OpenCodeRuntime.ts";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import type { ProviderTurn } from "@mp-lb/simplcode-contracts";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import type { ProviderTurn } from "@mp-lb/simplkode-contracts";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import {
   providerMessageTextWithAttachmentPaths,
-} from "@mp-lb/simplcode-provider-core/server/attachmentPrompt";
+} from "@mp-lb/simplkode-provider-core/server/attachmentPrompt";
 import { OPENCODE_PROVIDER, OPENCODE_STOP_CONFIRM_TIMEOUT_MS } from "../constants.ts";
 import type { ActiveOpenCodeTurn } from "../sessionState.ts";
 import { isOpenCodePromptRejected, protocolError, unwrapData } from "../errors.ts";

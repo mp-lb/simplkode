@@ -1,4 +1,4 @@
-import type { Draft, Repo, RepoId } from "@mp-lb/simplcode-app"
+import type { Draft, Repo, RepoId } from "@mp-lb/simplkode-app"
 
 /**
  * What the tag filter matches a draft by: its repos' slugs, which count as

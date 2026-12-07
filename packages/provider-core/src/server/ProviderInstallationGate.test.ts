@@ -1,4 +1,4 @@
-import { ProviderInstanceId } from "@mp-lb/simplcode-contracts";
+import { ProviderInstanceId } from "@mp-lb/simplkode-contracts";
 import { assert, it } from "@effect/vitest";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";

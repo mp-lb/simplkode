@@ -1,4 +1,4 @@
-import type { IntegrationEvent } from "@mp-lb/simplcode-app"
+import type { IntegrationEvent } from "@mp-lb/simplkode-app"
 import type { IntegrationRun } from "./IntegrationRun"
 
 /** Keeps a run's output to its last lines, so a chatty installer stays cheap to show. */

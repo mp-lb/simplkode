@@ -1,4 +1,4 @@
-import type { FileMatch } from "@mp-lb/simplcode-app"
+import type { FileMatch } from "@mp-lb/simplkode-app"
 import { useEffect, useRef, useState } from "react"
 import { callSessions } from "../../../server/callSessions"
 import { useSessionsConnection } from "../../../server/useSessionsConnection"

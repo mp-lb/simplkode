@@ -3,15 +3,15 @@ import type * as Effect from "effect/Effect";
 import type * as FileSystem from "effect/FileSystem";
 import type * as Path from "effect/Path";
 import type * as Ref from "effect/Ref";
-import type * as ProviderInstallationGate from "@mp-lb/simplcode-provider-core/server/ProviderInstallationGate";
-import type * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
-import type * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import type * as ProviderContinuationRequests from "@mp-lb/simplcode-provider-core/server/ProviderContinuationRequests";
+import type * as ProviderInstallationGate from "@mp-lb/simplkode-provider-core/server/ProviderInstallationGate";
+import type * as ProviderHost from "@mp-lb/simplkode-provider-core/server/ProviderHost";
+import type * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
+import type * as ProviderContinuationRequests from "@mp-lb/simplkode-provider-core/server/ProviderContinuationRequests";
 import type { Settings as ClaudeSdkSettings } from "@anthropic-ai/claude-agent-sdk";
-import { ClaudeSettings, type ProviderInstanceId } from "@mp-lb/simplcode-contracts";
+import { ClaudeSettings, type ProviderInstanceId } from "@mp-lb/simplkode-contracts";
 import type { ClaudeModelCatalog } from "../ClaudeModelCatalog.ts";
 import type { ClaudeScopedLimitNames } from "../usageLimits.ts";
-import type { ManagedServerProvider } from "@mp-lb/simplcode-provider-core/server/snapshot";
+import type { ManagedServerProvider } from "@mp-lb/simplkode-provider-core/server/snapshot";
 import type { ClaudeAgentSdkQueryRunnerShape } from "./queryTypes.ts";
 
 export interface ClaudeAdapterOptions {

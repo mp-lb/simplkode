@@ -2,7 +2,7 @@ import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";
 
 /**
- * The whole schema, created directly. Simplcode keeps no compatibility with
+ * The whole schema, created directly. simplkode keeps no compatibility with
  * databases written by older builds, so this replaced T3 Code's migration
  * history. Change the schema with a new migration, never by editing this one.
  */

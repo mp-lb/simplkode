@@ -1,4 +1,4 @@
-import { exchangeBootstrapToken } from "@mp-lb/simplcode-core"
+import { exchangeBootstrapToken } from "@mp-lb/simplkode-core"
 import type { DesktopBridge } from "../DesktopBridge"
 
 /**
@@ -21,7 +21,7 @@ export const createBrowserDevBridge = (input: {
         bearerToken ??= exchangeBootstrapToken(
           input.httpBaseUrl,
           input.devAuthToken,
-          "Simplcode browser dev"
+          "simplkode browser dev"
         ).catch((error: unknown) => {
           bearerToken = undefined
           throw error

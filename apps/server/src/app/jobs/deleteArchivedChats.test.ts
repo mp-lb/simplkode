@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
-import * as NodeSqliteClient from "@mp-lb/simplcode-shared/nodeSqliteClient";
-import { SessionError, SessionId } from "@mp-lb/simplcode-sessions";
+import * as NodeSqliteClient from "@mp-lb/simplkode-shared/nodeSqliteClient";
+import { SessionError, SessionId } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 
 import { runMigrations } from "../../persistence/Migrations.ts";

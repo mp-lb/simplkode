@@ -1,4 +1,4 @@
-import { NodeId, ThreadId, type TurnItem } from "@mp-lb/simplcode-contracts";
+import { NodeId, ThreadId, type TurnItem } from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 

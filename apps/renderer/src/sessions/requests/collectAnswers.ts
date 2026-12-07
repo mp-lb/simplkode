@@ -1,4 +1,4 @@
-import type { Question } from "@mp-lb/simplcode-sessions"
+import type { Question } from "@mp-lb/simplkode-sessions"
 
 /** Each question's answer: its own typed answer if any, else the chosen options. */
 export function collectAnswers(

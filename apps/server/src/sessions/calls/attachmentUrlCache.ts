@@ -1,4 +1,4 @@
-import type { ThreadProjection } from "@mp-lb/simplcode-contracts";
+import type { ThreadProjection } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import type { SessionsDeps } from "../SessionsDeps.ts";
 

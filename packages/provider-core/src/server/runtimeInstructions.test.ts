@@ -2,11 +2,11 @@ import { assert, describe, it } from "@effect/vitest";
 
 import {
   buildRuntimeInstructions,
-  SIMPLCODE_SESSION_INSTRUCTIONS,
+  SIMPLKODE_SESSION_INSTRUCTIONS,
 } from "./runtimeInstructions.ts";
 
 describe("buildRuntimeInstructions", () => {
-  it("names Simplcode, the harness and the model", () => {
+  it("names simplkode, the harness and the model", () => {
     const instructions = buildRuntimeInstructions({
       harness: "Antigravity",
       model: "gemini-3.8-flash",
@@ -14,7 +14,7 @@ describe("buildRuntimeInstructions", () => {
 
     assert.include(
       instructions,
-      "you are running in Simplcode through the Antigravity harness, as gemini-3.8-flash.",
+      "you are running in simplkode through the Antigravity harness, as gemini-3.8-flash.",
     );
     assert.notInclude(instructions, "T3");
   });
@@ -22,7 +22,7 @@ describe("buildRuntimeInstructions", () => {
   it("explains the scratch folder", () => {
     assert.include(
       buildRuntimeInstructions({ harness: "Codex" }),
-      SIMPLCODE_SESSION_INSTRUCTIONS,
+      SIMPLKODE_SESSION_INSTRUCTIONS,
     );
   });
 

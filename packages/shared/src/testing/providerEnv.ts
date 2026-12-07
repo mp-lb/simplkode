@@ -1,19 +1,19 @@
 // Agent shells carry real provider credentials (CLIProxy sets ANTHROPIC_AUTH_TOKEN and
-// ANTHROPIC_BASE_URL) and the agent's own Simplcode state. Tests that read the ambient environment
+// ANTHROPIC_BASE_URL) and the agent's own simplkode state. Tests that read the ambient environment
 // then pass or fail by who runs them. Tests that need one of these variables set it
-// themselves. Set SIMPLCODE_TEST_KEEP_PROVIDER_ENV=1 to keep them, for example for a live run.
-const PROVIDER_ENV_PREFIXES = ["ANTHROPIC_", "CLAUDE_", "CODEX_", "OPENAI_", "SIMPLCODE_"];
+// themselves. Set SIMPLKODE_TEST_KEEP_PROVIDER_ENV=1 to keep them, for example for a live run.
+const PROVIDER_ENV_PREFIXES = ["ANTHROPIC_", "CLAUDE_", "CODEX_", "OPENAI_", "SIMPLKODE_"];
 
 const KEPT_ENV = new Set([
   // CI sets these so the transfer budget integration test writes its report for the job summary.
-  "SIMPLCODE_TRANSFER_BUDGET_REPORT_PATH",
-  "SIMPLCODE_TRANSFER_BUDGET_RESULT_PATH",
-  "SIMPLCODE_TRANSFER_BUDGET_SCENARIOS_PATH",
+  "SIMPLKODE_TRANSFER_BUDGET_REPORT_PATH",
+  "SIMPLKODE_TRANSFER_BUDGET_RESULT_PATH",
+  "SIMPLKODE_TRANSFER_BUDGET_SCENARIOS_PATH",
   // Opt-in: points the HtmlRender tests at a headless browser, which they skip without.
-  "SIMPLCODE_TEST_HEADLESS_SHELL",
+  "SIMPLKODE_TEST_HEADLESS_SHELL",
 ]);
 
-if (process.env.SIMPLCODE_TEST_KEEP_PROVIDER_ENV !== "1") {
+if (process.env.SIMPLKODE_TEST_KEEP_PROVIDER_ENV !== "1") {
   for (const key of Object.keys(process.env)) {
     if (KEPT_ENV.has(key)) continue;
     if (PROVIDER_ENV_PREFIXES.some((prefix) => key.startsWith(prefix))) {

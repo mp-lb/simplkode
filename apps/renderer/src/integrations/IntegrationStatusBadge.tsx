@@ -1,4 +1,4 @@
-import type { Integration } from "@mp-lb/simplcode-app"
+import type { Integration } from "@mp-lb/simplkode-app"
 import { Badge } from "@/components/ui/badge"
 import { integrationStatus } from "./integrationStatus"
 

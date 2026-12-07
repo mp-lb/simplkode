@@ -1,4 +1,4 @@
-import type { GitRepoStatus, GitTarget } from "@mp-lb/simplcode-app"
+import type { GitRepoStatus, GitTarget } from "@mp-lb/simplkode-app"
 import { useCallback, useEffect, useState } from "react"
 import { callSessions } from "../server/callSessions"
 import { useSessionsConnection } from "../server/useSessionsConnection"

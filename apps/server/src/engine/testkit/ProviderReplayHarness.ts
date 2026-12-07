@@ -1,13 +1,13 @@
-import * as OtelEnvironment from "@mp-lb/simplcode-shared/otelEnvironment";
-import * as McpProviderSessions from "@mp-lb/simplcode-provider-core/server/McpProviderSessions";
+import * as OtelEnvironment from "@mp-lb/simplkode-shared/otelEnvironment";
+import * as McpProviderSessions from "@mp-lb/simplkode-provider-core/server/McpProviderSessions";
 import * as McpSessionRegistryTestkit from "../../mcp/McpSessionRegistry.testkit.ts";
-import { DEFAULT_SIGNAL_EXPORT } from "@mp-lb/simplcode-shared/observability";
+import { DEFAULT_SIGNAL_EXPORT } from "@mp-lb/simplkode-shared/observability";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import type {
   ProviderDriverKind,
   ProviderReplayTranscript,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
@@ -18,7 +18,7 @@ import type * as SqlClient from "effect/sql/SqlClient";
 import type { MigrationError } from "effect/sql/Migrator";
 import type { SqlError } from "effect/sql/SqlError";
 
-import { checkpointWorkspace } from "@mp-lb/simplcode-provider-testing/replayWorkspace";
+import { checkpointWorkspace } from "@mp-lb/simplkode-provider-testing/replayWorkspace";
 import * as ServerConfig from "../../config.ts";
 import * as SqlitePersistence from "../../persistence/Sqlite.ts";
 import * as ServerSettings from "../../serverSettings.ts";
@@ -34,16 +34,16 @@ import * as EffectWorker from "../effects/EffectWorker.ts";
 import * as EventSink from "../storage/EventSink.ts";
 import * as ThreadViewers from "../threads/ThreadViewers.ts";
 import * as EventStore from "../storage/EventStore.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 import * as Orchestrator from "../commands/Orchestrator.ts";
 import * as ProjectionMaintenance from "../storage/ProjectionMaintenance.ts";
 import * as ProjectionStore from "../storage/projections/ProjectionStore.ts";
 import * as ProviderAdapterRegistry from "../providerSessions/ProviderAdapterRegistry.ts";
 import * as ProviderAuthService from "../../provider/ProviderAuthService.ts";
-import * as ProviderContinuationRequests from "@mp-lb/simplcode-provider-core/server/ProviderContinuationRequests";
+import * as ProviderContinuationRequests from "@mp-lb/simplkode-provider-core/server/ProviderContinuationRequests";
 import * as ProviderContinuationService from "../providerSessions/ProviderContinuationService.ts";
 import * as ProviderEventIngestor from "../runs/ProviderEventIngestor.ts";
-import * as ProviderInstallationGate from "@mp-lb/simplcode-provider-core/server/ProviderInstallationGate";
+import * as ProviderInstallationGate from "@mp-lb/simplkode-provider-core/server/ProviderInstallationGate";
 import * as ProviderInstanceRegistry from "../../provider/ProviderInstanceRegistry.ts";
 import * as ProviderRuntimeRecoveryService from "../recovery/ProviderRuntimeRecoveryService.ts";
 import * as ProviderSessionManager from "../providerSessions/ProviderSessionManager.ts";
@@ -67,7 +67,7 @@ import {
 import {
   makeProviderReplayGate,
   type ProviderReplayGate,
-} from "@mp-lb/simplcode-provider-testing/replayGate";
+} from "@mp-lb/simplkode-provider-testing/replayGate";
 
 export function makeReplayServerConfig(
   scenario: string,
@@ -81,7 +81,7 @@ export function makeReplayServerConfig(
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const baseDir = yield* fs.makeTempDirectoryScoped({
-      prefix: `simplcode-engine-replay-${safeScenario}-`,
+      prefix: `simplkode-engine-replay-${safeScenario}-`,
     });
     const stateDir = path.join(baseDir, "userdata");
     const logsDir = path.join(stateDir, "logs");

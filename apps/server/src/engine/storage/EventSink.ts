@@ -12,7 +12,7 @@ import {
   RuntimeRequestId,
   NodeId,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as ProviderCommitBatch from "./ProviderCommitBatch.ts";
 import * as ThreadViewers from "../threads/ThreadViewers.ts";
 import * as Context from "effect/Context";
@@ -76,7 +76,7 @@ interface ProviderBatchPublication {
   eventCount: number;
 }
 const CurrentProviderBatch = Context.Reference<ProviderBatchPublication | undefined>(
-  "simplcode/engine/EventSink/CurrentProviderBatch",
+  "simplkode/engine/EventSink/CurrentProviderBatch",
   { defaultValue: () => undefined },
 );
 // Projecting `provider-thread.updated` also rewrites its app thread's row.
@@ -246,7 +246,7 @@ interface EventSinkShape {
 }
 
 export class EventSink extends Context.Service<EventSink, EventSinkShape>()(
-  "simplcode/engine/EventSink",
+  "simplkode/engine/EventSink",
 ) {}
 
 const layerBase: Layer.Layer<

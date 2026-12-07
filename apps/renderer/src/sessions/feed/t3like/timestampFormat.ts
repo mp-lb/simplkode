@@ -2,7 +2,7 @@ import { msg } from "gt-react";
 
 import { m, type MessageResolver } from "./i18n/messages";
 
-// Modified from T3 Code: only the formats the timeline rows use. Simplcode is
+// Modified from T3 Code: only the formats the timeline rows use. simplkode is
 // English only and has no timestamp setting (T3's client settings declare
 // `TimestampFormat`), and the system locale comes from the browser.
 export type TimestampFormat = "locale" | "12-hour" | "24-hour";

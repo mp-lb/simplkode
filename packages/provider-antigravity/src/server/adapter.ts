@@ -4,7 +4,7 @@ import {
   ProviderInstanceId,
   type ProviderCapabilities,
   type ProviderSetupError,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -12,11 +12,11 @@ import * as Path from "effect/Path";
 import * as Exit from "effect/Exit";
 import * as Semaphore from "effect/Semaphore";
 import * as Scope from "effect/Scope";
-import * as EffectAcpErrors from "@mp-lb/simplcode-effect-acp/errors";
+import * as EffectAcpErrors from "@mp-lb/simplkode-effect-acp/errors";
 
-import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
+import * as ProviderHost from "@mp-lb/simplkode-provider-core/server/ProviderHost";
 import type { AntigravityAuth } from "./auth.ts";
-import type * as AcpSessionRuntime from "@mp-lb/simplcode-provider-acp/server/AcpSessionRuntime";
+import type * as AcpSessionRuntime from "@mp-lb/simplkode-provider-acp/server/AcpSessionRuntime";
 import {
   antigravityPermissionDisposition,
   antigravityPermissionMode,
@@ -57,7 +57,7 @@ import {
   makeAcpAdapter,
   type AcpAdapterFlavor,
   type AcpAdapterRuntimeInput,
-} from "@mp-lb/simplcode-provider-acp/server/adapter";
+} from "@mp-lb/simplkode-provider-acp/server/adapter";
 
 const ANTIGRAVITY_PROVIDER = ProviderDriverKind.make("antigravity");
 

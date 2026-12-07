@@ -1,4 +1,4 @@
-import type { ModelSelection, ProviderCapabilities } from "@mp-lb/simplcode-contracts";
+import type { ModelSelection, ProviderCapabilities } from "@mp-lb/simplkode-contracts";
 
 export interface ProviderSelectionTransitionInput {
   readonly current: ModelSelection;

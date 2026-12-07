@@ -1,4 +1,4 @@
-import type { Session } from "@mp-lb/simplcode-sessions"
+import type { Session } from "@mp-lb/simplkode-sessions"
 
 /**
  * Whether a session's agent is working: running a turn, or waiting on

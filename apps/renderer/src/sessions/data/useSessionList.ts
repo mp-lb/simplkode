@@ -1,4 +1,4 @@
-import type { Session } from "@mp-lb/simplcode-sessions"
+import type { Session } from "@mp-lb/simplkode-sessions"
 import { useSessionsData } from "./useSessionsData"
 
 const none: ReadonlyArray<Session> = []

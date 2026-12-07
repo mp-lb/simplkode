@@ -4,7 +4,7 @@ import type {
   TurnItem,
   ThreadId,
   TurnItemId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Schema from "effect/Schema";
 
 /**

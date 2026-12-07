@@ -3,8 +3,8 @@ import {
   AccountRejectedError,
   type AccountTokens,
   freshTokens,
-} from "@mp-lb/simplcode-account";
-import type { AccountState } from "@mp-lb/simplcode-core";
+} from "@mp-lb/simplkode-account";
+import type { AccountState } from "@mp-lb/simplkode-core";
 import { app, ipcMain } from "electron";
 import { join } from "node:path";
 import { sendToWindows } from "../sendToWindows";

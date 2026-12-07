@@ -3,16 +3,16 @@ import {
   type MessageId,
   type ThreadProjection,
   type ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
 import * as Stream from "effect/Stream";
 
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
-import * as ProviderContinuationRequests from "@mp-lb/simplcode-provider-core/server/ProviderContinuationRequests";
-import * as KeyedLock from "@mp-lb/simplcode-shared/KeyedLock";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
+import * as ProviderContinuationRequests from "@mp-lb/simplkode-provider-core/server/ProviderContinuationRequests";
+import * as KeyedLock from "@mp-lb/simplkode-shared/KeyedLock";
 import type * as Orchestrator from "../commands/Orchestrator.ts";
 import * as ThreadManagementService from "../threads/ThreadManagementService.ts";
 import { isUndeliveredMailboxSteer } from "../subagents/NotificationMailbox.ts";

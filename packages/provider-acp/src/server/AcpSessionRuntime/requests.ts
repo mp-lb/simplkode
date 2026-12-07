@@ -3,7 +3,7 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Queue from "effect/Queue";
 import * as Ref from "effect/Ref";
-import * as EffectAcpErrors from "@mp-lb/simplcode-effect-acp/errors";
+import * as EffectAcpErrors from "@mp-lb/simplkode-effect-acp/errors";
 import { sanitizeAcpStderrExcerpt } from "../stderr.ts";
 import type { AcpSessionRequestLogEvent } from "./options.ts";
 import { closeActiveAssistantSegment } from "./sessionUpdates.ts";

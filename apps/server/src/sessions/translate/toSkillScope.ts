@@ -1,6 +1,6 @@
-import type { SkillScope } from "@mp-lb/simplcode-sessions";
+import type { SkillScope } from "@mp-lb/simplkode-sessions";
 
-/** Maps a provider's raw skill scope label onto Simplcode's three scopes. */
+/** Maps a provider's raw skill scope label onto simplkode's three scopes. */
 export const toSkillScope = (scope: string | undefined): SkillScope => {
   switch (scope?.trim().toLowerCase()) {
     case "user":

@@ -3,7 +3,7 @@ import * as NodePath from "node:path";
 
 import { findChatFolder } from "./chats/findChatFolder.ts";
 
-// Simplcode: a sent attachment's id starts with its session's id, and it's stored in that
+// simplkode: a sent attachment's id starts with its session's id, and it's stored in that
 // chat's folder (chats/<provider>/<id>/attachments). The chats folder sits beside the
 // uploads folder (`attachmentsDir`), which keeps uploads not yet sent.
 const SENT_ATTACHMENT_SESSION_ID =

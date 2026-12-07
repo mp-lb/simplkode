@@ -1,4 +1,4 @@
-import { deleteBranch } from "@mp-lb/simplcode-git";
+import { deleteBranch } from "@mp-lb/simplkode-git";
 import * as Effect from "effect/Effect";
 import { expandHome } from "../repos/expandHome.ts";
 import { removeRepoWorktree } from "../worktrees/removeRepoWorktree.ts";

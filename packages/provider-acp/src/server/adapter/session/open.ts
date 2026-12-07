@@ -2,15 +2,15 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
 import * as Result from "effect/Result";
-import * as EffectAcpErrors from "@mp-lb/simplcode-effect-acp/errors";
+import * as EffectAcpErrors from "@mp-lb/simplkode-effect-acp/errors";
 import type * as AcpSessionRuntime from "../../AcpSessionRuntime.ts";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import {
   isRuntimeModeAbove,
   type ModelSelection,
   type ProviderSession,
   type ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { findModelConfigOption } from "../../runtimeModel.ts";
 import {
   ACP_EMPTY_OPTION_VALUE,

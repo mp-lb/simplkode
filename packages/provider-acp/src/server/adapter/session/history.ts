@@ -1,7 +1,7 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 import { acpContentBlockDisplayText } from "../../runtimeModel.ts";
 import { acpIsMonitorChatter } from "../wakes.ts";
 import type { AcpSessionInput } from "../adapterContext.ts";

@@ -2,8 +2,8 @@ import type {
   RequestId,
   RequestResponse,
   SessionId,
-} from "@mp-lb/simplcode-sessions";
-import { RuntimeRequestId, ThreadId } from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-sessions";
+import { RuntimeRequestId, ThreadId } from "@mp-lb/simplkode-contracts";
 import { newIds } from "../newIds.ts";
 import type { SessionsDeps } from "../SessionsDeps.ts";
 import { approvalDecisions } from "../translate/approvalDecisions.ts";

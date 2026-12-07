@@ -1,7 +1,7 @@
 // @effect-diagnostics nodeBuiltinImport:off - the home folder, for `~/` media paths.
 import * as NodeOS from "node:os";
 
-import type { AssetResource } from "@mp-lb/simplcode-contracts";
+import type { AssetResource } from "@mp-lb/simplkode-contracts";
 import {
   AssetAttachmentNotFoundError,
   AssetSigningKeyLoadError,
@@ -9,16 +9,16 @@ import {
   AssetWorkspaceAssetNotFoundError,
   ThreadId,
   TurnItemId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import {
   hostPreviewMimeTypeFromExtension,
-} from "@mp-lb/simplcode-shared/filePreview";
+} from "@mp-lb/simplkode-shared/filePreview";
 import {
   IMAGE_DIMENSIONS_HEADER_BYTES,
   readImageDimensions,
   type ImageDimensions,
-} from "@mp-lb/simplcode-shared/imageDimensions";
-import { MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH, toolOutputImages } from "@mp-lb/simplcode-shared/toolOutput";
+} from "@mp-lb/simplkode-shared/imageDimensions";
+import { MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH, toolOutputImages } from "@mp-lb/simplkode-shared/toolOutput";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -108,7 +108,7 @@ function decodeClaims(encodedPayload: string): AssetClaims | null {
   }
 }
 
-// Simplcode: what a media-file asset may serve, by extension. Only images and
+// simplkode: what a media-file asset may serve, by extension. Only images and
 // video, and no SVG, which can carry script.
 const MEDIA_FILE_MIME_TYPES: Record<string, string> = {
   ".png": "image/png",

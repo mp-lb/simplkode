@@ -1,4 +1,4 @@
-import type { ProviderCommands, ProviderId } from "@mp-lb/simplcode-sessions"
+import type { ProviderCommands, ProviderId } from "@mp-lb/simplkode-sessions"
 import { useEffect, useState } from "react"
 import { callSessions } from "../../../server/callSessions"
 import { useSessionsConnection } from "../../../server/useSessionsConnection"

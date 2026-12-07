@@ -1,4 +1,4 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { useAtom, useSetAtom } from "jotai"
 import { Ellipsis, Info } from "lucide-react"
 import { Button } from "@/components/ui/button"

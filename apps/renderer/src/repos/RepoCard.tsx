@@ -1,4 +1,4 @@
-import { repoTypeTraits, type Repo } from "@mp-lb/simplcode-app"
+import { repoTypeTraits, type Repo } from "@mp-lb/simplkode-app"
 import { Folder, FolderTree, GitBranchPlus, Pin } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {

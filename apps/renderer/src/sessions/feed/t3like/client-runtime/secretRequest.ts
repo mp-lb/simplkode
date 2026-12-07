@@ -1,10 +1,10 @@
-// Modified from T3 Code: Simplcode answers every card into files, so secret provider sources and
+// Modified from T3 Code: simplkode answers every card into files, so secret provider sources and
 // references are cut, and the session view turns failures into messages (no failure helper here).
 import {
   secretRequestPageUrl,
   type TurnItem as OrchestrationV2TurnItem,
   type SecretRequestAnswerInput,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { mFallback, msg } from "gt-i18n";
 import type { MFunctionType } from "gt-i18n/types";
 

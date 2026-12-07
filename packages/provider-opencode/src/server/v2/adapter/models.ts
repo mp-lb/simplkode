@@ -1,5 +1,5 @@
 import * as OpenCodeRuntime from "../../OpenCodeRuntime.ts";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import { Model, Provider } from "@opencode/client/effect";
 
 export type ModelRef = ReturnType<typeof Model.Ref.make>;

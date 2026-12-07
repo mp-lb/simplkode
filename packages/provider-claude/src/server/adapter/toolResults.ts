@@ -1,13 +1,13 @@
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { mcpToolResultOutput, toolOutputImages } from "@mp-lb/simplcode-shared/toolOutput";
+import { mcpToolResultOutput, toolOutputImages } from "@mp-lb/simplkode-shared/toolOutput";
 import type { SDKAssistantMessage, SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import type { WebSearchResult } from "@mp-lb/simplcode-contracts";
+import type { WebSearchResult } from "@mp-lb/simplkode-contracts";
 import { FILE_HEADERS_ONLY, formatPatch, structuredPatch } from "diff";
 import {
   mcpToolPresentation,
   normalizeMcpText,
-} from "@mp-lb/simplcode-provider-core/server/mcpToolPresentation";
+} from "@mp-lb/simplkode-provider-core/server/mcpToolPresentation";
 import type { ClaudeUserContentBlock } from "./attachments.ts";
 import {
   type ClaudeNativeToolInput,

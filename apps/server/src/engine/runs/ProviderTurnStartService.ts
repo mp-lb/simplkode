@@ -8,14 +8,14 @@ import * as ProviderAuthService from "../../provider/ProviderAuthService.ts";
 import type * as ServerSettings from "../../serverSettings.ts";
 import * as EventSink from "../storage/EventSink.ts";
 import * as ContextHandoffService from "../providerSessions/ContextHandoffService.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 import * as ProjectionStore from "../storage/projections/ProjectionStore.ts";
 import * as ProviderSessionManager from "../providerSessions/ProviderSessionManager.ts";
 import * as RunExecutionService from "./RunExecutionService.ts";
 import * as RuntimePolicy from "../providerSessions/RuntimePolicy.ts";
 import * as TurnItemPositionStore from "../storage/TurnItemPositionStore.ts";
-import { NodeId, RunAttemptId, RunId, ThreadId } from "@mp-lb/simplcode-contracts";
-import { makeProviderFailure } from "@mp-lb/simplcode-provider-core/server/failure";
+import { NodeId, RunAttemptId, RunId, ThreadId } from "@mp-lb/simplkode-contracts";
+import { makeProviderFailure } from "@mp-lb/simplkode-provider-core/server/failure";
 import {
   isProviderTurnStartRunStateMissingError,
   ProviderTurnStartError,
@@ -32,7 +32,7 @@ export {
 } from "./turnStartFailures.ts";
 
 const START_GAVE_UP_MESSAGE =
-  "Simplcode could not start this turn. Send the message again; if it keeps failing, check the server logs.";
+  "simplkode could not start this turn. Send the message again; if it keeps failing, check the server logs.";
 
 export interface ProviderTurnStartServiceShape {
   readonly start: (input: {
@@ -52,7 +52,7 @@ export interface ProviderTurnStartServiceShape {
 export class ProviderTurnStartService extends Context.Service<
   ProviderTurnStartService,
   ProviderTurnStartServiceShape
->()("simplcode/engine/ProviderTurnStartService") {}
+>()("simplkode/engine/ProviderTurnStartService") {}
 
 export const layer: Layer.Layer<
   ProviderTurnStartService,

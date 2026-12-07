@@ -3,8 +3,8 @@ import * as Fiber from "effect/Fiber";
 import * as Stream from "effect/Stream";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
-import { windowsSystem32Path } from "@mp-lb/simplcode-shared/windowsSystem";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
+import { windowsSystem32Path } from "@mp-lb/simplkode-shared/windowsSystem";
 import { AcpProcessGroupTerminationError, isAcpProcessGroupTerminationError } from "./errors.ts";
 
 function windowsTaskkillResultIsSuccess(exitCode: number, _output?: string): boolean {

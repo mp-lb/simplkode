@@ -9,11 +9,11 @@ import {
   type DomainEvent,
   type ServerCommand,
   type Subagent,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import {
   latestRootProviderFailure,
   usageLimitBlockedRun,
-} from "@mp-lb/simplcode-shared/engineThreadError";
+} from "@mp-lb/simplkode-shared/engineThreadError";
 import { isActiveRun } from "../commands/CommandPolicy.ts";
 import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 import { planThreadDeletion } from "./ThreadDeletion.ts";

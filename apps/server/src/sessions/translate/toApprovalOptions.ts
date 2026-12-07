@@ -1,8 +1,8 @@
 import type {
   ApprovalDecision,
   ApprovalRequest,
-} from "@mp-lb/simplcode-sessions";
-import type { ProviderApprovalOption } from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-sessions";
+import type { ProviderApprovalOption } from "@mp-lb/simplkode-contracts";
 import { approvalDecisions } from "./approvalDecisions.ts";
 
 // The answers offered when the agent doesn't list its own.

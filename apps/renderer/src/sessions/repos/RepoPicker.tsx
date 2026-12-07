@@ -1,4 +1,4 @@
-import type { Repo } from "@mp-lb/simplcode-app"
+import type { Repo } from "@mp-lb/simplkode-app"
 import { SectionedPicker } from "../draftSetup/SectionedPicker"
 import type { PickerSections } from "../draftSetup/pickerSections"
 

@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import type { Repo } from "@mp-lb/simplcode-app";
+import type { Repo } from "@mp-lb/simplkode-app";
 import { expandHome } from "./expandHome.ts";
 import { repoTypes } from "./repoTypes.ts";
 

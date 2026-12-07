@@ -1,4 +1,4 @@
-import type { Session } from "@mp-lb/simplcode-sessions"
+import type { Session } from "@mp-lb/simplkode-sessions"
 import { Bot, Square } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useSessionsConnection } from "../../server/useSessionsConnection"

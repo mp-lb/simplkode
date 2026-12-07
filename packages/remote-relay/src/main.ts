@@ -1,7 +1,7 @@
 // Runs the remote-control relay: `node src/main.ts [--port 4790] [--host 127.0.0.1]`.
 // MAPLAB_ACCOUNTS picks which accounts sign in: production (the default)
 // or development.
-import { accountConfigs } from "@mp-lb/simplcode-account";
+import { accountConfigs } from "@mp-lb/simplkode-account";
 import { parseArgs } from "node:util";
 import { accountTokenVerifier } from "./accountTokenVerifier.ts";
 import { startRelay } from "./startRelay.ts";

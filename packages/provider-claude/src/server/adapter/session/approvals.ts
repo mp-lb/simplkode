@@ -4,7 +4,7 @@ import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type {
   CanUseTool,
   ElicitationRequest,
@@ -16,7 +16,7 @@ import {
   CLAUDE_RESUME_COMPACTION_COMPACT_ANSWER,
   CLAUDE_RESUME_COMPACTION_NEVER_ANSWER,
   formatClaudeResumeCompactionQuestion,
-} from "@mp-lb/simplcode-shared/claudeCompaction";
+} from "@mp-lb/simplkode-shared/claudeCompaction";
 import {
   type ExecutionNode,
   type RuntimeRequest,
@@ -27,7 +27,7 @@ import {
   type ProviderRequestKind,
   type ProviderUserInputAnswers,
   resolveIdleCompaction,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { requiresClaudeApproval } from "../runtimePolicy.ts";
 import { CLAUDE_PROVIDER } from "../constants.ts";
 import type { ActiveClaudeTurnContext } from "../sessionState.ts";

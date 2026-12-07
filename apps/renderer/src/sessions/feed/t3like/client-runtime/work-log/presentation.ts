@@ -7,11 +7,11 @@ import {
   type ToolActivityIcon,
   type TurnItem as OrchestrationV2TurnItem,
   type ToolCallVisibility,
-} from "@mp-lb/simplcode-contracts";
-import { isWorkspaceImagePreviewPath } from "@mp-lb/simplcode-shared/mediaPreview";
-import { formatTokens } from "@mp-lb/simplcode-shared/usageFormat";
-import { classifyToolActivity } from "@mp-lb/simplcode-shared/toolActivity";
-import { toolOutputIndicatesFailure } from "@mp-lb/simplcode-shared/toolOutput";
+} from "@mp-lb/simplkode-contracts";
+import { isWorkspaceImagePreviewPath } from "@mp-lb/simplkode-shared/mediaPreview";
+import { formatTokens } from "@mp-lb/simplkode-shared/usageFormat";
+import { classifyToolActivity } from "@mp-lb/simplkode-shared/toolActivity";
+import { toolOutputIndicatesFailure } from "@mp-lb/simplkode-shared/toolOutput";
 
 import { mFallback, msg } from "gt-i18n";
 import type { MFunctionType } from "gt-i18n/types";
@@ -57,7 +57,7 @@ export function contextCompactionLabel(
 }
 
 export interface WorkLogPresentationEntry {
-  readonly questionAnswer?: import("@mp-lb/simplcode-contracts").UserInputAttachmentAnswerPayload;
+  readonly questionAnswer?: import("@mp-lb/simplkode-contracts").UserInputAttachmentAnswerPayload;
   readonly id: string;
   readonly createdAt: string;
   readonly label: string;

@@ -5,7 +5,7 @@ import type {
   Subagent,
   TurnItem,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 type NotificationOutcome = EngineNotification["outcome"];
 

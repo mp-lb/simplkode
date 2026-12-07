@@ -2,7 +2,7 @@ import type {
   ChatAttachment,
   ModelSelection,
   TextGenerationError,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type * as Effect from "effect/Effect";
 
 export interface ThreadTitleGenerationInput {

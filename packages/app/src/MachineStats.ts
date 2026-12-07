@@ -12,7 +12,7 @@ export const MachineStats = Schema.Struct({
     Schema.Struct({ usedBytes: Schema.Number, totalBytes: Schema.Number }),
   ),
   /**
-   * The disk space chats take, in bytes: Simplcode's data folder (its
+   * The disk space chats take, in bytes: simplkode's data folder (its
    * worktrees aside) and what Claude keeps for its chats.
    */
   storageBytes: Schema.NullOr(Schema.Number),

@@ -3,8 +3,8 @@ import {
   type DraftOrganization,
   type Repo,
   type RepoId,
-} from "@mp-lb/simplcode-app";
-import type { ModelChoice } from "@mp-lb/simplcode-sessions";
+} from "@mp-lb/simplkode-app";
+import type { ModelChoice } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import type { AppSettingsStore } from "../makeAppSettings.ts";

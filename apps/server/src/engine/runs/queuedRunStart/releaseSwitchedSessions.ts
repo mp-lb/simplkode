@@ -1,5 +1,5 @@
 import * as Effect from "effect/Effect";
-import type { ProviderSessionId } from "@mp-lb/simplcode-contracts";
+import type { ProviderSessionId } from "@mp-lb/simplkode-contracts";
 import {
   sessionsReleasedByFreshContext,
   uniqueSessions,

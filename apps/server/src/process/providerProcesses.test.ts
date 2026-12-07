@@ -7,8 +7,8 @@ import * as NodePath from "node:path";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, expect, it } from "@effect/vitest";
-import * as AcpSessionRuntime from "@mp-lb/simplcode-provider-acp/server/AcpSessionRuntime";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+import * as AcpSessionRuntime from "@mp-lb/simplkode-provider-acp/server/AcpSessionRuntime";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -121,7 +121,7 @@ describe.runIf(HostProcess.Platform.defaultValue() === "linux")("ProviderProcess
       Effect.scoped,
       Effect.provideService(HostProcess.Platform, "linux"),
       Effect.provide(
-        ServerConfig.layerTest(process.cwd(), { prefix: "simplcode-restart-ownership-" }).pipe(
+        ServerConfig.layerTest(process.cwd(), { prefix: "simplkode-restart-ownership-" }).pipe(
           Layer.provideMerge(NodeServices.layer),
         ),
       ),
@@ -169,7 +169,7 @@ describe.runIf(HostProcess.Platform.defaultValue() === "linux")("ProviderProcess
       Effect.scoped,
       Effect.provideService(HostProcess.Platform, "linux"),
       Effect.provide(
-        ServerConfig.layerTest(process.cwd(), { prefix: "simplcode-register-launcher-" }).pipe(
+        ServerConfig.layerTest(process.cwd(), { prefix: "simplkode-register-launcher-" }).pipe(
           Layer.provideMerge(ProcessLauncher.layerServer),
           Layer.provideMerge(NodeServices.layer),
         ),

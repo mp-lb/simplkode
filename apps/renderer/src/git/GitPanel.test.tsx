@@ -1,4 +1,4 @@
-import type { GitRepoResult, GitRepoStatus, RepoId } from "@mp-lb/simplcode-app"
+import type { GitRepoResult, GitRepoStatus, RepoId } from "@mp-lb/simplkode-app"
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import * as Effect from "effect/Effect"
 import * as Stream from "effect/Stream"

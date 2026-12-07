@@ -5,8 +5,8 @@ import type {
   ProviderSession,
   ProviderThread,
   ThreadProjection,
-} from "@mp-lb/simplcode-contracts";
-import { modelSelectionsEqual } from "@mp-lb/simplcode-shared/model";
+} from "@mp-lb/simplkode-contracts";
+import { modelSelectionsEqual } from "@mp-lb/simplkode-shared/model";
 import {
   sessionsReleasedByFreshContext,
   uniqueSessions,

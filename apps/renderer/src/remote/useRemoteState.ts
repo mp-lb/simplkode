@@ -1,4 +1,4 @@
-import type { RemoteState } from "@mp-lb/simplcode-core"
+import type { RemoteState } from "@mp-lb/simplkode-core"
 import { useEffect, useState } from "react"
 import { getDesktop } from "../getDesktop"
 

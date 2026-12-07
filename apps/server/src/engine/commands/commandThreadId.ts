@@ -1,4 +1,4 @@
-import { type ServerCommand, ThreadId } from "@mp-lb/simplcode-contracts";
+import { type ServerCommand, ThreadId } from "@mp-lb/simplkode-contracts";
 
 export function commandThreadId(command: ServerCommand): ThreadId {
   switch (command.type) {

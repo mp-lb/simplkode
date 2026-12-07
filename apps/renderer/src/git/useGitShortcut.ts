@@ -1,4 +1,4 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { useShortcut } from "../shortcuts/useShortcut"
 import type { GitScope } from "./GitScope"
 

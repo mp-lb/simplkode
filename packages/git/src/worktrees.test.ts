@@ -18,7 +18,7 @@ import { removeWorktree } from "./removeWorktree.ts";
 const run = <A, E>(effect: Effect.Effect<A, E>) => Effect.runPromise(effect);
 
 const repo = () => {
-  const path = realpathSync(mkdtempSync(join(tmpdir(), "simplcode-wt-")));
+  const path = realpathSync(mkdtempSync(join(tmpdir(), "simplkode-wt-")));
 
   const git = (...args: Array<string>) =>
     execFileSync("git", args, { cwd: path });
@@ -44,7 +44,7 @@ describe("worktrees", () => {
     const checkout = repo();
 
     const path = join(
-      realpathSync(mkdtempSync(join(tmpdir(), "simplcode-wts-"))),
+      realpathSync(mkdtempSync(join(tmpdir(), "simplkode-wts-"))),
       "one",
     );
 
@@ -75,7 +75,7 @@ describe("worktrees", () => {
     const checkout = repo();
 
     const path = join(
-      realpathSync(mkdtempSync(join(tmpdir(), "simplcode-wts-"))),
+      realpathSync(mkdtempSync(join(tmpdir(), "simplkode-wts-"))),
       "two",
     );
 
@@ -93,7 +93,7 @@ describe("worktrees", () => {
 
   it("marks locked and missing worktrees, and drops a missing one's record", async () => {
     const checkout = repo();
-    const root = realpathSync(mkdtempSync(join(tmpdir(), "simplcode-wts-")));
+    const root = realpathSync(mkdtempSync(join(tmpdir(), "simplkode-wts-")));
     await run(addWorktree(checkout, join(root, "locked"), "locked"));
     await run(addWorktree(checkout, join(root, "gone"), "gone"));
     execFileSync("git", ["worktree", "lock", join(root, "locked")], {

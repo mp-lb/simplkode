@@ -1,4 +1,4 @@
-import type { Draft, Repo, RepoId } from "@mp-lb/simplcode-app"
+import type { Draft, Repo, RepoId } from "@mp-lb/simplkode-app"
 import { describe, expect, it, vi } from "vitest"
 import { draftPaletteItems } from "./draftPaletteItems"
 
@@ -15,7 +15,7 @@ const draft = (overrides: Partial<Draft>) =>
     ...overrides,
   }) as Draft
 
-const repo = { id: "r1" as RepoId, slug: "simplcode" } as Repo
+const repo = { id: "r1" as RepoId, slug: "simplkode" } as Repo
 
 describe("draftPaletteItems", () => {
   it("lists new chats' drafts, newest first, styled as drafts, and leaves out replies", () => {
@@ -48,7 +48,7 @@ describe("draftPaletteItems", () => {
       reveal,
     })[0]?.run()
 
-    expect(reveal).toHaveBeenCalledWith(["simplcode", "bug"])
+    expect(reveal).toHaveBeenCalledWith(["simplkode", "bug"])
     expect(open).toHaveBeenCalledWith("draft:1")
   })
 })

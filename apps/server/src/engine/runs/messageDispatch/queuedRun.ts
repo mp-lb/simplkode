@@ -8,7 +8,7 @@ import type {
   Run,
   RunId,
   ThreadProjection,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { rootProviderThreadsForProvider } from "../../providerSessions/providerThreadSelection.ts";
 import { OrchestratorDispatchError } from "../../commands/OrchestratorErrors.ts";
 import { nextRunOrdinal } from "../runHelpers.ts";

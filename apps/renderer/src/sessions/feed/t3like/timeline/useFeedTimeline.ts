@@ -1,4 +1,4 @@
-import type { PendingRequest, FeedState } from "@mp-lb/simplcode-sessions"
+import type { PendingRequest, FeedState } from "@mp-lb/simplkode-sessions"
 import { useMemo } from "react"
 import {
   useIncrementalTimelineRows,

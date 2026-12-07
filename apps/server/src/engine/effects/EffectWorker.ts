@@ -1,4 +1,4 @@
-import { CommandId, type RunId } from "@mp-lb/simplcode-contracts";
+import { CommandId, type RunId } from "@mp-lb/simplkode-contracts";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -90,7 +90,7 @@ interface OrchestrationEffectExecutorShape {
 export class OrchestrationEffectExecutor extends Context.Service<
   OrchestrationEffectExecutor,
   OrchestrationEffectExecutorShape
->()("simplcode/engine/EffectWorker/OrchestrationEffectExecutor") {}
+>()("simplkode/engine/EffectWorker/OrchestrationEffectExecutor") {}
 
 export const layerExecutor: Layer.Layer<
   OrchestrationEffectExecutor,
@@ -775,7 +775,7 @@ interface OrchestrationEffectWorkerShape {
 export class OrchestrationEffectWorker extends Context.Service<
   OrchestrationEffectWorker,
   OrchestrationEffectWorkerShape
->()("simplcode/engine/EffectWorker/OrchestrationEffectWorker") {}
+>()("simplkode/engine/EffectWorker/OrchestrationEffectWorker") {}
 
 interface OrchestrationEffectWorkerOptions {
   readonly workerId?: string;

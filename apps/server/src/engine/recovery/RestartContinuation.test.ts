@@ -13,7 +13,7 @@ import {
   ThreadId,
   type EngineCommand,
   type ThreadProjection,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Deferred from "effect/Deferred";
@@ -27,7 +27,7 @@ import * as ThreadManagementService from "../threads/ThreadManagementService.ts"
 import * as ProviderRuntimeRecovery from "./ProviderRuntimeRecoveryService.ts";
 import * as ProjectionStore from "../storage/projections/ProjectionStore.ts";
 import * as EventSink from "../storage/EventSink.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 import * as EffectWorker from "../effects/EffectWorker.ts";
 import * as EffectOutbox from "../effects/EffectOutbox.ts";
 

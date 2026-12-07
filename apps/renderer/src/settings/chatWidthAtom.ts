@@ -3,7 +3,7 @@ import type { ChatWidth } from "./chatWidths"
 
 /** The chat column's maximum width. */
 export const chatWidthAtom = atomWithStorage<ChatWidth>(
-  "simplcode:chat-width",
+  "simplkode:chat-width",
   "narrow",
   undefined,
   { getOnInit: true }

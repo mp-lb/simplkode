@@ -4,14 +4,14 @@ import type {
   ProviderThreadId,
   ThreadId,
   TurnItem,
-} from "@mp-lb/simplcode-contracts";
-import { parseGrepOutput } from "@mp-lb/simplcode-shared/grepOutput";
+} from "@mp-lb/simplkode-contracts";
+import { parseGrepOutput } from "@mp-lb/simplkode-shared/grepOutput";
 import {
   formatReadToolLabel,
   formatSearchToolLabel,
   searchToolLabelParts,
-} from "@mp-lb/simplcode-shared/toolActivity";
-import { isWorkspaceImagePreviewPath } from "@mp-lb/simplcode-shared/mediaPreview";
+} from "@mp-lb/simplkode-shared/toolActivity";
+import { isWorkspaceImagePreviewPath } from "@mp-lb/simplkode-shared/mediaPreview";
 import { type AcpToolCallState, toolCallVisibleOutputChanged } from "../runtimeModel.ts";
 import type { ActiveAcpTurn } from "./sessionState.ts";
 import {

@@ -1,4 +1,4 @@
-import type { DataExport } from "@mp-lb/simplcode-app";
+import type { DataExport } from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import { callApp } from "../callApp.ts";
 import { CliError } from "../CliError.ts";
@@ -6,7 +6,7 @@ import type { ServerAddress } from "../findServer.ts";
 import { formatImportPlan } from "../formatImportPlan.ts";
 
 /**
- * `simplcode repos import <file> [--dry-run] [--prune]`: merges an export's
+ * `simplkode repos import <file> [--dry-run] [--prune]`: merges an export's
  * repos into the app by slug and lists what changed (or would).
  */
 export const importRepos = async (input: {

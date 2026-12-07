@@ -8,8 +8,8 @@ import type {
   ProviderTurn,
   Run,
   TurnItem,
-} from "@mp-lb/simplcode-contracts";
-import { notificationTurnItem } from "@mp-lb/simplcode-provider-core/server/notification";
+} from "@mp-lb/simplkode-contracts";
+import { notificationTurnItem } from "@mp-lb/simplkode-provider-core/server/notification";
 import type { OrchestratorContext } from "../../commands/orchestratorContext.ts";
 import type { SteerState } from "./steerIntoRunTypes.ts";
 

@@ -1,4 +1,4 @@
-import type { IntegrationId } from "@mp-lb/simplcode-app"
+import type { IntegrationId } from "@mp-lb/simplkode-app"
 import { atom } from "jotai"
 import type { IntegrationRun } from "./IntegrationRun"
 

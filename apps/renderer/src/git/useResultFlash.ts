@@ -1,4 +1,4 @@
-import type { GitRepoResult } from "@mp-lb/simplcode-app"
+import type { GitRepoResult } from "@mp-lb/simplkode-app"
 import { useEffect, useState } from "react"
 
 const FLASH_MS = 2000

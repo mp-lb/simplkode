@@ -1,4 +1,4 @@
-import type { GitRepoResult, RepoId } from "@mp-lb/simplcode-app"
+import type { GitRepoResult, RepoId } from "@mp-lb/simplkode-app"
 import { useEffect, useRef, useState } from "react"
 import type { GitEntry } from "./GitEntry"
 import { entryKey } from "./entryKey"

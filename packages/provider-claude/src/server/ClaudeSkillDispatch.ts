@@ -1,4 +1,4 @@
-import type { ServerProviderSkill } from "@mp-lb/simplcode-contracts";
+import type { ServerProviderSkill } from "@mp-lb/simplkode-contracts";
 
 /**
  * Claude expands one skill per message only when `/name` starts the text block.

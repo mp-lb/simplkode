@@ -1,4 +1,4 @@
-import type { RepoId, ResolvedRepo } from "@mp-lb/simplcode-app"
+import type { RepoId, ResolvedRepo } from "@mp-lb/simplkode-app"
 import { fireEvent, render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { RepoForm } from "./RepoForm"

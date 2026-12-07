@@ -5,7 +5,7 @@ import type {
   EngineCommand,
   DomainEvent,
   InternalCommand,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { PendingOrchestrationEffect } from "../effects/EffectOutbox.ts";
 import {
   OrchestratorDispatchError,
@@ -91,7 +91,7 @@ export const makeCheckpointCommands = (ctx: OrchestratorContext) => {
           cause: `Checkpoint ${command.checkpointId} was not found.`,
         });
       }
-      // Simplcode: no folder has snapshots, so only the conversation rewinds.
+      // simplkode: no folder has snapshots, so only the conversation rewinds.
       if (
         command.restoreFiles !== false ||
         (targetCheckpoint.status !== "ready" &&

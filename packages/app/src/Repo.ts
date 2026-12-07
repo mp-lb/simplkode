@@ -51,7 +51,7 @@ export const Repo = Schema.Struct({
   ...RepoContent.fields,
   /**
    * Whether the user pinned it to the front of the repo list. Kept on this
-   * machine only, never in its `.simplcode/config.yaml`.
+   * machine only, never in its `.simplkode/config.yaml`.
    */
   pinned: Schema.Boolean,
   createdAt: UtcTimestamp,

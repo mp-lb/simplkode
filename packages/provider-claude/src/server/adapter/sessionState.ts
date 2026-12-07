@@ -3,7 +3,7 @@ import type * as DateTime from "effect/DateTime";
 import type * as Deferred from "effect/Deferred";
 import type * as Effect from "effect/Effect";
 import type * as Fiber from "effect/Fiber";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { ClaudeLedgerUsage, ClaudeModelLedger } from "../ClaudeTurnTokenUsage.ts";
 import type {
   PermissionMode,
@@ -22,7 +22,7 @@ import type {
   Subagent,
   TurnItem,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { CompiledClaudeModelSelection } from "../claudeModelOptions.ts";
 import type { ClaudeRuntimeQueryPolicy } from "./runtimePolicy.ts";
 import type { ClaudeMessageUsage } from "./tokenUsage.ts";

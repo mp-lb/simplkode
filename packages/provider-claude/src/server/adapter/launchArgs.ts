@@ -1,14 +1,14 @@
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
 import * as Effect from "effect/Effect";
 import type * as FileSystem from "effect/FileSystem";
 import type * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import type { Settings as ClaudeSdkSettings } from "@anthropic-ai/claude-agent-sdk";
-import { parseCliArgs } from "@mp-lb/simplcode-shared/cliArgs";
-import { fromLenientJson } from "@mp-lb/simplcode-shared/schemaJson";
-import { ClaudeSettings } from "@mp-lb/simplcode-contracts";
+import { parseCliArgs } from "@mp-lb/simplkode-shared/cliArgs";
+import { fromLenientJson } from "@mp-lb/simplkode-shared/schemaJson";
+import { ClaudeSettings } from "@mp-lb/simplkode-contracts";
 import { claudeLaunchArgParseOptions } from "../skills.ts";
-import { expandHomePath } from "@mp-lb/simplcode-provider-core/server/pathExpansion";
+import { expandHomePath } from "@mp-lb/simplkode-provider-core/server/pathExpansion";
 import {
   ClaudeAppendSystemPromptFileError,
   ClaudeAppendSystemPromptMissingValueError,
@@ -63,7 +63,7 @@ const decodeClaudeLaunchArgSettings = Schema.decodeUnknownEffect(
  * Reads the --settings launch argument: a value starting with a brace is inline
  * JSON, anything else is a file path that expands a leading ~ and is otherwise
  * relative to the thread's cwd (the project or its worktree).
- * makeClaudeQueryOptions merges the result beneath Simplcode's own settings.
+ * makeClaudeQueryOptions merges the result beneath simplkode's own settings.
  */
 export const readClaudeLaunchArgSettings = Effect.fn("ClaudeAdapter.readLaunchArgSettings")(
   function* (input: {

@@ -5,8 +5,8 @@
 // shares, and adapter/session/ the factories openSession chains to build one session, each from
 // what the earlier ones made.
 import * as Effect from "effect/Effect";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
-import { acpSelectionTransition } from "@mp-lb/simplcode-provider-core/server/selectionTransition";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
+import { acpSelectionTransition } from "@mp-lb/simplkode-provider-core/server/selectionTransition";
 import type { AcpAdapterOptions } from "./adapter/options.ts";
 import { makeAcpAdapterContext } from "./adapter/adapterContext.ts";
 import { makeAcpSessionIds } from "./adapter/session/ids.ts";

@@ -6,7 +6,7 @@ describe("App", () => {
   it("explains when opened outside the desktop app", () => {
     render(<App />)
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Open Simplcode in the desktop app."
+      "Open simplkode in the desktop app."
     )
   })
 })

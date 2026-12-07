@@ -13,11 +13,11 @@ import type {
   ProviderThread,
   ProviderTurn,
   Subagent,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import {
   makeSubagentChildThread,
   subagentThreadTitle,
-} from "@mp-lb/simplcode-provider-core/server/subagentProjection";
+} from "@mp-lb/simplkode-provider-core/server/subagentProjection";
 import { OPENCODE_PROVIDER } from "../constants.ts";
 import type {
   ActiveOpenCodeTurn,

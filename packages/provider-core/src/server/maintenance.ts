@@ -1,4 +1,4 @@
-import type { ProviderDriverKind } from "@mp-lb/simplcode-contracts";
+import type { ProviderDriverKind } from "@mp-lb/simplkode-contracts";
 import type * as Effect from "effect/Effect";
 
 export interface ProviderMaintenanceCapabilities {
@@ -17,7 +17,7 @@ export interface ProviderMaintenanceCapabilities {
   readonly compareVersions?: (current: string, latest: string) => number;
   /** Resolved executable path for advisories when no update command is proven. */
   readonly installPath?: string;
-  /** Displayed for manual updates; never executed by Simplcode. */
+  /** Displayed for manual updates; never executed by simplkode. */
   readonly manualCommand?: string;
 }
 

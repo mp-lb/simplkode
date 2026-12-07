@@ -10,7 +10,7 @@ const isFeedView = (value: unknown): value is FeedView =>
  * choice that no longer exists (the removed MVP feed) falls back to it.
  */
 export const feedViewAtom = atomWithStorage<FeedView>(
-  "simplcode:feed-view",
+  "simplkode:feed-view",
   "t3like",
   {
     getItem: (key, initialValue) => {

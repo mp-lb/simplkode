@@ -4,11 +4,11 @@ import type * as Duration from "effect/Duration";
 import type * as Effect from "effect/Effect";
 import type * as Scope from "effect/Scope";
 import type * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import type * as EffectAcpErrors from "@mp-lb/simplcode-effect-acp/errors";
-import type * as EffectAcpProtocol from "@mp-lb/simplcode-effect-acp/protocol";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import type * as EffectAcpErrors from "@mp-lb/simplkode-effect-acp/errors";
+import type * as EffectAcpProtocol from "@mp-lb/simplkode-effect-acp/protocol";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 import type * as AcpSessionRuntime from "../AcpSessionRuntime.ts";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type {
   ChatAttachment,
   EngineUserInputQuestion,
@@ -20,11 +20,11 @@ import type {
   ProviderUserInputAnswers,
   RuntimeMode,
   ThreadTokenUsageSnapshot,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { AcpSessionModeState, AcpToolCallState } from "../runtimeModel.ts";
 import type { AcpPermissionDisposition } from "../clientPolicy.ts";
 import type { ElicitationQuestionForm } from "../elicitationForm.ts";
-import type { BackgroundWork } from "@mp-lb/simplcode-provider-core/server/notification";
+import type { BackgroundWork } from "@mp-lb/simplkode-provider-core/server/notification";
 import type { AcpPromptOutcomeFailure } from "./prompts.ts";
 import type { AcpNegotiatedFlag } from "./capabilities.ts";
 
@@ -246,7 +246,7 @@ export interface AcpAdapterFlavor {
         ) => EffectAcpSchema.RequestPermissionResponse | undefined;
       }
     | undefined;
-  /** Grok Auto asks only about classifier refusals; Simplcode's policy must not auto-approve them. */
+  /** Grok Auto asks only about classifier refusals; simplkode's policy must not auto-approve them. */
   readonly permissionDisposition?: (
     policy: ProviderAdapter.ProviderAdapterRuntimePolicy,
     request: EffectAcpSchema.RequestPermissionRequest,
@@ -254,7 +254,7 @@ export interface AcpAdapterFlavor {
   readonly approvalOptions?: (
     request: EffectAcpSchema.RequestPermissionRequest,
   ) => ReadonlyArray<ProviderApprovalOption>;
-  /** Options Simplcode may answer with; the rest (e.g. Devin's bypass-permissions plan exit) are never sent. */
+  /** Options simplkode may answer with; the rest (e.g. Devin's bypass-permissions plan exit) are never sent. */
   readonly answerablePermissionOptions?: (
     request: EffectAcpSchema.RequestPermissionRequest,
   ) => ReadonlyArray<EffectAcpSchema.PermissionOption>;

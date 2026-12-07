@@ -1,4 +1,4 @@
-import { ProjectedTurnItem } from "@mp-lb/simplcode-contracts";
+import { ProjectedTurnItem } from "@mp-lb/simplkode-contracts";
 import * as Schema from "effect/Schema";
 import { FeedState } from "./FeedState.ts";
 import { FeedStructure } from "./FeedStructure.ts";

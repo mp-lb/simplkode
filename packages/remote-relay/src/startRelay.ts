@@ -4,7 +4,7 @@ import {
   RELAY_CONNECT_PATH,
   type RelayControl,
   relayCloseCodes,
-} from "@mp-lb/simplcode-remote-protocol";
+} from "@mp-lb/simplkode-remote-protocol";
 import { type WebSocket, WebSocketServer } from "ws";
 import { createRooms } from "./createRooms.ts";
 import { rateLimiter } from "./rateLimiter.ts";

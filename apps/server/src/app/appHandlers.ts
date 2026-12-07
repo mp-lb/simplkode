@@ -1,4 +1,4 @@
-import { AppRpcs, archivedChatsToDelete } from "@mp-lb/simplcode-app";
+import { AppRpcs, archivedChatsToDelete } from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as Stream from "effect/Stream";

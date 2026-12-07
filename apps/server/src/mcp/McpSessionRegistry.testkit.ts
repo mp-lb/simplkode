@@ -1,4 +1,4 @@
-import { EnvironmentId } from "@mp-lb/simplcode-contracts";
+import { EnvironmentId } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 

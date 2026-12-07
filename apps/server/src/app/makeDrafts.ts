@@ -6,8 +6,8 @@ import {
   RepoId,
   Tag,
   type DraftContent,
-} from "@mp-lb/simplcode-app";
-import { ModelChoice } from "@mp-lb/simplcode-sessions";
+} from "@mp-lb/simplkode-app";
+import { ModelChoice } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";

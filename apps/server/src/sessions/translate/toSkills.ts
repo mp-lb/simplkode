@@ -1,5 +1,5 @@
-import type { Skill } from "@mp-lb/simplcode-sessions";
-import type { ServerProviderSkill } from "@mp-lb/simplcode-contracts";
+import type { Skill } from "@mp-lb/simplkode-sessions";
+import type { ServerProviderSkill } from "@mp-lb/simplkode-contracts";
 import { toSkillScope } from "./toSkillScope.ts";
 
 /**

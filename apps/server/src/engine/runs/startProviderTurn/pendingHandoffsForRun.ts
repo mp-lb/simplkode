@@ -1,4 +1,4 @@
-import type { ContextHandoff, Run } from "@mp-lb/simplcode-contracts";
+import type { ContextHandoff, Run } from "@mp-lb/simplkode-contracts";
 import { isSlashCommandMessage } from "../../providerSessions/ContextHandoffDelivery.ts";
 import type { TurnStartProjection } from "./turnStartState.ts";
 

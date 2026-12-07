@@ -3,7 +3,7 @@ import {
   ProviderSetupError,
   type ProviderCapabilities,
   type ServerProvider,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -13,7 +13,7 @@ import * as Scope from "effect/Scope";
 import * as ModelManifest from "../../provider/ModelManifest.ts";
 import { brokenRuntimeError } from "../../provider/providerCompatibility.ts";
 import * as ProviderInstanceRegistry from "../../provider/ProviderInstanceRegistry.ts";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 
 const isProviderSetupError = Schema.is(ProviderSetupError);
 
@@ -59,7 +59,7 @@ interface ProviderAdapterRegistryShape {
 export class ProviderAdapterRegistry extends Context.Service<
   ProviderAdapterRegistry,
   ProviderAdapterRegistryShape
->()("simplcode/engine/ProviderAdapterRegistry") {}
+>()("simplkode/engine/ProviderAdapterRegistry") {}
 
 export const layerFromProviderInstanceRegistry: Layer.Layer<
   ProviderAdapterRegistry,

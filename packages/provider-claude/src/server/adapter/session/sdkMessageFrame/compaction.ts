@@ -6,7 +6,7 @@ import type {
   SDKMessage,
   SDKStatusMessage,
 } from "@anthropic-ai/claude-agent-sdk";
-import type { TurnItem } from "@mp-lb/simplcode-contracts";
+import type { TurnItem } from "@mp-lb/simplkode-contracts";
 import { CLAUDE_PROVIDER } from "../../constants.ts";
 import type { ActiveClaudeTurnContext } from "../../sessionState.ts";
 import type { ClaudeSessionSdkMessageFrameContext } from "./context.ts";

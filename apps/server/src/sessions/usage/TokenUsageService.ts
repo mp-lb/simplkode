@@ -1,4 +1,4 @@
-import type { TokenUsage } from "@mp-lb/simplcode-sessions";
+import type { TokenUsage } from "@mp-lb/simplkode-sessions";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Equal from "effect/Equal";
@@ -20,7 +20,7 @@ export interface TokenUsageServiceShape {
 export class TokenUsageService extends Context.Service<
   TokenUsageService,
   TokenUsageServiceShape
->()("simplcode/sessions/usage/TokenUsageService") {}
+>()("simplkode/sessions/usage/TokenUsageService") {}
 
 export const layer = Layer.effect(
   TokenUsageService,

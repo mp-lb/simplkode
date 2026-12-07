@@ -1,4 +1,4 @@
-import { tagPattern } from "@mp-lb/simplcode-app"
+import { tagPattern } from "@mp-lb/simplkode-app"
 import { useAtom, useSetAtom } from "jotai"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"

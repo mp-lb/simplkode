@@ -1,6 +1,6 @@
 import * as Option from "effect/Option";
 import * as Stream from "effect/Stream";
-import type { ProviderAdapterTurnInput } from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type { ProviderAdapterTurnInput } from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type { ModelApi } from "../../api/ModelApi.ts";
 import { toChatTurns } from "./toChatTurns.ts";
 

@@ -1,4 +1,4 @@
-import type { Repo, SetupStep } from "@mp-lb/simplcode-app";
+import type { Repo, SetupStep } from "@mp-lb/simplkode-app";
 
 /** What getting one repo ready for a session takes. */
 export type RepoSetup = {

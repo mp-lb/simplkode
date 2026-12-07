@@ -1,4 +1,4 @@
-import type { Repo } from "@mp-lb/simplcode-app"
+import type { Repo } from "@mp-lb/simplkode-app"
 import { FileCog, Pin, PinOff, Trash2 } from "lucide-react"
 import type { ReactElement } from "react"
 import {
@@ -11,7 +11,7 @@ import {
 
 /**
  * A repo card's right-click menu: pin or unpin it, write its settings to
- * `.simplcode/config.yaml`, and delete it (which asks first).
+ * `.simplkode/config.yaml`, and delete it (which asks first).
  */
 export function RepoContextMenu({
   repo,

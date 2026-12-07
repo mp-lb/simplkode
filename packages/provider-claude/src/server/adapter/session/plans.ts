@@ -6,7 +6,7 @@ import type {
   PlanArtifact,
   PlanStep,
   TurnItem,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { CLAUDE_PROVIDER } from "../constants.ts";
 import type { ActiveClaudeTurnContext } from "../sessionState.ts";
 import type { ClaudeSessionInput } from "../adapterContext.ts";

@@ -1,4 +1,4 @@
-import { IntegrationFailed, type IntegrationContext } from "@mp-lb/simplcode-integration-core";
+import { IntegrationFailed, type IntegrationContext } from "@mp-lb/simplkode-integration-core";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import { AntigravityInstallation } from "../server/AntigravityInstallation.ts";

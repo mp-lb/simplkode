@@ -6,7 +6,7 @@ import {
   type DomainEvent,
   ProviderThreadId,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -15,9 +15,9 @@ import * as Schema from "effect/Schema";
 
 import type * as ServerSettings from "../../serverSettings.ts";
 import { EventSink } from "../storage/EventSink.ts";
-import * as IdAllocator from "@mp-lb/simplcode-provider-core/server/IdAllocator";
+import * as IdAllocator from "@mp-lb/simplkode-provider-core/server/IdAllocator";
 import { ProjectionStore } from "../storage/projections/ProjectionStore.ts";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import { ProviderSessionManager } from "../providerSessions/ProviderSessionManager.ts";
 import { RuntimePolicy } from "../providerSessions/RuntimePolicy.ts";
 import * as ThreadCommandExecutor from "../commands/ThreadCommandExecutor.ts";
@@ -62,7 +62,7 @@ export interface CheckpointRollbackServiceShape {
     readonly providerThreadId: ProviderThreadId;
     readonly checkpointId: CheckpointId;
     readonly scopeId: CheckpointScopeId;
-    /** Simplcode: files are never snapshotted, so only a conversation rewind (false) can run. */
+    /** simplkode: files are never snapshotted, so only a conversation rewind (false) can run. */
     readonly restoreFiles?: boolean;
     readonly requestId?: CommandId;
   }) => Effect.Effect<void, CheckpointRollbackExecutionError>;
@@ -71,7 +71,7 @@ export interface CheckpointRollbackServiceShape {
 export class CheckpointRollbackService extends Context.Service<
   CheckpointRollbackService,
   CheckpointRollbackServiceShape
->()("simplcode/engine/CheckpointRollbackService") {}
+>()("simplkode/engine/CheckpointRollbackService") {}
 
 export const layer: Layer.Layer<
   CheckpointRollbackService,
@@ -118,7 +118,7 @@ export const layer: Layer.Layer<
         checkpoint === undefined ||
         scope === undefined ||
         checkpoint.scopeId !== scope.id ||
-        // Simplcode: no folder has snapshots, so only the conversation rewinds.
+        // simplkode: no folder has snapshots, so only the conversation rewinds.
         input.restoreFiles !== false ||
         (checkpoint.status !== "ready" &&
           checkpoint.status !== "error" &&

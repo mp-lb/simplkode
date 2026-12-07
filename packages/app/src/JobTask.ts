@@ -1,4 +1,4 @@
-import { SessionId } from "@mp-lb/simplcode-sessions";
+import { SessionId } from "@mp-lb/simplkode-sessions";
 import * as Schema from "effect/Schema";
 
 /**

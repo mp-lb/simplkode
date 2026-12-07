@@ -11,11 +11,11 @@ describe("isAppUrl", () => {
 
   it("allows files inside the bundled renderer only", () => {
     const appUrl =
-      "file:///opt/Simplcode/resources/app.asar/dist/renderer/index.html";
+      "file:///opt/simplkode/resources/app.asar/dist/renderer/index.html";
 
     expect(
       isAppUrl(
-        "file:///opt/Simplcode/resources/app.asar/dist/renderer/index.html#x",
+        "file:///opt/simplkode/resources/app.asar/dist/renderer/index.html#x",
         appUrl,
       ),
     ).toBe(true);

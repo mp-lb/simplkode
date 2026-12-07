@@ -1,5 +1,5 @@
 {
-  "name": "@mp-lb/simplcode-secret-provider-core",
+  "name": "@mp-lb/simplkode-secret-provider-core",
   "private": true,
   "version": "0.0.1",
   "type": "module",
@@ -14,7 +14,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@mp-lb/simplcode-contracts": "workspace:*",
+    "@mp-lb/simplkode-contracts": "workspace:*",
     "effect": "4.1.5"
   },
   "devDependencies": {

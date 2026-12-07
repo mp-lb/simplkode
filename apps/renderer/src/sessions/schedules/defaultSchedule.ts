@@ -1,4 +1,4 @@
-import type { DraftSchedule, Weekday } from "@mp-lb/simplcode-app"
+import type { DraftSchedule, Weekday } from "@mp-lb/simplkode-app"
 
 /** Where the schedule editor starts: weekly, on today's weekday, at 9:00. */
 export function defaultSchedule(now: Date): DraftSchedule {

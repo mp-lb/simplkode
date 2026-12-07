@@ -1,15 +1,15 @@
 // @effect-diagnostics nodeBuiltinImport:off - Effect has no incremental digest or free-space query.
-import { expandHomePath } from "@mp-lb/simplcode-provider-core/server/pathExpansion";
-import { cliArchiveTarCommand } from "@mp-lb/simplcode-shared/cliRelease";
-import { compareSemverVersions } from "@mp-lb/simplcode-shared/semver";
+import { expandHomePath } from "@mp-lb/simplkode-provider-core/server/pathExpansion";
+import { cliArchiveTarCommand } from "@mp-lb/simplkode-shared/cliRelease";
+import { compareSemverVersions } from "@mp-lb/simplkode-shared/semver";
 import {
   ProviderDriverKind,
   type ProviderInstallState,
   type ServerProviderCompatibilityAdvisory,
-} from "@mp-lb/simplcode-contracts";
-import * as HostProcess from "@mp-lb/simplcode-shared/HostProcess";
-import { resolveNodeExecutable, nodeRuntimeUnavailableMessage } from "@mp-lb/simplcode-shared/nodeRuntime";
-import { resolveCommandPath } from "@mp-lb/simplcode-shared/shell";
+} from "@mp-lb/simplkode-contracts";
+import * as HostProcess from "@mp-lb/simplkode-shared/HostProcess";
+import { resolveNodeExecutable, nodeRuntimeUnavailableMessage } from "@mp-lb/simplkode-shared/nodeRuntime";
+import { resolveCommandPath } from "@mp-lb/simplkode-shared/shell";
 import * as Clock from "effect/Clock";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
@@ -34,10 +34,10 @@ import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as NodeCrypto from "node:crypto";
 import * as NodeFSP from "node:fs/promises";
-import * as EffectAcpErrors from "@mp-lb/simplcode-effect-acp/errors";
+import * as EffectAcpErrors from "@mp-lb/simplkode-effect-acp/errors";
 import { lock } from "proper-lockfile";
 
-import * as ProviderHost from "@mp-lb/simplcode-provider-core/server/ProviderHost";
+import * as ProviderHost from "@mp-lb/simplkode-provider-core/server/ProviderHost";
 import {
   ANTIGRAVITY_CLI_MANIFEST_BASE,
   antigravityCliTarget,
@@ -125,7 +125,7 @@ interface AntigravityInstallationService {
 export class AntigravityInstallation extends Context.Service<
   AntigravityInstallation,
   AntigravityInstallationService
->()("simplcode/provider/AntigravityInstallation") {
+>()("simplkode/provider/AntigravityInstallation") {
   static readonly layer = Layer.effect(
     AntigravityInstallation,
     Effect.gen(function* () {
@@ -501,7 +501,7 @@ export const makeAntigravityInstallation = Effect.fn("AntigravityInstallation.ma
         _tag: "repairable" as const,
         error: installationError(
           "resolve",
-          `Antigravity ${record.version} predates the Antigravity CLI and no longer works with this Simplcode release. Update it in Antigravity setup.`,
+          `Antigravity ${record.version} predates the Antigravity CLI and no longer works with this simplkode release. Update it in Antigravity setup.`,
         ),
       };
     }
@@ -646,7 +646,7 @@ export const makeAntigravityInstallation = Effect.fn("AntigravityInstallation.ma
         "The custom Antigravity executable is missing or not executable, or it is not the agy CLI.",
       );
     }
-    // The user's own install wins, so Simplcode runs the same agy they configure themselves.
+    // The user's own install wins, so simplkode runs the same agy they configure themselves.
     for (const candidate of yield* commandCandidates("agy", processEnvironment)) {
       const selected = yield* fromExternal(candidate, "path");
       if (selected) return selected;
@@ -658,7 +658,7 @@ export const makeAntigravityInstallation = Effect.fn("AntigravityInstallation.ma
       if (yield* isWithdrawn(installed.version))
         return yield* installationError(
           "resolve",
-          `Antigravity ${installed.version} no longer works with this Simplcode release. Update it in Antigravity setup.`,
+          `Antigravity ${installed.version} no longer works with this simplkode release. Update it in Antigravity setup.`,
         );
       return installed;
     }
@@ -738,7 +738,7 @@ export const makeAntigravityInstallation = Effect.fn("AntigravityInstallation.ma
       function* (executable: AntigravityExecutable, expectedVersion: string) {
         const validationScope = yield* Effect.scope;
         const profileDirectory = yield* Effect.acquireRelease(
-          fs.makeTempDirectory({ prefix: "simplcode-antigravity-validate-" }),
+          fs.makeTempDirectory({ prefix: "simplkode-antigravity-validate-" }),
           (directory) =>
             fs
               .remove(directory, { recursive: true, force: true })

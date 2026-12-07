@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { recognizeGithubCheckout } from "./recognizeGithubCheckout.ts";
 
 const checkout = (origin?: string) => {
-  const path = mkdtempSync(join(tmpdir(), "simplcode-github-"));
+  const path = mkdtempSync(join(tmpdir(), "simplkode-github-"));
   execFileSync("git", ["init", "-q"], { cwd: path });
   if (origin)
     execFileSync("git", ["remote", "add", "origin", origin], { cwd: path });
@@ -29,7 +29,7 @@ describe("recognizeGithubCheckout", () => {
   });
 
   it("says why anything else isn't a GitHub checkout", async () => {
-    const linked = mkdtempSync(join(tmpdir(), "simplcode-github-"));
+    const linked = mkdtempSync(join(tmpdir(), "simplkode-github-"));
     writeFileSync(join(linked, ".git"), "gitdir: elsewhere");
 
     expect(await problem(mkdtempSync(join(tmpdir(), "x-")))).toBe(

@@ -1,8 +1,8 @@
 import type {
   EngineUserInputQuestion,
   ProviderUserInputAnswers,
-} from "@mp-lb/simplcode-contracts";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+} from "@mp-lb/simplkode-contracts";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 
 import { unknownRecord } from "./clientPolicy.ts";
 

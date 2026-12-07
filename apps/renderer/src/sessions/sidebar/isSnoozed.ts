@@ -1,4 +1,4 @@
-import type { SessionLabels } from "@mp-lb/simplcode-app"
+import type { SessionLabels } from "@mp-lb/simplkode-app"
 
 /** Whether a snooze is still on at `now`. A passed snooze counts as none. */
 export function isSnoozed(

@@ -1,4 +1,4 @@
-import type { RepoTypeDriver } from "@mp-lb/simplcode-repo-core";
+import type { RepoTypeDriver } from "@mp-lb/simplkode-repo-core";
 import { cloneGithubRepo } from "./cloneGithubRepo.ts";
 import { githubRemoteProblem } from "./githubRemoteProblem.ts";
 import { recognizeGithubCheckout } from "./recognizeGithubCheckout.ts";

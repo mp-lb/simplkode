@@ -1,4 +1,4 @@
-import type { Worktree } from "@mp-lb/simplcode-app"
+import type { Worktree } from "@mp-lb/simplkode-app"
 import { FolderOpen, Trash2 } from "lucide-react"
 import { useState } from "react"
 import { Badge } from "@/components/ui/badge"
@@ -35,7 +35,7 @@ export function WorktreeRow({
           </span>
           <Badge variant={state.variant}>{state.label}</Badge>
           {worktree.managed ? null : (
-            <Badge variant="outline">Not Simplcode's</Badge>
+            <Badge variant="outline">Not simplkode's</Badge>
           )}
         </span>
         <span className="truncate text-muted-foreground" title={worktree.path}>

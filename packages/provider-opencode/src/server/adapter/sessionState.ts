@@ -1,7 +1,7 @@
 import type * as DateTime from "effect/DateTime";
 import type * as Deferred from "effect/Deferred";
 import type * as Semaphore from "effect/Semaphore";
-import type * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 import type {
   Event as OpenCodeEvent,
   Part as OpenCodePart,
@@ -23,7 +23,7 @@ import type {
   Subagent,
   ThreadId,
   TurnItem,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import type { OpenCodeTurnTokenUsageAccumulator } from "./tokenUsage.ts";
 import type { OpenCodePermissionRequestKind } from "./permissions.ts";
 

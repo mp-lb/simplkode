@@ -1,4 +1,4 @@
-import type { SessionId } from "@mp-lb/simplcode-sessions"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { cn } from "@/lib/utils"
 import { SessionRepos } from "./repos/SessionRepos"
 import { SessionTags } from "./tags/SessionTags"

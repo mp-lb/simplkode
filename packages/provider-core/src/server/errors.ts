@@ -1,4 +1,4 @@
-import { ProviderDriverKind, ProviderInstanceId } from "@mp-lb/simplcode-contracts";
+import { ProviderDriverKind, ProviderInstanceId } from "@mp-lb/simplkode-contracts";
 import * as Schema from "effect/Schema";
 
 export class ProviderDriverError extends Schema.TaggedError<ProviderDriverError>()(

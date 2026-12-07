@@ -1,6 +1,6 @@
 import {
   type ServerProvider,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 
 
 

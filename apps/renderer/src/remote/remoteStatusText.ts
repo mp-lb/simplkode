@@ -1,4 +1,4 @@
-import type { RemoteState } from "@mp-lb/simplcode-core"
+import type { RemoteState } from "@mp-lb/simplkode-core"
 
 /** What the computer's link to the relay means, for the person at it. */
 export const remoteStatusText: Record<RemoteState["status"], string> = {

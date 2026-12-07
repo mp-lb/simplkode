@@ -7,7 +7,7 @@ import type {
   ThreadId,
   TurnItem,
   TurnItemId,
-} from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
 import { isSettledTurnItemStatus } from "../providerEventRouting.ts";
 import { isOpenExecutionNodeStatus, isSettledSubagentStatus } from "../runOwnedSubagents.ts";
 import type { RunExecutionServiceStartRootRunInput } from "../RunExecutionService.ts";

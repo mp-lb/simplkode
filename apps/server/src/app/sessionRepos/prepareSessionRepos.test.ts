@@ -3,13 +3,13 @@ import { existsSync, mkdtempSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { RepoId, type Repo, type SetupEvent } from "@mp-lb/simplcode-app";
+import { RepoId, type Repo, type SetupEvent } from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import { describe, expect, it } from "vitest";
 import { prepareSessionRepos } from "./prepareSessionRepos.ts";
 
-const temp = () => realpathSync(mkdtempSync(join(tmpdir(), "simplcode-prep-")));
+const temp = () => realpathSync(mkdtempSync(join(tmpdir(), "simplkode-prep-")));
 
 const git = (cwd: string, ...args: Array<string>) =>
   execFileSync("git", args, { cwd, encoding: "utf8" });

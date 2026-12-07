@@ -1,4 +1,4 @@
-import type { ContextHandoff, RunId } from "@mp-lb/simplcode-contracts";
+import type { ContextHandoff, RunId } from "@mp-lb/simplkode-contracts";
 
 /** Places a recovery summary among a run's pending handoffs. */
 export const withRecoveryHandoff = (

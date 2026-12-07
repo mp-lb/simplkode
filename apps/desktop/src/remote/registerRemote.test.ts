@@ -1,9 +1,9 @@
-import type { RemoteState } from "@mp-lb/simplcode-core";
+import type { RemoteState } from "@mp-lb/simplkode-core";
 import {
   connectSecurePhone,
   type StoredPairing,
-} from "@mp-lb/simplcode-remote-protocol";
-import { startRelay } from "@mp-lb/simplcode-remote-relay";
+} from "@mp-lb/simplkode-remote-protocol";
+import { startRelay } from "@mp-lb/simplkode-remote-relay";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -53,7 +53,7 @@ const cleanups: Array<() => unknown> = [];
 beforeEach(() => {
   handlers.clear();
   sent.length = 0;
-  userData = mkdtempSync(join(tmpdir(), "simplcode-remote-"));
+  userData = mkdtempSync(join(tmpdir(), "simplkode-remote-"));
 });
 
 afterEach(async () => {

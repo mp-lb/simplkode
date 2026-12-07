@@ -2,7 +2,7 @@ import {
   repoTypeTraits,
   type Repo,
   type SessionRepo,
-} from "@mp-lb/simplcode-app"
+} from "@mp-lb/simplkode-app"
 import { useSetAtom } from "jotai"
 import { Folder, Folders, ListFilter } from "lucide-react"
 import type { ReactNode } from "react"

@@ -1,4 +1,4 @@
-import { openUrl } from "@mp-lb/simplcode-system";
+import { openUrl } from "@mp-lb/simplkode-system";
 import * as Effect from "effect/Effect";
 import type { IntegrationContext } from "./IntegrationContext.ts";
 

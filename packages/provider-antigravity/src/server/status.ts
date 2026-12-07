@@ -1,4 +1,4 @@
-import { resolveProviderProbeTimeoutMs } from "@mp-lb/simplcode-provider-core/server/snapshotProbe";
+import { resolveProviderProbeTimeoutMs } from "@mp-lb/simplkode-provider-core/server/snapshotProbe";
 import {
   ANTIGRAVITY_DEFAULT_MODEL,
   ProviderDriverKind,
@@ -8,8 +8,8 @@ import {
   type ServerProvider,
   type ServerProviderModel,
   type ServerProviderSlashCommand,
-} from "@mp-lb/simplcode-contracts";
-import { createModelCapabilities } from "@mp-lb/simplcode-shared/model";
+} from "@mp-lb/simplkode-contracts";
+import { createModelCapabilities } from "@mp-lb/simplkode-shared/model";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Equal from "effect/Equal";
@@ -19,25 +19,25 @@ import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
-import type * as EffectAcpErrors from "@mp-lb/simplcode-effect-acp/errors";
-import type * as EffectAcpSchema from "@mp-lb/simplcode-effect-acp/compat";
+import type * as EffectAcpErrors from "@mp-lb/simplkode-effect-acp/errors";
+import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 
-import type * as AcpSessionRuntime from "@mp-lb/simplcode-provider-acp/server/AcpSessionRuntime";
-import { parseSessionModeState } from "@mp-lb/simplcode-provider-acp/server/runtimeModel";
-import { acpProviderOptionDescriptors } from "@mp-lb/simplcode-provider-acp/server/sessionConfig";
+import type * as AcpSessionRuntime from "@mp-lb/simplkode-provider-acp/server/AcpSessionRuntime";
+import { parseSessionModeState } from "@mp-lb/simplkode-provider-acp/server/runtimeModel";
+import { acpProviderOptionDescriptors } from "@mp-lb/simplkode-provider-acp/server/sessionConfig";
 import {
   DeferringFailedCheck,
   makeManagedServerProvider,
-} from "@mp-lb/simplcode-provider-core/server/managedProvider";
+} from "@mp-lb/simplkode-provider-core/server/managedProvider";
 import {
   makeManualOnlyProviderMaintenanceCapabilities,
   type ProviderMaintenanceCapabilities,
-} from "@mp-lb/simplcode-provider-core/server/maintenanceResolver";
+} from "@mp-lb/simplkode-provider-core/server/maintenanceResolver";
 import {
   buildServerProvider,
   isCommandMissingCause,
   type ServerProviderDraft,
-} from "@mp-lb/simplcode-provider-core/server/snapshotProbe";
+} from "@mp-lb/simplkode-provider-core/server/snapshotProbe";
 
 import { antigravityThinkingConfig } from "./acp/AntigravityAcpSupport.ts";
 
@@ -258,7 +258,7 @@ export const makeAntigravityProvider = Effect.fn("makeAntigravityProvider")(func
         auth: { status: "unknown", ...(options.auth ? { type: options.auth.type } : {}) },
         message: settings.enabled
           ? "Checking Antigravity availability."
-          : "Antigravity is disabled in Simplcode settings.",
+          : "Antigravity is disabled in simplkode settings.",
       },
     }),
     setup: { canAuthenticate: true, canInstall: true },

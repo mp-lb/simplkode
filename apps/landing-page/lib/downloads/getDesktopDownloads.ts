@@ -7,7 +7,9 @@ const releaseIndexUrl =
 
 const tagPattern = /^simplcode-desktop-(v\d+\.\d+\.\d+)$/
 
-// Only these stable, allowlisted installer names are offered.
+// Only these stable, allowlisted installer names are offered. ArcNet names the
+// feed, tags and installers after the project slug in .arcnet/arcnet.yaml,
+// which is still simplcode.
 const installers = [
   {
     name: "simplcode-arm64.dmg",

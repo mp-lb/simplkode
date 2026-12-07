@@ -4,8 +4,8 @@ import type {
   Run,
   TurnItem,
   ThreadId,
-} from "@mp-lb/simplcode-contracts";
-import { isWorkActive } from "@mp-lb/simplcode-contracts";
+} from "@mp-lb/simplkode-contracts";
+import { isWorkActive } from "@mp-lb/simplkode-contracts";
 
 
 const BACKGROUND_TURN_ITEM_TYPES = new Set<TurnItem["type"]>([

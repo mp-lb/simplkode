@@ -1,7 +1,7 @@
 /**
  * What the two ends say to each other, inside sealed messages (see
  * `SecureMessage`), so the relay never sees them. The phone opens streams
- * to paths on Simplcode's server (such as `/sessions`), each like a
+ * to paths on simplkode's server (such as `/sessions`), each like a
  * WebSocket the bridge opens locally, and messages flow on them both ways.
  */
 export type Envelope =

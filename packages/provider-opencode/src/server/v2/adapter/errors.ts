@@ -1,5 +1,5 @@
 import * as Schema from "effect/Schema";
-import * as ProviderAdapter from "@mp-lb/simplcode-provider-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@mp-lb/simplkode-provider-core/server/ProviderAdapter";
 
 // OpenCode's claude-agent reports a spent Claude plan as provider.unknown with Claude's own text.
 export const claudeUsageLimit = (message: string | undefined) =>
@@ -19,7 +19,7 @@ export const isUsageLimit = (error: {
   claudeUsageLimit(error.message) !== undefined;
 
 export const LOST_BACKGROUND =
-  "Simplcode lost its connection to OpenCode while this subagent ran, so its result is not shown.";
+  "simplkode lost its connection to OpenCode while this subagent ran, so its result is not shown.";
 
 // Other failures may still have admitted the prompt.
 export const CLEAR_PROMPT_REJECTIONS: ReadonlySet<string> = new Set([

@@ -1,4 +1,4 @@
-import { RepoId, type Repo } from "@mp-lb/simplcode-app"
+import { RepoId, type Repo } from "@mp-lb/simplkode-app"
 import { describe, expect, it } from "vitest"
 import { noTagFilter } from "../sidebar/tagFilter"
 import { inheritedFilterSetup } from "./inheritedFilterSetup"
