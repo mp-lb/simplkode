@@ -914,6 +914,7 @@ const remoteControl = (client: SessionsClient) =>
           adapter: simplcodeAdapter({
             httpBaseUrl,
             bearerToken: async () => bearerToken,
+            appVersion: "e2e",
           }),
         }),
       ),

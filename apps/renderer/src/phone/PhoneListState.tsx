@@ -18,7 +18,10 @@ export function PhoneListState({ remote }: { remote: PhoneRemote }) {
 
   const busy =
     !error &&
-    (status === "connecting" || status === "waiting" || status === "connected")
+    (status === "connecting" ||
+      status === "waiting" ||
+      status === "checking" ||
+      status === "connected")
 
   return (
     <div
@@ -37,6 +40,11 @@ export function PhoneListState({ remote }: { remote: PhoneRemote }) {
         {error ? (
           <Button size="sm" onClick={retry}>
             Try again
+          </Button>
+        ) : null}
+        {status === "updatePhone" ? (
+          <Button size="sm" onClick={() => location.reload()}>
+            Reload
           </Button>
         ) : null}
         <Button size="sm" variant="ghost" onClick={() => setDetails(true)}>

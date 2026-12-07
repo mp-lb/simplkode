@@ -206,6 +206,15 @@ Nothing from the engine (projects, threads, runs, environments, provider instanc
 
 Providers plug in beneath the engine through one contract, defined in `packages/provider-core`: a driver that builds instances, each with a status snapshot, an adapter that runs turns, and optionally sign-in and usage. Each provider is its own package (`packages/provider-claude`, `provider-opencode`, `provider-antigravity`) and never imports the server; the server only registers them and runs the shared plumbing. The contract, the layout and each adapter's behaviour and quirks are documented in [providers/](providers/README.md). A provider's id is its driver's (`claude`, `opencode`, `antigravity`); only each driver's default instance is offered.
 
+## Versions
+
+A phone may be older or newer than the computer it reaches, unlike the window, which always matches its server. So the interface has a version, `API_VERSION` (in `src/version`), covering the sessions interface and the app's calls (`@mp-lb/simplcode-app`). A remote client reads the server's `ServerDescriptor` first (its `apiVersion` and Simplcode release) and talks only if the versions match exactly; `apiCompatibility` says which side to update otherwise. It's how T3 Code's mobile app does it (`ORCHESTRATION_PROTOCOL_VERSION`).
+
+Keep changes readable by both sides, and bump `API_VERSION` only when they can't be:
+
+- **No bump:** a new call, or a new optional field. Unknown fields are ignored when decoding, so older clients skip them; clients treat a missing one as the older behaviour.
+- **Bump:** removing or renaming a call or field, changing what one means, making an optional field required, or adding a value to a union or literal that older clients decode (they fail on values they don't know).
+
 ## Known limits
 
 - Antigravity doesn't get the tool server yet, so its agents can't delegate or ask for secrets. T3 attached it through the Agent Client Protocol's MCP support, which Simplcode's ACP adapter no longer has.

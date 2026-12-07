@@ -13,7 +13,7 @@ const handlers = new Map<string, (...args: Array<unknown>) => unknown>();
 const sent: Array<RemoteState> = [];
 let userData = "";
 vi.mock("electron", () => ({
-  app: { getPath: () => userData, on: () => {} },
+  app: { getPath: () => userData, getVersion: () => "0.0.0", on: () => {} },
   ipcMain: {
     handle: (channel: string, handler: (...args: Array<unknown>) => unknown) =>
       handlers.set(channel, handler),

@@ -14,11 +14,15 @@ export function ConnectionStatus({ remote }: { remote: PhoneRemote }) {
         className={cn(
           "size-2 shrink-0 rounded-full",
           status === "connected" && "bg-primary",
-          (status === "connecting" || status === "waiting") &&
+          (status === "connecting" ||
+            status === "waiting" ||
+            status === "checking") &&
             "animate-pulse bg-muted-foreground",
           (status === "replaced" ||
             status === "unauthorized" ||
-            status === "closed") &&
+            status === "closed" ||
+            status === "updateComputer" ||
+            status === "updatePhone") &&
             "bg-destructive"
         )}
       />

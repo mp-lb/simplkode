@@ -54,3 +54,12 @@ export {
   type SessionsClient,
 } from "./client/makeSessionsClient.ts";
 export { sessionsSocketUrl } from "./client/sessionsSocketUrl.ts";
+export { API_VERSION } from "./version/API_VERSION.ts";
+export {
+  type ApiCompatibility,
+  apiCompatibility,
+} from "./version/apiCompatibility.ts";
+export {
+  SERVER_DESCRIPTOR_PATH,
+  ServerDescriptor,
+} from "./version/ServerDescriptor.ts";

@@ -1,5 +1,5 @@
-import type { EndpointStatus } from "@mp-lb/simplcode-remote-protocol"
 import type { SessionsConnection } from "../server/SessionsConnection"
+import type { PhoneStatus } from "./PhoneStatus"
 
 /** Something that happened on the phone's link, for Connection details. */
 export type RemoteLogEntry = { readonly at: number; readonly text: string }
@@ -7,7 +7,7 @@ export type RemoteLogEntry = { readonly at: number; readonly text: string }
 /** The phone's link to the computer, through the relay. */
 export type PhoneRemote = {
   readonly relayUrl: string
-  readonly status: () => EndpointStatus
+  readonly status: () => PhoneStatus
   /** The latest events, oldest first. */
   readonly log: () => ReadonlyArray<RemoteLogEntry>
   /** Calls `listener` when the status or log changes; returns how to stop. */

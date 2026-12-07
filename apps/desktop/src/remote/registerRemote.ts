@@ -57,6 +57,7 @@ export const registerRemote = async (input: {
         adapter: simplcodeAdapter({
           httpBaseUrl: input.server.httpBaseUrl,
           bearerToken: () => input.server.bearerToken,
+          appVersion: app.getVersion(),
         }),
         onStatus: (next) => {
           status = next;

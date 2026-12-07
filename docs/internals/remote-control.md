@@ -61,6 +61,7 @@ They're in `accountConfigs`. Their redirect URIs are `http://127.0.0.1/callback`
 - **Envelopes** carry streams (`open`, `data`, `close`). The phone opens a stream to a path. The bridge calls its adapter's `open(path)` and passes messages both ways, keeping each phone's streams apart.
 - **The Simplcode adapter** opens the server's own WebSockets, `/sessions` and `/app`, and nothing else. It signs in like the window does, with a fresh ticket from the bearer token, and holds messages until the socket opens.
 - **The same clients as the window:** `makeSessionsClient` and `makeAppClient` take a `webSocket` constructor. The phone passes `remoteWebSocketConstructor`, a stand-in WebSocket over a stream. So the bridge doesn't understand Simplcode's API, and the phone needs no API of its own.
+- **Versions:** before the clients connect, the phone opens a stream to `/descriptor`, which `simplcodeAdapter` answers itself with the computer's `ServerDescriptor`, then closes. The phone lets the clients in only if `apiCompatibility` says `compatible`; otherwise it asks to update the computer or reload the page. It checks again every time the computer reconnects, so updating the computer is enough. A computer from before descriptors closes the stream without answering, and counts as version 1. See [Versions](sessions-interface.md#versions).
 - **When the other side goes:** every stream ends, and the clients retry once it's back. A client's socket waits up to eight seconds for the computer before failing (`whenConnected`), so clients don't back off while the phone is still reaching the relay.
 
 ## The phone page
@@ -71,7 +72,7 @@ The phone page is the renderer itself, built a second time from `apps/renderer/p
 - **Connecting:** `src/phone/main.tsx` connects once, outside React (`connectPhone`). `connectRemoteSessions` makes the window's sessions and app clients over `remoteWebSocketConstructor`, and `SessionsConnectionProvider` shares them as it does in the window.
 - **Relay address:** the hosted relay, or in development the one on the same computer as the page (`VITE_REMOTE_RELAY_PORT`).
 - **Layout:** one pane at a time (`PhoneSessionsScreen`): the chat list, then a chat or a new one in its place. Opening a chat adds a history entry, so the phone's back gesture returns to the list. Subagents open in their parent's place (`SessionWithSubagents`' `stacked`). The session header holds back and the connection status, and leaves the labels to the list.
-- **Until the chat list arrives** it says how far along it is: reaching the relay, waiting for the computer, loading chats, or what failed.
+- **Until the chat list arrives** it says how far along it is: reaching the relay, waiting for the computer, checking its version, loading chats, or what failed (including which side to update).
 - **Connection details** (in the list's ⋯ menu, and under the loading state) shows the status, the relay's address and a log of what happened on the link: status changes and streams opening and closing, with reasons. Copy puts the log on the clipboard.
 - **Signing out** is in the list's ⋯ menu.
 

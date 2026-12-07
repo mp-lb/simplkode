@@ -1,4 +1,9 @@
-import { sessionsSocketUrl } from "@mp-lb/simplcode-sessions";
+import {
+  API_VERSION,
+  SERVER_DESCRIPTOR_PATH,
+  type ServerDescriptor,
+  sessionsSocketUrl,
+} from "@mp-lb/simplcode-sessions";
 import * as Effect from "effect/Effect";
 import type { RemoteAdapter } from "./RemoteAdapter.ts";
 
@@ -9,10 +14,13 @@ const REMOTE_PATHS = ["/sessions", "/app"];
  * Connects the phone's streams to Simplcode's local server: each stream on
  * an allowed path becomes that WebSocket, signed in like the app window
  * (a fresh ticket from `bearerToken`). Messages sent before it opens wait.
+ * The descriptor's stream is answered here: one message, then it closes.
  */
 export const simplcodeAdapter = (server: {
   readonly httpBaseUrl: string;
   readonly bearerToken: () => Promise<string>;
+  /** This Simplcode release, for the descriptor. */
+  readonly appVersion: string;
 }): RemoteAdapter => ({
   open: (path, { onMessage, onClose }) => {
     let socket: WebSocket | null = null;
@@ -24,6 +32,20 @@ export const simplcodeAdapter = (server: {
       ended = true;
       onClose(reason);
     };
+
+    if (path === SERVER_DESCRIPTOR_PATH) {
+      const descriptor: ServerDescriptor = {
+        apiVersion: API_VERSION,
+        appVersion: server.appVersion,
+      };
+
+      queueMicrotask(() => {
+        onMessage(JSON.stringify(descriptor));
+        end();
+      });
+
+      return { send: () => {}, close: () => (ended = true) };
+    }
 
     if (!REMOTE_PATHS.includes(path)) {
       queueMicrotask(() => end(`${path} isn't available remotely`));
