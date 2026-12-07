@@ -3,7 +3,7 @@ import * as Effect from "effect/Effect";
 import { HttpRouter } from "effect/http";
 import * as Layer from "effect/Layer";
 import { RpcServer } from "effect/rpc";
-import { rpcSocket } from "../rpcSocket.ts";
+import { rpcServerOptions, rpcSocket } from "../rpcSocket.ts";
 import { makeEngine } from "./engine/makeEngine.ts";
 import { makeUploads } from "./makeUploads.ts";
 import { sessionsHandlers } from "./sessionsHandlers.ts";
@@ -24,7 +24,7 @@ export const sessionsRoute = Layer.unwrap(
       "GET",
       "/sessions",
       rpcSocket("Sessions", (protocol) =>
-        RpcServer.make(SessionsRpcs, { disableTracing: true }).pipe(
+        RpcServer.make(SessionsRpcs, rpcServerOptions).pipe(
           Effect.provideService(RpcServer.Protocol, protocol),
           Effect.provide(handlers),
         ),

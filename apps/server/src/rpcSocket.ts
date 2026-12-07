@@ -7,6 +7,17 @@ import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
 import { toEnvironmentAuthError } from "./auth/http.ts";
 
 /**
+ * How the RPC servers on these sockets run. Streams don't wait for the
+ * client to acknowledge each chunk before sending the next: a phone's
+ * acknowledgements cross the relay, so waiting cost a round trip per chunk
+ * (seconds to open a chat). The socket buffers instead.
+ */
+export const rpcServerOptions = {
+  disableTracing: true,
+  disableClientAcks: true,
+} as const;
+
+/**
  * Answers a WebSocket upgrade with an RPC server. Clients sign in with an RPC
  * WebSocket ticket in the `wsTicket` query parameter; `serve` then runs the
  * RPC group on the connection's protocol until it closes.

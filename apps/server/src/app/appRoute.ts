@@ -6,7 +6,7 @@ import { HttpRouter } from "effect/http";
 import * as Layer from "effect/Layer";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import { RpcServer } from "effect/rpc";
-import { rpcSocket } from "../rpcSocket.ts";
+import { rpcServerOptions, rpcSocket } from "../rpcSocket.ts";
 import { appHandlers } from "./appHandlers.ts";
 import * as AppStores from "./AppStores.ts";
 import { makeEngine } from "../sessions/engine/makeEngine.ts";
@@ -92,7 +92,7 @@ export const appRoute = Layer.unwrap(
       "GET",
       "/app",
       rpcSocket("App", (protocol) =>
-        RpcServer.make(AppRpcs, { disableTracing: true }).pipe(
+        RpcServer.make(AppRpcs, rpcServerOptions).pipe(
           Effect.provideService(RpcServer.Protocol, protocol),
           Effect.provide(handlers),
         ),
