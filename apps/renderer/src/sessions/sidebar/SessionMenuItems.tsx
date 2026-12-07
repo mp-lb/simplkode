@@ -16,6 +16,7 @@ import { callSessions } from "../../server/callSessions"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
 import { sessionInfoAtom } from "../info/sessionInfoAtom"
 import { usePinSession } from "../pin/usePinSession"
+import { useWakeSession } from "../snooze/useWakeSession"
 import { isSnoozed } from "./isSnoozed"
 import { isUnread } from "./isUnread"
 import type { MenuKit } from "./MenuKit"
@@ -54,10 +55,8 @@ export function SessionMenuItems({
   const pinned = labels?.pinnedAt != null
   const unread = isUnread(session, labels)
 
-  const wake = () => {
-    if (connection)
-      void callSessions(connection.app.snooze({ id: session.id, until: null }))
-  }
+  const wakeSession = useWakeSession()
+  const wake = () => wakeSession(session.id)
 
   const markRead = (read: boolean) => {
     if (connection)

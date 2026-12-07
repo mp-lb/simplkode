@@ -6,6 +6,25 @@ type ChatArchivedEvent = {
   readonly details: { readonly sessionId: SessionId }
 }
 
+/** A chat was snoozed until `until`; its earlier snooze, or none, undoes that. */
+type ChatSnoozedEvent = {
+  readonly eventType: "chat.snoozed"
+  readonly details: {
+    readonly sessionId: SessionId
+    readonly until: string
+    readonly previousUntil: string | null
+  }
+}
+
+/** A snoozed chat was woken; snoozing it until `snoozedUntil` again undoes that. */
+type ChatWokenEvent = {
+  readonly eventType: "chat.woken"
+  readonly details: {
+    readonly sessionId: SessionId
+    readonly snoozedUntil: string
+  }
+}
+
 /** A chat was pinned; unpinning it undoes that. */
 type ChatPinnedEvent = {
   readonly eventType: "chat.pinned"
@@ -29,4 +48,10 @@ type ChatUnpinnedEvent = {
 export type UndoEvent = {
   readonly id: string
   readonly timestamp: string
-} & (ChatArchivedEvent | ChatPinnedEvent | ChatUnpinnedEvent)
+} & (
+  | ChatArchivedEvent
+  | ChatSnoozedEvent
+  | ChatWokenEvent
+  | ChatPinnedEvent
+  | ChatUnpinnedEvent
+)

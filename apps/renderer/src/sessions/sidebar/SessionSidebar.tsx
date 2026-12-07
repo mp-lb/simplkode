@@ -64,6 +64,8 @@ import { recordUndoAtom } from "../../undo/recordUndoAtom"
 import { useUndoHandler } from "../../undo/useUndoHandler"
 import { usePinSession } from "../pin/usePinSession"
 import { usePinUndo } from "../pin/usePinUndo"
+import { useSnoozeUndo } from "../snooze/useSnoozeUndo"
+import { isSnoozed } from "./isSnoozed"
 
 type SessionSidebarProps = {
   selectedId: SessionId | null
@@ -455,13 +457,25 @@ export function SessionSidebar({
     redo: ({ details }) => archiveSession(details.sessionId),
   })
 
+  // Snoozing can be undone too; redo snoozes again the same way.
   const snoozeSession = (id: SessionId, until: Date) => {
+    if (!connection) return
+    const current = labels.get(id)
     selectNextFrom(id)
-    if (connection)
-      void callSessions(
-        connection.app.snooze({ id, until: until.toISOString() })
-      )
+    void callSessions(connection.app.snooze({ id, until: until.toISOString() }))
+    recordUndo({
+      eventType: "chat.snoozed",
+      details: {
+        sessionId: id,
+        until: until.toISOString(),
+        previousUntil: isSnoozed(current, Date.now())
+          ? (current?.snoozedUntil ?? null)
+          : null,
+      },
+    })
   }
+
+  useSnoozeUndo({ snoozeSession, select })
 
   const deleteDraft = (id: string) => {
     selectNextFrom(id)

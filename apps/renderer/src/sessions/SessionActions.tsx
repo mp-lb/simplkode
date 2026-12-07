@@ -37,6 +37,7 @@ import { SnoozeMenuItems } from "./sidebar/SnoozeMenuItems"
 import { useNow } from "./sidebar/useNow"
 import { notesEditorAtom } from "./notes/notesEditorAtom"
 import { usePinSession } from "./pin/usePinSession"
+import { useWakeSession } from "./snooze/useWakeSession"
 import { snoozeMenuAtom } from "./snoozeMenuAtom"
 import { tagEditorAtom } from "./tags/tagEditorAtom"
 
@@ -46,6 +47,7 @@ export function SessionActions({ id }: { id: SessionId }) {
   const labels = useSessionLabels().get(id)
   const moveSession = useAtomValue(moveSessionAtom)
   const pinSession = usePinSession()
+  const wakeSession = useWakeSession()
   const editTags = useSetAtom(tagEditorAtom)
   const editNotes = useSetAtom(notesEditorAtom)
   // Open from the button or the snooze shortcut.
@@ -131,7 +133,7 @@ export function SessionActions({ id }: { id: SessionId }) {
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => {
-                  if (app) void callSessions(app.snooze({ id, until: null }))
+                  wakeSession(id)
                 }}
               >
                 <Sun />
