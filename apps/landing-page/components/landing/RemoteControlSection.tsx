@@ -6,15 +6,15 @@ import { Section } from "./Section"
 export function RemoteControlSection() {
   return (
     <Section
-      id="remote-control"
-      label="Remote control"
+      id="remote-kontrol"
+      label="Remote kontrol"
       title="Steer your agents from your phone."
       intro="Answer an agent that needs you, or start a new chat, from anywhere. Your phone opens the same screens as the desktop app, in its browser."
     >
       <RemoteSteps />
       <FactGrid className="border-t-0">
         <Fact title="Completely optional">
-          Remote control is off until you turn it on. The desktop app works
+          Remote kontrol is off until you turn it on. The desktop app works
           fully without an account.
         </Fact>
         <Fact title="End-to-end encrypted">

@@ -21,7 +21,7 @@ export function PhonePinEntry({ remote }: { remote: PhoneRemote }) {
       <LockKeyhole className="size-6 text-primary" />
       <h1 className="text-lg font-medium">Pair with your computer</h1>
       <p className="text-sm text-muted-foreground">
-        Enter the PIN shown in Remote control in Simplcode on your computer. You
+        Enter the PIN shown in Remote kontrol in Simplcode on your computer. You
         only need it once. After that, everything between this phone and your
         computer is end-to-end encrypted.
       </p>

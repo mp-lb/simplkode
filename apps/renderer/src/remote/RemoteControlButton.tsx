@@ -38,7 +38,7 @@ export function RemoteControlButton() {
           <RemoteStatusDot
             status={account.user && remote.enabled ? remote.status : "off"}
           />
-          Remote control
+          Remote kontrol
           <LockKeyhole aria-label="End-to-end encrypted" />
         </PopoverTrigger>
         <PopoverContent align="start" className="w-80">

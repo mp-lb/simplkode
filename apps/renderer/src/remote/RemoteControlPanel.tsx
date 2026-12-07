@@ -23,10 +23,10 @@ export function RemoteControlPanel({
 }) {
   const header = (
     <div className="flex items-center justify-between gap-2">
-      <span className="font-medium">Remote control</span>
+      <span className="font-medium">Remote kontrol</span>
       {account.user ? (
         <Switch
-          aria-label="Remote control"
+          aria-label="Remote kontrol"
           checked={remote.enabled}
           onCheckedChange={(next) =>
             void getDesktop()?.remote?.setEnabled(next)

@@ -29,7 +29,7 @@ export function useFileUrl(path: string): FileUrl {
         value: !issued.ok
           ? { state: "missing", message: issued.message }
           : httpBaseUrl === null
-            ? { state: "missing", message: "Not available over remote control" }
+            ? { state: "missing", message: "Not available over remote kontrol" }
             : {
                 state: "ready",
                 url: new URL(issued.value, httpBaseUrl).toString(),

@@ -7,6 +7,6 @@ export function RemoteControlSummary() {
   const remote = useRemoteState()
 
   return account?.user && remote?.enabled
-    ? "On. Pair your phone from Remote control in the toolbar."
+    ? "On. Pair your phone from Remote kontrol in the toolbar."
     : "Off"
 }

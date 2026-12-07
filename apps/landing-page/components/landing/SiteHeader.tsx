@@ -7,7 +7,7 @@ import { Container } from "./Container"
 
 const navLinks = [
   { label: "Providers", href: siteLinks.providers },
-  { label: "Remote control", href: siteLinks.remoteControl },
+  { label: "Remote kontrol", href: siteLinks.remoteControl },
   { label: "Privacy", href: siteLinks.privacy },
   { label: "Changelog", href: siteLinks.changelog },
 ]
