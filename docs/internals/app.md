@@ -164,11 +164,22 @@ The file is a `DataExport` (`packages/app`): `{ "version": 1, "repos": [...] }`.
 - **Import** (`importRepos`, `importRepos.ts`) matches repos by slug, ignoring case (`planRepoImport.ts`), and stores only what `overrides` lists, leaving the other file-backed settings empty to inherit (`storedRepo.ts`). An export without `overrides` (from before it existed) is taken as all app values. A repo the app lacks is added; one whose stored fields differ is updated, keeping its id and slug; tags are deduplicated as saving does. Repos only in the app are kept, unless `prune` asks to delete them. `dryRun` returns the same `RepoImportPlan` (added, updated with the changed fields, removed, unchanged count) without changing anything.
 - The whole file is checked first (`repoImportProblems.ts`): two repos with one slug, or a remote that doesn't fit its type, fail as `RepoError` `invalid_import` and nothing is changed. The payload's schema checks the rest.
 
+### Cloning missing repos
+
+After an import on a new machine, the list knows every repo but their folders aren't there yet. **Git clone** in the command palette (`apps/renderer/src/repos/clone/`) lists the repos missing from this machine, all picked, with **Select all**; it clones the picked ones into their local paths, three at a time, and shows each one's result. Failed ones can be retried.
+
+| Call           | What it does                                                                                                                              |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `missingRepos` | Repos whose type can clone, with a remote and nothing at their local path, sorted by slug.                                                |
+| `cloneRepo`    | Clones one into its local path, making parent folders. Fails as `RepoError` `clone_failed` with Git's reason, such as an existing folder. |
+
+Cloning runs through the repo's type (`clone` on `RepoTypeDriver`), which for GitHub uses `packages/git`'s `cloneRepo` over HTTPS. Like every Git command here it never prompts: public repos clone as they are, private ones need Git credentials already set up (such as `gh auth setup-git`), and otherwise fail with Git's message. A clone gets up to ten minutes.
+
 ### Repo types and Git
 
 Repo types follow the providers' pattern: a contract package, one package per type, and the server registering them.
 
-- `packages/repo-core` (`@mp-lb/simplcode-repo-core`): the contract, `RepoTypeDriver`. A type has its id and label, says whether a remote fits it (`remoteProblem`), and recognizes a standard checkout of its own in a folder, giving its remote (`recognize`; GitHub reads `owner/repo` from `origin` in any of Git's URL forms). Every type does the same job, storing a project; tighter integrations (such as CI) are out of scope.
+- `packages/repo-core` (`@mp-lb/simplcode-repo-core`): the contract, `RepoTypeDriver`. A type has its id and label, says whether a remote fits it (`remoteProblem`), and recognizes a standard checkout of its own in a folder, giving its remote (`recognize`; GitHub reads `owner/repo` from `origin` in any of Git's URL forms), and clones a repo into a new folder (`clone`; GitHub clones `https://github.com/<owner>/<repo>.git`). A plain folder does neither. Every type does the same job, storing a project; tighter integrations (such as CI) are out of scope.
 - `packages/repo-github` (`@mp-lb/simplcode-repo-github`): GitHub. Everything about repos that's GitHub's own lives here.
 - `packages/git` (`@mp-lb/simplcode-git`): Git on this machine, which repo types build on. It's a plain library rather than a plugin, as Git is the one version control system in sight. It runs whichever `git` the inherited PATH finds (Homebrew's, the system's, Git for Windows; the desktop app prepares a login shell's PATH for the server) and never installs one: a missing Git fails as `GitError` `not_installed`, which a folder then shows as its reason. Commands never wait on a prompt (`GIT_TERMINAL_PROMPT=0`) and time out after 10 seconds by default.
 - `apps/server/src/app/repos/repoTypes.ts` registers every type by id; the record's type makes each id in `RepoType` need a driver. Types import from repo-core, git and app, never from the server, as `pnpm lint`'s module dependency check enforces.

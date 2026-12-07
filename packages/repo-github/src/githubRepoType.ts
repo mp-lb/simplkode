@@ -1,4 +1,5 @@
 import type { RepoTypeDriver } from "@mp-lb/simplcode-repo-core";
+import { cloneGithubRepo } from "./cloneGithubRepo.ts";
 import { githubRemoteProblem } from "./githubRemoteProblem.ts";
 import { recognizeGithubCheckout } from "./recognizeGithubCheckout.ts";
 
@@ -10,4 +11,5 @@ export const githubRepoType: RepoTypeDriver = {
       ? "A GitHub repo needs its owner and name."
       : githubRemoteProblem(remote),
   recognize: recognizeGithubCheckout,
+  clone: cloneGithubRepo,
 };

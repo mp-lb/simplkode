@@ -13,11 +13,13 @@ import type { DraftsStore } from "./makeDrafts.ts";
 import type { AppSettingsStore } from "./makeAppSettings.ts";
 import { integrationHandlers } from "./integrations/integrationHandlers.ts";
 import { gitHandlers } from "./git/gitHandlers.ts";
+import { cloneRepo } from "./repos/cloneRepo.ts";
 import { exportRepos } from "./repos/exportRepos.ts";
 import { findRepos } from "./repos/findRepos.ts";
 import { flushRepoOverrides } from "./repos/flushRepoOverrides.ts";
 import { importRepos } from "./repos/importRepos.ts";
 import { inspectRepoPath } from "./repos/inspectRepoPath.ts";
+import { missingRepos } from "./repos/missingRepos.ts";
 import type { PinnedTagsStore } from "./makePinnedTags.ts";
 import type { ReposStore } from "./repos/makeRepos.ts";
 import type { ResolvedReposStore } from "./repos/makeResolvedRepos.ts";
@@ -156,6 +158,8 @@ export const appHandlers = (deps: {
     pinRepo: ({ id, pinned }) => deps.repos.setPinned(id, pinned),
     exportRepos: () => Effect.map(deps.resolvedRepos.refresh(), exportRepos),
     importRepos: (input) => importRepos(deps.repos, input),
+    missingRepos: () => Effect.map(deps.repos.get, missingRepos),
+    cloneRepo: ({ id }) => cloneRepo(deps.repos, id),
     inspectRepoPath: ({ localPath }) =>
       Effect.flatMap(deps.repos.get, (repos) =>
         inspectRepoPath(localPath, repos),

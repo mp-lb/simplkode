@@ -263,6 +263,21 @@ export const AppRpcs = RpcGroup.make(
     error: RepoError,
   }),
   /**
+   * The repos missing from this machine that can be cloned: their type
+   * clones, and nothing is at their local path. Sorted by slug.
+   */
+  Rpc.make("missingRepos", {
+    success: Schema.Array(Repo),
+  }),
+  /**
+   * Clones a repo into its local path, which must not exist yet. Fails as
+   * `clone_failed` with Git's reason, or `not_found`.
+   */
+  Rpc.make("cloneRepo", {
+    payload: { id: RepoId },
+    error: RepoError,
+  }),
+  /**
    * What the folder at `localPath` (as the user typed it, `~` allowed) would
    * be added as: read from its `.simplcode/config.yaml`, else its checkout.
    * Says why it can't be when it's missing, unrecognized or already a repo's.

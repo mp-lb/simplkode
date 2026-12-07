@@ -8,7 +8,9 @@ import * as Schema from "effect/Schema";
  *   `github` repo whose remote isn't on GitHub;
  * - `write_failed`: `.simplcode/config.yaml` couldn't be written on disk;
  * - `invalid_import`: an import's repos can't all be saved, such as two
- *   with one slug or a remote that doesn't fit its type. Nothing is changed.
+ *   with one slug or a remote that doesn't fit its type. Nothing is changed;
+ * - `clone_failed`: it couldn't be cloned, such as when its folder already
+ *   exists, its type has nothing to clone, or Git failed.
  */
 export class RepoError extends Schema.TaggedError<RepoError>()("RepoError", {
   reason: Schema.Literals([
@@ -17,6 +19,7 @@ export class RepoError extends Schema.TaggedError<RepoError>()("RepoError", {
     "remote_mismatch",
     "write_failed",
     "invalid_import",
+    "clone_failed",
   ]),
   message: Schema.String,
 }) {}

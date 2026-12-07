@@ -6,6 +6,8 @@ import { gitDialogAtom } from "../git/gitDialogAtom"
 import { useChatRepos } from "../git/useChatRepos"
 import { deleteArchivedChatsAtom } from "../jobs/deleteArchivedChatsAtom"
 import { jobPaletteItems } from "../jobs/jobPaletteItems"
+import { clonePaletteItems } from "../repos/clone/clonePaletteItems"
+import { cloneReposDialogAtom } from "../repos/clone/cloneReposDialogAtom"
 import { useGitEnabled } from "../git/useGitEnabled"
 import { useGitShortcut } from "../git/useGitShortcut"
 import { shortcutBinding } from "../shortcuts/shortcutBinding"
@@ -20,7 +22,7 @@ import { useChatPaletteItems } from "./useChatPaletteItems"
 
 /**
  * Every command on screen, with its keys in the scheme that's on, and the
- * git and job commands; once you search, every chat and draft too (archived chats
+ * git, job and clone commands; once you search, every chat and draft too (archived chats
  * aside). Commands without keys in the scheme are here too.
  */
 export function CommandPalette() {
@@ -31,6 +33,7 @@ export function CommandPalette() {
   const gitEnabled = useGitEnabled()
   const openGit = useSetAtom(gitDialogAtom)
   const confirmDeleteArchived = useSetAtom(deleteArchivedChatsAtom)
+  const openClone = useSetAtom(cloneReposDialogAtom)
   const gitChat = currentChat && chatRepoCount > 0 ? currentChat : null
   useGitShortcut({ chat: gitChat, enabled: gitEnabled, open: openGit })
   // Runs once the palette has closed, so its focus handling is done.
@@ -48,6 +51,7 @@ export function CommandPalette() {
         })
       : []),
     ...jobPaletteItems(() => confirmDeleteArchived(true)),
+    ...clonePaletteItems(() => openClone(true)),
     ...useChatPaletteItems(),
   ]
 

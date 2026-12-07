@@ -1,8 +1,9 @@
 /**
  * Git on this machine: runs the `git` the PATH finds, reads what the app
- * needs from a checkout, syncs and commits, and adds and removes worktrees. Repo types build on it (see `repo-core`).
+ * needs from a checkout, clones, syncs and commits, and adds and removes worktrees. Repo types build on it (see `repo-core`).
  */
 export { addWorktree } from "./addWorktree.ts";
+export { cloneRepo } from "./cloneRepo.ts";
 export { commitAll } from "./commitAll.ts";
 export type { CommitOutcome } from "./CommitOutcome.ts";
 export { deleteBranch } from "./deleteBranch.ts";

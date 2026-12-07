@@ -46,6 +46,14 @@ export function useRepoActions() {
         connection
           ? callSessions(connection.app.flushRepoConfig({ id }))
           : Promise.resolve(notConnected),
+      missing: () =>
+        connection
+          ? callSessions(connection.app.missingRepos())
+          : Promise.resolve(notConnected),
+      clone: (id: RepoId) =>
+        connection
+          ? callSessions(connection.app.cloneRepo({ id }))
+          : Promise.resolve(notConnected),
       exportAll: () =>
         connection
           ? callSessions(connection.app.exportRepos())

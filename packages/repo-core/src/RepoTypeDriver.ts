@@ -1,5 +1,6 @@
 import type { RepoType } from "@mp-lb/simplcode-app";
 import type * as Effect from "effect/Effect";
+import type { RepoCloneFailed } from "./RepoCloneFailed.ts";
 import type { RepoNotRecognized } from "./RepoNotRecognized.ts";
 
 /**
@@ -26,4 +27,13 @@ export interface RepoTypeDriver {
   readonly recognize?: (
     folder: string,
   ) => Effect.Effect<{ readonly remote: string }, RepoNotRecognized>;
+  /**
+   * Clones the repo at `remote` into `folder`, a path that doesn't exist yet
+   * (its parent folders are made). Left out for a type with nothing to
+   * clone, such as a plain folder.
+   */
+  readonly clone?: (
+    remote: string,
+    folder: string,
+  ) => Effect.Effect<void, RepoCloneFailed>;
 }
