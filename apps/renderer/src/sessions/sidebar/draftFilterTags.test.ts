@@ -8,6 +8,7 @@ const makeRepo = (id: string, slug: string): Repo => ({
   localPath: `/tmp/${slug}`,
   remote: null,
   type: "github",
+  emoji: "",
   tags: [],
   description: "",
   setupCommand: "",
