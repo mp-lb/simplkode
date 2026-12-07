@@ -1,6 +1,7 @@
 import {
   REPO_CONFIG_RELATIVE_PATH,
   REPO_DESCRIPTION_MAX_LENGTH,
+  repoOverrides,
   repoTypeTraits,
   type Repo,
   type RepoConfigStatus,
@@ -15,18 +16,19 @@ import { DialogFooter } from "@/components/ui/dialog"
 import { useAppSettings } from "../appSettings/useAppSettings"
 import { defaultLocalPath } from "./defaultLocalPath"
 import { editFormValues } from "./editFormValues"
-import { FieldSource } from "./FieldSource"
+import { OverrideControls } from "./OverrideControls"
 import { LocalPathSummary } from "./LocalPathSummary"
 import { RepoConfigNotice } from "./RepoConfigNotice"
 import { RepoEmojiField } from "./RepoEmojiField"
 import { RepoField } from "./RepoField"
 import { RepoTagsField } from "./RepoTagsField"
 import type { RepoFormValues } from "./RepoFormValues"
-import { repoFieldSource } from "./repoFieldSource"
+import { repoFieldMode } from "./repoFieldMode"
 import { repoFileValues } from "./repoFileValues"
 import { repoFormProblems } from "./repoFormProblems"
 import { RepoTypeField } from "./RepoTypeField"
 import { useRepoActions } from "./useRepoActions"
+import { withoutFileCopies } from "./withoutFileCopies"
 
 const blank: RepoFormValues = {
   type: "github",
@@ -92,18 +94,41 @@ export function RepoForm({
 
   const problems = tried ? repoFormProblems(values, id, repos) : {}
 
-  /** Where `field`'s value comes from, beside its label, with a reset for an override. */
-  const sourceOf = (field: RepoOverrideField, label: string) => (
-    <FieldSource
-      source={repoFieldSource(field, values, fileConfig ? fileValues : null)}
+  // Fields set in the app are overrides; the rest show the file's values,
+  // disabled, until overridden.
+  const [overriding, setOverriding] = useState<ReadonlySet<RepoOverrideField>>(
+    () => new Set(repoOverrides(values))
+  )
+
+  // The field just overridden, to focus.
+  const [focused, setFocused] = useState<RepoOverrideField | null>(null)
+
+  const modeOf = (field: RepoOverrideField) =>
+    repoFieldMode(field, overriding, fileValues)
+
+  /** Starts overriding `field` from the file's value, or resets it to the file's. */
+  const setOverride = (field: RepoOverrideField, on: boolean) => {
+    setFlushed(false)
+    setFocused(on ? field : null)
+    setOverriding((current) => {
+      const next = new Set(current)
+      if (on) next.add(field)
+      else next.delete(field)
+      return next
+    })
+
+    setValues((current) => ({
+      ...current,
+      [field]: on ? fileValues[field] : field === "tags" ? [] : "",
+    }))
+  }
+
+  const controlsOf = (field: RepoOverrideField, label: string) => (
+    <OverrideControls
+      mode={modeOf(field)}
       field={label}
-      onReset={() => {
-        setFlushed(false)
-        setValues((current) => ({
-          ...current,
-          [field]: field === "tags" ? [] : "",
-        }))
-      }}
+      onOverride={() => setOverride(field, true)}
+      onReset={() => setOverride(field, false)}
     />
   )
 
@@ -122,17 +147,21 @@ export function RepoForm({
       setValues((current) => ({ ...current, [field]: value }))
     }
 
-  const buildContent = (): RepoContent => ({
-    slug: values.slug.trim(),
-    localPath: values.localPath.trim(),
-    remote: remote ? values.remote.trim() : null,
-    type: values.type,
-    emoji: values.emoji,
-    description: values.description.trim(),
-    tags: values.tags,
-    // Setup runs only in worktrees; a type without them keeps none.
-    setupCommand: worktrees ? values.setupCommand.trim() : "",
-  })
+  const buildContent = (): RepoContent =>
+    withoutFileCopies(
+      {
+        slug: values.slug.trim(),
+        localPath: values.localPath.trim(),
+        remote: remote ? values.remote.trim() : null,
+        type: values.type,
+        emoji: values.emoji,
+        description: values.description.trim(),
+        tags: values.tags,
+        // Setup runs only in worktrees; a type without them keeps none.
+        setupCommand: worktrees ? values.setupCommand.trim() : "",
+      },
+      fileValues
+    )
 
   const finish = async (call: Promise<{ ok: boolean; message?: string }>) => {
     const result = await call
@@ -162,6 +191,7 @@ export function RepoForm({
     if (result.ok) {
       // The file holds the overrides now, and the app no longer does.
       setFlushed(true)
+      setOverriding(new Set())
       setValues((current) => withoutInherited(current, []))
     } else {
       setFailure(result.message ?? null)
@@ -205,7 +235,8 @@ export function RepoForm({
         <RepoEmojiField
           value={values.emoji}
           fileEmoji={fileValues.emoji}
-          action={sourceOf("emoji", "Emoji")}
+          mode={modeOf("emoji")}
+          action={controlsOf("emoji", "Emoji")}
           onChange={set("emoji")}
         />
         <div className="min-w-0 flex-1">
@@ -245,10 +276,13 @@ export function RepoForm({
       <RepoField
         id="repo-description"
         label="Description"
-        placeholder={fileValues.description || "What this repo is"}
+        placeholder="What this repo is"
         hint="One sentence on what it is, so preparation can tell when a chat needs it."
         maxLength={REPO_DESCRIPTION_MAX_LENGTH}
-        action={sourceOf("description", "Description")}
+        autoFocus={focused === "description"}
+        mode={modeOf("description")}
+        inherited={fileValues.description}
+        action={controlsOf("description", "Description")}
         value={values.description}
         problem={undefined}
         onChange={set("description")}
@@ -257,9 +291,12 @@ export function RepoForm({
         <RepoField
           id="repo-setup-command"
           label="Worktree setup command"
-          placeholder={fileValues.setupCommand || "pnpm install"}
+          placeholder="pnpm install"
           hint="Runs in each new worktree before the agent starts. Leave it empty to skip setup."
-          action={sourceOf("setupCommand", "Worktree setup command")}
+          autoFocus={focused === "setupCommand"}
+          mode={modeOf("setupCommand")}
+          inherited={fileValues.setupCommand}
+          action={controlsOf("setupCommand", "Worktree setup command")}
           value={values.setupCommand}
           problem={undefined}
           onChange={set("setupCommand")}
@@ -268,7 +305,8 @@ export function RepoForm({
       <RepoTagsField
         tags={values.tags}
         inherited={fileValues.tags}
-        action={sourceOf("tags", "Tags")}
+        mode={modeOf("tags")}
+        action={controlsOf("tags", "Tags")}
         onChange={(tags) => {
           setFlushed(false)
           setValues((current) => ({ ...current, tags }))

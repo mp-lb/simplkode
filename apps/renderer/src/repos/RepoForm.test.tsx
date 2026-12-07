@@ -55,8 +55,10 @@ beforeEach(() => {
   update.mockClear()
 })
 
+const field = (label: RegExp) => screen.getByLabelText(label)
+
 describe("RepoForm", () => {
-  it("adds a repo without storing the values its file gives", async () => {
+  it("adds a repo with the file's values read-only, storing only overrides", async () => {
     render(
       <RepoForm
         repo={null}
@@ -76,13 +78,30 @@ describe("RepoForm", () => {
       />
     )
 
-    // The file's values show as inherited.
-    expect(screen.getByPlaceholderText("Fit-out planner")).toHaveValue("")
+    // The file's values show, disabled, until overridden.
+    expect(field(/^Description/)).toBeDisabled()
+    expect(field(/^Description/)).toHaveValue("Fit-out planner")
     expect(screen.getByText("web")).toBeInTheDocument()
+    expect(screen.getAllByText("from config.yaml")).toHaveLength(4)
 
-    fireEvent.change(screen.getByLabelText("Worktree setup command"), {
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Override the config file's worktree setup command",
+      })
+    )
+
+    expect(field(/^Worktree setup command/)).toBeEnabled()
+    expect(field(/^Worktree setup command/)).toHaveValue("pnpm install")
+    fireEvent.change(field(/^Worktree setup command/), {
       target: { value: "zap task setup" },
     })
+
+    // Overriding without changing anything stores nothing.
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Override the config file's description",
+      })
+    )
 
     save("Add repo")
 
@@ -101,8 +120,8 @@ describe("RepoForm", () => {
       <RepoForm repo={resolved()} added={null} repos={[]} onDone={vi.fn()} />
     )
 
-    expect(screen.getByLabelText("Description")).toHaveValue("")
-    expect(screen.queryByText(/^Overrides/)).not.toBeInTheDocument()
+    expect(field(/^Description/)).toBeDisabled()
+    expect(screen.queryByText("overrides config.yaml")).not.toBeInTheDocument()
     save("Save")
 
     await vi.waitFor(() => expect(update).toHaveBeenCalledOnce())
@@ -115,7 +134,7 @@ describe("RepoForm", () => {
     })
   })
 
-  it("clears an override back to the file's value", async () => {
+  it("resets an override to the file's value", async () => {
     render(
       <RepoForm
         repo={resolved({ description: "Mine", overrides: ["description"] })}
@@ -125,19 +144,18 @@ describe("RepoForm", () => {
       />
     )
 
-    expect(screen.getByLabelText("Description")).toHaveValue("Mine")
-    // Each field says where its value comes from; only an override resets.
-    expect(screen.getAllByText(/^From/)).toHaveLength(3)
-    expect(screen.getByText(/^Overrides/)).toBeInTheDocument()
-    expect(
-      screen.queryByRole("button", { name: "Use the repo file's emoji" })
-    ).not.toBeInTheDocument()
+    expect(field(/^Description/)).toBeEnabled()
+    expect(field(/^Description/)).toHaveValue("Mine")
+    expect(screen.getByText("overrides config.yaml")).toBeInTheDocument()
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Use the repo file's description" })
+      screen.getByRole("button", {
+        name: "Reset description to the config file's",
+      })
     )
 
-    expect(screen.getByLabelText("Description")).toHaveValue("")
+    expect(field(/^Description/)).toBeDisabled()
+    expect(field(/^Description/)).toHaveValue("Fit-out planner")
     save("Save")
 
     await vi.waitFor(() => expect(update).toHaveBeenCalledOnce())

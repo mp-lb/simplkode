@@ -25,8 +25,8 @@ export function RepoConfigNotice({
 
   return (
     <p className="text-muted-foreground">
-      Settings come from <code>{REPO_CONFIG_RELATIVE_PATH}</code> unless set
-      here. Each field says which; reset an override to use the file again.
+      Fields from <code>{REPO_CONFIG_RELATIVE_PATH}</code> are read-only until
+      you override them.
     </p>
   )
 }
