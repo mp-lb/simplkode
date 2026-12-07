@@ -1,4 +1,4 @@
-# Managed by ArcNet desktop setup v5
+# Managed by ArcNet desktop setup v6
 name: Release desktop apps
 on:
   push:
@@ -87,7 +87,10 @@ jobs:
         with:
           name: desktop-${{ matrix.app.slug }}-${{ matrix.platform }}
           if-no-files-found: error
-          # Only the publish job in this run reads these installers.
+          # A re-run of the whole run replaces installers left by an earlier attempt.
+          overwrite: true
+          # Only the publish job in this run reads these installers. Publish
+          # deletes them once it succeeds; this cleans up after a failed publish.
           retention-days: 1
           path: |
             out/arcnet-desktop/${{ matrix.app.slug }}/${{ matrix.platform }}/*.dmg
@@ -105,6 +108,10 @@ jobs:
       matrix:
         app: ${{ fromJSON(needs.discover.outputs.apps) }}
     runs-on: blacksmith-2vcpu-ubuntu-2404
+    # actions: write lets the job delete this run's installer artifacts.
+    permissions:
+      contents: read
+      actions: write
     env:
       APP_PATH: ${{ matrix.app.path }}
     steps:
@@ -128,3 +135,16 @@ jobs:
           ARCNET_STANDARD_SECRETS_KEY: ${{ secrets.ARCNET_STANDARD_SECRETS_KEY }}
           ARCNET_PROJECT_SECRETS_KEY: ${{ secrets.ARCNET_PROJECT_SECRETS_KEY }}
         run: pnpm exec arcnet desktop publish --app "$APP_PATH"
+      # Artifact storage is shared across the organisation, so free it as soon
+      # as the release is out. A failed publish keeps them for "Re-run failed
+      # jobs"; re-running a publish that succeeded needs a full re-run.
+      - name: Delete published installer artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_PREFIX: desktop-${{ matrix.app.slug }}-
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+            --jq '.artifacts[] | select(.name | startswith(env.ARTIFACT_PREFIX)) | .id' |
+            while read -r id; do
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
+            done
