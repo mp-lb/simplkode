@@ -62,6 +62,8 @@ import { useProviders } from "../data/useProviders"
 import { focusChat } from "../../shortcuts/focusChat"
 import { recordUndoAtom } from "../../undo/recordUndoAtom"
 import { useUndoHandler } from "../../undo/useUndoHandler"
+import { usePinSession } from "../pin/usePinSession"
+import { usePinUndo } from "../pin/usePinUndo"
 
 type SessionSidebarProps = {
   selectedId: SessionId | null
@@ -442,6 +444,9 @@ export function SessionSidebar({
     recordUndo({ eventType: "chat.archived", details: { sessionId: id } })
   }
 
+  const pinSession = usePinSession()
+  usePinUndo()
+
   useUndoHandler("chat.archived", {
     undo: ({ details }) => {
       archive(details.sessionId, false)
@@ -517,13 +522,8 @@ export function SessionSidebar({
     },
     toggleSection: toggleCurrentSection,
     pin: () => {
-      if (selectedId && connection)
-        void callSessions(
-          connection.app.pin({
-            id: selectedId,
-            pinned: labels.get(selectedId)?.pinnedAt == null,
-          })
-        )
+      if (selectedId)
+        pinSession(selectedId, labels.get(selectedId)?.pinnedAt == null)
     },
     snooze: () => {
       if (selectedId)

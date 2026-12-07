@@ -36,6 +36,7 @@ import { dropdownKit } from "./sidebar/menuKits"
 import { SnoozeMenuItems } from "./sidebar/SnoozeMenuItems"
 import { useNow } from "./sidebar/useNow"
 import { notesEditorAtom } from "./notes/notesEditorAtom"
+import { usePinSession } from "./pin/usePinSession"
 import { snoozeMenuAtom } from "./snoozeMenuAtom"
 import { tagEditorAtom } from "./tags/tagEditorAtom"
 
@@ -44,6 +45,7 @@ export function SessionActions({ id }: { id: SessionId }) {
   const connection = useSessionsConnection()
   const labels = useSessionLabels().get(id)
   const moveSession = useAtomValue(moveSessionAtom)
+  const pinSession = usePinSession()
   const editTags = useSetAtom(tagEditorAtom)
   const editNotes = useSetAtom(notesEditorAtom)
   // Open from the button or the snooze shortcut.
@@ -79,7 +81,7 @@ export function SessionActions({ id }: { id: SessionId }) {
       <ActionButton
         label={pinned ? "Unpin" : "Pin"}
         onClick={() => {
-          if (app) void callSessions(app.pin({ id, pinned: !pinned }))
+          pinSession(id, !pinned)
         }}
       >
         {pinned ? <PinOff /> : <Pin />}

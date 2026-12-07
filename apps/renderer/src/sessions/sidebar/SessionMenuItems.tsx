@@ -15,6 +15,7 @@ import {
 import { callSessions } from "../../server/callSessions"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
 import { sessionInfoAtom } from "../info/sessionInfoAtom"
+import { usePinSession } from "../pin/usePinSession"
 import { isSnoozed } from "./isSnoozed"
 import { isUnread } from "./isUnread"
 import type { MenuKit } from "./MenuKit"
@@ -63,10 +64,8 @@ export function SessionMenuItems({
       void callSessions(connection.app.markRead({ id: session.id, read }))
   }
 
-  const pin = (value: boolean) => {
-    if (connection)
-      void callSessions(connection.app.pin({ id: session.id, pinned: value }))
-  }
+  const pinSession = usePinSession()
+  const pin = (value: boolean) => pinSession(session.id, value)
 
   const unarchive = () => {
     if (connection)
