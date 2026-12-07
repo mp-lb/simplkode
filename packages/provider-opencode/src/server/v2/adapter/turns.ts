@@ -22,7 +22,9 @@ export const turnPromptId = (sessionId: string, attemptId: string) =>
 export const steerPromptId = (sessionId: string, messageId: string) =>
   SessionMessage.ID.make(`msg_simplkode_steer_${sessionId}:${messageId}`);
 
-export const isOwnPrompt = (inboxId: string) => inboxId.startsWith("msg_simplkode_");
+// Prompts sent before the rename to simplkode still sit in older sessions as msg_simplcode_….
+export const isOwnPrompt = (inboxId: string) =>
+  inboxId.startsWith("msg_simplkode_") || inboxId.startsWith("msg_simplcode_");
 
 export const promptOf = (turn: ProviderTurn) => {
   const nativeId = turn.nativeTurnRef?.nativeId;

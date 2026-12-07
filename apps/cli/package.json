@@ -4,11 +4,12 @@
   "version": "0.0.1",
   "type": "module",
   "bin": {
-    "simplkode": "dist/simplkode.mjs"
+    "simplkode": "dist/simplkode.mjs",
+    "simplcode": "dist/simplkode.mjs"
   },
   "scripts": {
     "build": "tsup",
-    "link:local": "pnpm build && mkdir -p ~/.local/bin && ln -sf \"$PWD/dist/simplkode.mjs\" ~/.local/bin/simplkode",
+    "link:local": "pnpm build && mkdir -p ~/.local/bin && ln -sf \"$PWD/dist/simplkode.mjs\" ~/.local/bin/simplkode && ln -sf \"$PWD/dist/simplkode.mjs\" ~/.local/bin/simplcode",
     "typecheck": "effect-tsgo tsrs --noEmit -p tsconfig.json",
     "test": "vitest run"
   },

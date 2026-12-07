@@ -14,4 +14,6 @@ Options:
   --dev           Use the dev build's app (simplkode dev)
   --home <dir>    Use the server whose home is <dir> (its userdata folder holds its state)
   -h, --help      Show this help
+
+The old command name, simplcode, still works but is deprecated: use simplkode.
 `;

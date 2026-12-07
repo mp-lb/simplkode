@@ -1,14 +1,17 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, rm, rmdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { RepoError, type RepoFileConfig } from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import { stringify as stringifyYaml } from "yaml";
+import { legacyRepoConfigPath } from "./legacyRepoConfigPath.ts";
 import { repoConfigPath } from "./repoConfigPath.ts";
 import { repoTypes } from "./repoTypes.ts";
 
 /**
  * Writes `config` to `<localPath>/.simplkode/config.yaml`, creating the
  * `.simplkode` folder if needed, without touching Git. Returns the path written.
+ * A `.simplcode/config.yaml` from before the rename is removed, as this file
+ * replaces it.
  */
 export const writeRepoConfig = (
   localPath: string,
@@ -31,6 +34,9 @@ export const writeRepoConfig = (
       try: async () => {
         await mkdir(dirname(filePath), { recursive: true });
         await writeFile(filePath, yaml, "utf8");
+        const legacyPath = legacyRepoConfigPath(localPath);
+        await rm(legacyPath, { force: true });
+        await rmdir(dirname(legacyPath)).catch(() => {});
       },
       catch: (error) =>
         new RepoError({

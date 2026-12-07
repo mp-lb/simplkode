@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { basename } from "node:path";
 import { parseArgs } from "node:util";
 import { CliError } from "./CliError.ts";
 import { exportRepos } from "./commands/exportRepos.ts";
@@ -64,6 +65,12 @@ const run = async (argv: ReadonlyArray<string>) => {
 
   throw new CliError(`Unknown command: ${positionals.join(" ")}\n\n${usage}`);
 };
+
+// `simplcode` is the command's name from before the rename, kept as an alias.
+if (basename(process.argv[1] ?? "") === "simplcode")
+  process.stderr.write(
+    "simplcode is deprecated and will go away: use simplkode instead.\n",
+  );
 
 run(process.argv.slice(2)).catch((error: unknown) => {
   const message =

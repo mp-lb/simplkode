@@ -10,6 +10,7 @@
 import { spawn } from "node:child_process";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { appFolder } from "./appFolder.ts";
 
 const readFlag = (name: string) => {
   const index = process.argv.indexOf(`--${name}`);
@@ -18,15 +19,16 @@ const readFlag = (name: string) => {
   return value;
 };
 
-const devAuthToken = process.env.VITE_SIMPLKODE_DEV_AUTH_TOKEN;
+// A .env from before the rename names it VITE_SIMPLCODE_DEV_AUTH_TOKEN.
+const devAuthToken =
+  process.env.VITE_SIMPLKODE_DEV_AUTH_TOKEN ??
+  process.env.VITE_SIMPLCODE_DEV_AUTH_TOKEN;
 if (!devAuthToken)
   throw new Error(
     "VITE_SIMPLKODE_DEV_AUTH_TOKEN isn't set. Run `zap task setup` to create it in .env.",
   );
 
-const instance = process.env.ZAPPER_INSTANCE_KEY;
-const appName =
-  instance && instance !== "default" ? `simplkode dev (${instance})` : "simplkode dev";
+const build = { dev: true, instance: process.env.ZAPPER_INSTANCE_KEY };
 
 const server = spawn(
   process.execPath,
@@ -38,8 +40,11 @@ const server = spawn(
       SIMPLKODE_PORT: readFlag("port"),
       VITE_DEV_SERVER_URL: readFlag("renderer-url"),
       SIMPLKODE_DEV_AUTH_TOKEN: devAuthToken,
-      SIMPLKODE_HOME: join(homedir(), ".config", appName, "server"),
-      SIMPLKODE_DATA_DIR: join(homedir(), "Documents", appName),
+      SIMPLKODE_HOME: join(
+        appFolder(join(homedir(), ".config"), build),
+        "server",
+      ),
+      SIMPLKODE_DATA_DIR: appFolder(join(homedir(), "Documents"), build),
     },
   },
 );

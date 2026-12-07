@@ -11,6 +11,7 @@ import {
   autoUpdater as nativeAutoUpdater,
   shell,
 } from "electron";
+import { appFolderNames } from "@mp-lb/simplkode-core";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { applyDevIdentity } from "./devBuild/applyDevIdentity";
@@ -19,6 +20,7 @@ import { readBuildInfo } from "./devBuild/readBuildInfo";
 import { accountConfig } from "./account/accountConfig";
 import { registerAccount } from "./account/registerAccount";
 import { registerBackend } from "./backend/registerBackend";
+import { moveLegacyUserData } from "./folders/moveLegacyUserData";
 import { registerFolders } from "./folders/registerFolders";
 import { registerRemote } from "./remote/registerRemote";
 import { remoteAddresses } from "./remote/remoteAddresses";
@@ -41,6 +43,11 @@ const devIcon = join(__dirname, "../dev-assets/icon-dev.png");
 
 const devIdentity =
   build.kind === "dev" ? applyDevIdentity(build, devIcon) : undefined;
+
+// Folders named before the rename to simplkode move to their new names before
+// anything opens them.
+const folderNames = appFolderNames(build);
+moveLegacyUserData(folderNames.legacy);
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -111,7 +118,7 @@ void app.whenReady().then(async () => {
   if (process.platform !== "darwin") Menu.setApplicationMenu(null);
 
   await registerRemote({
-    server: await registerBackend(),
+    server: await registerBackend(folderNames),
     account: await registerAccount(accountConfig(build)),
     ...remoteAddresses(build),
   });
