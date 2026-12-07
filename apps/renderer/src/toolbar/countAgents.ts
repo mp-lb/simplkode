@@ -1,5 +1,6 @@
 import type { SessionLabels } from "@mp-lb/simplcode-app"
 import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
+import { isWorking } from "../sessions/isWorking"
 import { isSnoozed } from "../sessions/sidebar/isSnoozed"
 
 export type AgentCounts = { working: number; idle: number; snoozed: number }
@@ -21,7 +22,7 @@ export function countAgents(
     if (label?.archived) continue
 
     if (isSnoozed(label, now)) counts.snoozed++
-    else if (session.status === "running") counts.working++
+    else if (isWorking(session)) counts.working++
     else counts.idle++
   }
 

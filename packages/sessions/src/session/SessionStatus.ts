@@ -5,6 +5,9 @@ import * as Schema from "effect/Schema";
  * - `idle`: waiting for the next prompt;
  * - `running`: the agent is working (including while its provider retries a
  *   failed request, which the transcript shows);
+ * - `background`: the agent's turn is over, but it waits on background work
+ *   it started (a subagent, a delegated task, or a background command it
+ *   awaits) and carries on when that finishes;
  * - `waiting`: the agent is blocked on a request only the user can answer;
  * - `failed`: the last turn ended in an error, which the transcript shows.
  *   The next prompt tries again.
@@ -12,6 +15,7 @@ import * as Schema from "effect/Schema";
 export const SessionStatus = Schema.Literals([
   "idle",
   "running",
+  "background",
   "waiting",
   "failed",
 ]);

@@ -41,11 +41,15 @@ describe("sessions mappings", () => {
   });
 
   it("derives session and tool statuses", () => {
-    expect(toSessionStatus("running", false)).toBe("running");
-    expect(toSessionStatus("completed", false)).toBe("idle");
-    expect(toSessionStatus("running", true)).toBe("waiting");
-    expect(toSessionStatus("failed", false)).toBe("failed");
-    expect(toSessionStatus("idle", false)).toBe("idle");
+    expect(toSessionStatus("running", false, false)).toBe("running");
+    expect(toSessionStatus("completed", false, false)).toBe("idle");
+    expect(toSessionStatus("running", true, false)).toBe("waiting");
+    expect(toSessionStatus("failed", false, false)).toBe("failed");
+    expect(toSessionStatus("idle", false, false)).toBe("idle");
+    expect(toSessionStatus("completed", false, true)).toBe("background");
+    expect(toSessionStatus("running", false, true)).toBe("running");
+    expect(toSessionStatus("completed", true, true)).toBe("waiting");
+    expect(toSessionStatus("failed", false, true)).toBe("failed");
     expect(toToolStatus("completed")).toBe("done");
     expect(toToolStatus("interrupted")).toBe("failed");
     expect(toToolStatus("running")).toBe("running");

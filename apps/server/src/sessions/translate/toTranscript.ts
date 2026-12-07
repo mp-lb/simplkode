@@ -9,6 +9,7 @@ import type {
   ThreadProjection,
 } from "@mp-lb/simplcode-contracts";
 import * as DateTime from "effect/DateTime";
+import { waitsOnBackgroundWork } from "./waitsOnBackgroundWork.ts";
 import { busyStatuses } from "./busyStatuses.ts";
 import { runtimeModeToAccess } from "./runtimeModeToAccess.ts";
 import { toEntry } from "./toEntry.ts";
@@ -56,6 +57,7 @@ export const toTranscript = (
           ? toSessionStatus(
               busyRun?.status ?? latestRun?.status ?? "idle",
               requests.length > 0,
+              waitsOnBackgroundWork(projection, latestRun),
             )
           : toSubagentSessionStatus(subagentStatus, requests.length > 0),
       model: toModelChoice(thread.modelSelection),

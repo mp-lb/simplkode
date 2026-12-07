@@ -1,5 +1,6 @@
 import type { SessionLabels } from "@mp-lb/simplcode-app"
 import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
+import { isWorking } from "../isWorking"
 import { isSnoozed } from "./isSnoozed"
 import { lastInteractedAt } from "./lastInteractedAt"
 import type { SectionId } from "./SectionId"
@@ -10,7 +11,8 @@ type Sections = Record<SectionId, ReadonlyArray<Session>>
  * Sorts sessions into the sidebar's sections: archived first (cleaning up
  * while a job removing their worktrees runs or is stuck), then snoozed,
  * pinned, quick chats (whether answering or not: their state hardly
- * matters), working (the agent is running), and the rest are idle,
+ * matters), working (the agent is running, or waiting on background work
+ * it started), and the rest are idle,
  * including those that need the user. Pinned sessions are in the order the user put
  * them in, snoozed ones wake soonest first, archived ones are most recently
  * archived first, and the rest are by when the user last interacted with
@@ -57,7 +59,7 @@ export function sortIntoSections(
           ? "pinned"
           : isQuickChat(session)
             ? "quickChats"
-            : session.status === "running"
+            : isWorking(session)
               ? "working"
               : "idle"
 

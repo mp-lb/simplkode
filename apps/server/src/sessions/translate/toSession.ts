@@ -1,5 +1,6 @@
 import { SessionId, type Session } from "@mp-lb/simplcode-sessions";
 import type { ThreadShell } from "@mp-lb/simplcode-contracts";
+import { backgroundWorkHoldsCompletion } from "@mp-lb/simplcode-shared/enginePendingBackgroundWork";
 import * as DateTime from "effect/DateTime";
 import { runtimeModeToAccess } from "./runtimeModeToAccess.ts";
 import { toModelChoice } from "./toModelChoice.ts";
@@ -15,6 +16,7 @@ export const toSession = (thread: ThreadShell): Session => ({
     thread.status,
     thread.pendingRuntimeRequest !== null &&
       waitsOnUserKinds.has(thread.pendingRuntimeRequest.kind),
+    backgroundWorkHoldsCompletion(thread.pendingBackgroundTasks ?? []),
   ),
   model: toModelChoice(thread.modelSelection),
   access: runtimeModeToAccess(thread.runtimeMode),

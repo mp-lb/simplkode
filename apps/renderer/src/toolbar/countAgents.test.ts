@@ -30,11 +30,11 @@ const label = (
 ]
 
 describe("countAgents", () => {
-  it("counts working, idle and snoozed agents, leaving out archived ones", () => {
+  it("counts working (waiting on background work too), idle and snoozed agents, leaving out archived ones", () => {
     const counts = countAgents(
       [
         session("a", "running"),
-        session("b", "running"),
+        session("b", "background"),
         session("c"),
         session("d", "waiting"),
         session("e", "running"),

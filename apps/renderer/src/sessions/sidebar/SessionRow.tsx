@@ -1,6 +1,6 @@
 import type { SessionLabels } from "@mp-lb/simplcode-app"
 import type { Session } from "@mp-lb/simplcode-sessions"
-import { CircleX, Ellipsis, Pencil } from "lucide-react"
+import { CircleX, Ellipsis, Hourglass, Pencil } from "lucide-react"
 import type { HTMLAttributes } from "react"
 import { cn } from "@/lib/utils"
 import {
@@ -163,6 +163,12 @@ export function SessionRow({
             </span>
           ) : session.status === "running" ? (
             <WorkingLoader label="Working" className="mx-[3px]" />
+          ) : session.status === "background" ? (
+            // Still working, but only waiting, so it stays still.
+            <Hourglass
+              aria-label="Waiting on background work"
+              className="mx-[3px] size-3.5 text-muted-foreground"
+            />
           ) : session.status === "failed" ? (
             <CircleX
               aria-label="The last turn failed"

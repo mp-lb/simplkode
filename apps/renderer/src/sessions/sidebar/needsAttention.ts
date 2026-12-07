@@ -1,10 +1,12 @@
 import type { SessionLabels } from "@mp-lb/simplcode-app"
 import type { Session } from "@mp-lb/simplcode-sessions"
+import { isWorking } from "../isWorking"
 import { isUnread } from "./isUnread"
 
 /**
  * Whether a session needs the user: it waits on their answer, or the agent
- * has written since they last read it and has stopped working.
+ * has written since they last read it and has stopped working (waiting on
+ * background work it started is still working).
  */
 export function needsAttention(
   session: Pick<Session, "status" | "lastReplyAt">,
@@ -12,6 +14,6 @@ export function needsAttention(
 ): boolean {
   return (
     session.status === "waiting" ||
-    (session.status !== "running" && isUnread(session, labels))
+    (!isWorking(session) && isUnread(session, labels))
   )
 }
