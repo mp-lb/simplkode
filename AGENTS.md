@@ -87,6 +87,20 @@ The feed is the one exception to keeping T3 client code and types out. It's port
 
 Port with `zap t t3port -- <command>` and follow [docs/internals/t3-port.md](docs/internals/t3-port.md): copy files with the tool (never by hand), don't restyle ported files, mark changed files `modified`, and cut unwanted features together with their call sites rather than stubbing them.
 
+## Effect
+
+We write TypeScript with [Effect](https://effect.website) because T3 Code does, and because it gives us typed errors and dependencies, and structured concurrency: streams, interruption and cleanup are far more reliable than with promises, which matters in a system built on long-running, cancellable agent streams.
+
+**Version: Effect 4 (`effect@4.1.5`), not Effect 3.** Every `effect` and `@effect/*` package uses this exact version; `pnpm-workspace.yaml` pins `effect` in its overrides because we patch it (`patches/`). Upgrade them all together, and only deliberately. Most Effect code online and in model training is Effect 3, so check the installed types (`node_modules/effect/dist/*.d.ts`) or nearby code before using an API you remember. The usual mix-ups: the platform, RPC, SQL and HTTP packages are folded into `effect` itself (`effect/rpc/RpcGroup`, `effect/sql/SqlClient`, `effect/http/HttpClient`; only Node bindings stay in `@effect/platform-node`). Services are `Context.Service` classes and `Context.Reference` (there's no `Context.Tag`, `Effect.Tag`, `Effect.Service` or `FiberRef`), and `Layer.effect` handles scoped layers (no `Layer.scoped`). `Either` is now `Result`. Renamed `Effect` functions: `catchAll` → `catch`, `catchAllCause` → `catchCause`, `catchSome` → `catchIf`/`catchFilter`, `either` → `result`, `async` → `callback`, `fork` → `forkChild`, `forkDaemon` → `forkDetach`. In Schema, `Union` and `Literals` take arrays (`Schema.Union([A, B])`, `Schema.Literals(["a", "b"])`; `Schema.Literal` takes one value), `Record` takes two arguments (`Schema.Record(key, value)`), optional fields are `Schema.optionalKey` or `Schema.optional`, and decoding into an Effect is `Schema.decodeUnknownEffect`. Write functions with `Effect.fn("name")(function* () { ... })`, as the rest of the code does.
+
+**Boundaries: Effect is the default everywhere, not just in the T3-like parts.** We decided not to fence Effect into the code ported from T3 Code. Splitting the app into Effect and plain halves would put a translation layer between our own modules, lose typed errors and interruption at every crossing, and make porting from T3 harder. So the server, the engine, providers, the sessions and app interfaces, and the shared packages are all Effect. Leave Effect only at these edges:
+
+- **Third-party libraries.** Wrap promise and callback APIs where they're called, with `Effect.tryPromise` or `Effect.callback` (passing on the `AbortSignal` so interruption reaches them), and give their failures a typed error. Code that hands a callback to a library runs Effects with a runtime taken from context (`Effect.runForkWith` / `Effect.runPromiseWith`), as `packages/provider-claude/src/server/adapter/queryRunner.ts` does.
+- **React UI.** Components and hooks stay plain React. They reach the server through the renderer's small adapter in `apps/renderer/src/server`: `callSessions` runs a call and returns `{ ok, value | message }`, and `useLiveStream` runs a stream and interrupts it on unmount. Add helpers there rather than calling `Effect.run*` in components. The T3-like feed (`apps/renderer/src/sessions/feed/t3like`) is the exception: it uses Effect directly, as T3's client does.
+- **Program entry points.** `Effect.run*` and `NodeRuntime.runMain` belong only at the very top of a program (server and CLI entry, scripts) or inside the adapters above, never in the middle of Effect code.
+
+A few small packages that never touch the engine are plain TypeScript today: the Electron main process (`apps/desktop`), `packages/account`, `packages/core` and the remote relay packages. Don't add boundaries to keep new code plain: if one of them grows real async or streaming logic, write it in Effect.
+
 ## Standards and extensions
 
 When asked to “read the xyz standard”, list the available standards with `fm ls standards --store mp-lb/fssstack`, then read the matching file with `fm read standards/<file>.md --store mp-lb/fssstack`. Read the relevant guidance before changing the corresponding code; do not guess a filename when the match is unclear.
@@ -242,7 +256,7 @@ Desktop release support is available even when this project has no Electron app.
 
 ## Delivery
 
-Push `main` to run the configured delivery workflows for applications and packages. Check GitHub Actions and follow any project-specific release exceptions.
+Push `main` to run the configured delivery workflows for applications and packages. Check GitHub Actions and follow any project-specific release exceptions. A new Cloud Run custom domain gets its HTTPS certificate 15–60 minutes after the first deploy; until then connections to it fail, which is expected.
 
 
 ## Secrets and variables
