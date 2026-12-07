@@ -2,10 +2,10 @@
 
 import { Button } from "@/components/ui/button"
 import type { DesktopDownload } from "@/lib/downloads/DesktopDownload"
-import { platformNames } from "@/lib/downloads/platformNames"
 import { recommendDesktopDownload } from "@/lib/downloads/recommendDesktopDownload"
 import { siteLinks } from "@/lib/siteLinks"
 
+import { SplitDownloadButton } from "./SplitDownloadButton"
 import { useUserAgent } from "./useUserAgent"
 
 export function HeroDownload({
@@ -26,16 +26,11 @@ export function HeroDownload({
   return (
     <div id="download" className="flex scroll-mt-8 flex-col gap-4 lg:items-end">
       <div className="flex flex-wrap gap-4">
-        <Button
-          asChild
-          className="h-12 px-7 text-[17px] font-normal hover:bg-primary/85"
-        >
-          <a href={recommended?.url ?? releaseUrl}>
-            {recommended
-              ? `Download for ${platformNames[recommended.platform]}`
-              : "Download"}
-          </a>
-        </Button>
+        <SplitDownloadButton
+          downloads={downloads}
+          recommended={recommended}
+          releaseUrl={releaseUrl}
+        />
         <Button
           asChild
           variant="outline"
