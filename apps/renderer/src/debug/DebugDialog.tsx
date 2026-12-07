@@ -9,7 +9,7 @@ import {
 import { openDialogAtom } from "../toolbar/openDialogAtom"
 import { DeleteAllReposAction } from "./DeleteAllReposAction"
 
-/** Tools for testing the app, such as resetting state to try the setup wizard again. */
+/** Tools for testing the app, such as resetting state to try onboarding again. */
 export function DebugDialog() {
   const [open, setOpen] = useAtom(openDialogAtom)
 

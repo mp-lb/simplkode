@@ -1,0 +1,48 @@
+import { AddReposStep } from "./addRepos/AddReposStep"
+import { AddReposSummary } from "./addRepos/AddReposSummary"
+import { AgentsStep } from "./agents/AgentsStep"
+import { AgentsSummary } from "./agents/AgentsSummary"
+import type { OnboardingStep } from "./OnboardingStep"
+import { RemoteControlStep } from "./remote/RemoteControlStep"
+import { RemoteControlSummary } from "./remote/RemoteControlSummary"
+import { ReposFolderStep } from "./reposFolder/ReposFolderStep"
+import { ReposFolderSummary } from "./reposFolder/ReposFolderSummary"
+
+/**
+ * Onboarding's blocks, in order. Each saves as it goes, so leaving early
+ * keeps what's done. Remote control is last: it asks the most of you.
+ */
+export const onboardingSteps: ReadonlyArray<OnboardingStep> = [
+  {
+    id: "agents",
+    title: "Connect a coding agent",
+    description:
+      "Simplcode runs coding agents such as Claude Code. Install and sign in to at least one; you can add more later from Integrations.",
+    Content: AgentsStep,
+    Summary: AgentsSummary,
+  },
+  {
+    id: "repos_folder",
+    title: "Choose where your code lives",
+    description:
+      "Pick the default folder for your repos. Simplcode looks for repos there and puts new ones in it. Agents can still work in folders anywhere.",
+    Content: ReposFolderStep,
+    Summary: ReposFolderSummary,
+  },
+  {
+    id: "add_repos",
+    title: "Add your repos",
+    description:
+      "Added repos can be handed to an agent when you start one, so it knows where to work.",
+    Content: AddReposStep,
+    Summary: AddReposSummary,
+  },
+  {
+    id: "remote_control",
+    title: "Remote control",
+    description:
+      "Use Simplcode from your phone. It needs a MAP Lab account. You can always turn it on later from the toolbar.",
+    Content: RemoteControlStep,
+    Summary: RemoteControlSummary,
+  },
+]

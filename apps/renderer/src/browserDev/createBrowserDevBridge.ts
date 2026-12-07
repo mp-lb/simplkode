@@ -38,7 +38,7 @@ export const createBrowserDevBridge = (input: {
       getStatus: async () => null,
       onStatus: () => () => undefined,
     },
-    folders: { open: async () => false },
+    folders: { open: async () => false, pick: async () => null },
     titleBar: { setColors: () => undefined },
   }
 }

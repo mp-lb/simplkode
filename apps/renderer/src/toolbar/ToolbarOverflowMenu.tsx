@@ -12,11 +12,13 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { onboardedAtom } from "../onboarding/onboardedAtom"
 import { openDialogAtom } from "./openDialogAtom"
 
 /** The toolbar's less-used actions, behind a "More" button. */
 export function ToolbarOverflowMenu() {
   const setOpenDialog = useSetAtom(openDialogAtom)
+  const setOnboarded = useSetAtom(onboardedAtom)
 
   return (
     <DropdownMenu>
@@ -48,9 +50,9 @@ export function ToolbarOverflowMenu() {
           <Import />
           Import from T3 Code
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setOpenDialog("wizard")}>
+        <DropdownMenuItem onClick={() => setOnboarded(false)}>
           <WandSparkles />
-          Setup wizard
+          Onboarding
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setOpenDialog("debug")}>
           <Bug />

@@ -26,7 +26,6 @@ import { ToolbarOverflowMenu } from "./ToolbarOverflowMenu"
 import { UpdateReadyButton } from "./UpdateReadyButton"
 import { UpdatesDialog } from "./UpdatesDialog"
 import { TokenUsageButton } from "../usage/TokenUsageButton"
-import { SetupWizardDialog } from "../wizard/SetupWizardDialog"
 
 /**
  * The window's title bar: app-wide things, left-aligned. It's also where the
@@ -89,7 +88,6 @@ export function Toolbar() {
       <ReposDialog />
       <IntegrationsDialog />
       <SettingsDialog />
-      <SetupWizardDialog />
       <DebugDialog />
     </header>
   )
