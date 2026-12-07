@@ -1,6 +1,6 @@
 # Subagents
 
-A harness's own subagents and delegated tasks (child threads Simplcode runs for an agent's `delegate_task`).
+A harness's own subagents and delegated tasks (child threads simplkode runs for an agent's `delegate_task`).
 
 - `delegatedTaskCommands.ts`: requesting a task, follow-ups to a subagent, wake policy and resolving completion deliveries.
 - `delegatedCompletionDelivery.ts`: delivering a finished task's result to its parent, which wakes it (and `notification.delivery.accept`).

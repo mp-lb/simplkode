@@ -1,6 +1,6 @@
 # Integrations
 
-The integration center is where you install and connect what Simplcode works with, and turn on optional integrations. It is split into three sections:
+The integration center is where you install and connect what simplkode works with, and turn on optional integrations. It is split into three sections:
 
 - **Agents**: coding agent providers (Claude Code, OpenCode, Antigravity) — installs their CLIs, signs you in and out, and tests that chats can start with them.
 - **Quick chats**: API keys for quick chat providers (OpenAI, Anthropic, OpenRouter); see [Quick chats](quick-chats.md).
@@ -16,8 +16,8 @@ Running an action shows its progress on the card, with a Stop button. Anything i
 
 - **The system layer** (`packages/system`): this machine, done the right way on each OS: running installers, finding programs, opening a browser or a terminal. Anything it can't do on this OS fails as `unsupported_platform` (see [Running the user's commands](app.md#running-the-users-commands)).
 - **Integration drivers**, built on it, one per integration. They follow the providers' and repo types' pattern:
-  - `packages/integration-core` (`@mp-lb/simplcode-integration-core`): the contract, `IntegrationDriver`, and the helpers drivers share (`runScript`, `runInTerminal`, `openPage`, `signInInTerminal`).
-  - Each provider's driver lives in its own package, as its `setup` entry: `@mp-lb/simplcode-provider-claude/setup`, `…-opencode/setup`, `…-antigravity/setup` and `…-quickchat/setup` (one driver per quick chat provider). Drivers never import the server.
+  - `packages/integration-core` (`@mp-lb/simplkode-integration-core`): the contract, `IntegrationDriver`, and the helpers drivers share (`runScript`, `runInTerminal`, `openPage`, `signInInTerminal`).
+  - Each provider's driver lives in its own package, as its `setup` entry: `@mp-lb/simplkode-provider-claude/setup`, `…-opencode/setup`, `…-antigravity/setup` and `…-quickchat/setup` (one driver per quick chat provider). Drivers never import the server.
   - `apps/server/src/app/integrations/integrationDrivers.ts` registers every driver by id; the record's type makes each `IntegrationId` (in `packages/app`) need one.
 
 A new integration is a driver implementing `IntegrationDriver`, its id added to `IntegrationId`, and the driver registered in `integrationDrivers.ts`.

@@ -34,24 +34,24 @@ In general, follow the boy scout principle. But if you come across tech debt tha
 
 ## Project
 
-Simplcode 👾 is a coding agent orchestrator, shipped as an Electron desktop app. It is a pnpm workspace: applications live in `apps/`, shared packages in `packages/`, and shared tooling config in `etc/`.
+simplkode 👾 is a coding agent orchestrator, shipped as an Electron desktop app. It is a pnpm workspace: applications live in `apps/`, shared packages in `packages/`, and shared tooling config in `etc/`.
 
-- `apps/desktop` (`@mp-lb/simplcode-desktop`): Electron main process and sandboxed preload. Orchestration and anything needing Node or the OS runs here. Its build bundles `apps/renderer` into `dist/renderer`.
-- `apps/renderer` (`@mp-lb/simplcode-renderer`): React + Vite + shadcn UI loaded by the desktop window. It also builds the remote control phone page (`phone.html`, `src/phone`: the same screens over a relay, see [docs/internals/remote-control.md](docs/internals/remote-control.md)); otherwise it is not deployed as a website. It reaches the main process through the `window.simplcode` preload bridge, and the local server only through the sessions interface (`packages/sessions`). `src/sessions` holds the session screens.
-- `apps/landing-page` (`@mp-lb/simplcode-landing-page`): Next.js marketing and download page.
-- `apps/cli` (`@mp-lb/simplcode-cli`): the `simplcode` command line, which drives the running app through its app calls (`simplcode repos export|import`). `zap task cli-link` builds it and links it into `~/.local/bin`. See [docs/internals/cli.md](docs/internals/cli.md).
-- `packages/core` (`@mp-lb/simplcode-core`): domain logic and schemas shared by main and renderer.
-- `packages/account` (`@mp-lb/simplcode-account`): MAP Lab accounts (Clerk's MAP Lab application, as an OAuth client), shared by the desktop app, the phone page and the remote relay.
-- `packages/sessions` (`@mp-lb/simplcode-sessions`): Simplcode's sessions interface, the one way clients start, drive and watch chat sessions. Clients never use the ported T3 Code packages, except the feed's `watchFeed` stream, which carries the engine's own types (see the T3 port doc); `apps/server/src/sessions` is the only code that touches both. See [docs/internals/sessions-interface.md](docs/internals/sessions-interface.md).
-- `packages/app` (`@mp-lb/simplcode-app`): the app's own calls beside the sessions interface, for what the app knows about sessions that sessions don't (snoozes, archive). `apps/server/src/app` serves them. See [docs/internals/app.md](docs/internals/app.md).
-- `packages/system` (`@mp-lb/simplcode-system`): this machine, done the right way on each OS (running commands, finding programs, opening browsers, folders and terminals); anything it can't do on an OS fails as `unsupported_platform`.
-- `packages/integration-core` (`@mp-lb/simplcode-integration-core`): the contract for the integration center's drivers, which install and connect what Simplcode works with (each provider's in its package's `setup` entry). See [docs/internals/integrations.md](docs/internals/integrations.md).
+- `apps/desktop` (`@mp-lb/simplkode-desktop`): Electron main process and sandboxed preload. Orchestration and anything needing Node or the OS runs here. Its build bundles `apps/renderer` into `dist/renderer`.
+- `apps/renderer` (`@mp-lb/simplkode-renderer`): React + Vite + shadcn UI loaded by the desktop window. It also builds the remote control phone page (`phone.html`, `src/phone`: the same screens over a relay, see [docs/internals/remote-control.md](docs/internals/remote-control.md)); otherwise it is not deployed as a website. It reaches the main process through the `window.simplkode` preload bridge, and the local server only through the sessions interface (`packages/sessions`). `src/sessions` holds the session screens.
+- `apps/landing-page` (`@mp-lb/simplkode-landing-page`): Next.js marketing and download page.
+- `apps/cli` (`@mp-lb/simplkode-cli`): the `simplkode` command line, which drives the running app through its app calls (`simplkode repos export|import`). `zap task cli-link` builds it and links it into `~/.local/bin`. See [docs/internals/cli.md](docs/internals/cli.md).
+- `packages/core` (`@mp-lb/simplkode-core`): domain logic and schemas shared by main and renderer.
+- `packages/account` (`@mp-lb/simplkode-account`): MAP Lab accounts (Clerk's MAP Lab application, as an OAuth client), shared by the desktop app, the phone page and the remote relay.
+- `packages/sessions` (`@mp-lb/simplkode-sessions`): simplkode's sessions interface, the one way clients start, drive and watch chat sessions. Clients never use the ported T3 Code packages, except the feed's `watchFeed` stream, which carries the engine's own types (see the T3 port doc); `apps/server/src/sessions` is the only code that touches both. See [docs/internals/sessions-interface.md](docs/internals/sessions-interface.md).
+- `packages/app` (`@mp-lb/simplkode-app`): the app's own calls beside the sessions interface, for what the app knows about sessions that sessions don't (snoozes, archive). `apps/server/src/app` serves them. See [docs/internals/app.md](docs/internals/app.md).
+- `packages/system` (`@mp-lb/simplkode-system`): this machine, done the right way on each OS (running commands, finding programs, opening browsers, folders and terminals); anything it can't do on an OS fails as `unsupported_platform`.
+- `packages/integration-core` (`@mp-lb/simplkode-integration-core`): the contract for the integration center's drivers, which install and connect what simplkode works with (each provider's in its package's `setup` entry). See [docs/internals/integrations.md](docs/internals/integrations.md).
 - `apps/server/src/importers/t3` and `apps/renderer/src/importers/t3`: importing chats from T3 Code, kept apart from the rest of the app (see the same doc).
-- `packages/contracts` (`@mp-lb/simplcode-contracts`): session contracts ported from T3 Code (Effect Schema). See [docs/internals/t3-port.md](docs/internals/t3-port.md).
+- `packages/contracts` (`@mp-lb/simplkode-contracts`): session contracts ported from T3 Code (Effect Schema). See [docs/internals/t3-port.md](docs/internals/t3-port.md).
 - `apps/server`, `packages/shared` and the other ported packages: T3 Code's chat engine (orchestration, persistence and the generic provider plumbing), ported as described in [docs/internals/t3-port.md](docs/internals/t3-port.md). The desktop app runs `apps/server` as a local child process; clients reach it only through the sessions interface.
-- `packages/provider-core` (`@mp-lb/simplcode-provider-core`): the provider contract every provider implements, and the helpers providers share. `packages/provider-claude`, `packages/provider-opencode` and `packages/provider-antigravity` each implement it for one harness, and never import from `apps/server`; Antigravity builds on the shared ACP packages (`packages/provider-acp`, `packages/effect-acp`). See [docs/internals/providers/README.md](docs/internals/providers/README.md).
+- `packages/provider-core` (`@mp-lb/simplkode-provider-core`): the provider contract every provider implements, and the helpers providers share. `packages/provider-claude`, `packages/provider-opencode` and `packages/provider-antigravity` each implement it for one harness, and never import from `apps/server`; Antigravity builds on the shared ACP packages (`packages/provider-acp`, `packages/effect-acp`). See [docs/internals/providers/README.md](docs/internals/providers/README.md).
 
-Simplcode's own data never leaves the computer: there is no hosted backend for chats. The one sign-in is the optional MAP Lab account for remote control (`packages/account`, see [docs/internals/remote-control.md](docs/internals/remote-control.md)). The local server keeps chats in `~/Documents/Simplcode` (`~/Documents/Simplcode Dev` for dev builds): the engine's SQLite database and one folder per chat. See [Where state lives](docs/internals/sessions-interface.md#where-state-lives).
+simplkode's own data never leaves the computer: there is no hosted backend for chats. The one sign-in is the optional MAP Lab account for remote control (`packages/account`, see [docs/internals/remote-control.md](docs/internals/remote-control.md)). The local server keeps chats in `~/Documents/simplkode` (`~/Documents/simplkode dev` for dev builds): the engine's SQLite database and one folder per chat. See [Where state lives](docs/internals/sessions-interface.md#where-state-lives).
 
 Run `zap up` to start the renderer dev server and the Electron window (default profile). `zap --profile landing up` runs the landing page. `zap task desktop-package` builds an unsigned local package for the host OS.
 
@@ -63,9 +63,9 @@ To audit this project against the FSS Stack reference, follow [audit.md](../audi
 
 ## Based on T3 Code
 
-Simplcode is heavily based on [T3 Code](https://github.com/pingdotgg/t3code). Keep a clone at `~/Work/_scratch/t3code` and use it as the reference implementation. If it's missing, clone it there; pull before relying on it.
+simplkode is heavily based on [T3 Code](https://github.com/pingdotgg/t3code). Keep a clone at `~/Work/_scratch/t3code` and use it as the reference implementation. If it's missing, clone it there; pull before relying on it.
 
-Think of Simplcode as T3 Code stripped down to its bare essentials. The essentials are:
+Think of simplkode as T3 Code stripped down to its bare essentials. The essentials are:
 
 - creating agents;
 - the core chat session experience with an agent;
@@ -73,17 +73,17 @@ Think of Simplcode as T3 Code stripped down to its bare essentials. The essentia
 
 Everything else is out, such as the built-in browser and terminals. When in doubt, leave it out.
 
-**Port the engine, seal it behind the sessions interface.** T3 Code's engine (contracts, orchestration, provider adapters, persistence) is copied rather than rewritten, and lives only inside the server. Everything users and clients see is Simplcode's own and goes through the sessions interface (`packages/sessions`, see [docs/internals/sessions-interface.md](docs/internals/sessions-interface.md)). No T3 type or concept may cross it: `apps/server/src/sessions` is the one place that translates.
+**Port the engine, seal it behind the sessions interface.** T3 Code's engine (contracts, orchestration, provider adapters, persistence) is copied rather than rewritten, and lives only inside the server. Everything users and clients see is simplkode's own and goes through the sessions interface (`packages/sessions`, see [docs/internals/sessions-interface.md](docs/internals/sessions-interface.md)). No T3 type or concept may cross it: `apps/server/src/sessions` is the one place that translates.
 
 **Three layers.** Think of the app as:
 
-- **App container** (Simplcode's own): sessions as a collection, organising, tags, snoozing, archiving, settings.
+- **App container** (simplkode's own): sessions as a collection, organising, tags, snoozing, archiving, settings.
 - **Session client** (the feed, ported from T3 Code): renders one session's transcript, live: messages, tool work, the working timer, lifecycle rows such as "Connecting to Claude". It stays as close to T3's client as it can, so a feed problem can usually be solved by looking at how T3 does it. It lives in `apps/renderer/src/sessions/feed/t3like` (ported files keep T3's paths below it), and is the only feed. The session header's overflow menu also offers two debug views in its place: Raw (the feed data `watchFeed` sends) and Processed (T3's timeline rows and the run state behind them, built from that data). T3's own row components render the T3-like feed, as a plain list in the session view's scroll container. The message composer is not part of it.
 - **Session server** (adapted from T3 Code): the engine behind the sessions interface. It's an adaptation rather than the original code, but close enough that T3 is still the first place to look.
 
-The feed is the one exception to keeping T3 client code and types out. It's ported with the tool like the engine, and it reads the same data T3's client does: the sessions interface's `watchFeed` streams the parts of the engine's thread T3 builds its timeline from (the thread, turn items, runs, attempts, nodes, plans, provider sessions, threads and turns), in the engine's own types. That stream is the only place engine types reach a client; everything else goes through Simplcode's own transcript.
+The feed is the one exception to keeping T3 client code and types out. It's ported with the tool like the engine, and it reads the same data T3's client does: the sessions interface's `watchFeed` streams the parts of the engine's thread T3 builds its timeline from (the thread, turn items, runs, attempts, nodes, plans, provider sessions, threads and turns), in the engine's own types. That stream is the only place engine types reach a client; everything else goes through simplkode's own transcript.
 
-**A session is an agent, not a project.** Sessions have no project, repository or branch, only optional working folders (any number, none primary), and the orchestrator doesn't do git, worktrees or diffs: agents do that themselves when told. Undo comes from the harness (Claude's file checkpoints), never from git or Simplcode's own snapshots. Prefer leaning on what a harness does natively over building a feature for every provider; fewer features on some providers is an accepted trade-off. Don't build project-scoped settings, navigation or UI. The decisions behind this are in [docs/internals/sessions-interface.md](docs/internals/sessions-interface.md#decisions).
+**A session is an agent, not a project.** Sessions have no project, repository or branch, only optional working folders (any number, none primary), and the orchestrator doesn't do git, worktrees or diffs: agents do that themselves when told. Undo comes from the harness (Claude's file checkpoints), never from git or simplkode's own snapshots. Prefer leaning on what a harness does natively over building a feature for every provider; fewer features on some providers is an accepted trade-off. Don't build project-scoped settings, navigation or UI. The decisions behind this are in [docs/internals/sessions-interface.md](docs/internals/sessions-interface.md#decisions).
 
 Port with `zap t t3port -- <command>` and follow [docs/internals/t3-port.md](docs/internals/t3-port.md): copy files with the tool (never by hand), don't restyle ported files, mark changed files `modified`, and cut unwanted features together with their call sites rather than stubbing them.
 
@@ -204,12 +204,12 @@ Preserve the configured Electron Kit integration: window state, renderer-failure
 
 Anything run from a checkout (`app.isPackaged` false) is a dev build. `apps/desktop/src/devBuild/` gives it its own identity before the app is ready, so it runs beside the installed release without sharing state or a dock entry:
 
-- app name `Simplcode Dev` (`Simplcode Dev (<instance>)` for other Zap instances) and its own `userData` folder;
+- app name `simplkode dev` (`simplkode dev (<instance>)` for other Zap instances) and its own `userData` folder;
 - window title `<name> · <branch>`, the amber DEV icon from `apps/desktop/dev-assets/` (not packaged), and a DEV badge in the toolbar;
-- a separate taskbar identity: on Linux it sets the Wayland app id / window class to `simplcode-dev[-<instance>]` and writes a hidden matching entry to `~/.local/share/applications/` so the dock shows the dev icon; on Windows it sets its own AppUserModelID; on macOS it sets the dock icon;
+- a separate taskbar identity: on Linux it sets the Wayland app id / window class to `simplkode-dev[-<instance>]` and writes a hidden matching entry to `~/.local/share/applications/` so the dock shows the dev icon; on Windows it sets its own AppUserModelID; on macOS it sets the dock icon;
 - updates are off (Electron Kit skips checks when unpackaged, and the dialog says so).
 
-Main passes the build identity (`buildInfoSchema` in `packages/core`) to the sandboxed preload as a command-line argument; the preload exposes it as `window.simplcode.build`.
+Main passes the build identity (`buildInfoSchema` in `packages/core`) to the sandboxed preload as a command-line argument; the preload exposes it as `window.simplkode.build`.
 
 ### Releases
 
@@ -217,17 +217,17 @@ ArcNet's managed `.github/workflows/release-desktop.yaml` builds signed and nota
 
 ## Local development
 
-There is no local dev instance to keep running. The normal loop is: make changes, validate them, commit and push to `main`. Every push releases the desktop app (see Releases), and the installed Simplcode offers the update. That is how changes reach the user.
+There is no local dev instance to keep running. The normal loop is: make changes, validate them, commit and push to `main`. Every push releases the desktop app (see Releases), and the installed simplkode offers the update. That is how changes reach the user.
 
 ### Browser development
 
-`zap up` runs Simplcode in a browser: the `server` service (`apps/server/scripts/dev/serveBrowserDev.ts`) and the renderer's Vite server. Open the Zap homepage. Without Electron, the renderer uses a stand-in bridge (`apps/renderer/src/browserDev/`) that connects to that server and signs in with `VITE_SIMPLCODE_DEV_AUTH_TOKEN`, a random local secret in the ignored `.env` (`zap task dev-token` creates it; `setup` and `worktree-setup` run it). The token stops other web pages from driving the local server, which runs agents. Chats live in `~/Documents/Simplcode Dev` (`Simplcode Dev (<instance>)` for other Zap instances). Renderer changes hot-reload; server changes need `zap restart server`. Neither touches the installed app.
+`zap up` runs simplkode in a browser: the `server` service (`apps/server/scripts/dev/serveBrowserDev.ts`) and the renderer's Vite server. Open the Zap homepage. Without Electron, the renderer uses a stand-in bridge (`apps/renderer/src/browserDev/`) that connects to that server and signs in with `VITE_SIMPLKODE_DEV_AUTH_TOKEN`, a random local secret in the ignored `.env` (`zap task dev-token` creates it; `setup` and `worktree-setup` run it). The token stops other web pages from driving the local server, which runs agents. Chats live in `~/Documents/simplkode dev` (`simplkode dev (<instance>)` for other Zap instances). Renderer changes hot-reload; server changes need `zap restart server`. Neither touches the installed app.
 
 The Electron dev build still exists (`zap --profile desktop up`, sharing that data folder), but don't start it unless the user asks, and never alongside `server`: both would lock the same data.
 
 ### Test against your own server
 
-For automated checks, start a throwaway server with `apps/server/scripts/dev/startDevServer.ts` (a temporary home and its own port), as the end-to-end checks do: `pnpm --filter @mp-lb/simplcode-server e2e`, narrowed with `E2E_SCENARIOS`.
+For automated checks, start a throwaway server with `apps/server/scripts/dev/startDevServer.ts` (a temporary home and its own port), as the end-to-end checks do: `pnpm --filter @mp-lb/simplkode-server e2e`, narrowed with `E2E_SCENARIOS`.
 
 ### Other agents share this checkout
 

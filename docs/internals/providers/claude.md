@@ -40,11 +40,11 @@ There's no sign-in flow in the app. The driver has no auth controller, so the au
 
 The model list comes from the bundled `packages/provider-core/src/server/model-manifest.json`, merged with the models the CLI reports. The default is `claude-opus-5-5`. Options include effort (low to max, plus `ultracode` and `ultrathink`), fast mode and context window. Thinking summaries are on unless the user's settings turn them off.
 
-The manifest is refreshed hourly from T3 Code's GitHub repository (`apps/server/src/provider/ModelManifest.ts`), so Simplcode's model list currently depends on T3's.
+The manifest is refreshed hourly from T3 Code's GitHub repository (`apps/server/src/provider/ModelManifest.ts`), so simplkode's model list currently depends on T3's.
 
 ## Access
 
-| Simplcode | Claude permission mode                                      |
+| simplkode | Claude permission mode                                      |
 | --------- | ----------------------------------------------------------- |
 | ask       | `default`                                                   |
 | edits     | `acceptEdits`                                               |
@@ -75,7 +75,7 @@ Claude's own subagents become child threads. Background commands, the Monitor to
 
 ## Undo
 
-Not wired up yet. Claude Code can restore files itself: with the SDK's `enableFileCheckpointing` option it backs up each file before changing it, and `Query.rewindFiles(userMessageId)` puts the files back as they were at that message (`dryRun` previews it). As far as known, it only tracks edits made by Claude's own file tools, not files changed by shell commands. This is how Simplcode will restore files when rewinding ([Undo comes from the harness](../sessions-interface.md#undo-comes-from-the-harness-not-from-git)); the engine rewinds the conversation itself.
+Not wired up yet. Claude Code can restore files itself: with the SDK's `enableFileCheckpointing` option it backs up each file before changing it, and `Query.rewindFiles(userMessageId)` puts the files back as they were at that message (`dryRun` previews it). As far as known, it only tracks edits made by Claude's own file tools, not files changed by shell commands. This is how simplkode will restore files when rewinding ([Undo comes from the harness](../sessions-interface.md#undo-comes-from-the-harness-not-from-git)); the engine rewinds the conversation itself.
 
 ## Plan mode
 
@@ -93,7 +93,7 @@ A probe reads the five-hour and seven-day windows, and live `rate_limit_event` f
 
 ## Instructions
 
-The system prompt is Claude Code's preset plus an appended part: Simplcode's runtime note (`packages/provider-core/src/server/runtimeInstructions.ts`) and any `--append-system-prompt` launch arguments. Each session also gets Simplcode's tool server as the `simplcode` MCP server (the delegation tools `delegate_task`, `task_status` and `task_cancel`, `request_secret`, and `create_draft`, all pre-approved; `request_secret` and `create_draft` are marked to load without ToolSearch), registered after the CLI starts so its credential stays out of the command line, with a 65-minute tool timeout since `request_secret` can wait up to an hour. The appended part then carries Simplcode's guidance for those tools (`packages/provider-core/src/server/orchestrationInstructions.ts`). Claude loads the user's own MCP configuration itself, and MCP elicitations from those servers become approval requests. While a goal is active, a Stop hook ends the turn instead of re-prompting when a delegated task's result will wake the thread.
+The system prompt is Claude Code's preset plus an appended part: simplkode's runtime note (`packages/provider-core/src/server/runtimeInstructions.ts`) and any `--append-system-prompt` launch arguments. Each session also gets simplkode's tool server as the `simplkode` MCP server (the delegation tools `delegate_task`, `task_status` and `task_cancel`, `request_secret`, and `create_draft`, all pre-approved; `request_secret` and `create_draft` are marked to load without ToolSearch), registered after the CLI starts so its credential stays out of the command line, with a 65-minute tool timeout since `request_secret` can wait up to an hour. The appended part then carries simplkode's guidance for those tools (`packages/provider-core/src/server/orchestrationInstructions.ts`). Claude loads the user's own MCP configuration itself, and MCP elicitations from those servers become approval requests. While a goal is active, a Stop hook ends the turn instead of re-prompting when a delegated task's result will wake the thread.
 
 ## Quirks
 
@@ -106,7 +106,7 @@ The system prompt is Claude Code's preset plus an appended part: Simplcode's run
 7. Bash removal-safety prompts under bypass mode are denied automatically, with guidance.
 8. A model or setting change that needs a new CLI process is refused while background work runs.
 9. A model name that matches an alias is pinned through `ANTHROPIC_DEFAULT_*_MODEL`.
-10. Claude runs with `CLAUDE_CODE_ENTRYPOINT=simplcode` (`ClaudeHome.ts`) unless the instance or the user's settings name another. Claude Code accepts any value: it acts only on the entrypoints it knows (such as `claude-desktop`, `sdk-ts` or `remote*`) and treats the rest like the SDK.
+10. Claude runs with `CLAUDE_CODE_ENTRYPOINT=simplkode` (`ClaudeHome.ts`) unless the instance or the user's settings name another. Claude Code accepts any value: it acts only on the entrypoints it knows (such as `claude-desktop`, `sdk-ts` or `remote*`) and treats the rest like the SDK.
 
 ## T3 leftovers to remove
 
@@ -116,4 +116,4 @@ The system prompt is Claude Code's preset plus an appended part: Simplcode's run
 
 - `apps/server/src/engine/testkit/ClaudeReplayFixtures.integration.test.ts` runs every Claude replay fixture through the real engine: 20 `claude_*` fixtures plus Claude variants of the shared ones (turns, steering, rollback, usage limits, web search, interruption, tool calls). One fixture is skipped; see `SKIPPED_FIXTURES` in `ProviderReplayFixtures.ts`.
 - Unit tests cover the executable lookup, home folder, maintenance, skills, usage limits, reset credits, the model catalog and model options. The adapter itself has no unit test file; the replay fixtures cover it through the engine (`engine/testkit/ClaudeAdapter.testkit.ts`).
-- `pnpm --filter @mp-lb/simplcode-server e2e` runs real sessions against the installed CLI.
+- `pnpm --filter @mp-lb/simplkode-server e2e` runs real sessions against the installed CLI.

@@ -1,6 +1,6 @@
 # Sessions interface: the agent abstraction
 
-`packages/sessions` (`@mp-lb/simplcode-sessions`) is Simplcode's agent abstraction: the one way clients start, drive and watch agents. The desktop UI uses only it. A CLI, or an orchestrator that runs a pool of agents, would use the same calls.
+`packages/sessions` (`@mp-lb/simplkode-sessions`) is simplkode's agent abstraction: the one way clients start, drive and watch agents. The desktop UI uses only it. A CLI, or an orchestrator that runs a pool of agents, would use the same calls.
 
 Think of a session like `docker run`: you give it a prompt, a model and optionally an access level, and an agent starts working. Clients never see how the server runs it.
 
@@ -37,30 +37,30 @@ Why: changes often cut across projects, and a change can belong to two projects 
 
 The orchestrator stays simple. It doesn't do git, worktrees, branches, pull requests or diffs. Agents do those things themselves when they're told to, through their instructions or the prompt.
 
-Why: agents are capable enough to manage this, and keeping it out of the core keeps the abstraction small and reusable. T3 Code made the opposite choice because it's built around one workflow (thread, branch, pull request). Simplcode is built around agents.
+Why: agents are capable enough to manage this, and keeping it out of the core keeps the abstraction small and reusable. T3 Code made the opposite choice because it's built around one workflow (thread, branch, pull request). simplkode is built around agents.
 
 ### Two kinds of subagent, as T3 Code has
 
-Simplcode follows T3 Code here and runs two kinds of subagent side by side:
+simplkode follows T3 Code here and runs two kinds of subagent side by side:
 
 - **A harness's own subagents**, such as Claude's Agent tool. Claude decides to start them and runs them itself. Each runs in a child session that the parent's transcript links to. Clients can watch it but can't message it: only its provider drives it, so you message the parent instead.
-- **Delegated subagents.** Simplcode gives agents a tool server with T3's delegation tools (`delegate_task`, `task_status`, `task_cancel`). `delegate_task` starts a full child session that Simplcode runs, with its own provider session. It runs in the parent's folder with only the task as its prompt. The parent's transcript links to it, and the user can open it and message it like any session. When it finishes, its result goes back to the parent, which wakes up to read it.
+- **Delegated subagents.** simplkode gives agents a tool server with T3's delegation tools (`delegate_task`, `task_status`, `task_cancel`). `delegate_task` starts a full child session that simplkode runs, with its own provider session. It runs in the parent's folder with only the task as its prompt. The parent's transcript links to it, and the user can open it and message it like any session. When it finishes, its result goes back to the parent, which wakes up to read it.
 
 Both kinds stay out of `list`: they belong to their parent. Each child reports its parent's id and whether it takes messages.
 
-Why: the subagent experience is core. T3 Code had already worked out how both kinds behave together (when to wake the parent, how results are delivered, what Stop does to children), so Simplcode keeps T3's design and code rather than inventing its own.
+Why: the subagent experience is core. T3 Code had already worked out how both kinds behave together (when to wake the parent, how results are delivered, what Stop does to children), so simplkode keeps T3's design and code rather than inventing its own.
 
 Providers that can't serve the tool server just don't get delegation (or secret requests, the server's other tool). Claude and OpenCode get it. Antigravity doesn't yet (see [Known limits](#known-limits)).
 
 ### Undo comes from the harness, not from git
 
-Editing an earlier message rewinds the conversation to it, and can optionally put the files back as they were then. Simplcode doesn't snapshot files itself, and doesn't use git for this. Restoring files is the harness's job: Claude Code backs up each file before changing it (the SDK's `enableFileCheckpointing` and `rewindFiles`). Providers without such a feature can rewind the conversation but not the files. Simplcode shows no diffs. (planned: rewinding with or without files.)
+Editing an earlier message rewinds the conversation to it, and can optionally put the files back as they were then. simplkode doesn't snapshot files itself, and doesn't use git for this. Restoring files is the harness's job: Claude Code backs up each file before changing it (the SDK's `enableFileCheckpointing` and `rewindFiles`). Providers without such a feature can rewind the conversation but not the files. simplkode shows no diffs. (planned: rewinding with or without files.)
 
 Why: T3 Code snapshotted the folder after every turn into hidden git refs, which only works in git repositories and was a lot of machinery. The harness already tracks its own edits, so leaning on it gives undo without the machinery. (The ported engine has no git code; its checkpoint records only mark where a rewind can go. See [t3-port.md](t3-port.md).)
 
 ### Permissions follow Claude Code
 
-Claude Code is the reference. Its full-access mode can write anywhere on the machine, and so can Simplcode's by default.
+Claude Code is the reference. Its full-access mode can write anywhere on the machine, and so can simplkode's by default.
 
 A session works in its own folder plus its **folders** (`start`'s `folders`: for the app, the chat's repos). The harness treats them all as its workspace, the way Claude Code treats its working directory and `--add-dir` folders. Picking repos means "work here". There's no separate setting to fence the agent in: the **access** level decides how much it asks, and what it asks about depends on whether a change is inside the workspace:
 
@@ -77,13 +77,13 @@ The folders reach providers as the workspace's extra roots (`workspace.extraRoot
 
 ### The repos folder (planned)
 
-Most people keep their projects in one folder. Simplcode asks for it once, as a setting for the whole machine, and tells every agent where it is, so you can mention a project by name without giving its path.
+Most people keep their projects in one folder. simplkode asks for it once, as a setting for the whole machine, and tells every agent where it is, so you can mention a project by name without giving its path.
 
 Sessions start in their own chat folder rather than the repos folder, so agents don't leave stray files there. A provider that needs folders up front gets the session's chosen folders, or the repos folder when none were chosen.
 
 ### Provider setup belongs to the adapters
 
-Signing in to a provider, its usage limits and reset times, and installing or updating its CLI are part of each provider's adapter, alongside how it runs turns. They're critical to using an agent at all, so the interface exposes them per provider (planned), in Simplcode's own terms.
+Signing in to a provider, its usage limits and reset times, and installing or updating its CLI are part of each provider's adapter, alongside how it runs turns. They're critical to using an agent at all, so the interface exposes them per provider (planned), in simplkode's own terms.
 
 ### No plan mode
 
@@ -93,7 +93,7 @@ Agents act; they don't propose plans for approval. Claude never gets its plan-mo
 
 Claude Code is the priority provider. Other providers follow its behaviour where they can, and their limits show up as fewer options rather than as different concepts. The providers are Claude, OpenCode and Antigravity. Codex was dropped.
 
-Simplicity wins over parity: Simplcode leans on what each harness does natively, and accepts that some providers offer fewer features rather than building a feature itself to cover the gap. Undo is an example: Claude can restore files, and a provider without file checkpoints simply can't.
+Simplicity wins over parity: simplkode leans on what each harness does natively, and accepts that some providers offer fewer features rather than building a feature itself to cover the gap. Undo is an example: Claude can restore files, and a provider without file checkpoints simply can't.
 
 ## The calls
 
@@ -158,10 +158,10 @@ Every agent CLI needs a working folder, so each session gets one inside its chat
 
 ## Where state lives
 
-Everything about chats lives in one data folder: `~/Documents/Simplcode` for the desktop app, or `~/Documents/Simplcode Dev` for a dev build. The server takes it from the desktop's bootstrap (`dataDir`) or `SIMPLCODE_DATA_DIR`, and otherwise uses its state folder (as the dev scripts do).
+Everything about chats lives in one data folder: `~/Documents/simplkode` for the desktop app, or `~/Documents/simplkode dev` for a dev build. The server takes it from the desktop's bootstrap (`dataDir`) or `SIMPLKODE_DATA_DIR`, and otherwise uses its state folder (as the dev scripts do). The desktop app moves a `~/Documents/Simplcode` folder from before the rename to the new name on start ([Names from before the rename](rename-compat.md)).
 
 ```
-~/Documents/Simplcode/
+~/Documents/simplkode/
   state.sqlite              the engine's database, for every chat
   uploads/                  attachments uploaded but not yet sent
   chats/
@@ -206,7 +206,7 @@ The server implements the interface over the chat engine ported from T3 Code (se
 - `engine/` is the engine as sessions see it: a handful of operations (launch a thread, dispatch a command, write imported history, read a thread, follow its changes, list threads, providers, attachment URLs), each a few lines over the engine's own services. `makeEngine` captures those services once at startup.
 - `calls/` holds one file per call. They send the engine's commands (launch, dispatch, stop, respond, set model, set runtime mode).
 - `translate/` turns the engine's threads, projections and provider instances into sessions, transcripts and providers, and back. It's pure, and tested.
-- Subagent sessions are the engine's child threads (`lineage.relationshipToParent === "subagent"`). A harness's own subagents are created by their provider (`creationSource === "provider"`); delegated ones by T3's `delegated_task.request` command, which the tool server (`apps/server/src/mcp`, served at `/mcp`) sends when an agent calls `delegate_task`. The provider session manager gives each thread's provider session a credential for that server, and the Claude and OpenCode adapters register it as the `simplcode` MCP server.
+- Subagent sessions are the engine's child threads (`lineage.relationshipToParent === "subagent"`). A harness's own subagents are created by their provider (`creationSource === "provider"`); delegated ones by T3's `delegated_task.request` command, which the tool server (`apps/server/src/mcp`, served at `/mcp`) sends when an agent calls `delegate_task`. The provider session manager gives each thread's provider session a credential for that server, and the Claude and OpenCode adapters register it as the `simplkode` MCP server.
 - `watch` re-reads the thread whenever its stored events move on (at most every 50 ms) and sends only the entries that changed, so a transcript is always exactly the translation of the engine's current state. For a harness's own subagent it also re-reads when the parent's `subagent.updated` events for that task move on, since its status lives there.
 
 The engine itself (`apps/server/src/engine`) is grouped by concern: commands and their dispatch, threads, runs and turns, provider sessions, recovery, subagents, runtime requests, checkpoints, storage, effects and read models. [engine.md](engine.md) describes the layout, the life of a command and the life of a turn.
@@ -217,7 +217,7 @@ Providers plug in beneath the engine through one contract, defined in `packages/
 
 ## Versions
 
-A phone may be older or newer than the computer it reaches, unlike the window, which always matches its server. So the interface has a version, `API_VERSION` (in `src/version`), covering the sessions interface and the app's calls (`@mp-lb/simplcode-app`). A remote client reads the server's `ServerDescriptor` first (its `apiVersion` and Simplcode release) and talks only if the versions match exactly; `apiCompatibility` says which side to update otherwise. It's how T3 Code's mobile app does it (`ORCHESTRATION_PROTOCOL_VERSION`).
+A phone may be older or newer than the computer it reaches, unlike the window, which always matches its server. So the interface has a version, `API_VERSION` (in `src/version`), covering the sessions interface and the app's calls (`@mp-lb/simplkode-app`). A remote client reads the server's `ServerDescriptor` first (its `apiVersion` and simplkode release) and talks only if the versions match exactly; `apiCompatibility` says which side to update otherwise. It's how T3 Code's mobile app does it (`ORCHESTRATION_PROTOCOL_VERSION`).
 
 Keep changes readable by both sides, and bump `API_VERSION` only when they can't be:
 
@@ -226,7 +226,7 @@ Keep changes readable by both sides, and bump `API_VERSION` only when they can't
 
 ## Known limits
 
-- Antigravity doesn't get the tool server yet, so its agents can't delegate or ask for secrets. T3 attached it through the Agent Client Protocol's MCP support, which Simplcode's ACP adapter no longer has.
+- Antigravity doesn't get the tool server yet, so its agents can't delegate or ask for secrets. T3 attached it through the Agent Client Protocol's MCP support, which simplkode's ACP adapter no longer has.
 
 - A transcript shows a thread's most recent history window, as T3's own snapshots do.
 - Under `full` access an agent can write anywhere your user account can.

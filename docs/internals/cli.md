@@ -1,17 +1,17 @@
-# The `simplcode` CLI
+# The `simplkode` CLI
 
-`apps/cli` (`@mp-lb/simplcode-cli`) is a small command line for the running app. For now it exports and imports the repo list, so it can be backed up, compared and restored on another machine (the `simplcode-data-sync` skill in Forum's `mp-lb/skills` store uses it to keep a copy in Forum).
+`apps/cli` (`@mp-lb/simplkode-cli`) is a small command line for the running app. For now it exports and imports the repo list, so it can be backed up, compared and restored on another machine (the `simplcode-data-sync` skill in Forum's `mp-lb/skills` store uses it to keep a copy in Forum).
 
 ```sh
-simplcode repos export [--output <file>]             # JSON to stdout by default
-simplcode repos import <file> [--dry-run] [--prune]  # "-" reads stdin
+simplkode repos export [--output <file>]             # JSON to stdout by default
+simplkode repos import <file> [--dry-run] [--prune]  # "-" reads stdin
 ```
 
-Both take `--dev` (the dev build's app, Simplcode Dev) and `--home <dir>` (a server started with that home, such as a throwaway one from `startDevServer.ts`).
+Both take `--dev` (the dev build's app, simplkode dev) and `--home <dir>` (a server started with that home, such as a throwaway one from `startDevServer.ts`).
 
 ## Install
 
-`zap task cli-link` bundles it into one file with tsup (`apps/cli/dist/simplcode.mjs`, no workspace sources or `node_modules` needed at run time) and symlinks it as `~/.local/bin/simplcode`. Run it again after changing the CLI. `pnpm build` rebuilds it with everything else.
+`zap task cli-link` bundles it into one file with tsup (`apps/cli/dist/simplkode.mjs`, no workspace sources or `node_modules` needed at run time) and symlinks it as `~/.local/bin/simplkode`, and as `~/.local/bin/simplcode`, the deprecated name from before the rename (it warns when run under that name). Run it again after changing the CLI. `pnpm build` rebuilds it with everything else.
 
 ## It talks to the running app
 
@@ -25,7 +25,7 @@ So the app must be running. When it isn't, the CLI says so and exits non-zero. A
 
 ### Finding and signing in to the server
 
-The desktop app starts its server on a random port, with a home of `server` in Electron's `userData` folder (`~/.config/Simplcode/server` on Linux, `~/Library/Application Support/Simplcode/server` on macOS, `%APPDATA%\Simplcode\server` on Windows). The CLI reads from its `userdata` folder (`serverStateDir.ts`, `findServer.ts`):
+The desktop app starts its server on a random port, with a home of `server` in Electron's `userData` folder (`~/.config/simplkode/server` on Linux, `~/Library/Application Support/simplkode/server` on macOS, `%APPDATA%\simplkode\server` on Windows). The CLI reads from its `userdata` folder (`serverStateDir.ts`, `findServer.ts`), or from the folder's old name (`Simplcode`) while only that exists:
 
 - `server-runtime.json`, which the server writes on start, for its address and process id; a missing file or a process that's gone means the app isn't running;
 - `secrets/cli-token.bin`, 32 random bytes the server makes on first start and keeps (`CLI_TOKEN_SECRET_NAME` in `apps/server/src/auth/EnvironmentAuth.ts`).
@@ -34,7 +34,7 @@ It trades the token, hex-encoded, for a bearer session at `/oauth/token` exactly
 
 ## Code
 
-- `src/main.ts`: arguments and dispatch; errors print as `simplcode: <message>`.
+- `src/main.ts`: arguments and dispatch; errors print as `simplkode: <message>`.
 - `src/commands/`: one file per command.
 - `src/callApp.ts`, `src/signIn.ts`: sign in and make one call through `makeAppClient`, giving up after 20 seconds.
 - `src/readDataExport.ts`, `src/formatImportPlan.ts`: checking an export file and printing an import's changes.

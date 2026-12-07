@@ -1,6 +1,6 @@
 # OpenCode
 
-OpenCode, the open-source agent CLI, used here for models such as GLM and Kimi. Facts here are as of 2026-11-28, from the ported adapter; Simplcode hasn't yet run a real OpenCode session.
+OpenCode, the open-source agent CLI, used here for models such as GLM and Kimi. Facts here are as of 2026-11-28, from the ported adapter; simplkode hasn't yet run a real OpenCode session.
 
 Main code: `packages/provider-opencode/src/server/` (`driver.ts`, `status.ts`, `OpenCodeRuntime.ts`, `adapter.ts` for OpenCode 1.x, `v2/adapter.ts` for 2.x, each split by concern into `adapter/` beside it as the [adapter layout](README.md#adapter-layout) describes). `src/server.ts` exports what the server wires: the driver, and the runtime with its server ledger.
 
@@ -8,9 +8,9 @@ Main code: `packages/provider-opencode/src/server/` (`driver.ts`, `status.ts`, `
 
 |               |                                                                                                            |
 | ------------- | ---------------------------------------------------------------------------------------------------------- |
-| Runs as       | An `opencode serve` HTTP server, spawned by Simplcode or an existing one, driven through OpenCode's SDK    |
+| Runs as       | An `opencode serve` HTTP server, spawned by simplkode or an existing one, driven through OpenCode's SDK    |
 | Versions      | 1.x and 2.x, each with its own adapter                                                                     |
-| Sign-in       | Model keys are configured in OpenCode itself; Simplcode lists only providers OpenCode reports as connected |
+| Sign-in       | Model keys are configured in OpenCode itself; simplkode lists only providers OpenCode reports as connected |
 | Access levels | ask, edits and full; auto behaves like ask                                                                 |
 | Scope         | Edits are controlled by permission rules; there's no OS sandbox                                            |
 | Attachments   | 1.x: images, text and PDF up to 20 MB; 2.x: images only; both also pass paths                              |
@@ -21,7 +21,7 @@ Main code: `packages/provider-opencode/src/server/` (`driver.ts`, `status.ts`, `
 
 ## How it runs
 
-With the `serverUrl` setting blank (the default), Simplcode spawns `opencode serve` on a free local port and treats it as ready when it prints "server listening on". With `serverUrl` set, it connects to that server, using the `serverPassword` setting for basic auth. The binary comes from the `binaryPath` setting (default `opencode`).
+With the `serverUrl` setting blank (the default), simplkode spawns `opencode serve` on a free local port and treats it as ready when it prints "server listening on". With `serverUrl` set, it connects to that server, using the `serverPassword` setting for basic auth. The binary comes from the `binaryPath` setting (default `opencode`).
 
 The major version picks the adapter:
 
@@ -36,15 +36,15 @@ OpenCode keeps its data in its own SQLite databases under `$OPENCODE_DATA_DIR` o
 
 ## Sign-in
 
-Simplcode configures no model credentials. Users set up their GLM, Kimi or other keys in OpenCode, and Simplcode lists only the providers OpenCode reports as connected ("N upstream providers connected"). For 2.x, being able to read the model catalog counts as signed in.
+simplkode configures no model credentials. Users set up their GLM, Kimi or other keys in OpenCode, and simplkode lists only the providers OpenCode reports as connected ("N upstream providers connected"). For 2.x, being able to read the model catalog counts as signed in.
 
 ## Models
 
-Models come from OpenCode's catalog (connected providers only), named `provider/model`. Reasoning variants appear as an option, and 1.x also offers OpenCode's primary agents (default `build`). Simplcode currently sends only the model, so OpenCode uses its default variant.
+Models come from OpenCode's catalog (connected providers only), named `provider/model`. Reasoning variants appear as an option, and 1.x also offers OpenCode's primary agents (default `build`). simplkode currently sends only the model, so OpenCode uses its default variant.
 
 ## Access
 
-| Simplcode | OpenCode 2.x rules                         |
+| simplkode | OpenCode 2.x rules                         |
 | --------- | ------------------------------------------ |
 | ask       | Shell, edits and other folders ask         |
 | edits     | Edits allowed; shell and other folders ask |
@@ -55,7 +55,7 @@ Models come from OpenCode's catalog (connected providers only), named `provider/
 
 ## Approvals and questions
 
-Permission requests become approvals. 2.x offers cancel, decline, "allow for this session" (only when OpenCode offers to save the rule) and approve. Session grants are kept by Simplcode as its own rules, sending OpenCode only "once" or "reject". A decline first steers the model not to retry, then rejects. Questions arrive as forms; forms with links, hidden or conditional fields are cancelled and fail the turn.
+Permission requests become approvals. 2.x offers cancel, decline, "allow for this session" (only when OpenCode offers to save the rule) and approve. Session grants are kept by simplkode as its own rules, sending OpenCode only "once" or "reject". A decline first steers the model not to retry, then rejects. Questions arrive as forms; forms with links, hidden or conditional fields are cancelled and fail the turn.
 
 ## Folders
 
@@ -65,7 +65,7 @@ The working folder is the chat's `work/` folder. Extra folders get rules allowin
 
 - 1.x: png, jpeg, gif, webp, plain text and PDF files up to 20 MB, sent as file parts.
 - 2.x: images only.
-- Both also put attachment paths in the message text. A server you connect to (rather than one Simplcode spawned) gets no file parts.
+- Both also put attachment paths in the message text. A server you connect to (rather than one simplkode spawned) gets no file parts.
 
 ## Subagents and background work
 
@@ -73,7 +73,7 @@ Native. 2.x tracks OpenCode's subagent tool, including background subagents whos
 
 ## Plan mode
 
-Off. OpenCode has a native `plan` agent, but the engine has no plan mode, so 2.x sessions always use `build` and 1.x uses `build` unless a model option names another agent (Simplcode sends none). Unclear whether the model can pick `plan` for a subagent call.
+Off. OpenCode has a native `plan` agent, but the engine has no plan mode, so 2.x sessions always use `build` and 1.x uses `build` unless a model option names another agent (simplkode sends none). Unclear whether the model can pick `plan` for a subagent call.
 
 ## Steering and interruption
 
@@ -85,7 +85,7 @@ Tokens are counted from each step. For limits, 2.x asks the server first, then f
 
 ## Instructions
 
-Simplcode's runtime note is sent as the system prompt on every message (1.x), or stored once as a session instruction entry that's rewritten only when it changes (2.x). Simplcode's tool server (the delegation tools, `request_secret` and `create_draft`) is added as a remote MCP server, `simplcode` (1.x) or `simplcode-<thread>` (2.x, with permission rules that allow only the thread's own), and its guidance for those tools joins the instructions. Not yet checked: whether OpenCode keeps a `request_secret` call open for as long as the card waits (up to 10 minutes by default). An external OpenCode server doesn't get it, since it may not reach the endpoint.
+simplkode's runtime note is sent as the system prompt on every message (1.x), or stored once as a session instruction entry that's rewritten only when it changes (2.x). simplkode's tool server (the delegation tools, `request_secret` and `create_draft`) is added as a remote MCP server, `simplkode` (1.x) or `simplkode-<thread>` (2.x, with permission rules that allow only the thread's own), and its guidance for those tools joins the instructions. Not yet checked: whether OpenCode keeps a `request_secret` call open for as long as the card waits (up to 10 minutes by default). An external OpenCode server doesn't get it, since it may not reach the endpoint.
 
 ## Quirks
 

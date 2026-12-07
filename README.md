@@ -1,4 +1,4 @@
-# 👾 Simplcode
+# 👾 simplkode
 
 A coding agent orchestrator, shipped as an Electron desktop app. See `context/project.md` for the workspace layout.
 

@@ -4,7 +4,7 @@ A provider is one agent harness (Claude Code, OpenCode or Antigravity) or a quic
 
 | Provider    | Package                         | Doc                              | Status                                      |
 | ----------- | ------------------------------- | -------------------------------- | ------------------------------------------- |
-| Claude      | `packages/provider-claude`      | [claude.md](claude.md)           | Priority. Verified end to end in Simplcode. |
+| Claude      | `packages/provider-claude`      | [claude.md](claude.md)           | Priority. Verified end to end in simplkode. |
 | OpenCode    | `packages/provider-opencode`    | [opencode.md](opencode.md)       | Ported; not yet run for real.               |
 | Antigravity | `packages/provider-antigravity` | [antigravity.md](antigravity.md) | Ported; not yet run for real.               |
 | Quick chats | `packages/provider-quickchat`   | [quickchat.md](quickchat.md)     | New; OpenAI, Anthropic and OpenRouter.      |
@@ -29,7 +29,7 @@ The contract lives in `packages/provider-core/src/server`. Its root is `driver.t
   - `textGeneration` (`textGeneration.ts`): one-off model calls, such as the organizer's. Antigravity refuses them (see [its page](antigravity.md#used-only-as-a-coding-agent)).
 - **The adapter** (`ProviderAdapter`, `ProviderAdapter.ts`): `getCapabilities`, `planSelectionTransition` and `openSession`, which returns a session runtime. The runtime streams `ProviderAdapterEvent`s (threads, turns, items, messages, subagents, requests, plans, terminals) and takes the engine's calls: ensure and resume threads, start, steer, interrupt and compact turns, answer requests, roll back, and the optional extras (stop a task or subagent, apply a model or title live, inject history, background-work probes).
 - **Capabilities** (`ProviderCapabilities`, in contracts): what the adapter can do, read by the engine before it relies on it: subagents, native goals (`turns.supportsNativeGoals`), rollback, steering, approvals and MCP tools. Access levels are the runtime modes a snapshot offers. File restore isn't part of the contract yet; Claude's file checkpoints are the planned source ([Undo comes from the harness](../sessions-interface.md#undo-comes-from-the-harness-not-from-git)).
-- **Delegation tools**: the engine gives each provider session a credential for Simplcode's tool server (`McpProviderSessions.ts`, `mcpSession.ts`), and adapters that can register MCP servers add it as `simplcode`, with the guidance in `orchestrationInstructions.ts`.
+- **Delegation tools**: the engine gives each provider session a credential for simplkode's tool server (`McpProviderSessions.ts`, `mcpSession.ts`), and adapters that can register MCP servers add it as `simplkode`, with the guidance in `orchestrationInstructions.ts`.
 - **The host** (`ProviderHost`, `ProviderHost.ts`): what the server gives providers: its folders, the app version, settings, the background-work policy, attachment paths and extracted document text, a credential store, and version compatibility from the model manifest.
 
 provider-core also holds what several providers share: the bundled model manifest and catalog (`modelManifest.ts`, `ModelCatalog.ts`), compatibility policies, subagent projection, failure classification, attachment prompts, runtime instructions, process helpers (`processRunner.ts`, `SpawnWorker.ts`, `ProviderProcesses.ts`, `processGroup.ts`), the installation gate, the reset credit coordinator and which events are worth logging (`providerEventLogPolicy.ts`).
@@ -89,4 +89,4 @@ A few places still know about one provider, by name rather than by import: the e
 
 ## Tests
 
-Each package's tests run with `pnpm --filter @mp-lb/simplcode-provider-<name> test`. Tests that need the server's real host, registry or engine stay in the server: Claude's replay testkit (`engine/testkit/ClaudeAdapter.testkit.ts`), which replays recorded transcripts through the real engine, and Antigravity's driver, status and installation tests in `apps/server/src/provider/`.
+Each package's tests run with `pnpm --filter @mp-lb/simplkode-provider-<name> test`. Tests that need the server's real host, registry or engine stay in the server: Claude's replay testkit (`engine/testkit/ClaudeAdapter.testkit.ts`), which replays recorded transcripts through the real engine, and Antigravity's driver, status and installation tests in `apps/server/src/provider/`.
