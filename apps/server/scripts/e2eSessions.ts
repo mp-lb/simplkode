@@ -17,9 +17,10 @@
 import { makeAppClient } from "@mp-lb/simplcode-app";
 import { simplcodeAdapter, startBridge } from "@mp-lb/simplcode-remote-bridge";
 import {
-  connectEndpoint,
-  openStreams,
+  connectSecurePhone,
   remoteWebSocketConstructor,
+  type SecurePhone,
+  type StoredPairing,
 } from "@mp-lb/simplcode-remote-protocol";
 import { startRelay } from "@mp-lb/simplcode-remote-relay";
 import {
@@ -907,6 +908,8 @@ const remoteControl = (client: SessionsClient) =>
       (started) => Effect.promise(() => started.stop()),
     );
     const signedIn = { relayUrl: relay.url, token: async () => "e2e-token" };
+    const secrets = new Map<string, Uint8Array>();
+    let tries = 0;
     yield* Effect.acquireRelease(
       Effect.sync(() =>
         startBridge({
@@ -916,26 +919,47 @@ const remoteControl = (client: SessionsClient) =>
             bearerToken: async () => bearerToken,
             appVersion: "e2e",
           }),
+          pairing: {
+            pin: () => "246810",
+            tries: () => tries,
+            setTries: (next) => (tries = next),
+            secretOf: (device) => secrets.get(device) ?? null,
+            addPhone: ({ device, secret }) => secrets.set(device, secret),
+          },
         }),
       ),
       (bridge) => Effect.sync(() => bridge.stop()),
     );
-    const streams = openStreams((envelope) => phone.send(envelope));
-    const phone = yield* Effect.acquireRelease(
+    // The phone pairs with the PIN the first time it's asked.
+    let stored: StoredPairing | null = null;
+    const phone: SecurePhone = yield* Effect.acquireRelease(
       Effect.sync(() =>
-        connectEndpoint({
+        connectSecurePhone({
           ...signedIn,
-          role: "phone",
-          onEnvelope: (envelope) => streams.receive(envelope),
-          onStatus: (status) => {
-            if (status !== "connected") streams.dropAll("Lost the computer");
+          pairing: { read: () => stored, write: (next) => (stored = next) },
+          deviceName: "e2e phone",
+          onChange: () => {
+            if (phone?.security().step === "needsPin" && !stored)
+              phone.pair("246810");
           },
         }),
       ),
-      (endpoint) => Effect.sync(() => endpoint.close()),
+      (connected) => Effect.sync(() => connected.close()),
     );
-    const webSocket = remoteWebSocketConstructor(streams, () =>
-      phone.whenConnected(5000),
+    for (
+      let tries = 0;
+      phone.security().step !== "secure" && tries < 100;
+      tries++
+    )
+      yield* Effect.sleep("50 millis");
+    yield* check(
+      "a phone pairs with the PIN and connects encrypted",
+      phone.security().step === "secure" && secrets.size === 1,
+      JSON.stringify(phone.security()),
+    );
+    const webSocket = remoteWebSocketConstructor(
+      phone.streams,
+      async () => phone.security().step === "secure",
     );
     const remoteSessions = yield* makeSessionsClient(
       Effect.succeed("remote:/sessions"),

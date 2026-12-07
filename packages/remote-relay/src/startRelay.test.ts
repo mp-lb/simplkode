@@ -83,19 +83,19 @@ describe("startRelay", () => {
     expect(bridge.last()).toEqual({ type: "peer", present: true });
 
     // A phone's envelope reaches the bridge, tagged with that phone.
-    phone.send({ t: "open", stream: 1, path: "/sessions" });
-    await until(() => bridge.last()?.t === "open");
+    phone.send({ t: "sealed", box: "to-computer" });
+    await until(() => bridge.last()?.t === "sealed");
     const tagged = bridge.last() as { phone: number };
-    expect(bridge.last()).toMatchObject({
-      t: "open",
-      stream: 1,
-      path: "/sessions",
+    expect(bridge.last()).toEqual({
+      t: "sealed",
+      box: "to-computer",
+      phone: tagged.phone,
     });
 
     // The bridge's reply reaches only that phone, untagged.
-    bridge.send({ t: "data", stream: 1, data: "hi", phone: tagged.phone });
-    await until(() => phone.last()?.t === "data");
-    expect(phone.last()).toEqual({ t: "data", stream: 1, data: "hi" });
+    bridge.send({ t: "sealed", box: "to-phone", phone: tagged.phone });
+    await until(() => phone.last()?.t === "sealed");
+    expect(phone.last()).toEqual({ t: "sealed", box: "to-phone" });
     expect(other.messages).toHaveLength(1);
     await until(() => stranger.messages.length === 1);
     expect(stranger.last()).toEqual({ type: "peer", present: false });
@@ -106,8 +106,8 @@ describe("startRelay", () => {
     const bridge = connect(url, "bridge", "token-ada");
     const phone = connect(url, "phone", "token-ada");
     await until(() => bridge.last()?.present === true);
-    phone.send({ t: "open", stream: 1, path: "/app" });
-    await until(() => bridge.last()?.t === "open");
+    phone.send({ t: "sealed", box: "x" });
+    await until(() => bridge.last()?.t === "sealed");
     const { phone: id } = bridge.last() as { phone: number };
 
     const newer = connect(url, "bridge", "token-ada");
@@ -132,14 +132,14 @@ describe("startRelay", () => {
     const bridge = connect(url, "bridge", "token-ada");
     const phone = connect(url, "phone", "token-ada");
     await until(() => bridge.last()?.present === true);
-    phone.send({ t: "open", stream: 1, path: "/sessions" });
-    await until(() => bridge.last()?.t === "open");
+    phone.send({ t: "sealed", box: "x" });
+    await until(() => bridge.last()?.t === "sealed");
     const { phone: id } = bridge.last() as { phone: number };
 
     for (let i = 0; i < 12; i++)
-      bridge.send({ t: "data", stream: 1, data: String(i), phone: id });
-    await until(() => phone.last()?.data === "11");
-    expect(phone.messages.filter((m) => m.t === "data")).toHaveLength(12);
+      bridge.send({ t: "sealed", box: String(i), phone: id });
+    await until(() => phone.last()?.box === "11");
+    expect(phone.messages.filter((m) => m.t === "sealed")).toHaveLength(12);
     expect(bridge.ended()).toBe(false);
   });
 

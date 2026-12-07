@@ -36,4 +36,17 @@ export default [
     // Like vite.config.ts, which the base config already ignores.
     ignores: ["**/vite.*.config.ts"],
   }),
+  {
+    rules: {
+      // noble only exports its modules with the .js path.
+      "import/extensions": [
+        "error",
+        "never",
+        {
+          pattern: { json: "always" },
+          pathGroupOverrides: [{ pattern: "@noble/**", action: "ignore" }],
+        },
+      ],
+    },
+  },
 ];

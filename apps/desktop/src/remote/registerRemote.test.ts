@@ -1,5 +1,8 @@
 import type { RemoteState } from "@mp-lb/simplcode-core";
-import { connectEndpoint } from "@mp-lb/simplcode-remote-protocol";
+import {
+  connectSecurePhone,
+  type StoredPairing,
+} from "@mp-lb/simplcode-remote-protocol";
 import { startRelay } from "@mp-lb/simplcode-remote-relay";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -14,6 +17,11 @@ const sent: Array<RemoteState> = [];
 let userData = "";
 vi.mock("electron", () => ({
   app: { getPath: () => userData, getVersion: () => "0.0.0", on: () => {} },
+  // Stands in for the keychain: no encryption in tests.
+  safeStorage: {
+    encryptString: (text: string) => Buffer.from(text),
+    decryptString: (data: Buffer) => data.toString(),
+  },
   ipcMain: {
     handle: (channel: string, handler: (...args: Array<unknown>) => unknown) =>
       handlers.set(channel, handler),
@@ -105,15 +113,36 @@ describe("registerRemote", () => {
 
     await call(remoteChannels.setEnabled, true);
 
-    const phone = connectEndpoint({
+    // A new phone pairs with the PIN the window shows.
+    const { pin } = await call<RemoteState>(remoteChannels.getState);
+    expect(pin).toMatch(/^\d{6}$/);
+    let stored: StoredPairing | null = null;
+    let pairs = 0;
+
+    const phone = connectSecurePhone({
       relayUrl: relay.url,
-      role: "phone",
       token: async () => "token-ada",
-      onEnvelope: () => {},
+      pairing: { read: () => stored, write: (next) => (stored = next) },
+      deviceName: "Test phone",
+      onChange: () => {
+        if (phone?.security().step !== "needsPin" || pairs > 0) return;
+        pairs++;
+        phone.pair(pin);
+      },
     });
 
     cleanups.push(() => phone.close());
-    await until(() => sent.at(-1)?.status === "connected");
+    await until(() => phone.security().step === "secure");
+    expect(sent.at(-1)?.status).toBe("connected");
+    const [paired] = (await call<RemoteState>(remoteChannels.getState)).phones;
+    expect(paired?.name).toBe("Test phone");
+
+    // Removing it makes it pair again.
+    await call(remoteChannels.removePhone, paired?.id);
+    await until(() => phone.security().step === "needsPin");
+    expect((await call<RemoteState>(remoteChannels.getState)).phones).toEqual(
+      [],
+    );
 
     // Signing out stops it, though it stays on.
     signedIn.change(false);

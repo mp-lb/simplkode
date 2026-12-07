@@ -1,9 +1,13 @@
+import { LockKeyhole } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { PhoneRemote } from "./PhoneRemote"
 import { remoteStatusText } from "./remoteStatusText"
 import { useRemoteStatus } from "./useRemoteStatus"
 
-/** A dot for the link to the computer, and what it means unless all's well. */
+/**
+ * A dot for the link to the computer, and what it means unless all's well,
+ * when it shows a lock: end-to-end encrypted.
+ */
 export function ConnectionStatus({ remote }: { remote: PhoneRemote }) {
   const status = useRemoteStatus(remote)
 
@@ -16,6 +20,9 @@ export function ConnectionStatus({ remote }: { remote: PhoneRemote }) {
           status === "connected" && "bg-primary",
           (status === "connecting" ||
             status === "waiting" ||
+            status === "securing" ||
+            status === "needsPin" ||
+            status === "pairing" ||
             status === "checking") &&
             "animate-pulse bg-muted-foreground",
           (status === "replaced" ||
@@ -34,6 +41,12 @@ export function ConnectionStatus({ remote }: { remote: PhoneRemote }) {
       >
         {remoteStatusText[status]}
       </span>
+      {status === "connected" ? (
+        <LockKeyhole
+          aria-label="End-to-end encrypted"
+          className="size-3 shrink-0 text-muted-foreground"
+        />
+      ) : null}
     </div>
   )
 }

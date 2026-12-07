@@ -21,14 +21,6 @@ describe("parseEnvelope", () => {
     });
   });
 
-  it("keeps the phone an envelope names", () => {
-    expect(parseEnvelope({ t: "close", stream: 3, phone: 7 })).toEqual({
-      t: "close",
-      stream: 3,
-      phone: 7,
-    });
-  });
-
   it("refuses anything else", () => {
     expect(parseEnvelope(null)).toBeNull();
     expect(parseEnvelope({ type: "peer", present: true })).toBeNull();

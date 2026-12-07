@@ -1,7 +1,7 @@
 import {
-  connectEndpoint,
-  type EndpointStatus,
-  openStreams,
+  connectSecurePhone,
+  type PairingStore,
+  type StoredPairing,
 } from "@mp-lb/simplcode-remote-protocol";
 import { startRelay } from "@mp-lb/simplcode-remote-relay";
 import { afterEach, describe, expect, it } from "vitest";
@@ -22,6 +22,8 @@ const until = async (check: () => boolean, ms = 3000) => {
   }
 };
 
+const PIN = "123456";
+
 // Tokens are "token-<user>"; anything else is refused.
 const relay = async () => {
   const started = await startRelay({
@@ -33,35 +35,56 @@ const relay = async () => {
   return started;
 };
 
-const bridge = (relayUrl: string, user = "ada") => {
+const memoryPairing = () => {
+  let tries = 0;
+  const secrets = new Map<string, Uint8Array>();
+
+  const store: PairingStore = {
+    pin: () => PIN,
+    tries: () => tries,
+    setTries: (next) => (tries = next),
+    secretOf: (device) => secrets.get(device) ?? null,
+    addPhone: ({ device, secret }) => secrets.set(device, secret),
+  };
+
+  return { store, secrets };
+};
+
+const bridge = (relayUrl: string, user = "ada", pairing = memoryPairing()) => {
   const started = startBridge({
     relayUrl,
     token: async () => `token-${user}`,
     adapter: echoAdapter,
+    pairing: pairing.store,
   });
 
   cleanups.push(() => started.stop());
-  return started;
+  return { ...started, pairing };
 };
 
+// A phone that pairs with the PIN whenever it's asked for it.
 const phone = (relayUrl: string, token = "token-ada") => {
-  let status: EndpointStatus = "connecting";
-  const streams = openStreams((envelope) => endpoint.send(envelope));
+  let stored: StoredPairing | null = null;
 
-  const endpoint = connectEndpoint({
+  const device = connectSecurePhone({
     relayUrl,
-    role: "phone",
     token: async () => token,
-    onEnvelope: (envelope) => streams.receive(envelope),
-    onStatus: (next) => {
-      status = next;
-      if (next !== "connected") streams.dropAll("Lost the computer");
+    pairing: { read: () => stored, write: (next) => (stored = next) },
+    deviceName: "Test phone",
+    onChange: () => {
+      const security = device?.security();
+      if (security?.step === "needsPin" && security.problem === null)
+        device.pair(PIN);
     },
   });
 
-  cleanups.push(() => endpoint.close());
+  cleanups.push(() => device.close());
 
-  return { streams, status: () => status, endpoint };
+  return {
+    ...device,
+    secure: () => device.security().step === "secure",
+    paired: () => stored,
+  };
 };
 
 const echo = (device: ReturnType<typeof phone>, path: string) => {
@@ -76,14 +99,13 @@ const echo = (device: ReturnType<typeof phone>, path: string) => {
 };
 
 describe("remote control through the relay", () => {
-  it("passes each phone's streams through the bridge and back", async () => {
+  it("pairs each phone, and passes their streams through encrypted", async () => {
     const { url } = await relay();
-    bridge(url);
+    const computer = bridge(url);
     const first = phone(url);
     const second = phone(url);
-    await until(
-      () => first.status() === "connected" && second.status() === "connected",
-    );
+    await until(() => first.secure() && second.secure());
+    expect(computer.pairing.secrets.size).toBe(2);
 
     // Both phones use stream 1; the bridge keeps them apart.
     const a = echo(first, "/sessions");
@@ -102,7 +124,7 @@ describe("remote control through the relay", () => {
     await until(() => device.status() === "waiting");
 
     const computer = bridge(url);
-    await until(() => device.status() === "connected");
+    await until(() => device.secure());
     let closed: string | undefined;
     device.streams.open("/app", {
       onMessage: () => {},
@@ -111,7 +133,25 @@ describe("remote control through the relay", () => {
 
     computer.stop();
     await until(() => device.status() === "waiting");
-    expect(closed).toBe("Lost the computer");
+    expect(closed).toBe("Not connected securely");
+  });
+
+  it("asks a removed phone to pair again", async () => {
+    const { url } = await relay();
+    const computer = bridge(url);
+    const device = phone(url);
+    await until(() => device.secure());
+
+    const paired = device.paired()!;
+    computer.pairing.secrets.delete(paired.device);
+    computer.revoke(paired.device);
+    await until(() => device.security().step === "needsPin");
+    expect(device.security()).toEqual({
+      step: "needsPin",
+      problem: "unknownPhone",
+    });
+
+    expect(device.paired()).toBeNull();
   });
 
   it("doesn't connect different people", async () => {

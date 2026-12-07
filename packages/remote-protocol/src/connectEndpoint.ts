@@ -1,8 +1,11 @@
-import type { Envelope, PhoneEnvelope } from "./Envelope.ts";
-import { parseEnvelope } from "./parseEnvelope.ts";
 import { RELAY_CONNECT_PATH, relayCloseCodes } from "./relayCloseCodes.ts";
 import type { RelayControl } from "./RelayControl.ts";
 import type { RemoteRole } from "./RemoteRole.ts";
+import {
+  type PhoneMessage,
+  parseSecureMessage,
+  type SecureMessage,
+} from "./secure/SecureMessage.ts";
 
 /**
  * Where an end is: reaching the relay, connected but waiting for the other
@@ -18,14 +21,9 @@ export type EndpointStatus =
   | "closed";
 
 export interface RemoteEndpoint<Sent> {
-  /** Sends an envelope to the other side; dropped unless `connected`. */
-  readonly send: (envelope: Sent) => void;
+  /** Sends a message to the other side; dropped unless `connected`. */
+  readonly send: (message: Sent) => void;
   readonly status: () => EndpointStatus;
-  /**
-   * True once `connected`, at once if it is already; false if that takes
-   * longer than `timeoutMs`, or the connection ends for good.
-   */
-  readonly whenConnected: (timeoutMs: number) => Promise<boolean>;
   /** Disconnects for good. */
   readonly close: () => void;
 }
@@ -39,20 +37,20 @@ const finalByCode: Record<number, EndpointStatus> = {
  * One end, connected to the relay as `role` and signed in with `token()`
  * (asked again on every connection, so it can refresh). It reconnects
  * after drops, waiting longer each time up to `maxRetryMs`. The bridge's
- * envelopes name their phone; a phone's don't.
+ * messages name their phone; a phone's don't.
  */
 export const connectEndpoint = <R extends RemoteRole>(input: {
   readonly relayUrl: string;
   readonly role: R;
   readonly token: () => Promise<string>;
-  readonly onEnvelope: (
-    envelope: R extends "bridge" ? PhoneEnvelope : Envelope,
+  readonly onMessage: (
+    message: R extends "bridge" ? PhoneMessage : SecureMessage,
   ) => void;
   /** The bridge only: a phone went. */
   readonly onPhoneLeft?: (phone: number) => void;
   readonly onStatus?: (status: EndpointStatus) => void;
   readonly maxRetryMs?: number;
-}): RemoteEndpoint<R extends "bridge" ? PhoneEnvelope : Envelope> => {
+}): RemoteEndpoint<R extends "bridge" ? PhoneMessage : SecureMessage> => {
   const maxRetryMs = input.maxRetryMs ?? 10_000;
   const url = new URL(RELAY_CONNECT_PATH, input.relayUrl);
   url.searchParams.set("role", input.role);
@@ -60,7 +58,6 @@ export const connectEndpoint = <R extends RemoteRole>(input: {
   let socket: WebSocket | null = null;
   let retryMs = 250;
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
-  const waiters = new Set<() => void>();
 
   const ended = () =>
     status === "closed" || status === "replaced" || status === "unauthorized";
@@ -69,7 +66,6 @@ export const connectEndpoint = <R extends RemoteRole>(input: {
     if (status === next || ended()) return;
     status = next;
     input.onStatus?.(next);
-    for (const waiter of waiters) waiter();
   };
 
   const retry = () => {
@@ -94,10 +90,10 @@ export const connectEndpoint = <R extends RemoteRole>(input: {
     if (control.type === "left" && typeof control.phone === "number")
       return input.onPhoneLeft?.(control.phone);
 
-    const envelope = parseEnvelope(value);
-    if (envelope)
-      input.onEnvelope(
-        envelope as R extends "bridge" ? PhoneEnvelope : Envelope,
+    const message = parseSecureMessage(value);
+    if (message)
+      input.onMessage(
+        message as R extends "bridge" ? PhoneMessage : SecureMessage,
       );
   };
 
@@ -136,29 +132,12 @@ export const connectEndpoint = <R extends RemoteRole>(input: {
   connect();
 
   return {
-    send: (envelope) => {
+    send: (message) => {
       if (status !== "connected" || socket?.readyState !== WebSocket.OPEN)
         return;
-      socket.send(JSON.stringify(envelope));
+      socket.send(JSON.stringify(message));
     },
     status: () => status,
-    whenConnected: (timeoutMs) =>
-      new Promise((resolve) => {
-        const settle = (connected: boolean) => {
-          clearTimeout(timer);
-          waiters.delete(check);
-          resolve(connected);
-        };
-
-        const check = () => {
-          if (status === "connected") settle(true);
-          else if (ended()) settle(false);
-        };
-
-        const timer = setTimeout(() => settle(false), timeoutMs);
-        waiters.add(check);
-        check();
-      }),
     close: () => {
       setStatus("closed");
       if (retryTimer) clearTimeout(retryTimer);

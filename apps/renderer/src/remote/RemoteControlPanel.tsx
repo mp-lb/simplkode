@@ -3,13 +3,16 @@ import { Switch } from "@/components/ui/switch"
 import { AccountFooter } from "../account/AccountFooter"
 import { AccountSignIn } from "../account/AccountSignIn"
 import { getDesktop } from "../getDesktop"
+import { EncryptedNote } from "./EncryptedNote"
+import { RemotePairing } from "./RemotePairing"
 import { RemoteQrCode } from "./RemoteQrCode"
 import { RemoteStatusDot } from "./RemoteStatusDot"
 import { remoteStatusText } from "./remoteStatusText"
 
 /**
  * Remote control's popover: sign in to MAP Lab, turn it on, then open the
- * phone page (scan the code) and sign in there with the same account.
+ * phone page (scan the code), sign in there with the same account, and
+ * enter the PIN once. Everything after is end-to-end encrypted.
  */
 export function RemoteControlPanel({
   account,
@@ -51,13 +54,15 @@ export function RemoteControlPanel({
         <RemoteStatusDot status={remote.status} />
         {remoteStatusText[remote.status]}
       </p>
+      <EncryptedNote />
       {remote.enabled ? (
         <>
           <p className="text-muted-foreground">
-            Open this on your phone and sign in with the same account. It stays
-            signed in, so next time just open it.
+            Open this on your phone, sign in with the same account, and enter
+            the PIN once. Next time, just open it.
           </p>
           <RemoteQrCode state={remote} />
+          <RemotePairing state={remote} />
         </>
       ) : (
         <p className="text-muted-foreground">

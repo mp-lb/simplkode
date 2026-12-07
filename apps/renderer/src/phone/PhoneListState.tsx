@@ -20,6 +20,7 @@ export function PhoneListState({ remote }: { remote: PhoneRemote }) {
     !error &&
     (status === "connecting" ||
       status === "waiting" ||
+      status === "securing" ||
       status === "checking" ||
       status === "connected")
 

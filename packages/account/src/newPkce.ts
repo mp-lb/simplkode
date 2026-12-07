@@ -1,4 +1,3 @@
-// eslint-disable-next-line import/extensions -- noble only exports its modules with the .js path
 import { sha256 } from "@noble/hashes/sha2.js";
 import { toBase64Url } from "./base64url.ts";
 

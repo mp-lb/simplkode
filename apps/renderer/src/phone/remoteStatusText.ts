@@ -4,6 +4,9 @@ import type { PhoneStatus } from "./PhoneStatus"
 export const remoteStatusText: Record<PhoneStatus, string> = {
   connecting: "Connecting to the relay…",
   waiting: "Waiting for your computer. Turn on remote control in Simplcode.",
+  securing: "Encrypting the connection…",
+  needsPin: "Enter the PIN from Remote control on your computer.",
+  pairing: "Pairing with your computer…",
   checking: "Checking Simplcode on your computer…",
   connected: "Connected",
   updateComputer:

@@ -1,3 +1,4 @@
+import { LockKeyhole } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Popover,
@@ -12,8 +13,9 @@ import { useRemoteState } from "./useRemoteState"
 
 /**
  * After a divider, the toolbar's remote control: a labelled button with
- * its status, opening a popover to sign in, turn it on, and get the phone
- * page. Only in the desktop app.
+ * its status and a lock (it's end-to-end encrypted), opening a popover to
+ * sign in, turn it on, get the phone page and pair phones. Only in the
+ * desktop app.
  */
 export function RemoteControlButton() {
   const account = useAccountState()
@@ -37,6 +39,7 @@ export function RemoteControlButton() {
             status={account.user && remote.enabled ? remote.status : "off"}
           />
           Remote control
+          <LockKeyhole aria-label="End-to-end encrypted" />
         </PopoverTrigger>
         <PopoverContent align="start" className="w-80">
           <RemoteControlPanel account={account} remote={remote} />

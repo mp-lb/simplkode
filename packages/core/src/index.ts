@@ -5,4 +5,4 @@
 export { BuildInfo, type DevBuildInfo } from "./BuildInfo";
 export { exchangeBootstrapToken } from "./exchangeBootstrapToken";
 export type { AccountBridge, AccountState } from "./AccountState";
-export type { RemoteBridge, RemoteState } from "./RemoteState";
+export type { PairedPhone, RemoteBridge, RemoteState } from "./RemoteState";

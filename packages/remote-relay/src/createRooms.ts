@@ -1,5 +1,5 @@
 import {
-  parseEnvelope,
+  parseSecureMessage,
   type RelayControl,
   relayCloseCodes,
 } from "@mp-lb/simplcode-remote-protocol";
@@ -42,8 +42,9 @@ const control = (socket: WebSocket | null | undefined, message: RelayControl) =>
 
 /**
  * Who's connected, by account: each person's bridge and phones, and the
- * routing between them. A phone's envelopes go to the bridge tagged with
- * the phone; the bridge's go to the phone they name, untagged.
+ * routing between them. A phone's messages go to the bridge tagged with
+ * the phone; the bridge's go to the phone they name, untagged. They're
+ * encrypted end to end: the relay reads only their kind and the phone.
  */
 export const createRooms = (limits: {
   readonly phonesPerUser: number;
@@ -81,9 +82,9 @@ export const createRooms = (limits: {
       }
 
       socket.on("message", (data) => {
-        const envelope = parseEnvelope(safeJson(data.toString()));
-        if (!envelope || !("phone" in envelope)) return;
-        const { phone, ...rest } = envelope;
+        const message = parseSecureMessage(safeJson(data.toString()));
+        if (!message || !("phone" in message)) return;
+        const { phone, ...rest } = message;
         send(room.phones.get(phone), rest);
       });
 
@@ -114,9 +115,9 @@ export const createRooms = (limits: {
         control(room.bridge, { type: "peer", present: true });
 
       socket.on("message", (data) => {
-        const envelope = parseEnvelope(safeJson(data.toString()));
-        if (envelope && !("phone" in envelope))
-          send(room.bridge, { ...envelope, phone: id });
+        const message = parseSecureMessage(safeJson(data.toString()));
+        if (message && !("phone" in message))
+          send(room.bridge, { ...message, phone: id });
       });
 
       socket.on("close", () => {

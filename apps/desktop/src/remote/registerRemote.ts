@@ -5,14 +5,16 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import QRCode from "qrcode";
 import { sendToWindows } from "../sendToWindows";
+import { openPairingFile } from "./pairingFile";
 import { remoteChannels } from "./remoteChannels";
 
 /**
  * Remote control inside the desktop app: remembers whether it's on
- * (remote/remote.json beside the app's settings), and runs the bridge
- * while it's on and the account is signed in. The bridge signs in to the
- * relay with the account, and reaches the app's own server with the app's
- * sign-in.
+ * (remote/remote.json beside the app's settings) and its pairing
+ * (remote/pairing.json, encrypted), and runs the bridge while it's on and
+ * the account is signed in. The bridge signs in to the relay with the
+ * account, talks to paired phones end-to-end encrypted, and reaches the
+ * app's own server with the app's sign-in.
  */
 export const registerRemote = async (input: {
   readonly server: {
@@ -27,8 +29,14 @@ export const registerRemote = async (input: {
   readonly relayUrl: string;
   readonly webUrl: string;
 }) => {
-  const file = join(app.getPath("userData"), "remote", "remote.json");
+  const folder = join(app.getPath("userData"), "remote");
+  const file = join(folder, "remote.json");
   let enabled = (await readEnabled(file)) ?? false;
+
+  const pairing = await openPairingFile(join(folder, "pairing.json"), () =>
+    announce(),
+  );
+
   let bridge: ReturnType<typeof startBridge> | null = null;
   let status: RemoteState["status"] = "off";
   const qrSvg = await QRCode.toString(input.webUrl, { type: "svg", margin: 1 });
@@ -38,6 +46,9 @@ export const registerRemote = async (input: {
     status,
     webUrl: input.webUrl,
     qrSvg,
+    pin: pairing.pin(),
+    pinLocked: pairing.locked(),
+    phones: pairing.phones(),
   });
 
   const announce = () => sendToWindows(remoteChannels.state, state());
@@ -59,6 +70,7 @@ export const registerRemote = async (input: {
           bearerToken: () => input.server.bearerToken,
           appVersion: app.getVersion(),
         }),
+        pairing: pairing.store,
         onStatus: (next) => {
           status = next;
           announce();
@@ -80,6 +92,12 @@ export const registerRemote = async (input: {
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, `${JSON.stringify({ enabled }, null, 2)}\n`);
     sync();
+  });
+
+  ipcMain.handle(remoteChannels.newPin, () => pairing.newPin());
+  ipcMain.handle(remoteChannels.removePhone, (_event, id: string) => {
+    pairing.removePhone(id);
+    bridge?.revoke(id);
   });
 
   app.on("before-quit", () => bridge?.stop());

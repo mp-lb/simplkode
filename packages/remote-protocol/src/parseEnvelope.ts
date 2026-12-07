@@ -1,4 +1,4 @@
-import type { Envelope, PhoneEnvelope } from "./Envelope.ts";
+import type { Envelope } from "./Envelope.ts";
 
 const isCount = (value: unknown): value is number =>
   typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
@@ -24,19 +24,8 @@ const envelopeOf = (record: Record<string, unknown>): Envelope | null => {
   }
 };
 
-/**
- * The envelope in a message, or null if it isn't one; with its `phone` if
- * it names one (only messages between the relay and the bridge do).
- */
-export const parseEnvelope = (
-  value: unknown,
-): Envelope | PhoneEnvelope | null => {
-  if (typeof value !== "object" || value === null) return null;
-  const record = value as Record<string, unknown>;
-  const envelope = envelopeOf(record);
-  if (!envelope) return null;
-
-  return isCount(record.phone)
-    ? { ...envelope, phone: record.phone }
-    : envelope;
-};
+/** The envelope in a value, or null if it isn't one. */
+export const parseEnvelope = (value: unknown): Envelope | null =>
+  typeof value === "object" && value !== null
+    ? envelopeOf(value as Record<string, unknown>)
+    : null;

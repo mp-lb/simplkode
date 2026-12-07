@@ -1,7 +1,22 @@
 export { connectEndpoint, type EndpointStatus } from "./connectEndpoint.ts";
-export type { Envelope, PhoneEnvelope } from "./Envelope.ts";
+export { connectSecurePhone, type SecurePhone } from "./connectSecurePhone.ts";
+export type { Envelope } from "./Envelope.ts";
 export { openStreams } from "./openStreams.ts";
 export { parseEnvelope } from "./parseEnvelope.ts";
 export { RELAY_CONNECT_PATH, relayCloseCodes } from "./relayCloseCodes.ts";
 export type { RelayControl } from "./RelayControl.ts";
 export { remoteWebSocketConstructor } from "./RemoteWebSocket.ts";
+export { computerSecurity } from "./secure/computerSecurity.ts";
+export { isPin } from "./secure/cpace.ts";
+export { MAX_PIN_TRIES, type PairingStore } from "./secure/PairingStore.ts";
+export {
+  type PhoneSecurityState,
+  phoneSecurity,
+  type StoredPairing,
+} from "./secure/phoneSecurity.ts";
+export {
+  type PhoneMessage,
+  parseSecureMessage,
+  type RefuseReason,
+  type SecureMessage,
+} from "./secure/SecureMessage.ts";

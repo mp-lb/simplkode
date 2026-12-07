@@ -1,7 +1,6 @@
 import {
-  connectEndpoint,
-  type Envelope,
-  openStreams,
+  connectSecurePhone,
+  type RefuseReason,
 } from "@mp-lb/simplcode-remote-protocol"
 import {
   apiCompatibility,
@@ -12,16 +11,21 @@ import * as Schema from "effect/Schema"
 import type { SessionsConnection } from "../server/SessionsConnection"
 import { callTracker } from "./callTracker"
 import { connectRemoteSessions } from "./connectRemoteSessions"
+import { deviceName } from "./deviceName"
 import { phoneAccessToken } from "./phoneAccessToken"
 import { phoneRelayUrl } from "./phoneRelayUrl"
 import type { PhoneRemote, RemoteLogEntry } from "./PhoneRemote"
 import type { PhoneStatus } from "./PhoneStatus"
+import { storedPairing } from "./storedPairing"
 
 const keptEntries = 200
 
 // How long a client's socket waits for the computer before failing, so the
 // client retries (Effect's sockets give up on opening after ten seconds).
 const waitForComputerMs = 8_000
+
+// A computer that doesn't answer `start` in this long predates encryption.
+const securingTimeoutMs = 10_000
 
 // Computers from before the descriptor speak the first version.
 const versionBeforeDescriptor = 1
@@ -31,18 +35,22 @@ const readDescriptor = Schema.decodeUnknownOption(
 )
 
 /**
- * Connects the phone to the relay, signed in to MAP Lab, which joins it
- * with the computer on the same account. Each time the computer is there,
- * it first checks the computer's version, and only lets the clients in if
- * they can talk. Streams to the bridge end whenever the computer goes away;
- * the clients open them again once it's back. Keeps a log of what
- * happened, for Connection details.
+ * Connects the phone to its computer: through the relay, signed in to
+ * MAP Lab, and end-to-end encrypted (paired with the PIN, the first time).
+ * Each time the connection is secure, it checks the computer's version,
+ * and only lets the clients in if they can talk. Keeps a log of what
+ * happened, and times the clients' calls, for Connection details.
  */
 export function connectPhone(): PhoneRemote {
   const listeners = new Set<() => void>()
   const relayUrl = phoneRelayUrl()
   const paths = new Map<number, string>()
   let status: PhoneStatus = "connecting"
+  // The computer's verdict on its version, while the connection is secure.
+  let version: "checking" | "connected" | "updateComputer" | "updatePhone" =
+    "checking"
+  let securingTimer: ReturnType<typeof setTimeout> | null = null
+  let securingTimedOut = false
   let log: ReadonlyArray<RemoteLogEntry> = []
   let connection: Promise<SessionsConnection> | null = null
 
@@ -54,39 +62,88 @@ export function connectPhone(): PhoneRemote {
     changed()
   }
 
-  const setStatus = (next: PhoneStatus) => {
-    if (status === next) return
-    status = next
-    record(`Status: ${next}`)
-  }
+  const phone = connectSecurePhone({
+    relayUrl,
+    token: phoneAccessToken,
+    pairing: storedPairing,
+    deviceName: deviceName(navigator.userAgent),
+    onChange: () => update(),
+    // Logs the streams opening and closing, both ways, and times the calls
+    // on them. These are the envelopes inside the encryption.
+    onEnvelope: (envelope, from) => {
+      if (envelope.t === "open") {
+        paths.set(envelope.stream, envelope.path)
+        record(`Opened ${envelope.path}`)
+      } else if (envelope.t === "data") {
+        if (from === "phone")
+          calls.sent(
+            envelope.stream,
+            paths.get(envelope.stream) ?? "?",
+            envelope.data
+          )
+        else calls.received(envelope.stream, envelope.data)
+      } else if (paths.has(envelope.stream)) {
+        const path = paths.get(envelope.stream)
+        paths.delete(envelope.stream)
+        calls.ended(envelope.stream)
+        const reason = envelope.reason ? `: ${envelope.reason}` : ""
+        record(`Closed ${path} (by the ${from}${reason})`)
+      }
+    },
+  })
 
-  // Logs the streams opening and closing, both ways, and times the calls
-  // on them.
-  const noteStream = (envelope: Envelope, from: "phone" | "computer") => {
-    if (envelope.t === "open") {
-      paths.set(envelope.stream, envelope.path)
-      record(`Opened ${envelope.path}`)
-    } else if (envelope.t === "data") {
-      if (from === "phone")
-        calls.sent(
-          envelope.stream,
-          paths.get(envelope.stream) ?? "?",
-          envelope.data
-        )
-      else calls.received(envelope.stream, envelope.data)
-    } else if (paths.has(envelope.stream)) {
-      const path = paths.get(envelope.stream)
-      paths.delete(envelope.stream)
-      calls.ended(envelope.stream)
-      const reason = envelope.reason ? `: ${envelope.reason}` : ""
-      record(`Closed ${path} (by the ${from}${reason})`)
+  const next = (): PhoneStatus => {
+    const relay = phone.status()
+    if (relay !== "connected") return relay
+    const security = phone.security()
+
+    switch (security.step) {
+      case "needsPin":
+        return "needsPin"
+      case "pairing":
+        return "pairing"
+      case "secure":
+        return version
+      default:
+        return securingTimedOut ? "updateComputer" : "securing"
     }
   }
 
-  const streams = openStreams((envelope) => {
-    noteStream(envelope, "phone")
-    endpoint.send(envelope)
-  })
+  // Works out the status after any change, and acts on entering a new one.
+  const update = () => {
+    const previous = status
+    status = next()
+
+    if (status === "securing" && !securingTimer)
+      securingTimer = setTimeout(() => {
+        securingTimedOut = true
+        record(
+          "The computer didn't answer: Simplcode there predates encryption"
+        )
+
+        update()
+      }, securingTimeoutMs)
+    else if (status !== "securing" && status !== "updateComputer")
+      clearSecuringTimer()
+
+    if (status !== previous) {
+      record(`Status: ${status}`)
+      if (previous !== "checking" && status === "checking") checkComputer()
+    }
+
+    if (phone.security().step !== "secure") {
+      paths.clear()
+      version = "checking"
+    }
+
+    changed()
+  }
+
+  const clearSecuringTimer = () => {
+    if (securingTimer) clearTimeout(securingTimer)
+    securingTimer = null
+    securingTimedOut = false
+  }
 
   // Reads the computer's descriptor: one message, then the stream closes.
   // A computer from before descriptors just closes it.
@@ -94,7 +151,7 @@ export function connectPhone(): PhoneRemote {
     let answered = false
     const asked = Date.now()
 
-    streams.open(SERVER_DESCRIPTOR_PATH, {
+    phone.streams.open(SERVER_DESCRIPTOR_PATH, {
       onMessage: (data) => {
         const descriptor = readDescriptor(data)
         if (descriptor._tag === "None") return
@@ -105,7 +162,7 @@ export function connectPhone(): PhoneRemote {
         decide(apiVersion)
       },
       onClose: () => {
-        if (answered || endpoint.status() !== "connected") return
+        if (answered || phone.security().step !== "secure") return
         record("Computer runs Simplcode from before version checks")
         decide(versionBeforeDescriptor)
       },
@@ -115,35 +172,15 @@ export function connectPhone(): PhoneRemote {
   const decide = (apiVersion: number) => {
     const compatibility = apiCompatibility(apiVersion)
 
-    setStatus(
+    version =
       compatibility === "compatible"
         ? "connected"
         : compatibility === "updateServer"
           ? "updateComputer"
           : "updatePhone"
-    )
+
+    update()
   }
-
-  const endpoint = connectEndpoint({
-    relayUrl,
-    role: "phone",
-    token: phoneAccessToken,
-    onEnvelope: (envelope) => {
-      noteStream(envelope, "computer")
-      streams.receive(envelope)
-    },
-    onStatus: (next) => {
-      if (next !== "connected") {
-        paths.clear()
-        streams.dropAll("Lost the connection")
-        setStatus(next)
-        return
-      }
-
-      setStatus("checking")
-      checkComputer()
-    },
-  })
 
   // True once the clients may talk to the computer; false after `timeoutMs`.
   const whenUsable = (timeoutMs: number) =>
@@ -168,6 +205,11 @@ export function connectPhone(): PhoneRemote {
   return {
     relayUrl,
     status: () => status,
+    pinProblem: (): RefuseReason | null => {
+      const security = phone.security()
+      return security.step === "needsPin" ? security.problem : null
+    },
+    pair: phone.pair,
     log: () => log,
     calls: calls.calls,
     onChange: (listener) => {
@@ -176,9 +218,9 @@ export function connectPhone(): PhoneRemote {
       return () => listeners.delete(listener)
     },
     connect: () =>
-      (connection ??= connectRemoteSessions(streams, () =>
+      (connection ??= connectRemoteSessions(phone.streams, () =>
         whenUsable(waitForComputerMs)
       )),
-    close: endpoint.close,
+    close: phone.close,
   }
 }
