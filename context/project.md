@@ -1,6 +1,6 @@
 ## Project
 
-Simplcode 🎼 is a coding agent orchestrator, shipped as an Electron desktop app. It is a pnpm workspace: applications live in `apps/`, shared packages in `packages/`, and shared tooling config in `etc/`.
+Simplcode 👾 is a coding agent orchestrator, shipped as an Electron desktop app. It is a pnpm workspace: applications live in `apps/`, shared packages in `packages/`, and shared tooling config in `etc/`.
 
 - `apps/desktop` (`@mp-lb/simplcode-desktop`): Electron main process and sandboxed preload. Orchestration and anything needing Node or the OS runs here. Its build bundles `apps/renderer` into `dist/renderer`.
 - `apps/renderer` (`@mp-lb/simplcode-renderer`): React + Vite + shadcn UI loaded by the desktop window. It also builds the remote control phone page (`phone.html`, `src/phone`: the same screens over a relay, see [docs/internals/remote-control.md](docs/internals/remote-control.md)); otherwise it is not deployed as a website. It reaches the main process through the `window.simplcode` preload bridge, and the local server only through the sessions interface (`packages/sessions`). `src/sessions` holds the session screens.

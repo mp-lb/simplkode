@@ -14,7 +14,7 @@ Defined by `RepoFileConfig` in `packages/app/src/RepoFileConfig.ts`. Every field
 slug: simplcode
 type: github
 remote: mp-lb/simplcode
-emoji: "🎼"
+emoji: "👾"
 description: The Simplcode desktop app, its server and landing page
 tags:
   - desktop
