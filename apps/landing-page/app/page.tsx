@@ -1,6 +1,9 @@
 import { AnnouncementBar } from "@/components/landing/AnnouncementBar"
 import { AppPreview } from "@/components/landing/preview/AppPreview"
 import { Hero } from "@/components/landing/Hero"
+import { PrivacySection } from "@/components/landing/PrivacySection"
+import { ProvidersSection } from "@/components/landing/ProvidersSection"
+import { RemoteControlSection } from "@/components/landing/RemoteControlSection"
 import { SiteFooter } from "@/components/landing/SiteFooter"
 import { SiteHeader } from "@/components/landing/SiteHeader"
 import { getDesktopDownloads } from "@/lib/downloads/getDesktopDownloads"
@@ -17,6 +20,9 @@ export default async function Page() {
       <main className="flex-1">
         <Hero release={release} />
         <AppPreview />
+        <ProvidersSection />
+        <RemoteControlSection />
+        <PrivacySection />
       </main>
       <SiteFooter />
     </div>

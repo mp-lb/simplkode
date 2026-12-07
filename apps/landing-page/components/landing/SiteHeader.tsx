@@ -6,9 +6,10 @@ import { siteLinks } from "@/lib/siteLinks"
 import { Container } from "./Container"
 
 const navLinks = [
-  { label: "Docs", href: siteLinks.docs },
+  { label: "Providers", href: siteLinks.providers },
+  { label: "Remote control", href: siteLinks.remoteControl },
+  { label: "Privacy", href: siteLinks.privacy },
   { label: "Changelog", href: siteLinks.changelog },
-  { label: "GitHub", href: siteLinks.github },
 ]
 
 export function SiteHeader() {

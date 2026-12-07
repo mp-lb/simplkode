@@ -8,7 +8,7 @@ export function NeedsYouCard({ className }: { className?: string }) {
   return (
     <FloatingCard className={cn("w-[284px]", className)}>
       <CardHeading>
-        codex
+        opencode
         <StatusBadge tone="warning">Needs you</StatusBadge>
       </CardHeading>
       <p className="mt-3 text-[14px] font-medium">Fix flaky e2e tests</p>

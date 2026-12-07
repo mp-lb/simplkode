@@ -14,8 +14,8 @@ export function Hero({
         <h1 className="max-w-[13ch] text-[clamp(3rem,9vw,5.25rem)] leading-[0.95] font-semibold tracking-[-0.045em]">
           Watch every agent do the work.
         </h1>
-        <p className="mt-8 max-w-[38rem] text-lg leading-relaxed text-muted-foreground sm:text-xl">
-          One desktop console for Claude Code, Codex and the rest.{" "}
+        <p className="mt-8 max-w-[44rem] text-lg leading-relaxed text-muted-foreground sm:text-xl">
+          One desktop console for Claude Code, OpenCode and Antigravity.{" "}
           <br className="hidden sm:block" />
           See who is running, who is stuck, and who needs you.
         </p>

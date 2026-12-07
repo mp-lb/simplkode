@@ -1,9 +1,7 @@
 "use client"
 
-import { Button } from "@/components/ui/button"
 import type { DesktopDownload } from "@/lib/downloads/DesktopDownload"
 import { recommendDesktopDownload } from "@/lib/downloads/recommendDesktopDownload"
-import { siteLinks } from "@/lib/siteLinks"
 
 import { SplitDownloadButton } from "./SplitDownloadButton"
 import { useUserAgent } from "./useUserAgent"
@@ -24,21 +22,15 @@ export function HeroDownload({
     : downloads
 
   return (
-    <div id="download" className="flex scroll-mt-8 flex-col gap-4 lg:items-end">
-      <div className="flex flex-wrap gap-4">
-        <SplitDownloadButton
-          downloads={downloads}
-          recommended={recommended}
-          releaseUrl={releaseUrl}
-        />
-        <Button
-          asChild
-          variant="outline"
-          className="h-12 px-7 text-[17px] font-normal"
-        >
-          <a href={siteLinks.docs}>Read the docs</a>
-        </Button>
-      </div>
+    <div
+      id="download"
+      className="flex w-fit scroll-mt-8 flex-col items-center gap-3 lg:justify-self-end"
+    >
+      <SplitDownloadButton
+        downloads={downloads}
+        recommended={recommended}
+        releaseUrl={releaseUrl}
+      />
       <p className="font-mono text-[13px] text-muted-foreground">
         {downloads.length ? (
           <>
