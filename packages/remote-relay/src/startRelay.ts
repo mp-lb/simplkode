@@ -8,6 +8,7 @@ import {
 import { type WebSocket, WebSocketServer } from "ws";
 import { createRooms } from "./createRooms.ts";
 import { rateLimiter } from "./rateLimiter.ts";
+import type { RelayEvent } from "./RelayEvent.ts";
 import { defaultRelayLimits, type RelayLimits } from "./RelayLimits.ts";
 import type { TokenVerifier } from "./TokenVerifier.ts";
 
@@ -22,7 +23,9 @@ export const startRelay = async (input: {
   readonly port?: number;
   readonly host?: string;
   readonly limits?: Partial<RelayLimits>;
+  readonly log?: (event: RelayEvent) => void;
 }) => {
+  const log = input.log ?? (() => {});
   const limits = { ...defaultRelayLimits, ...input.limits };
   const rooms = createRooms(limits);
   const perAddress = new Map<string, number>();
@@ -42,7 +45,11 @@ export const startRelay = async (input: {
   });
 
   // Signs a new connection in, then hands it to its room.
-  const admit = (socket: WebSocket, role: "bridge" | "phone") => {
+  const admit = (
+    socket: WebSocket,
+    role: "bridge" | "phone",
+    onUser: (user: string) => void,
+  ) => {
     const refuse = (reason: string) =>
       socket.close(relayCloseCodes.unauthorized, reason);
 
@@ -67,6 +74,8 @@ export const startRelay = async (input: {
       void input.verifyToken(hello.token).then((user) => {
         if (socket.readyState !== socket.OPEN) return;
         if (!user) return refuse("Sign in again");
+        onUser(user);
+        log({ event: "joined", role, user });
         if (role === "bridge") rooms.joinBridge(user, socket);
         else if (!rooms.joinPhone(user, socket))
           socket.close(4029, "Too many phones");
@@ -93,7 +102,18 @@ export const startRelay = async (input: {
 
     sockets.handleUpgrade(request, stream, head, (socket) => {
       perAddress.set(address, (perAddress.get(address) ?? 0) + 1);
-      const limiter = rateLimiter(limits.messagesPerSecond);
+
+      const limiter = rateLimiter(
+        role === "bridge"
+          ? limits.bridgeMessagesPerSecond
+          : limits.phoneMessagesPerSecond,
+      );
+
+      const opened = Date.now();
+      let user: string | null = null;
+      let messages = 0;
+      let throttled = 0;
+      let paused = false;
       let alive = true;
 
       socket.on("pong", () => {
@@ -106,17 +126,39 @@ export const startRelay = async (input: {
         socket.ping();
       }, 30_000);
 
+      // Too fast: stop reading until the next second, instead of dropping
+      // it (which would end every stream the phones have open).
       socket.on("message", () => {
-        if (!limiter.allow()) socket.close(4008, "Too many messages");
+        messages++;
+        if (limiter.allow() || paused) return;
+        paused = true;
+        throttled++;
+        socket.pause();
+
+        setTimeout(() => {
+          paused = false;
+          socket.resume();
+        }, limiter.waitMs());
       });
 
-      socket.on("close", () => {
+      socket.on("close", (code, reason) => {
+        log({
+          event: "closed",
+          role,
+          user,
+          code,
+          reason: reason.toString(),
+          seconds: Math.round((Date.now() - opened) / 1000),
+          messages,
+          throttled,
+        });
+
         clearInterval(heartbeat);
         perAddress.set(address, (perAddress.get(address) ?? 1) - 1);
         if (perAddress.get(address) === 0) perAddress.delete(address);
       });
 
-      admit(socket, role);
+      admit(socket, role, (signedIn) => (user = signedIn));
     });
   });
 

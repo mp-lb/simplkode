@@ -6,7 +6,7 @@ type StreamOpener = (
     readonly onMessage: (data: string) => void;
     readonly onClose: (reason?: string) => void;
   },
-) => RemoteStream | null;
+) => Promise<RemoteStream | null>;
 
 const event = <T extends object>(type: string, fields: T) =>
   Object.assign(new Event(type), fields);
@@ -26,29 +26,32 @@ export class RemoteWebSocket extends EventTarget {
   readyState = RemoteWebSocket.CONNECTING;
   binaryType = "arraybuffer";
   readonly url: string;
-  readonly #stream: RemoteStream | null;
+  #stream: RemoteStream | null = null;
 
   constructor(url: string, open: StreamOpener) {
     super();
     this.url = url;
-    this.#stream = open(new URL(url).pathname, {
+
+    // Like a real WebSocket, it opens (or fails) after the constructor returns.
+    void open(new URL(url).pathname, {
       onMessage: (data) => {
         if (this.readyState === RemoteWebSocket.OPEN)
           this.dispatchEvent(event("message", { data }));
       },
       onClose: (reason) => this.#closed(1006, reason ?? ""),
-    });
+    }).then((stream) => {
+      if (this.readyState !== RemoteWebSocket.CONNECTING) {
+        stream?.close();
+        return;
+      }
 
-    // Like a real WebSocket, it opens (or fails) after the constructor returns.
-    queueMicrotask(() => {
-      if (this.readyState !== RemoteWebSocket.CONNECTING) return;
-
-      if (!this.#stream) {
+      if (!stream) {
         this.dispatchEvent(new Event("error"));
         this.#closed(1006, "Not connected to the computer");
         return;
       }
 
+      this.#stream = stream;
       this.readyState = RemoteWebSocket.OPEN;
       this.dispatchEvent(new Event("open"));
     });
@@ -82,8 +85,10 @@ export class RemoteWebSocket extends EventTarget {
 
 /**
  * A WebSocket constructor for clients that should reach the computer through
- * the bridge: each socket opens a stream on `streams` while the bridge is
- * connected, and fails (so the client retries) while it isn't.
+ * the bridge: each socket opens a stream on `streams` once `connected()`
+ * says the bridge is there, and fails (so the client retries) if it says
+ * it isn't. Waiting there, rather than failing at once, saves the clients
+ * backing off while the phone is still reaching the relay.
  */
 export const remoteWebSocketConstructor =
   (
@@ -93,9 +98,9 @@ export const remoteWebSocketConstructor =
         handlers: Parameters<StreamOpener>[1],
       ) => RemoteStream;
     },
-    isConnected: () => boolean,
+    connected: () => Promise<boolean>,
   ) =>
   (url: string): WebSocket =>
-    new RemoteWebSocket(url, (path, handlers) =>
-      isConnected() ? streams.open(path, handlers) : null,
+    new RemoteWebSocket(url, async (path, handlers) =>
+      (await connected()) ? streams.open(path, handlers) : null,
     ) as unknown as WebSocket;

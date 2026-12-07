@@ -4,12 +4,14 @@ import { Button } from "@/components/ui/button"
 import { SidebarProvider } from "@/components/ui/sidebar"
 import { KickoffProvider } from "../sessions/kickoff/KickoffProvider"
 import { SessionsDialogs } from "../sessions/SessionsDialogs"
+import { useSessionsData } from "../sessions/data/useSessionsData"
 import { SessionsMain } from "../sessions/SessionsMain"
 import { SessionSidebar } from "../sessions/sidebar/SessionSidebar"
 import { useSessionsScreen } from "../sessions/useSessionsScreen"
 import { BackButton } from "./BackButton"
 import { ConnectionStatus } from "./ConnectionStatus"
 import { PhoneAppBar } from "./PhoneAppBar"
+import { PhoneListState } from "./PhoneListState"
 import { PhoneMenu } from "./PhoneMenu"
 import type { PhoneRemote } from "./PhoneRemote"
 import { usePhoneView } from "./usePhoneView"
@@ -25,6 +27,7 @@ const fullWidth = { "--sidebar-width": "100%" } as CSSProperties
 export function PhoneSessionsScreen({ remote }: { remote: PhoneRemote }) {
   const screen = useSessionsScreen()
   const { view, showChat, showList } = usePhoneView()
+  const { sessions } = useSessionsData()
 
   return (
     <KickoffProvider>
@@ -56,22 +59,26 @@ export function PhoneSessionsScreen({ remote }: { remote: PhoneRemote }) {
                 </>
               }
             />
-            <div className="flex min-h-0 flex-1" style={fullWidth}>
-              <SessionSidebar
-                selectedId={screen.selectedId}
-                selectedDraftId={
-                  screen.selectedId === null ? screen.draft.id : null
-                }
-                onSelect={(id) => {
-                  screen.selectSession(id)
-                  if (id !== null) showChat()
-                }}
-                onSelectDraft={(id) => {
-                  screen.selectDraft(id)
-                  showChat()
-                }}
-              />
-            </div>
+            {sessions === null ? (
+              <PhoneListState remote={remote} />
+            ) : (
+              <div className="flex min-h-0 flex-1" style={fullWidth}>
+                <SessionSidebar
+                  selectedId={screen.selectedId}
+                  selectedDraftId={
+                    screen.selectedId === null ? screen.draft.id : null
+                  }
+                  onSelect={(id) => {
+                    screen.selectSession(id)
+                    if (id !== null) showChat()
+                  }}
+                  onSelectDraft={(id) => {
+                    screen.selectDraft(id)
+                    showChat()
+                  }}
+                />
+              </div>
+            )}
           </>
         ) : screen.selectedId ? (
           // A session's own header has room for back and the status.

@@ -2,9 +2,8 @@
 
 Use Simplcode from a phone or another device, without a VPN, Tailscale or port forwarding. You sign in with your **MAP Lab account** in the desktop app and on the phone, and turn remote control on in the desktop app. A **relay** joins the two over outgoing WebSockets: a **bridge** inside the desktop app, and the **phone page**. The relay matches them by account.
 
-Status: works end to end locally, against development MAP Lab accounts and the relay and phone page `zap up` runs. Not built yet:
+Status: deployed on ArcNet, with the relay at `wss://relay.simplcode.mp-lb.dev` (Cloud Run) and the phone page at `https://remote.simplcode.mp-lb.dev/` (Vercel). Not built yet:
 
-- **Hosting:** the relay at `wss://relay.simplcode.mp-lb.dev` and the phone page at `https://remote.simplcode.mp-lb.dev/`, on ArcNet. Releases already point at those addresses, so remote control in a release doesn't connect until they're deployed.
 - **Files over the relay:** images, attachments and uploads (see [What the phone can't do](#what-the-phone-cant-do)).
 - **Several computers:** one computer per account for now (a newer one replaces the older).
 - **A standalone bridge:** a bridge in the `simplcode` CLI.
@@ -51,7 +50,9 @@ They're in `accountConfigs`. Their redirect URIs are `http://127.0.0.1/callback`
 - **Rooms:** each account has one bridge and any number of phones (up to `phonesPerUser`). A newer bridge replaces the older, which closes with `replaced` (4000) and stops: without that, two computers would take turns forever.
 - **Routing:** a phone's envelopes reach the bridge with a `phone` field the relay adds; the bridge's envelopes name the phone they're for, and the relay strips it. Phones can't name another phone.
 - **Its own messages:** `{"type":"peer","present":…}` tells a phone whether the computer is connected, and the bridge whether any phone is. `{"type":"left","phone":…}` tells the bridge a phone went, so it ends that phone's streams.
-- **Limits:** message size, messages per second per connection, connections per address, phones per account, and a heartbeat that drops dead connections.
+- **Limits:** message size, connections per address, phones per account, and a heartbeat that drops dead connections. Messages per second are limited per connection, more for a bridge, which carries every phone's replies. A connection that goes over is slowed down, not dropped, since dropping a bridge would end every phone's streams.
+- **Waiting too long:** a connection that waits `waitMs` (20 seconds) for the other side, such as a bridge with no phones, is closed with 1001, and reconnects. After a deploy, Cloud Run keeps old connections on the old instance for up to an hour while new ones reach the new instance; this brings both ends back together on the new one.
+- **Logs:** one JSON line when a connection signs in (`joined`) and when it closes (`closed`, with its code, reason, how long it lasted, its messages and how often it was slowed down). On Cloud Run they're in the service's logs.
 - **Running it:** `node src/main.ts --port … --host …`; `MAPLAB_ACCOUNTS=development` verifies development accounts instead of production ones. `GET /health` answers `ok`.
 - **What it can read:** everything, as JSON over TLS. Only the account and the transport protect it; there's no end-to-end encryption.
 
@@ -60,7 +61,7 @@ They're in `accountConfigs`. Their redirect URIs are `http://127.0.0.1/callback`
 - **Envelopes** carry streams (`open`, `data`, `close`). The phone opens a stream to a path. The bridge calls its adapter's `open(path)` and passes messages both ways, keeping each phone's streams apart.
 - **The Simplcode adapter** opens the server's own WebSockets, `/sessions` and `/app`, and nothing else. It signs in like the window does, with a fresh ticket from the bearer token, and holds messages until the socket opens.
 - **The same clients as the window:** `makeSessionsClient` and `makeAppClient` take a `webSocket` constructor. The phone passes `remoteWebSocketConstructor`, a stand-in WebSocket over a stream. So the bridge doesn't understand Simplcode's API, and the phone needs no API of its own.
-- **When the other side goes:** every stream ends, and the clients retry once it's back.
+- **When the other side goes:** every stream ends, and the clients retry once it's back. A client's socket waits up to eight seconds for the computer before failing (`whenConnected`), so clients don't back off while the phone is still reaching the relay.
 
 ## The phone page
 
@@ -70,6 +71,8 @@ The phone page is the renderer itself, built a second time from `apps/renderer/p
 - **Connecting:** `src/phone/main.tsx` connects once, outside React (`connectPhone`). `connectRemoteSessions` makes the window's sessions and app clients over `remoteWebSocketConstructor`, and `SessionsConnectionProvider` shares them as it does in the window.
 - **Relay address:** the hosted relay, or in development the one on the same computer as the page (`VITE_REMOTE_RELAY_PORT`).
 - **Layout:** one pane at a time (`PhoneSessionsScreen`): the chat list, then a chat or a new one in its place. Opening a chat adds a history entry, so the phone's back gesture returns to the list. Subagents open in their parent's place (`SessionWithSubagents`' `stacked`). The session header holds back and the connection status, and leaves the labels to the list.
+- **Until the chat list arrives** it says how far along it is: reaching the relay, waiting for the computer, loading chats, or what failed.
+- **Connection details** (in the list's ⋯ menu, and under the loading state) shows the status, the relay's address and a log of what happened on the link: status changes and streams opening and closing, with reasons. Copy puts the log on the clipboard.
 - **Signing out** is in the list's ⋯ menu.
 
 ### What the phone can't do

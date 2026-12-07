@@ -1,4 +1,7 @@
-/** Counts calls per second: `allow()` is false once there are more than `perSecond`. */
+/**
+ * Counts calls per second: `allow()` is false once there are more than
+ * `perSecond`, and `waitMs()` is how long until the next second starts.
+ */
 export const rateLimiter = (perSecond: number) => {
   let windowStart = Date.now();
   let inWindow = 0;
@@ -14,5 +17,6 @@ export const rateLimiter = (perSecond: number) => {
 
       return ++inWindow <= perSecond;
     },
+    waitMs: () => Math.max(0, windowStart + 1000 - Date.now()),
   };
 };

@@ -1,5 +1,6 @@
 import { relayCloseCodes } from "@mp-lb/simplcode-remote-protocol";
 import { afterEach, describe, expect, it } from "vitest";
+import type { RelayLimits } from "./RelayLimits.ts";
 import { startRelay } from "./startRelay.ts";
 
 const cleanups: Array<() => unknown> = [];
@@ -11,7 +12,7 @@ afterEach(async () => {
 const verifyToken = async (token: string) =>
   token.startsWith("token-") ? token.slice(6) : null;
 
-const relay = async (limits: { phonesPerUser?: number } = {}) => {
+const relay = async (limits: Partial<RelayLimits> = {}) => {
   const started = await startRelay({ verifyToken, limits });
   cleanups.push(() => started.stop());
   return started;
@@ -124,5 +125,34 @@ describe("startRelay", () => {
     const second = connect(url, "phone", "token-ada");
     await until(() => second.ended());
     expect(second.closeCode()).toBe(4029);
+  });
+
+  it("slows down a bridge that sends too fast, instead of dropping it", async () => {
+    const { url } = await relay({ bridgeMessagesPerSecond: 5 });
+    const bridge = connect(url, "bridge", "token-ada");
+    const phone = connect(url, "phone", "token-ada");
+    await until(() => bridge.last()?.present === true);
+    phone.send({ t: "open", stream: 1, path: "/sessions" });
+    await until(() => bridge.last()?.t === "open");
+    const { phone: id } = bridge.last() as { phone: number };
+
+    for (let i = 0; i < 12; i++)
+      bridge.send({ t: "data", stream: 1, data: String(i), phone: id });
+    await until(() => phone.last()?.data === "11");
+    expect(phone.messages.filter((m) => m.t === "data")).toHaveLength(12);
+    expect(bridge.ended()).toBe(false);
+  });
+
+  it("asks a connection that waits too long for the other side to reconnect", async () => {
+    const { url } = await relay({ waitMs: 100 });
+    const bridge = connect(url, "bridge", "token-ada");
+    await until(() => bridge.ended());
+    expect(bridge.closeCode()).toBe(1001);
+
+    const paired = connect(url, "bridge", "token-ada");
+    const phone = connect(url, "phone", "token-ada");
+    await until(() => phone.last()?.present === true);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(paired.ended() || phone.ended()).toBe(false);
   });
 });

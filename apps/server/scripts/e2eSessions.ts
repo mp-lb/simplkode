@@ -933,11 +933,8 @@ const remoteControl = (client: SessionsClient) =>
       ),
       (endpoint) => Effect.sync(() => endpoint.close()),
     );
-    for (let tries = 0; phone.status() !== "connected" && tries < 100; tries++)
-      yield* Effect.sleep("50 millis");
-    const webSocket = remoteWebSocketConstructor(
-      streams,
-      () => phone.status() === "connected",
+    const webSocket = remoteWebSocketConstructor(streams, () =>
+      phone.whenConnected(5000),
     );
     const remoteSessions = yield* makeSessionsClient(
       Effect.succeed("remote:/sessions"),

@@ -15,10 +15,10 @@ import type { SessionsConnection } from "../server/SessionsConnection"
  */
 export async function connectRemoteSessions(
   streams: ReturnType<typeof openStreams>,
-  isConnected: () => boolean
+  connected: () => Promise<boolean>
 ): Promise<SessionsConnection> {
   const scope = Effect.runSync(Scope.make())
-  const webSocket = remoteWebSocketConstructor(streams, isConnected)
+  const webSocket = remoteWebSocketConstructor(streams, connected)
 
   const [client, app] = await Effect.runPromise(
     Effect.all([

@@ -17,6 +17,8 @@ const relay = await startRelay({
   verifyToken: accountTokenVerifier(accountConfigs[accounts]),
   port: Number(values.port ?? process.env.PORT ?? 4790),
   host: values.host ?? process.env.HOST ?? "127.0.0.1",
+  // One JSON line per event, which Cloud Logging reads as structured.
+  log: (event) => console.log(JSON.stringify({ severity: "INFO", ...event })),
 });
 
 console.log(`Remote relay listening on ${relay.url} (${accounts} accounts)`);

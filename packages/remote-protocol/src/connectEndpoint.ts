@@ -21,6 +21,11 @@ export interface RemoteEndpoint<Sent> {
   /** Sends an envelope to the other side; dropped unless `connected`. */
   readonly send: (envelope: Sent) => void;
   readonly status: () => EndpointStatus;
+  /**
+   * True once `connected`, at once if it is already; false if that takes
+   * longer than `timeoutMs`, or the connection ends for good.
+   */
+  readonly whenConnected: (timeoutMs: number) => Promise<boolean>;
   /** Disconnects for good. */
   readonly close: () => void;
 }
@@ -55,6 +60,7 @@ export const connectEndpoint = <R extends RemoteRole>(input: {
   let socket: WebSocket | null = null;
   let retryMs = 250;
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
+  const waiters = new Set<() => void>();
 
   const ended = () =>
     status === "closed" || status === "replaced" || status === "unauthorized";
@@ -63,6 +69,7 @@ export const connectEndpoint = <R extends RemoteRole>(input: {
     if (status === next || ended()) return;
     status = next;
     input.onStatus?.(next);
+    for (const waiter of waiters) waiter();
   };
 
   const retry = () => {
@@ -135,6 +142,23 @@ export const connectEndpoint = <R extends RemoteRole>(input: {
       socket.send(JSON.stringify(envelope));
     },
     status: () => status,
+    whenConnected: (timeoutMs) =>
+      new Promise((resolve) => {
+        const settle = (connected: boolean) => {
+          clearTimeout(timer);
+          waiters.delete(check);
+          resolve(connected);
+        };
+
+        const check = () => {
+          if (status === "connected") settle(true);
+          else if (ended()) settle(false);
+        };
+
+        const timer = setTimeout(() => settle(false), timeoutMs);
+        waiters.add(check);
+        check();
+      }),
     close: () => {
       setStatus("closed");
       if (retryTimer) clearTimeout(retryTimer);
