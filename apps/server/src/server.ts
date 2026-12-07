@@ -36,6 +36,7 @@ import { fixPath } from "./os-jank.ts";
 import { sessionsRoute } from "./sessions/sessionsRoute.ts";
 import { appRoute } from "./app/appRoute.ts";
 import * as AppStores from "./app/AppStores.ts";
+import * as TokenUsageService from "./sessions/usage/TokenUsageService.ts";
 import * as McpHttpServer from "./mcp/McpHttpServer.ts";
 import * as McpSessionRegistry from "./mcp/McpSessionRegistry.ts";
 import * as TextGeneration from "./textGeneration/TextGeneration.ts";
@@ -255,6 +256,8 @@ const layerMakeRoutes = Layer.mergeAll(
 ).pipe(
   // One live set of app stores for /app and /mcp (so agent-created drafts show up live).
   Layer.provide(AppStores.layer),
+  // The token usage ledger, recording turns for as long as the server runs.
+  Layer.provide(TokenUsageService.layer),
   Layer.provide(layerServerSettings),
   Layer.provide(layerCommandReadiness),
   Layer.provide(ServerHttp.layerBrowserApiCors),

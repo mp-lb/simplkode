@@ -112,6 +112,7 @@ Simplicity wins over parity: Simplcode leans on what each harness does natively,
 | `list`          | A live list of every top-level session. Subagent sessions stay out.                                                                                                                                                                                                                                      |
 | `watch`         | A live transcript: a snapshot, then each change. `applyTranscriptEvent` folds them.                                                                                                                                                                                                                      |
 | `watchFeed`     | What the T3-like feed is built from, live, in the engine's own types: the most recent history, plus `earlierPages` older pages; see [t3-port.md](t3-port.md).                                                                                                                                            |
+| `tokenUsage`    | Tokens agents used today and over the last 7 and 30 days (input and output), re-sent as turns finish; see [Token usage](#token-usage).                                                                                                                                                                  |
 | `providers`     | A live list of the providers on this machine, their models, and their machine-wide skills and slash commands.                                                                                                                                                                                          |
 | `commands`      | User-invocable skills and slash commands for one provider, merging machine-wide entries with any discovered inside `folders` (absolute paths or under `~/`).                                                                                                                                           |
 | `prepareUpload` | Prepares an attachment; the client then POSTs its bytes to the returned URL. Prepared uploads are kept across restarts until sent.                                                                                                                                                                       |
@@ -180,6 +181,14 @@ Everything about chats lives in one data folder: `~/Documents/Simplcode` for the
 - Don't sync the data folder with a cloud sync tool while the app runs: a live SQLite file can be corrupted that way.
 
 Sessions report `lastReplyAt`: when the agent last finished a turn (its latest run's end), for clients that track what the user has read. They also report `lastMessagedAt`: when the user last sent a message of their own (not a wake, or an agent's message in the user's role), or null if never. The app sorts its sidebar by when the user last interacted with a chat: `lastMessagedAt`, falling back to `createdAt`.
+
+## Token usage
+
+The server keeps a ledger of the tokens agents use (`apps/server/src/sessions/usage`): one row per provider turn in `token_usage_turns`, with its provider (the harness), model, finish time, input, cached input and output tokens. It follows the engine's event log in the background, recording each turn's `turnTokenUsage` as it's reported, and remembers how far it has read (`token_usage_cursor`), so it carries on after a restart and, the first time, counts the turns already in the log. Deleting a chat leaves its rows, so the totals don't shrink.
+
+Input counts everything sent to the model, cache reads included (usually almost all of it); output counts what it generated, reasoning included. Only the main agent's tokens count for now: Claude's figure for native subagents and compaction can't be trusted yet (see [docs/tech-debt/claude-other-usage.md](../tech-debt/claude-other-usage.md)).
+
+`tokenUsage` boils the ledger down to today (since local midnight) and the last 7 and 30 days. The toolbar shows today's output, and hovering or clicking it opens the three periods (`apps/renderer/src/usage`). The per-provider and per-model rows are kept for later, not shown.
 
 ## Importing
 

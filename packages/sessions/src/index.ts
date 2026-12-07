@@ -49,6 +49,8 @@ export { ToolKind } from "./transcript/ToolKind.ts";
 export { Transcript } from "./transcript/Transcript.ts";
 export { TranscriptEvent } from "./transcript/TranscriptEvent.ts";
 export { UserEntry } from "./transcript/UserEntry.ts";
+export { TokenCounts } from "./usage/TokenCounts.ts";
+export { TokenUsage } from "./usage/TokenUsage.ts";
 export {
   makeSessionsClient,
   type SessionsClient,

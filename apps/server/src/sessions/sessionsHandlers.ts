@@ -18,9 +18,16 @@ import { watchFeed } from "./calls/watchFeed.ts";
 import { watchProviders } from "./calls/watchProviders.ts";
 import { watchSession } from "./calls/watchSession.ts";
 import type { SessionsDeps } from "./SessionsDeps.ts";
+import type { TokenUsageServiceShape } from "./usage/TokenUsageService.ts";
 
-/** The sessions interface's calls, each answered by the engine through `deps`. */
-export const sessionsHandlers = (deps: SessionsDeps) =>
+/**
+ * The sessions interface's calls, each answered by the engine through
+ * `deps`, and token usage by its ledger.
+ */
+export const sessionsHandlers = (
+  deps: SessionsDeps,
+  tokenUsage: TokenUsageServiceShape,
+) =>
   SessionsRpcs.of({
     start: (input) => startSession(deps, input),
     import: (input) => importSession(deps, input),
@@ -35,6 +42,7 @@ export const sessionsHandlers = (deps: SessionsDeps) =>
     list: () => listSessions(deps),
     watch: (input) => watchSession(deps, input),
     watchFeed: (input) => watchFeed(deps, input),
+    tokenUsage: () => tokenUsage.watch,
     providers: () => watchProviders(deps),
     commands: (input) => providerCommands(deps, input),
     prepareUpload: (input) => prepareUpload(deps, input),

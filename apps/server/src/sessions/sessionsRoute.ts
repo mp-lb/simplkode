@@ -7,6 +7,7 @@ import { rpcServerOptions, rpcSocket } from "../rpcSocket.ts";
 import { makeEngine } from "./engine/makeEngine.ts";
 import { makeUploads } from "./makeUploads.ts";
 import { sessionsHandlers } from "./sessionsHandlers.ts";
+import { TokenUsageService } from "./usage/TokenUsageService.ts";
 
 /**
  * `GET /sessions`: the sessions interface over a WebSocket. Clients sign in
@@ -16,8 +17,9 @@ export const sessionsRoute = Layer.unwrap(
   Effect.gen(function* () {
     const engine = yield* makeEngine;
     const uploads = yield* makeUploads;
+    const tokenUsage = yield* TokenUsageService;
     const handlers = SessionsRpcs.toLayer(
-      Effect.succeed(sessionsHandlers({ engine, uploads })),
+      Effect.succeed(sessionsHandlers({ engine, uploads }, tokenUsage)),
     );
 
     return HttpRouter.add(

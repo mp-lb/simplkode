@@ -25,6 +25,7 @@ import { SettingsDialog } from "../settings/SettingsDialog"
 import { ToolbarOverflowMenu } from "./ToolbarOverflowMenu"
 import { UpdateReadyButton } from "./UpdateReadyButton"
 import { UpdatesDialog } from "./UpdatesDialog"
+import { TokenUsageButton } from "../usage/TokenUsageButton"
 import { SetupWizardDialog } from "../wizard/SetupWizardDialog"
 
 /**
@@ -79,6 +80,7 @@ export function Toolbar() {
       <ToolbarOverflowMenu />
       <AgentStats />
       <MachineStats />
+      <TokenUsageButton />
       <RemoteControlButton />
       <UpdatesDialog />
       <CommandPalette />

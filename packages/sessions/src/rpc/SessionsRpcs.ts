@@ -19,6 +19,7 @@ import { SessionId } from "../session/SessionId.ts";
 import { SessionTitle } from "../session/SessionTitle.ts";
 import { QueuedPromptId } from "../transcript/QueuedPromptId.ts";
 import { TranscriptEvent } from "../transcript/TranscriptEvent.ts";
+import { TokenUsage } from "../usage/TokenUsage.ts";
 import { SessionError } from "./SessionError.ts";
 
 /**
@@ -154,6 +155,14 @@ export const SessionsRpcs = RpcGroup.make(
     },
     success: FeedEvent,
     error: SessionError,
+    stream: true,
+  }),
+  /**
+   * Tokens agents used today and over the last 7 and 30 days, re-sent as
+   * turns finish (and as the day turns over).
+   */
+  Rpc.make("tokenUsage", {
+    success: TokenUsage,
     stream: true,
   }),
   /** The providers on this machine and their models, re-sent when they change. */
