@@ -113,6 +113,9 @@ importers:
       '@mp-lb/simplcode-remote-protocol':
         specifier: workspace:*
         version: link:../../packages/remote-protocol
+      effect:
+        specifier: 4.1.5
+        version: 4.1.5(patch_hash=14a7acd734809d8dddbf2c19c4ec01fdd2ffae60a612de42b5ed29860216052a)
       electron-updater:
         specifier: 6.8.11
         version: 6.8.11
@@ -506,9 +509,9 @@ importers:
 
   packages/core:
     dependencies:
-      zod:
-        specifier: 4.4.3
-        version: 4.4.3
+      effect:
+        specifier: 4.1.5
+        version: 4.1.5(patch_hash=14a7acd734809d8dddbf2c19c4ec01fdd2ffae60a612de42b5ed29860216052a)
 
   packages/effect-acp:
     dependencies:

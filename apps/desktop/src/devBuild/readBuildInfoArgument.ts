@@ -1,5 +1,9 @@
-import { buildInfoSchema, type BuildInfo } from "@mp-lb/simplcode-core";
+import { BuildInfo } from "@mp-lb/simplcode-core";
+import * as Option from "effect/Option";
+import * as Schema from "effect/Schema";
 import { buildInfoArgument } from "./buildInfoArgument";
+
+const decode = Schema.decodeUnknownOption(Schema.fromJsonString(BuildInfo));
 
 /** Reads the build identity main passed to the renderer's command line. */
 export const readBuildInfoArgument = (argv: readonly string[]): BuildInfo => {
@@ -9,9 +13,7 @@ export const readBuildInfoArgument = (argv: readonly string[]): BuildInfo => {
 
   if (!value) return { kind: "release" };
 
-  try {
-    return buildInfoSchema.parse(JSON.parse(value));
-  } catch {
-    return { kind: "release" };
-  }
+  return decode(value).pipe(
+    Option.getOrElse((): BuildInfo => ({ kind: "release" })),
+  );
 };
