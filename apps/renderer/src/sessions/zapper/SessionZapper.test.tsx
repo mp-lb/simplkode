@@ -1,6 +1,7 @@
 import type {
   AppSettings,
   Repo,
+  ResolvedRepo,
   RepoId,
   SessionLabels,
   ZapperRepoOverview,
@@ -17,7 +18,7 @@ import { SessionZapper } from "./SessionZapper"
 
 const sessionId = "session-1" as SessionId
 
-const repoA: Repo = {
+const repoA: ResolvedRepo = {
   id: "repo-a" as RepoId,
   slug: "frontend" as Repo["slug"],
   type: "github",
@@ -30,9 +31,11 @@ const repoA: Repo = {
   pinned: false,
   createdAt: "2026-01-01T00:00:00.000Z" as Repo["createdAt"],
   updatedAt: "2026-01-01T00:00:00.000Z" as Repo["updatedAt"],
+  overrides: [],
+  config: { _tag: "missing" },
 }
 
-const repoB: Repo = {
+const repoB: ResolvedRepo = {
   id: "repo-b" as RepoId,
   slug: "backend" as Repo["slug"],
   type: "github",
@@ -45,6 +48,8 @@ const repoB: Repo = {
   pinned: false,
   createdAt: "2026-01-01T00:00:00.000Z" as Repo["createdAt"],
   updatedAt: "2026-01-01T00:00:00.000Z" as Repo["updatedAt"],
+  overrides: [],
+  config: { _tag: "missing" },
 }
 
 const labelsMap = new Map<SessionId, SessionLabels>([

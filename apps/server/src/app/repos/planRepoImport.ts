@@ -1,6 +1,6 @@
 import type { ExportedRepo, Repo, RepoImportPlan } from "@mp-lb/simplcode-app";
 import { changedRepoFields } from "./changedRepoFields.ts";
-import { toExportedRepo } from "./toExportedRepo.ts";
+import { importedRepo, storedRepo } from "./storedRepo.ts";
 
 /** What importing `incoming` into `current` does, and the changes to make. */
 export interface RepoImportChanges {
@@ -17,7 +17,9 @@ export interface RepoImportChanges {
 /**
  * Merges `incoming` into `current` by slug, ignoring case: repos it lacks
  * are added and changed fields updated. Repos only in `current` are removed
- * when `prune` asks, and kept otherwise. Tags are deduplicated, as saving does.
+ * when `prune` asks, and kept otherwise. Only the values the export says
+ * the app overrides are stored (see `importedRepo`). Tags are deduplicated,
+ * as saving does.
  */
 export const planRepoImport = (
   current: ReadonlyArray<Repo>,
@@ -36,13 +38,14 @@ export const planRepoImport = (
   let unchanged = 0;
 
   for (const repo of incoming) {
-    const next = { ...repo, tags: [...new Set(repo.tags)] };
+    const values = importedRepo(repo);
+    const next = { ...values, tags: [...new Set(values.tags)] };
     const existing = bySlug.get(repo.slug.toLowerCase());
     if (!existing) {
       adds.push(next);
       continue;
     }
-    const fields = changedRepoFields(toExportedRepo(existing), next);
+    const fields = changedRepoFields(storedRepo(existing), next);
     if (fields.length === 0) {
       unchanged++;
       continue;

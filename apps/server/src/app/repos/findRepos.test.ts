@@ -81,7 +81,7 @@ describe("findRepos", () => {
     expect(byName["worktree"]?.problem).toMatch(/worktree/);
   });
 
-  it("uses .simplcode/config.yaml for discovered repos and copies its emoji, and keeps file tags/setupCommand out of app overrides", async () => {
+  it("uses .simplcode/config.yaml for discovered repos and leaves its emoji, tags and setupCommand to the file rather than app overrides", async () => {
     const root = mkdtempSync(join(tmpdir(), "simplcode-repos-cfg-"));
     mkdirSync(join(root, "notes", ".simplcode"), { recursive: true });
     writeFileSync(
@@ -104,7 +104,7 @@ describe("findRepos", () => {
       remote: null,
       type: "folder",
       tags: [],
-      emoji: "📝",
+      emoji: "",
       description: "",
       setupCommand: "",
     });

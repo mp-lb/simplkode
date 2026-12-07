@@ -8,7 +8,6 @@ import {
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import { expandHome } from "../repos/expandHome.ts";
-import { resolveRepos } from "../repos/resolveRepos.ts";
 import type { MadeWorktree } from "./MadeWorktree.ts";
 import { newWorktreeName } from "./newWorktreeName.ts";
 import { planSetup } from "./planSetup.ts";
@@ -19,7 +18,9 @@ import { setupCommandStep } from "./setupCommandStep.ts";
 import { worktreeStep } from "./worktreeStep.ts";
 
 const steps = (plan: ReadonlyArray<RepoSetup>) =>
-  plan.flatMap(({ worktree, setup }) => [worktree, setup].flatMap((s) => (s ? [s] : [])));
+  plan.flatMap(({ worktree, setup }) =>
+    [worktree, setup].flatMap((s) => (s ? [s] : [])),
+  );
 
 /** The session's repos, its agent's folders and instructions, and the repos' tags, once every step is done. */
 const prepared = (
@@ -33,11 +34,16 @@ const prepared = (
       slug: repo.slug,
       webUrl: repoWebUrl(repo),
       checkout: expandHome(repo.localPath),
-      worktree: worktree ? { path: worktree.path, branch: worktree.branch } : null,
+      worktree: worktree
+        ? { path: worktree.path, branch: worktree.branch }
+        : null,
     };
   });
   return {
-    repos: places.map((place) => ({ id: place.id, worktree: place.worktree?.path ?? null })),
+    repos: places.map((place) => ({
+      id: place.id,
+      worktree: place.worktree?.path ?? null,
+    })),
     folders: places.map((place) => place.worktree?.path ?? place.checkout),
     instructions: places.length > 0 ? repoInstructions(places) : "",
     tags: [...new Set(plan.flatMap(({ repo }) => repo.tags))],
@@ -54,6 +60,7 @@ const prepared = (
  * made, killing a running setup command first.
  */
 export const prepareSessionRepos = (input: {
+  /** The repos with their settings in effect, files freshly read. */
   readonly repos: ReadonlyArray<Repo>;
   readonly repoIds: ReadonlyArray<RepoId>;
   readonly worktrees: boolean;
@@ -63,10 +70,9 @@ export const prepareSessionRepos = (input: {
     Effect.gen(function* () {
       const wanted = new Set(input.repoIds);
       const relevant = input.repos.filter((repo) => wanted.has(repo.id));
-      const resolved = yield* resolveRepos(relevant);
 
       const plan = planSetup({
-        repos: resolved,
+        repos: relevant,
         repoIds: input.repoIds,
         worktrees: input.worktrees,
       });

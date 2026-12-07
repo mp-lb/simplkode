@@ -1,16 +1,21 @@
 import {
   REPO_CONFIG_RELATIVE_PATH,
   REPO_DESCRIPTION_MAX_LENGTH,
+  repoOverrides,
   repoTypeTraits,
   type Repo,
   type RepoConfigStatus,
   type RepoContent,
+  type RepoOverrideField,
+  type ResolvedRepo,
+  withoutInherited,
 } from "@mp-lb/simplcode-app"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { DialogFooter } from "@/components/ui/dialog"
 import { useAppSettings } from "../appSettings/useAppSettings"
 import { defaultLocalPath } from "./defaultLocalPath"
+import { editFormValues } from "./editFormValues"
 import { LocalPathSummary } from "./LocalPathSummary"
 import { RepoConfigNotice } from "./RepoConfigNotice"
 import { RepoEmojiField } from "./RepoEmojiField"
@@ -18,10 +23,11 @@ import { RepoField } from "./RepoField"
 import { RepoTagsField } from "./RepoTagsField"
 import type { RepoFormValues } from "./RepoFormValues"
 import { repoConfigHints } from "./repoConfigHints"
+import { repoFileValues } from "./repoFileValues"
 import { repoFormProblems } from "./repoFormProblems"
 import { RepoTypeField } from "./RepoTypeField"
+import { ResetOverrideButton } from "./ResetOverrideButton"
 import { useRepoActions } from "./useRepoActions"
-import { useRepoConfig } from "./useRepoConfig"
 
 const blank: RepoFormValues = {
   type: "github",
@@ -36,6 +42,7 @@ const blank: RepoFormValues = {
 
 /** A new repo's folder, as inspected before the rest of the form shows. */
 export type AddedFolder = {
+  /** Its starting values, leaving what its config file gives empty to inherit. */
   readonly values: RepoFormValues
   readonly config: RepoConfigStatus
   /** Why the folder couldn't be read as a repo, for the user to fix by hand. */
@@ -45,8 +52,10 @@ export type AddedFolder = {
 /**
  * Edits or deletes `repo`, or adds the repo in `added`'s folder, starting
  * from what was read from it; its path is changed with `onChangePath`.
- * Problems show once saving is tried; `onDone` runs once it's saved,
- * deleted or cancelled.
+ * Settings its `.simplcode/config.yaml` gives show as inherited and stay
+ * empty in the app unless the user overrides them; an override can be
+ * cleared back to the file's value. Problems show once saving is tried;
+ * `onDone` runs once it's saved, deleted or cancelled.
  */
 export function RepoForm({
   repo,
@@ -55,7 +64,7 @@ export function RepoForm({
   onChangePath,
   onDone,
 }: {
-  repo: Repo | null
+  repo: ResolvedRepo | null
   added: AddedFolder | null
   repos: ReadonlyArray<Repo>
   onChangePath?: () => void
@@ -64,14 +73,15 @@ export function RepoForm({
   const actions = useRepoActions()
   const id = repo?.id ?? null
   const reposFolder = useAppSettings()?.reposFolder ?? null
-  const repoConfig = useRepoConfig(id)
-  const configStatus = repo ? repoConfig.status : (added?.config ?? null)
+  const configStatus = repo ? repo.config : (added?.config ?? null)
 
   const fileConfig =
     configStatus?._tag === "loaded" ? configStatus.config : null
 
+  const fileValues = repoFileValues(fileConfig)
+
   const [values, setValues] = useState<RepoFormValues>(
-    repo ? { ...repo, remote: repo.remote ?? "" } : (added?.values ?? blank)
+    repo ? editFormValues(repo) : (added?.values ?? blank)
   )
 
   const { remote, worktrees } = repoTypeTraits[values.type]
@@ -83,6 +93,22 @@ export function RepoForm({
 
   const problems = tried ? repoFormProblems(values, id, repos) : {}
   const hints = repoConfigHints(fileConfig, values)
+
+  /** A button clearing `field`'s override, when it has one and the file has a value to fall back to. */
+  const resetAction = (field: RepoOverrideField, label: string) =>
+    repoOverrides(values).includes(field) &&
+    repoOverrides(fileValues).includes(field) ? (
+      <ResetOverrideButton
+        field={label}
+        onReset={() => {
+          setFlushed(false)
+          setValues((current) => ({
+            ...current,
+            [field]: field === "tags" ? [] : "",
+          }))
+        }}
+      />
+    ) : null
 
   const set =
     (
@@ -137,8 +163,9 @@ export function RepoForm({
     setFlushing(false)
 
     if (result.ok) {
+      // The file holds the overrides now, and the app no longer does.
       setFlushed(true)
-      repoConfig.refresh()
+      setValues((current) => withoutInherited(current, []))
     } else {
       setFailure(result.message ?? null)
     }
@@ -180,7 +207,8 @@ export function RepoForm({
       <div className="flex items-start gap-3">
         <RepoEmojiField
           value={values.emoji}
-          fileEmoji={fileConfig?.emoji ?? ""}
+          fileEmoji={fileValues.emoji}
+          action={resetAction("emoji", "Emoji")}
           onChange={set("emoji")}
         />
         <div className="min-w-0 flex-1">
@@ -223,6 +251,7 @@ export function RepoForm({
         placeholder={hints.descriptionPlaceholder}
         hint={hints.descriptionHint}
         maxLength={REPO_DESCRIPTION_MAX_LENGTH}
+        action={resetAction("description", "Description")}
         value={values.description}
         problem={undefined}
         onChange={set("description")}
@@ -233,6 +262,7 @@ export function RepoForm({
           label="Worktree setup command"
           placeholder={hints.setupPlaceholder}
           hint={hints.setupHint}
+          action={resetAction("setupCommand", "Worktree setup command")}
           value={values.setupCommand}
           problem={undefined}
           onChange={set("setupCommand")}
@@ -240,7 +270,9 @@ export function RepoForm({
       ) : null}
       <RepoTagsField
         tags={values.tags}
+        inherited={fileValues.tags}
         hint={hints.tagsHint}
+        action={resetAction("tags", "Tags")}
         onChange={(tags) => {
           setFlushed(false)
           setValues((current) => ({ ...current, tags }))

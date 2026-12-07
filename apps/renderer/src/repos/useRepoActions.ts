@@ -10,8 +10,8 @@ const notConnected: CallResult<never> = {
 
 /**
  * Adds, updates, pins and deletes repos on the local server, writes their
- * config files, inspects a folder before it's added, and exports and imports
- * the repo list. The server gives new repos their ids.
+ * config files and reads them again, inspects a folder before it's added,
+ * and exports and imports the repo list. The server gives new repos their ids.
  */
 export function useRepoActions() {
   const connection = useSessionsConnection()
@@ -33,6 +33,10 @@ export function useRepoActions() {
       pin: (id: RepoId, pinned: boolean) =>
         connection
           ? callSessions(connection.app.pinRepo({ id, pinned }))
+          : Promise.resolve(notConnected),
+      refresh: () =>
+        connection
+          ? callSessions(connection.app.refreshRepos())
           : Promise.resolve(notConnected),
       inspectPath: (localPath: string) =>
         connection

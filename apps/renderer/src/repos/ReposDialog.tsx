@@ -2,10 +2,11 @@ import {
   type DataExport,
   REPO_CONFIG_RELATIVE_PATH,
   type Repo,
+  type RepoId,
   type RepoImportPlan,
 } from "@mp-lb/simplcode-app"
 import { useAtom } from "jotai"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import {
   Dialog,
   DialogContent,
@@ -33,7 +34,7 @@ import { NewWorktreeDialog } from "./worktrees/NewWorktreeDialog"
 import { WorktreesDialog } from "./worktrees/WorktreesDialog"
 
 /** What the dialog shows: the list, or the form for a new repo or one being edited. */
-type View = { kind: "list" } | { kind: "form"; repo: Repo | null }
+type View = { kind: "list" } | { kind: "form"; repoId: RepoId | null }
 
 /** A repo's worktree dialog open over the repos, if any. */
 type WorktreeView = { kind: "new" | "list"; repo: Repo } | null
@@ -66,6 +67,20 @@ export function ReposDialog() {
   const found = useFoundRepos(repos, open === "repos" ? folder : null)
   const matches = searchRepos(repos, found, query)
 
+  const editing =
+    view.kind === "form" && view.repoId !== null
+      ? (repos.find((repo) => repo.id === view.repoId) ?? null)
+      : null
+
+  const isOpen = open === "repos"
+  const { refresh } = actions
+
+  // Repo files aren't watched: read them again whenever the list or a repo's
+  // form opens, so edits made on disk show.
+  useEffect(() => {
+    if (isOpen) void refresh()
+  }, [isOpen, view, refresh])
+
   const report = (repo: Repo, done: string, result: CallResult<void>) =>
     setNotice(
       result.ok
@@ -90,7 +105,7 @@ export function ReposDialog() {
   }
 
   const title =
-    view.kind === "list" ? "Repos" : view.repo ? view.repo.slug : "Add repo"
+    view.kind === "list" ? "Repos" : editing ? editing.slug : "Add repo"
 
   return (
     <Dialog
@@ -128,8 +143,8 @@ export function ReposDialog() {
             <RepoList
               repos={matches.repos}
               searching={query.trim() !== ""}
-              onEdit={(repo) => setView({ kind: "form", repo })}
-              onAdd={() => setView({ kind: "form", repo: null })}
+              onEdit={(repo) => setView({ kind: "form", repoId: repo.id })}
+              onAdd={() => setView({ kind: "form", repoId: null })}
               onExport={() => void exportAll()}
               onImport={(file) => void chooseImport(file)}
               onNewWorktree={(repo) => setWorktreeView({ kind: "new", repo })}
@@ -157,17 +172,17 @@ export function ReposDialog() {
           </>
         ) : (
           <div className="w-full max-w-md">
-            {view.repo ? (
+            {view.repoId === null ? (
+              <AddRepo repos={repos} onDone={() => setView({ kind: "list" })} />
+            ) : editing ? (
               <RepoForm
-                key={view.repo.id}
-                repo={view.repo}
+                key={editing.id}
+                repo={editing}
                 added={null}
                 repos={repos}
                 onDone={() => setView({ kind: "list" })}
               />
-            ) : (
-              <AddRepo repos={repos} onDone={() => setView({ kind: "list" })} />
-            )}
+            ) : null}
           </div>
         )}
         {importing ? (

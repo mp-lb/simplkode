@@ -1,7 +1,10 @@
-import type { ExportedRepo, Repo } from "@mp-lb/simplcode-app";
+import type { ExportedRepo, ResolvedRepo } from "@mp-lb/simplcode-app";
 
-/** `repo` as it's exported: without the id and times this machine gave it. */
-export const toExportedRepo = (repo: Repo): ExportedRepo => ({
+/**
+ * `repo` as it's exported: its settings in effect and which the app
+ * overrides, without the id and times this machine gave it or its file.
+ */
+export const toExportedRepo = (repo: ResolvedRepo): ExportedRepo => ({
   slug: repo.slug,
   localPath: repo.localPath,
   remote: repo.remote,
@@ -11,4 +14,5 @@ export const toExportedRepo = (repo: Repo): ExportedRepo => ({
   tags: repo.tags,
   setupCommand: repo.setupCommand,
   pinned: repo.pinned,
+  overrides: repo.overrides,
 });

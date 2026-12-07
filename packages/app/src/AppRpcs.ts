@@ -22,10 +22,10 @@ import { Draft, DraftContent } from "./Draft.ts";
 import { DraftOrganization } from "./DraftOrganization.ts";
 import { OrganizerError } from "./OrganizerError.ts";
 import { Repo, RepoContent } from "./Repo.ts";
-import { RepoConfigStatus } from "./RepoConfigStatus.ts";
 import { RepoError } from "./RepoError.ts";
 import { RepoId } from "./RepoId.ts";
 import { RepoImportPlan } from "./RepoImportPlan.ts";
+import { ResolvedRepo } from "./ResolvedRepo.ts";
 import { PinnedTags } from "./PinnedTags.ts";
 import { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
 import { SessionRepo } from "./SessionRepo.ts";
@@ -207,11 +207,20 @@ export const AppRpcs = RpcGroup.make(
   Rpc.make("saveSettings", {
     payload: { settings: AppSettings },
   }),
-  /** Every repo, re-sent whenever any changes. */
+  /**
+   * Every repo with its settings in effect (its `.simplcode/config.yaml`
+   * filling what the app leaves empty), re-sent whenever any changes or its
+   * file is read again.
+   */
   Rpc.make("repos", {
-    success: Schema.Array(Repo),
+    success: Schema.Array(ResolvedRepo),
     stream: true,
   }),
+  /**
+   * Reads every repo's `.simplcode/config.yaml` off disk again, re-sending
+   * `repos` with what changed.
+   */
+  Rpc.make("refreshRepos", {}),
   /**
    * Adds a repo, giving it a new id. Fails if its slug is another repo's
    * (ignoring case) or its remote URL doesn't fit its type.
@@ -231,7 +240,10 @@ export const AppRpcs = RpcGroup.make(
     payload: { id: RepoId, pinned: Schema.Boolean },
     error: RepoError,
   }),
-  /** Every repo, as a portable copy to save or import elsewhere. */
+  /**
+   * Every repo with its settings in effect (files read afresh), saying
+   * which the app overrides, as a portable copy to save or import elsewhere.
+   */
   Rpc.make("exportRepos", {
     success: DataExport,
   }),
@@ -259,15 +271,10 @@ export const AppRpcs = RpcGroup.make(
     payload: { localPath: Schema.NonEmptyString },
     success: InspectedRepoPath,
   }),
-  /** Reads a repo's `<repo>/.simplcode/config.yaml` off disk, if present. */
-  Rpc.make("repoConfig", {
-    payload: { id: RepoId },
-    success: RepoConfigStatus,
-    error: RepoError,
-  }),
   /**
    * Writes a repo's settings (app overrides merged over any existing file) to
-   * `<repo>/.simplcode/config.yaml`, without committing.
+   * `<repo>/.simplcode/config.yaml`, without committing, then clears the
+   * app's overrides, since the file now holds them.
    */
   Rpc.make("flushRepoConfig", {
     payload: { id: RepoId },

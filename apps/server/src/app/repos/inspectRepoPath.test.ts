@@ -23,7 +23,7 @@ const added = (slug: string, localPath: string): Repo => ({
 });
 
 describe("inspectRepoPath", () => {
-  it("reads the repo from its checkout and its config file", async () => {
+  it("reads the repo from its checkout, leaving the file's settings inherited", async () => {
     const root = mkdtempSync(join(tmpdir(), "simplcode-inspect-"));
     const path = join(root, "app");
     mkdirSync(join(path, ".simplcode"), { recursive: true });
@@ -35,7 +35,7 @@ describe("inspectRepoPath", () => {
     );
     writeFileSync(
       join(path, ".simplcode", "config.yaml"),
-      "slug: my-app\nsetupCommand: pnpm install\n",
+      'slug: my-app\nemoji: "🔧"\nsetupCommand: pnpm install\n',
     );
 
     const inspected = await Effect.runPromise(inspectRepoPath(`${path} `, []));
@@ -53,7 +53,7 @@ describe("inspectRepoPath", () => {
     });
     expect(inspected.config).toEqual({
       _tag: "loaded",
-      config: { slug: "my-app", setupCommand: "pnpm install" },
+      config: { slug: "my-app", emoji: "🔧", setupCommand: "pnpm install" },
     });
   });
 

@@ -1,6 +1,7 @@
 import {
   OrganizerError,
   type DraftOrganization,
+  type Repo,
   type RepoId,
 } from "@mp-lb/simplcode-app";
 import type { ModelChoice } from "@mp-lb/simplcode-sessions";
@@ -9,8 +10,6 @@ import * as Schema from "effect/Schema";
 import type { AppSettingsStore } from "../makeAppSettings.ts";
 import type { PinnedTagsStore } from "../makePinnedTags.ts";
 import type { SessionLabelsStore } from "../makeSessionLabels.ts";
-import type { ReposStore } from "../repos/makeRepos.ts";
-import { resolveRepos } from "../repos/resolveRepos.ts";
 import { buildOrganizerPrompt } from "./buildOrganizerPrompt.ts";
 import { OrganizerAnswer } from "./OrganizerAnswer.ts";
 import { organizerAnswerJsonSchema } from "./organizerAnswerJsonSchema.ts";
@@ -46,7 +45,8 @@ export const organizeDraft = (
   deps: {
     readonly sessions: OrganizerSessions;
     readonly labels: Pick<SessionLabelsStore, "current">;
-    readonly repos: Pick<ReposStore, "get">;
+    /** The repos with their settings in effect, files freshly read. */
+    readonly repos: { readonly get: Effect.Effect<ReadonlyArray<Repo>> };
     readonly settings: Pick<AppSettingsStore, "get">;
     readonly pinnedTags: Pick<PinnedTagsStore, "get">;
   },
@@ -61,7 +61,7 @@ export const organizeDraft = (
 ) =>
   Effect.gen(function* () {
     const labels = yield* deps.labels.current;
-    const repos = yield* resolveRepos(yield* deps.repos.get);
+    const repos = yield* deps.repos.get;
     const sessions = yield* deps.sessions.list;
     const providers = (yield* deps.sessions.providers).filter(
       (provider) => provider.status === "ready",
@@ -78,32 +78,39 @@ export const organizeDraft = (
     const slug = new Map(repos.map((repo) => [repo.id, repo.slug]));
 
     const prompt = buildOrganizerPrompt({
-          instructions: organizerInstructions,
-          message: input.text,
-          repos: repos.map((repo) => ({
-            slug: repo.slug,
-            description: repo.description,
-            tags: repo.tags,
+      instructions: organizerInstructions,
+      message: input.text,
+      repos: repos.map((repo) => ({
+        slug: repo.slug,
+        description: repo.description,
+        tags: repo.tags,
+      })),
+      tagsInUse,
+      recent,
+      providers: providers
+        .filter((provider) => provider.kind === "agent")
+        .map((provider) => ({
+          id: provider.id,
+          name: provider.name,
+          models: provider.models.map((model) => ({
+            id: model.id,
+            name: model.name,
           })),
-          tagsInUse,
-          recent,
-          providers: providers.filter((provider) => provider.kind === "agent").map((provider) => ({
-            id: provider.id,
-            name: provider.name,
-            models: provider.models.map((model) => ({ id: model.id, name: model.name })),
-          })),
-          chosen: {
-            label: input.label,
-            tags: input.tags,
-            repos: input.repoIds && input.repoIds.flatMap((id) => slug.get(id) ?? []),
-            worktrees: input.worktrees,
-            model: input.model,
-          },
-        });
+        })),
+      chosen: {
+        label: input.label,
+        tags: input.tags,
+        repos:
+          input.repoIds && input.repoIds.flatMap((id) => slug.get(id) ?? []),
+        worktrees: input.worktrees,
+        model: input.model,
+      },
+    });
     if (prompt.length > PROMPT_MAX_LENGTH)
       return yield* new OrganizerError({
         reason: "too_large",
-        message: "The organizer's context window overflowed: there's too much to tell it.",
+        message:
+          "The organizer's context window overflowed: there's too much to tell it.",
       });
 
     const answer = yield* deps.sessions
@@ -115,23 +122,35 @@ export const organizeDraft = (
             new OrganizerError({
               reason: "unavailable",
               message:
-                cause instanceof Error ? cause.message : "The organizer got no answer.",
+                cause instanceof Error
+                  ? cause.message
+                  : "The organizer got no answer.",
             }),
         ),
       );
 
     const label = tidyLabel(answer.label);
-    const model = input.model !== null ? null : pickModel(answer.model, providers);
+    const model =
+      input.model !== null ? null : pickModel(answer.model, providers);
     // Quick chats can't work on repos, so a chat with a quick chat model gets none.
     const quickChat = isQuickChatModel(input.model ?? model, providers);
     return {
       label:
         input.label !== null || label === ""
           ? null
-          : uniqueLabel(label, recent.map((chat) => chat.label)),
+          : uniqueLabel(
+              label,
+              recent.map((chat) => chat.label),
+            ),
       tags: input.tags !== null ? null : tidyTags(answer.tags, tagsInUse),
-      repoIds: input.repoIds !== null ? null : quickChat ? [] : pickRepoIds(answer.repos, repos),
-      worktrees: input.worktrees !== null ? null : quickChat ? false : answer.worktrees,
+      repoIds:
+        input.repoIds !== null
+          ? null
+          : quickChat
+            ? []
+            : pickRepoIds(answer.repos, repos),
+      worktrees:
+        input.worktrees !== null ? null : quickChat ? false : answer.worktrees,
       model,
     } satisfies DraftOrganization;
   });

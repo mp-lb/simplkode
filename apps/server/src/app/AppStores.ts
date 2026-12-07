@@ -13,12 +13,18 @@ import {
   type SessionLabelsStore,
 } from "./makeSessionLabels.ts";
 import { makeRepos, type ReposStore } from "./repos/makeRepos.ts";
+import {
+  makeResolvedRepos,
+  type ResolvedReposStore,
+} from "./repos/makeResolvedRepos.ts";
 
 export interface AppStoresShape {
   readonly labels: SessionLabelsStore;
   readonly imports: SessionImportsStore;
   readonly drafts: DraftsStore;
   readonly repos: ReposStore;
+  /** The repos with their `.simplcode/config.yaml` merged in, kept live. */
+  readonly resolvedRepos: ResolvedReposStore;
   readonly settings: AppSettingsStore;
   readonly pinnedTags: PinnedTagsStore;
 }
@@ -38,6 +44,7 @@ export const layer = Layer.effect(
     const imports = yield* makeSessionImports;
     const drafts = yield* makeDrafts;
     const repos = yield* makeRepos;
+    const resolvedRepos = yield* makeResolvedRepos(repos);
     const settings = yield* makeAppSettings;
     const pinnedTags = yield* makePinnedTags;
 
@@ -46,6 +53,7 @@ export const layer = Layer.effect(
       imports,
       drafts,
       repos,
+      resolvedRepos,
       settings,
       pinnedTags,
     });

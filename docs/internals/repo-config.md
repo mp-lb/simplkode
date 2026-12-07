@@ -1,6 +1,6 @@
 # Repo config file (`.simplcode/config.yaml`)
 
-Each repository can define its own Simplcode settings in `<repo>/.simplcode/config.yaml` so shared settings (like its worktree setup command) live alongside the code rather than only in local app state.
+Each repository can define its own Simplcode settings in `<repo>/.simplcode/config.yaml` so shared settings (like its worktree setup command) live alongside the code rather than only in local app state. The file is meant to be the source of a repo's emoji, description, tags and setup command; the app stores only what's specific to this machine (local path, pin) and deliberate overrides.
 
 ## Schema
 
@@ -23,21 +23,22 @@ setupCommand: zap task worktree-setup
 
 ## Precedence and reads
 
-- **App settings override repo settings.** Merging (`mergeRepoConfig` in `packages/app/src/mergeRepoConfig.ts`) uses non-empty app values first and falls back to `.simplcode/config.yaml` when app fields are empty/unset (`emoji: ""`, `description: ""`, `setupCommand: ""`, `tags: []`, `remote: null`).
-- **On-demand reads, no file watcher.** The live `repos` list stays backed by SQLite so it does not jitter on disk edits. Whenever the server actually acts on repo settings — `prepareSessionRepos`, `organizeDraft`, `worktreeHandlers`, and `findRepos` — it reads `<localPath>/.simplcode/config.yaml` fresh off disk (`readRepoConfig` / `resolveRepo`).
-- **Invalid files fail safe.** A missing file returns `missing`; malformed YAML or schema mismatches return `invalid` and are logged as a warning without breaking repo operations.
-- **Discovery (`findRepos`).** Folders with `.simplcode/config.yaml` are inspected for `slug`, `type` (including `folder`), `remote` and `emoji` (copied so the repo list, which reads the database, can show it). `description`, `tags` and `setupCommand` are left empty in the app database on add so `.simplcode/config.yaml` stays the live source of truth until overridden in the app.
+- **App settings override repo settings.** Merging (`mergeRepoConfig` in `packages/app/src/mergeRepoConfig.ts`) uses non-empty app values first and falls back to `.simplcode/config.yaml` when app fields are empty/unset (`emoji: ""`, `description: ""`, `setupCommand: ""`, `tags: []`, `remote: null`). A non-empty app value for one of the file's settings (`REPO_OVERRIDE_FIELDS`: emoji, description, tags, setupCommand) is an **override**; an empty one **inherits** the file's.
+- **The live list is merged.** The `repos` call streams `ResolvedRepo`s (`packages/app/src/ResolvedRepo.ts`): each stored repo merged with its file (`resolveRepoSettings`), plus `overrides` (which fields the app sets) and `config` (the file as last read). Everything that shows or uses repos (repo cards, chips, pickers, preparation, the organizer, worktrees) gets the values in effect. The server keeps it in `makeResolvedRepos.ts`, following the stored repos, so app changes show at once.
+- **When files are read (no file watcher).** A repo's file is read when the server first sees the repo and whenever the app saves it. `refreshRepos` reads every file again: the repos dialog asks for it when it opens and whenever it switches between the list and a form, so edits made on disk show. Before acting on repo settings (`prepareSessionRepos`, `organizeDraft`, worktree calls, `exportRepos`) the server re-reads the files involved, so it never acts on stale values, and the list updates with them.
+- **Invalid files fail safe.** A missing file returns `missing`; malformed YAML or schema mismatches return `invalid`, are logged as a warning when read, and show in the repo form, without breaking repo operations.
+- **Adding never copies the file.** Discovery (`findRepos`) and adding by path (`inspectRepoPath`) read a folder's file for its `slug`, `type` (including `folder`) and `remote`, and leave emoji, description, tags and setupCommand empty, so the file stays the live source until a value is overridden in the app.
 
 ## UI and flushing
 
-- **Adding a repo starts with its path** (`AddRepo.tsx`, `RepoPathStep.tsx`). The `inspectRepoPath` RPC reads the folder's `.simplcode/config.yaml` (else its checkout) and the form opens filled in from it, so a repo whose file covers everything only needs confirming. A folder another repo already uses is flagged.
-- Opening a repo in `RepoForm` calls `repoConfig` once to check `<repo>/.simplcode/config.yaml` and shows whether settings come from or override the repo file (`RepoConfigNotice.tsx`, `repoConfigHints.ts`).
-- **Write config.yaml** (in the form, or a repo card's right-click menu; `flushRepoConfig` RPC / `apps/server/src/app/repos/flushRepoConfig.ts`) merges app settings over any existing `.simplcode/config.yaml` and writes `<repo>/.simplcode/config.yaml` without committing.
-- The CLI script `apps/server/scripts/flushRepoConfigs.ts` (exposed via `zap task flush-repo-configs -- ...`) flushes configured repos from Simplcode's SQLite database in batch, supporting `--repo`, `--exclude`, `--setup-command`, `--detect-zap`, and `--dry-run`.
+- **Adding a repo starts with its path** (`AddRepo.tsx`, `RepoPathStep.tsx`). The `inspectRepoPath` RPC reads the folder's `.simplcode/config.yaml` (else its checkout) for its slug, type and remote; the file's other settings show in the form as inherited (placeholders, the file's emoji, dimmed tag chips), so a repo whose file covers everything only needs confirming. Only what the user changes is saved, as overrides. A folder another repo already uses is flagged.
+- **Editing** (`RepoForm.tsx`) starts from the repo's overrides (`editFormValues.ts`), with inherited fields empty and showing the file's values, and says whether the file is in use (`RepoConfigNotice.tsx`, `repoConfigHints.ts`). An overridden field that the file also sets has a **Use repo file** button (`ResetOverrideButton.tsx`) that clears the override; emptying the field does the same.
+- **Write config.yaml** (in the form, or a repo card's right-click menu; `flushRepoConfig` RPC / `flushRepoOverrides.ts`) merges app settings over any existing `.simplcode/config.yaml`, writes `<repo>/.simplcode/config.yaml` without committing (`flushRepoConfig.ts`), then clears the app's overrides, since the file now holds them.
+- The CLI script `apps/server/scripts/flushRepoConfigs.ts` (exposed via `zap task flush-repo-configs -- ...`) flushes configured repos from Simplcode's SQLite database in batch, supporting `--repo`, `--exclude`, `--setup-command`, `--detect-zap`, and `--dry-run`. It reads the database read-only, so it leaves the app's overrides in place: clear them afterwards (for example with an export whose `overrides` are emptied, then an import).
 
 ## Export and import
 
-Exporting the repo list ([app.md](app.md#export-and-import)) writes the app's own values only. Anything left empty in the app still comes from `.simplcode/config.yaml` after an import, as it did before, so the file and the export don't need to repeat each other.
+Exporting the repo list ([app.md](app.md#export-and-import)) writes each repo's settings in effect, so the export (such as the Forum backup) is a complete, readable record, plus `overrides`: which of them the app sets. Importing stores only those overrides and leaves the rest empty, so they keep coming from `.simplcode/config.yaml` and a restore never turns file values into overrides. On a machine where a repo isn't checked out yet, its inherited settings appear once its file is there.
 
 ## Pins
 

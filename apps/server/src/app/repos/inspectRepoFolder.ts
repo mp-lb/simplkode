@@ -15,12 +15,10 @@ const drivers = Object.values(repoTypes).flatMap((driver) =>
 /**
  * The repo folder `name` (at `path`, written `localPath` as the user would)
  * would be added as, or why it can't be. Reads `<path>/.simplcode/config.yaml`
- * if present for its slug, type, remote and emoji (the emoji is copied so
- * the repo list can show it), leaving description, tags and setupCommand
- * empty in the app so the repo file stays authoritative until overridden;
- * otherwise
- * its name becomes the slug and the first recognizing repo type supplies its
- * type and remote.
+ * if present for its slug, type and remote, leaving emoji, description, tags
+ * and setupCommand empty so they're inherited from the file rather than
+ * stored as app overrides; otherwise its name becomes the slug and the first
+ * recognizing repo type supplies its type and remote.
  */
 export const inspectRepoFolder = (
   name: string,
@@ -58,8 +56,7 @@ export const inspectRepoFolder = (
         }
       }
       const problem = repoTypes[type].remoteProblem(remote);
-      if (problem !== null)
-        return { name, repo: null, problem };
+      if (problem !== null) return { name, repo: null, problem };
       return {
         name,
         repo: {
@@ -67,7 +64,7 @@ export const inspectRepoFolder = (
           localPath,
           remote,
           type,
-          emoji: fileConfig?.emoji ?? "",
+          emoji: "",
           description: "",
           tags: [],
           setupCommand: "",
@@ -85,8 +82,7 @@ export const inspectRepoFolder = (
             ? fileConfig.remote
             : recognized.success.remote;
         const problem = repoTypes[driver.type].remoteProblem(remote);
-        if (problem !== null)
-          return { name, repo: null, problem };
+        if (problem !== null) return { name, repo: null, problem };
         return {
           name,
           repo: {
@@ -94,7 +90,7 @@ export const inspectRepoFolder = (
             localPath,
             remote,
             type: driver.type,
-            emoji: fileConfig?.emoji ?? "",
+            emoji: "",
             description: "",
             tags: [],
             setupCommand: "",

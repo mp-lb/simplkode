@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -17,7 +17,18 @@ const git = (cwd: string, ...args: Array<string>) =>
 const makeRepo = (setupCommand: string): Repo => {
   const checkout = temp();
   git(checkout, "init", "-q", "-b", "main");
-  git(checkout, "-c", "user.email=a@b.c", "-c", "user.name=A", "commit", "-q", "--allow-empty", "-m", "first");
+  git(
+    checkout,
+    "-c",
+    "user.email=a@b.c",
+    "-c",
+    "user.name=A",
+    "commit",
+    "-q",
+    "--allow-empty",
+    "-m",
+    "first",
+  );
   return {
     id: RepoId.make(crypto.randomUUID()),
     slug: "app",
@@ -55,17 +66,32 @@ describe("prepareSessionRepos", () => {
     expect(events[0]).toEqual({
       _tag: "plan",
       steps: [
-        { id: `worktree:${repo.id}`, label: "Create a worktree of app", command: null },
-        { id: `setup:${repo.id}`, label: "Set up app", command: repo.setupCommand },
+        {
+          id: `worktree:${repo.id}`,
+          label: "Create a worktree of app",
+          command: null,
+        },
+        {
+          id: `setup:${repo.id}`,
+          label: "Set up app",
+          command: repo.setupCommand,
+        },
       ],
     });
     expect(events.map((e) => e._tag).filter((t) => t !== "output")).toEqual([
-      "plan", "started", "done", "started", "done", "ready",
+      "plan",
+      "started",
+      "done",
+      "started",
+      "done",
+      "ready",
     ]);
     const ready = events.at(-1);
     if (ready?._tag !== "ready") throw new Error("not ready");
     const worktree = ready.prepared.repos[0]?.worktree ?? "";
-    expect(outputOf(events)).toContain(`hello from ${worktree.split("/").at(-1)}`);
+    expect(outputOf(events)).toContain(
+      `hello from ${worktree.split("/").at(-1)}`,
+    );
     expect(outputOf(events)).toContain("oops");
     expect(existsSync(worktree)).toBe(true);
     expect(ready.prepared.instructions).toContain(worktree);
@@ -90,7 +116,9 @@ describe("prepareSessionRepos", () => {
       message: "The setup command exited with code 3.",
     });
     expect(outputOf(events)).toContain("installing");
-    expect(git(repo.localPath, "worktree", "list").trim().split("\n")).toHaveLength(1);
+    expect(
+      git(repo.localPath, "worktree", "list").trim().split("\n"),
+    ).toHaveLength(1);
     expect(git(repo.localPath, "branch", "--list", "wt-*").trim()).toBe("");
   });
 
@@ -111,7 +139,9 @@ describe("prepareSessionRepos", () => {
     );
 
     expect(Date.now() - started).toBeLessThan(10_000);
-    expect(git(repo.localPath, "worktree", "list").trim().split("\n")).toHaveLength(1);
+    expect(
+      git(repo.localPath, "worktree", "list").trim().split("\n"),
+    ).toHaveLength(1);
     expect(git(repo.localPath, "branch", "--list", "wt-*").trim()).toBe("");
   });
 
@@ -124,27 +154,6 @@ describe("prepareSessionRepos", () => {
     if (ready?._tag !== "ready") throw new Error("not ready");
     expect(ready.prepared.repos).toEqual([{ id: repo.id, worktree: null }]);
     expect(ready.prepared.folders).toEqual([repo.localPath]);
-  });
-
-  it("uses setupCommand from .simplcode/config.yaml when app setupCommand is empty, and lets app override it", async () => {
-    const repo = makeRepo("");
-    mkdirSync(join(repo.localPath, ".simplcode"), { recursive: true });
-    writeFileSync(
-      join(repo.localPath, ".simplcode", "config.yaml"),
-      "setupCommand: echo from-repo-config\n",
-    );
-
-    const fromFile = await prepare(repo);
-    expect(fromFile.at(-1)?._tag).toBe("ready");
-    expect(outputOf(fromFile)).toContain("from-repo-config");
-
-    const overridden = await prepare({
-      ...repo,
-      setupCommand: "echo from-app-override",
-    });
-    expect(overridden.at(-1)?._tag).toBe("ready");
-    expect(outputOf(overridden)).toContain("from-app-override");
-    expect(outputOf(overridden)).not.toContain("from-repo-config");
   });
 
   it("fails without making anything when a repo is gone", async () => {

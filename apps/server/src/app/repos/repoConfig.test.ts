@@ -11,6 +11,7 @@ import {
   mergeRepoConfig,
   REPO_CONFIG_RELATIVE_PATH,
   RepoId,
+  resolveRepoSettings,
   toRepoFileConfig,
   type Repo,
 } from "@mp-lb/simplcode-app";
@@ -18,7 +19,6 @@ import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vitest";
 import { flushRepoConfig } from "./flushRepoConfig.ts";
 import { readRepoConfig } from "./readRepoConfig.ts";
-import { resolveRepo } from "./resolveRepo.ts";
 import { writeRepoConfig } from "./writeRepoConfig.ts";
 
 const makeTempDir = () => mkdtempSync(join(tmpdir(), "simplcode-repo-cfg-"));
@@ -233,8 +233,10 @@ describe("writeRepoConfig and flushRepoConfig", () => {
     expect(yamlText).not.toContain("tags:");
 
     // Resolving the repo picks up setupCommand from the written file.
-    const resolved = await Effect.runPromise(resolveRepo(repo));
-    expect(resolved.setupCommand).toBe("zap task worktree-setup");
+    const status = await Effect.runPromise(readRepoConfig(dir));
+    expect(resolveRepoSettings(repo, status).setupCommand).toBe(
+      "zap task worktree-setup",
+    );
   });
 
   it("converts RepoContent to clean RepoFileConfig", () => {

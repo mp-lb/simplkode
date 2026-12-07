@@ -1,9 +1,13 @@
-import type { Repo } from "@mp-lb/simplcode-app"
+import type { ResolvedRepo } from "@mp-lb/simplcode-app"
 import { useSessionsData } from "../sessions/data/useSessionsData"
 
-const none: ReadonlyArray<Repo> = []
+const none: ReadonlyArray<ResolvedRepo> = []
 
-/** Every repo the user has added, sorted by slug, each with its tags in order. */
-export function useRepos(): ReadonlyArray<Repo> {
+/**
+ * Every repo the user has added, sorted by slug, each with its settings in
+ * effect (its `.simplcode/config.yaml` filling what the app leaves empty)
+ * and its tags in order.
+ */
+export function useRepos(): ReadonlyArray<ResolvedRepo> {
   return useSessionsData().repos ?? none
 }

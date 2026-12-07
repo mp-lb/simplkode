@@ -1,6 +1,7 @@
 import { SmilePlus } from "lucide-react"
+import type { ReactNode } from "react"
 import { EmojiPicker } from "@/components/ui/emoji-picker"
-import { Label } from "@/components/ui/label"
+import { FieldLabel } from "./FieldLabel"
 
 /**
  * The repo form's emoji: a picker beside the slug, clearable. Empty, it
@@ -10,15 +11,17 @@ import { Label } from "@/components/ui/label"
 export function RepoEmojiField({
   value,
   fileEmoji,
+  action,
   onChange,
 }: {
   value: string
   fileEmoji: string
+  action?: ReactNode
   onChange: (emoji: string) => void
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label>Emoji</Label>
+      <FieldLabel action={action}>Emoji</FieldLabel>
       <EmojiPicker
         aria-label={
           value === "" && fileEmoji !== ""

@@ -1,8 +1,4 @@
-import {
-  AppRpcs,
-  archivedChatsToDelete,
-  RepoError,
-} from "@mp-lb/simplcode-app";
+import { AppRpcs, archivedChatsToDelete } from "@mp-lb/simplcode-app";
 import * as Effect from "effect/Effect";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as Stream from "effect/Stream";
@@ -19,12 +15,12 @@ import { integrationHandlers } from "./integrations/integrationHandlers.ts";
 import { gitHandlers } from "./git/gitHandlers.ts";
 import { exportRepos } from "./repos/exportRepos.ts";
 import { findRepos } from "./repos/findRepos.ts";
-import { flushRepoConfig } from "./repos/flushRepoConfig.ts";
+import { flushRepoOverrides } from "./repos/flushRepoOverrides.ts";
 import { importRepos } from "./repos/importRepos.ts";
 import { inspectRepoPath } from "./repos/inspectRepoPath.ts";
 import type { PinnedTagsStore } from "./makePinnedTags.ts";
 import type { ReposStore } from "./repos/makeRepos.ts";
-import { readRepoConfig } from "./repos/readRepoConfig.ts";
+import type { ResolvedReposStore } from "./repos/makeResolvedRepos.ts";
 import { worktreeHandlers } from "./worktrees/worktreeHandlers.ts";
 import { zapperHandlers } from "./zapper/zapperHandlers.ts";
 import { organizeDraft } from "./organizer/organizeDraft.ts";
@@ -41,6 +37,7 @@ export const appHandlers = (deps: {
   readonly imports: SessionImportsStore;
   readonly drafts: DraftsStore;
   readonly repos: ReposStore;
+  readonly resolvedRepos: ResolvedReposStore;
   readonly settings: AppSettingsStore;
   readonly pinnedTags: PinnedTagsStore;
   /** Removes archived sessions' worktrees. */
@@ -101,7 +98,7 @@ export const appHandlers = (deps: {
     prepareSessionRepos: ({ repoIds, worktrees }) =>
       Stream.unwrap(
         Effect.gen(function* () {
-          const repos = yield* deps.repos.get;
+          const repos = yield* deps.resolvedRepos.refresh(repoIds);
           const { worktreesFolder, integrations } = yield* deps.settings.get;
           return prepareSessionRepos({
             repos,
@@ -133,7 +130,7 @@ export const appHandlers = (deps: {
         {
           sessions: deps.organizer,
           labels: deps.labels,
-          repos: deps.repos,
+          repos: { get: deps.resolvedRepos.refresh() },
           settings: deps.settings,
           pinnedTags: deps.pinnedTags,
         },
@@ -152,36 +149,18 @@ export const appHandlers = (deps: {
     ...integrationHandlers(deps.integrations),
     ...zapperHandlers(deps),
     ...gitHandlers(deps),
-    repos: () => deps.repos.changes,
+    repos: () => deps.resolvedRepos.changes,
+    refreshRepos: () => Effect.asVoid(deps.resolvedRepos.refresh()),
     createRepo: ({ content }) => deps.repos.create(content),
     updateRepo: ({ id, content }) => deps.repos.update(id, content),
     pinRepo: ({ id, pinned }) => deps.repos.setPinned(id, pinned),
-    exportRepos: () => Effect.map(deps.repos.get, exportRepos),
+    exportRepos: () => Effect.map(deps.resolvedRepos.refresh(), exportRepos),
     importRepos: (input) => importRepos(deps.repos, input),
     inspectRepoPath: ({ localPath }) =>
       Effect.flatMap(deps.repos.get, (repos) =>
         inspectRepoPath(localPath, repos),
       ),
-    repoConfig: ({ id }) =>
-      Effect.gen(function* () {
-        const repo = (yield* deps.repos.get).find((r) => r.id === id);
-        if (!repo)
-          return yield* new RepoError({
-            reason: "not_found",
-            message: "That repo no longer exists.",
-          });
-        return yield* readRepoConfig(repo.localPath);
-      }),
-    flushRepoConfig: ({ id }) =>
-      Effect.gen(function* () {
-        const repo = (yield* deps.repos.get).find((r) => r.id === id);
-        if (!repo)
-          return yield* new RepoError({
-            reason: "not_found",
-            message: "That repo no longer exists.",
-          });
-        yield* flushRepoConfig(repo);
-      }),
+    flushRepoConfig: ({ id }) => flushRepoOverrides(deps.repos, id),
     deleteRepo: ({ id }) =>
       Effect.andThen(deps.repos.remove(id), deps.labels.forgetRepo(id)),
     findRepos: () =>

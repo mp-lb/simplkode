@@ -1,9 +1,10 @@
+import type { ReactNode } from "react"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { FieldLabel } from "./FieldLabel"
 
 /**
  * A labelled text field in the repo form, with its problem (or else its
- * hint) under it.
+ * hint) under it and an optional `action` beside its label.
  */
 export function RepoField({
   id,
@@ -14,6 +15,7 @@ export function RepoField({
   hint,
   autoFocus,
   maxLength,
+  action,
   onChange,
 }: {
   id: string
@@ -24,11 +26,14 @@ export function RepoField({
   hint?: string
   autoFocus?: boolean
   maxLength?: number
+  action?: ReactNode
   onChange: (value: string) => void
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
+      <FieldLabel htmlFor={id} action={action}>
+        {label}
+      </FieldLabel>
       <Input
         id={id}
         autoFocus={autoFocus}

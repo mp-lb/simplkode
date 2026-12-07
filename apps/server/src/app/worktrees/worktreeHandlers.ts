@@ -1,9 +1,13 @@
-import { repoTypeTraits, WorktreeError, type Repo } from "@mp-lb/simplcode-app";
+import {
+  repoTypeTraits,
+  WorktreeError,
+  type Repo,
+  type RepoId,
+} from "@mp-lb/simplcode-app";
 import { openFolder } from "@mp-lb/simplcode-system";
 import * as Effect from "effect/Effect";
 import type { AppSettingsStore } from "../makeAppSettings.ts";
-import type { ReposStore } from "../repos/makeRepos.ts";
-import { resolveRepo } from "../repos/resolveRepo.ts";
+import type { ResolvedReposStore } from "../repos/makeResolvedRepos.ts";
 import { createRepoWorktree } from "./createRepoWorktree.ts";
 import { findRepoWorktree } from "./findRepoWorktree.ts";
 import { listRepoWorktrees } from "./listRepoWorktrees.ts";
@@ -11,7 +15,7 @@ import { removeRepoWorktree } from "./removeRepoWorktree.ts";
 
 /** The worktree calls, each for one of the user's repos. */
 export const worktreeHandlers = (deps: {
-  readonly repos: ReposStore;
+  readonly resolvedRepos: ResolvedReposStore;
   readonly settings: AppSettingsStore;
 }) => {
   /**
@@ -23,13 +27,14 @@ export const worktreeHandlers = (deps: {
     use: (repo: Repo, worktreesFolder: string) => Effect.Effect<A, E>,
   ) =>
     Effect.gen(function* () {
-      const stored = (yield* deps.repos.get).find((r) => r.id === repoId);
-      if (!stored)
+      const repo = (yield* deps.resolvedRepos.refresh([repoId as RepoId])).find(
+        (r) => r.id === repoId,
+      );
+      if (!repo)
         return yield* new WorktreeError({
           reason: "not_found",
           message: "That repo no longer exists.",
         });
-      const repo = yield* resolveRepo(stored);
       if (!repoTypeTraits[repo.type].worktrees)
         return yield* new WorktreeError({
           reason: "unsupported",
@@ -75,7 +80,9 @@ export const worktreeHandlers = (deps: {
       withRepo(repoId, (repo, folder) =>
         findRepoWorktree(repo, path, folder).pipe(
           // Not being able to open it isn't worth an error.
-          Effect.flatMap((worktree) => Effect.ignore(openFolder(worktree.path))),
+          Effect.flatMap((worktree) =>
+            Effect.ignore(openFolder(worktree.path)),
+          ),
         ),
       ),
   };

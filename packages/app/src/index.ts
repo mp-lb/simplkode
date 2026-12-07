@@ -57,6 +57,14 @@ export { RepoError } from "./RepoError.ts";
 export { REPO_CONFIG_RELATIVE_PATH, RepoFileConfig } from "./RepoFileConfig.ts";
 export { RepoId } from "./RepoId.ts";
 export { RepoImportPlan } from "./RepoImportPlan.ts";
+export {
+  REPO_OVERRIDE_FIELDS,
+  RepoOverrideField,
+} from "./RepoOverrideField.ts";
+export { repoOverrides } from "./repoOverrides.ts";
+export { ResolvedRepo } from "./ResolvedRepo.ts";
+export { resolveRepoSettings } from "./resolveRepoSettings.ts";
+export { withoutInherited } from "./withoutInherited.ts";
 export { RepoSlug } from "./RepoSlug.ts";
 export { RepoType } from "./RepoType.ts";
 export { toRepoFileConfig } from "./toRepoFileConfig.ts";

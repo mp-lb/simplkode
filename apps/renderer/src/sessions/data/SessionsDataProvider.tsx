@@ -1,4 +1,4 @@
-import type { Repo, SessionLabels } from "@mp-lb/simplcode-app"
+import type { ResolvedRepo, SessionLabels } from "@mp-lb/simplcode-app"
 import type { Session, SessionId } from "@mp-lb/simplcode-sessions"
 import { type ReactNode, useMemo } from "react"
 import { sortRepos } from "../../ordering/sortRepos"
@@ -48,7 +48,10 @@ export function SessionsDataProvider({ children }: { children: ReactNode }) {
     snapshot
   )
 
-  const repos = useLiveStream<ReadonlyArray<Repo>, ReadonlyArray<Repo> | null>(
+  const repos = useLiveStream<
+    ReadonlyArray<ResolvedRepo>,
+    ReadonlyArray<ResolvedRepo> | null
+  >(
     reposStream,
     null,
     (_, next) =>

@@ -1,11 +1,12 @@
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { RepoContent } from "./Repo.ts";
+import { RepoOverrideField } from "./RepoOverrideField.ts";
 
 /**
- * A repo as it's exported: what the user says about it and its pin, without
- * the id and times this machine gave it. `localPath` keeps the app's own
- * form (`~/Work/app`), so it carries over to another machine laid out alike.
+ * A repo as it's exported: its settings in effect and its pin, without the
+ * id and times this machine gave it. `localPath` keeps the app's own form
+ * (`~/Work/app`), so it carries over to another machine laid out alike.
  */
 export const ExportedRepo = Schema.Struct({
   ...RepoContent.fields,
@@ -13,6 +14,12 @@ export const ExportedRepo = Schema.Struct({
   pinned: Schema.Boolean.pipe(
     Schema.withDecodingDefault(Effect.succeed(false)),
   ),
+  /**
+   * Which of its settings the app overrides; the others come from its
+   * `.simplcode/config.yaml`, so importing leaves them empty in the app.
+   * Left out (as in older exports), every value is the app's own.
+   */
+  overrides: Schema.optional(Schema.Array(RepoOverrideField)),
 });
 export type ExportedRepo = typeof ExportedRepo.Type;
 

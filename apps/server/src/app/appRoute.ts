@@ -27,8 +27,15 @@ import { makePrompts } from "./integrations/makePrompts.ts";
  */
 export const appRoute = Layer.unwrap(
   Effect.gen(function* () {
-    const { labels, imports, drafts, repos, settings, pinnedTags } =
-      yield* AppStores.AppStores;
+    const {
+      labels,
+      imports,
+      drafts,
+      repos,
+      resolvedRepos,
+      settings,
+      pinnedTags,
+    } = yield* AppStores.AppStores;
     const engine = yield* makeEngine;
     const sessions = { engine, uploads: yield* makeUploads };
     // Background jobs: archived sessions' worktree cleanups, and deleting
@@ -67,6 +74,7 @@ export const appRoute = Layer.unwrap(
           imports,
           drafts,
           repos,
+          resolvedRepos,
           settings,
           pinnedTags,
           cleanup,

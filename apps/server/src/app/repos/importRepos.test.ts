@@ -1,7 +1,10 @@
 import { assert, describe, it } from "@effect/vitest";
 import {
   DataExport,
+  repoOverrides,
+  resolveRepoSettings,
   type ExportedRepo,
+  type Repo,
   type RepoContent,
 } from "@mp-lb/simplcode-app";
 import * as NodeSqliteClient from "@mp-lb/simplcode-shared/nodeSqliteClient";
@@ -31,11 +34,16 @@ const content = (
 const exported = (
   slug: string,
   more: Partial<ExportedRepo> = {},
-): ExportedRepo => ({
-  ...content(slug),
-  pinned: false,
-  ...more,
-});
+): ExportedRepo => {
+  const repo = { ...content(slug), pinned: false, ...more };
+  return { ...repo, overrides: more.overrides ?? repoOverrides(repo) };
+};
+
+/** Exports `stored` as repos without config files, whose values are all the app's. */
+const exportStored = (stored: ReadonlyArray<Repo>) =>
+  exportRepos(
+    stored.map((repo) => resolveRepoSettings(repo, { _tag: "missing" })),
+  );
 
 const setup = Effect.gen(function* () {
   yield* runMigrations();
@@ -54,7 +62,7 @@ describe("exportRepos", () => {
         const alpha = yield* repos.create(content("Alpha", { emoji: "🎼" }));
         yield* repos.setPinned(alpha.id, true);
 
-        const data = exportRepos(yield* repos.get);
+        const data = exportStored(yield* repos.get);
         assert.deepStrictEqual(data, {
           version: 1,
           repos: [
@@ -82,7 +90,7 @@ describe("exportRepos", () => {
           yield* source.create(
             content("notes", { type: "folder", remote: null }),
           );
-          return JSON.stringify(exportRepos(yield* source.get));
+          return JSON.stringify(exportStored(yield* source.get));
         }),
       );
 
@@ -105,7 +113,7 @@ describe("exportRepos", () => {
             unchanged: 0,
           });
           assert.strictEqual(
-            JSON.stringify(exportRepos(yield* target.get)),
+            JSON.stringify(exportStored(yield* target.get)),
             json,
           );
 
@@ -165,7 +173,7 @@ describe("importRepos", () => {
             unchanged: 1,
           });
 
-          const after = exportRepos(yield* repos.get).repos;
+          const after = exportStored(yield* repos.get).repos;
           assert.deepStrictEqual(
             after.map((repo) => repo.slug),
             ["Changed", "kept", "local-only", "new"],
@@ -219,7 +227,7 @@ describe("importRepos", () => {
       Effect.gen(function* () {
         const repos = yield* setup;
         yield* repos.create(content("old"));
-        const before = exportRepos(yield* repos.get);
+        const before = exportStored(yield* repos.get);
 
         const plan = yield* importRepos(repos, {
           data: {
@@ -235,7 +243,7 @@ describe("importRepos", () => {
           removed: [],
           unchanged: 0,
         });
-        assert.deepStrictEqual(exportRepos(yield* repos.get), before);
+        assert.deepStrictEqual(exportStored(yield* repos.get), before);
       }),
     ),
   );

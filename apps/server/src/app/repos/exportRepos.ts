@@ -1,16 +1,19 @@
 import {
   DATA_EXPORT_VERSION,
   type DataExport,
-  type Repo,
+  type ResolvedRepo,
 } from "@mp-lb/simplcode-app";
 import { toExportedRepo } from "./toExportedRepo.ts";
 
 /**
  * Every repo as a portable copy, sorted by slug so exports of the same repos
- * compare equal. It holds the app's own values: anything left empty may
- * still come from a repo's `.simplcode/config.yaml`.
+ * compare equal. It holds each repo's settings in effect, so it reads as a
+ * full record, and which of them the app overrides, so importing it stores
+ * only those and leaves the rest to `.simplcode/config.yaml`.
  */
-export const exportRepos = (repos: ReadonlyArray<Repo>): DataExport => ({
+export const exportRepos = (
+  repos: ReadonlyArray<ResolvedRepo>,
+): DataExport => ({
   version: DATA_EXPORT_VERSION,
   repos: [...repos]
     .sort((a, b) => a.slug.toLowerCase().localeCompare(b.slug.toLowerCase()))
