@@ -11,7 +11,7 @@
   },
   "scripts": {
     "typecheck": "effect-tsgo tsrs --noEmit -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "@mp-lb/simplcode-app": "workspace:*",
