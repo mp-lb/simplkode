@@ -28,7 +28,6 @@ import { RowTitle } from "./RowTitle"
 import { rowCornerMarks } from "./rowCornerMarks"
 import { contextKit, dropdownKit } from "./menuKits"
 import { SessionMenuItems } from "./SessionMenuItems"
-import { BrailleLoader } from "@/components/brailleLoader/BrailleLoader"
 import { WorkingLoader } from "@/components/workingLoader/WorkingLoader"
 
 /**
@@ -165,10 +164,11 @@ export function SessionRow({
           ) : session.status === "running" ? (
             <WorkingLoader label="Working" className="mx-[3px]" />
           ) : session.status === "background" ? (
-            // Still working, but only waiting, so a calmer spinner.
-            <BrailleLoader
+            // Still working, but only waiting, so a calmer animation.
+            <WorkingLoader
               label="Waiting on background work"
               className="mx-[3px]"
+              waiting
             />
           ) : session.status === "failed" ? (
             <CircleX
