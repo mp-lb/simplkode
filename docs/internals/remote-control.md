@@ -2,11 +2,32 @@
 
 Use Simplcode from a phone or another device, without a VPN, Tailscale or port forwarding. You sign in with your **MAP Lab account** in the desktop app and on the phone, and turn remote control on in the desktop app. A **relay** joins the two over outgoing WebSockets: a **bridge** inside the desktop app, and the **phone page**. The relay matches them by account. Each phone pairs with the computer once, with a PIN, and everything between them is **end-to-end encrypted**: the relay can't read it.
 
-Status: deployed on ArcNet, with the relay at `wss://relay.simplcode.mp-lb.dev` (Cloud Run) and the phone page at `https://remote.simplcode.mp-lb.dev/` (Vercel). Not built yet:
+Status: deployed on ArcNet, with the relay at `wss://relay.simplcode.mp-lb.dev` (Cloud Run) and the phone page at `https://remote.simplcode.mp-lb.dev/` (Vercel). Parked in December 2026 as working well; what's left is in [To revisit](#to-revisit).
 
+## Decisions
+
+- **The phone page is the desktop UI.** The renderer is built a second time for phones, and we keep it mobile friendly instead of building a separate web client. Everything the window gains, the phone gets for free, and a web page needs no install, which helps people try it. This stays true once there's a native app.
+- **A native app comes later, copied from T3 Code.** A React Native (Expo) app on the same Effect RPC contracts, through the same relay. For any open question about it, look at how T3 Code does it first (`apps/mobile`, `packages/client-runtime`, `infra/relay`).
+- **Our own relay, not a tunnel.** T3 Code reaches computers through Cloudflare Tunnel, where Cloudflare can read the traffic. We run our own relay and encrypt end to end, so privacy is something we can sell.
+- **The relay knows nothing about Simplcode.** It matches a computer and its phones by account and passes messages along, reading only their kind. The protocol, versions and encryption live at the two ends.
+- **MAP Lab accounts, not QR codes.** You sign in once on each device with the account Forum already uses (its Clerk instance, branded MAP Lab). The account matches the two ends and rate-limits the hosted relay.
+- **A six-digit PIN, once per phone.** It's how a phone gets trusted, rather than scanning a code or approving on the computer. It's checked with a PAKE, and the computer allows five wrong tries, so a guess has a 1 in 200,000 chance.
+- **Versions must match exactly.** The phone and computer compare an API version (see [sessions interface](./sessions-interface.md#versions)) and the page says which side to update, as T3 Code does.
+- **One relay instance.** Rooms live in the relay's memory, so Cloud Run runs at most one instance.
+
+## To revisit
+
+- **The native app**, above.
 - **Files over the relay:** images, attachments and uploads (see [What the phone can't do](#what-the-phone-cant-do)).
 - **Several computers:** one computer per account for now (a newer one replaces the older).
 - **A standalone bridge:** a bridge in the `simplcode` CLI.
+- **More than one relay instance:** would need rooms shared between instances, or routing by account.
+- **Version ranges:** an exact match means every API change makes the other side update. Accepting a range of versions would ease that once there are other users.
+- **The PIN stays the same after pairing.** It changes only with New PIN. Changing it after every pairing would be safer, but the user would need to read off a new PIN for each phone.
+- **The phone's pairing secret is in local storage,** so a script injected into the phone page could read it. A native app should use the device's secure storage.
+- **The relay still sees metadata:** who's connected, when, and roughly how much is sent.
+- **The fallback for computers from before encryption** (the phone asks to update the computer after ten seconds) can go once no such computers are left.
+- **Desktop releases** were blocked in December 2026 by GitHub's artifact storage quota, and we installed local builds instead. The release workflow should upload straight to the release, or release less often.
 
 ## Pieces
 
