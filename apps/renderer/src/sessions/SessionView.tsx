@@ -11,6 +11,7 @@ import { useMarkRead } from "./useMarkRead"
 import { SessionComposer } from "./SessionComposer"
 import { SessionTranscript } from "./SessionTranscript"
 import { SessionLabels } from "./SessionLabels"
+import { SessionLabelsButton } from "./SessionLabelsButton"
 import { SessionHeading } from "./title/SessionHeading"
 import { useTranscript } from "./data/useTranscript"
 import { PendingRequestCard } from "./requests/PendingRequestCard"
@@ -67,7 +68,7 @@ export function SessionView({
               title={transcript?.session.title ?? "Session"}
               renamable={transcript?.session.parentId === null}
             />
-            {/* On a phone the title needs the room; the list shows labels. */}
+            {/* On a phone the title needs the room: labels go behind a button. */}
             {transcript?.session.parentId === null ? (
               <div className="hidden min-w-0 sm:contents">
                 <SessionLabels id={id} />
@@ -77,6 +78,9 @@ export function SessionView({
           {/* Labels are for top-level sessions, not subagents. */}
           {transcript?.session.parentId === null ? (
             <>
+              <div className="contents sm:hidden">
+                <SessionLabelsButton id={id} />
+              </div>
               <SessionZapper id={id} />
               <SessionActions id={id} />
             </>

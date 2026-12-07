@@ -36,7 +36,8 @@ import { zapSummary } from "./zapSummary"
  * Zapper controls in the session header when Zapper is enabled and at least
  * one of the chat's repos has a zap file. With one Zapper repo its bar sits
  * straight in the header, with a divider between it and the session actions;
- * with more, a lightning-bolt button opens a dropdown with a tile per repo.
+ * with more, and always on a phone, a lightning-bolt button opens a dropdown
+ * with a tile per repo.
  * Either can open the full Zapper modal.
  */
 export function SessionZapper({ id }: { id: SessionId }) {
@@ -127,8 +128,9 @@ export function SessionZapper({ id }: { id: SessionId }) {
 
   return (
     <>
+      {/* One repo's bar in the header, where there's room for it (not a phone). */}
       {zapper.overviews.length === 1 && single ? (
-        <>
+        <div className="hidden sm:contents">
           <ZapRepoBar
             overview={single}
             boxed={false}
@@ -146,8 +148,16 @@ export function SessionZapper({ id }: { id: SessionId }) {
             orientation="vertical"
             className="data-vertical:h-5 data-vertical:self-center"
           />
-        </>
-      ) : (
+        </div>
+      ) : null}
+      {/* Otherwise, and always on a phone, a button opening a tile per repo. */}
+      <div
+        className={
+          single && zapper.overviews.length === 1
+            ? "contents sm:hidden"
+            : "contents"
+        }
+      >
         <Popover
           open={open}
           onOpenChange={(next) => {
@@ -220,7 +230,7 @@ export function SessionZapper({ id }: { id: SessionId }) {
             </div>
           </PopoverContent>
         </Popover>
-      )}
+      </div>
       <ZapRepoDialog
         overview={modalOverview}
         busy={

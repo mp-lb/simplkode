@@ -208,9 +208,10 @@ describe("SessionZapper", () => {
       name: "Start backend Zapper services",
     })
 
+    // The button is for phones only, where there's no room for the bar.
     expect(
-      screen.queryByRole("button", { name: "Zapper" })
-    ).not.toBeInTheDocument()
+      screen.getByRole("button", { name: "Zapper" }).closest(".sm\\:hidden")
+    ).not.toBeNull()
 
     expect(screen.getByText("Not running")).toBeInTheDocument()
 
