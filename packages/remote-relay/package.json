@@ -15,7 +15,9 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@mp-lb/simplcode-account": "workspace:*",
     "@mp-lb/simplcode-remote-protocol": "workspace:*",
+    "jose": "6.2.18",
     "ws": "8.23.0"
   },
   "devDependencies": {

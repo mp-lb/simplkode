@@ -81,6 +81,7 @@
   "desktopName": "simplcode-desktop.desktop",
   "dependencies": {
     "@mp-lb/electron-kit": "0.1.11",
+    "@mp-lb/simplcode-account": "workspace:*",
     "@mp-lb/simplcode-core": "workspace:*",
     "@mp-lb/simplcode-remote-bridge": "workspace:*",
     "@mp-lb/simplcode-remote-protocol": "workspace:*",

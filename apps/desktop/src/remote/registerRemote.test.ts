@@ -1,7 +1,7 @@
 import type { RemoteState } from "@mp-lb/simplcode-core";
-import { connectEndpoint, readPairingLink } from "@mp-lb/simplcode-remote-protocol";
+import { connectEndpoint } from "@mp-lb/simplcode-remote-protocol";
 import { startRelay } from "@mp-lb/simplcode-remote-relay";
-import { mkdtempSync, readFileSync, statSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -20,7 +20,11 @@ vi.mock("electron", () => ({
   },
   BrowserWindow: {
     getAllWindows: () => [
-      { webContents: { send: (_channel: string, state: RemoteState) => sent.push(state) } },
+      {
+        webContents: {
+          send: (_channel: string, state: RemoteState) => sent.push(state),
+        },
+      },
     ],
   },
 }));
@@ -30,6 +34,7 @@ const call = <T>(channel: string, ...args: Array<unknown>) =>
 
 const until = async (check: () => boolean) => {
   const start = Date.now();
+
   while (!check()) {
     if (Date.now() - start > 3000) throw new Error("Timed out");
     await new Promise((resolve) => setTimeout(resolve, 10));
@@ -42,59 +47,102 @@ beforeEach(() => {
   sent.length = 0;
   userData = mkdtempSync(join(tmpdir(), "simplcode-remote-"));
 });
+
 afterEach(async () => {
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
 });
 
-describe("registerRemote", () => {
-  it("stays off until configured, then pairs and runs the bridge", async () => {
-    const relay = await startRelay({});
-    cleanups.push(() => relay.stop());
-    const { registerRemote } = await import("./registerRemote");
-    await registerRemote({ httpBaseUrl: "http://127.0.0.1:1", bearerToken: Promise.resolve("token") });
-    cleanups.push(() => call(remoteChannels.unpair));
+// An account that's signed in as "ada" until `signedIn` is set false.
+const account = () => {
+  const listeners: Array<() => void> = [];
 
-    expect(await call<RemoteState>(remoteChannels.getState)).toMatchObject({
-      relayUrl: null,
-      webUrl: null,
-      paired: false,
-      status: "off",
+  const stub = {
+    signedIn: true,
+    change: (next: boolean) => {
+      stub.signedIn = next;
+      for (const listener of listeners) listener();
+    },
+    port: {
+      signedIn: () => stub.signedIn,
+      onChange: (listener: () => void) => void listeners.push(listener),
+      accessToken: async () => "token-ada",
+    },
+  };
+
+  return stub;
+};
+
+describe("registerRemote", () => {
+  it("runs the bridge while it's on and signed in, so a phone reaches it", async () => {
+    const relay = await startRelay({
+      verifyToken: async (token) => (token === "token-ada" ? "ada" : null),
     });
 
-    await call(remoteChannels.configure, { relayUrl: relay.url, webUrl: "http://phone.test/" });
-    await call(remoteChannels.pair);
-    const paired = await call<RemoteState>(remoteChannels.getState);
-    expect(paired.paired).toBe(true);
-    expect(paired.qrSvg).toContain("<svg");
-    const pairing = readPairingLink(paired.link ?? "");
-    expect(pairing?.relayUrl).toBe(relay.url);
+    cleanups.push(() => relay.stop());
+    const signedIn = account();
+    const { registerRemote } = await import("./registerRemote");
+    await registerRemote({
+      server: {
+        httpBaseUrl: "http://127.0.0.1:1",
+        bearerToken: Promise.resolve("token"),
+      },
+      account: signedIn.port,
+      relayUrl: relay.url,
+      webUrl: "http://phone.test/",
+    });
 
-    // The pairing is kept for this user only, as it holds the key.
-    const file = join(userData, "remote", "remote.json");
-    expect(statSync(file).mode & 0o777).toBe(0o600);
-    expect(readFileSync(file, "utf8")).toContain(pairing?.key);
+    cleanups.push(() => call(remoteChannels.setEnabled, false));
 
-    // A phone with the link reaches the bridge.
-    const phone = connectEndpoint({ pairing: pairing!, role: "phone", onEnvelope: () => {} });
+    expect(await call<RemoteState>(remoteChannels.getState)).toMatchObject({
+      enabled: false,
+      status: "off",
+      webUrl: "http://phone.test/",
+    });
+
+    expect((await call<RemoteState>(remoteChannels.getState)).qrSvg).toContain(
+      "<svg",
+    );
+
+    await call(remoteChannels.setEnabled, true);
+
+    const phone = connectEndpoint({
+      relayUrl: relay.url,
+      role: "phone",
+      token: async () => "token-ada",
+      onEnvelope: () => {},
+    });
+
     cleanups.push(() => phone.close());
     await until(() => sent.at(-1)?.status === "connected");
 
-    await call(remoteChannels.unpair);
+    // Signing out stops it, though it stays on.
+    signedIn.change(false);
     expect(await call<RemoteState>(remoteChannels.getState)).toMatchObject({
-      paired: false,
+      enabled: true,
       status: "off",
-      link: null,
     });
   });
 
-  it("drops the pairing when the relay changes", async () => {
+  it("remembers that it's on", async () => {
     const { registerRemote } = await import("./registerRemote");
-    await registerRemote({ httpBaseUrl: "http://127.0.0.1:1", bearerToken: Promise.resolve("token") });
-    await call(remoteChannels.configure, { relayUrl: "ws://127.0.0.1:9", webUrl: "http://phone.test/" });
-    await call(remoteChannels.pair);
-    cleanups.push(() => call(remoteChannels.unpair));
-    await call(remoteChannels.configure, { relayUrl: "ws://127.0.0.1:10", webUrl: "http://phone.test/" });
 
-    expect((await call<RemoteState>(remoteChannels.getState)).paired).toBe(false);
+    const input = {
+      server: {
+        httpBaseUrl: "http://127.0.0.1:1",
+        bearerToken: Promise.resolve("token"),
+      },
+      account: { ...account().port, signedIn: () => false },
+      relayUrl: "ws://127.0.0.1:9",
+      webUrl: "http://phone.test/",
+    };
+
+    await registerRemote(input);
+    await call(remoteChannels.setEnabled, true);
+    handlers.clear();
+    await registerRemote(input);
+
+    expect((await call<RemoteState>(remoteChannels.getState)).enabled).toBe(
+      true,
+    );
   });
 });

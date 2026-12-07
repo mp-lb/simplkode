@@ -101,6 +101,9 @@ importers:
       '@mp-lb/electron-kit':
         specifier: 0.1.11
         version: 0.1.11(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@20.19.39)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
+      '@mp-lb/simplcode-account':
+        specifier: workspace:*
+        version: link:../../packages/account
       '@mp-lb/simplcode-core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -235,6 +238,9 @@ importers:
       '@mp-lb/electron-kit':
         specifier: 0.1.11
         version: 0.1.11(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@24.19.3)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
+      '@mp-lb/simplcode-account':
+        specifier: workspace:*
+        version: link:../../packages/account
       '@mp-lb/simplcode-app':
         specifier: workspace:*
         version: link:../../packages/app
@@ -462,6 +468,19 @@ importers:
       vitest:
         specifier: 5.1.1
         version: 5.1.1(@types/node@24.12.4)(jsdom@31.0.1(@noble/hashes@2.0.1))(vite@8.3.8(@types/node@24.12.4)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.0))
+
+  packages/account:
+    dependencies:
+      '@noble/hashes':
+        specifier: 2.0.1
+        version: 2.0.1
+    devDependencies:
+      '@types/node':
+        specifier: 24.12.4
+        version: 24.12.4
+      vitest:
+        specifier: 5.1.1
+        version: 5.1.1(@types/node@24.12.4)(jsdom@31.0.1(@noble/hashes@2.0.1))(vite@8.3.8(@types/node@24.12.4)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
 
   packages/app:
     dependencies:
@@ -824,13 +843,6 @@ importers:
         version: 5.1.1(@types/node@24.12.4)(jsdom@31.0.1(@noble/hashes@2.0.1))(vite@8.3.8(@types/node@24.12.4)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
 
   packages/remote-protocol:
-    dependencies:
-      '@noble/ciphers':
-        specifier: 2.0.1
-        version: 2.0.1
-      '@noble/hashes':
-        specifier: 2.0.1
-        version: 2.0.1
     devDependencies:
       '@types/node':
         specifier: 24.12.4
@@ -841,9 +853,15 @@ importers:
 
   packages/remote-relay:
     dependencies:
+      '@mp-lb/simplcode-account':
+        specifier: workspace:*
+        version: link:../account
       '@mp-lb/simplcode-remote-protocol':
         specifier: workspace:*
         version: link:../remote-protocol
+      jose:
+        specifier: 6.2.18
+        version: 6.2.18
       ws:
         specifier: 8.23.0
         version: 8.23.0
@@ -2065,10 +2083,6 @@ packages:
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [win32]
-
-  '@noble/ciphers@2.0.1':
-    resolution: {integrity: sha512-xHK3XHPUW8DTAobU+G0XT+/w+JLM7/8k1UFdB5xg/zTFPnFCobhftzw8wl4Lw2aq/Rvir5pxfZV5fEazmeCJ2g==}
-    engines: {node: '>= 20.19.0'}
 
   '@noble/hashes@2.0.1':
     resolution: {integrity: sha512-XlOlEbQcE9fmuXxrVTXCTlG2nlRXa9Rj3rr5Ue/+tX+nmkgbX720YHh0VR3hBF9xDvwnb8D2shVGOwNx+ulArw==}
@@ -8817,8 +8831,6 @@ snapshots:
 
   '@next/swc-win32-x64-msvc@16.4.6':
     optional: true
-
-  '@noble/ciphers@2.0.1': {}
 
   '@noble/hashes@2.0.1': {}
 

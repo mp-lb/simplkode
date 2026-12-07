@@ -1,9 +1,7 @@
 import {
   connectEndpoint,
   type EndpointStatus,
-  newPairing,
   openStreams,
-  type RemotePairing,
 } from "@mp-lb/simplcode-remote-protocol";
 import { startRelay } from "@mp-lb/simplcode-remote-relay";
 import { afterEach, describe, expect, it } from "vitest";
@@ -24,13 +22,36 @@ const until = async (check: () => boolean, ms = 3000) => {
   }
 };
 
-const phone = (pairing: RemotePairing) => {
+// Tokens are "token-<user>"; anything else is refused.
+const relay = async () => {
+  const started = await startRelay({
+    verifyToken: async (token) =>
+      token.startsWith("token-") ? token.slice(6) : null,
+  });
+
+  cleanups.push(() => started.stop());
+  return started;
+};
+
+const bridge = (relayUrl: string, user = "ada") => {
+  const started = startBridge({
+    relayUrl,
+    token: async () => `token-${user}`,
+    adapter: echoAdapter,
+  });
+
+  cleanups.push(() => started.stop());
+  return started;
+};
+
+const phone = (relayUrl: string, token = "token-ada") => {
   let status: EndpointStatus = "connecting";
   const streams = openStreams((envelope) => endpoint.send(envelope));
 
   const endpoint = connectEndpoint({
-    pairing,
+    relayUrl,
     role: "phone",
+    token: async () => token,
     onEnvelope: (envelope) => streams.receive(envelope),
     onStatus: (next) => {
       status = next;
@@ -43,38 +64,44 @@ const phone = (pairing: RemotePairing) => {
   return { streams, status: () => status, endpoint };
 };
 
-describe("remote control through the relay", () => {
-  it("passes a phone's stream through the bridge and back", async () => {
-    const relay = await startRelay({});
-    cleanups.push(() => relay.stop());
-    const pairing = newPairing(relay.url);
-    const bridge = startBridge({ pairing, adapter: echoAdapter });
-    cleanups.push(() => bridge.stop());
-    const device = phone(pairing);
-    await until(() => device.status() === "connected");
+const echo = (device: ReturnType<typeof phone>, path: string) => {
+  const received: Array<string> = [];
 
-    const received: Array<string> = [];
-
-    const stream = device.streams.open("/sessions", {
-      onMessage: (data) => received.push(data),
-      onClose: () => {},
-    });
-
-    stream.send("hello");
-    stream.send("world");
-    await until(() => received.length === 2);
-
-    expect(received).toEqual(["hello", "world"]);
+  const stream = device.streams.open(path, {
+    onMessage: (data) => received.push(data),
+    onClose: () => {},
   });
 
-  it("waits for the other end, and ends streams when it goes", async () => {
-    const relay = await startRelay({});
-    cleanups.push(() => relay.stop());
-    const pairing = newPairing(relay.url);
-    const device = phone(pairing);
+  return { stream, received };
+};
+
+describe("remote control through the relay", () => {
+  it("passes each phone's streams through the bridge and back", async () => {
+    const { url } = await relay();
+    bridge(url);
+    const first = phone(url);
+    const second = phone(url);
+    await until(
+      () => first.status() === "connected" && second.status() === "connected",
+    );
+
+    // Both phones use stream 1; the bridge keeps them apart.
+    const a = echo(first, "/sessions");
+    const b = echo(second, "/sessions");
+    a.stream.send("hello");
+    b.stream.send("world");
+    await until(() => a.received.length === 1 && b.received.length === 1);
+
+    expect(a.received).toEqual(["hello"]);
+    expect(b.received).toEqual(["world"]);
+  });
+
+  it("waits for the computer, and ends streams when it goes", async () => {
+    const { url } = await relay();
+    const device = phone(url);
     await until(() => device.status() === "waiting");
 
-    const bridge = startBridge({ pairing, adapter: echoAdapter });
+    const computer = bridge(url);
     await until(() => device.status() === "connected");
     let closed: string | undefined;
     device.streams.open("/app", {
@@ -82,37 +109,32 @@ describe("remote control through the relay", () => {
       onClose: (reason) => (closed = reason),
     });
 
-    bridge.stop();
+    computer.stop();
     await until(() => device.status() === "waiting");
     expect(closed).toBe("Lost the computer");
   });
 
-  it("doesn't connect ends with different keys", async () => {
-    const relay = await startRelay({});
-    cleanups.push(() => relay.stop());
-
-    const bridge = startBridge({
-      pairing: newPairing(relay.url),
-      adapter: echoAdapter,
-    });
-
-    cleanups.push(() => bridge.stop());
-    const device = phone(newPairing(relay.url));
+  it("doesn't connect different people", async () => {
+    const { url } = await relay();
+    bridge(url, "bob");
+    const device = phone(url);
     await until(() => device.status() === "waiting");
     await new Promise((resolve) => setTimeout(resolve, 100));
 
     expect(device.status()).toBe("waiting");
   });
 
-  it("stops the older of two bridges on one pairing instead of taking turns", async () => {
-    const relay = await startRelay({});
-    cleanups.push(() => relay.stop());
-    const pairing = newPairing(relay.url);
-    const older = startBridge({ pairing, adapter: echoAdapter });
-    cleanups.push(() => older.stop());
+  it("stops for good when its token is refused", async () => {
+    const { url } = await relay();
+    const device = phone(url, "forged");
+    await until(() => device.status() === "unauthorized");
+  });
+
+  it("stops the older of two computers instead of taking turns", async () => {
+    const { url } = await relay();
+    const older = bridge(url);
     await until(() => older.status() === "waiting");
-    const newer = startBridge({ pairing, adapter: echoAdapter });
-    cleanups.push(() => newer.stop());
+    const newer = bridge(url);
 
     await until(() => older.status() === "replaced");
     await new Promise((resolve) => setTimeout(resolve, 600));

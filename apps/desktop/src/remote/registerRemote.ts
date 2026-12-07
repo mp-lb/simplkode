@@ -1,134 +1,97 @@
 import { simplcodeAdapter, startBridge } from "@mp-lb/simplcode-remote-bridge";
 import type { RemoteState } from "@mp-lb/simplcode-core";
-import {
-  newPairing,
-  pairingLink,
-  type RemotePairing,
-} from "@mp-lb/simplcode-remote-protocol";
-import { app, BrowserWindow, ipcMain } from "electron";
-import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
+import { app, ipcMain } from "electron";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import QRCode from "qrcode";
+import { sendToWindows } from "../sendToWindows";
 import { remoteChannels } from "./remoteChannels";
 
-type Saved = {
-  relayUrl: string | null;
-  webUrl: string | null;
-  pairing: RemotePairing | null;
-};
-
-const empty: Saved = { relayUrl: null, webUrl: null, pairing: null };
-
 /**
- * Remote control inside the desktop app: keeps the relay and phone page
- * addresses and the pairing (in remote.json beside the app's settings,
- * readable only by this user, as it holds the key), and runs the bridge
- * while both are set and a phone is paired. The bridge reaches the app's
- * own server with the app's sign-in.
+ * Remote control inside the desktop app: remembers whether it's on
+ * (remote/remote.json beside the app's settings), and runs the bridge
+ * while it's on and the account is signed in. The bridge signs in to the
+ * relay with the account, and reaches the app's own server with the app's
+ * sign-in.
  */
-export const registerRemote = async (server: {
-  readonly httpBaseUrl: string;
-  readonly bearerToken: Promise<string>;
+export const registerRemote = async (input: {
+  readonly server: {
+    readonly httpBaseUrl: string;
+    readonly bearerToken: Promise<string>;
+  };
+  readonly account: {
+    readonly signedIn: () => boolean;
+    readonly onChange: (listener: () => void) => void;
+    readonly accessToken: () => Promise<string>;
+  };
+  readonly relayUrl: string;
+  readonly webUrl: string;
 }) => {
   const file = join(app.getPath("userData"), "remote", "remote.json");
-  let saved: Saved = { ...empty, ...(await readJson(file)) };
+  let enabled = (await readEnabled(file)) ?? false;
   let bridge: ReturnType<typeof startBridge> | null = null;
   let status: RemoteState["status"] = "off";
+  const qrSvg = await QRCode.toString(input.webUrl, { type: "svg", margin: 1 });
 
-  const save = async () => {
-    await mkdir(dirname(file), { recursive: true, mode: 0o700 });
-    await writeFile(file, `${JSON.stringify(saved, null, 2)}\n`, {
-      mode: 0o600,
-    });
+  const state = (): RemoteState => ({
+    enabled,
+    status,
+    webUrl: input.webUrl,
+    qrSvg,
+  });
 
-    await chmod(file, 0o600);
-  };
+  const announce = () => sendToWindows(remoteChannels.state, state());
 
-  const state = async (): Promise<RemoteState> => {
-    const link =
-      saved.pairing && saved.webUrl
-        ? pairingLink(saved.webUrl, saved.pairing)
-        : null;
-
-    return {
-      relayUrl: saved.relayUrl,
-      webUrl: saved.webUrl,
-      paired: saved.pairing !== null,
-      status,
-      link,
-      qrSvg: link
-        ? await QRCode.toString(link, { type: "svg", margin: 1 })
-        : null,
-    };
-  };
-
-  const announce = async () => {
-    const current = await state();
-    for (const window of BrowserWindow.getAllWindows())
-      window.webContents.send(remoteChannels.state, current);
-  };
-
-  // Runs the bridge exactly when it should: configured and paired.
+  // Runs the bridge exactly when it should: on, and signed in.
   const sync = () => {
+    const shouldRun = enabled && input.account.signedIn();
+    if (shouldRun === (bridge !== null)) return;
     bridge?.stop();
     bridge = null;
     status = "off";
-    if (!saved.relayUrl || !saved.webUrl || !saved.pairing) return;
-    bridge = startBridge({
-      pairing: saved.pairing,
-      adapter: simplcodeAdapter({
-        httpBaseUrl: server.httpBaseUrl,
-        bearerToken: () => server.bearerToken,
-      }),
-      onStatus: (next) => {
-        status = next;
-        void announce();
-      },
-    });
 
-    status = bridge.status();
+    if (shouldRun) {
+      bridge = startBridge({
+        relayUrl: input.relayUrl,
+        token: input.account.accessToken,
+        adapter: simplcodeAdapter({
+          httpBaseUrl: input.server.httpBaseUrl,
+          bearerToken: () => input.server.bearerToken,
+        }),
+        onStatus: (next) => {
+          status = next;
+          announce();
+        },
+      });
+
+      status = bridge.status();
+    }
+
+    announce();
   };
 
   sync();
+  input.account.onChange(sync);
 
   ipcMain.handle(remoteChannels.getState, () => state());
-  ipcMain.handle(
-    remoteChannels.configure,
-    async (_event, input: { relayUrl: string; webUrl: string }) => {
-      const relayUrl = input.relayUrl.trim() || null;
-      const webUrl = input.webUrl.trim() || null;
-      // A different relay can't reach the old pairing's channel: pair again.
-      const pairing = relayUrl === saved.relayUrl ? saved.pairing : null;
-      saved = { relayUrl, webUrl, pairing };
-      await save();
-      sync();
-      await announce();
-    },
-  );
-
-  ipcMain.handle(remoteChannels.pair, async () => {
-    if (!saved.relayUrl) return;
-    // A new key, so any phone paired before can't connect any more.
-    saved = { ...saved, pairing: newPairing(saved.relayUrl) };
-    await save();
+  ipcMain.handle(remoteChannels.setEnabled, async (_event, next: boolean) => {
+    enabled = next;
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, `${JSON.stringify({ enabled }, null, 2)}\n`);
     sync();
-    await announce();
-  });
-
-  ipcMain.handle(remoteChannels.unpair, async () => {
-    saved = { ...saved, pairing: null };
-    await save();
-    sync();
-    await announce();
   });
 
   app.on("before-quit", () => bridge?.stop());
 };
 
-const readJson = async (file: string): Promise<Partial<Saved>> => {
+const readEnabled = async (file: string): Promise<boolean | null> => {
   try {
-    return JSON.parse(await readFile(file, "utf8")) as Partial<Saved>;
+    const saved = JSON.parse(await readFile(file, "utf8")) as {
+      enabled?: unknown;
+    };
+
+    return typeof saved.enabled === "boolean" ? saved.enabled : null;
   } catch {
-    return {};
+    return null;
   }
 };

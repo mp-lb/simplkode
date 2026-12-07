@@ -1,5 +1,5 @@
+import { relayCloseCodes } from "@mp-lb/simplcode-remote-protocol";
 import { afterEach, describe, expect, it } from "vitest";
-import { REPLACED_CLOSE_CODE } from "@mp-lb/simplcode-remote-protocol";
 import { startRelay } from "./startRelay.ts";
 
 const cleanups: Array<() => unknown> = [];
@@ -7,15 +7,27 @@ afterEach(async () => {
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
 });
 
-const channel = "a".repeat(22);
+// Tokens are "token-<user>"; anything else is refused.
+const verifyToken = async (token: string) =>
+  token.startsWith("token-") ? token.slice(6) : null;
 
-const connect = (url: string) => {
-  const socket = new WebSocket(url);
-  const messages: Array<string> = [];
+const relay = async (limits: { phonesPerUser?: number } = {}) => {
+  const started = await startRelay({ verifyToken, limits });
+  cleanups.push(() => started.stop());
+  return started;
+};
+
+const connect = (url: string, role: string, token?: string) => {
+  const socket = new WebSocket(`${url}/v1/connect?role=${role}`);
+  const messages: Array<Record<string, unknown>> = [];
   let closeCode: number | null = null;
   let failed = false;
+  socket.addEventListener("open", () => {
+    if (token) socket.send(JSON.stringify({ type: "hello", token }));
+  });
+
   socket.addEventListener("message", (event: MessageEvent<unknown>) => {
-    if (typeof event.data === "string") messages.push(event.data);
+    messages.push(JSON.parse(String(event.data)) as Record<string, unknown>);
   });
 
   socket.addEventListener("close", (event) => (closeCode = event.code));
@@ -24,8 +36,10 @@ const connect = (url: string) => {
   cleanups.push(() => socket.close());
 
   return {
-    socket,
+    send: (message: object) => socket.send(JSON.stringify(message)),
+    close: () => socket.close(),
     messages,
+    last: () => messages.at(-1),
     closeCode: () => closeCode,
     ended: () => failed || closeCode !== null,
   };
@@ -41,45 +55,74 @@ const until = async (check: () => boolean) => {
 };
 
 describe("startRelay", () => {
-  it("refuses connections without a valid channel and role", async () => {
-    const relay = await startRelay({});
-    cleanups.push(() => relay.stop());
-    const bad = connect(`${relay.url}/v1/connect?channel=short&role=phone`);
+  it("refuses a bad role, and a token it can't verify", async () => {
+    const { url } = await relay();
+    const badRole = connect(url, "admin", "token-ada");
+    const badToken = connect(url, "phone", "forged");
 
-    await until(() => bad.ended());
-    expect(bad.messages).toEqual([]);
+    await until(() => badRole.ended() && badToken.ended());
+    expect(badToken.closeCode()).toBe(relayCloseCodes.unauthorized);
+    expect(badRole.messages).toEqual([]);
   });
 
-  it("tells each end about the other, and lets a newer connection take over", async () => {
-    const relay = await startRelay({});
-    cleanups.push(() => relay.stop());
-
-    const url = (role: string) =>
-      `${relay.url}/v1/connect?channel=${channel}&role=${role}`;
-
-    const bridge = connect(url("bridge"));
+  it("joins a person's computer and phones, and routes between them", async () => {
+    const { url } = await relay();
+    const bridge = connect(url, "bridge", "token-ada");
     await until(() => bridge.messages.length === 1);
-    expect(JSON.parse(bridge.messages[0] ?? "")).toEqual({
-      type: "peer",
-      present: false,
-    });
+    expect(bridge.last()).toEqual({ type: "peer", present: false });
 
-    const phone = connect(url("phone"));
+    const phone = connect(url, "phone", "token-ada");
+    const other = connect(url, "phone", "token-ada");
+    const stranger = connect(url, "phone", "token-bob");
     await until(
-      () => phone.messages.length === 1 && bridge.messages.length === 2,
+      () => phone.messages.length === 1 && other.messages.length === 1,
     );
 
-    expect(JSON.parse(phone.messages[0] ?? "")).toEqual({
-      type: "peer",
-      present: true,
+    expect(phone.last()).toEqual({ type: "peer", present: true });
+    expect(bridge.last()).toEqual({ type: "peer", present: true });
+
+    // A phone's envelope reaches the bridge, tagged with that phone.
+    phone.send({ t: "open", stream: 1, path: "/sessions" });
+    await until(() => bridge.last()?.t === "open");
+    const tagged = bridge.last() as { phone: number };
+    expect(bridge.last()).toMatchObject({
+      t: "open",
+      stream: 1,
+      path: "/sessions",
     });
 
-    const newer = connect(url("phone"));
-    await until(() => phone.closeCode() === REPLACED_CLOSE_CODE);
-    await until(() => newer.messages.length === 1);
-    expect(JSON.parse(newer.messages[0] ?? "")).toEqual({
-      type: "peer",
-      present: true,
-    });
+    // The bridge's reply reaches only that phone, untagged.
+    bridge.send({ t: "data", stream: 1, data: "hi", phone: tagged.phone });
+    await until(() => phone.last()?.t === "data");
+    expect(phone.last()).toEqual({ t: "data", stream: 1, data: "hi" });
+    expect(other.messages).toHaveLength(1);
+    await until(() => stranger.messages.length === 1);
+    expect(stranger.last()).toEqual({ type: "peer", present: false });
+  });
+
+  it("tells the bridge when a phone goes, and replaces an older computer", async () => {
+    const { url } = await relay();
+    const bridge = connect(url, "bridge", "token-ada");
+    const phone = connect(url, "phone", "token-ada");
+    await until(() => bridge.last()?.present === true);
+    phone.send({ t: "open", stream: 1, path: "/app" });
+    await until(() => bridge.last()?.t === "open");
+    const { phone: id } = bridge.last() as { phone: number };
+
+    const newer = connect(url, "bridge", "token-ada");
+    await until(() => bridge.closeCode() === relayCloseCodes.replaced);
+    await until(() => newer.last()?.present === true);
+
+    phone.close();
+    await until(() => newer.messages.some((m) => m.type === "left"));
+    expect(newer.messages).toContainEqual({ type: "left", phone: id });
+  });
+
+  it("limits how many phones a person connects", async () => {
+    const { url } = await relay({ phonesPerUser: 1 });
+    connect(url, "phone", "token-ada");
+    const second = connect(url, "phone", "token-ada");
+    await until(() => second.ended());
+    expect(second.closeCode()).toBe(4029);
   });
 });

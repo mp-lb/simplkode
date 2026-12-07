@@ -9,6 +9,7 @@ import {
 import { DebugDialog } from "../debug/DebugDialog"
 import { GitDialog } from "../git/GitDialog"
 import { IntegrationsDialog } from "../integrations/IntegrationsDialog"
+import { RemoteControlButton } from "../remote/RemoteControlButton"
 import { ReposDialog } from "../repos/ReposDialog"
 import { CommandPalette } from "../palette/CommandPalette"
 import { ShortcutsDialog } from "../shortcuts/ShortcutsDialog"
@@ -78,6 +79,7 @@ export function Toolbar() {
       <ToolbarOverflowMenu />
       <AgentStats />
       <MachineStats />
+      <RemoteControlButton />
       <UpdatesDialog />
       <CommandPalette />
       <GitDialog />

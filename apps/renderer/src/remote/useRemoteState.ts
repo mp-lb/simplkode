@@ -27,7 +27,3 @@ export function useRemoteState(): RemoteState | null {
 
   return state
 }
-
-/** Whether remote control is set up enough to show: both addresses are set. */
-export const remoteAvailable = (state: RemoteState | null) =>
-  state !== null && state.relayUrl !== null && state.webUrl !== null

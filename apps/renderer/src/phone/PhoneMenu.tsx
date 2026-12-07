@@ -1,4 +1,4 @@
-import { Ellipsis, Unlink } from "lucide-react"
+import { Ellipsis, LogOut } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -6,19 +6,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { forgetPairing } from "./forgetPairing"
 import type { PhoneRemote } from "./PhoneRemote"
+import { signOut } from "./signOut"
 
 /** The phone page's less-used actions. */
 export function PhoneMenu({ remote }: { remote: PhoneRemote }) {
-  const forget = () => {
-    if (!confirm("Forget this computer? You'll need a new pairing link."))
-      return
-    remote.close()
-    forgetPairing()
-    location.reload()
-  }
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -27,9 +19,9 @@ export function PhoneMenu({ remote }: { remote: PhoneRemote }) {
         <Ellipsis />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={forget}>
-          <Unlink />
-          Forget this computer
+        <DropdownMenuItem onClick={() => signOut(remote)}>
+          <LogOut />
+          Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

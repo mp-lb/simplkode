@@ -1,0 +1,30 @@
+import type { AccountState } from "@mp-lb/simplcode-core"
+import { Button } from "@/components/ui/button"
+import { getDesktop } from "../getDesktop"
+
+/** Signing in to a MAP Lab account, in the browser, with why it's needed. */
+export function AccountSignIn({
+  state,
+  reason,
+}: {
+  state: AccountState
+  /** What signing in is for. */
+  reason: string
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-muted-foreground">{reason}</p>
+      {state.error ? <p className="text-destructive">{state.error}</p> : null}
+      <Button
+        size="sm"
+        className="self-start"
+        disabled={state.signingIn}
+        onClick={() => void getDesktop()?.account?.signIn()}
+      >
+        {state.signingIn
+          ? "Finish signing in in your browser…"
+          : "Sign in with MAP Lab"}
+      </Button>
+    </div>
+  )
+}

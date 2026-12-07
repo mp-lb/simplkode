@@ -16,9 +16,12 @@ import { pathToFileURL } from "node:url";
 import { applyDevIdentity } from "./devBuild/applyDevIdentity";
 import { buildInfoArgument } from "./devBuild/buildInfoArgument";
 import { readBuildInfo } from "./devBuild/readBuildInfo";
+import { accountConfig } from "./account/accountConfig";
+import { registerAccount } from "./account/registerAccount";
 import { registerBackend } from "./backend/registerBackend";
 import { registerFolders } from "./folders/registerFolders";
 import { registerRemote } from "./remote/registerRemote";
+import { remoteAddresses } from "./remote/remoteAddresses";
 import { registerTitleBarColors } from "./registerTitleBarColors";
 import { titleBarOptions } from "./titleBar";
 import { isAppUrl } from "./isAppUrl";
@@ -106,7 +109,12 @@ void app.whenReady().then(async () => {
   if (devIdentity) app.dock?.setIcon(devIcon);
   if (process.platform !== "darwin") Menu.setApplicationMenu(null);
 
-  await registerRemote(await registerBackend());
+  await registerRemote({
+    server: await registerBackend(),
+    account: await registerAccount(accountConfig(build)),
+    ...remoteAddresses(build),
+  });
+
   registerTitleBarColors();
   registerFolders();
 

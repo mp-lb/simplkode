@@ -16,7 +16,10 @@ export function ConnectionStatus({ remote }: { remote: PhoneRemote }) {
           status === "connected" && "bg-primary",
           (status === "connecting" || status === "waiting") &&
             "animate-pulse bg-muted-foreground",
-          (status === "replaced" || status === "closed") && "bg-destructive"
+          (status === "replaced" ||
+            status === "unauthorized" ||
+            status === "closed") &&
+            "bg-destructive"
         )}
       />
       <span

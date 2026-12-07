@@ -1,62 +1,76 @@
 # Remote control
 
-Use Simplcode from a phone or another device, without a VPN, Tailscale, port forwarding or an account. A **relay** joins two outgoing WebSockets: one from a **bridge** inside the desktop app, one from the **phone page**. Everything between the two ends is encrypted with a key only they have, so the relay routes messages it can't read.
+Use Simplcode from a phone or another device, without a VPN, Tailscale or port forwarding. You sign in with your **MAP Lab account** in the desktop app and on the phone, and turn remote control on in the desktop app. A **relay** joins the two over outgoing WebSockets: a **bridge** inside the desktop app, and the **phone page**. The relay matches them by account.
 
-Status: it works end to end, but only against a relay and phone page you run yourself (see [Testing it](#testing-it)). The desktop app shows nothing until both their addresses are set in the debug dialog. Not built yet:
+Status: works end to end locally, against development MAP Lab accounts and the relay and phone page `zap up` runs. Not built yet:
 
-- **Hosting:** a hosted relay and phone page, probably on Cloud Run via ArcNet.
+- **Hosting:** the relay at `wss://relay.simplcode.mp-lb.dev` and the phone page at `https://remote.simplcode.mp-lb.dev/`, on ArcNet. Releases already point at those addresses, so remote control in a release doesn't connect until they're deployed.
 - **Files over the relay:** images, attachments and uploads (see [What the phone can't do](#what-the-phone-cant-do)).
-- **A standalone bridge:** a bridge in the `simplcode` CLI, which needs its own sign-in to the server.
+- **Several computers:** one computer per account for now (a newer one replaces the older).
+- **A standalone bridge:** a bridge in the `simplcode` CLI.
 
 ## Pieces
 
-| Where                      | What it is                                                                                                                                                                    |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/remote-protocol` | Pairing links, sealing, envelopes, the shared connection code (`connectEndpoint`, `openStreams`), and `remoteWebSocketConstructor`, for Node and browsers                     |
-| `packages/remote-relay`    | The relay: a Node WebSocket server (`ws`)                                                                                                                                     |
-| `packages/remote-bridge`   | The bridge (`startBridge`), which runs a pairing against a `RemoteAdapter`, and `simplcodeAdapter`, which connects it to Simplcode's server                                   |
-| `apps/renderer/src/phone`  | The phone page: the window's own screens, connected through the bridge (see [The phone page](#the-phone-page))                                                                |
-| `apps/desktop/src/remote`  | The bridge inside the desktop app: keeps the addresses and the pairing, runs the bridge, and gives the window `simplcode.remote`                                              |
-| `apps/renderer/src/remote` | Settings, Remote control (pair, unpair, QR code, status), shown once both addresses are set. The addresses themselves are in the debug dialog (`debug/RemoteAddressesAction`) |
+| Where                      | What it is                                                                                                                             |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/account`         | MAP Lab accounts: the issuer and client for each environment, PKCE, the sign-in URL, swapping a code for tokens and refreshing them    |
+| `packages/remote-protocol` | Envelopes, relay messages and close codes, the shared connection code (`connectEndpoint`, `openStreams`), `remoteWebSocketConstructor` |
+| `packages/remote-relay`    | The relay: a Node WebSocket server (`ws`) that verifies account tokens (`jose`)                                                        |
+| `packages/remote-bridge`   | The bridge (`startBridge`) against a `RemoteAdapter`, and `simplcodeAdapter`, which connects it to Simplcode's server                  |
+| `apps/renderer/src/phone`  | The phone page: the window's own screens, connected through the bridge (see [The phone page](#the-phone-page))                         |
+| `apps/desktop/src/account` | The account in the desktop app: browser sign-in, keeping the tokens, `simplcode.account`                                               |
+| `apps/desktop/src/remote`  | The bridge in the desktop app: on or off, running it, `simplcode.remote`                                                               |
+| `apps/renderer/src/remote` | The toolbar's Remote control button and popover                                                                                        |
+
+## MAP Lab accounts
+
+A MAP Lab account is the Clerk application named MAP Lab, which Forum signs in with too (it was called Forum). Simplcode is a **public OAuth client** on it: it signs in with PKCE and has no secret. There's one client per Clerk instance, both called Simplcode:
+
+| Environment | Issuer                                          | Client ID          | Used by                                                       |
+| ----------- | ----------------------------------------------- | ------------------ | ------------------------------------------------------------- |
+| production  | `https://clerk.forumlabs.net`                   | `yntdHX49mVNRoiKY` | Releases, the hosted phone page and relay                     |
+| development | `https://closing-peacock-72.clerk.accounts.dev` | `zygSF6J6AX385ZVu` | Dev builds, `phone:dev`, `MAPLAB_ACCOUNTS=development` relays |
+
+They're in `accountConfigs`. Their redirect URIs are `http://127.0.0.1/callback` (the desktop, any port) and the phone page's front page: `https://remote.simplcode.mp-lb.dev/` in production, `http://localhost/` in development. To sign in to a development phone page from a real phone on your network, add its address (`http://<this computer>:<REMOTE_WEB_PORT>/`) to the development client's redirect URIs.
+
+- **Tokens:** the access token is a JWT for 24 hours, and the refresh token (`offline_access`) keeps you signed in. Refreshing happens five minutes before expiry, one refresh at a time, as refresh tokens rotate. If the issuer refuses a refresh, that device signs out.
+- **New accounts:** the instance makes new accounts set up an organization (Forum's workspaces) before they finish signing in.
 
 ## In the desktop app
 
-- **What it keeps:** the relay's address, the phone page's address and the pairing, in `remote/remote.json` in the app's settings folder (`~/.config/Simplcode`), readable only by the user, as it holds the key.
-- **When the bridge runs:** while both addresses are set and a phone is paired. It reaches the app's own server with the app's sign-in, so it needs no credentials of its own.
-- **Changing the relay** drops the pairing: the old one can't reach the new relay, so the user pairs again.
-- **What the window gets:** `simplcode.remote` (`RemoteBridge` in `packages/core`): `getState`, `configure`, `pair`, `unpair` and `onState`.
-
-## Pairing
-
-- **The link:** pairing makes a key (32 random bytes) and a link: the phone page's address with `#r=<relay>&k=<key>`. Settings shows the link and its QR code.
-- **Where the key travels:** in the link's fragment, which browsers never send to the page's server. The page saves the pairing (local storage) and removes the fragment from the address bar and history. A link opened while the page is already open starts it over.
-- **Unpairing, or pairing again,** replaces the key, so a phone paired before can't connect any more.
+- **Signing in:** `signInWithBrowser` listens on a random loopback port, opens the sign-in page in the system browser, and swaps the code it comes back with for tokens. The issuer accepts any port on `127.0.0.1`.
+- **What it keeps:** the tokens in `account/account.json` in the app's settings folder (`~/.config/Simplcode`), encrypted with the system keychain (`safeStorage`); whether remote control is on in `remote/remote.json`.
+- **When the bridge runs:** while remote control is on and the account is signed in. It signs in to the relay with the account, and reaches the app's own server with the app's sign-in.
+- **Addresses:** releases use the hosted relay and phone page; dev builds read `SIMPLCODE_REMOTE_RELAY_URL` and `SIMPLCODE_REMOTE_WEB_URL` (`.env.local`).
+- **What the window gets:** `simplcode.account` (`AccountBridge`: `getState`, `signIn`, `signOut`, `onState`) and `simplcode.remote` (`RemoteBridge`: `getState`, `setEnabled`, `onState`).
+- **In the toolbar:** after the machine stats and a divider, a labelled Remote control button with a status dot. Its popover signs in, turns it on and off, and shows the phone page's address and its QR code, to open it on the phone once; it stays signed in after that.
 
 ## Relay
 
-- **Connecting:** ends connect to `/v1/connect?channel=…&role=bridge|phone`.
-- **The channel:** derived from the key (`channelOf`: a SHA-256 of it, 22 characters), so the relay learns nothing of the key.
-- **What it passes:** binary messages between the two ends of a channel. Its only text messages are its own: `{"type":"peer","present":…}`, sent when the other end comes or goes.
-- **A newer connection replaces the older one** for the same role and channel. The older one is closed with `REPLACED_CLOSE_CODE` and stops instead of reconnecting (status `replaced`). Without that, two copies of one end would take turns forever.
-- **Limits:** message size, messages per second per connection, connections per address, and a heartbeat that drops dead connections.
-- `GET /health` answers `ok`.
+- **Connecting:** ends connect to `/v1/connect?role=bridge|phone`, then send `{"type":"hello","token":…}` as their first message, within ten seconds. The relay verifies the token against the issuer's published keys, its issuer, its expiry and that it was issued to Simplcode's client (`client_id`); otherwise it closes with `unauthorized` (4001), and the end stops instead of retrying.
+- **Rooms:** each account has one bridge and any number of phones (up to `phonesPerUser`). A newer bridge replaces the older, which closes with `replaced` (4000) and stops: without that, two computers would take turns forever.
+- **Routing:** a phone's envelopes reach the bridge with a `phone` field the relay adds; the bridge's envelopes name the phone they're for, and the relay strips it. Phones can't name another phone.
+- **Its own messages:** `{"type":"peer","present":…}` tells a phone whether the computer is connected, and the bridge whether any phone is. `{"type":"left","phone":…}` tells the bridge a phone went, so it ends that phone's streams.
+- **Limits:** message size, messages per second per connection, connections per address, phones per account, and a heartbeat that drops dead connections.
+- **Running it:** `node src/main.ts --port … --host …`; `MAPLAB_ACCOUNTS=development` verifies development accounts instead of production ones. `GET /health` answers `ok`.
+- **What it can read:** everything, as JSON over TLS. Only the account and the transport protect it; there's no end-to-end encryption.
 
-## Sealing and streams
+## Streams
 
-- **Sealing:** each message is AES-256-GCM with a random IV. The sender's role is authenticated with it, so one end's messages can't be played back to it as the other's.
-- **Why noble, not the browser's crypto:** sealing uses `@noble/ciphers` and `@noble/hashes`, not `crypto.subtle`. The browser only offers `crypto.subtle` on HTTPS pages and `localhost`, and the phone page must also work over plain HTTP on a local network.
-- **Streams:** decrypted messages are envelopes that carry streams (`open`, `data`, `close`). The phone opens a stream to a path. The bridge calls its adapter's `open(path)` and passes messages both ways.
+- **Envelopes** carry streams (`open`, `data`, `close`). The phone opens a stream to a path. The bridge calls its adapter's `open(path)` and passes messages both ways, keeping each phone's streams apart.
 - **The Simplcode adapter** opens the server's own WebSockets, `/sessions` and `/app`, and nothing else. It signs in like the window does, with a fresh ticket from the bearer token, and holds messages until the socket opens.
 - **The same clients as the window:** `makeSessionsClient` and `makeAppClient` take a `webSocket` constructor. The phone passes `remoteWebSocketConstructor`, a stand-in WebSocket over a stream. So the bridge doesn't understand Simplcode's API, and the phone needs no API of its own.
-- **When the other end goes:** every stream ends, and the clients retry once it's back.
+- **When the other side goes:** every stream ends, and the clients retry once it's back.
 
 ## The phone page
 
 The phone page is the renderer itself, built a second time from `apps/renderer/phone.html` (`vite.phone.config.ts`: served at `/` in development, written to `dist-phone/index.html`). So the phone gets the window's chat list, feed, composer, approvals and questions, new chats, labels and unread state, with nothing of its own to keep in step.
 
-- **Connecting:** `src/phone/main.tsx` reads the pairing (`storedPairing`) and connects once, outside React (`connectPhone`). `connectRemoteSessions` makes the window's sessions and app clients over `remoteWebSocketConstructor`, and `SessionsConnectionProvider` shares them as it does in the window (it takes a `connect` function, the window's or the phone's).
+- **Signing in:** signed out, the page offers Sign in with MAP Lab (`startSignIn`), which goes to the sign-in page and comes back to `/` with a code. `finishSignIn` swaps it for tokens and drops it from the address bar. The tokens stay in local storage, so the page opens signed in next time. PKCE uses noble's SHA-256, not `crypto.subtle`, which plain-HTTP pages on a local network don't have.
+- **Connecting:** `src/phone/main.tsx` connects once, outside React (`connectPhone`). `connectRemoteSessions` makes the window's sessions and app clients over `remoteWebSocketConstructor`, and `SessionsConnectionProvider` shares them as it does in the window.
+- **Relay address:** the hosted relay, or in development the one on the same computer as the page (`VITE_REMOTE_RELAY_PORT`).
 - **Layout:** one pane at a time (`PhoneSessionsScreen`): the chat list, then a chat or a new one in its place. Opening a chat adds a history entry, so the phone's back gesture returns to the list. Subagents open in their parent's place (`SessionWithSubagents`' `stacked`). The session header holds back and the connection status, and leaves the labels to the list.
-- **Forgetting the computer** is in the list's ⋯ menu.
+- **Signing out** is in the list's ⋯ menu.
 
 ### What the phone can't do
 
@@ -69,13 +83,11 @@ Carrying them would take a file stream through the bridge, and limits to go with
 
 ## Testing it
 
-Run the relay and the phone page on this computer and point the production app at them. Nobody else's app shows any of it.
-
-1. `zap up` starts them with the rest of the default profile (`remote-relay` and `remote-web`). Both listen on the network, so a phone on the same Wi-Fi can reach them. The phone page (`remote-web`) is the renderer's `phone:dev` server, so it hot-reloads renderer changes.
-2. In the installed app, open the toolbar's **More** menu, then **Debug**. Under Remote control, enter the relay (`ws://<this computer's address>:<REMOTE_RELAY_PORT>`) and the phone page (`http://<this computer's address>:<REMOTE_WEB_PORT>/`), then save.
-3. In **Settings, Remote control**, pair a phone and scan the QR code, or open the link in a browser.
+1. `zap up` starts the relay and phone page with the rest of the default profile (`remote-relay` and `remote-web`), with development accounts (`.env.local`). `zap --profile desktop up` runs a dev build of the app, which uses them.
+2. In the dev build, open **Remote control** in the toolbar, sign in with a development MAP Lab account and turn it on.
+3. Open the phone page's address (`http://localhost:<REMOTE_WEB_PORT>/`) and sign in with the same account.
 
 Tests:
 
-- **Unit tests:** `vitest` in each remote package, and `apps/desktop/src/remote/registerRemote.test.ts`, which stubs out Electron.
-- **End to end:** `remote-bridge`'s test runs the whole path with an echo adapter. The `remoteControl` e2e scenario (`E2E_SCENARIOS=remoteControl pnpm --filter @mp-lb/simplcode-server e2e`) reaches a real server the way the phone does, with the real clients.
+- **Unit tests:** `vitest` in each remote package and in `packages/account`, and `apps/desktop/src/remote/registerRemote.test.ts`, which stubs out Electron and the account.
+- **End to end:** `remote-bridge`'s test runs the whole path with an echo adapter and stand-in tokens. The `remoteControl` e2e scenario (`E2E_SCENARIOS=remoteControl pnpm --filter @mp-lb/simplcode-server e2e`) reaches a real server the way the phone does, with the real clients.

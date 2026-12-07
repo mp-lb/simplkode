@@ -1,14 +1,14 @@
-/** Messages the relay itself sends an end, as text (everything else is binary and sealed). */
-export type RelayControl =
-  /** Whether the other end is connected now. */
-  { readonly type: "peer"; readonly present: boolean };
-
 /**
- * The close code the relay gives a connection replaced by a newer one for
- * the same role and channel; that end stops instead of reconnecting, so two
- * copies of an end don't take turns forever.
+ * Messages between an end and the relay itself (envelopes have `t`; these
+ * have `type`).
  */
-export const REPLACED_CLOSE_CODE = 4000;
-
-/** The relay's path for joining a channel: `/v1/connect?channel=…&role=…`. */
-export const RELAY_CONNECT_PATH = "/v1/connect";
+export type RelayControl =
+  /** End to relay, first: who's signed in (a MAP Lab access token). */
+  | { readonly type: "hello"; readonly token: string }
+  /**
+   * Relay to end: whether the other side is connected now. For a phone,
+   * the computer; for the bridge, any phone.
+   */
+  | { readonly type: "peer"; readonly present: boolean }
+  /** Relay to bridge: this phone went, so its streams are over. */
+  | { readonly type: "left"; readonly phone: number };

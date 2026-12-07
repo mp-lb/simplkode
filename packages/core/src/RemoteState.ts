@@ -1,14 +1,11 @@
 /**
- * Remote control as the window sees it. It's available only once both
- * addresses are set (in the debug dialog); a production app without them
- * shows nothing.
+ * Remote control as the window sees it: whether it's on, and how the
+ * computer's link to the relay is doing. It runs while it's on and a
+ * MAP Lab account is signed in; phones signed in to the same account
+ * reach this computer.
  */
 export type RemoteState = {
-  /** The relay's WebSocket address, or null if not set. */
-  readonly relayUrl: string | null;
-  /** The phone page's address, or null if not set. */
-  readonly webUrl: string | null;
-  readonly paired: boolean;
+  readonly enabled: boolean;
   /** The bridge's connection, or `off` when it isn't running. */
   readonly status:
     | "off"
@@ -16,22 +13,16 @@ export type RemoteState = {
     | "waiting"
     | "connected"
     | "replaced"
+    | "unauthorized"
     | "closed";
-  /** While paired: the link a phone opens to pair, and it as an SVG QR code. */
-  readonly link: string | null;
-  readonly qrSvg: string | null;
+  /** The phone page's address, and it as an SVG QR code. */
+  readonly webUrl: string;
+  readonly qrSvg: string;
 };
 
-/** The preload's `simplcode.remote`: remote control's state, and setting it up. */
+/** The preload's `simplcode.remote`: remote control's state, and turning it on and off. */
 export type RemoteBridge = {
   readonly getState: () => Promise<RemoteState>;
-  /** Sets the relay and phone page addresses; empty strings clear them. */
-  readonly configure: (input: {
-    relayUrl: string;
-    webUrl: string;
-  }) => Promise<void>;
-  /** Pairs a phone with a new key: any phone paired before can't connect. */
-  readonly pair: () => Promise<void>;
-  readonly unpair: () => Promise<void>;
+  readonly setEnabled: (enabled: boolean) => Promise<void>;
   readonly onState: (listener: (state: RemoteState) => void) => () => void;
 };

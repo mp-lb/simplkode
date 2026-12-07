@@ -12,12 +12,12 @@
 //
 // E2E_SCENARIOS=subagent,subagentStop runs only the named scenarios.
 // remoteControl reaches this server like a phone would: through a relay and
-// a bridge, with the same sessions and app clients the window uses.
+// a bridge, with the same sessions and app clients the window uses (signed
+// in to the relay with a stand-in account).
 import { makeAppClient } from "@mp-lb/simplcode-app";
 import { simplcodeAdapter, startBridge } from "@mp-lb/simplcode-remote-bridge";
 import {
   connectEndpoint,
-  newPairing,
   openStreams,
   remoteWebSocketConstructor,
 } from "@mp-lb/simplcode-remote-protocol";
@@ -901,14 +901,16 @@ const remoteControl = (client: SessionsClient) =>
   Effect.gen(function* () {
     console.log("\n# remote control");
     const relay = yield* Effect.acquireRelease(
-      Effect.promise(() => startRelay({})),
+      Effect.promise(() =>
+        startRelay({ verifyToken: async () => "e2e-account" }),
+      ),
       (started) => Effect.promise(() => started.stop()),
     );
-    const pairing = newPairing(relay.url);
+    const signedIn = { relayUrl: relay.url, token: async () => "e2e-token" };
     yield* Effect.acquireRelease(
       Effect.sync(() =>
         startBridge({
-          pairing,
+          ...signedIn,
           adapter: simplcodeAdapter({
             httpBaseUrl,
             bearerToken: async () => bearerToken,
@@ -921,7 +923,7 @@ const remoteControl = (client: SessionsClient) =>
     const phone = yield* Effect.acquireRelease(
       Effect.sync(() =>
         connectEndpoint({
-          pairing,
+          ...signedIn,
           role: "phone",
           onEnvelope: (envelope) => streams.receive(envelope),
           onStatus: (status) => {

@@ -8,7 +8,6 @@ import {
 } from "@/components/ui/dialog"
 import { openDialogAtom } from "../toolbar/openDialogAtom"
 import { DeleteAllReposAction } from "./DeleteAllReposAction"
-import { RemoteAddressesAction } from "./RemoteAddressesAction"
 
 /** Tools for testing the app, such as resetting state to try the setup wizard again. */
 export function DebugDialog() {
@@ -28,7 +27,6 @@ export function DebugDialog() {
         </DialogHeader>
         <div className="divide-y">
           <DeleteAllReposAction />
-          <RemoteAddressesAction />
         </div>
       </DialogContent>
     </Dialog>

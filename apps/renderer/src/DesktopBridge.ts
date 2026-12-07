@@ -1,5 +1,9 @@
 import type { UpdaterApi } from "@mp-lb/electron-kit/react"
-import type { BuildInfo, RemoteBridge } from "@mp-lb/simplcode-core"
+import type {
+  AccountBridge,
+  BuildInfo,
+  RemoteBridge,
+} from "@mp-lb/simplcode-core"
 
 /** The narrow bridge exposed by apps/desktop/src/preload.ts. */
 export type DesktopBridge = {
@@ -10,6 +14,8 @@ export type DesktopBridge = {
     httpBaseUrl: string
     bearerToken: () => Promise<string>
   }
+  /** The MAP Lab account; absent outside the desktop app. */
+  account?: AccountBridge
   /** Remote control; absent outside the desktop app. */
   remote?: RemoteBridge
   /** The system's file manager. */

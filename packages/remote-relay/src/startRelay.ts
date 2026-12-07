@@ -1,44 +1,30 @@
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import {
-  isChannel,
-  otherRole,
   RELAY_CONNECT_PATH,
   type RelayControl,
-  REPLACED_CLOSE_CODE,
-  type RemoteRole,
+  relayCloseCodes,
 } from "@mp-lb/simplcode-remote-protocol";
-import { type RawData, type WebSocket, WebSocketServer } from "ws";
-
-/** Limits that keep one channel or address from hogging the relay. */
-export interface RelayLimits {
-  /** Largest message, in bytes. */
-  readonly maxMessageBytes: number;
-  /** Messages one connection may send per second. */
-  readonly messagesPerSecond: number;
-  /** Connections one address may hold at once. */
-  readonly connectionsPerAddress: number;
-}
-
-const defaultLimits: RelayLimits = {
-  maxMessageBytes: 1024 * 1024,
-  messagesPerSecond: 200,
-  connectionsPerAddress: 20,
-};
+import { type WebSocket, WebSocketServer } from "ws";
+import { createRooms } from "./createRooms.ts";
+import { rateLimiter } from "./rateLimiter.ts";
+import { defaultRelayLimits, type RelayLimits } from "./RelayLimits.ts";
+import type { TokenVerifier } from "./TokenVerifier.ts";
 
 /**
- * The remote-control relay: joins a bridge and a phone that connect on the
- * same channel and passes their sealed messages between them, unread. Each
- * end hears when the other comes and goes. A new connection for a role
- * replaces the old one, so a reconnecting phone takes over its channel.
+ * The remote-control relay. Each end connects, then signs in with its
+ * MAP Lab access token as its first message; the relay joins a person's
+ * computer (the bridge) with their phones and passes envelopes between
+ * them. Each side hears when the other comes and goes.
  */
 export const startRelay = async (input: {
+  readonly verifyToken: TokenVerifier;
   readonly port?: number;
   readonly host?: string;
   readonly limits?: Partial<RelayLimits>;
 }) => {
-  const limits = { ...defaultLimits, ...input.limits };
-  const channels = new Map<string, Partial<Record<RemoteRole, WebSocket>>>();
+  const limits = { ...defaultRelayLimits, ...input.limits };
+  const rooms = createRooms(limits);
   const perAddress = new Map<string, number>();
 
   const http = createServer((request, response) => {
@@ -55,20 +41,46 @@ export const startRelay = async (input: {
     maxPayload: limits.maxMessageBytes,
   });
 
-  const control = (socket: WebSocket | undefined, message: RelayControl) => {
-    if (socket && socket.readyState === socket.OPEN)
-      socket.send(JSON.stringify(message));
+  // Signs a new connection in, then hands it to its room.
+  const admit = (socket: WebSocket, role: "bridge" | "phone") => {
+    const refuse = (reason: string) =>
+      socket.close(relayCloseCodes.unauthorized, reason);
+
+    const timer = setTimeout(
+      () => refuse("Didn't sign in"),
+      limits.helloTimeoutMs,
+    );
+
+    socket.once("message", (data) => {
+      clearTimeout(timer);
+      let hello: Partial<RelayControl> = {};
+
+      try {
+        hello = JSON.parse(data.toString()) as Partial<RelayControl>;
+      } catch {
+        // Not a hello: refused below.
+      }
+
+      if (hello.type !== "hello" || typeof hello.token !== "string")
+        return refuse("Expected hello");
+
+      void input.verifyToken(hello.token).then((user) => {
+        if (socket.readyState !== socket.OPEN) return;
+        if (!user) return refuse("Sign in again");
+        if (role === "bridge") rooms.joinBridge(user, socket);
+        else if (!rooms.joinPhone(user, socket))
+          socket.close(4029, "Too many phones");
+      });
+    });
   };
 
   http.on("upgrade", (request: IncomingMessage, stream, head) => {
     const url = new URL(request.url ?? "/", "http://relay");
-    const channel = url.searchParams.get("channel") ?? "";
     const role = url.searchParams.get("role");
     const address = request.socket.remoteAddress ?? "unknown";
 
     if (
       url.pathname !== RELAY_CONNECT_PATH ||
-      !isChannel(channel) ||
       (role !== "bridge" && role !== "phone") ||
       (perAddress.get(address) ?? 0) >= limits.connectionsPerAddress
     ) {
@@ -81,17 +93,9 @@ export const startRelay = async (input: {
 
     sockets.handleUpgrade(request, stream, head, (socket) => {
       perAddress.set(address, (perAddress.get(address) ?? 0) + 1);
-      const ends = channels.get(channel) ?? {};
-      channels.set(channel, ends);
-      ends[role]?.close(REPLACED_CLOSE_CODE, "Replaced by a newer connection");
-      ends[role] = socket;
-      const peer = () => ends[otherRole(role)];
-      control(socket, { type: "peer", present: peer() !== undefined });
-      control(peer(), { type: "peer", present: true });
-
-      let windowStart = Date.now();
-      let inWindow = 0;
+      const limiter = rateLimiter(limits.messagesPerSecond);
       let alive = true;
+
       socket.on("pong", () => {
         alive = true;
       });
@@ -102,34 +106,17 @@ export const startRelay = async (input: {
         socket.ping();
       }, 30_000);
 
-      socket.on("message", (data: RawData, isBinary: boolean) => {
-        const now = Date.now();
-
-        if (now - windowStart >= 1000) {
-          windowStart = now;
-          inWindow = 0;
-        }
-
-        if (++inWindow > limits.messagesPerSecond) {
-          socket.close(4008, "Too many messages");
-          return;
-        }
-
-        // Only sealed (binary) messages pass; the ends send nothing else.
-        const target = peer();
-        if (isBinary && target && target.readyState === target.OPEN)
-          target.send(data, { binary: true });
+      socket.on("message", () => {
+        if (!limiter.allow()) socket.close(4008, "Too many messages");
       });
 
       socket.on("close", () => {
         clearInterval(heartbeat);
         perAddress.set(address, (perAddress.get(address) ?? 1) - 1);
         if (perAddress.get(address) === 0) perAddress.delete(address);
-        if (ends[role] !== socket) return;
-        delete ends[role];
-        control(peer(), { type: "peer", present: false });
-        if (!ends.bridge && !ends.phone) channels.delete(channel);
       });
+
+      admit(socket, role);
     });
   });
 
