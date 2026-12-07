@@ -77,10 +77,10 @@ type SessionSidebarProps = {
 const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
   { id: "attention", title: "Needs attention" },
   { id: "pinned", title: "Pinned" },
+  { id: "quickChats", title: "Quick chats" },
   { id: "drafts", title: "Drafts" },
   { id: "idle", title: "Idle" },
   { id: "working", title: "Working" },
-  { id: "quickChats", title: "Quick chats" },
   { id: "snoozed", title: "Snoozed" },
   { id: "scheduled", title: "Scheduled" },
   { id: "cleanup", title: "Cleaning up" },
@@ -89,7 +89,7 @@ const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
 
 /**
  * Every session, and every draft of a new chat, under collapsible headings
- * (pinned, drafts, idle, working, quick chats, snoozed, scheduled,
+ * (pinned, quick chats, drafts, idle, working, snoozed, scheduled,
  * cleaning up and archived), and above the
  * filters, the chats needing attention that they hide. New chats start
  * from the toolbar. Empty sections other than idle

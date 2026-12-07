@@ -66,6 +66,7 @@ export function DraftHeader({
             suggested={labelSuggested}
             organizing={organizing}
             missing={labelMissing}
+            noun={quickChat ? "chat" : "agent"}
             inputRef={labelRef}
             onChange={onLabelChange}
           />

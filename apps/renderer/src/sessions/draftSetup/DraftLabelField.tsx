@@ -6,13 +6,15 @@ import { cn } from "@/lib/utils"
  * A new chat's label, edited in place as its heading. Greyed while it's
  * the organizer's suggestion, which may still change; typing makes it the
  * user's. A sparkle pulses while the organizer is catching up. While
- * `missing` (kicking off without one), its placeholder asks for it.
+ * `missing` (kicking off without one), its placeholder asks for it. It
+ * names an agent, or a quick chat (a "chat").
  */
 export function DraftLabelField({
   label,
   suggested,
   organizing,
   missing,
+  noun,
   inputRef,
   onChange,
 }: {
@@ -20,6 +22,7 @@ export function DraftLabelField({
   suggested: boolean
   organizing: boolean
   missing: boolean
+  noun: "agent" | "chat"
   inputRef?: Ref<HTMLInputElement> | undefined
   onChange: (label: string) => void
 }) {
@@ -29,7 +32,9 @@ export function DraftLabelField({
         ref={inputRef}
         aria-label="Label"
         aria-invalid={missing}
-        placeholder={missing ? "Give this agent a label" : "Name this agent"}
+        placeholder={
+          missing ? `Give this ${noun} a label` : `Name this ${noun}`
+        }
         value={label ?? ""}
         className={cn(
           "min-w-0 flex-1 bg-transparent text-lg font-medium outline-none placeholder:text-muted-foreground/60",

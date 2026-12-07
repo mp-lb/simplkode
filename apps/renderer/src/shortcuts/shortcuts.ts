@@ -38,6 +38,14 @@ export const shortcuts = {
     area: "app",
     bindings: { pro: { keys: "mod+n" }, simple: { keys: "mod+n" } },
   },
+  newQuickChat: {
+    description: "New quick chat",
+    area: "app",
+    bindings: {
+      pro: { keys: "mod+shift+n" },
+      simple: { keys: "mod+shift+n" },
+    },
+  },
   commandPalette: {
     description: "Search commands and chats",
     area: "app",

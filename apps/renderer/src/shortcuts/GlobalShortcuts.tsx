@@ -1,6 +1,7 @@
 import { useSetAtom } from "jotai"
 import { useEffect, useLayoutEffect, useRef } from "react"
 import { sidebarHiddenAtom } from "../layout/sidebarHiddenAtom"
+import { quickChatRequestedAtom } from "../sessions/kind/quickChatRequestedAtom"
 import { openDialogAtom } from "../toolbar/openDialogAtom"
 import { useUndoShortcuts } from "../undo/useUndoShortcuts"
 import { focusChat } from "./focusChat"
@@ -13,6 +14,7 @@ export function GlobalShortcuts({ onNewChat }: { onNewChat: () => void }) {
   const setOpenDialog = useSetAtom(openDialogAtom)
   const setNewChat = useSetAtom(newChatAtom)
   const setSidebarHidden = useSetAtom(sidebarHiddenAtom)
+  const requestQuickChat = useSetAtom(quickChatRequestedAtom)
 
   // One stable action for the toolbar, running the latest onNewChat.
   const latest = useRef(onNewChat)
@@ -35,6 +37,13 @@ export function GlobalShortcuts({ onNewChat }: { onNewChat: () => void }) {
 
   useShortcut("newChat", () => {
     latest.current()
+    focusChat()
+  })
+
+  // A new chat, made a quick chat by the composer.
+  useShortcut("newQuickChat", () => {
+    latest.current()
+    requestQuickChat(true)
     focusChat()
   })
 

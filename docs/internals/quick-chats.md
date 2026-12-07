@@ -12,14 +12,14 @@ Keys are added in the integration center's **Quick chats** section (`Integration
 
 ## Starting one
 
-Agents are the heart of the app, so starting a quick chat stays out of their way. Being a quick chat is a top-level choice for a new chat, like scheduling it, so its toggle (`KindToggle`) is a small icon button in the new chat's header, beside the schedule button. Its tooltip says what it does. The choice itself isn't saved as a default. Turned on, the new chat:
+Agents are the heart of the app, so starting a quick chat stays out of their way. Being a quick chat is a top-level choice for a new chat, like scheduling it, so its toggle (`KindToggle`) is a small icon button in the new chat's header, beside the schedule button. Its tooltip just says "Quick chat", like the header's other buttons, and **New quick chat** (`mod+shift+n`) opens a new chat already switched on. The choice itself isn't saved as a default. Turned on, the new chat:
 
 - takes a quick chat model, defaulting to `lastQuickChatModelAtom` (saved through the same "save as default" banner agents use), and its model picker offers only quick chat models;
 - drops its repos and worktrees, and hides them and the access picker.
 
 Turned off, the model, repos and worktrees go back to the organizer's picks. With no key saved yet, the toggle opens the integration center instead.
 
-The organizer still picks a quick chat's label and tags. It offers only agent models, and leaves repos empty when the chat's model is a quick chat one.
+A quick chat isn't prepared: the organizer doesn't run for it, and unless the user names it, its label is the start of its message, cut at a word to at most 40 characters (`quickChatLabel`). So it can always launch straight away, and its label field asks to "Name this chat". The organizer offers only agent models, and leaves repos empty if the chat's model is a quick chat one.
 
 Once a quick chat is open, its composer has no access picker. A message sent while it answers is queued, as quick chats can't be steered.
 
@@ -29,7 +29,7 @@ A quick chat never has repos, so none linger from before it became one. The serv
 
 ## In the sidebar
 
-Quick chats have their own **Quick chats** section, below Working, latest interacted with first. Whether a quick chat is answering hardly matters, so they aren't split into idle and working. Pinned, snoozed and archived quick chats go to those sections like any chat, and the tag filter applies to them too (`sortIntoSections`).
+Quick chats have their own **Quick chats** section near the top, under Pinned, latest interacted with first. Whether a quick chat is answering hardly matters, so they aren't split into idle and working. Pinned, snoozed and archived quick chats go to those sections like any chat, and the tag filter applies to them too (`sortIntoSections`).
 
 ## Shared chat parts
 

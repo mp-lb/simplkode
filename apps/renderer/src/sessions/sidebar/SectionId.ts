@@ -2,10 +2,10 @@
 export type SectionId =
   | "attention"
   | "pinned"
+  | "quickChats"
   | "drafts"
   | "idle"
   | "working"
-  | "quickChats"
   | "snoozed"
   | "scheduled"
   | "cleanup"

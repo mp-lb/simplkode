@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 /**
  * Switches a new chat between an agent and a quick chat: a question for a
  * model, with no tools, files or repos. A small icon button in the new
- * chat's header, so it stays out of the way; its tooltip says what it does.
+ * chat's header, so it stays out of the way.
  */
 export function KindToggle({
   quickChat,
@@ -19,10 +19,6 @@ export function KindToggle({
   quickChat: boolean
   onToggle: () => void
 }) {
-  const label = quickChat
-    ? "Quick chat: no tools, files or repos. Click for an agent"
-    : "Quick chat: ask a model without an agent"
-
   return (
     <Tooltip>
       <TooltipTrigger
@@ -41,7 +37,7 @@ export function KindToggle({
         <MessageCircle />
       </TooltipTrigger>
       {/* Below, like the header's other buttons. */}
-      <TooltipContent side="bottom">{label}</TooltipContent>
+      <TooltipContent side="bottom">Quick chat</TooltipContent>
     </Tooltip>
   )
 }

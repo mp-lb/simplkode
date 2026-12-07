@@ -32,6 +32,8 @@ import { setByUser } from "./draftSetup/setByUser"
 import { toDraftSetup } from "./draftSetup/toDraftSetup"
 import { useDraftSetup } from "./draftSetup/useDraftSetup"
 import { providerKind } from "./kind/providerKind"
+import { quickChatLabel } from "./kind/quickChatLabel"
+import { quickChatRequestedAtom } from "./kind/quickChatRequestedAtom"
 import { ModelPicker } from "./model/ModelPicker"
 import { lastQuickChatModelAtom } from "./model/lastQuickChatModelAtom"
 import { lastModelAtom } from "./model/lastModelAtom"
@@ -65,7 +67,9 @@ const confirmAll = (setup: DraftSetup, label: string) =>
  * until it has one, the button says "Prepare", and clicking it waits for
  * preparation to catch up ("Preparing"), then asks for a label in the
  * label field if there's still none. With a label it says "Launch", and
- * launches. Deleting it (even mid kick-off, which stops it) leaves an
+ * launches. A quick chat isn't prepared: unless the user names it, its
+ * label is the start of its message, so it's always ready to launch.
+ * Deleting it (even mid kick-off, which stops it) leaves an
  * empty new chat.
  * Then the draft locks and the kick-off shows under it: its repos get
  * ready, and only then does the session start; once it has, this opens
@@ -104,6 +108,9 @@ export function DraftComposer({
   )
 
   const setOpenDialog = useSetAtom(openDialogAtom)
+  const [quickChatRequested, setQuickChatRequested] = useAtom(
+    quickChatRequestedAtom
+  )
 
   // Its id from the first edit, without waiting for the parent to re-render.
   const id = useRef(draftId)
@@ -182,6 +189,9 @@ export function DraftComposer({
     initial: initialSetup,
     text,
     locked: job !== undefined,
+    // A quick chat isn't prepared: its label is the start of its message.
+    organize: (setup) =>
+      providerKind(providers, setup.model?.provider ?? null) !== "quick_chat",
     save: saveEdit,
   })
 
@@ -198,6 +208,11 @@ export function DraftComposer({
   const kindOptions = ofKind(quickChat ? "quick_chat" : "agent")
   const kindDefault = quickChat ? lastQuickChatModel : lastModel
   const model = resolveDraftModel(kindOptions, setup.model ?? kindDefault)
+
+  // Unless the user names it, a quick chat is labelled by its message.
+  const labelOf = (setup: DraftSetup, text: string) =>
+    quickChat && !isUserSet(setup, "label") ? quickChatLabel(text) : setup.label
+  const label = labelOf(setup, text)
 
   // A quick chat takes its default model (with no API key yet, the
   // integrations ask for one) and drops the repos, as it has none. An agent
@@ -268,6 +283,15 @@ export function DraftComposer({
 
   useEffect(() => (key ? watch(key) : undefined), [key, watch])
 
+  // Asked for a new quick chat: once the providers are known, become one.
+  useEffect(() => {
+    if (!quickChatRequested || providers === null) return
+    setQuickChatRequested(false)
+    if (!quickChat) setQuickChat(true)
+    // Runs on the request; `quickChat` and `setQuickChat` are read as they are then.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quickChatRequested, providers])
+
   // An empty form isn't a draft: there's nothing to delete until it is.
   const deleteDraft = draftId
     ? () => {
@@ -302,7 +326,7 @@ export function DraftComposer({
           />
         ) : null}
         <DraftHeader
-          label={setup.label}
+          label={label}
           labelSuggested={!isUserSet(setup, "label")}
           organizing={organizer.busy}
           labelMissing={labelMissing}
@@ -375,8 +399,8 @@ export function DraftComposer({
             disabled={!connection || !model || job !== undefined}
             mentions={mentions}
             // Clicked without a label, it waits on preparation as it sends.
-            sendLabel={setup.label?.trim() ? "Launch" : "Prepare"}
-            sendIcon={setup.label?.trim() ? undefined : PenLine}
+            sendLabel={label?.trim() ? "Launch" : "Prepare"}
+            sendIcon={label?.trim() ? undefined : PenLine}
             sendingLabel="Preparing"
             trailingControls={
               <>
@@ -414,10 +438,10 @@ export function DraftComposer({
 
               // "Prepare": wait for preparation to pick a label, which turns
               // the button into "Launch"; ask for one if it can't.
-              if (!current().label?.trim()) {
+              if (!labelOf(current(), text)?.trim()) {
                 await organizer.settle()
 
-                if (!current().label?.trim()) {
+                if (!labelOf(current(), text)?.trim()) {
                   setLabelMissing(true)
                   labelRef.current?.focus()
                 }
@@ -425,7 +449,10 @@ export function DraftComposer({
                 return false
               }
 
-              kickOffWith(current().label!.trim(), { text, attachments })
+              kickOffWith(labelOf(current(), text)!.trim(), {
+                text,
+                attachments,
+              })
 
               return false
             }}

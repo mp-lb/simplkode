@@ -12,17 +12,21 @@ import { useDraftOrganizer } from "./useDraftOrganizer"
  * organizer. Each change is saved to the draft. The organizer runs as
  * `text` changes (and when the user sets a field, which it's told about),
  * filling in the fields the user hasn't set; with no text, its picks are
- * cleared. It doesn't run while `locked` (the draft is being kicked off).
+ * cleared. It doesn't run while `locked` (the draft is being kicked off),
+ * nor for a setup it doesn't `organize` (a quick chat), whose picks are
+ * cleared too.
  */
 export function useDraftSetup({
   initial,
   text,
   locked,
+  organize,
   save,
 }: {
   initial: DraftSetup
   text: string
   locked: boolean
+  organize: (setup: DraftSetup) => boolean
   save: (change: Partial<DraftContent>) => void
 }) {
   const [setup, setSetup] = useState(initial)
@@ -53,7 +57,7 @@ export function useDraftSetup({
     change((setup) => applyOrganization(setup, picks))
   )
 
-  const request = toOrganizerRequest(setup, text)
+  const request = organize(setup) ? toOrganizerRequest(setup, text) : null
   const requestKey = JSON.stringify(request)
 
   useEffect(() => {
