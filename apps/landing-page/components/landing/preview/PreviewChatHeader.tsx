@@ -12,7 +12,7 @@ export function PreviewChatHeader() {
         <PreviewTag># plan</PreviewTag>
       </div>
       <span className="shrink-0 font-mono text-[10px] text-success">
-        ● running 4m
+        ● working 4m
       </span>
     </div>
   )
