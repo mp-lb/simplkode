@@ -3,4 +3,8 @@ type: github
 remote: mp-lb/simplcode
 emoji: 🎼
 description: A coding agent orchestrator.
+tags:
+- mp-lb
+- fssstack
+- arcnet
 setupCommand: zap task worktree-setup
