@@ -20,7 +20,7 @@ import { SaveDefaultsBanner } from "./SaveDefaultsBanner"
 import { useProviders } from "./data/useProviders"
 import { DraftHeader } from "./drafts/DraftHeader"
 import { draftIds } from "./drafts/draftIds"
-import { isEmptyDraft } from "./drafts/isEmptyDraft"
+import { startsDraft } from "./drafts/startsDraft"
 import { useDrafts } from "./drafts/useDrafts"
 import { useSaveDraft } from "./drafts/useSaveDraft"
 import { DraftFootnotes } from "./draftSetup/DraftFootnotes"
@@ -172,7 +172,7 @@ export function DraftComposer({
     content.current = { ...content.current, ...change }
 
     if (id.current === null) {
-      if (isEmptyDraft(content.current)) return
+      if (!startsDraft(content.current)) return
       id.current = draftIds.newChat()
       onDraftCreated(id.current)
     }
