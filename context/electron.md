@@ -6,9 +6,9 @@ The window loads the bundled renderer from `dist/renderer` when packaged, and `D
 
 Local unsigned packaging, signing and release distribution are different operations. Follow the project's delivery instructions for releases, authentication handoff, offline recovery and updates.
 
-Setup and updates: `fm read extensions/electron/README.md --store mp-lb/fssstack`.
+Setup and updates: `fm read shared/fssstack/extensions/electron/README.md --store mp-lb/stackforge`.
 
-Preserve the configured Electron Kit integration: window state, renderer-failure reload, `keepWindowAvailable` and the update feed in `apps/desktop/src/setupUpdates.ts`. See `fm read extensions/electron/integration.md --store mp-lb/fssstack`. When ArcNet is installed, activate its desktop release capability as part of Electron setup: `fm read desktop-releases.md --store mp-lb/arcnet`. Preserve release holds and custom workflows.
+Preserve the configured Electron Kit integration: window state, renderer-failure reload, `keepWindowAvailable` and the update feed in `apps/desktop/src/setupUpdates.ts`. See `fm read shared/fssstack/extensions/electron/integration.md --store mp-lb/stackforge`. When ArcNet is installed, activate its desktop release capability as part of Electron setup: `fm read shared/arcnet/desktop-releases.md --store mp-lb/stackforge`. Preserve release holds and custom workflows.
 
 
 ### Dev builds

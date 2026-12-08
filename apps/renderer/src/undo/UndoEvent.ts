@@ -42,7 +42,7 @@ type ChatUnpinnedEvent = {
 
 /**
  * Something the user did that can be undone, in our event schema
- * (`fm read standards/event-schema.md --store mp-lb/fssstack`), with what
+ * (`fm read shared/fssstack/standards/event-schema.md --store mp-lb/stackforge`), with what
  * undoing it needs in `details`.
  */
 export type UndoEvent = {

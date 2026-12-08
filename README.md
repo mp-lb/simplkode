@@ -60,8 +60,8 @@ zap task check
 
 ## Audit
 
-Ask a coding agent to follow [audit.md](audit.md) to compare this project with a
-committed, verified HelloWorld reference in the resolved Stackforge checkout. The audit prioritizes root configuration and
+Ask a coding agent to follow [audit.md](audit.md), which runs the `fssstack-audit`
+skill to compare this project with a freshly generated reference. The audit prioritizes root configuration and
 folder structure, distinguishes justified differences from drift, and writes
 its findings to `docs/audits/YYYY-MM-DD-fssstack.md` in an isolated worktree for project-owner integration, without applying fixes.
 
