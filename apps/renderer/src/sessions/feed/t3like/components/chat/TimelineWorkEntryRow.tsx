@@ -120,7 +120,7 @@ export function ViewedImagesTimelineRow({
         pending ? (
           <span
             key={path}
-            className="block h-24 w-32 animate-pulse rounded-lg bg-muted"
+            className="block h-24 w-32 animate-pulse rounded-none bg-muted"
             aria-hidden
           />
         ) : (
@@ -128,7 +128,7 @@ export function ViewedImagesTimelineRow({
             key={path}
             src={viewedImageSource(path, workspaceRoot)}
             alt={path.split("/").at(-1) ?? path}
-            className="max-h-40 rounded-lg"
+            className="max-h-40 rounded-none"
           />
         ),
       )}
@@ -464,7 +464,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
           <ChatMarkdownImage
             src={viewedImage}
             alt={viewedImage.split("/").at(-1) ?? viewedImage}
-            className="max-h-64 rounded-lg"
+            className="max-h-64 rounded-none"
           />
         </WorkLogDetails>
       ) : null}

@@ -104,7 +104,7 @@ function ApprovalTextBox({
       {parts.map((part, index) =>
         part.named ? (
           // oxlint-disable-next-line react/no-array-index-key -- parts never reorder and two may read alike
-          <span key={index} className="rounded-xs bg-warning-surface text-warning-foreground">
+          <span key={index} className="rounded-none bg-warning-surface text-warning-foreground">
             {part.text}
           </span>
         ) : (
