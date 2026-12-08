@@ -59,8 +59,6 @@ On Linux hosts that restrict unprivileged user namespaces (Ubuntu 24+), the unpa
 
 Run `pnpm deadcode` before finishing a change that removes code: it runs knip (`knip.json`: unused files, exports, types and dependencies) and then the typecheck with `--noUnusedLocals --noUnusedParameters`. Both should come back clean. `pnpm knip` runs knip alone. knip can't see unused members of a service's interface, so check callers by hand when you remove one.
 
-To audit this project against the FSS Stack reference, follow [audit.md](../audit.md).
-
 ## Based on T3 Code
 
 simplkode is heavily based on [T3 Code](https://github.com/pingdotgg/t3code). Keep a clone at `~/Work/_scratch/t3code` and use it as the reference implementation. If it's missing, clone it there; pull before relying on it.
