@@ -14,5 +14,8 @@ export const moveLegacyUserData = (legacyName: string) =>
       legacy: join(app.getPath("appData"), legacyName),
       current: app.getPath("userData"),
       warn: console.warn,
+      // Chromium creates userData (Crashpad and the like) before this runs;
+      // these are what make it the app's own.
+      ownEntries: ["account", "server", "remote"],
     }),
   );

@@ -53,6 +53,53 @@ describe("moveLegacyFolder", () => {
     expect(warn).toHaveBeenCalledOnce();
   });
 
+  it("moves the old folder's entries into a current folder that holds none of its own yet", () => {
+    folderWith(join(legacy, "account"), "signed in");
+    folderWith(join(legacy, "Crashpad"), "old crashes");
+    folderWith(join(current, "Crashpad"), "new crashes");
+    const warn = vi.fn();
+
+    expect(
+      moveLegacyFolder({
+        legacy,
+        current,
+        warn,
+        ownEntries: ["account", "server"],
+      }),
+    ).toBe(current);
+
+    expect(readFileSync(join(current, "account", "state.txt"), "utf8")).toBe(
+      "signed in",
+    );
+
+    expect(readFileSync(join(current, "Crashpad", "state.txt"), "utf8")).toBe(
+      "new crashes",
+    );
+
+    expect(existsSync(join(legacy, "account"))).toBe(false);
+    expect(readFileSync(join(legacy, "Crashpad", "state.txt"), "utf8")).toBe(
+      "old crashes",
+    );
+
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("keeps a current folder that already holds its own entries", () => {
+    folderWith(join(legacy, "account"), "old");
+    folderWith(join(current, "account"), "new");
+    const warn = vi.fn();
+
+    expect(
+      moveLegacyFolder({ legacy, current, warn, ownEntries: ["account"] }),
+    ).toBe(current);
+
+    expect(readFileSync(join(current, "account", "state.txt"), "utf8")).toBe(
+      "new",
+    );
+
+    expect(warn).toHaveBeenCalledOnce();
+  });
+
   it("does nothing on a later start, once the old path is the link", () => {
     folderWith(legacy, "old");
     moveLegacyFolder({ legacy, current, warn: () => {} });
