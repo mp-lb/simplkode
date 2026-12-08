@@ -15,8 +15,7 @@ export const make = Effect.fn("ProviderCredentialStore.make")(function* (
     .pipe(Effect.map(Hex.encode), Effect.orDie);
   const key = `provider-auth-${bindingHash}`;
   return {
-    // The owner keeps the app's name from before the rename to simplkode, as stored bindings do.
-    binding: { owner: "simplcode" as const, key },
+    binding: { owner: "simplkode" as const, key },
     get: secrets.get(key),
     set: (credentials: Uint8Array) => secrets.set(key, credentials),
     remove: secrets.remove(key),

@@ -121,8 +121,7 @@ export const ProviderAuthState = Schema.Struct({
     ForwardCompatibleArray(ProviderAuthMethod).check(Schema.isMaxLength(32)),
   ),
   interaction: ForwardCompatibleOptional(Schema.NullOr(ProviderAuthInteraction)),
-  // "simplcode" is the app's name from before the rename to simplkode, kept as stored.
-  credentialOwner: ForwardCompatibleOptional(Schema.Literals(["provider", "simplcode"])),
+  credentialOwner: ForwardCompatibleOptional(Schema.Literals(["provider", "simplkode"])),
 });
 export type ProviderAuthState = typeof ProviderAuthState.Type;
 

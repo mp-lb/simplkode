@@ -3,12 +3,10 @@ import type * as EffectAcpSchema from "@mp-lb/simplkode-effect-acp/compat";
 
 import type { AcpSessionModeState } from "./runtimeModel.ts";
 
-// These ids keep the app's name from before the rename to simplkode: saved
-// model selections hold them.
-export const ACP_SESSION_MODE_OPTION_ID = "_simplcode/session-mode";
+export const ACP_SESSION_MODE_OPTION_ID = "_simplkode/session-mode";
 
 /** Encodes a valid empty ACP choice as a non-empty engine ID; map back before applying. */
-export const ACP_EMPTY_OPTION_VALUE = "_simplcode/empty";
+export const ACP_EMPTY_OPTION_VALUE = "_simplkode/empty";
 
 const MAX_OPTION_DESCRIPTORS = 16;
 const MAX_OPTION_CHOICES = 64;

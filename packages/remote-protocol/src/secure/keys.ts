@@ -3,12 +3,9 @@ import { hmac } from "@noble/hashes/hmac.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { concatBytes, utf8ToBytes } from "@noble/hashes/utils.js";
 
-// The labels below keep the app's name from before the rename to simplkode:
-// saved pairings and phones on either side of it depend on them.
-
 /** A proof that whoever sent it holds `key`, for `role`. */
 export const proofOf = (key: Uint8Array, role: "phone" | "computer") =>
-  hmac(sha256, key, utf8ToBytes(`simplcode-proof-${role}`));
+  hmac(sha256, key, utf8ToBytes(`simplkode-proof-${role}`));
 
 /** Compares two proofs without leaking where they differ. */
 export const sameProof = (a: Uint8Array, b: Uint8Array) => {
@@ -21,7 +18,7 @@ export const sameProof = (a: Uint8Array, b: Uint8Array) => {
 
 /** The secret a phone and computer keep after pairing, from CPace's key. */
 export const pairingSecretOf = (pakeKey: Uint8Array, sid: Uint8Array) =>
-  hkdf(sha256, pakeKey, sid, utf8ToBytes("simplcode-pairing-secret"), 32);
+  hkdf(sha256, pakeKey, sid, utf8ToBytes("simplkode-pairing-secret"), 32);
 
 /**
  * One connection's keys: each way's encryption key, and the key the two
@@ -45,7 +42,7 @@ export const sessionKeysOf = (input: {
       input.phoneKey,
       input.computerKey,
     ),
-    utf8ToBytes("simplcode-session-v1"),
+    utf8ToBytes("simplkode-session-v1"),
     96,
   );
 
