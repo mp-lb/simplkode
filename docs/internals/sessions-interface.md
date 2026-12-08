@@ -158,7 +158,7 @@ Every agent CLI needs a working folder, so each session gets one inside its chat
 
 ## Where state lives
 
-Everything about chats lives in one data folder: `~/Documents/simplkode` for the desktop app, or `~/Documents/simplkode dev` for a dev build. The server takes it from the desktop's bootstrap (`dataDir`) or `SIMPLKODE_DATA_DIR`, and otherwise uses its state folder (as the dev scripts do). The desktop app moves a `~/Documents/Simplcode` folder from before the rename to the new name on start ([Names from before the rename](rename-compat.md)).
+Everything about chats lives in one data folder: `~/Documents/simplkode` for the desktop app, or `~/Documents/simplkode dev` for a dev build. The server takes it from the desktop's bootstrap (`dataDir`) or `SIMPLKODE_DATA_DIR`, and otherwise uses its state folder (as the dev scripts do).
 
 ```
 ~/Documents/simplkode/

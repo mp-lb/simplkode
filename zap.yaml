@@ -83,8 +83,7 @@ tasks:
   dev-token:
     desc: Create the browser dev sign-in token in .env if it's missing
     cmds:
-      # A .env from before the rename to simplkode has VITE_SIMPLCODE_DEV_AUTH_TOKEN, which still works.
-      - grep -q -E '^VITE_SIMPL(K|C)ODE_DEV_AUTH_TOKEN=' .env 2>/dev/null || echo "VITE_SIMPLKODE_DEV_AUTH_TOKEN=$(openssl rand -hex 32)" >> .env
+      - grep -q '^VITE_SIMPLKODE_DEV_AUTH_TOKEN=' .env 2>/dev/null || echo "VITE_SIMPLKODE_DEV_AUTH_TOKEN=$(openssl rand -hex 32)" >> .env
   build:
     cmds:
       - pnpm build

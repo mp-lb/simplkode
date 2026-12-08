@@ -11,16 +11,16 @@ import {
   autoUpdater as nativeAutoUpdater,
   shell,
 } from "electron";
-import { appFolderNames } from "@mp-lb/simplkode-core";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { applyDevIdentity } from "./devBuild/applyDevIdentity";
 import { buildInfoArgument } from "./devBuild/buildInfoArgument";
 import { readBuildInfo } from "./devBuild/readBuildInfo";
+import { claimSingleInstance } from "./claimSingleInstance";
+import { showWindow } from "./showWindow";
 import { accountConfig } from "./account/accountConfig";
 import { registerAccount } from "./account/registerAccount";
 import { registerBackend } from "./backend/registerBackend";
-import { moveLegacyUserData } from "./folders/moveLegacyUserData";
 import { registerFolders } from "./folders/registerFolders";
 import { registerRemote } from "./remote/registerRemote";
 import { remoteAddresses } from "./remote/remoteAddresses";
@@ -44,12 +44,11 @@ const devIcon = join(__dirname, "../dev-assets/icon-dev.png");
 const devIdentity =
   build.kind === "dev" ? applyDevIdentity(build, devIcon) : undefined;
 
-// Folders named before the rename to simplkode move to their new names before
-// anything opens them.
-const folderNames = appFolderNames(build);
-moveLegacyUserData(folderNames.legacy);
-
 let mainWindow: BrowserWindow | null = null;
+
+// One copy per data folder: a second launch shows this window instead of
+// starting a server that would find the data locked.
+const ownsInstance = claimSingleInstance(() => showWindow(mainWindow));
 
 const loadApp = (window: BrowserWindow) =>
   devUrl ? window.loadURL(devUrl) : window.loadFile(rendererFile);
@@ -112,13 +111,13 @@ const createMainWindow = () => {
   return window;
 };
 
-void app.whenReady().then(async () => {
+const start = async () => {
   // Packaged macOS apps use the bundle icon; dev builds show the dev icon.
   if (devIdentity) app.dock?.setIcon(devIcon);
   if (process.platform !== "darwin") Menu.setApplicationMenu(null);
 
   await registerRemote({
-    server: await registerBackend(folderNames),
+    server: await registerBackend(),
     account: await registerAccount(accountConfig(build)),
     ...remoteAddresses(build),
   });
@@ -129,7 +128,9 @@ void app.whenReady().then(async () => {
   mainWindow = createMainWindow();
   keepWindowAvailable(app, mainWindow, nativeAutoUpdater);
   setupUpdates(() => mainWindow);
-});
+};
+
+if (ownsInstance) void app.whenReady().then(start);
 
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") app.quit();

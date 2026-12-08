@@ -19,7 +19,6 @@ import {
   ACTIVE_CHECK_TIMEOUT,
   INSTRUCTIONS_KEY,
   INVENTORY_TIMEOUT,
-  LEGACY_INSTRUCTIONS_KEY,
   MCP_TOOL_RELOAD_SETTLE,
 } from "../constants.ts";
 import { commandOf, isContinuation, turnPromptId, wakeTurnId } from "../turns.ts";
@@ -135,12 +134,6 @@ export const makeOpenCode2SessionStartTurn = (
       .filter((part) => part !== undefined && part.length > 0)
       .join("\n\n");
     if (instructions !== state.instructions) {
-      // A session from before the rename to simplkode holds them under the old key too.
-      if (state.instructions === undefined) {
-        yield* clientCell.value.session.instructions.entry
-          .remove({ sessionID: Session.ID.make(sessionId), key: LEGACY_INSTRUCTIONS_KEY })
-          .pipe(Effect.ignore);
-      }
       yield* clientCell.value.session.instructions.entry.put({
         sessionID: Session.ID.make(sessionId),
         key: INSTRUCTIONS_KEY,

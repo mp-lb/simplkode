@@ -9,7 +9,6 @@
 //
 // The desktop app passes --mode desktop --bootstrap-fd 3 and writes T3's
 // bootstrap JSON (port, bootstrap token, …) to that file descriptor.
-import "./legacyEnv.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
 import * as NodeServices from "@effect/platform-node/NodeServices";

@@ -18,7 +18,6 @@ import { expandHome } from "../src/app/repos/expandHome.ts";
 import { flushRepoConfig } from "../src/app/repos/flushRepoConfig.ts";
 import { readRepoConfig } from "../src/app/repos/readRepoConfig.ts";
 import { repoConfigPath } from "../src/app/repos/repoConfigPath.ts";
-import { appFolder } from "./dev/appFolder.ts";
 
 interface Row {
   readonly id: string;
@@ -137,7 +136,9 @@ if (values.help) {
 const dbPath = expandHome(
   values.db ??
     join(
-      appFolder(join(homedir(), "Documents"), { dev: values.dev }),
+      homedir(),
+      "Documents",
+      values.dev ? "simplkode dev" : "simplkode",
       "state.sqlite",
     ),
 );

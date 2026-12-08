@@ -15,9 +15,9 @@ export const getBrowserDevBridge = (): DesktopBridge | undefined => {
     | string
     | undefined
 
-  // A .env from before the rename names it VITE_SIMPLCODE_DEV_AUTH_TOKEN.
-  const devAuthToken = (import.meta.env.VITE_SIMPLKODE_DEV_AUTH_TOKEN ??
-    import.meta.env.VITE_SIMPLCODE_DEV_AUTH_TOKEN) as string | undefined
+  const devAuthToken = import.meta.env.VITE_SIMPLKODE_DEV_AUTH_TOKEN as
+    | string
+    | undefined
 
   if (!httpBaseUrl || !devAuthToken) return undefined
   bridge ??= createBrowserDevBridge({ httpBaseUrl, devAuthToken })

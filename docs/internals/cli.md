@@ -11,7 +11,7 @@ Both take `--dev` (the dev build's app, simplkode dev) and `--home <dir>` (a ser
 
 ## Install
 
-`zap task cli-link` bundles it into one file with tsup (`apps/cli/dist/simplkode.mjs`, no workspace sources or `node_modules` needed at run time) and symlinks it as `~/.local/bin/simplkode`, and as `~/.local/bin/simplcode`, the deprecated name from before the rename (it warns when run under that name). Run it again after changing the CLI. `pnpm build` rebuilds it with everything else.
+`zap task cli-link` bundles it into one file with tsup (`apps/cli/dist/simplkode.mjs`, no workspace sources or `node_modules` needed at run time) and symlinks it as `~/.local/bin/simplkode`. Run it again after changing the CLI. `pnpm build` rebuilds it with everything else.
 
 ## It talks to the running app
 
@@ -25,7 +25,7 @@ So the app must be running. When it isn't, the CLI says so and exits non-zero. A
 
 ### Finding and signing in to the server
 
-The desktop app starts its server on a random port, with a home of `server` in Electron's `userData` folder (`~/.config/simplkode/server` on Linux, `~/Library/Application Support/simplkode/server` on macOS, `%APPDATA%\simplkode\server` on Windows). The CLI reads from its `userdata` folder (`serverStateDir.ts`, `findServer.ts`), or from the folder's old name (`Simplcode`) while only that exists:
+The desktop app starts its server on a random port, with a home of `server` in Electron's `userData` folder (`~/.config/simplkode/server` on Linux, `~/Library/Application Support/simplkode/server` on macOS, `%APPDATA%\simplkode\server` on Windows). The CLI reads from its `userdata` folder (`serverStateDir.ts`, `findServer.ts`):
 
 - `server-runtime.json`, which the server writes on start, for its address and process id; a missing file or a process that's gone means the app isn't running;
 - `secrets/cli-token.bin`, 32 random bytes the server makes on first start and keeps (`CLI_TOKEN_SECRET_NAME` in `apps/server/src/auth/EnvironmentAuth.ts`).
