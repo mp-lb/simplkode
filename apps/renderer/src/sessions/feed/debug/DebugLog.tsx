@@ -10,7 +10,7 @@ export function DebugLog({
 }) {
   return (
     <details
-      className="rounded-md border bg-muted/30 text-xs"
+      className="rounded-none border bg-muted/30 text-xs"
       open={defaultOpen}
     >
       <summary className="cursor-pointer px-2 py-1 font-mono text-muted-foreground select-none">

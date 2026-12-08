@@ -35,7 +35,7 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 // Drawn inside the media so dark screenshots keep an edge on the dark background.
 const MEDIA_EDGE_CLASS_NAME =
-  "relative after:pointer-events-none after:absolute after:inset-0 after:z-10 after:rounded-[inherit] after:ring-1 after:ring-inset after:ring-black/9 dark:after:ring-white/12";
+  "relative after:pointer-events-none after:absolute after:inset-0 after:z-10 after:ring-1 after:ring-inset after:ring-black/9 dark:after:ring-white/12";
 
 const BUBBLE_CHIP_CLASS_NAME =
   "[&_[data-slot=context-chip]]:[--context-chip-message-ink:var(--context-chip-message)]";
@@ -100,7 +100,7 @@ function UserMessageProjectedStatus({ row }: { row: Extract<TimelineRow, { kind:
     return null;
   return (
     <div className="me-1 flex items-center gap-1.5">
-      <span className="rounded-full border border-destructive/25 bg-destructive/8 px-1.5 py-0.5 text-3xs font-medium text-destructive">
+      <span className="rounded-none border border-destructive/25 bg-destructive/8 px-1.5 py-0.5 text-3xs font-medium text-destructive">
         {status}
       </span>
     </div>
@@ -140,13 +140,8 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
   const standaloneMedia = mediaOnly || mediaAboveText;
   // A lone image keeps its own shape; a 4:3 crop hides most of a wide screenshot.
   const loneImage = standaloneMedia && regularImages.length === 1;
-  // Several images share one rounded shape, split by hairlines.
+  // Several images share one shape, split by hairlines.
   const collage = standaloneMedia && regularImages.length > 1;
-  // Corners that touch the bubble or a neighbouring message tighten.
-  const mediaCornerClassName = cn(
-    row.groupedWithPrevious && "rounded-tr-md",
-    (mediaAboveText || row.groupedWithNext) && "rounded-br-md",
-  );
   const foldSummary =
     text
       .split(/\r?\n/)
@@ -163,8 +158,7 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
             : collage
               ? cn(
                   MEDIA_EDGE_CLASS_NAME,
-                  "w-80 max-w-full gap-px overflow-hidden rounded-2xl bg-black/9 dark:bg-white/12",
-                  mediaCornerClassName,
+                  "w-80 max-w-full gap-px overflow-hidden bg-black/9 dark:bg-white/12",
                   regularImages.length === 2
                     ? "auto-rows-[12rem] grid-cols-2"
                     : regularImages.length === 3
@@ -180,7 +174,7 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
             className={cn(
               "bg-background/70",
               loneImage
-                ? cn(MEDIA_EDGE_CLASS_NAME, "overflow-hidden rounded-2xl", mediaCornerClassName)
+                ? cn(MEDIA_EDGE_CLASS_NAME, "overflow-hidden")
                 : collage
                   ? cn(
                       "overflow-hidden bg-background",
@@ -190,7 +184,7 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
                         index === regularImages.length - 1 &&
                         "col-span-2",
                     )
-                  : cn(MEDIA_EDGE_CLASS_NAME, "aspect-[4/3] overflow-hidden rounded-2xl"),
+                  : cn(MEDIA_EDGE_CLASS_NAME, "aspect-[4/3] overflow-hidden"),
             )}
           >
             {image.previewUrl ? (

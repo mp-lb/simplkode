@@ -9,7 +9,6 @@
 @custom-variant light (&:not(.dark, .dark *));
 
 :root {
-  --control-radius: 0.5rem;
   /* T3 caps its lane at 46rem; here the session view's column sets the width (the chat width setting). */
   --chat-content-max-width: none;
   --app-scrollbar-width: 6px;
@@ -241,7 +240,7 @@
   overflow-x: clip;
   text-overflow: ellipsis;
   white-space: nowrap;
-  border-radius: 0.25rem;
+  border-radius: 0;
   background: color-mix(in srgb, var(--contrast-foreground) 6%, transparent);
   padding: 0 0.3em;
   vertical-align: bottom;
@@ -271,7 +270,7 @@
 
 .chat-markdown :not(pre) > code {
   border: 1px solid transparent;
-  border-radius: 0.25rem;
+  border-radius: 0;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   background: color-mix(in srgb, var(--contrast-foreground) 10%, transparent);
@@ -293,7 +292,7 @@
   max-width: 100%;
   overflow-x: auto;
   border: 1px solid var(--contrast-border);
-  border-radius: 0.5rem;
+  border-radius: 0;
   background: var(--muted);
   padding: 0.8rem 0.9rem;
   scrollbar-width: thin;
@@ -311,7 +310,7 @@
 }
 
 .chat-markdown pre::-webkit-scrollbar-thumb {
-  border-radius: 999px;
+  border-radius: 0;
   background: color-mix(in srgb, var(--contrast-border) 78%, transparent);
 }
 
