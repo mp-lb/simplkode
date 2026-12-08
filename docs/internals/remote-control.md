@@ -2,6 +2,8 @@
 
 Use simplkode from a phone or another device, without a VPN, Tailscale or port forwarding. You sign in with your **MAP Lab account** in the desktop app and on the phone, and turn remote control on in the desktop app. A **relay** joins the two over outgoing WebSockets: a **bridge** inside the desktop app, and the **phone page**. The relay matches them by account. Each phone pairs with the computer once, with a PIN, and everything between them is **end-to-end encrypted**: the relay can't read it.
 
+Users see it as **Remote kontrol** (with a k, matching the simplkode brand): in the toolbar, onboarding, the phone page and the landing page. Code, docs and logs keep calling it remote control.
+
 Status: deployed on ArcNet, with the relay at `wss://relay.simplkode.com` (Cloud Run) and the phone page at `https://remote.simplkode.com/` (Vercel). Parked in December 2026 as working well; what's left is in [To revisit](#to-revisit).
 
 ## Decisions

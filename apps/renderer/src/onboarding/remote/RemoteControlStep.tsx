@@ -30,7 +30,7 @@ export function RemoteControlStep({ onDone }: { onDone: () => void }) {
     return (
       <>
         <p className="text-muted-foreground">
-          Remote control is only in the desktop app.
+          Remote kontrol is only in the desktop app.
         </p>
         <StepActions onContinue={onDone} />
       </>
@@ -39,7 +39,7 @@ export function RemoteControlStep({ onDone }: { onDone: () => void }) {
   if (signedIn && remote.enabled)
     return (
       <>
-        <p className="text-muted-foreground">Remote control is on.</p>
+        <p className="text-muted-foreground">Remote kontrol is on.</p>
         <StepActions onContinue={onDone} />
       </>
     )

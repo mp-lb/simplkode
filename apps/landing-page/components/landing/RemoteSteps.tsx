@@ -5,7 +5,7 @@ const steps = [
   },
   {
     title: "Turn it on",
-    body: "Switch on remote control from the toolbar. It shows your phone's address and a QR code.",
+    body: "Switch on remote kontrol from the toolbar. It shows your phone's address and a QR code.",
   },
   {
     title: "Pair once",

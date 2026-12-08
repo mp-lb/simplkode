@@ -1,7 +1,7 @@
 export const siteLinks = {
   changelog: "https://github.com/mp-lb/releases/releases",
   providers: "#providers",
-  remoteControl: "#remote-control",
+  remoteControl: "#remote-kontrol",
   privacy: "#privacy",
   download: "#download",
 }

@@ -3,9 +3,9 @@ import type { PhoneStatus } from "./PhoneStatus"
 /** What each connection status means, for the person holding the phone. */
 export const remoteStatusText: Record<PhoneStatus, string> = {
   connecting: "Connecting to the relay…",
-  waiting: "Waiting for your computer. Turn on remote control in simplkode.",
+  waiting: "Waiting for your computer. Turn on remote kontrol in simplkode.",
   securing: "Encrypting the connection…",
-  needsPin: "Enter the PIN from Remote control on your computer.",
+  needsPin: "Enter the PIN from Remote kontrol on your computer.",
   pairing: "Pairing with your computer…",
   checking: "Checking simplkode on your computer…",
   connected: "Connected",

@@ -8,7 +8,7 @@ export function PhoneSignIn() {
       <h1 className="text-lg font-medium">simplkode</h1>
       <p className="text-sm text-muted-foreground">
         Sign in with the MAP Lab account you use in simplkode on your computer,
-        and turn on remote control there.
+        and turn on remote kontrol there.
       </p>
       <Button onClick={startSignIn}>Sign in with MAP Lab</Button>
     </main>
