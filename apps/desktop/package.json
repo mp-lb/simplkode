@@ -65,7 +65,10 @@
     },
     "rpm": {
       "packageName": "simplcode-desktop",
-      "artifactName": "simplkode-linux-${arch}.${ext}"
+      "artifactName": "simplkode-linux-${arch}.${ext}",
+      "fpm": [
+        "--rpm-rpmbuild-define=_build_id_links none"
+      ]
     },
     "win": {
       "target": [
