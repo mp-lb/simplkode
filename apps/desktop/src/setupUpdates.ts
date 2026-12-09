@@ -4,7 +4,7 @@ import { autoUpdater } from "electron-updater";
 
 // ArcNet desktop releases publish this feed from mp-lb/releases.
 const updateFeedUrl =
-  "https://raw.githubusercontent.com/mp-lb/releases/main/feeds/simplcode/";
+  "https://raw.githubusercontent.com/mp-lb/releases/main/feeds/simplkode/";
 
 export const setupUpdates = (getWindow: () => BrowserWindow | null) =>
   setupDesktopUpdates({

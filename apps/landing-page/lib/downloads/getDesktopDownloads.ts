@@ -3,34 +3,33 @@ import type { DesktopDownload } from "./DesktopDownload"
 const releasesUrl = "https://github.com/mp-lb/releases/releases"
 
 const releaseIndexUrl =
-  "https://raw.githubusercontent.com/mp-lb/releases/main/feeds/simplcode/release.json"
+  "https://raw.githubusercontent.com/mp-lb/releases/main/feeds/simplkode/release.json"
 
-const tagPattern = /^simplcode-desktop-(v\d+\.\d+\.\d+)$/
+const tagPattern = /^simplkode-desktop-(v\d+\.\d+\.\d+)$/
 
 // Only these stable, allowlisted installer names are offered. ArcNet names the
-// feed, tags and installers after the project slug in .arcnet/arcnet.yaml,
-// which is still simplcode.
+// feed, tags and installers after the project slug in .arcnet/arcnet.yaml.
 const installers = [
   {
-    name: "simplcode-arm64.dmg",
+    name: "simplkode-arm64.dmg",
     label: "macOS · Apple Silicon (.dmg)",
     format: ".dmg",
     platform: "macos",
   },
   {
-    name: "simplcode-windows-x64.exe",
+    name: "simplkode-windows-x64.exe",
     label: "Windows · x86-64 (.exe)",
     format: ".exe",
     platform: "windows",
   },
   {
-    name: "simplcode-linux-amd64.deb",
+    name: "simplkode-linux-amd64.deb",
     label: "Linux · Debian / Ubuntu (.deb, x86-64)",
     format: ".deb",
     platform: "linux",
   },
   {
-    name: "simplcode-linux-x86_64.rpm",
+    name: "simplkode-linux-x86_64.rpm",
     label: "Linux · Fedora / RPM-based (.rpm, x86-64)",
     format: ".rpm",
     platform: "linux",

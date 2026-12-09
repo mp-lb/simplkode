@@ -27,7 +27,7 @@
     "vitest": "4.0.16"
   },
   "build": {
-    "appId": "dev.mp-lb.simplcode",
+    "appId": "dev.mp-lb.simplkode",
     "productName": "simplkode",
     "directories": {
       "output": "out",
@@ -60,11 +60,11 @@
       "description": "A coding agent orchestrator."
     },
     "deb": {
-      "packageName": "simplcode-desktop",
+      "packageName": "simplkode-desktop",
       "artifactName": "simplkode-linux-${arch}.${ext}"
     },
     "rpm": {
-      "packageName": "simplcode-desktop",
+      "packageName": "simplkode-desktop",
       "artifactName": "simplkode-linux-${arch}.${ext}",
       "fpm": [
         "--rpm-rpmbuild-define=_build_id_links none"

@@ -3,9 +3,7 @@ name: simplkode
 emoji: 👾
 description: "A coding agent orchestrator."
 githubRepository: mp-lb/simplkode
-# Still the slug from before the rename: ArcNet setup reads it, and the ArcNet
-# project (GCP project, state bucket, release feed) keeps that name.
-projectSlug: simplcode
+projectSlug: simplkode
 packagePrefix: "@mp-lb"
 shadcnPreset: b1ZhP52ye
 frontends:

@@ -1,15 +1,15 @@
 version: 1
-project: simplcode
+project: simplkode
 repository: mp-lb/simplkode
 environment: mp-lb
 foundation:
   repository: mp-lb/arcnet-base
-  projectId: arcnet-simplcode
-  stateBucket: arcnet-simplcode-terraform-state
-  statePrefix: terraform/state/simplcode
+  projectId: arcnet-simplkode
+  stateBucket: arcnet-simplkode-terraform-state
+  statePrefix: terraform/state/simplkode
 identity:
-  workloadIdentityProvider: projects/74607330441/locations/global/workloadIdentityPools/github/providers/github-actions
-  serviceAccount: arc-deploy@arcnet-simplcode.iam.gserviceaccount.com
+  workloadIdentityProvider: projects/328456643076/locations/global/workloadIdentityPools/github/providers/github-actions
+  serviceAccount: arc-deploy@arcnet-simplkode.iam.gserviceaccount.com
 # Remote control's relay. One instance: it joins each person's computer and
 # phones in memory, so they must reach the same one.
 services:
@@ -27,22 +27,20 @@ variables:
   store: mp-lb/mp-lb
   paths:
     - /admin/standard-variables.json
-    - /projects/simplcode/variables.json
+    - /projects/simplkode/variables.json
 vercel:
-  dnsZone: mp-lb.dev
+  dnsZone: simplkode.com
   sites:
     landing-page:
       domain: simplkode.com
-      dnsZone: simplkode.com
       mode: new
-      projectName: arcnet.simplcode.landing-page
+      projectName: arcnet.simplkode.landing-page
       root: apps/landing-page
     # Remote control's phone page: the renderer built from phone.html.
     phone:
       domain: remote.simplkode.com
-      dnsZone: simplkode.com
       mode: new
-      projectName: arcnet.simplcode.phone
+      projectName: arcnet.simplkode.phone
       root: apps/renderer
       framework: static
       build: [pnpm, --filter, "@mp-lb/simplkode-renderer", phone:build]
@@ -60,7 +58,7 @@ secrets:
       path: /admin/standard-secrets.json.enc
     - key: ARCNET_PROJECT_SECRETS_KEY
       store: mp-lb/mp-lb
-      path: /projects/simplcode/secrets.json.enc
+      path: /projects/simplkode/secrets.json.enc
   consumers:
     deploy:
       CLOUDFLARE_API_TOKEN: CLOUDFLARE_API_TOKEN
