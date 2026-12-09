@@ -281,6 +281,7 @@ describe("create_draft MCP tool", () => {
             "worktrees",
             "tags",
             "model",
+            "notes",
           ]);
         }),
       ),

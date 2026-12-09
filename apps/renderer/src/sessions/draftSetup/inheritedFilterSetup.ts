@@ -9,6 +9,7 @@ const blank: DraftSetup = {
   repoIds: [],
   worktrees: false,
   model: null,
+  notes: "",
   userSet: [],
 }
 

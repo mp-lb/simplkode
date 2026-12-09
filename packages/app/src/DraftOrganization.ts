@@ -17,5 +17,7 @@ export const DraftOrganization = Schema.Struct({
   worktrees: Schema.NullOr(Schema.Boolean),
   /** The model to run the chat with. */
   model: Schema.NullOr(ModelChoice),
+  /** Notes on what the chat is about; empty unless the user's instructions ask for them. */
+  notes: Schema.NullOr(Schema.String),
 });
 export type DraftOrganization = typeof DraftOrganization.Type;

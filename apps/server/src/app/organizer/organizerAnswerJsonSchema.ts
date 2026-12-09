@@ -15,7 +15,8 @@ export const organizerAnswerJsonSchema: Record<string, unknown> = {
       required: ["provider", "model"],
       additionalProperties: false,
     },
+    notes: { type: "string" },
   },
-  required: ["label", "tags", "repos", "worktrees", "model"],
+  required: ["label", "tags", "repos", "worktrees", "model", "notes"],
   additionalProperties: false,
 };

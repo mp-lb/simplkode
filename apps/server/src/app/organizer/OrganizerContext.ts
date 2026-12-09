@@ -32,5 +32,6 @@ export type OrganizerContext = {
       readonly provider: string;
       readonly model: string;
     } | null;
+    readonly notes: string | null;
   };
 };

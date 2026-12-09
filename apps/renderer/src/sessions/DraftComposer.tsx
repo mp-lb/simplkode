@@ -54,7 +54,7 @@ import { openDialogAtom } from "../toolbar/openDialogAtom"
 
 // Kicking off makes every field the user's.
 const confirmAll = (setup: DraftSetup, label: string) =>
-  (["tags", "repos", "worktrees", "model"] as const).reduce(
+  (["tags", "repos", "worktrees", "model", "notes"] as const).reduce(
     (owned, field) => setByUser(owned, field, {}),
     setByUser(setup, "label", { label })
   )
@@ -62,9 +62,10 @@ const confirmAll = (setup: DraftSetup, label: string) =>
 /**
  * A new chat being set up: its label, repos, tags and message. Its first
  * edit makes it a draft, kept until its session starts. As the message is
- * written, the organizer picks the label, repos, tags, worktrees and
- * model the user hasn't set (greyed until they take them over, except the
- * model, which just appears). This is preparation. A chat needs a label:
+ * written, the organizer picks the label, repos, tags, worktrees, model
+ * and notes the user hasn't set (greyed until they take them over, except
+ * the model and notes, which just appear; notes only when the user's
+ * instructions ask for them). This is preparation. A chat needs a label:
  * until it has one, the button says "Prepare", and clicking it waits for
  * preparation to catch up ("Preparing"), then asks for a label in the
  * label field if there's still none. With a label it says "Launch", and
@@ -137,7 +138,7 @@ export function DraftComposer({
     model: initialSetup.model,
     access: saved?.access ?? null,
     tags: initialSetup.tags,
-    notes: saved?.notes ?? "",
+    notes: initialSetup.notes,
     pinned: saved?.pinned ?? false,
     repoIds: initialSetup.repoIds,
     worktrees: initialSetup.worktrees,
@@ -147,10 +148,7 @@ export function DraftComposer({
 
   const [text, setText] = useState(saved?.text ?? "")
 
-  const [notesAndPin, setNotesAndPin] = useState(() => ({
-    notes: saved?.notes ?? "",
-    pinned: saved?.pinned ?? false,
-  }))
+  const [pinned, setPinned] = useState(saved?.pinned ?? false)
 
   const [schedule, setSchedule] = useState<DraftSchedule | null>(
     saved?.schedule ?? null
@@ -281,7 +279,7 @@ export function DraftComposer({
       access,
       label,
       repos: { repoIds: final.repoIds, worktrees: final.worktrees },
-      labels: { tags: final.tags, ...notesAndPin },
+      labels: { tags: final.tags, notes: final.notes, pinned },
     })
   }
 
@@ -341,8 +339,8 @@ export function DraftComposer({
             setLabelMissing(false)
             change((current) => setByUser(current, "label", { label }))
           }}
-          notes={notesAndPin.notes}
-          pinned={notesAndPin.pinned}
+          notes={setup.notes}
+          pinned={pinned}
           schedule={schedule}
           onScheduleChange={(next) => {
             setSchedule(next)
@@ -350,9 +348,14 @@ export function DraftComposer({
           }}
           quickChat={quickChat}
           onQuickChatChange={setQuickChat}
-          onChange={(change) => {
-            setNotesAndPin((current) => ({ ...current, ...change }))
-            saveEdit(change)
+          onChange={({ notes, pinned }) => {
+            if (notes !== undefined)
+              change((current) => setByUser(current, "notes", { notes }))
+
+            if (pinned !== undefined) {
+              setPinned(pinned)
+              saveEdit({ pinned })
+            }
           }}
           onClear={deleteDraft}
           locked={job !== undefined}

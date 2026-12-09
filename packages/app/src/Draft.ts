@@ -45,7 +45,7 @@ export const DraftContent = Schema.Struct({
   /** Whether the chat works in a new worktree of each repo, rather than its checkout. */
   worktrees: Schema.Boolean,
   /**
-   * Which of the label, tags, repos and worktrees the user has set. The
+   * Which of the label, tags, repos, worktrees, model and notes the user has set. The
    * organizer fills in the others as the message is written, and never
    * touches these.
    */

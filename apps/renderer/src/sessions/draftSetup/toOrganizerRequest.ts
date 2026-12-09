@@ -19,13 +19,15 @@ export function toOrganizerRequest(
   const repoIds = isUserSet(setup, "repos") ? setup.repoIds : null
   const worktrees = isUserSet(setup, "worktrees") ? setup.worktrees : null
   const model = isUserSet(setup, "model") ? setup.model : null
+  const notes = isUserSet(setup, "notes") ? setup.notes : null
 
   if (
     label !== null &&
     tags !== null &&
     repoIds !== null &&
     worktrees !== null &&
-    model !== null
+    model !== null &&
+    notes !== null
   )
     return null
 
@@ -36,5 +38,6 @@ export function toOrganizerRequest(
     repoIds,
     worktrees,
     model,
+    notes,
   }
 }

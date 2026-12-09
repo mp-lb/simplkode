@@ -15,6 +15,7 @@ const blank: DraftSetup = {
   repoIds: [],
   worktrees: false,
   model: null,
+  notes: "",
   userSet: [],
 }
 
@@ -24,6 +25,7 @@ const picks = {
   repoIds: [repo],
   worktrees: true,
   model: null,
+  notes: "The login page rejects valid passwords.",
 }
 
 describe("draft setup", () => {
@@ -34,7 +36,13 @@ describe("draft setup", () => {
       label: "fix login",
       repoIds: [repo],
       worktrees: true,
+      notes: "The login page rejects valid passwords.",
     })
+  })
+
+  it("keeps notes the user wrote", () => {
+    const mine = setByUser(blank, "notes", { notes: "mine" })
+    expect(applyOrganization(mine, picks).notes).toBe("mine")
   })
 
   it("keeps the last label when the organizer can't name it", () => {
@@ -53,6 +61,7 @@ describe("draft setup", () => {
       repoIds: null,
       worktrees: null,
       model: null,
+      notes: null,
     })
 
     expect(toOrganizerRequest(mine, "  ")).toBeNull()
@@ -68,7 +77,8 @@ describe("draft setup", () => {
         provider: ProviderId.make("claude"),
         model: "claude-sonnet-4-6",
       },
-      userSet: ["label", "tags", "repos", "worktrees", "model"],
+      notes: "",
+      userSet: ["label", "tags", "repos", "worktrees", "model", "notes"],
     }
 
     expect(toOrganizerRequest(complete, "Write the API docs")).toBeNull()
@@ -84,6 +94,7 @@ describe("draft setup", () => {
       label: null,
       repoIds: [],
       worktrees: false,
+      notes: "",
     })
   })
 })

@@ -9,4 +9,5 @@ export type OrganizerRequest = {
   readonly repoIds: ReadonlyArray<RepoId> | null
   readonly worktrees: boolean | null
   readonly model: ModelChoice | null
+  readonly notes: string | null
 }

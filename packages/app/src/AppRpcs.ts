@@ -161,7 +161,7 @@ export const AppRpcs = RpcGroup.make(
   }),
   /**
    * Asks the organizer for a new chat's label, tags, repos, whether to
-   * work in worktrees, and its model, from its message so far. It's given
+   * work in worktrees, its model and notes, from its message so far. It's given
    * the user's repos, the agents installed, the organizer instructions,
    * the tags in use and the most recent chats, so the label stands apart.
    * Fields the user has set are passed as their values and come back null;
@@ -175,6 +175,7 @@ export const AppRpcs = RpcGroup.make(
       repoIds: Schema.NullOr(Schema.Array(RepoId)),
       worktrees: Schema.NullOr(Schema.Boolean),
       model: Schema.NullOr(ModelChoice),
+      notes: Schema.NullOr(Schema.String),
     },
     success: DraftOrganization,
     error: OrganizerError,

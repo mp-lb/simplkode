@@ -80,6 +80,7 @@ export const createDraft = (
     if (input.worktrees !== undefined) userSet.push("worktrees");
     if (input.tags !== undefined) userSet.push("tags");
     if (resolvedModel !== null) userSet.push("model");
+    if (input.notes !== undefined) userSet.push("notes");
 
     const draftId = yield* draftIdForRequest(
       scope.requestNamespace,

@@ -37,6 +37,7 @@ describe("inheritedFilterSetup", () => {
       repoIds: [appRepo.id],
       worktrees: false,
       model: null,
+      notes: "",
       userSet: ["repos"],
     })
   })
@@ -54,6 +55,7 @@ describe("inheritedFilterSetup", () => {
       repoIds: [],
       worktrees: false,
       model: null,
+      notes: "",
       userSet: ["tags"],
     })
   })
@@ -71,6 +73,7 @@ describe("inheritedFilterSetup", () => {
       repoIds: [],
       worktrees: false,
       model: null,
+      notes: "",
       userSet: [],
     })
   })
@@ -88,6 +91,7 @@ describe("inheritedFilterSetup", () => {
       repoIds: [appRepo.id],
       worktrees: false,
       model: null,
+      notes: "",
       userSet: ["repos", "tags"],
     })
   })
@@ -105,6 +109,7 @@ describe("inheritedFilterSetup", () => {
       repoIds: [],
       worktrees: false,
       model: null,
+      notes: "",
       userSet: [],
     })
   })

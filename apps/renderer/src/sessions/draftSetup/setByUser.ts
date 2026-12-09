@@ -6,7 +6,10 @@ export function setByUser(
   setup: DraftSetup,
   field: DraftField,
   change: Partial<
-    Pick<DraftSetup, "label" | "tags" | "repoIds" | "worktrees" | "model">
+    Pick<
+      DraftSetup,
+      "label" | "tags" | "repoIds" | "worktrees" | "model" | "notes"
+    >
   >
 ): DraftSetup {
   return {

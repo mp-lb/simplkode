@@ -8,7 +8,7 @@ import { toOrganizerRequest } from "./toOrganizerRequest"
 import { useDraftOrganizer } from "./useDraftOrganizer"
 
 /**
- * A new chat's setup (label, tags, repos, worktrees, model) and its
+ * A new chat's setup (label, tags, repos, worktrees, model, notes) and its
  * organizer. Each change is saved to the draft. The organizer runs as
  * `text` changes (and when the user sets a field, which it's told about),
  * filling in the fields the user hasn't set; with no text, its picks are
@@ -49,6 +49,7 @@ export function useDraftSetup({
       repoIds: updated.repoIds,
       worktrees: updated.worktrees,
       model: updated.model,
+      notes: updated.notes,
       userSet: updated.userSet,
     })
   }

@@ -1,4 +1,5 @@
 import {
+  NOTES_MAX_LENGTH,
   OrganizerError,
   type DraftOrganization,
   type Repo,
@@ -33,7 +34,7 @@ const PROMPT_MAX_LENGTH = 120_000;
 
 /**
  * The organizer's picks for a new chat from its message so far: label,
- * tags, repos, whether to work in worktrees, and the model. Fields
+ * tags, repos, whether to work in worktrees, the model and notes. Fields
  * the user has set (non-null in `chosen`) are context for the model, and
  * come back null whatever it says. The label is tidied and made unlike
  * the recent chats'; tags follow the spelling of tags in use; repos and
@@ -57,6 +58,7 @@ export const organizeDraft = (
     readonly repoIds: ReadonlyArray<RepoId> | null;
     readonly worktrees: boolean | null;
     readonly model: ModelChoice | null;
+    readonly notes: string | null;
   },
 ) =>
   Effect.gen(function* () {
@@ -104,6 +106,7 @@ export const organizeDraft = (
           input.repoIds && input.repoIds.flatMap((id) => slug.get(id) ?? []),
         worktrees: input.worktrees,
         model: input.model,
+        notes: input.notes,
       },
     });
     if (prompt.length > PROMPT_MAX_LENGTH)
@@ -152,5 +155,9 @@ export const organizeDraft = (
       worktrees:
         input.worktrees !== null ? null : quickChat ? false : answer.worktrees,
       model,
+      notes:
+        input.notes !== null
+          ? null
+          : answer.notes.trim().slice(0, NOTES_MAX_LENGTH),
     } satisfies DraftOrganization;
   });

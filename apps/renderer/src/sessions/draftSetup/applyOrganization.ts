@@ -34,5 +34,9 @@ export function applyOrganization(
       picks.model !== null && !isUserSet(setup, "model")
         ? picks.model
         : setup.model,
+    notes:
+      picks.notes !== null && !isUserSet(setup, "notes")
+        ? picks.notes
+        : setup.notes,
   }
 }
