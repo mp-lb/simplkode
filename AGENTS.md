@@ -160,10 +160,6 @@ The project documentation block states whether `docs/` syncs to a dedicated
 Forum store. Do not copy shared standards or extensions into it.
 
 
-## Issues
-
-This project's issues are in `mp-lb/mp-lb::projects/simplkode/issues/` (see the `issues` skill). File big tech debt there as an issue, not in `docs/tech-debt`.
-
 ## Frontend
 
 Use shadcn/ui consistently for supported UI patterns. Reuse installed components before creating anything new; when a suitable component is missing, install it through the CLI rather than hand-building a substitute. Use the existing `cn` utility for conditional classes.
