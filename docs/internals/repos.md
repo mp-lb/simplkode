@@ -4,6 +4,8 @@ How simplkode models a repo, what syncs between machines, and how it finds each 
 
 > **Status: planned.** This is the agreed design. The code doesn't follow it yet: today's behaviour (per-field overrides, a synced `localPath`) is described in [repo-config.md](repo-config.md) and [app.md](app.md#export-and-import). Once the code catches up, this doc replaces those parts.
 
+Related plans: [sync.md](sync.md) (what carries over between machines) and [forum-repos.md](forum-repos.md) (Forum stores as a repo type).
+
 ## Why repos
 
 simplkode manages many agents across many projects, so it needs to know which projects you actively work on. It has one concept for that: the **repo**. A repo is a project; there's no separate project layer. Someone with 30 side projects adds 30 repos, and someone at a company with 30 microservices does the same. Both group them with tags (by venture, by team, and so on).
