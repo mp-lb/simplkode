@@ -11,7 +11,7 @@ const ITEMS: Record<
   stop_all: { label: "Stop all", icon: Square },
   archive_all: { label: "Archive all", icon: Archive },
   delete_archived: {
-    label: "Delete archived chats…",
+    label: "Delete archived chats",
     icon: Trash2,
     destructive: true,
   },

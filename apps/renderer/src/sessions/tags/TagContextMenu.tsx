@@ -73,10 +73,10 @@ export function TagContextMenu({
         {repo ? null : (
           <>
             <ContextMenuItem onClick={() => rename(tag)}>
-              Rename…
+              Rename
             </ContextMenuItem>
             <ContextMenuItem variant="destructive" onClick={() => remove(tag)}>
-              Delete…
+              Delete
             </ContextMenuItem>
           </>
         )}

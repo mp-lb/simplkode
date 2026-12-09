@@ -274,7 +274,7 @@ They're edited in Settings > Preparation, which the new-chat page links to from 
 
 **Pinned** chats come first, then the rest, and **snoozed**, **scheduled**, **cleaning up** and **archived** sit at the bottom of the sidebar, out of the way; when the sections outgrow the sidebar, they all scroll together. The tag filter, when on, applies to all of it, drafts and scheduled drafts included (`sidebar/draftFilterTags.ts`). Each heading expands and collapses, and the app remembers which are collapsed (cleaning up and archived start collapsed). Empty headings other than idle are hidden.
 
-Right-clicking a heading acts on every chat the section shows (so the tag filter narrows it; `sidebar/sectionActions.ts`): Pinned offers **Unpin all** and **Archive all**, Working **Stop all** and **Archive all**, Quick chats, Idle and Snoozed **Archive all**, and Archived **Delete archived chats…** (the confirm dialog above). Archiving or unpinning all is undone in one go. Drafts, Scheduled and Cleaning up have no menu.
+Right-clicking a heading acts on every chat the section shows (so the tag filter narrows it; `sidebar/sectionActions.ts`): Pinned offers **Unpin all** and **Archive all**, Working **Stop all** and **Archive all**, Quick chats, Idle and Snoozed **Archive all**, and Archived **Delete archived chats** (the confirm dialog above). Archiving or unpinning all is undone in one go. Drafts, Scheduled and Cleaning up have no menu.
 
 | Section     | Holds                                                                          | Order                                     |
 | ----------- | ------------------------------------------------------------------------------ | ----------------------------------------- |

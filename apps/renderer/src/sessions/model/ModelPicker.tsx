@@ -147,7 +147,7 @@ export function ModelPicker({
           }}
         >
           <Blocks />
-          Set up agents…
+          Set up agents
         </Button>
         <ModelPickerSearch
           query={query}

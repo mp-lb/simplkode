@@ -58,7 +58,7 @@ export function WorktreeRow({
               onClick={() => setConfirming(true)}
             >
               <Trash2 />
-              Remove…
+              Remove
             </Button>
           ) : (
             <Button

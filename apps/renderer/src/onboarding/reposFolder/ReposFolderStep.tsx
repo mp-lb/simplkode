@@ -50,7 +50,7 @@ export function ReposFolderStep({ onDone }: { onDone: () => void }) {
           disabled={!settings}
           onClick={() => void browse()}
         >
-          Browse…
+          Browse
         </Button>
       </div>
       <StepActions canContinue={folder.trim() !== ""} onContinue={next} />

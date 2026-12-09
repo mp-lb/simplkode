@@ -46,7 +46,7 @@ export function RepoContextMenu({
         {onGit ? (
           <ContextMenuItem onClick={onGit}>
             <GitBranch />
-            Git…
+            Git
           </ContextMenuItem>
         ) : null}
         {onClone || onGit ? <ContextMenuSeparator /> : null}
@@ -61,7 +61,7 @@ export function RepoContextMenu({
         <ContextMenuSeparator />
         <ContextMenuItem variant="destructive" onClick={onDelete}>
           <Trash2 />
-          Delete…
+          Delete
         </ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>

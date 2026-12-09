@@ -78,7 +78,7 @@ describe("RepoCard", () => {
     renderCard(vi.fn(), vi.fn(), { onGit })
 
     fireEvent.contextMenu(screen.getByRole("button", { name: "app" }))
-    fireEvent.click(await screen.findByRole("menuitem", { name: "Git…" }))
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Git" }))
 
     expect(onGit).toHaveBeenCalled()
     expect(screen.queryByRole("menuitem", { name: "Clone" })).toBeNull()
@@ -92,6 +92,6 @@ describe("RepoCard", () => {
     fireEvent.click(await screen.findByRole("menuitem", { name: "Clone" }))
 
     expect(onClone).toHaveBeenCalled()
-    expect(screen.queryByRole("menuitem", { name: "Git…" })).toBeNull()
+    expect(screen.queryByRole("menuitem", { name: "Git" })).toBeNull()
   })
 })
