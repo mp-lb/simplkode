@@ -21,6 +21,8 @@
 
 [Documentation](https://hyperdoc.forumlabs.net/0242f875-5a0b-4569-87ea-4b9557d00a3f)
 
+@issues.md
+
 [Frontend UI](https://hyperdoc.forumlabs.net/ea51f940-b288-4132-a5ed-1977d6191830)
 
 @electron.md
