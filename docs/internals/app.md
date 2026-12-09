@@ -42,7 +42,7 @@ Snoozed, archived and pinned are exclusive: snoozing unarchives and unpins a ses
 | `setTags`             | Replaces a session's tags, dropping duplicates.                                     |
 | `setRepos`            | Replaces the repos a session works on; a repo listed twice keeps its first entry.   |
 | `recordImport`        | Records where an imported session came from; archives earlier imports of it.        |
-| `t3Chats`             | T3 Code's importable chats (see [Importing from T3 Code](#importing-from-t3-code)). |
+| `importableChats`     | Another app's importable chats (see [Importing chats](#importing-chats)).            |
 
 A session with no labels and no tags has no row in `app_session_labels`. Import records live in `app_session_imports`.
 
@@ -311,7 +311,7 @@ There's almost always a message box on screen, so plain keys always type and eve
 
 ## The toolbar and keyboard shortcuts
 
-A toolbar runs across the top of the window, and it is also the title bar: the window has no system title bar, the toolbar is where the window is dragged from, and the system's window buttons are drawn over its far end (traffic lights at its start on macOS), in colours that follow light and dark mode (`apps/desktop/src/titleBar.ts`). The toolbar keeps clear of them with the `titlebar-area-*` CSS environment variables. Everything in it is left-aligned: a dev build's DEV badge (with its branch), new chat (the same as `mod+n`; the sidebar has no header), updates (check, download and install; a "Restart to update" button appears once one is downloaded; the app checks every 30 seconds by itself, see `apps/renderer/src/updates.ts`, and the feed's CDN can lag up to 5 minutes behind a release), the T3 Code import, keyboard shortcuts, repos (see [Repos](#repos)), integrations (see [Integrations](integrations.md)) and settings (a placeholder).
+A toolbar runs across the top of the window, and it is also the title bar: the window has no system title bar, the toolbar is where the window is dragged from, and the system's window buttons are drawn over its far end (traffic lights at its start on macOS), in colours that follow light and dark mode (`apps/desktop/src/titleBar.ts`). The toolbar keeps clear of them with the `titlebar-area-*` CSS environment variables. Everything in it is left-aligned: a dev build's DEV badge (with its branch), new chat (the same as `mod+n`; the sidebar has no header), updates (check, download and install; a "Restart to update" button appears once one is downloaded; the app checks every 30 seconds by itself, see `apps/renderer/src/updates.ts`, and the feed's CDN can lag up to 5 minutes behind a release), the chat imports, keyboard shortcuts, repos (see [Repos](#repos)), integrations (see [Integrations](integrations.md)) and settings (a placeholder).
 
 After those come the stats, each a small icon and figure with a tooltip (`toolbar/ToolbarStat.tsx`): how many agents are working, idle and snoozed (`AgentStats.tsx`), then after a divider how the machine is doing (`MachineStats.tsx`): CPU in use across every core, memory in use, and the disk space chats take. The server sends these with the app's `machineStats` call (`apps/server/src/app/stats/`): CPU and memory every second, from Node's `os` (cheap: no files are read; on Linux, memory the OS can reclaim counts as free), and storage when watching starts and every five minutes. Storage is simplkode's data folder (the database, chat folders and uploads; the worktrees folder, which is the user's code, is left out) plus what Claude keeps for those chats in its config folder (`~/.claude`, or `CLAUDE_CONFIG_DIR`): the project folders named after chats' working folders, and the file checkpoints of their sessions. Links aren't followed, and other providers' own files aren't counted. The stats are kept apart on purpose: anything that can't be read is null and just isn't shown, and nothing else depends on them.
 
@@ -333,14 +333,18 @@ The dialog is a list of the repos with their status, worked by keyboard (`git/Gi
 
 The app calls are `gitStatus`, `gitSync` (streamed, each repo's result as it finishes) and `gitCommit`, each on a target: some of a session's repos, or every repo's checkout (or just some of them) (`apps/server/src/app/git`). They build on `packages/git` (`readStatus`, `syncBranch`, `commitAll`), whose `runGit` runs through `packages/system`'s `runProgram`, the one way the app runs a program of its own and reads its output.
 
-## Importing from T3 Code
+## Importing chats
 
-The toolbar's import button lists T3 Code's chats and imports the ones you pick as new chats. Only the Claude conversation comes across: T3's snooze, settled, archive and project don't, and the chat is dated the day it's imported. T3 Code isn't changed, and its chats keep working there.
+The toolbar's overflow menu imports chats from T3 Code and from Claude Code: each lists that app's chats and imports the ones you pick as new chats. Only the Claude conversation comes across: the other app's labels (T3's snooze, settled, archive and project) don't, and the chat is dated the day it's imported. The other app isn't changed, and its chats keep working there.
 
 It's kept apart so it can go without trace:
 
-- `apps/server/src/importers/t3/findT3Chats.ts` reads T3's database (`$T3CODE_HOME/userdata/statev2.sqlite`, by default under `~/.t3`) read-only. It keeps top-level chats that ran Claude and whose Claude transcript is still on disk, and finds each one's transcript by its Claude session id.
-- The app's `t3Chats` call returns them (empty when T3 isn't there or can't be read).
-- `apps/renderer/src/importers/t3` is the dialog. For each picked chat, oldest first, it calls the sessions interface's [`import`](sessions-interface.md#importing) with the transcript's path, the chat's title and the last-picked Claude model.
+- `apps/server/src/importers` finds each app's importable chats (`findImportableChats.ts` picks the app). Both look up transcripts with `claude/indexClaudeTranscripts.ts`, which maps Claude session ids to their `<session id>.jsonl` under `$CLAUDE_CONFIG_DIR/projects` (by default `~/.claude/projects`), newest copy first.
+  - `t3/findT3Chats.ts` reads T3's database (`$T3CODE_HOME/userdata/statev2.sqlite`, by default under `~/.t3`) read-only. It keeps top-level chats that ran Claude and whose Claude transcript is still on disk.
+  - `claude/findClaudeChats.ts` lists Claude Code's conversations with the Agent SDK's `listSessions` (which skips subagent transcripts and gives each its title: the `/rename` title, Claude's summary or the first prompt). It leaves out conversations simplkode ran itself (working folder inside the chats folder) and shows each one's working folder as its project.
+- The app's `importableChats` call returns them for one app (empty when it isn't there or can't be read).
+- `apps/renderer/src/importers` is the dialog (`importSources.ts` holds what it says about each app). For each picked chat, oldest first, it calls the sessions interface's [`import`](sessions-interface.md#importing) with the transcript's path, the chat's title and the last-picked Claude model.
 
-The app records each import's source (`t3:<thread id>`), so the list marks chats already imported, and importing one again archives the earlier copy. A chat still working in T3 is marked: importing it then copies the conversation as it is at that moment, so it misses the rest of the turn and the background commands T3's Claude is still running.
+The app records each import's source (`t3:<thread id>` or `claude:<session id>`), so the list marks chats already imported, and importing one again archives the earlier copy. A chat Claude may still be working on is marked (T3 says so; for Claude Code, its transcript changed in the last two minutes): importing it then copies the conversation as it is at that moment, so it misses the rest of the turn.
+
+An imported chat starts in a new chat folder with no repos, wherever the conversation originally ran.

@@ -9,7 +9,7 @@ import { SessionsDialogs } from "./SessionsDialogs"
 import { SessionsMain } from "./SessionsMain"
 import { SessionSidebar } from "./sidebar/SessionSidebar"
 import { useSessionsScreen } from "./useSessionsScreen"
-import { ImportT3Dialog } from "../importers/t3/ImportT3Dialog"
+import { ImportChatsDialog } from "../importers/ImportChatsDialog"
 
 /**
  * The sidebar of sessions beside the open session, a new chat or a draft of
@@ -25,7 +25,8 @@ export function SessionsScreen() {
     <KickoffProvider>
       <SidebarProvider className="min-h-0 flex-1">
         <GlobalShortcuts onNewChat={() => screen.selectSession(null)} />
-        <ImportT3Dialog onImported={screen.selectSession} />
+        <ImportChatsDialog from="t3" onImported={screen.selectSession} />
+        <ImportChatsDialog from="claude" onImported={screen.selectSession} />
         <SessionsDialogs />
         <ResizableSidebarLayout
           sidebar={

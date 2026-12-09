@@ -8,6 +8,7 @@ export const openDialogAtom = atom<
   | "repos"
   | "integrations"
   | "importT3"
+  | "importClaude"
   | "updates"
   | "debug"
   | null

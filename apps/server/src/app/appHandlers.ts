@@ -2,7 +2,7 @@ import { AppRpcs, archivedChatsToDelete } from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as Stream from "effect/Stream";
-import { findT3Chats } from "../importers/t3/findT3Chats.ts";
+import { findImportableChats } from "../importers/findImportableChats.ts";
 import { searchFiles } from "./files/searchFiles.ts";
 import type { WorktreeCleanup } from "./cleanup/makeWorktreeCleanup.ts";
 import type { JobRunner } from "./jobs/makeJobRunner.ts";
@@ -186,16 +186,13 @@ export const appHandlers = (deps: {
           },
         );
       }),
-    // T3's database is another app's: if it can't be read, there's nothing to import.
-    t3Chats: () =>
+    importableChats: ({ from }) =>
       Effect.gen(function* () {
         const imported = yield* deps.imports.sources;
-        const chats = yield* Effect.try(findT3Chats).pipe(
-          Effect.tapError((cause) =>
-            Effect.logWarning("Could not read T3 Code's chats", { cause }),
-          ),
-          Effect.orElseSucceed(() => []),
-        );
+        const chats = yield* findImportableChats({
+          from,
+          chatsDir: deps.config.chatsDir,
+        });
         return chats.map((chat) => ({
           ...chat,
           imported: imported.has(chat.source),

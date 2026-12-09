@@ -22,6 +22,8 @@ import { Draft, DraftContent } from "./Draft.ts";
 import { DraftOrganization } from "./DraftOrganization.ts";
 import { OrganizerError } from "./OrganizerError.ts";
 import { Repo, RepoContent } from "./Repo.ts";
+import { ChatImportSource } from "./ChatImportSource.ts";
+import { ImportableChat } from "./ImportableChat.ts";
 import { RepoError } from "./RepoError.ts";
 import { RepoId } from "./RepoId.ts";
 import { RepoImportPlan } from "./RepoImportPlan.ts";
@@ -30,7 +32,6 @@ import { PinnedTags } from "./PinnedTags.ts";
 import { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
 import { SessionRepo } from "./SessionRepo.ts";
 import { SetupEvent } from "./SetupEvent.ts";
-import { T3Chat } from "./T3Chat.ts";
 import { Worktree } from "./Worktree.ts";
 import { WorktreeError } from "./WorktreeError.ts";
 import { ZapperAction } from "./ZapperAction.ts";
@@ -370,11 +371,13 @@ export const AppRpcs = RpcGroup.make(
     },
   }),
   /**
-   * The chats in T3 Code on this machine that can be imported, newest first.
-   * Empty when T3 Code isn't installed. Import one with the sessions `import` call.
+   * The chats in another app on this machine (`from`) that can be imported,
+   * newest first. Empty when that app isn't installed or can't be read.
+   * Import one with the sessions `import` call.
    */
-  Rpc.make("t3Chats", {
-    success: Schema.Array(T3Chat),
+  Rpc.make("importableChats", {
+    payload: { from: ChatImportSource },
+    success: Schema.Array(ImportableChat),
   }),
   /**
    * Searches files and directories inside `folders` (absolute paths, such as

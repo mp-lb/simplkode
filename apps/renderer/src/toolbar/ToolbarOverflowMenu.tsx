@@ -50,6 +50,10 @@ export function ToolbarOverflowMenu() {
           <Import />
           Import from T3 Code
         </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setOpenDialog("importClaude")}>
+          <Import />
+          Import from Claude Code
+        </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setOnboarded(false)}>
           <WandSparkles />
           Onboarding

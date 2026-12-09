@@ -192,7 +192,7 @@ Input counts everything sent to the model, cache reads included (usually almost 
 
 ## Importing
 
-`import` takes `{ transcript, model, title?, access? }`, where `transcript` is the path of a Claude Code transcript (`<session id>.jsonl`), and returns a new, idle session that carries the conversation on. Only Claude for now. It knows nothing about where the transcript came from: the [T3 Code importer](app.md#importing-from-t3-code) is one client of it.
+`import` takes `{ transcript, model, title?, access? }`, where `transcript` is the path of a Claude Code transcript (`<session id>.jsonl`), and returns a new, idle session that carries the conversation on. Only Claude for now. It knows nothing about where the transcript came from: the [chat importers](app.md#importing-chats) (T3 Code and Claude Code) are its clients.
 
 - The chat folder is made as for `start`. The transcript is copied to where Claude looks for the new session's own (`~/.claude/projects/<its work folder>/<new id>.jsonl`), with each entry's `sessionId` changed to the new id. The original is only read, so it keeps working wherever it came from, and the two copies drift apart from there.
 - The Claude adapter resumes a new thread whose conversation is already on disk (`ensureThread` in `provider-claude`), so the first prompt carries on from the copy.

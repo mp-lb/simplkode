@@ -8,6 +8,7 @@ export {
   DEFAULT_REPOS_FOLDER,
   ORGANIZER_INSTRUCTIONS_MAX_LENGTH,
 } from "./AppSettings.ts";
+export { ChatImportSource } from "./ChatImportSource.ts";
 export { CleanupProblem } from "./CleanupProblem.ts";
 export { DATA_EXPORT_VERSION, DataExport } from "./DataExport.ts";
 export {
@@ -17,6 +18,7 @@ export {
 } from "./ExportedRepo.ts";
 export { composeOrganizerInstructions } from "./composeOrganizerInstructions.ts";
 export { DEFAULT_ORGANIZER_INSTRUCTIONS } from "./defaultOrganizerInstructions.ts";
+export { ImportableChat } from "./ImportableChat.ts";
 export { organizerLabelStyles } from "./organizerLabelStyles.ts";
 export { organizerTagSchemes } from "./organizerTagSchemes.ts";
 export { FileMatch } from "./FileMatch.ts";
@@ -78,7 +80,6 @@ export { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
 export { SessionRepo } from "./SessionRepo.ts";
 export { SetupEvent } from "./SetupEvent.ts";
 export { SetupStep } from "./SetupStep.ts";
-export { T3Chat } from "./T3Chat.ts";
 export { Tag } from "./Tag.ts";
 export { tagPattern } from "./tagPattern.ts";
 export { UtcTimestamp } from "./UtcTimestamp.ts";

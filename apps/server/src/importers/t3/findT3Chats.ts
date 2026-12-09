@@ -1,10 +1,12 @@
 // @effect-diagnostics nodeBuiltinImport:off - a one-off read of another app's files.
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-import type { T3Chat } from "@mp-lb/simplkode-app";
+import type { ImportableChat } from "@mp-lb/simplkode-app";
+import { claudeProjectsDir } from "../claude/claudeProjectsDir.ts";
+import { indexClaudeTranscripts } from "../claude/indexClaudeTranscripts.ts";
 
 interface ThreadRow {
   readonly thread_id: string;
@@ -15,22 +17,6 @@ interface ThreadRow {
   readonly project: string | null;
   readonly payload_json: string;
 }
-
-/** The newest `<session id>.jsonl` across Claude's project folders, if any. */
-const findTranscript = (
-  projectsDir: string,
-  sessionId: string,
-): string | null => {
-  let newest: { readonly path: string; readonly mtime: number } | null = null;
-  for (const project of readdirSync(projectsDir)) {
-    const candidate = join(projectsDir, project, `${sessionId}.jsonl`);
-    if (!existsSync(candidate)) continue;
-    const mtime = statSync(candidate).mtimeMs;
-    if (newest === null || mtime > newest.mtime)
-      newest = { path: candidate, mtime };
-  }
-  return newest?.path ?? null;
-};
 
 /** The Claude session behind a T3 chat's current provider thread. */
 const claudeSessionId = (payload: string): string | null => {
@@ -47,14 +33,13 @@ const claudeSessionId = (payload: string): string | null => {
  * under `~/.t3`) without changing it, and keeps the chats that ran Claude and
  * whose Claude transcript is still on disk. Subagent threads are left out.
  */
-export const findT3Chats = (): ReadonlyArray<Omit<T3Chat, "imported">> => {
+export const findT3Chats = (): ReadonlyArray<
+  Omit<ImportableChat, "imported">
+> => {
   const t3Home = process.env.T3CODE_HOME?.trim() || join(homedir(), ".t3");
   const databasePath = join(t3Home, "userdata", "statev2.sqlite");
-  const projectsDir = join(
-    process.env.CLAUDE_CONFIG_DIR?.trim() || join(homedir(), ".claude"),
-    "projects",
-  );
-  if (!existsSync(databasePath) || !existsSync(projectsDir)) return [];
+  if (!existsSync(databasePath)) return [];
+  const transcripts = indexClaudeTranscripts(claudeProjectsDir());
 
   const database = new DatabaseSync(databasePath, { readOnly: true });
   try {
@@ -76,11 +61,11 @@ export const findT3Chats = (): ReadonlyArray<Omit<T3Chat, "imported">> => {
          ORDER BY t.updated_at DESC`,
       )
       .all() as unknown as ReadonlyArray<ThreadRow>;
-    return rows.flatMap((row): Array<Omit<T3Chat, "imported">> => {
+    return rows.flatMap((row): Array<Omit<ImportableChat, "imported">> => {
       const sessionId = claudeSessionId(row.payload_json);
       const transcript =
-        sessionId === null ? null : findTranscript(projectsDir, sessionId);
-      return transcript === null
+        sessionId === null ? undefined : transcripts.get(sessionId);
+      return transcript === undefined
         ? []
         : [
             {

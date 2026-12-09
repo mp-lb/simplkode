@@ -1,4 +1,4 @@
-import type { T3Chat } from "@mp-lb/simplkode-app"
+import type { ChatImportSource, ImportableChat } from "@mp-lb/simplkode-app"
 import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { useAtom, useAtomValue } from "jotai"
 import { useState } from "react"
@@ -13,14 +13,15 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { callSessions } from "../../server/callSessions"
-import { useSessionsConnection } from "../../server/useSessionsConnection"
-import { useProviders } from "../../sessions/data/useProviders"
-import { lastModelAtom } from "../../sessions/model/lastModelAtom"
-import { resolveDraftModel } from "../../sessions/model/resolveDraftModel"
-import { toModelOptions } from "../../sessions/model/toModelOptions"
-import { openDialogAtom } from "../../toolbar/openDialogAtom"
-import { useT3Chats } from "./useT3Chats"
+import { callSessions } from "../server/callSessions"
+import { useSessionsConnection } from "../server/useSessionsConnection"
+import { useProviders } from "../sessions/data/useProviders"
+import { lastModelAtom } from "../sessions/model/lastModelAtom"
+import { resolveDraftModel } from "../sessions/model/resolveDraftModel"
+import { toModelOptions } from "../sessions/model/toModelOptions"
+import { openDialogAtom } from "../toolbar/openDialogAtom"
+import { importSources } from "./importSources"
+import { useImportableChats } from "./useImportableChats"
 
 const dateFormat = new Intl.DateTimeFormat(undefined, {
   day: "numeric",
@@ -30,18 +31,22 @@ const dateFormat = new Intl.DateTimeFormat(undefined, {
 })
 
 /**
- * Picks chats from T3 Code and imports each as a new chat. Only the Claude
- * conversation comes across; T3's own labels (snooze, archive, project) don't.
+ * Picks chats from another app (`from`) and imports each as a new chat. Only
+ * the Claude conversation comes across; the other app's own labels (snooze,
+ * archive, project) don't.
  */
-export function ImportT3Dialog({
+export function ImportChatsDialog({
+  from,
   onImported,
 }: {
+  from: ChatImportSource
   onImported: (id: SessionId) => void
 }) {
+  const source = importSources[from]
   const [openDialog, setOpenDialog] = useAtom(openDialogAtom)
-  const open = openDialog === "importT3"
+  const open = openDialog === source.dialog
   const connection = useSessionsConnection()
-  const chats = useT3Chats(open)
+  const chats = useImportableChats(from, open)
   const providers = useProviders()
   const lastModel = useAtomValue(lastModelAtom)
 
@@ -84,7 +89,7 @@ export function ImportT3Dialog({
   const importPicked = async () => {
     if (!connection || !model || !chats) return
 
-    // Oldest first, so the newest T3 chat ends up at the top of the list.
+    // Oldest first, so the newest chat ends up at the top of the list.
     const queue = chats.filter((chat) => picked.has(chat.id)).reverse()
     let last: SessionId | null = null
 
@@ -133,19 +138,19 @@ export function ImportT3Dialog({
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (next) setOpenDialog("importT3")
+        if (next) setOpenDialog(source.dialog)
         else if (!importing) close()
       }}
     >
       <DialogContent size="md">
         <DialogHeader>
-          <DialogTitle>Import from T3 Code</DialogTitle>
+          <DialogTitle>Import from {source.name}</DialogTitle>
           <DialogDescription>
             Each chat you pick becomes a new chat here that carries on the same
-            Claude conversation. Earlier messages show as plain text. T3 Code
-            isn't changed. Importing a chat again replaces the earlier copy,
-            which is archived. A chat still working in T3 comes across as it is
-            now, so import it once it's done.
+            Claude conversation. Earlier messages show as plain text.{" "}
+            {source.name} isn't changed. Importing a chat again replaces the
+            earlier copy, which is archived. A chat Claude is still working on
+            comes across as it is now, so import it once it's done.
           </DialogDescription>
         </DialogHeader>
         <Input
@@ -160,14 +165,13 @@ export function ImportT3Dialog({
               Looking for chats…
             </p>
           ) : chats.length === 0 ? (
-            <p className="px-1 py-2 text-muted-foreground">
-              No T3 Code chats with a Claude conversation were found.
-            </p>
+            <p className="px-1 py-2 text-muted-foreground">{source.empty}</p>
           ) : (
             shown.map((chat) => (
               <ChatRow
                 key={chat.id}
                 chat={chat}
+                workingLabel={source.working}
                 checked={picked.has(chat.id)}
                 disabled={importing}
                 onToggle={() => toggle(chat.id)}
@@ -202,11 +206,13 @@ export function ImportT3Dialog({
 
 function ChatRow({
   chat,
+  workingLabel,
   checked,
   disabled,
   onToggle,
 }: {
-  chat: T3Chat
+  chat: ImportableChat
+  workingLabel: string
   checked: boolean
   disabled: boolean
   onToggle: () => void
@@ -216,7 +222,7 @@ function ChatRow({
     dateFormat.format(new Date(chat.updatedAt)),
     chat.imported ? "Imported" : null,
     chat.archived ? "Archived" : null,
-    chat.working ? "Still working in T3" : null,
+    chat.working ? workingLabel : null,
   ].filter((detail) => detail !== null)
 
   return (
