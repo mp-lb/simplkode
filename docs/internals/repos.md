@@ -18,7 +18,7 @@ simplkode, not GitHub, is the source of truth for which repos you work on. Most 
 | **Address**  | Where to get it, such as GitHub `mp-lb/simplkode`. | Yes                                 | Yes     |
 | **Metadata** | Emoji, description, tags, setup command.           | Yes, unless it's in the repo's file | Yes     |
 | **Path**     | Where it is on this machine.                       | No                                  | Yes     |
-| **Pin**      | Whether it sorts first on this machine.            | No                                  | Yes     |
+| **Pin**      | Whether it sorts first.                            | Yes                                 | Yes     |
 
 ### Slug: the ID
 
@@ -59,13 +59,15 @@ A repo's path is worked out in this order:
 1. **The stored path**, if this machine has one for the repo.
 2. Otherwise **the derived path**: `<repos folder>/<slug>`.
 
-The path is stored when a repo is added or cloned on this machine. It never syncs. Storing it means changing the repos folder doesn't silently break every repo: the stored paths keep pointing where the repos actually are.
+The path is stored when a repo is added or cloned on this machine. It never syncs. Storing it means changing the repos folder doesn't silently break existing repos: their stored paths keep pointing where they actually are.
 
 `folder` repos have no derived path, because a plain folder can be anywhere. They only have a stored path.
 
 ### Changing the repos folder
 
-When the repos folder changes, the app warns that existing repos are elsewhere and offers to move them into the new folder, updating their stored paths.
+Moving where your code lives is a bad idea, and simplkode doesn't try to make it safe. Even if simplkode fixed every repo's path, chats would still break: each harness (Claude Code and others) keeps its own state tied to the folders it worked in. Plenty of programs break when you move their main folder; simplkode is one of them.
+
+So changing the repos folder only affects repos added or cloned from then on. Existing repos keep their stored paths and go on working where they are. The setting says so when it's changed, and **Repair repo paths** stays available for anyone who moves things by hand anyway.
 
 ### Repairing paths
 
@@ -83,19 +85,7 @@ A missing repo isn't a loud warning. It shows where it matters:
 
 ## What syncs
 
-The synced record (an export today, account sync later) holds, per repo:
-
-- slug;
-- address;
-- metadata, only for repos without a `config.yaml`;
-
-And kept on this machine only:
-
-- stored path;
-- pin;
-- the repos folder.
-
-An export from one machine never carries paths, so it can't push one machine's layout onto another.
+Per repo, the slug, address, pin and app-side metadata (for repos without a `config.yaml`) sync; the stored path stays on this machine. An export from one machine never carries paths, so it can't push one machine's layout onto another. The rest of what syncs, and the rule for what doesn't, is in [sync.md](sync.md).
 
 ## Moving from today's model
 
