@@ -9,7 +9,12 @@ export function SaveDefaultsBanner({ onSave }: { onSave: () => void }) {
   return (
     <div className="flex items-center gap-2 text-xs text-muted-foreground">
       <span>Use these settings for all new chats?</span>
-      <Button size="xs" variant="ghost" onClick={onSave}>
+      <Button
+        size="xs"
+        variant="ghost"
+        className="font-normal"
+        onClick={onSave}
+      >
         Save as default
       </Button>
     </div>
