@@ -76,6 +76,7 @@ export {
   type RepoTypeTraits,
 } from "./repoTypeTraits.ts";
 export { repoWebUrl } from "./repoWebUrl.ts";
+export { limitNotes } from "./limitNotes.ts";
 export { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
 export { SessionRepo } from "./SessionRepo.ts";
 export { SetupEvent } from "./SetupEvent.ts";

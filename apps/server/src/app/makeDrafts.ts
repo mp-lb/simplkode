@@ -3,6 +3,7 @@ import {
   DraftAttachment,
   DraftField,
   DraftSchedule,
+  limitNotes,
   RepoId,
   Tag,
   type DraftContent,
@@ -186,8 +187,9 @@ export const makeDrafts = Effect.gen(function* () {
 
   const save = (id: string, given: DraftContent) =>
     Effect.gen(function* () {
+      const limited = { ...given, notes: limitNotes(given.notes) };
       const content: DraftContent =
-        given.sessionId === null ? given : { ...given, schedule: null };
+        limited.sessionId === null ? limited : { ...limited, schedule: null };
       if (isEmpty(content)) return yield* remove(id);
       const now = new Date().toISOString();
       const current = yield* find(id);

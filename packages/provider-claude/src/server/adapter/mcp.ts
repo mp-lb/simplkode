@@ -13,8 +13,10 @@ simplkode tools are deferred: load one with ToolSearch (\`select:mcp__${ORCHESTR
 
 const CLAUDE_ORCHESTRATION_MCP_TOOL_WILDCARD = `mcp__${ORCHESTRATION_MCP_SERVER_NAME}__*`;
 
-// Keep in sync with OrchestratorToolkit Tool.Readonly annotations.
-const CLAUDE_READ_ONLY_ORCHESTRATION_MCP_ALLOWED_TOOLS: ReadonlyArray<string> = [];
+// Keep in sync with the tool server's Tool.Readonly annotations.
+const CLAUDE_READ_ONLY_ORCHESTRATION_MCP_ALLOWED_TOOLS: ReadonlyArray<string> = [
+  `mcp__${ORCHESTRATION_MCP_SERVER_NAME}__read_notes`,
+];
 
 // request_secret can wait an hour, and task_cancel and a wait-mode delegate_task can take longer
 // than Claude's default 60 s timeout.

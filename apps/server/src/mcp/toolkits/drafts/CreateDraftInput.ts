@@ -37,8 +37,7 @@ export const CreateDraftInput = Schema.Struct({
   notes: Schema.optional(
     Schema.String.check(Schema.isMaxLength(NOTES_MAX_LENGTH)),
   ).annotate({
-    description:
-      "Short private notes for the user (up to 500 characters; the new agent never sees them).",
+    description: `Short private notes for the user (up to ${NOTES_MAX_LENGTH} characters; the new agent never sees them).`,
   }),
   pinned: Schema.optional(Schema.Boolean).annotate({
     description: "Pin the chat once the user launches it. Default false.",

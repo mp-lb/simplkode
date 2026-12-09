@@ -1,4 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
+import { NOTES_MAX_LENGTH } from "@mp-lb/simplkode-app";
 import type { SessionId } from "@mp-lb/simplkode-sessions";
 import * as NodeSqliteClient from "@mp-lb/simplkode-shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
@@ -15,6 +16,21 @@ const runWithStore = <A, E, R>(
   }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" })));
 
 describe("makeSessionLabels", () => {
+  it.effect("cuts notes off at the limit and clears blank ones", () =>
+    runWithStore((store) =>
+      Effect.gen(function* () {
+        const id = "s1" as SessionId;
+
+        yield* store.setNotes(id, "x".repeat(NOTES_MAX_LENGTH + 50));
+        const long = (yield* store.current).find((l) => l.id === id);
+        assert.strictEqual(long?.notes.length, NOTES_MAX_LENGTH);
+
+        yield* store.setNotes(id, "   ");
+        assert.isUndefined((yield* store.current).find((l) => l.id === id));
+      }),
+    ),
+  );
+
   it.effect("records archivedAt when archived and clears it when unarchived", () =>
     runWithStore((store) =>
       Effect.gen(function* () {

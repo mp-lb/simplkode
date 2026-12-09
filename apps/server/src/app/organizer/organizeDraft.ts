@@ -1,5 +1,5 @@
 import {
-  NOTES_MAX_LENGTH,
+  limitNotes,
   OrganizerError,
   type DraftOrganization,
   type Repo,
@@ -155,9 +155,6 @@ export const organizeDraft = (
       worktrees:
         input.worktrees !== null ? null : quickChat ? false : answer.worktrees,
       model,
-      notes:
-        input.notes !== null
-          ? null
-          : answer.notes.trim().slice(0, NOTES_MAX_LENGTH),
+      notes: input.notes !== null ? null : limitNotes(answer.notes.trim()),
     } satisfies DraftOrganization;
   });

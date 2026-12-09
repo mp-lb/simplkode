@@ -1,4 +1,9 @@
-import type { RepoId, SessionLabels, SessionRepo } from "@mp-lb/simplkode-app";
+import {
+  limitNotes,
+  type RepoId,
+  type SessionLabels,
+  type SessionRepo,
+} from "@mp-lb/simplkode-app";
 import type { SessionId } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import * as Semaphore from "effect/Semaphore";
@@ -217,12 +222,9 @@ export const makeSessionLabels = Effect.gen(function* () {
           labelsNow.filter((other) => !gone.has(other.id)),
         );
       }).pipe(lock.withPermits(1), Effect.orDie),
-    /** Replaces a session's notes; blank notes clear them. */
+    /** Replaces a session's notes; blank notes clear them, and they're cut off at the limit. */
     setNotes: (id: SessionId, notes: string) =>
-      update(id, (current) => ({
-        ...current,
-        notes: notes.trim() === "" ? "" : notes,
-      })),
+      update(id, (current) => ({ ...current, notes: limitNotes(notes) })),
     /** Marks a session read now, or unread. */
     markRead: (id: SessionId, read: boolean) =>
       update(id, (current) => ({

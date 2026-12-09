@@ -1,6 +1,6 @@
 // Modified from T3 Code: simplkode's tool server serves delegation (delegate_task,
-// task_status, task_cancel), request_secret and create_draft, so this keeps T3's guidance for
-// delegation and request_secret plus simplkode's guidance for drafts. request_secret always
+// task_status, task_cancel), request_secret, create_draft and the notes tools, so this keeps T3's
+// guidance for delegation and request_secret plus simplkode's guidance for drafts and notes. request_secret always
 // returns a file, so its guidance doesn't name a delivery.
 
 /** The name adapters register simplkode's tool server under, and so the prefix of its tools. */
@@ -18,6 +18,7 @@ Ordinary coding tasks need no simplkode tools.
 - Follow a running delegate's \`next\`. Don't poll it (\`task_status\`, \`sleep\`, watchers, Monitor, ScheduleWakeup). Stop a delegate run you replace or no longer need with \`task_cancel\`.
 - As a subagent or child, do the work yourself. Start no subagents unless your task says to.
 - Drafts: call \`create_draft\` when asked to draft a chat or prepare a follow-up task for the user to review and launch later. Nothing runs until the user launches it. Write a self-contained \`prompt\`; omit fields (\`title\`, \`repos\`, \`worktrees\`, \`tags\`, \`provider\`, \`model\`) you want preparation to pick instead.
+- Notes: this chat's notes are the user's short private notes under its header (they have a hard character limit). When asked to change them, \`read_notes\` then \`write_notes\` with the whole new text.
 - A login, token, PIN, pairing code or sudo password only the user can give: call \`request_secret\`, not a chat ask or a handoff. Not for access you have. It returns a file holding the value; read it only inside the command that needs it. Sudo: if \`sudo -n <cmd>\` needs a password, run \`sudo -S -p '' <cmd> < "$file"\`; the password takes stdin, so give other input as a file argument.
 - simplkode tools may load late. Try the name once before you call it absent.
 `;
