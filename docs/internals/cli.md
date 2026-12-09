@@ -1,6 +1,6 @@
 # The `simplkode` CLI
 
-`apps/cli` (`@mp-lb/simplkode-cli`) is a small command line for the running app. For now it exports and imports the repo list, so it can be backed up, compared and restored on another machine (the `simplcode-data-sync` skill in Forum's `mp-lb/skills` store uses it to keep a copy in Forum).
+`apps/cli` (`@mp-lb/simplkode-cli`) is a small command line for the running app. For now it exports and imports the repo list, so it can be backed up, compared and restored on another machine (the `simplkode-data-sync` skill in Forum's `mp-lb/skills` store uses it to keep a copy in Forum).
 
 ```sh
 simplkode repos export [--output <file>]             # JSON to stdout by default
