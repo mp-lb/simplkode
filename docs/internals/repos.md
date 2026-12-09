@@ -30,6 +30,7 @@ The address is a union keyed on type:
 
 - `github`: owner and repo, such as `mp-lb/simplkode`.
 - `folder`: a plain folder, with no remote. It only exists on the machines that have it.
+- `forum`: a [Forum](forum-repos.md) store, such as `mp-lb/skills` (planned).
 - More types (GitLab and others) can join later.
 
 The address is only needed to clone the repo and to render links to it. Unlike the slug it **can change**, because remotes do get renamed and transferred. An address change is a plain field update: it syncs like any other edit, and every machine keeps its path because paths are stored by slug. An existing clone keeps working (GitHub redirects old URLs); later the app could offer to update a clone's `origin` when it doesn't match the address.
