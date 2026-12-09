@@ -1,6 +1,7 @@
 import { Bot, Sparkles, Waypoints } from "lucide-react"
 import { AntigravityIcon } from "./icons/AntigravityIcon"
 import { ClaudeIcon } from "./icons/ClaudeIcon"
+import { OpenCodeIcon } from "./icons/OpenCodeIcon"
 
 /**
  * A provider's logo, for agents and quick chat providers alike, or a
@@ -18,6 +19,8 @@ export function ProviderIcon({
 
   if (providerId === "antigravity")
     return <AntigravityIcon className={className} />
+
+  if (providerId === "opencode") return <OpenCodeIcon className={className} />
 
   if (providerId === "openai") return <Sparkles className={className} />
 

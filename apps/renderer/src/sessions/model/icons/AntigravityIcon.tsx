@@ -7,7 +7,7 @@ const ANTIGRAVITY_ICON_DATA_URL =
 
 /** Google Antigravity's logo. */
 export const AntigravityIcon: Icon = (props) => (
-  <svg {...props} viewBox="0 0 128 128" fill="none">
-    <image href={ANTIGRAVITY_ICON_DATA_URL} width="128" height="128" />
+  <svg {...props} viewBox="0 0 256 256" fill="none">
+    <image href={ANTIGRAVITY_ICON_DATA_URL} width="256" height="256" />
   </svg>
 )
