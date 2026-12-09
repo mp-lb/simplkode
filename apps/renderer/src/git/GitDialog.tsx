@@ -7,10 +7,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { useRepos } from "../repos/useRepos"
 import { gitDialogAtom } from "./gitDialogAtom"
+import type { GitScope } from "./GitScope"
 import { GitPanel } from "./GitPanel"
 
-/** The git dialog the palette opens, on the open chat's repos or every repo. */
+/**
+ * The git dialog, which the palette opens on the open chat's repos or every
+ * repo, and a repo's menu on just that repo.
+ */
 export function GitDialog() {
   const [scope, setScope] = useAtom(gitDialogAtom)
   // Kept through the closing animation, after the atom has cleared.
@@ -30,7 +35,7 @@ export function GitDialog() {
             <DialogHeader>
               <DialogTitle>Git</DialogTitle>
               <DialogDescription>
-                {shown._tag === "chat" ? "This chat's repos" : "All repos"}
+                <ScopeDescription scope={shown} />
               </DialogDescription>
             </DialogHeader>
             <GitPanel scope={shown} />
@@ -39,4 +44,11 @@ export function GitDialog() {
       </DialogContent>
     </Dialog>
   )
+}
+
+function ScopeDescription({ scope }: { scope: GitScope }) {
+  const repos = useRepos()
+  if (scope._tag === "chat") return "This chat's repos"
+  if (scope._tag === "all") return "All repos"
+  return repos.find((repo) => repo.id === scope.repoId)?.slug ?? "Repo"
 }

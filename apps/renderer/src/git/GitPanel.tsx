@@ -22,7 +22,9 @@ export function GitPanel({ scope }: { scope: GitScope }) {
           scope,
           chatRepos.map(({ repo }) => repo.id)
         )
-      : ({ _tag: "all" } as const)
+      : scope._tag === "repo"
+        ? scopeTarget(scope, [scope.repoId])
+        : ({ _tag: "all" } as const)
 
   const { statuses, error, refresh } = useGitStatus(target)
 

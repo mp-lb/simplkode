@@ -5,8 +5,8 @@ import {
   type RepoId,
   type RepoImportPlan,
 } from "@mp-lb/simplkode-app"
-import { useAtom } from "jotai"
-import { useEffect, useState } from "react"
+import { useAtom, useSetAtom } from "jotai"
+import { useCallback, useEffect, useState } from "react"
 import {
   Dialog,
   DialogContent,
@@ -14,6 +14,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { gitDialogAtom } from "../git/gitDialogAtom"
+import { useGitEnabled } from "../git/useGitEnabled"
 import type { CallResult } from "../server/CallResult"
 import { openDialogAtom } from "../toolbar/openDialogAtom"
 import { useAppSettings } from "../appSettings/useAppSettings"
@@ -51,7 +53,10 @@ const EXPORT_FILENAME = "simplkode-repos.json"
 const describeImport = (plan: RepoImportPlan) =>
   `Imported repos: ${plan.added.length} added, ${plan.updated.length} updated, ${plan.removed.length} deleted.`
 
-/** Lists the user's repos and adds, edits, pins, deletes, exports and imports them. */
+/**
+ * Lists the user's repos and adds, edits, pins, deletes, exports and imports
+ * them, clones ones missing from this machine, and opens git on one.
+ */
 export function ReposDialog() {
   const [open, setOpen] = useAtom(openDialogAtom)
   const [view, setView] = useState<View>({ kind: "list" })
@@ -59,7 +64,10 @@ export function ReposDialog() {
   const [deleting, setDeleting] = useState<Repo | null>(null)
   const [notice, setNotice] = useState<Notice>(null)
   const [importing, setImporting] = useState<Importing>(null)
+  const [missing, setMissing] = useState<ReadonlySet<RepoId>>(new Set())
   const actions = useRepoActions()
+  const openGit = useSetAtom(gitDialogAtom)
+  const gitEnabled = useGitEnabled()
   const [query, setQuery] = useState("")
   const repos = useRepos()
   const folder = useAppSettings()?.reposFolder ?? null
@@ -73,13 +81,23 @@ export function ReposDialog() {
       : null
 
   const isOpen = open === "repos"
-  const { refresh } = actions
+  const { refresh, missing: findMissing } = actions
+
+  const refreshMissing = useCallback(
+    () =>
+      findMissing().then((result) => {
+        if (result.ok) setMissing(new Set(result.value.map((repo) => repo.id)))
+      }),
+    [findMissing]
+  )
 
   // Repo files aren't watched: read them again whenever the list or a repo's
-  // form opens, so edits made on disk show.
+  // form opens, so edits made on disk show, and see which repos aren't here.
   useEffect(() => {
-    if (isOpen) void refresh()
-  }, [isOpen, view, refresh])
+    if (!isOpen) return
+    void refresh()
+    void refreshMissing()
+  }, [isOpen, view, refresh, refreshMissing])
 
   const report = (repo: Repo, done: string, result: CallResult<void>) =>
     setNotice(
@@ -87,6 +105,19 @@ export function ReposDialog() {
         ? { text: `${repo.slug}: ${done}`, failed: false }
         : { text: `${repo.slug}: ${result.message}`, failed: true }
     )
+
+  const clone = async (repo: Repo) => {
+    setNotice({ text: `${repo.slug}: cloning…`, failed: false })
+    report(repo, "cloned.", await actions.clone(repo.id))
+    await refreshMissing()
+  }
+
+  const close = () => {
+    setOpen(null)
+    setView({ kind: "list" })
+    setQuery("")
+    setNotice(null)
+  }
 
   const exportAll = async () => {
     const result = await actions.exportAll()
@@ -111,13 +142,8 @@ export function ReposDialog() {
     <Dialog
       open={open === "repos"}
       onOpenChange={(next) => {
-        setOpen(next ? "repos" : null)
-
-        if (!next) {
-          setView({ kind: "list" })
-          setQuery("")
-          setNotice(null)
-        }
+        if (next) setOpen("repos")
+        else close()
       }}
     >
       <DialogContent size="full">
@@ -143,6 +169,7 @@ export function ReposDialog() {
             <RepoList
               repos={matches.repos}
               searching={query.trim() !== ""}
+              missing={missing}
               onEdit={(repo) => setView({ kind: "form", repoId: repo.id })}
               onAdd={() => setView({ kind: "form", repoId: null })}
               onExport={() => void exportAll()}
@@ -150,6 +177,15 @@ export function ReposDialog() {
               onNewWorktree={(repo) => setWorktreeView({ kind: "new", repo })}
               onShowWorktrees={(repo) =>
                 setWorktreeView({ kind: "list", repo })
+              }
+              onClone={(repo) => void clone(repo)}
+              onGit={
+                gitEnabled
+                  ? (repo) => {
+                      close()
+                      openGit({ _tag: "repo", repoId: repo.id })
+                    }
+                  : null
               }
               onPin={(repo, pinned) =>
                 void actions.pin(repo.id, pinned).then((result) => {

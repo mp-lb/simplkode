@@ -16,13 +16,22 @@ const repo = {
   setupCommand: "",
 } as unknown as Repo
 
-const renderCard = (onEdit = vi.fn(), onPin = vi.fn()) =>
+const renderCard = (
+  onEdit = vi.fn(),
+  onPin = vi.fn(),
+  {
+    onClone = null,
+    onGit = null,
+  }: { onClone?: (() => void) | null; onGit?: (() => void) | null } = {}
+) =>
   render(
     <RepoCard
       repo={repo}
       onEdit={onEdit}
       onNewWorktree={vi.fn()}
       onShowWorktrees={vi.fn()}
+      onClone={onClone}
+      onGit={onGit}
       onPin={onPin}
       onWriteConfig={vi.fn()}
       onDelete={vi.fn()}
@@ -62,5 +71,27 @@ describe("RepoCard", () => {
     fireEvent.click(await screen.findByRole("menuitem", { name: "Pin" }))
 
     expect(onPin).toHaveBeenCalledWith(true)
+  })
+
+  it("opens git on the repo from its right-click menu", async () => {
+    const onGit = vi.fn()
+    renderCard(vi.fn(), vi.fn(), { onGit })
+
+    fireEvent.contextMenu(screen.getByRole("button", { name: "app" }))
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Git…" }))
+
+    expect(onGit).toHaveBeenCalled()
+    expect(screen.queryByRole("menuitem", { name: "Clone" })).toBeNull()
+  })
+
+  it("clones the repo from its right-click menu", async () => {
+    const onClone = vi.fn()
+    renderCard(vi.fn(), vi.fn(), { onClone })
+
+    fireEvent.contextMenu(screen.getByRole("button", { name: "app" }))
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Clone" }))
+
+    expect(onClone).toHaveBeenCalled()
+    expect(screen.queryByRole("menuitem", { name: "Git…" })).toBeNull()
   })
 })

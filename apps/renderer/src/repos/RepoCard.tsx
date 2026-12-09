@@ -16,7 +16,8 @@ import { RepoDetail } from "./RepoDetail"
 
 /**
  * One repo as a card; clicking anywhere on it opens its editor, and
- * right-clicking it pins, writes the config file or deletes. A pinned repo
+ * right-clicking it clones it (when it isn't on this machine), opens git on
+ * it, pins, writes the config file or deletes. A pinned repo
  * shows a pin by its slug. Its folder
  * and remote (if its type has one) open in the file manager and browser,
  * and, for a type with worktrees, its buttons create a worktree or show
@@ -30,6 +31,8 @@ export function RepoCard({
   onEdit,
   onNewWorktree,
   onShowWorktrees,
+  onClone,
+  onGit,
   onPin,
   onWriteConfig,
   onDelete,
@@ -38,6 +41,8 @@ export function RepoCard({
   onEdit: () => void
   onNewWorktree: () => void
   onShowWorktrees: () => void
+  onClone: (() => void) | null
+  onGit: (() => void) | null
   onPin: (pinned: boolean) => void
   onWriteConfig: () => void
   onDelete: () => void
@@ -47,6 +52,8 @@ export function RepoCard({
   return (
     <RepoContextMenu
       repo={repo}
+      onClone={onClone}
+      onGit={onGit}
       onPin={onPin}
       onWriteConfig={onWriteConfig}
       onDelete={onDelete}

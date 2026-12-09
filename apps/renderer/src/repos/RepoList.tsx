@@ -1,4 +1,4 @@
-import type { Repo } from "@mp-lb/simplkode-app"
+import type { Repo, RepoId } from "@mp-lb/simplkode-app"
 import { Download, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
@@ -21,12 +21,15 @@ export function RepoList({
 }: {
   repos: ReadonlyArray<Repo>
   searching: boolean
+  missing: ReadonlySet<RepoId>
   onEdit: (repo: Repo) => void
   onAdd: () => void
   onExport: () => void
   onImport: (file: File) => void
   onNewWorktree: (repo: Repo) => void
   onShowWorktrees: (repo: Repo) => void
+  onClone: (repo: Repo) => void
+  onGit: ((repo: Repo) => void) | null
   onPin: (repo: Repo, pinned: boolean) => void
   onWriteConfig: (repo: Repo) => void
   onDelete: (repo: Repo) => void
