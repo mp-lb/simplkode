@@ -26,7 +26,6 @@ const setup = () => {
 
   const answers: Array<string | null> = []
   const failures: Array<string> = []
-  const busy: Array<boolean> = []
   const calling: Array<boolean> = []
 
   const runner = createOrganizerRunner({
@@ -34,12 +33,11 @@ const setup = () => {
       new Promise((resolve) => calls.push({ text: r.text, signal, resolve })),
     onAnswer: (picks) => answers.push(picks.label),
     onFailure: (reason) => failures.push(reason),
-    onBusyChange: (b) => busy.push(b),
     onCallingChange: (c) => calling.push(c),
     delayMs: 1000,
   })
 
-  return { runner, calls, answers, failures, busy, calling }
+  return { runner, calls, answers, failures, calling }
 }
 
 const flush = () => vi.advanceTimersByTimeAsync(0)
@@ -114,9 +112,8 @@ describe("createOrganizerRunner", () => {
   })
 
   it("is calling only while a call is under way, not during the wait", async () => {
-    const { runner, calls, busy, calling } = setup()
+    const { runner, calls, calling } = setup()
     runner.update(request("fix"))
-    expect(busy.at(-1)).toBe(true)
     expect(calling).toEqual([])
 
     await vi.advanceTimersByTimeAsync(1000)
@@ -128,7 +125,7 @@ describe("createOrganizerRunner", () => {
   })
 
   it("stops for good at the first failure", async () => {
-    const { runner, calls, failures, busy } = setup()
+    const { runner, calls, failures, calling } = setup()
     runner.update(request("fix"))
     await vi.advanceTimersByTimeAsync(1000)
     calls[0]!.resolve({ ok: false, reason: "too_large", message: "big" })
@@ -138,7 +135,7 @@ describe("createOrganizerRunner", () => {
     await vi.advanceTimersByTimeAsync(2000)
     expect(failures).toEqual(["too_large"])
     expect(calls).toHaveLength(1)
-    expect(busy.at(-1)).toBe(false)
+    expect(calling.at(-1)).toBe(false)
     await expect(runner.settle()).resolves.toBeUndefined()
   })
 

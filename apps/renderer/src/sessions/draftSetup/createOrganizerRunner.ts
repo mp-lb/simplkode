@@ -27,9 +27,8 @@ export function createOrganizerRunner(options: {
     reason: OrganizerError["reason"],
     message: string
   ) => void
-  readonly onBusyChange: (busy: boolean) => void
   /** Whether a call is under way, as opposed to waiting out the delay. */
-  readonly onCallingChange?: (calling: boolean) => void
+  readonly onCallingChange: (calling: boolean) => void
   readonly delayMs?: number
 }) {
   let latest: OrganizerRequest | null = null
@@ -39,7 +38,6 @@ export function createOrganizerRunner(options: {
   // The call under way: its message's key and how to cancel it.
   let calling: { key: string; controller: AbortController } | null = null
   let stopped = false
-  let busy = false
   let wasCalling = false
   let waiters: Array<() => void> = []
 
@@ -52,17 +50,10 @@ export function createOrganizerRunner(options: {
 
     if (nowCalling !== wasCalling) {
       wasCalling = nowCalling
-      options.onCallingChange?.(nowCalling)
+      options.onCallingChange(nowCalling)
     }
 
-    const next = isBusy()
-
-    if (next !== busy) {
-      busy = next
-      options.onBusyChange(busy)
-    }
-
-    if (!next) {
+    if (!isBusy()) {
       const done = waiters
       waiters = []
       done.forEach((resolve) => resolve())

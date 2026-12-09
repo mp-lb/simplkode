@@ -22,7 +22,6 @@ export interface DraftLabels {
 export function DraftHeader({
   label,
   labelSuggested,
-  organizing,
   labelMissing,
   labelRef,
   onLabelChange,
@@ -38,7 +37,6 @@ export function DraftHeader({
 }: {
   label: string | null
   labelSuggested: boolean
-  organizing: boolean
   labelMissing: boolean
   labelRef?: Ref<HTMLInputElement>
   onLabelChange: (label: string) => void
@@ -64,7 +62,6 @@ export function DraftHeader({
           <DraftLabelField
             label={label}
             suggested={labelSuggested}
-            organizing={organizing}
             missing={labelMissing}
             noun={quickChat ? "chat" : "agent"}
             inputRef={labelRef}

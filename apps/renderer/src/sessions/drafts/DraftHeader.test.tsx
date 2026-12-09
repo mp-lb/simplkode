@@ -9,7 +9,6 @@ const renderHeader = (onClear?: () => void, locked = false) =>
       <DraftHeader
         label="Fix bug"
         labelSuggested={false}
-        organizing={false}
         labelMissing={false}
         onLabelChange={vi.fn()}
         notes=""

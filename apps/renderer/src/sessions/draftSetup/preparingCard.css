@@ -1,0 +1,63 @@
+/*
+ * The card behind a draft, seen only while it's being prepared: the page
+ * darkens a touch behind the form, and a soft iridescent sheen sweeps
+ * across it, like a loading skeleton.
+ */
+
+@keyframes preparing-sheen {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.preparing-card {
+  position: absolute;
+  inset: -1.25rem;
+  z-index: -1;
+  pointer-events: none;
+  background-color: color-mix(in oklch, var(--foreground) 4%, transparent);
+  opacity: 0;
+  transition: opacity 400ms ease-out;
+}
+
+.preparing-card[data-hug] {
+  inset: 0;
+  border-radius: 0.75rem;
+}
+
+.preparing-card[data-active] {
+  opacity: 1;
+}
+
+/* The sheen: a band of violet into cyan, passing over. */
+.preparing-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: linear-gradient(
+    105deg,
+    transparent 30%,
+    color-mix(in oklch, #a78bfa 14%, transparent) 45%,
+    color-mix(in oklch, #67e8f9 14%, transparent) 55%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: preparing-sheen 2.2s ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+.preparing-card[data-active]::before {
+  animation-play-state: running;
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .preparing-card::before {
+    animation: none;
+    opacity: 0;
+  }
+}

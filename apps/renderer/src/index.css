@@ -10,7 +10,7 @@
 @import "@fontsource/spectral/600.css";
 @import "./sessions/feed/t3like/liveActivity.css";
 @import "./sessions/feed/t3like/feed.css";
-@import "./sessions/draftSetup/preparingGlow.css";
+@import "./sessions/draftSetup/preparingCard.css";
 
 @custom-variant dark (&:is(.dark *));
 

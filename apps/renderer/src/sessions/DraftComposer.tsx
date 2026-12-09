@@ -28,7 +28,7 @@ import type { DraftSetup } from "./draftSetup/DraftSetup"
 import { inheritedFilterSetup } from "./draftSetup/inheritedFilterSetup"
 import { isUserSet } from "./draftSetup/isUserSet"
 import { OrganizerNotice } from "./draftSetup/OrganizerNotice"
-import { PreparingGlow } from "./draftSetup/PreparingGlow"
+import { PreparingCard } from "./draftSetup/PreparingCard"
 import { setByUser } from "./draftSetup/setByUser"
 import { toDraftSetup } from "./draftSetup/toDraftSetup"
 import { useDraftSetup } from "./draftSetup/useDraftSetup"
@@ -68,8 +68,8 @@ const confirmAll = (setup: DraftSetup, label: string) =>
  * until it has one, the button says "Prepare", and clicking it waits for
  * preparation to catch up ("Preparing"), then asks for a label in the
  * label field if there's still none. With a label it says "Launch", and
- * launches. While preparation is under way the form glows: faintly when
- * it runs on its own, brightly while the user waits on it. A quick chat isn't prepared: unless the user names it, its
+ * launches. While preparation is under way, a card shimmers behind the
+ * form. A quick chat isn't prepared: unless the user names it, its
  * label is the start of its message, so it's always ready to launch.
  * Deleting it (even mid kick-off, which stops it) leaves an
  * empty new chat.
@@ -166,8 +166,6 @@ export function DraftComposer({
   })
 
   const [labelMissing, setLabelMissing] = useState(false)
-  // Hit "Prepare" and waiting on preparation to pick a label.
-  const [waiting, setWaiting] = useState(false)
   const labelRef = useRef<HTMLInputElement>(null)
 
   const [pickedAccess, setPickedAccess] = useState(saved?.access ?? null)
@@ -315,14 +313,7 @@ export function DraftComposer({
     }
   }, [key, job, dismiss, onStarted])
 
-  const glow =
-    job !== undefined
-      ? "idle"
-      : waiting
-        ? "waiting"
-        : organizer.calling
-          ? "auto"
-          : "idle"
+  const preparing = job === undefined && organizer.calling
 
   return (
     <>
@@ -333,7 +324,7 @@ export function DraftComposer({
             "-mx-4 rounded-xl border border-scheduled/40 bg-scheduled/5 p-4"
         )}
       >
-        <PreparingGlow state={glow} hug={schedule !== null} />
+        <PreparingCard active={preparing} hug={schedule !== null} />
         {schedule ? (
           <ScheduleBanner
             schedule={schedule}
@@ -344,7 +335,6 @@ export function DraftComposer({
         <DraftHeader
           label={label}
           labelSuggested={!isUserSet(setup, "label")}
-          organizing={organizer.busy}
           labelMissing={labelMissing}
           labelRef={labelRef}
           onLabelChange={(label) => {
@@ -455,9 +445,7 @@ export function DraftComposer({
               // "Prepare": wait for preparation to pick a label, which turns
               // the button into "Launch"; ask for one if it can't.
               if (!labelOf(current(), text)?.trim()) {
-                setWaiting(true)
                 await organizer.settle()
-                setWaiting(false)
 
                 if (!labelOf(current(), text)?.trim()) {
                   setLabelMissing(true)
