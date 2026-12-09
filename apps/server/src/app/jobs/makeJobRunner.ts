@@ -14,9 +14,9 @@ export type PerformTask = (
 
 /**
  * Runs background jobs, one fiber each. A job that ends with nothing left
- * to do is removed; otherwise it's kept as `failed`, with its problems or
- * error, until it's tried again or dismissed. Jobs that were running when
- * the server stopped start again.
+ * to do is kept as `done`, as history, for a day; otherwise it's kept as
+ * `failed`, with its problems or error, until it's tried again or
+ * dismissed. Jobs that were running when the server stopped start again.
  */
 export const makeJobRunner = (deps: {
   readonly jobs: JobsStore;
@@ -39,14 +39,19 @@ export const makeJobRunner = (deps: {
               }),
           ),
           Effect.flatMap((outcome) =>
-            outcome.problems.length === 0 && outcome.error === null
-              ? deps.jobs.remove(job.id)
-              : deps.jobs.update(job.id, (current) => ({
-                  ...current,
-                  state: "failed",
-                  problems: outcome.problems,
-                  error: outcome.error,
-                })),
+            Effect.andThen(
+              deps.jobs.update(job.id, (current) => ({
+                ...current,
+                state:
+                  outcome.problems.length === 0 && outcome.error === null
+                    ? "done"
+                    : "failed",
+                finishedAt: new Date().toISOString(),
+                problems: outcome.problems,
+                error: outcome.error,
+              })),
+              deps.jobs.forgetOldDone,
+            ),
           ),
         );
 
@@ -57,6 +62,7 @@ export const makeJobRunner = (deps: {
           ...job,
           state: "running",
           startedAt: new Date().toISOString(),
+          finishedAt: null,
           progress: null,
           problems: [],
           error: null,
@@ -69,6 +75,7 @@ export const makeJobRunner = (deps: {
     const remove = (id: JobId) =>
       Effect.andThen(FiberMap.remove(fibers, id), deps.jobs.remove(id));
 
+    yield* deps.jobs.forgetOldDone;
     yield* Effect.forEach(
       (yield* deps.jobs.current).filter((job) => job.state === "running"),
       run,
@@ -83,6 +90,7 @@ export const makeJobRunner = (deps: {
           task,
           state: "running",
           startedAt: new Date().toISOString(),
+          finishedAt: null,
           progress: null,
           problems: [],
           error: null,

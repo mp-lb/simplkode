@@ -1,4 +1,5 @@
 import type { SessionId } from "@mp-lb/simplkode-sessions";
+import { isActiveJob } from "./isActiveJob.ts";
 import type { Job } from "./Job.ts";
 import type { SessionLabels } from "./SessionLabels.ts";
 
@@ -13,7 +14,9 @@ export const archivedChatsToDelete = (
 ): Array<SessionId> => {
   const cleaning = new Set(
     jobs.flatMap((job) =>
-      job.task.type === "clean_up_worktrees" ? [job.task.sessionId] : [],
+      isActiveJob(job) && job.task.type === "clean_up_worktrees"
+        ? [job.task.sessionId]
+        : [],
     ),
   );
 

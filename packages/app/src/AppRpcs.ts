@@ -70,7 +70,7 @@ export const AppRpcs = RpcGroup.make(
     success: MachineStats,
     stream: true,
   }),
-  /** The background jobs under way or stuck, oldest first, re-sent whenever any change. */
+  /** The background jobs under way, stuck or recently done, oldest first, re-sent whenever any change. */
   Rpc.make("jobs", {
     success: Schema.Array(Job),
     stream: true,
@@ -87,6 +87,8 @@ export const AppRpcs = RpcGroup.make(
   Rpc.make("dismissJob", {
     payload: { id: JobId },
   }),
+  /** Forgets every job that's done, clearing the job history. */
+  Rpc.make("clearFinishedJobs", {}),
   /**
    * Starts a job deleting every archived chat, for good: the chat, its
    * history and its folder. Chats still cleaning up are left alone.

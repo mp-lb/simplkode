@@ -27,9 +27,10 @@ Snoozed, archived and pinned are exclusive: snoozing unarchives and unpins a ses
 | `labels`              | A live list of every session's labels. Unlabelled sessions are left out.                                           |
 | `snooze`              | Snoozes a session until a time, or wakes it with null.                                                             |
 | `archive`             | Archives or unarchives a session; archiving stops a busy agent first, then starts a job cleaning up its worktrees. |
-| `jobs`                | A live list of the [background jobs](#background-jobs) under way or stuck.                                         |
+| `jobs`                | A live list of the [background jobs](#background-jobs) under way, stuck or done in the last day.                   |
 | `retryJob`            | Tries a stuck job again; `force` makes a worktree cleanup discard changes.                                         |
 | `dismissJob`          | Gives up on a job, leaving what it couldn't do as it is.                                                           |
+| `clearFinishedJobs`   | Forgets every done job, clearing the job history.                                                                  |
 | `deleteArchivedChats` | Starts a job deleting every archived chat that isn't cleaning up.                                                  |
 | `markRead`            | Marks a session read (now) or unread.                                                                              |
 | `renameTag`           | Renames a tag on every session and among the pinned tags, merging duplicates.                                      |
@@ -244,7 +245,7 @@ In the sidebar, the job sits in **Cleaning up** as a row with the chat's title. 
 
 ## Background jobs
 
-Work the server does in the background is a job (`Job` in `packages/app`, `apps/server/src/app/jobs/`), kept in `app_jobs` so it survives restarts: jobs that were running when the server stopped start again. A job has its `task`, its `state` (`running` or `failed`), when it started, its `progress` (done and total, for a job that counts steps), and once it's stuck, its `problems` or `error`. A job that finishes cleanly is removed; a stuck one stays until it's tried again or dismissed. `makeJobRunner.ts` runs each in its own fiber; `performJobTask.ts` does each kind of task:
+Work the server does in the background is a job (`Job` in `packages/app`, `apps/server/src/app/jobs/`), kept in `app_jobs` so it survives restarts: jobs that were running when the server stopped start again. A job has its `task`, its `state` (`running`, `failed` or `done`), when it started and ended, its `progress` (done and total, for a job that counts steps), and once it's stuck, its `problems` or `error`. A job that finishes cleanly stays `done`, as history, for a day (or until `clearFinishedJobs`); a stuck one stays until it's tried again or dismissed. Only running and stuck jobs count anywhere else: Cleaning up, and the chats deleting archived chats holds back (`isActiveJob`). `makeJobRunner.ts` runs each in its own fiber; `performJobTask.ts` does each kind of task:
 
 - `clean_up_worktrees`: an archived chat's worktrees (see [Cleaning up after archiving](#cleaning-up-after-archiving)).
 - `delete_archived_chats`: deletes, for good, the archived chats listed when it started (`archivedChatsToDelete`: every archived chat except those still cleaning up, which the user sorts out first). Each goes through the sessions interface's `delete` (the chat, its subagents, the engine's records and its chat folder), one at a time; their labels and reply drafts go together once it's done, so a deleted chat stays archived until the chat list catches up and simply leaves Archived, the count going down, rather than flashing up as an unlabelled chat. A chat unarchived since it started is kept, and one already gone counts as done. It reports how many it has done, and fails with how many it couldn't delete.

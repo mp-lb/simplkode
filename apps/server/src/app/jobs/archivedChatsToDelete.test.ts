@@ -23,11 +23,12 @@ const labels = (n: number, archived: boolean): SessionLabels => ({
   notes: "",
 });
 
-const cleanup = (n: number): Job => ({
+const cleanup = (n: number, state: Job["state"] = "failed"): Job => ({
   id: JobId.make(`1000000${n}-0000-4000-8000-000000000000`),
   task: { type: "clean_up_worktrees", sessionId: id(n), force: false },
-  state: "failed",
+  state,
   startedAt: "2026-12-01T00:00:00.000Z",
+  finishedAt: null,
   progress: null,
   problems: [],
   error: null,
@@ -41,5 +42,11 @@ describe("archivedChatsToDelete", () => {
         [cleanup(3)],
       ),
     ).toEqual([id(1)]);
+  });
+
+  it("doesn't hold back a chat whose cleanup is done", () => {
+    expect(archivedChatsToDelete([labels(1, true)], [cleanup(1, "done")])).toEqual(
+      [id(1)],
+    );
   });
 });

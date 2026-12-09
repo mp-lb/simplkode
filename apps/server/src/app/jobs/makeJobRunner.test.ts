@@ -45,7 +45,7 @@ const setup = (outcomes: Array<JobOutcome>) =>
 const settle = Effect.yieldNow.pipe(Effect.repeat({ times: 20 }));
 
 describe("makeJobRunner", () => {
-  it.effect("keeps a job while it runs and drops it once it's done", () =>
+  it.effect("keeps a job while it runs, and as done once it's done", () =>
     Effect.gen(function* () {
       const { jobs, runner, go } = yield* setup([]);
       yield* runner.start(task);
@@ -54,6 +54,11 @@ describe("makeJobRunner", () => {
 
       yield* Deferred.succeed(go, undefined);
       yield* settle;
+      const [done] = yield* jobs.current;
+      assert.strictEqual(done?.state, "done");
+      assert.isNotNull(done?.finishedAt);
+
+      yield* jobs.forgetAllDone;
       assert.deepStrictEqual(yield* jobs.current, []);
     }).pipe(
       Effect.scoped,
@@ -76,7 +81,10 @@ describe("makeJobRunner", () => {
       yield* runner.retry(stuck!.id, true);
       yield* settle;
       assert.deepStrictEqual(forces, [false, true]);
-      assert.deepStrictEqual(yield* jobs.current, []);
+      assert.deepStrictEqual(
+        (yield* jobs.current).map((job) => job.state),
+        ["done"],
+      );
     }).pipe(
       Effect.scoped,
       Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" })),
@@ -102,9 +110,30 @@ describe("makeJobRunner", () => {
       });
       yield* settle;
       assert.deepStrictEqual(ran, ["ran"]);
-      assert.isUndefined(
-        (yield* restarted.current).find((j) => j.id === left?.id),
+      assert.strictEqual(
+        (yield* restarted.current).find((j) => j.id === left?.id)?.state,
+        "done",
       );
+    }).pipe(
+      Effect.scoped,
+      Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" })),
+    ),
+  );
+
+  it.effect("forgets jobs done more than a day ago", () =>
+    Effect.gen(function* () {
+      const { jobs, runner, go } = yield* setup([]);
+      yield* runner.start(task);
+      yield* Deferred.succeed(go, undefined);
+      yield* settle;
+      const [done] = yield* jobs.current;
+      yield* jobs.put({
+        ...done!,
+        finishedAt: new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString(),
+      });
+
+      yield* jobs.forgetOldDone;
+      assert.deepStrictEqual(yield* jobs.current, []);
     }).pipe(
       Effect.scoped,
       Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" })),

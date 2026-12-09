@@ -75,6 +75,7 @@ export const appHandlers = (deps: {
       watchMachineStats({ config: deps.config, settings: deps.settings }),
     retryJob: ({ id, force }) => deps.runner.retry(id, force),
     dismissJob: ({ id }) => deps.runner.remove(id),
+    clearFinishedJobs: () => deps.jobs.forgetAllDone,
     deleteArchivedChats: () =>
       Effect.gen(function* () {
         const sessionIds = archivedChatsToDelete(

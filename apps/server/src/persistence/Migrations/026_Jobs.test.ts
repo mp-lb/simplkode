@@ -54,6 +54,7 @@ describe("026_Jobs", () => {
               task: JSON.parse(row.task),
               state: row.state,
               startedAt: row.startedAt,
+              finishedAt: null,
               progress: null,
               problems: JSON.parse(row.problems),
               error: null,

@@ -1,4 +1,4 @@
-import type { Draft } from "@mp-lb/simplkode-app"
+import { type Draft, isActiveJob } from "@mp-lb/simplkode-app"
 import type { Session, SessionId } from "@mp-lb/simplkode-sessions"
 import { useAtom, useSetAtom } from "jotai"
 import {
@@ -167,9 +167,10 @@ export function SessionSidebar({
   const [needsAttentionHold, setNeedsAttentionHold] =
     useState<SessionId | null>(null)
 
-  // Background jobs fill Cleaning up; archived chats whose worktrees are
-  // being removed sit there as their jobs, out of Archived.
-  const jobs = useJobs()
+  // Running and stuck jobs fill Cleaning up; archived chats whose worktrees
+  // are being removed sit there as their jobs, out of Archived. Done ones
+  // are only history, in the toolbar's job center.
+  const jobs = useJobs().filter(isActiveJob)
 
   const cleaningUp = new Set(
     jobs.flatMap((job) =>
