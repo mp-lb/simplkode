@@ -6,6 +6,12 @@ type ChatArchivedEvent = {
   readonly details: { readonly sessionId: SessionId }
 }
 
+/** Several chats were archived at once; unarchiving them undoes that. */
+type ChatsArchivedEvent = {
+  readonly eventType: "chats.archived"
+  readonly details: { readonly sessionIds: ReadonlyArray<SessionId> }
+}
+
 /** A chat was snoozed until `until`; its earlier snooze, or none, undoes that. */
 type ChatSnoozedEvent = {
   readonly eventType: "chat.snoozed"
@@ -40,6 +46,17 @@ type ChatUnpinnedEvent = {
   }
 }
 
+/** Several chats were unpinned at once; pinning each back where it was undoes that. */
+type ChatsUnpinnedEvent = {
+  readonly eventType: "chats.unpinned"
+  readonly details: {
+    readonly chats: ReadonlyArray<{
+      readonly sessionId: SessionId
+      readonly pinPosition: number | null
+    }>
+  }
+}
+
 /**
  * Something the user did that can be undone, in our event schema
  * (`fm read shared/fssstack/standards/event-schema.md --store mp-lb/stackforge`), with what
@@ -50,8 +67,10 @@ export type UndoEvent = {
   readonly timestamp: string
 } & (
   | ChatArchivedEvent
+  | ChatsArchivedEvent
   | ChatSnoozedEvent
   | ChatWokenEvent
   | ChatPinnedEvent
   | ChatUnpinnedEvent
+  | ChatsUnpinnedEvent
 )

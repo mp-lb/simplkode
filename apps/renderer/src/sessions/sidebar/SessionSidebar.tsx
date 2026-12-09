@@ -44,6 +44,11 @@ import { needsAttention } from "./needsAttention"
 import { orderAttention } from "./orderAttention"
 import { heldSession } from "./heldSession"
 import { SidebarSection } from "./SidebarSection"
+import type { SectionAction } from "./SectionAction"
+import { sectionActions } from "./sectionActions"
+import { SectionMenuItems } from "./SectionMenuItems"
+import { useSectionActions } from "./useSectionActions"
+import { deleteArchivedChatsAtom } from "../../jobs/deleteArchivedChatsAtom"
 import { useCollapsedSections } from "./useCollapsedSections"
 import { useNow } from "./useNow"
 import { nextWake } from "./nextWake"
@@ -413,12 +418,12 @@ export function SessionSidebar({
     if (connection) void callSessions(connection.app.archive({ id, archived }))
   }
 
-  // Before the selected chat or draft goes away, moves the selection to the
-  // next chat down (or up from the last), outside the bottom sections, or to
-  // a new chat; so the Snoozed, Scheduled, Archived and Cleaning up sections
-  // never open to show it.
-  const selectNextFrom = (id: string) => {
-    if (id !== selected) return
+  // Before the selected chat or draft goes away (with others in `leaving`),
+  // moves the selection to the next chat down (or up from the last) that
+  // stays, outside the bottom sections, or to a new chat; so the Snoozed,
+  // Scheduled, Archived and Cleaning up sections never open to show it.
+  const selectNextOutside = (leaving: ReadonlySet<string>) => {
+    if (!selected || !leaving.has(selected)) return
 
     const ids = shown
       .filter(
@@ -430,11 +435,19 @@ export function SessionSidebar({
       )
       .flatMap((section) => rows(section.id))
 
-    const index = ids.indexOf(id)
-    const next = ids[index + 1] ?? ids[index - 1] ?? null
+    const index = ids.indexOf(selected)
+    const staying = (id: string) => !leaving.has(id)
+
+    const next =
+      ids.slice(index + 1).find(staying) ??
+      ids.slice(0, Math.max(index, 0)).findLast(staying) ??
+      null
+
     if (next) selectByKey(next)
     else select(null)
   }
+
+  const selectNextFrom = (id: string) => selectNextOutside(new Set([id]))
 
   // Archiving can be undone; redo archives again the same way.
   const recordUndo = useSetAtom(recordUndoAtom)
@@ -476,6 +489,18 @@ export function SessionSidebar({
   }
 
   useSnoozeUndo({ snoozeSession, select })
+
+  // Right-clicking a section's heading acts on every chat it shows.
+  const sectionActionsOf = useSectionActions(selectNextOutside)
+  const confirmDeleteArchived = useSetAtom(deleteArchivedChatsAtom)
+
+  const runSectionAction = (id: SectionId, action: SectionAction) => {
+    const ids = sections[id].map((session) => session.id)
+    if (action === "unpin_all") sectionActionsOf.unpinAll(ids)
+    else if (action === "stop_all") sectionActionsOf.stopAll(sections[id])
+    else if (action === "archive_all") sectionActionsOf.archiveAll(ids)
+    else confirmDeleteArchived(true)
+  }
 
   const deleteDraft = (id: string) => {
     selectNextFrom(id)
@@ -643,6 +668,14 @@ export function SessionSidebar({
       }
       collapsed={!isOpen(id)}
       onToggle={() => toggleSection(id)}
+      menu={
+        sectionActions(id).length > 0 ? (
+          <SectionMenuItems
+            actions={sectionActions(id)}
+            onRun={(action) => runSectionAction(id, action)}
+          />
+        ) : null
+      }
     >
       {id === "drafts" || id === "scheduled"
         ? (id === "drafts" ? drafts : scheduled).map((draft) =>

@@ -1,6 +1,6 @@
 # Undo and redo
 
-⌘Z undoes and ⌘⇧Z redoes the user's last undoable action (Ctrl on Windows and Linux). Archiving, snoozing, waking, pinning and unpinning a chat can be undone.
+⌘Z undoes and ⌘⇧Z redoes the user's last undoable action (Ctrl on Windows and Linux). Archiving, snoozing, waking, pinning and unpinning a chat can be undone, and so can a section's **Archive all** and **Unpin all**, in one go (`chats.archived`, `chats.unpinned`, handled in `sessions/sidebar/useSectionActions.ts`).
 
 In a text field they go to the app only while there's something to undo (or redo) and the user hasn't typed anywhere since the stack last changed; otherwise they undo and redo the typing (`undo/useUndoShortcuts.ts`). That matters because archiving opens the next chat, whose message box takes the cursor.
 

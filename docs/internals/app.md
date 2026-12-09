@@ -22,27 +22,27 @@ Each session can carry three labels:
 
 Snoozed, archived and pinned are exclusive: snoozing unarchives and unpins a session, archiving wakes and unpins it, and pinning wakes and unarchives it. Replying to a session clears a snooze or an archive, which brings it back to idle (or keeps it pinned). Tags and repos are independent of all three, and none of them changes a session's tags or repos.
 
-| Call                  | What it does                                                                        |
-| --------------------- | ----------------------------------------------------------------------------------- |
-| `labels`              | A live list of every session's labels. Unlabelled sessions are left out.            |
-| `snooze`              | Snoozes a session until a time, or wakes it with null.                              |
-| `archive`             | Archives or unarchives a session; archiving starts a job cleaning up its worktrees. |
-| `jobs`                | A live list of the [background jobs](#background-jobs) under way or stuck.          |
-| `retryJob`            | Tries a stuck job again; `force` makes a worktree cleanup discard changes.          |
-| `dismissJob`          | Gives up on a job, leaving what it couldn't do as it is.                            |
-| `deleteArchivedChats` | Starts a job deleting every archived chat that isn't cleaning up.                   |
-| `markRead`            | Marks a session read (now) or unread.                                               |
-| `renameTag`           | Renames a tag on every session and among the pinned tags, merging duplicates.       |
-| `deleteTag`           | Removes a tag from every session and from the pinned tags.                          |
-| `pinnedTags`          | A live list of the pinned tags, in order.                                           |
-| `setPinnedTags`       | Replaces the pinned tags, in order, dropping duplicates (at most 9).                |
-| `setNotes`            | Replaces a session's notes (up to 500 characters).                                  |
-| `pin`                 | Pins or unpins a session.                                                           |
-| `movePin`             | Moves a pinned session to a position among the pinned.                              |
-| `setTags`             | Replaces a session's tags, dropping duplicates.                                     |
-| `setRepos`            | Replaces the repos a session works on; a repo listed twice keeps its first entry.   |
-| `recordImport`        | Records where an imported session came from; archives earlier imports of it.        |
-| `importableChats`     | Another app's importable chats (see [Importing chats](#importing-chats)).            |
+| Call                  | What it does                                                                                                       |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `labels`              | A live list of every session's labels. Unlabelled sessions are left out.                                           |
+| `snooze`              | Snoozes a session until a time, or wakes it with null.                                                             |
+| `archive`             | Archives or unarchives a session; archiving stops a busy agent first, then starts a job cleaning up its worktrees. |
+| `jobs`                | A live list of the [background jobs](#background-jobs) under way or stuck.                                         |
+| `retryJob`            | Tries a stuck job again; `force` makes a worktree cleanup discard changes.                                         |
+| `dismissJob`          | Gives up on a job, leaving what it couldn't do as it is.                                                           |
+| `deleteArchivedChats` | Starts a job deleting every archived chat that isn't cleaning up.                                                  |
+| `markRead`            | Marks a session read (now) or unread.                                                                              |
+| `renameTag`           | Renames a tag on every session and among the pinned tags, merging duplicates.                                      |
+| `deleteTag`           | Removes a tag from every session and from the pinned tags.                                                         |
+| `pinnedTags`          | A live list of the pinned tags, in order.                                                                          |
+| `setPinnedTags`       | Replaces the pinned tags, in order, dropping duplicates (at most 9).                                               |
+| `setNotes`            | Replaces a session's notes (up to 500 characters).                                                                 |
+| `pin`                 | Pins or unpins a session.                                                                                          |
+| `movePin`             | Moves a pinned session to a position among the pinned.                                                             |
+| `setTags`             | Replaces a session's tags, dropping duplicates.                                                                    |
+| `setRepos`            | Replaces the repos a session works on; a repo listed twice keeps its first entry.                                  |
+| `recordImport`        | Records where an imported session came from; archives earlier imports of it.                                       |
+| `importableChats`     | Another app's importable chats (see [Importing chats](#importing-chats)).                                          |
 
 A session with no labels and no tags has no row in `app_session_labels`. Import records live in `app_session_imports`.
 
@@ -234,7 +234,7 @@ New worktrees start from the repo checkout's `HEAD`, with nothing fetched first.
 
 Archiving a chat that works in worktrees removes them in a [background job](#background-jobs) (`apps/server/src/app/cleanup/`), under the same rules as above: branches are kept, and only the app's own worktrees go.
 
-1. `archive` starts a `clean_up_worktrees` job for the session (`makeWorktreeCleanup.ts`, one per session; a new one replaces any it had). A chat with no worktrees gets none.
+1. `archive` first stops the agent if it's busy (working, waiting on background work or on the user; `archive/stopBusySession.ts`), so it doesn't carry on in a worktree being removed. Then it starts a `clean_up_worktrees` job for the session (`makeWorktreeCleanup.ts`, one per session; a new one replaces any it had). A chat with no worktrees gets none.
 2. The job removes each worktree in turn (`cleanUpWorktrees.ts`). One that's already gone, isn't the app's, or whose repo was deleted counts as done. A dirty, locked or failing one stays, as a `CleanupProblem`.
 3. With nothing left, the job is gone and the chat is simply archived. Otherwise it's stuck (`failed`), listing the problems.
 
@@ -251,7 +251,7 @@ Work the server does in the background is a job (`Job` in `packages/app`, `apps/
 
 The sidebar's **Cleaning up** section is the list of jobs, oldest first (`jobs/JobRow.tsx`): a worktree cleanup goes by its chat's title, so it reads like the chat being cleaned up, and the delete job by "Deleting archived chats", with a line on how far it's got, a spinner while it runs and a warning once stuck. A stuck job keeps the section open with a dot on its heading. Clicking a row opens the job's dialog (`jobs/JobDialog.tsx`) rather than a chat: its status, when it started, a progress bar when it counts steps, what's stuck, and what can be done (**Open chat**, **Try again**, **Dismiss**). Jobs aren't chats, so the keys skip them and the tag filter leaves them be.
 
-The command palette's **Delete archived chats** asks first (`jobs/DeleteArchivedChatsDialog.tsx`): it says how many chats go, and how many still cleaning up stay, and the user types `delete` to confirm.
+The command palette's **Delete archived chats**, also on the Archived heading's right-click menu, asks first (`jobs/DeleteArchivedChatsDialog.tsx`): it says how many chats go, and how many still cleaning up stay, and the user types `delete` to confirm.
 
 A new chat's setup (its repos and worktrees, see [Repos in a new chat](#repos-in-a-new-chat)) isn't a job: it's a call the draft makes and watches as it runs, and it's over before the chat exists.
 
@@ -273,6 +273,8 @@ They're edited in Settings > Preparation, which the new-chat page links to from 
 ## The sidebar
 
 **Pinned** chats come first, then the rest, and **snoozed**, **scheduled**, **cleaning up** and **archived** sit at the bottom of the sidebar, out of the way; when the sections outgrow the sidebar, they all scroll together. The tag filter, when on, applies to all of it, drafts and scheduled drafts included (`sidebar/draftFilterTags.ts`). Each heading expands and collapses, and the app remembers which are collapsed (cleaning up and archived start collapsed). Empty headings other than idle are hidden.
+
+Right-clicking a heading acts on every chat the section shows (so the tag filter narrows it; `sidebar/sectionActions.ts`): Pinned offers **Unpin all** and **Archive all**, Working **Stop all** and **Archive all**, Quick chats, Idle and Snoozed **Archive all**, and Archived **Delete archived chats…** (the confirm dialog above). Archiving or unpinning all is undone in one go. Drafts, Scheduled and Cleaning up have no menu.
 
 | Section     | Holds                                                                          | Order                                     |
 | ----------- | ------------------------------------------------------------------------------ | ----------------------------------------- |

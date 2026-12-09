@@ -1,4 +1,5 @@
 import { AppRpcs, archivedChatsToDelete } from "@mp-lb/simplkode-app";
+import type { SessionId } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as Stream from "effect/Stream";
@@ -42,6 +43,8 @@ export const appHandlers = (deps: {
   readonly resolvedRepos: ResolvedReposStore;
   readonly settings: AppSettingsStore;
   readonly pinnedTags: PinnedTagsStore;
+  /** Stops a session's agent if it's busy, before it's archived. */
+  readonly stopBusySession: (id: SessionId) => Effect.Effect<void>;
   /** Removes archived sessions' worktrees. */
   readonly cleanup: WorktreeCleanup;
   /** The background jobs under way or stuck, and what runs them. */
@@ -59,12 +62,14 @@ export const appHandlers = (deps: {
   AppRpcs.of({
     labels: () => deps.labels.changes,
     snooze: ({ id, until }) => deps.labels.snooze(id, until),
-    // Archiving starts removing the session's worktrees; unarchiving stops it.
+    // Archiving stops a busy agent, then starts removing the session's
+    // worktrees; unarchiving stops removing them.
     archive: ({ id, archived }) =>
-      Effect.andThen(
-        deps.labels.archive(id, archived),
-        archived ? deps.cleanup.start(id, false) : deps.cleanup.stop(id),
-      ),
+      Effect.gen(function* () {
+        if (archived) yield* deps.stopBusySession(id);
+        yield* deps.labels.archive(id, archived);
+        yield* archived ? deps.cleanup.start(id, false) : deps.cleanup.stop(id);
+      }),
     jobs: () => deps.jobs.changes,
     machineStats: () =>
       watchMachineStats({ config: deps.config, settings: deps.settings }),

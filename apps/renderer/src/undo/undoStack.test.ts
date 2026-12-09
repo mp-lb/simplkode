@@ -6,6 +6,7 @@ import { redoAtom } from "./redoAtom"
 import { undoAtom } from "./undoAtom"
 import { undoHandlersAtom } from "./undoHandlersAtom"
 import { undoStackAtom } from "./undoStackAtom"
+import type { UndoEvent } from "./UndoEvent"
 
 const archived = (id: string) =>
   ({
@@ -15,10 +16,11 @@ const archived = (id: string) =>
 
 const ids = (store: ReturnType<typeof createStore>) => {
   const { past, future } = store.get(undoStackAtom)
-  return {
-    past: past.map((event) => event.details.sessionId),
-    future: future.map((event) => event.details.sessionId),
-  }
+
+  const idOf = (event: UndoEvent) =>
+    "sessionId" in event.details ? event.details.sessionId : null
+
+  return { past: past.map(idOf), future: future.map(idOf) }
 }
 
 // A store whose archive handler records again on redo, like the sidebar.

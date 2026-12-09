@@ -12,6 +12,7 @@ import * as AppStores from "./AppStores.ts";
 import { makeEngine } from "../sessions/engine/makeEngine.ts";
 import { makeUploads } from "../sessions/makeUploads.ts";
 import { makeOrganizerSessions } from "./organizer/makeOrganizerSessions.ts";
+import { stopBusySession } from "./archive/stopBusySession.ts";
 import { makeWorktreeCleanup } from "./cleanup/makeWorktreeCleanup.ts";
 import { makeJobRunner } from "./jobs/makeJobRunner.ts";
 import { makeJobs } from "./jobs/makeJobs.ts";
@@ -77,6 +78,7 @@ export const appRoute = Layer.unwrap(
           resolvedRepos,
           settings,
           pinnedTags,
+          stopBusySession: (id) => stopBusySession(sessions, id),
           cleanup,
           jobs,
           runner,
