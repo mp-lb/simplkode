@@ -11,6 +11,7 @@ const job: SetupJob = {
     repos: { repoIds: [], worktrees: true },
     labels: { tags: [], notes: "", pinned: false },
   },
+  startedAt: 0,
   phase: "running",
   steps: [],
   error: null,

@@ -2,14 +2,21 @@ import type { Job } from "@mp-lb/simplkode-app"
 
 /** One line on how a job stands, under its title. */
 export function jobSummary(job: Job): string {
-  if (job.state === "failed")
-    return job.task.type === "clean_up_worktrees"
-      ? "Couldn't remove its worktrees"
-      : "Couldn't delete them all"
+  const cleanup = job.task.type === "clean_up_worktrees"
 
-  if (job.task.type === "clean_up_worktrees") return "Removing worktrees"
-
-  return job.progress
-    ? `${job.progress.done} of ${job.progress.total} deleted`
-    : "Starting"
+  switch (job.state) {
+    case "failed":
+      return cleanup
+        ? "Couldn't remove its worktrees"
+        : "Couldn't delete them all"
+    case "done":
+      return cleanup
+        ? "Worktrees removed"
+        : `${job.progress?.done ?? 0} deleted`
+    case "running":
+      if (cleanup) return "Removing worktrees"
+      return job.progress
+        ? `${job.progress.done} of ${job.progress.total} deleted`
+        : "Starting"
+  }
 }

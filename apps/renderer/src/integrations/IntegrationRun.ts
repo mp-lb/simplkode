@@ -25,4 +25,7 @@ export type IntegrationRun = {
   } | null
   /** How it ended, for the user. */
   readonly outcome: string | null
+  /** When it was asked for and when it ended (null while it runs), as epoch ms. */
+  readonly startedAt: number
+  readonly finishedAt: number | null
 }

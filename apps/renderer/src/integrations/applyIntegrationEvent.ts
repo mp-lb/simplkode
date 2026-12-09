@@ -1,4 +1,5 @@
 import type { IntegrationEvent } from "@mp-lb/simplkode-app"
+import { endRun } from "./endRun"
 import type { IntegrationRun } from "./IntegrationRun"
 
 /** Keeps a run's output to its last lines, so a chatty installer stays cheap to show. */
@@ -34,12 +35,6 @@ export function applyIntegrationEvent(
       }
     case "done":
     case "failed":
-      return {
-        ...run,
-        status: event._tag,
-        progress: null,
-        prompt: null,
-        outcome: event.message,
-      }
+      return endRun(run, event._tag, event.message)
   }
 }

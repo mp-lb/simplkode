@@ -1,6 +1,7 @@
 import { type ReactNode, useCallback, useMemo, useRef, useState } from "react"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
 import { useDrafts } from "../drafts/useDrafts"
+import type { FinishedSetup } from "./FinishedSetup"
 import { type Kickoffs, KickoffContext } from "./kickoffContext"
 import type { KickoffInput } from "./KickoffInput"
 import { runKickoff } from "./runKickoff"
@@ -14,7 +15,9 @@ const without = <V,>(map: ReadonlyMap<string, V>, key: string) => {
 
 /**
  * Runs drafts' kick-offs above any one screen, so a setup keeps going (and
- * its session still starts) while the user looks at other chats. Needs the
+ * its session still starts) while the user looks at other chats, and the
+ * toolbar's job center can follow them. It keeps the ones that started
+ * their session as history, for as long as the window is open. Needs the
  * `DraftsProvider` above it: a draft is deleted once its session starts,
  * unless it's scheduled, when it's kept for its next time.
  */
@@ -22,6 +25,7 @@ export function KickoffProvider({ children }: { children: ReactNode }) {
   const connection = useSessionsConnection()
   const drafts = useDrafts()
   const [jobs, setJobs] = useState<ReadonlyMap<string, SetupJob>>(new Map())
+  const [finished, setFinished] = useState<ReadonlyArray<FinishedSetup>>([])
   const cancels = useRef(new Map<string, () => void>())
   const watchers = useRef(new Map<string, number>())
 
@@ -34,9 +38,12 @@ export function KickoffProvider({ children }: { children: ReactNode }) {
     (draftId: string, input: KickoffInput) => {
       if (!connection) return
 
+      const startedAt = Date.now()
+
       setJobs((current) =>
         new Map(current).set(draftId, {
           input,
+          startedAt,
           phase: "running",
           steps: [],
           error: null,
@@ -56,6 +63,17 @@ export function KickoffProvider({ children }: { children: ReactNode }) {
       ).then((session) => {
         cancels.current.delete(draftId)
         if (!session) return
+
+        setFinished((current) => [
+          ...current,
+          {
+            draftId,
+            label: input.label,
+            session,
+            startedAt,
+            finishedAt: Date.now(),
+          },
+        ])
 
         if (drafts.byId?.get(draftId)?.schedule) drafts.launched(draftId)
         else drafts.remove(draftId)
@@ -84,9 +102,11 @@ export function KickoffProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const clearFinished = useCallback(() => setFinished([]), [])
+
   const value = useMemo<Kickoffs>(
-    () => ({ jobs, kickOff, cancel, dismiss, watch }),
-    [jobs, kickOff, cancel, dismiss, watch]
+    () => ({ jobs, finished, clearFinished, kickOff, cancel, dismiss, watch }),
+    [jobs, finished, clearFinished, kickOff, cancel, dismiss, watch]
   )
 
   return <KickoffContext value={value}>{children}</KickoffContext>

@@ -1,22 +1,22 @@
 import type { IntegrationId, IntegrationOffer } from "@mp-lb/simplkode-app"
-import { useAtom } from "jotai"
+import { useSetAtom } from "jotai"
 import { useMemo } from "react"
 import { callSessions } from "../server/callSessions"
-import type { FollowedStream } from "../server/FollowedStream"
 import { followStream } from "../server/followStream"
 import { useSessionsConnection } from "../server/useSessionsConnection"
 import { applyIntegrationEvent } from "./applyIntegrationEvent"
-import type { IntegrationRun } from "./IntegrationRun"
+import { endRun } from "./endRun"
+import { integrationCalls } from "./integrationCalls"
 import { integrationRunsAtom } from "./integrationRunsAtom"
+import type { IntegrationRun } from "./IntegrationRun"
 import { startRun } from "./startRun"
-
-/** Each integration's running call, so it can be stopped from any screen. */
-const running = new Map<IntegrationId, FollowedStream>()
+import { useIntegrationRuns } from "./useIntegrationRuns"
 
 /** An integration's latest run, and starting, stopping, answering and dismissing it. */
 export function useIntegrationRun(id: IntegrationId) {
   const connection = useSessionsConnection()
-  const [runs, setRuns] = useAtom(integrationRunsAtom)
+  const { runs, stop, dismiss } = useIntegrationRuns()
+  const setRuns = useSetAtom(integrationRunsAtom)
   const run = runs[id] ?? null
 
   const actions = useMemo(() => {
@@ -27,18 +27,12 @@ export function useIntegrationRun(id: IntegrationId) {
         return existing ? { ...current, [id]: change(existing) } : current
       })
 
-    const stop = () => {
-      const call = running.get(id)
-
-      running.delete(id)
-      call?.cancel()
-    }
-
     return {
       start: (offer: IntegrationOffer) => {
         if (!connection) return
 
-        stop()
+        integrationCalls.get(id)?.cancel()
+        integrationCalls.delete(id)
         setRuns((current) => ({ ...current, [id]: startRun(offer) }))
 
         const call = followStream(
@@ -46,36 +40,23 @@ export function useIntegrationRun(id: IntegrationId) {
           (event) => update((current) => applyIntegrationEvent(current, event))
         )
 
-        running.set(id, call)
+        integrationCalls.set(id, call)
         void call.done.then((outcome) => {
-          if (running.get(id) === call) running.delete(id)
+          if (integrationCalls.get(id) === call) integrationCalls.delete(id)
 
           if (outcome._tag === "failure") {
             console.error("An integration action's call failed", outcome.cause)
-            update((current) => ({
-              ...current,
-              status: "failed",
-              progress: null,
-              prompt: null,
-              outcome: "Lost touch with the local server. Try again.",
-            }))
+            update((current) =>
+              endRun(
+                current,
+                "failed",
+                "Lost touch with the local server. Try again."
+              )
+            )
           }
         })
       },
-      stop: () => {
-        stop()
-        update((current) =>
-          current.status === "running"
-            ? {
-                ...current,
-                status: "stopped",
-                progress: null,
-                prompt: null,
-                outcome: "Stopped.",
-              }
-            : current
-        )
-      },
+      stop: () => stop(id),
       answer: async (value: string) => {
         const current = runs[id]
 
@@ -90,16 +71,9 @@ export function useIntegrationRun(id: IntegrationId) {
           })
         )
       },
-      dismiss: () =>
-        setRuns((current) => {
-          const rest = { ...current }
-
-          delete rest[id]
-
-          return rest
-        }),
+      dismiss: () => dismiss(id),
     }
-  }, [connection, id, runs, setRuns])
+  }, [connection, id, runs, setRuns, stop, dismiss])
 
   return { run, ...actions }
 }

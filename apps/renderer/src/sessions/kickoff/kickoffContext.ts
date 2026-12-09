@@ -1,10 +1,15 @@
 import { createContext } from "react"
+import type { FinishedSetup } from "./FinishedSetup"
 import type { KickoffInput } from "./KickoffInput"
 import type { SetupJob } from "./SetupJob"
 
 /** The drafts being kicked off, by draft id, and how to drive them. */
 export type Kickoffs = {
   readonly jobs: ReadonlyMap<string, SetupJob>
+  /** Kick-offs that started their session, newest last, as history. */
+  readonly finished: ReadonlyArray<FinishedSetup>
+  /** Forgets that history. */
+  readonly clearFinished: () => void
   readonly kickOff: (draftId: string, input: KickoffInput) => void
   /** Stops a running kick-off (cleaning up what it made) and goes back to editing. */
   readonly cancel: (draftId: string) => void

@@ -9,6 +9,7 @@ import {
 import { DebugDialog } from "../debug/DebugDialog"
 import { GitDialog } from "../git/GitDialog"
 import { IntegrationsDialog } from "../integrations/IntegrationsDialog"
+import { JobCenterButton } from "../jobCenter/JobCenterButton"
 import { RemoteControlButton } from "../remote/RemoteControlButton"
 import { ReposDialog } from "../repos/ReposDialog"
 import { CommandPalette } from "../palette/CommandPalette"
@@ -80,6 +81,7 @@ export function Toolbar() {
       <AgentStats />
       <MachineStats />
       <TokenUsageButton />
+      <JobCenterButton />
       <RemoteControlButton />
       <UpdatesDialog />
       <CommandPalette />

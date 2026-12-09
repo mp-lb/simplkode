@@ -5,6 +5,7 @@ import { SessionsConnectionProvider } from "./server/SessionsConnectionProvider"
 import { SessionsDataProvider } from "./sessions/data/SessionsDataProvider"
 import { DraftsProvider } from "./sessions/drafts/DraftsProvider"
 import { JobsProvider } from "./jobs/JobsProvider"
+import { KickoffProvider } from "./sessions/kickoff/KickoffProvider"
 import { SessionsScreen } from "./sessions/SessionsScreen"
 import { OnboardingGate } from "./onboarding/OnboardingGate"
 import { StartupGate } from "./StartupGate"
@@ -35,10 +36,13 @@ export function App() {
             <TooltipProvider>
               <StartupGate>
                 <OnboardingGate>
-                  <div className="flex h-svh flex-col">
-                    <Toolbar />
-                    <SessionsScreen />
-                  </div>
+                  {/* Above the toolbar, whose job center follows kick-offs. */}
+                  <KickoffProvider>
+                    <div className="flex h-svh flex-col">
+                      <Toolbar />
+                      <SessionsScreen />
+                    </div>
+                  </KickoffProvider>
                 </OnboardingGate>
               </StartupGate>
             </TooltipProvider>

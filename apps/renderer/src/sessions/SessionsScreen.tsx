@@ -4,7 +4,6 @@ import { useProvideCurrentChat } from "../palette/useProvideCurrentChat"
 import { useProvideOpenChat } from "../palette/useProvideOpenChat"
 import { GlobalShortcuts } from "../shortcuts/GlobalShortcuts"
 import { focusChatOnClick } from "./focusChatOnClick"
-import { KickoffProvider } from "./kickoff/KickoffProvider"
 import { SessionsDialogs } from "./SessionsDialogs"
 import { SessionsMain } from "./SessionsMain"
 import { SessionSidebar } from "./sidebar/SessionSidebar"
@@ -22,36 +21,34 @@ export function SessionsScreen() {
   useProvideCurrentChat(screen.selectedId)
 
   return (
-    <KickoffProvider>
-      <SidebarProvider className="min-h-0 flex-1">
-        <GlobalShortcuts onNewChat={() => screen.selectSession(null)} />
-        <ImportChatsDialog from="t3" onImported={screen.selectSession} />
-        <ImportChatsDialog from="claude" onImported={screen.selectSession} />
-        <SessionsDialogs />
-        <ResizableSidebarLayout
-          sidebar={
-            <SessionSidebar
-              selectedId={screen.selectedId}
-              selectedDraftId={
-                screen.selectedId === null ? screen.draft.id : null
-              }
-              onSelect={screen.selectSession}
-              onSelectDraft={screen.selectDraft}
-            />
-          }
+    <SidebarProvider className="min-h-0 flex-1">
+      <GlobalShortcuts onNewChat={() => screen.selectSession(null)} />
+      <ImportChatsDialog from="t3" onImported={screen.selectSession} />
+      <ImportChatsDialog from="claude" onImported={screen.selectSession} />
+      <SessionsDialogs />
+      <ResizableSidebarLayout
+        sidebar={
+          <SessionSidebar
+            selectedId={screen.selectedId}
+            selectedDraftId={
+              screen.selectedId === null ? screen.draft.id : null
+            }
+            onSelect={screen.selectSession}
+            onSelectDraft={screen.selectDraft}
+          />
+        }
+      >
+        <SidebarInset
+          data-focus-area="chat"
+          // Focusable, so a click anywhere in it (even to select text) keeps
+          // the focus in this pane; a click puts the cursor in the message box.
+          tabIndex={-1}
+          onClick={focusChatOnClick}
+          className="h-full min-h-0 min-w-0 outline-none"
         >
-          <SidebarInset
-            data-focus-area="chat"
-            // Focusable, so a click anywhere in it (even to select text) keeps
-            // the focus in this pane; a click puts the cursor in the message box.
-            tabIndex={-1}
-            onClick={focusChatOnClick}
-            className="h-full min-h-0 min-w-0 outline-none"
-          >
-            <SessionsMain screen={screen} />
-          </SidebarInset>
-        </ResizableSidebarLayout>
-      </SidebarProvider>
-    </KickoffProvider>
+          <SessionsMain screen={screen} />
+        </SidebarInset>
+      </ResizableSidebarLayout>
+    </SidebarProvider>
   )
 }

@@ -25,6 +25,8 @@ export type JobStep = {
  */
 export type SetupJob = {
   readonly input: KickoffInput
+  /** When it was kicked off, as epoch ms. */
+  readonly startedAt: number
   readonly phase: "running" | "failed" | "started"
   readonly steps: ReadonlyArray<JobStep>
   /** Why it failed when no step is to blame (say, the server went away). */

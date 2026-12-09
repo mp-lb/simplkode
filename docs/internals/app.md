@@ -256,6 +256,12 @@ The command palette's **Delete archived chats**, also on the Archived heading's 
 
 A new chat's setup (its repos and worktrees, see [Repos in a new chat](#repos-in-a-new-chat)) isn't a job: it's a call the draft makes and watches as it runs, and it's over before the chat exists.
 
+### Job center
+
+The toolbar's job center (`apps/renderer/src/jobCenter/`, beside the stats and remote control) gathers everything running in the background into one list: the server's jobs, the integration center's runs ([Integrations](integrations.md)) and new chats' setups. Each source maps its own records to a `CenterJob` (`useServerCenterJobs`, `useIntegrationCenterJobs`, `useSetupCenterJobs`); the full detail stays where the job started (its integration card, its draft's launch card, Cleaning up), which a job's title opens.
+
+It's meant to stay quiet, since jobs fire all the time (`shownInCenter.ts`): a running job shows only once it's taken two seconds, a done one only if it took that long, and a stuck or stopped one always. The button is a plain icon while nothing needs saying, a spinner with how many are running, or a warning with how many are stuck. Its popover lists stuck jobs first, then running, then ended, each newest first, with what can be done (**Stop**, **Cancel**, **Try again**, **Discard changes and clean up**, **Dismiss**); **Clear** forgets the ended ones. Ended server jobs go after a day; ended integration runs and setups last as long as the window.
+
 ## The organizer
 
 The organizer sets up a new chat while its first message is written. The app calls this **preparation** (the Prepare button, Settings > Preparation); the code still says organizer: it picks the label, tags, repos, whether to work in worktrees, the model and notes, so the chat is easy to find in a long list and starts in the right place. It only runs on the new-chat page. By the time the chat exists, all of that is settled, and nothing changes it afterwards.

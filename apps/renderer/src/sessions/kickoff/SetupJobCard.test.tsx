@@ -6,6 +6,7 @@ import { SetupJobCard } from "./SetupJobCard"
 
 const job = (phase: SetupJob["phase"]): SetupJob => ({
   input: {} as KickoffInput,
+  startedAt: 0,
   phase,
   steps: [],
   error: null,

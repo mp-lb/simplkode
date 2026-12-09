@@ -13,4 +13,6 @@ export const startRun = (offer: IntegrationOffer): IntegrationRun => ({
   terminal: null,
   prompt: null,
   outcome: null,
+  startedAt: Date.now(),
+  finishedAt: null,
 })
