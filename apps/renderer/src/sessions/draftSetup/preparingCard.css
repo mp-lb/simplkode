@@ -1,7 +1,7 @@
 /*
  * The card behind a draft, seen only while it's being prepared: the page
- * darkens a touch behind the form, and a soft iridescent sheen sweeps
- * across it, like a loading skeleton.
+ * darkens a touch behind the form, and a soft grey sheen with a faint
+ * iridescent tint sweeps across it, like a loading skeleton.
  */
 
 @keyframes preparing-sheen {
@@ -32,23 +32,52 @@
   opacity: 1;
 }
 
-/* The sheen: a band of violet into cyan, passing over. */
+/*
+ * The sheen: a soft grey band with a hint of violet into cyan at its
+ * heart. Gradients mix in oklab with eased stops, so the band fades in
+ * and out without visible steps.
+ */
 .preparing-card::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background-image: linear-gradient(
-    105deg,
-    transparent 30%,
-    color-mix(in oklch, #a78bfa 14%, transparent) 45%,
-    color-mix(in oklch, #67e8f9 14%, transparent) 55%,
-    transparent 70%
-  );
+  background-image:
+    linear-gradient(
+      in oklab 105deg,
+      transparent 40%,
+      color-mix(in oklab, #a78bfa 2%, transparent) 46%,
+      color-mix(in oklab, #a78bfa 4%, transparent) 49%,
+      color-mix(in oklab, #67e8f9 4%, transparent) 51%,
+      color-mix(in oklab, #67e8f9 2%, transparent) 54%,
+      transparent 60%
+    ),
+    linear-gradient(
+      in oklab 105deg,
+      transparent 28%,
+      color-mix(in oklab, var(--foreground) 0.5%, transparent) 34%,
+      color-mix(in oklab, var(--foreground) 2%, transparent) 40%,
+      color-mix(in oklab, var(--foreground) 4%, transparent) 46%,
+      color-mix(in oklab, var(--foreground) 5%, transparent) 50%,
+      color-mix(in oklab, var(--foreground) 4%, transparent) 54%,
+      color-mix(in oklab, var(--foreground) 2%, transparent) 60%,
+      color-mix(in oklab, var(--foreground) 0.5%, transparent) 66%,
+      transparent 72%
+    );
   background-size: 200% 100%;
   background-repeat: no-repeat;
-  animation: preparing-sheen 2.2s ease-in-out infinite;
+  animation: preparing-sheen 2.6s ease-in-out infinite;
   animation-play-state: paused;
+}
+
+/* A faint grain over the card, dithering the gradients against banding. */
+.preparing-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.035;
 }
 
 .preparing-card[data-active]::before {
@@ -56,7 +85,8 @@
 }
 
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {
-  .preparing-card::before {
+  .preparing-card::before,
+  .preparing-card::after {
     animation: none;
     opacity: 0;
   }
