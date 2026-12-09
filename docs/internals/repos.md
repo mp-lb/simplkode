@@ -82,6 +82,7 @@ A missing repo isn't a loud warning. It shows where it matters:
 - **Adding it to a new agent:** its chip says it isn't on this machine, with **Clone** for repos that can be cloned or **Locate…** for a `folder` repo (which stores the picked path).
 - **Git clone** in the command palette lists every missing repo that can be cloned.
 - **Repair repo paths** lists the ones that don't match the rule.
+- **An open chat whose repo is missing** (deleted from the list, or not on this machine) shows a banner saying so, instead of quietly dropping the repo's chip as it does today. The chat itself keeps working: its harness only fails when it actually touches the missing folder, which is the graceful failure wanted here.
 
 ## What syncs
 
