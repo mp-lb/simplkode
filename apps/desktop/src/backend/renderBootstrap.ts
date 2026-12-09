@@ -7,6 +7,7 @@ export const renderBootstrap = (input: {
   home: string;
   dataDir: string;
   token: string;
+  platform: NodeJS.Platform;
 }) =>
   `${JSON.stringify({
     mode: "desktop",
@@ -15,7 +16,9 @@ export const renderBootstrap = (input: {
     simplkodeHome: input.home,
     dataDir: input.dataDir,
     desktopBootstrapToken: input.token,
-    // Electron inherits the person's shell environment on every platform
-    // simplkode targets, so the server needn't hydrate PATH itself.
-    shellEnvironmentPrepared: true,
+    // A Windows app gets the user's full environment from the registry. On
+    // macOS and Linux, an app started from the dock or a launcher never reads
+    // the shell profile (where installers such as OpenCode's add to PATH), so
+    // the server reads PATH from a login shell itself.
+    shellEnvironmentPrepared: input.platform === "win32",
   })}\n`;

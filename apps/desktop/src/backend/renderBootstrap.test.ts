@@ -8,6 +8,7 @@ describe("renderBootstrap", () => {
       home: "/data",
       dataDir: "/docs/simplkode",
       token: "abc",
+      platform: "linux",
     });
 
     expect(line.endsWith("\n")).toBe(true);
@@ -18,5 +19,15 @@ describe("renderBootstrap", () => {
       dataDir: "/docs/simplkode",
       desktopBootstrapToken: "abc",
     });
+  });
+
+  it("has the server read PATH from a login shell except on Windows", () => {
+    const prepared = (platform: NodeJS.Platform) =>
+      JSON.parse(renderBootstrap({ port: 1, home: "/h", dataDir: "/d", token: "t", platform }))
+        .shellEnvironmentPrepared;
+
+    expect(prepared("linux")).toBe(false);
+    expect(prepared("darwin")).toBe(false);
+    expect(prepared("win32")).toBe(true);
   });
 });

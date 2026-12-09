@@ -79,6 +79,7 @@ export const startBackend = async (input: {
         home: input.home,
         dataDir: input.dataDir,
         token,
+        platform: process.platform,
       }),
     );
 
