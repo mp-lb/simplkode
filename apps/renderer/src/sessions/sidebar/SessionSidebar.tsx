@@ -1,4 +1,4 @@
-import { type Draft, isActiveJob } from "@mp-lb/simplkode-app"
+import { type Draft, isActiveJob, type Job } from "@mp-lb/simplkode-app"
 import type { Session, SessionId } from "@mp-lb/simplkode-sessions"
 import { useAtom, useSetAtom } from "jotai"
 import {
@@ -35,6 +35,7 @@ import { SidebarFilters } from "./SidebarFilters"
 import { moveSessionAtom } from "./moveSessionAtom"
 import { draftRowRepos } from "./draftRowRepos"
 import { DraftRow } from "./DraftRow"
+import { jobCenterOpenAtom } from "../../jobCenter/jobCenterOpenAtom"
 import { JobRow } from "../../jobs/JobRow"
 import { jobTitle } from "../../jobs/jobTitle"
 import { useJobs } from "../../jobs/useJobs"
@@ -171,6 +172,14 @@ export function SessionSidebar({
   // are being removed sit there as their jobs, out of Archived. Done ones
   // are only history, in the toolbar's job center.
   const jobs = useJobs().filter(isActiveJob)
+  const setJobCenterOpen = useSetAtom(jobCenterOpenAtom)
+
+  // A worktree cleanup opens its chat (read-only, showing the job); other
+  // jobs have no chat, so they open the job center.
+  const openJob = (job: Job) => {
+    if (job.task.type === "clean_up_worktrees") onSelect(job.task.sessionId)
+    else setJobCenterOpen(true)
+  }
 
   const cleaningUp = new Set(
     jobs.flatMap((job) =>
@@ -697,6 +706,7 @@ export function SessionSidebar({
               key={job.id}
               job={job}
               title={jobTitle(job, sessionsById)}
+              onOpen={() => openJob(job)}
             />
           ))
         : null}

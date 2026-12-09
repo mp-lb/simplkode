@@ -1,6 +1,8 @@
 import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { type ReactNode, useRef, useState } from "react"
 import { ChatFooter } from "../chat/ChatFooter"
+import { CleanupJobPanel } from "../jobs/CleanupJobPanel"
+import { useCleanupJob } from "../jobs/useCleanupJob"
 import type { ComposerHandle } from "./composer/ComposerHandle"
 import { SessionQueue } from "./composer/SessionQueue"
 import { useComposerBridge } from "./composer/useComposerBridge"
@@ -33,7 +35,8 @@ type SessionViewProps = {
 
 /**
  * A session: its transcript, anything it waits on, and its composer. A
- * harness's own subagent takes no messages, so it gets a note instead.
+ * harness's own subagent takes no messages, so it gets a note instead, and
+ * a chat being cleaned up gets its cleanup job.
  */
 export function SessionView({
   id,
@@ -44,6 +47,8 @@ export function SessionView({
   stopShortcut = true,
 }: SessionViewProps) {
   const transcript = useTranscript(id)
+  // While its worktrees are being removed, the chat is read-only.
+  const cleanup = useCleanupJob(id)
   useMarkRead(id, transcript?.session.lastReplyAt ?? null)
   const { respond, responding } = useRespond(id)
   const [error, setError] = useState<string | null>(null)
@@ -126,7 +131,9 @@ export function SessionView({
             onError={setError}
           />
         ) : null}
-        {transcript === null ? null : transcript.session.takesMessages ? (
+        {transcript === null ? null : cleanup ? (
+          <CleanupJobPanel id={id} job={cleanup} />
+        ) : transcript.session.takesMessages ? (
           <SessionComposer
             ref={composerRef}
             session={transcript.session}
