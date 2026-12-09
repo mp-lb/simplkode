@@ -4,7 +4,7 @@ import { isExternalLink } from "./isExternalLink";
 
 describe("isExternalLink", () => {
   it("accepts web and email links", () => {
-    expect(isExternalLink("https://github.com/mp-lb/simplcode")).toBe(true);
+    expect(isExternalLink("https://github.com/mp-lb/simplkode")).toBe(true);
     expect(isExternalLink("http://localhost:3000/")).toBe(true);
     expect(isExternalLink("mailto:someone@example.com?subject=Hi")).toBe(true);
   });

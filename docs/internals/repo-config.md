@@ -13,7 +13,7 @@ Defined by `RepoFileConfig` in `packages/app/src/RepoFileConfig.ts`. Every field
 ```yaml
 slug: simplkode
 type: github
-remote: mp-lb/simplcode
+remote: mp-lb/simplkode
 emoji: "👾"
 description: The simplkode desktop app, its server and landing page
 tags:

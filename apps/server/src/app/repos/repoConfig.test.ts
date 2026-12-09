@@ -210,7 +210,7 @@ describe("writeRepoConfig and flushRepoConfig", () => {
     const dir = makeTempDir();
     const repo = makeRepo(dir, {
       slug: "simplkode",
-      remote: "mp-lb/simplcode",
+      remote: "mp-lb/simplkode",
       tags: [],
       emoji: "",
       description: "",
@@ -228,7 +228,7 @@ describe("writeRepoConfig and flushRepoConfig", () => {
     const yamlText = readFileSync(writtenPath, "utf8");
     expect(yamlText).toContain("slug: simplkode");
     expect(yamlText).toContain("type: github");
-    expect(yamlText).toContain("remote: mp-lb/simplcode");
+    expect(yamlText).toContain("remote: mp-lb/simplkode");
     expect(yamlText).toContain("setupCommand: zap task worktree-setup");
     expect(yamlText).not.toContain("tags:");
 

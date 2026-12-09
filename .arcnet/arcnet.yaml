@@ -1,6 +1,6 @@
 version: 1
 project: simplcode
-repository: mp-lb/simplcode
+repository: mp-lb/simplkode
 environment: mp-lb
 foundation:
   repository: mp-lb/arcnet-base

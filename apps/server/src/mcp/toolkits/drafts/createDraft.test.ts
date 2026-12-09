@@ -230,7 +230,7 @@ describe("create_draft MCP tool", () => {
           const repo = yield* stores.repos.create({
             slug: "simplkode",
             localPath: "/tmp/simplkode",
-            remote: "mp-lb/simplcode",
+            remote: "mp-lb/simplkode",
             type: "github",
             tags: [],
             emoji: "",
@@ -351,7 +351,7 @@ describe("create_draft MCP tool", () => {
           yield* stores.repos.create({
             slug: "simplkode",
             localPath: "/tmp/simplkode",
-            remote: "mp-lb/simplcode",
+            remote: "mp-lb/simplkode",
             type: "github",
             tags: [],
             emoji: "",

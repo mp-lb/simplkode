@@ -25,7 +25,7 @@ defaults:
     shell: bash
 jobs:
   discover:
-    if: github.repository == 'mp-lb/simplcode' && github.ref == 'refs/heads/main'
+    if: github.repository == 'mp-lb/simplkode' && github.ref == 'refs/heads/main'
     runs-on: blacksmith-2vcpu-ubuntu-2404
     outputs:
       has_apps: ${{ steps.apps.outputs.has_apps }}
