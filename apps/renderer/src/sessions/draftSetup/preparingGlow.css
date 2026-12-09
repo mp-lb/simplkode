@@ -1,0 +1,106 @@
+/*
+ * The glow around a draft while it's being prepared: a rainbow light
+ * chasing its tail round the form's edge, with a soft haze behind it and a
+ * faint holographic wash inside. "auto" is the organizer working on its
+ * own; "waiting" is the user waiting on it (they hit Prepare), and glows
+ * brighter.
+ */
+
+@property --preparing-angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@keyframes preparing-spin {
+  to {
+    --preparing-angle: 360deg;
+  }
+}
+
+.preparing-glow {
+  --preparing-colors: conic-gradient(
+    from var(--preparing-angle),
+    #ff6ec7,
+    #ff9f5a,
+    #ffd75e,
+    #6ee7a8,
+    #5cc8ff,
+    #8b7bff,
+    #ff6ec7
+  );
+
+  position: absolute;
+  inset: -0.75rem;
+  border-radius: 1.25rem;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 500ms ease-out;
+  animation: preparing-spin 2.4s linear infinite;
+  animation-play-state: paused;
+}
+
+.preparing-glow[data-hug] {
+  inset: 0;
+  border-radius: 0.75rem;
+}
+
+.preparing-glow[data-state="auto"],
+.preparing-glow[data-state="waiting"] {
+  animation-play-state: running;
+}
+
+.preparing-glow[data-state="auto"] {
+  opacity: 0.45;
+}
+
+.preparing-glow[data-state="waiting"] {
+  opacity: 1;
+  transition-duration: 200ms;
+}
+
+/* The holographic wash inside the edge. */
+.preparing-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--preparing-colors);
+  opacity: 0.06;
+}
+
+/* The light round the edge: the colours, cut to a thin ring. */
+.preparing-glow-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: var(--preparing-colors);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+/* The haze: the same ring, blurred. */
+.preparing-glow-haze {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  filter: blur(12px);
+  opacity: 0.7;
+}
+
+.preparing-glow-haze > .preparing-glow-ring {
+  padding: 4px;
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .preparing-glow {
+    animation: none;
+  }
+}

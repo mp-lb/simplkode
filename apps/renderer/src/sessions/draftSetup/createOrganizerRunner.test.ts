@@ -27,6 +27,7 @@ const setup = () => {
   const answers: Array<string | null> = []
   const failures: Array<string> = []
   const busy: Array<boolean> = []
+  const calling: Array<boolean> = []
 
   const runner = createOrganizerRunner({
     organize: (r, signal) =>
@@ -34,10 +35,11 @@ const setup = () => {
     onAnswer: (picks) => answers.push(picks.label),
     onFailure: (reason) => failures.push(reason),
     onBusyChange: (b) => busy.push(b),
+    onCallingChange: (c) => calling.push(c),
     delayMs: 1000,
   })
 
-  return { runner, calls, answers, failures, busy }
+  return { runner, calls, answers, failures, busy, calling }
 }
 
 const flush = () => vi.advanceTimersByTimeAsync(0)
@@ -109,6 +111,20 @@ describe("createOrganizerRunner", () => {
     await flush()
     expect(answers).toEqual(["fresh"])
     expect(settled).toBe(true)
+  })
+
+  it("is calling only while a call is under way, not during the wait", async () => {
+    const { runner, calls, busy, calling } = setup()
+    runner.update(request("fix"))
+    expect(busy.at(-1)).toBe(true)
+    expect(calling).toEqual([])
+
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(calling).toEqual([true])
+
+    calls[0]!.resolve(answer("Fix"))
+    await flush()
+    expect(calling).toEqual([true, false])
   })
 
   it("stops for good at the first failure", async () => {

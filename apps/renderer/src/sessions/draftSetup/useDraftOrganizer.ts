@@ -16,7 +16,7 @@ const SETTLE_TIMEOUT_MS = 15_000
 /**
  * The organizer for a draft being written: `update` it whenever the
  * request changes, and its picks arrive in `onAnswer`. `busy` while it
- * has a change to catch up on; `failure` once it has given up, after
+ * has a change to catch up on, `calling` while a call for one is under way; `failure` once it has given up, after
  * which the user fills things in themselves. `settle` waits for it to
  * catch up (or give up), before kicking off.
  */
@@ -25,6 +25,7 @@ export function useDraftOrganizer(
 ) {
   const connection = useSessionsConnection()
   const [busy, setBusy] = useState(false)
+  const [calling, setCalling] = useState(false)
   const [failure, setFailure] = useState<Failure | null>(null)
   const answer = useRef(onAnswer)
 
@@ -45,6 +46,7 @@ export function useDraftOrganizer(
       onAnswer: (picks) => answer.current(picks),
       onFailure: (reason, message) => setFailure({ reason, message }),
       onBusyChange: setBusy,
+      onCallingChange: setCalling,
     })
 
     runnerRef.current = created
@@ -57,6 +59,7 @@ export function useDraftOrganizer(
 
   return {
     busy,
+    calling,
     failure,
     update: (request: OrganizerRequest | null) =>
       runnerRef.current?.update(request),
