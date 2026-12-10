@@ -3,7 +3,12 @@ import { existsSync, mkdtempSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { RepoId, type Repo, type SetupEvent } from "@mp-lb/simplkode-app";
+import {
+  RepoId,
+  type Repo,
+  type SessionRepo,
+  type SetupEvent,
+} from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import { describe, expect, it } from "vitest";
@@ -45,15 +50,49 @@ const makeRepo = (setupCommand: string): Repo => {
   };
 };
 
-const prepare = (repo: Repo, worktrees = true) =>
-  Effect.runPromise(
-    prepareSessionRepos({
-      repos: [repo],
-      repoIds: [repo.id],
+/** A draft's launches, holding the worktrees they make as the draft would. */
+const makeDraft = () => {
+  const draft = {
+    held: [] as Array<SessionRepo>,
+    unused: [] as Array<SessionRepo>,
+    folder: join(temp(), "worktrees"),
+    input: (repos: ReadonlyArray<Repo>, worktrees: boolean) => ({
+      repos,
+      repoIds: repos.map((repo) => repo.id),
       worktrees,
-      worktreesFolder: join(temp(), "worktrees"),
-    }).pipe(Stream.runCollect, Effect.provide(NodeServices.layer)),
+      worktreesFolder: draft.folder,
+      held: [...draft.held],
+      onMade: (made: SessionRepo) =>
+        Effect.sync(() => {
+          draft.held = [...draft.held.filter((h) => h.id !== made.id), made];
+        }),
+      onUnused: (unused: ReadonlyArray<SessionRepo>) =>
+        Effect.sync(() => {
+          draft.unused.push(...unused);
+          draft.held = draft.held.filter((h) => !unused.includes(h));
+        }),
+    }),
+  };
+  return draft;
+};
+
+const launch = (
+  draft: ReturnType<typeof makeDraft>,
+  repos: ReadonlyArray<Repo>,
+  worktrees = true,
+) =>
+  Effect.runPromise(
+    prepareSessionRepos(draft.input(repos, worktrees)).pipe(
+      Stream.runCollect,
+      Effect.provide(NodeServices.layer),
+    ),
   ) as Promise<ReadonlyArray<SetupEvent>>;
+
+const prepare = (repo: Repo, worktrees = true) =>
+  launch(makeDraft(), [repo], worktrees);
+
+const worktreeCount = (repo: Repo) =>
+  git(repo.localPath, "worktree", "list").trim().split("\n").length;
 
 const outputOf = (events: ReadonlyArray<SetupEvent>) =>
   events.flatMap((e) => (e._tag === "output" ? [e.text] : [])).join("");
@@ -105,33 +144,59 @@ describe("prepareSessionRepos", () => {
     expect(ready.prepared.tags).toEqual(["web", "api"]);
   });
 
-  it("cleans up the worktree and its branch when the setup command fails", async () => {
+  it("keeps the worktree with the draft when the setup command fails", async () => {
     const repo = makeRepo("echo installing; exit 3");
-    const events = await prepare(repo);
+    const draft = makeDraft();
+    const events = await launch(draft, [repo]);
 
-    const failed = events.at(-1);
-    expect(failed).toEqual({
+    expect(events.at(-1)).toEqual({
       _tag: "failed",
       step: `setup:${repo.id}`,
       message: "The setup command exited with code 3.",
     });
     expect(outputOf(events)).toContain("installing");
-    expect(
-      git(repo.localPath, "worktree", "list").trim().split("\n"),
-    ).toHaveLength(1);
-    expect(git(repo.localPath, "branch", "--list", "wt-*").trim()).toBe("");
+    expect(worktreeCount(repo)).toBe(2);
+    expect(draft.held).toHaveLength(1);
+    expect(existsSync(draft.held[0]?.worktree ?? "")).toBe(true);
   });
 
-  it("kills the setup command and cleans up when interrupted", async () => {
+  it("reuses the draft's worktree on the next launch", async () => {
+    const repo = makeRepo("test -f again || { touch again; exit 1; }");
+    const draft = makeDraft();
+    await launch(draft, [repo]);
+    const first = draft.held[0]?.worktree;
+
+    const events = await launch(draft, [repo]);
+
+    const plan = events[0];
+    if (plan?._tag !== "plan") throw new Error("no plan");
+    expect(plan.steps[0]?.label).toBe("Reuse the worktree of app");
+    const ready = events.at(-1);
+    if (ready?._tag !== "ready") throw new Error("not ready");
+    expect(ready.prepared.repos).toEqual([{ id: repo.id, worktree: first }]);
+    expect(worktreeCount(repo)).toBe(2);
+    expect(draft.unused).toEqual([]);
+  });
+
+  it("gives up held worktrees the next launch doesn't use", async () => {
+    const repo = makeRepo("exit 1");
+    const draft = makeDraft();
+    await launch(draft, [repo]);
+    const held = [...draft.held];
+
+    const events = await launch(draft, [repo], false);
+
+    expect(events.at(-1)?._tag).toBe("ready");
+    expect(draft.unused).toEqual(held);
+    expect(draft.held).toEqual([]);
+  });
+
+  it("kills the setup command when interrupted, keeping the worktree", async () => {
     const repo = makeRepo("echo started; sleep 30");
+    const draft = makeDraft();
     const started = Date.now();
     await Effect.runPromise(
-      prepareSessionRepos({
-        repos: [repo],
-        repoIds: [repo.id],
-        worktrees: true,
-        worktreesFolder: join(temp(), "worktrees"),
-      }).pipe(
+      prepareSessionRepos(draft.input([repo], true)).pipe(
         Stream.takeUntil((e) => e._tag === "output"),
         Stream.runDrain,
         Effect.provide(NodeServices.layer),
@@ -139,10 +204,8 @@ describe("prepareSessionRepos", () => {
     );
 
     expect(Date.now() - started).toBeLessThan(10_000);
-    expect(
-      git(repo.localPath, "worktree", "list").trim().split("\n"),
-    ).toHaveLength(1);
-    expect(git(repo.localPath, "branch", "--list", "wt-*").trim()).toBe("");
+    expect(draft.held).toHaveLength(1);
+    expect(worktreeCount(repo)).toBe(2);
   });
 
   it("skips the setup command when working in the checkout", async () => {
@@ -160,10 +223,8 @@ describe("prepareSessionRepos", () => {
     const repo = makeRepo("");
     const events = await Effect.runPromise(
       prepareSessionRepos({
-        repos: [],
+        ...makeDraft().input([], true),
         repoIds: [repo.id],
-        worktrees: true,
-        worktreesFolder: temp(),
       }).pipe(Stream.runCollect, Effect.provide(NodeServices.layer)),
     );
     expect(events.at(-1)?._tag).toBe("failed");

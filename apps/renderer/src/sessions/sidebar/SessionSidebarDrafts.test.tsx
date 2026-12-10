@@ -14,6 +14,8 @@ import { sessionsConnectionContext } from "../../server/sessionsConnectionContex
 import { shortcutSchemeAtom } from "../../shortcuts/shortcutSchemeAtom"
 import { sessionsDataContext } from "../data/sessionsDataContext"
 import { DraftsContext } from "../drafts/draftsContext"
+import { idleKickoffs } from "../kickoff/idleKickoffs"
+import { KickoffContext } from "../kickoff/kickoffContext"
 import { SessionSidebar } from "./SessionSidebar"
 import { noTagFilter } from "./tagFilter"
 import { tagFilterAtom } from "./tagFilterAtom"
@@ -83,6 +85,7 @@ const makeDraft = (id: string, overrides: Partial<Draft> = {}): Draft => ({
   userSet: [],
   schedule: null,
   lastLaunchedAt: null,
+  madeWorktrees: [],
   createdAt: "2026-12-05T09:00:00.000Z",
   updatedAt: "2026-12-05T10:00:00.000Z",
   ...overrides,
@@ -183,17 +186,20 @@ describe("SessionSidebar drafts filtering and Needs attention", () => {
                 byId: drafts,
                 save: vi.fn(),
                 remove: vi.fn(),
+                deleted: new Set(),
                 launched: vi.fn(),
               }}
             >
-              <SidebarProvider>
-                <SessionSidebar
-                  selectedId={null}
-                  selectedDraftId={null}
-                  onSelect={vi.fn()}
-                  onSelectDraft={onSelectDraft}
-                />
-              </SidebarProvider>
+              <KickoffContext value={idleKickoffs}>
+                <SidebarProvider>
+                  <SessionSidebar
+                    selectedId={null}
+                    selectedDraftId={null}
+                    onSelect={vi.fn()}
+                    onSelectDraft={onSelectDraft}
+                  />
+                </SidebarProvider>
+              </KickoffContext>
             </DraftsContext.Provider>
           </sessionsDataContext.Provider>
         </sessionsConnectionContext.Provider>

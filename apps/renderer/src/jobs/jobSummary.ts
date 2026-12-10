@@ -2,7 +2,7 @@ import type { Job } from "@mp-lb/simplkode-app"
 
 /** One line on how a job stands, under its title. */
 export function jobSummary(job: Job): string {
-  const cleanup = job.task.type === "clean_up_worktrees"
+  const cleanup = job.task.type !== "delete_archived_chats"
 
   switch (job.state) {
     case "failed":

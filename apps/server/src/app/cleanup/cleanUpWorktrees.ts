@@ -3,7 +3,7 @@ import * as Effect from "effect/Effect";
 import { removeSessionWorktree } from "./removeSessionWorktree.ts";
 
 /**
- * Removes the worktrees among a session's repos, one at a time, and gives
+ * Removes the worktrees among a session's (or draft's) repos, one at a time, and gives
  * the ones that couldn't be removed. Repos in their own checkout are left
  * alone.
  */

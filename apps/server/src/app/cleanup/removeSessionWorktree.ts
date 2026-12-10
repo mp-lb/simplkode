@@ -3,7 +3,7 @@ import * as Effect from "effect/Effect";
 import { removeRepoWorktree } from "../worktrees/removeRepoWorktree.ts";
 
 /**
- * Removes one of an archived session's worktrees, keeping its branch, and
+ * Removes one of an archived session's or deleted draft's worktrees, keeping its branch, and
  * gives what stopped it, if anything. One that's already gone, isn't the
  * app's, or whose repo was deleted is left as it is: there's nothing for
  * the cleanup to do. One with changes stays unless `force`.

@@ -5,6 +5,7 @@ import {
   DraftSchedule,
   limitNotes,
   RepoId,
+  SessionRepo,
   Tag,
   type DraftContent,
 } from "@mp-lb/simplkode-app";
@@ -30,6 +31,7 @@ type Row = {
   readonly userSetJson: string;
   readonly scheduleJson: string | null;
   readonly lastLaunchedAt: string | null;
+  readonly madeWorktreesJson: string;
   readonly createdAt: string;
   readonly updatedAt: string;
 };
@@ -40,6 +42,7 @@ const Tags = Schema.fromJsonString(Schema.Array(Tag));
 const RepoIds = Schema.fromJsonString(Schema.Array(RepoId));
 const UserSet = Schema.fromJsonString(Schema.Array(DraftField));
 const ScheduleJson = Schema.fromJsonString(DraftSchedule);
+const MadeWorktrees = Schema.fromJsonString(Schema.Array(SessionRepo));
 const decodeDraft = Schema.decodeUnknownSync(Draft);
 
 const isEmpty = (content: DraftContent) =>
@@ -56,9 +59,11 @@ const isEmpty = (content: DraftContent) =>
 
 /**
  * The app's drafts, stored in `app_drafts` and kept in memory so `drafts`
- * can follow them. Saving an empty draft deletes it; a scheduled one is
- * never empty. Scheduling a draft counts as launching it, so it first comes
- * due at its schedule's next time; a reply draft can't be scheduled.
+ * can follow them. Saving an empty draft deletes it; a scheduled one, or
+ * one holding worktrees, is never empty. Scheduling a draft counts as
+ * launching it, so it first comes due at its schedule's next time; a reply
+ * draft can't be scheduled. Saving leaves the worktrees a draft holds
+ * alone: only its launches change them.
  */
 export const makeDrafts = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
@@ -69,6 +74,7 @@ export const makeDrafts = Effect.gen(function* () {
       tags_json AS "tagsJson", notes, pinned,
       repo_ids_json AS "repoIdsJson", worktrees, user_set_json AS "userSetJson",
       schedule_json AS "scheduleJson", last_launched_at AS "lastLaunchedAt",
+      made_worktrees_json AS "madeWorktreesJson",
       created_at AS "createdAt", updated_at AS "updatedAt"
     FROM app_drafts
   `;
@@ -100,6 +106,9 @@ export const makeDrafts = Effect.gen(function* () {
                 ? null
                 : Schema.decodeUnknownSync(ScheduleJson)(row.scheduleJson),
             lastLaunchedAt: row.lastLaunchedAt,
+            madeWorktrees: Schema.decodeUnknownSync(MadeWorktrees)(
+              row.madeWorktreesJson,
+            ),
             createdAt: row.createdAt,
             updatedAt: row.updatedAt,
           }),
@@ -109,6 +118,11 @@ export const makeDrafts = Effect.gen(function* () {
       }
     }),
   );
+
+  const find = (id: string) =>
+    Effect.map(SubscriptionRef.get(all), (drafts) =>
+      drafts.find((draft) => draft.id === id),
+    );
 
   const remove = (id: string) =>
     Effect.gen(function* () {
@@ -137,7 +151,8 @@ export const makeDrafts = Effect.gen(function* () {
         INSERT INTO app_drafts (
           id, session_id, title, text, attachments_json, model_json, access,
           tags_json, notes, pinned, repo_ids_json, worktrees, user_set_json,
-          schedule_json, last_launched_at, created_at, updated_at
+          schedule_json, last_launched_at, made_worktrees_json, created_at,
+          updated_at
         ) VALUES (
           ${draft.id},
           ${draft.sessionId},
@@ -154,6 +169,7 @@ export const makeDrafts = Effect.gen(function* () {
           ${Schema.encodeSync(UserSet)(draft.userSet)},
           ${draft.schedule === null ? null : Schema.encodeSync(ScheduleJson)(draft.schedule)},
           ${draft.lastLaunchedAt},
+          ${Schema.encodeSync(MadeWorktrees)(draft.madeWorktrees)},
           ${draft.createdAt},
           ${draft.updatedAt}
         )
@@ -172,6 +188,7 @@ export const makeDrafts = Effect.gen(function* () {
           user_set_json = excluded.user_set_json,
           schedule_json = excluded.schedule_json,
           last_launched_at = excluded.last_launched_at,
+          made_worktrees_json = excluded.made_worktrees_json,
           updated_at = excluded.updated_at
       `;
       yield* SubscriptionRef.update(all, (drafts) => [
@@ -180,42 +197,85 @@ export const makeDrafts = Effect.gen(function* () {
       ]);
     }).pipe(Effect.orDie);
 
-  const find = (id: string) =>
-    Effect.map(SubscriptionRef.get(all), (drafts) =>
-      drafts.find((draft) => draft.id === id),
-    );
-
   const save = (id: string, given: DraftContent) =>
     Effect.gen(function* () {
       const limited = { ...given, notes: limitNotes(given.notes) };
       const content: DraftContent =
         limited.sessionId === null ? limited : { ...limited, schedule: null };
-      if (isEmpty(content)) return yield* remove(id);
-      const now = new Date().toISOString();
       const current = yield* find(id);
+      const madeWorktrees = current?.madeWorktrees ?? [];
+      if (isEmpty(content) && madeWorktrees.length === 0)
+        return yield* remove(id);
+      const now = new Date().toISOString();
       yield* write({
         id,
         ...content,
         lastLaunchedAt:
           content.schedule === null ? null : (current?.lastLaunchedAt ?? now),
+        madeWorktrees,
         createdAt: current?.createdAt ?? now,
         updatedAt: now,
       });
     });
 
+  /**
+   * Records that a draft started its chat, which took over its worktrees:
+   * a one-off draft is used up, and a scheduled one waits for its next
+   * time, holding none.
+   */
   const markLaunched = (id: string) =>
     Effect.gen(function* () {
       const current = yield* find(id);
-      if (current?.schedule == null) return;
-      yield* write({ ...current, lastLaunchedAt: new Date().toISOString() });
+      if (!current) return;
+      if (current.schedule === null) return yield* remove(id);
+      yield* write({
+        ...current,
+        lastLaunchedAt: new Date().toISOString(),
+        madeWorktrees: [],
+      });
+    });
+
+  /**
+   * Has a draft hold a worktree its launch just made, in place of any it
+   * held of that repo. False if the draft is gone, so it can't.
+   */
+  const holdWorktree = (id: string, made: SessionRepo) =>
+    Effect.gen(function* () {
+      const current = yield* find(id);
+      if (!current) return false;
+      yield* write({
+        ...current,
+        madeWorktrees: [
+          ...current.madeWorktrees.filter((held) => held.id !== made.id),
+          made,
+        ],
+      });
+      return true;
+    });
+
+  /** Stops a draft holding these worktrees (by path), as when they're cleaned up. */
+  const releaseWorktrees = (id: string, paths: ReadonlyArray<string>) =>
+    Effect.gen(function* () {
+      const current = yield* find(id);
+      if (!current) return;
+      const gone = new Set(paths);
+      yield* write({
+        ...current,
+        madeWorktrees: current.madeWorktrees.filter(
+          (held) => held.worktree === null || !gone.has(held.worktree),
+        ),
+      });
     });
 
   return {
     changes: SubscriptionRef.changes(all),
+    find,
     save,
     remove,
     removeReplies,
     markLaunched,
+    holdWorktree,
+    releaseWorktrees,
   };
 });
 

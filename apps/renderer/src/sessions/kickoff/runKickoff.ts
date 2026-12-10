@@ -44,6 +44,7 @@ const started =
 /** Follows the server's setup, folding its events into the job; null unless it ends ready. */
 async function prepare(
   connection: SessionsConnection,
+  draftId: string,
   input: KickoffInput,
   update: Update,
   onCancel: (cancel: () => void) => void
@@ -52,6 +53,7 @@ async function prepare(
 
   const setup = followStream(
     connection.app.prepareSessionRepos({
+      draftId,
       repoIds: input.repos.repoIds,
       worktrees: input.repos.worktrees,
     }),
@@ -61,7 +63,7 @@ async function prepare(
     }
   )
 
-  // Cancelling the call stops the server's setup, which cleans up after itself.
+  // Cancelling the call stops the server's setup; the draft keeps what it made.
   onCancel(setup.cancel)
 
   const outcome = await setup.done
@@ -82,16 +84,17 @@ async function prepare(
  * Kicks off a draft: the server gets its repos ready (worktrees and setup
  * commands), reporting each step, and only then does the session start,
  * working in the repos' folders, with instructions saying where they are,
- * and get the draft's labels.
+ * and get the draft's labels. The draft holds the worktrees until then.
  * Gives the new session, or null if a step failed or it was cancelled.
  */
 export async function runKickoff(
   connection: SessionsConnection,
+  draftId: string,
   input: KickoffInput,
   update: Update,
   onCancel: (cancel: () => void) => void
 ): Promise<SessionId | null> {
-  const prepared = await prepare(connection, input, update, onCancel)
+  const prepared = await prepare(connection, draftId, input, update, onCancel)
 
   if (!prepared) return null
 

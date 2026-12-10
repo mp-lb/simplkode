@@ -149,15 +149,22 @@ export const AppRpcs = RpcGroup.make(
     payload: { id: SessionId, repos: Schema.Array(SessionRepo) },
   }),
   /**
-   * Gets repos ready for a new session, reporting each step as it goes:
-   * with `worktrees`, makes a worktree of each (all on one new branch name)
-   * and runs the repo's setup command in it; otherwise uses their checkouts.
-   * Ends with the session's repos and instructions for the agent saying
-   * where they are, to pass to `start`. If a step fails, or the call is
-   * interrupted, the worktrees it made are removed.
+   * Gets repos ready for the session draft `draftId` starts, reporting
+   * each step as it goes: with `worktrees`, gives each repo a worktree
+   * (all on one branch name) and runs the repo's setup command in it;
+   * otherwise uses their checkouts. Ends with the session's repos and
+   * instructions for the agent saying where they are, to pass to `start`.
+   * The draft holds the worktrees as they're made, so a launch that fails
+   * or is interrupted leaves them with it: launching it again reuses them,
+   * and deleting it cleans them up. Ones it holds that this launch doesn't
+   * use are cleaned up.
    */
   Rpc.make("prepareSessionRepos", {
-    payload: { repoIds: Schema.Array(RepoId), worktrees: Schema.Boolean },
+    payload: {
+      draftId: Schema.NonEmptyString,
+      repoIds: Schema.Array(RepoId),
+      worktrees: Schema.Boolean,
+    },
     success: SetupEvent,
     stream: true,
   }),
@@ -195,13 +202,17 @@ export const AppRpcs = RpcGroup.make(
     payload: { id: Schema.NonEmptyString, content: DraftContent },
   }),
   /**
-   * Records that a scheduled draft was just launched, so it waits for its
-   * next time. Does nothing to a one-off draft, which is deleted instead.
+   * Records that a draft just started its chat, which takes over the
+   * worktrees it held. A one-off draft is used up and deleted; a scheduled
+   * one waits for its next time.
    */
   Rpc.make("markDraftLaunched", {
     payload: { id: Schema.NonEmptyString },
   }),
-  /** Deletes a draft, as once it's sent. */
+  /**
+   * Deletes a draft. Worktrees it held go to a job cleaning them up, as
+   * an archived chat's do (see `jobs`).
+   */
   Rpc.make("deleteDraft", {
     payload: { id: Schema.NonEmptyString },
   }),

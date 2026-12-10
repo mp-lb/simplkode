@@ -10,7 +10,8 @@
     }
   },
   "scripts": {
-    "typecheck": "effect-tsgo tsrs --noEmit -p tsconfig.json"
+    "typecheck": "effect-tsgo tsrs --noEmit -p tsconfig.json",
+    "test": "vitest run"
   },
   "dependencies": {
     "@mp-lb/simplkode-sessions": "workspace:*",

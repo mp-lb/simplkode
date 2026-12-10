@@ -14,7 +14,7 @@ export const SetupEvent = Schema.Union([
   /** Some of a running command's output (stdout and stderr, interleaved). */
   Schema.TaggedStruct("output", { step: Schema.String, text: Schema.String }),
   Schema.TaggedStruct("done", { step: Schema.String }),
-  /** A step failed, so nothing more runs and what was made is cleaned up. */
+  /** A step failed, so nothing more runs; the draft keeps what was made. */
   Schema.TaggedStruct("failed", {
     step: Schema.String,
     message: Schema.String,

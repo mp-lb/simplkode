@@ -15,6 +15,7 @@ import { useSessionLabels } from "../data/useSessionLabels"
 import { useSessionList } from "../data/useSessionList"
 import { callSessions } from "../../server/callSessions"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
+import { useDeleteDraft } from "../drafts/useDeleteDraft"
 import { useDrafts } from "../drafts/useDrafts"
 import { useDuplicateChat } from "../drafts/useDuplicateChat"
 import { tagEditorAtom } from "../tags/tagEditorAtom"
@@ -118,7 +119,8 @@ export function SessionSidebar({
   const labels = useSessionLabels()
   // Each row's repos; repos deleted since are left out.
   const reposById = new Map(useRepos().map((repo) => [repo.id, repo]))
-  const { byId: draftsById, remove: removeDraft } = useDrafts()
+  const { byId: draftsById } = useDrafts()
+  const removeDraft = useDeleteDraft()
 
   const now = useNow((now) => {
     const wakes = [
@@ -174,8 +176,8 @@ export function SessionSidebar({
   const jobs = useJobs().filter(isActiveJob)
   const setJobCenterOpen = useSetAtom(jobCenterOpenAtom)
 
-  // A worktree cleanup opens its chat (read-only, showing the job); other
-  // jobs have no chat, so they open the job center.
+  // An archived chat's worktree cleanup opens its chat (read-only, showing
+  // the job); other jobs have no chat, so they open the job center.
   const openJob = (job: Job) => {
     if (job.task.type === "clean_up_worktrees") onSelect(job.task.sessionId)
     else setJobCenterOpen(true)

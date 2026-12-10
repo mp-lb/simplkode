@@ -9,6 +9,7 @@ import * as Schema from "effect/Schema";
 import { DraftField } from "./DraftField.ts";
 import { DraftSchedule } from "./DraftSchedule.ts";
 import { RepoId } from "./RepoId.ts";
+import { SessionRepo } from "./SessionRepo.ts";
 import { NOTES_MAX_LENGTH } from "./SessionLabels.ts";
 import { Tag } from "./Tag.ts";
 import { UtcTimestamp } from "./UtcTimestamp.ts";
@@ -76,6 +77,14 @@ export const Draft = Schema.Struct({
    * has come. Null for a one-off.
    */
   lastLaunchedAt: Schema.NullOr(UtcTimestamp),
+  /**
+   * The worktrees its launches made, each with its repo, which it holds
+   * until a chat takes them over (once launched) or it's deleted (when
+   * they're cleaned up, as an archived chat's are). The server keeps
+   * them: saving a draft leaves them alone, and a draft holding any is
+   * never empty.
+   */
+  madeWorktrees: Schema.Array(SessionRepo),
   createdAt: UtcTimestamp,
   updatedAt: UtcTimestamp,
 });

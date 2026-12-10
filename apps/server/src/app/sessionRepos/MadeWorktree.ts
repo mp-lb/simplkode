@@ -1,6 +1,6 @@
 import type { Repo } from "@mp-lb/simplkode-app";
 
-/** A worktree a setup made, so it can be removed if the setup doesn't finish. */
+/** A worktree a launch made, or reused from an earlier launch of its draft. */
 export type MadeWorktree = {
   readonly repo: Repo;
   readonly path: string;

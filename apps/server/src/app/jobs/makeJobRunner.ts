@@ -105,9 +105,9 @@ export const makeJobRunner = (deps: {
           yield* run({
             ...job,
             task:
-              job.task.type === "clean_up_worktrees"
-                ? { ...job.task, force }
-                : job.task,
+              job.task.type === "delete_archived_chats"
+                ? job.task
+                : { ...job.task, force },
           });
         }),
     };

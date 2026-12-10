@@ -6,7 +6,12 @@ export type Drafts = {
   readonly byId: ReadonlyMap<string, Draft> | null
   readonly save: (id: string, content: DraftContent) => void
   readonly remove: (id: string) => void
-  /** Records that a scheduled draft was launched, so it waits for its next time. */
+  /** New-chat drafts deleted while the window has been open. */
+  readonly deleted: ReadonlySet<string>
+  /**
+   * Records that a draft started its chat, which takes over its worktrees:
+   * a one-off is used up, and a scheduled one waits for its next time.
+   */
   readonly launched: (id: string) => void
 }
 
@@ -14,5 +19,6 @@ export const DraftsContext = createContext<Drafts>({
   byId: null,
   save: () => {},
   remove: () => {},
+  deleted: new Set(),
   launched: () => {},
 })

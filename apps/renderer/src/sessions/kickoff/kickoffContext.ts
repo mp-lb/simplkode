@@ -11,7 +11,7 @@ export type Kickoffs = {
   /** Forgets that history. */
   readonly clearFinished: () => void
   readonly kickOff: (draftId: string, input: KickoffInput) => void
-  /** Stops a running kick-off (cleaning up what it made) and goes back to editing. */
+  /** Stops a running kick-off and goes back to editing; the draft keeps what it made. */
   readonly cancel: (draftId: string) => void
   /** Forgets a kick-off that failed or started, as on going back to editing. */
   readonly dismiss: (draftId: string) => void

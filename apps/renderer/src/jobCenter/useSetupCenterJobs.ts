@@ -1,5 +1,6 @@
 import { useAtomValue } from "jotai"
 import { openChatAtom } from "../palette/openChatAtom"
+import { useDeleteDraft } from "../sessions/drafts/useDeleteDraft"
 import type { SetupJob } from "../sessions/kickoff/SetupJob"
 import { useKickoffs } from "../sessions/kickoff/useKickoffs"
 import type { CenterJob } from "./CenterJob"
@@ -10,13 +11,16 @@ const runningStep = (job: SetupJob) =>
 /**
  * New chats' setups (worktrees and setup commands), as the job center
  * shows them: running and failed ones from the drafts, and the ones that
- * started their chat from the history.
+ * started their chat from the history. A failed one can be tried again,
+ * its draft deleted (cleaning up its worktrees) or dismissed, unlocking
+ * the draft.
  */
 export function useSetupCenterJobs(): {
   readonly jobs: ReadonlyArray<CenterJob>
   readonly clearEnded: () => void
 } {
   const kickoffs = useKickoffs()
+  const deleteDraft = useDeleteDraft()
   const open = useAtomValue(openChatAtom)
 
   const current = [...kickoffs.jobs].flatMap(
@@ -37,7 +41,22 @@ export function useSetupCenterJobs(): {
               actions:
                 job.phase === "running"
                   ? [{ label: "Cancel", run: () => kickoffs.cancel(draftId) }]
-                  : [],
+                  : [
+                      {
+                        label: "Try again",
+                        run: () => kickoffs.kickOff(draftId, job.input),
+                      },
+                      {
+                        label: "Delete draft",
+                        destructive: true,
+                        run: () => deleteDraft(draftId),
+                      },
+                      // Back to editing: the draft keeps its worktrees.
+                      {
+                        label: "Dismiss",
+                        run: () => kickoffs.dismiss(draftId),
+                      },
+                    ],
             },
           ]
   )

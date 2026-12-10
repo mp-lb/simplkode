@@ -10,6 +10,7 @@ import type { JobRunner } from "./jobs/makeJobRunner.ts";
 import type { JobsStore } from "./jobs/makeJobs.ts";
 import { watchMachineStats } from "./stats/watchMachineStats.ts";
 import type { ServerConfig } from "../config.ts";
+import { deleteDraft } from "./drafts/deleteDraft.ts";
 import type { DraftsStore } from "./makeDrafts.ts";
 import type { AppSettingsStore } from "./makeAppSettings.ts";
 import { integrationHandlers } from "./integrations/integrationHandlers.ts";
@@ -28,7 +29,7 @@ import { worktreeHandlers } from "./worktrees/worktreeHandlers.ts";
 import { zapperHandlers } from "./zapper/zapperHandlers.ts";
 import { organizeDraft } from "./organizer/organizeDraft.ts";
 import type { OrganizerSessions } from "./organizer/OrganizerSessions.ts";
-import { prepareSessionRepos } from "./sessionRepos/prepareSessionRepos.ts";
+import { prepareDraftRepos } from "./sessionRepos/prepareDraftRepos.ts";
 import { isQuickChatModel } from "./quickChats/isQuickChatModel.ts";
 import { withoutQuickChatRepos } from "./quickChats/withoutQuickChatRepos.ts";
 import type { SessionImportsStore } from "./makeSessionImports.ts";
@@ -45,7 +46,7 @@ export const appHandlers = (deps: {
   readonly pinnedTags: PinnedTagsStore;
   /** Stops a session's agent if it's busy, before it's archived. */
   readonly stopBusySession: (id: SessionId) => Effect.Effect<void>;
-  /** Removes archived sessions' worktrees. */
+  /** Removes archived sessions' and deleted drafts' worktrees. */
   readonly cleanup: WorktreeCleanup;
   /** The background jobs under way or stuck, and what runs them. */
   readonly jobs: JobsStore;
@@ -103,21 +104,8 @@ export const appHandlers = (deps: {
           session !== undefined && isQuickChatModel(session.model, providers);
         yield* deps.labels.setRepos(id, quickChat ? [] : repos);
       }),
-    prepareSessionRepos: ({ repoIds, worktrees }) =>
-      Stream.unwrap(
-        Effect.gen(function* () {
-          const repos = yield* deps.resolvedRepos.refresh(repoIds);
-          const { worktreesFolder, integrations } = yield* deps.settings.get;
-          return prepareSessionRepos({
-            repos,
-            repoIds,
-            // Worktrees are Git's: with the integration off, a hidden choice
-            // (say, the organizer's) never makes one.
-            worktrees: worktrees && integrations.git,
-            worktreesFolder,
-          });
-        }),
-      ).pipe(
+    prepareSessionRepos: (input) =>
+      prepareDraftRepos(deps, input).pipe(
         Stream.provideService(
           ChildProcessSpawner.ChildProcessSpawner,
           deps.spawner,
@@ -150,7 +138,7 @@ export const appHandlers = (deps: {
         deps.drafts.save(id, withoutQuickChatRepos(content, providers)),
       ),
     markDraftLaunched: ({ id }) => deps.drafts.markLaunched(id),
-    deleteDraft: ({ id }) => deps.drafts.remove(id),
+    deleteDraft: ({ id }) => deleteDraft(deps, id),
     settings: () => deps.settings.changes,
     saveSettings: ({ settings }) => deps.settings.save(settings),
     ...worktreeHandlers(deps),

@@ -1,4 +1,4 @@
-import type { Draft } from "@mp-lb/simplkode-app"
+import { draftTitle, type Draft } from "@mp-lb/simplkode-app"
 import { Pencil, Trash2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {
@@ -6,7 +6,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import { draftTitle } from "../drafts/draftTitle"
 import { useDrafts } from "../drafts/useDrafts"
 import type { RowRepo } from "./RowRepo"
 import { AlertDot } from "./AlertDot"

@@ -18,8 +18,8 @@ const without = <V,>(map: ReadonlyMap<string, V>, key: string) => {
  * its session still starts) while the user looks at other chats, and the
  * toolbar's job center can follow them. It keeps the ones that started
  * their session as history, for as long as the window is open. Needs the
- * `DraftsProvider` above it: a draft is deleted once its session starts,
- * unless it's scheduled, when it's kept for its next time.
+ * `DraftsProvider` above it: once its session starts, a draft is marked
+ * launched, so its chat takes over its worktrees.
  */
 export function KickoffProvider({ children }: { children: ReactNode }) {
   const connection = useSessionsConnection()
@@ -58,7 +58,7 @@ export function KickoffProvider({ children }: { children: ReactNode }) {
           return job ? new Map(current).set(draftId, change(job)) : current
         })
 
-      void runKickoff(connection, input, update, (cancel) =>
+      void runKickoff(connection, draftId, input, update, (cancel) =>
         cancels.current.set(draftId, cancel)
       ).then((session) => {
         cancels.current.delete(draftId)
@@ -75,8 +75,7 @@ export function KickoffProvider({ children }: { children: ReactNode }) {
           },
         ])
 
-        if (drafts.byId?.get(draftId)?.schedule) drafts.launched(draftId)
-        else drafts.remove(draftId)
+        drafts.launched(draftId)
         if (!watchers.current.get(draftId)) dismiss(draftId)
       })
     },

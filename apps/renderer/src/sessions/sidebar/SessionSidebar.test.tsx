@@ -11,6 +11,8 @@ import type { SessionsConnection } from "../../server/SessionsConnection"
 import { sessionsConnectionContext } from "../../server/sessionsConnectionContext"
 import { shortcutSchemeAtom } from "../../shortcuts/shortcutSchemeAtom"
 import { sessionsDataContext } from "../data/sessionsDataContext"
+import { idleKickoffs } from "../kickoff/idleKickoffs"
+import { KickoffContext } from "../kickoff/kickoffContext"
 import { moveSessionAtom } from "./moveSessionAtom"
 import { SessionSidebar } from "./SessionSidebar"
 import { noTagFilter } from "./tagFilter"
@@ -122,14 +124,16 @@ function Harness({
       <sessionsDataContext.Provider
         value={{ sessions: initialSessions, labels, repos: [] }}
       >
-        <SidebarProvider>
-          <SessionSidebar
-            selectedId={selectedId}
-            selectedDraftId={null}
-            onSelect={selectSession}
-            onSelectDraft={vi.fn()}
-          />
-        </SidebarProvider>
+        <KickoffContext value={idleKickoffs}>
+          <SidebarProvider>
+            <SessionSidebar
+              selectedId={selectedId}
+              selectedDraftId={null}
+              onSelect={selectSession}
+              onSelectDraft={vi.fn()}
+            />
+          </SidebarProvider>
+        </KickoffContext>
       </sessionsDataContext.Provider>
     </sessionsConnectionContext.Provider>
   )

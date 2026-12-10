@@ -21,6 +21,7 @@ import { useProviders } from "./data/useProviders"
 import { DraftHeader } from "./drafts/DraftHeader"
 import { draftIds } from "./drafts/draftIds"
 import { startsDraft } from "./drafts/startsDraft"
+import { useDeleteDraft } from "./drafts/useDeleteDraft"
 import { useDrafts } from "./drafts/useDrafts"
 import { useSaveDraft } from "./drafts/useSaveDraft"
 import { DraftFootnotes } from "./draftSetup/DraftFootnotes"
@@ -101,6 +102,7 @@ export function DraftComposer({
   const tagFilter = useAtomValue(tagFilterAtom)
   const drafts = useDrafts()
   const kickoffs = useKickoffs()
+  const removeDraft = useDeleteDraft()
   const { schedule: queueSave, flush } = useSaveDraft()
   const options = toModelOptions(providers ?? [])
   const [lastModel, setLastModel] = useAtom(lastModelAtom)
@@ -295,13 +297,14 @@ export function DraftComposer({
   }, [quickChatRequested, providers])
 
   // An empty form isn't a draft: there's nothing to delete until it is.
-  const deleteDraft = draftId
-    ? () => {
-        if (job) kickoffs.cancel(draftId)
-        drafts.remove(draftId)
-        onCleared()
-      }
-    : undefined
+  const deleteDraft = draftId ? () => removeDraft(draftId) : undefined
+
+  // Deleted, here or anywhere else (say, the job center), it gives way to
+  // an empty new chat.
+  const deleted = draftId !== null && drafts.deleted.has(draftId)
+  useEffect(() => {
+    if (deleted) onCleared()
+  }, [deleted, onCleared])
 
   // Once its session has started, it opens.
   useEffect(() => {
