@@ -7,6 +7,7 @@ import {
   ThreadId,
 } from "@mp-lb/simplkode-contracts";
 import * as NodeSqliteClient from "@mp-lb/simplkode-shared/nodeSqliteClient";
+import { McpServer } from "effect/ai";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -177,5 +178,40 @@ describe("notes MCP tools", () => {
         }
       }),
     ),
+  );
+
+  it.effect("registers both tools on McpServer with object-root inputs", () =>
+    Effect.gen(function* () {
+      yield* runMigrations();
+      const storesLayer = AppStores.layer.pipe(Layer.provide(mockServerConfig));
+      const testAuth = McpServer.middleware<{
+        provides: McpInvocationContext.McpInvocationContext;
+      }>()((effect) =>
+        Effect.provideService(
+          effect,
+          McpInvocationContext.McpInvocationContext,
+          defaultScope,
+        ),
+      );
+      const registration = Layer.effectDiscard(
+        McpServer.registerToolkit(NotesToolkit),
+      ).pipe(
+        Layer.provide(testAuth.layer),
+        Layer.provide(McpServer.McpServer.layer),
+        Layer.provide(notesHandlers),
+        Layer.provide(storesLayer),
+      );
+      const server = yield* McpServer.McpServer.pipe(
+        Effect.provide(Layer.merge(McpServer.McpServer.layer, registration)),
+      );
+
+      for (const name of ["read_notes", "write_notes"]) {
+        const entry = server.tools.find(
+          (candidate) => candidate.tool.name === name,
+        );
+        assert.isDefined(entry);
+        assert.strictEqual(entry.tool.inputSchema.type, "object");
+      }
+    }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );
 });

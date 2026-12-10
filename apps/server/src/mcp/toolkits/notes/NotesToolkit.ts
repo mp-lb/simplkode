@@ -1,7 +1,6 @@
 import { NOTES_MAX_LENGTH } from "@mp-lb/simplkode-app";
 import { OrchestratorMcpFailure } from "@mp-lb/simplkode-contracts";
 import { Tool, Toolkit } from "effect/ai";
-import * as Schema from "effect/Schema";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import { NotesResult } from "./NotesResult.ts";
 import { WriteNotesInput } from "./WriteNotesInput.ts";
@@ -11,7 +10,7 @@ const dependencies = [McpInvocationContext.McpInvocationContext];
 const ReadNotesTool = Tool.make("read_notes", {
   description:
     "Read this chat's notes: the user's short private notes shown under the chat's header in simplkode.",
-  parameters: Schema.Struct({}),
+  parameters: Tool.EmptyParams,
   success: NotesResult,
   failure: OrchestratorMcpFailure,
   failureMode: "return",
