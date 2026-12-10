@@ -1,4 +1,5 @@
 import type { SessionId } from "@mp-lb/simplkode-sessions"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { cn } from "@/lib/utils"
 import { DraftComposer } from "./DraftComposer"
 import { useDrafts } from "./drafts/useDrafts"
@@ -8,6 +9,8 @@ import { useKickoffs } from "./kickoff/useKickoffs"
  * A new chat, or a draft of one: nothing runs until it's kicked off, and
  * its session starts only once its setup is done. It sits in the middle of
  * the page; once kicked off it moves up, making room for the kick-off below.
+ * When the composer and kick-off are taller than the window, the page
+ * scrolls.
  */
 export function NewSessionView({
   draftId,
@@ -25,28 +28,32 @@ export function NewSessionView({
   const kickedOff = draftId !== null && jobs.has(draftId)
 
   return (
-    <div className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col gap-4 overflow-y-auto p-6">
-      {/* Above and below, equal space centres it; kicked off, the space above goes. */}
-      <div
-        aria-hidden
-        className={cn(
-          "shrink-0 transition-[flex-grow] duration-500 ease-out",
-          kickedOff ? "grow-0" : "grow"
-        )}
-      />
-      {/* A saved draft opens once the drafts have loaded; the composer has
-          the heading. */}
-      {draftId && byId === null ? (
-        <h1 className="text-lg font-medium">New session</h1>
-      ) : (
-        <DraftComposer
-          draftId={draftId}
-          onDraftCreated={onDraftCreated}
-          onStarted={onStarted}
-          onCleared={onCleared}
+    <ScrollArea className="min-h-0 flex-1">
+      {/* At least as tall as the page, so the spacers can centre; never
+          shorter than its content, so the page scrolls instead. */}
+      <div className="mx-auto flex min-h-full w-full max-w-2xl flex-col gap-4 p-6">
+        {/* Above and below, equal space centres it; kicked off, the space above goes. */}
+        <div
+          aria-hidden
+          className={cn(
+            "shrink-0 transition-[flex-grow] duration-500 ease-out",
+            kickedOff ? "grow-0" : "grow"
+          )}
         />
-      )}
-      <div aria-hidden className="shrink-0 grow" />
-    </div>
+        {/* A saved draft opens once the drafts have loaded; the composer has
+            the heading. */}
+        {draftId && byId === null ? (
+          <h1 className="text-lg font-medium">New session</h1>
+        ) : (
+          <DraftComposer
+            draftId={draftId}
+            onDraftCreated={onDraftCreated}
+            onStarted={onStarted}
+            onCleared={onCleared}
+          />
+        )}
+        <div aria-hidden className="shrink-0 grow" />
+      </div>
+    </ScrollArea>
   )
 }
