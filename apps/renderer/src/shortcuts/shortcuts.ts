@@ -36,14 +36,14 @@ export const shortcuts = {
   newChat: {
     description: "New chat",
     area: "app",
-    bindings: { pro: { keys: "mod+n" }, simple: { keys: "mod+n" } },
+    bindings: { pro: { keys: "mod+n" }, chill: { keys: "mod+n" } },
   },
   newQuickChat: {
     description: "New quick chat",
     area: "app",
     bindings: {
       pro: { keys: "mod+shift+n" },
-      simple: { keys: "mod+shift+n" },
+      chill: { keys: "mod+shift+n" },
     },
   },
   commandPalette: {
@@ -52,25 +52,25 @@ export const shortcuts = {
     // ⌘P as in VS Code and Cursor; ⌘F for "find".
     bindings: {
       pro: { keys: "mod+p,mod+f" },
-      simple: { keys: "mod+p,mod+f" },
+      chill: { keys: "mod+p,mod+f" },
     },
     inPalette: false,
   },
   showShortcuts: {
     description: "Show keyboard shortcuts",
     area: "app",
-    bindings: { pro: { keys: "mod+slash" }, simple: { keys: "mod+slash" } },
+    bindings: { pro: { keys: "mod+slash" }, chill: { keys: "mod+slash" } },
   },
   // In a text field, only until the user types there (useUndoShortcuts).
   undo: {
     description: "Undo",
     area: "app",
-    bindings: { pro: { keys: "mod+z" }, simple: { keys: "mod+z" } },
+    bindings: { pro: { keys: "mod+z" }, chill: { keys: "mod+z" } },
   },
   redo: {
     description: "Redo",
     area: "app",
-    bindings: { pro: { keys: "mod+shift+z" }, simple: { keys: "mod+shift+z" } },
+    bindings: { pro: { keys: "mod+shift+z" }, chill: { keys: "mod+shift+z" } },
   },
   openRepos: {
     description: "Open repos",
@@ -85,12 +85,12 @@ export const shortcuts = {
   openSettings: {
     description: "Open settings",
     area: "app",
-    bindings: { pro: { keys: "mod+comma" }, simple: { keys: "mod+comma" } },
+    bindings: { pro: { keys: "mod+comma" }, chill: { keys: "mod+comma" } },
   },
   toggleSidebar: {
     description: "Show or hide the sidebar",
     area: "app",
-    bindings: { pro: { keys: "mod+b" }, simple: { keys: "mod+b" } },
+    bindings: { pro: { keys: "mod+b" }, chill: { keys: "mod+b" } },
   },
   openGit: {
     description: "Open git for the chat's repos, or all repos",
@@ -103,7 +103,7 @@ export const shortcuts = {
     description: "Stop the agent",
     area: "chats",
     // ⌘. is the classic macOS "cancel"; Esc is too easy to hit closing menus.
-    bindings: { pro: { keys: "mod+period" }, simple: { keys: "mod+period" } },
+    bindings: { pro: { keys: "mod+period" }, chill: { keys: "mod+period" } },
   },
   // ⌥↑ and ⌥↓ as in Slack and Discord, for those who don't know Vim.
   nextChat: {
@@ -111,7 +111,7 @@ export const shortcuts = {
     area: "chats",
     bindings: {
       pro: { keys: "mod+j,alt+down" },
-      simple: { keys: "alt+down" },
+      chill: { keys: "alt+down" },
     },
   },
   previousChat: {
@@ -119,7 +119,7 @@ export const shortcuts = {
     area: "chats",
     bindings: {
       pro: { keys: "mod+k,alt+up" },
-      simple: { keys: "alt+up" },
+      chill: { keys: "alt+up" },
     },
   },
   firstChat: {
@@ -135,7 +135,7 @@ export const shortcuts = {
   nextAttention: {
     description: "Next chat needing attention",
     area: "chats",
-    bindings: { pro: { keys: "mod+y" }, simple: { keys: "mod+y" } },
+    bindings: { pro: { keys: "mod+y" }, chill: { keys: "mod+y" } },
   },
   nextSection: {
     description: "Next section",
@@ -156,7 +156,7 @@ export const shortcuts = {
   archiveChat: {
     description: "Archive or unarchive the chat, or delete the draft",
     area: "chats",
-    bindings: { pro: { keys: "mod+e" }, simple: { keys: "mod+e" } },
+    bindings: { pro: { keys: "mod+e" }, chill: { keys: "mod+e" } },
   },
   pinChat: {
     description: "Pin or unpin the chat",
@@ -176,7 +176,7 @@ export const shortcuts = {
     // Archive for now, beside ⌘E. Not ⌘S, which people press out of habit.
     bindings: {
       pro: { keys: "mod+shift+e" },
-      simple: { keys: "mod+shift+e" },
+      chill: { keys: "mod+shift+e" },
     },
   },
   filterByTag: {

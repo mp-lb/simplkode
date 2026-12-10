@@ -7,6 +7,8 @@ import { RemoteControlStep } from "./remote/RemoteControlStep"
 import { RemoteControlSummary } from "./remote/RemoteControlSummary"
 import { ReposFolderStep } from "./reposFolder/ReposFolderStep"
 import { ReposFolderSummary } from "./reposFolder/ReposFolderSummary"
+import { ShortcutsStep } from "./shortcuts/ShortcutsStep"
+import { ShortcutsSummary } from "./shortcuts/ShortcutsSummary"
 
 /**
  * Onboarding's blocks, in order. Each saves as it goes, so leaving early
@@ -36,6 +38,14 @@ export const onboardingSteps: ReadonlyArray<OnboardingStep> = [
       "Added repos can be handed to an agent when you start one, so it knows where to work.",
     Content: AddReposStep,
     Summary: AddReposSummary,
+  },
+  {
+    id: "shortcuts",
+    title: "Pick your keyboard shortcuts",
+    description:
+      "simplkode has a lot of shortcuts, and they make you much quicker. Pro has a key for almost everything; Chill keeps to a few that are easy to remember. Press ⌘/ or Ctrl+/ any time to see them, and switch in Settings.",
+    Content: ShortcutsStep,
+    Summary: ShortcutsSummary,
   },
   {
     id: "remote_control",

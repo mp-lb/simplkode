@@ -5,10 +5,10 @@ export const shortcutSchemes = {
     description:
       "Drive everything from the keyboard, Vim style: J and K move between chats, and there are keys to archive, pin, tag and filter.",
   },
-  simple: {
-    label: "Simple",
+  chill: {
+    label: "Chill",
     description:
-      "The essentials: a new chat, search, jumping between chats, archive, snooze and stop. Everything else is a click away.",
+      "A few keys that are easy to remember: a new chat, search, moving between chats, archive, snooze and stop. Everything else is a click away.",
   },
 } as const
 

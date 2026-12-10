@@ -9,16 +9,16 @@ describe("shortcutBinding", () => {
     for (const id of ids) expect(shortcutBinding(id, "pro")).not.toBeNull()
   })
 
-  it("leaves shortcuts out of the simple scheme", () => {
-    expect(shortcutBinding("newChat", "simple")?.keys).toBe("mod+n")
-    expect(shortcutBinding("pinChat", "simple")).toBeNull()
+  it("leaves shortcuts out of the chill scheme", () => {
+    expect(shortcutBinding("newChat", "chill")?.keys).toBe("mod+n")
+    expect(shortcutBinding("pinChat", "chill")).toBeNull()
   })
 
-  it("gives simple only keys pro has too, so moving up keeps them", () => {
+  it("gives chill only keys pro has too, so moving up keeps them", () => {
     for (const id of ids) {
-      const simple = shortcutBinding(id, "simple")?.keys.split(",") ?? []
+      const chill = shortcutBinding(id, "chill")?.keys.split(",") ?? []
       const pro = shortcutBinding(id, "pro")?.keys.split(",") ?? []
-      for (const keys of simple) expect(pro).toContain(keys)
+      for (const keys of chill) expect(pro).toContain(keys)
     }
   })
 

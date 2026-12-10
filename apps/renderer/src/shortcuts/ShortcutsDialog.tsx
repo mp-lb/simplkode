@@ -7,10 +7,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { openDialogAtom } from "../toolbar/openDialogAtom"
-import { shortcutBinding } from "./shortcutBinding"
-import { ShortcutKeys } from "./ShortcutKeys"
-import { shortcutAreas } from "./shortcutAreas"
-import { type ShortcutId, shortcuts } from "./shortcuts"
+import { ShortcutList } from "./ShortcutList"
 import { shortcutSchemeAtom } from "./shortcutSchemeAtom"
 import { shortcutSchemes } from "./shortcutSchemes"
 
@@ -18,11 +15,6 @@ import { shortcutSchemes } from "./shortcutSchemes"
 export function ShortcutsDialog() {
   const [open, setOpen] = useAtom(openDialogAtom)
   const scheme = useAtomValue(shortcutSchemeAtom)
-
-  const bound = (Object.keys(shortcuts) as ShortcutId[]).flatMap((id) => {
-    const binding = shortcutBinding(id, scheme)
-    return binding ? [{ ...shortcuts[id], binding }] : []
-  })
 
   return (
     <Dialog
@@ -36,24 +28,7 @@ export function ShortcutsDialog() {
             {shortcutSchemes[scheme].label} shortcuts. Change them in settings.
           </DialogDescription>
         </DialogHeader>
-        {shortcutAreas
-          .filter(({ area }) => bound.some((s) => s.area === area))
-          .map(({ area, title }) => (
-            <section key={area} className="flex flex-col gap-1">
-              <h3 className="text-muted-foreground">{title}</h3>
-              {bound
-                .filter((shortcut) => shortcut.area === area)
-                .map((shortcut) => (
-                  <div
-                    key={shortcut.description}
-                    className="flex items-center justify-between gap-4"
-                  >
-                    <span>{shortcut.description}</span>
-                    <ShortcutKeys binding={shortcut.binding} />
-                  </div>
-                ))}
-            </section>
-          ))}
+        <ShortcutList scheme={scheme} />
       </DialogContent>
     </Dialog>
   )

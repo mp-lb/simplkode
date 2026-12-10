@@ -24,7 +24,7 @@ describe("paletteCommands", () => {
   })
 
   it("keeps commands without keys in the scheme, with no keys", () => {
-    const [pin] = paletteCommands(handlers("pinChat"), "simple")
+    const [pin] = paletteCommands(handlers("pinChat"), "chill")
 
     expect(pin).toMatchObject({ id: "pinChat", binding: null })
   })
