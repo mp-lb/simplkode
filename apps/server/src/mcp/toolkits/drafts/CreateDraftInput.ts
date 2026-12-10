@@ -20,19 +20,19 @@ export const CreateDraftInput = Schema.Struct({
     TrimmedNonEmptyString.check(Schema.isMaxLength(SESSION_TITLE_MAX_LENGTH)),
   ).annotate({
     description:
-      "Short label for the draft in the sidebar. Omit to let preparation name it.",
+      "Short label for the draft in the sidebar.",
   }),
   repos: Schema.optional(Schema.Array(TrimmedNonEmptyString)).annotate({
     description:
-      "Repo slugs the new chat should work on. Omit to let preparation pick.",
+      "Repo slugs the new chat should work on.",
   }),
   worktrees: Schema.optional(Schema.Boolean).annotate({
     description:
-      "Whether to work in a fresh git worktree per repo instead of the main checkout. Omit to let preparation decide.",
+      "Whether to work in a fresh git worktree per repo instead of the main checkout.",
   }),
   tags: Schema.optional(Schema.Array(TrimmedNonEmptyString)).annotate({
     description:
-      "Tags for the new chat (letters, numbers, underscores, hyphens). Omit to let preparation tag it.",
+      "Tags for the new chat (letters, numbers, underscores, hyphens).",
   }),
   notes: Schema.optional(
     Schema.String.check(Schema.isMaxLength(NOTES_MAX_LENGTH)),
@@ -44,15 +44,15 @@ export const CreateDraftInput = Schema.Struct({
   }),
   provider: Schema.optional(TrimmedNonEmptyString).annotate({
     description:
-      "Suggested provider id (e.g. 'claude', 'opencode', 'antigravity'). Omit to use preparation or the user's default.",
+      "Provider id (e.g. 'claude', 'opencode', 'antigravity').",
   }),
   model: Schema.optional(TrimmedNonEmptyString).annotate({
     description:
-      "Suggested model id. Omit to use preparation or the user's default.",
+      "Model id.",
   }),
   access: Schema.optional(Access).annotate({
     description:
-      "Suggested access level ('ask', 'edits', 'auto', or 'full'). Omit to use the user's default.",
+      "Access level ('ask', 'edits', 'auto' or 'full').",
   }),
   clientRequestId: Schema.optional(OrchestratorMcpClientRequestId),
 });

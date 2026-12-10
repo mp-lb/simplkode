@@ -6,7 +6,7 @@ import { CreateDraftResult } from "./CreateDraftResult.ts";
 
 const CreateDraftTool = Tool.make("create_draft", {
   description:
-    "Create a draft for a new chat in simplkode's Drafts section for the user to review and launch later. Nothing runs until the user launches it. Write a self-contained `prompt`; omit optional setup fields you want preparation to pick.",
+    "Create a draft for a new chat in simplkode's Drafts section for the user to review and launch later. Nothing runs until the user launches it. Send only `prompt`. Everything else (title, repos, tags, model, access and the rest) is set automatically when the draft is prepared. Fill in another field only if the user told you to.",
   parameters: CreateDraftInput,
   success: CreateDraftResult,
   failure: OrchestratorMcpFailure,
