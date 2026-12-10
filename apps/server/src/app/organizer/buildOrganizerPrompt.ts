@@ -13,39 +13,42 @@ const describeRepo = (repo: OrganizerContext["repos"][number]) => {
   return `- ${repo.slug}${tags}${description !== "" ? `: ${description}` : ""}`;
 };
 
-const chosenLine = (name: string, value: string | null) =>
+const fieldLine = (name: string, value: string | null) =>
   value === null ? [] : [`- ${name}: ${value || "(blank)"}`];
+
+/** A line for each field with a value. */
+const fieldLines = (fields: OrganizerContext["chosen"]) => [
+  ...fieldLine("label", fields.label),
+  ...fieldLine("tags", fields.tags && list(fields.tags)),
+  ...fieldLine("repos", fields.repos && list(fields.repos)),
+  ...fieldLine(
+    "worktrees",
+    fields.worktrees === null ? null : String(fields.worktrees),
+  ),
+  ...fieldLine(
+    "model",
+    fields.model === null
+      ? null
+      : `${fields.model.provider}/${fields.model.model}`,
+  ),
+  ...fieldLine("notes", fields.notes),
+];
 
 /**
  * The organizer's prompt for a new chat being written. It explains the
  * organizer's job and what labels, tags, repos, worktrees, the model and
  * notes are, then gives the user's own instructions, their repos, the agents
  * available, the tags in use, the recent chats, what the user has
- * already chosen, and the message.
+ * already chosen, what the organizer picked last time, and the message.
  */
 export function buildOrganizerPrompt(context: OrganizerContext): string {
   const instructions =
     context.instructions.trim() ||
     "None. Use a short, plain, lowercase label, and only tags already in use that clearly fit.";
-  const { chosen } = context;
-  const chosenLines = [
-    ...chosenLine("label", chosen.label),
-    ...chosenLine("tags", chosen.tags && list(chosen.tags)),
-    ...chosenLine("repos", chosen.repos && list(chosen.repos)),
-    ...chosenLine(
-      "worktrees",
-      chosen.worktrees === null ? null : String(chosen.worktrees),
-    ),
-    ...chosenLine(
-      "model",
-      chosen.model === null
-        ? null
-        : `${chosen.model.provider}/${chosen.model.model}`,
-    ),
-    ...chosenLine("notes", chosen.notes),
-  ];
+  const chosenLines = fieldLines(context.chosen);
+  const previousLines = fieldLines(context.previous);
 
-  return `You are the organizer in simplkode, an app where a developer runs many AI coding agents at once. They're writing the first message for a new agent, and you set it up so it's easy to find in a long list and starts in the right place. You run again each time they pause typing, so answer for the message as it is now.
+  return `You are the organizer in simplkode, an app where a developer runs many AI coding agents at once. They're writing the first message for a new agent, and you set it up so it's easy to find in a long list and starts in the right place. You run again each time they pause typing, so answer for the message as it is now. If you've answered for an earlier version of it, your picks are listed under "Your picks last time": keep the ones that still fit and change only what the message now calls for, so the setup doesn't churn as they type.
 
 What you pick:
 - label: the agent's name in the list, at most 40 characters. Name what the agent is for, not how it should work. It must differ from every recent agent's label. Leave it empty if the message doesn't say what the agent is for yet.
@@ -74,7 +77,7 @@ Tags in use: ${context.tagsInUse.length > 0 ? context.tagsInUse.join(", ") : "no
 
 Recent agents, newest first:
 ${context.recent.length > 0 ? context.recent.map(describeChat).join("\n") : "none yet"}
-${chosenLines.length > 0 ? `\nAlready chosen by the developer:\n${chosenLines.join("\n")}\n` : ""}
+${chosenLines.length > 0 ? `\nAlready chosen by the developer:\n${chosenLines.join("\n")}\n` : ""}${previousLines.length > 0 ? `\nYour picks last time:\n${previousLines.join("\n")}\n` : ""}
 The new agent's message:
 <message>
 ${context.message.replaceAll("</message>", "")}

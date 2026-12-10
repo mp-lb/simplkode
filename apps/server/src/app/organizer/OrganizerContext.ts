@@ -23,15 +23,23 @@ export type OrganizerContext = {
     }>;
   }>;
   /** What the user has set themselves, or null where the organizer picks. */
-  readonly chosen: {
-    readonly label: string | null;
-    readonly tags: ReadonlyArray<string> | null;
-    readonly repos: ReadonlyArray<string> | null;
-    readonly worktrees: boolean | null;
-    readonly model: {
-      readonly provider: string;
-      readonly model: string;
-    } | null;
-    readonly notes: string | null;
-  };
+  readonly chosen: OrganizerFields;
+  /**
+   * What the organizer picked last time, for the fields it still picks;
+   * null where it picked nothing.
+   */
+  readonly previous: OrganizerFields;
+};
+
+/** A value for each field the organizer picks, or null for none. */
+type OrganizerFields = {
+  readonly label: string | null;
+  readonly tags: ReadonlyArray<string> | null;
+  readonly repos: ReadonlyArray<string> | null;
+  readonly worktrees: boolean | null;
+  readonly model: {
+    readonly provider: string;
+    readonly model: string;
+  } | null;
+  readonly notes: string | null;
 };

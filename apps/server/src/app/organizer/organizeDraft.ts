@@ -36,7 +36,9 @@ const PROMPT_MAX_LENGTH = 120_000;
  * The organizer's picks for a new chat from its message so far: label,
  * tags, repos, whether to work in worktrees, the model and notes. Fields
  * the user has set (non-null in `chosen`) are context for the model, and
- * come back null whatever it says. The label is tidied and made unlike
+ * come back null whatever it says. Its picks from last time (`previous`,
+ * for the fields it still picks) are shown to the model too, so a small
+ * change to the message tweaks them rather than starting over. The label is tidied and made unlike
  * the recent chats'; tags follow the spelling of tags in use; repos and
  * the model are only picked from what's actually available. Fails if the
  * prompt would be too long for the model, or the model can't be asked or
@@ -59,6 +61,8 @@ export const organizeDraft = (
     readonly worktrees: boolean | null;
     readonly model: ModelChoice | null;
     readonly notes: string | null;
+    /** What it picked last time, for the fields it still picks. */
+    readonly previous: DraftOrganization;
   },
 ) =>
   Effect.gen(function* () {
@@ -78,6 +82,12 @@ export const organizeDraft = (
     ];
     const recent = recentChats({ sessions, labels, repos });
     const slug = new Map(repos.map((repo) => [repo.id, repo.slug]));
+    const slugs = (ids: ReadonlyArray<RepoId> | null) =>
+      ids && ids.flatMap((id) => slug.get(id) ?? []);
+    // Only the fields it still picks: the user's own are under `chosen`.
+    const { previous } = input;
+    const unlessChosen = <A>(chosen: unknown, value: A | null) =>
+      chosen === null ? value : null;
 
     const prompt = buildOrganizerPrompt({
       instructions: organizerInstructions,
@@ -102,11 +112,18 @@ export const organizeDraft = (
       chosen: {
         label: input.label,
         tags: input.tags,
-        repos:
-          input.repoIds && input.repoIds.flatMap((id) => slug.get(id) ?? []),
+        repos: slugs(input.repoIds),
         worktrees: input.worktrees,
         model: input.model,
         notes: input.notes,
+      },
+      previous: {
+        label: unlessChosen(input.label, previous.label),
+        tags: unlessChosen(input.tags, previous.tags),
+        repos: unlessChosen(input.repoIds, slugs(previous.repoIds)),
+        worktrees: unlessChosen(input.worktrees, previous.worktrees),
+        model: unlessChosen(input.model, previous.model),
+        notes: unlessChosen(input.notes, previous.notes),
       },
     });
     if (prompt.length > PROMPT_MAX_LENGTH)

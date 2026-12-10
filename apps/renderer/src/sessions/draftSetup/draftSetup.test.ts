@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest"
 import { applyOrganization } from "./applyOrganization"
 import { clearOrganized } from "./clearOrganized"
 import type { DraftSetup } from "./DraftSetup"
+import { organizerPicks } from "./organizerPicks"
 import { setByUser } from "./setByUser"
 import { toOrganizerRequest } from "./toOrganizerRequest"
 
@@ -82,6 +83,30 @@ describe("draft setup", () => {
     }
 
     expect(toOrganizerRequest(complete, "Write the API docs")).toBeNull()
+  })
+
+  it("shows the organizer its own non-empty picks, not the user's", () => {
+    const mixed = setByUser(applyOrganization(blank, picks), "label", {
+      label: "mine",
+    })
+
+    expect(organizerPicks(mixed)).toEqual({
+      label: null,
+      tags: ["bug"],
+      repoIds: [repo],
+      worktrees: true,
+      model: null,
+      notes: "The login page rejects valid passwords.",
+    })
+
+    expect(organizerPicks(blank)).toEqual({
+      label: null,
+      tags: null,
+      repoIds: null,
+      worktrees: null,
+      model: null,
+      notes: null,
+    })
   })
 
   it("drops only the organizer's picks when cleared", () => {

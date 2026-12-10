@@ -167,7 +167,9 @@ export const AppRpcs = RpcGroup.make(
    * the user's repos, the agents installed, the organizer instructions,
    * the tags in use and the most recent chats, so the label stands apart.
    * Fields the user has set are passed as their values and come back null;
-   * the others as null.
+   * the others as null. `previous` is what the organizer picked last time
+   * for the fields it still picks (null where it picked nothing), so it
+   * tweaks those picks rather than starting over.
    */
   Rpc.make("organizeDraft", {
     payload: {
@@ -178,6 +180,7 @@ export const AppRpcs = RpcGroup.make(
       worktrees: Schema.NullOr(Schema.Boolean),
       model: Schema.NullOr(ModelChoice),
       notes: Schema.NullOr(Schema.String),
+      previous: DraftOrganization,
     },
     success: DraftOrganization,
     error: OrganizerError,
