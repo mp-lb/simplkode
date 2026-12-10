@@ -7,9 +7,9 @@ import { useLoaderTick } from "./useLoaderTick"
 
 /**
  * A small dot grid for something that's working. Every loader on screen
- * moves in perfect step, switching between a horizontal scan, a vertical
- * scan and, now and then, a spiral. While `waiting` (on work it started), a
- * single dot travels slowly round the edge instead.
+ * moves in perfect step, switching between a horizontal scan and a vertical
+ * scan. While `waiting` (on work it started), a single dot travels slowly
+ * round the edge instead.
  */
 export function WorkingLoader({
   className,

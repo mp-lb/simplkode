@@ -1,7 +1,7 @@
 /** The loader is a square of dots, this many on each side. */
 export const loaderGridSize = 4
 
-/** Frames in one step; every mode fills a step exactly, so switches land cleanly. */
+/** Frames in one step; a scan fills a step exactly, so switches land cleanly. */
 export const loaderStepFrames = 12
 
 /** How long each frame shows. */
