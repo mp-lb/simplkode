@@ -1,4 +1,4 @@
-import type { FeedState, Transcript } from "@mp-lb/simplkode-sessions"
+import type { Transcript } from "@mp-lb/simplkode-sessions"
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 import type { ComposerHandle } from "../../composer/ComposerHandle"
@@ -12,12 +12,7 @@ import {
 import { makeFeedState } from "./testing/makeFeedState"
 import { SessionFeedT3Like } from "./SessionFeedT3Like"
 
-const feedState = vi.hoisted(() => ({ current: null as FeedState | null }))
 const answerSecret = vi.hoisted(() => vi.fn())
-vi.mock("./useFeedWindow", () => ({
-  useFeedWindow: (sessionId: string, earlierPages: number) =>
-    feedState.current && { sessionId, earlierPages, feed: feedState.current },
-}))
 vi.mock("./timeline/useAnswerSecret", () => ({
   useAnswerSecret: () => answerSecret,
 }))
@@ -48,7 +43,7 @@ const card = (secretStatus: string, fields?: unknown) =>
   })
 
 const renderFeed = (item: ReturnType<typeof card>) => {
-  feedState.current = makeFeedState({
+  const feed = makeFeedState({
     runs: [makeRun({})],
     providerSessions: [makeProviderSession()],
     providerTurns: [makeProviderTurn("running")],
@@ -57,6 +52,8 @@ const renderFeed = (item: ReturnType<typeof card>) => {
   return render(
     <SessionFeedT3Like
       transcript={transcript}
+      feedWindow={{ sessionId: transcript.session.id, earlierPages: 0, feed }}
+      earlier={{ pages: 0, loadEarlier: vi.fn() }}
       composer={composer}
       openSessionId={null}
       onOpenSession={vi.fn()}

@@ -1,155 +1,34 @@
-import type { SessionId } from "@mp-lb/simplkode-sessions"
-import { type ReactNode, useRef, useState } from "react"
-import { ChatFooter } from "../chat/ChatFooter"
-import { CleanupJobPanel } from "../jobs/CleanupJobPanel"
-import { useCleanupJob } from "../jobs/useCleanupJob"
-import type { ComposerHandle } from "./composer/ComposerHandle"
-import { SessionQueue } from "./composer/SessionQueue"
-import { useComposerBridge } from "./composer/useComposerBridge"
-import { SessionNotes } from "./notes/SessionNotes"
-import { SessionSnoozeNote } from "./snooze/SessionSnoozeNote"
-import { SessionActions } from "./SessionActions"
-import { SessionOverflowMenu } from "./SessionOverflowMenu"
-import { useMarkRead } from "./useMarkRead"
-import { SessionComposer } from "./SessionComposer"
-import { SessionTranscript } from "./SessionTranscript"
-import { SessionLabels } from "./SessionLabels"
-import { SessionLabelsButton } from "./SessionLabelsButton"
-import { SessionHeading } from "./title/SessionHeading"
 import { useTranscript } from "./data/useTranscript"
-import { PendingRequestCard } from "./requests/PendingRequestCard"
-import { NativeSubagentBar } from "./subagents/NativeSubagentBar"
-import { useRespond } from "./useRespond"
-import { SessionZapper } from "./zapper/SessionZapper"
-
-type SessionViewProps = {
-  id: SessionId
-  /** The subagent session open beside this one, if any. */
-  openSessionId?: SessionId | null
-  onOpenSession: (id: SessionId) => void
-  /** Controls before and after the title, such as back and close. */
-  headerStart?: ReactNode
-  headerEnd?: ReactNode
-  /** Off for a subagent beside its parent, so the stop shortcut stops the parent. */
-  stopShortcut?: boolean
-}
+import { useEarlierPages } from "./feed/t3like/useEarlierPages"
+import { useFeedWindow } from "./feed/t3like/useFeedWindow"
+import { LoadedSessionView } from "./LoadedSessionView"
+import { SessionLoading } from "./SessionLoading"
+import type { SessionViewProps } from "./SessionViewProps"
 
 /**
- * A session: its transcript, anything it waits on, and its composer. A
- * harness's own subagent takes no messages, so it gets a note instead, and
- * a chat being cleaned up gets its cleanup job.
+ * A session. It appears whole, once both its transcript and its feed have
+ * arrived, rather than piece by piece; until then, a loading state that
+ * shows only when the load is slow, as over remote control.
  */
-export function SessionView({
-  id,
-  openSessionId = null,
-  onOpenSession,
-  headerStart,
-  headerEnd,
-  stopShortcut = true,
-}: SessionViewProps) {
-  const transcript = useTranscript(id)
-  // While its worktrees are being removed, the chat is read-only.
-  const cleanup = useCleanupJob(id)
-  useMarkRead(id, transcript?.session.lastReplyAt ?? null)
-  const { respond, responding } = useRespond(id)
-  const [error, setError] = useState<string | null>(null)
-  const request = transcript?.requests[0]
-  // The feed changes the composer's draft only through this.
-  const composerRef = useRef<ComposerHandle | null>(null)
-  const composer = useComposerBridge(composerRef)
+export function SessionView(props: SessionViewProps) {
+  const transcript = useTranscript(props.id)
+  const earlier = useEarlierPages(props.id)
+  const feedWindow = useFeedWindow(props.id, earlier.pages)
 
-  const history = (transcript?.entries ?? []).flatMap((entry) =>
-    entry.type === "user" && entry.text !== "" ? [entry.text] : []
-  )
+  if (transcript === null || feedWindow === null)
+    return (
+      <SessionLoading
+        headerStart={props.headerStart}
+        headerEnd={props.headerEnd}
+      />
+    )
 
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col">
-      {/* Two rows when the session has notes: the title row, then them. */}
-      <header className="shrink-0 border-b">
-        <div className="flex h-10 min-w-0 items-center gap-2 px-4">
-          {headerStart}
-          <div className="flex min-w-0 flex-1 items-center gap-2">
-            <SessionHeading
-              id={id}
-              title={transcript?.session.title ?? "Session"}
-              renamable={transcript?.session.parentId === null}
-            />
-            {/* On a phone the title needs the room: labels go behind a button. */}
-            {transcript?.session.parentId === null ? (
-              <div className="hidden min-w-0 sm:contents">
-                <SessionLabels id={id} />
-              </div>
-            ) : null}
-          </div>
-          {/* Labels are for top-level sessions, not subagents. */}
-          {transcript?.session.parentId === null ? (
-            <>
-              <div className="contents sm:hidden">
-                <SessionLabelsButton id={id} />
-              </div>
-              <SessionZapper id={id} />
-              <SessionActions id={id} />
-            </>
-          ) : null}
-          <SessionOverflowMenu id={id} />
-          {headerEnd}
-        </div>
-        {transcript?.session.parentId === null ? (
-          <>
-            <SessionNotes id={id} />
-            <SessionSnoozeNote id={id} />
-          </>
-        ) : null}
-      </header>
-      <SessionTranscript
-        key={id}
-        id={id}
-        transcript={transcript}
-        composer={composer}
-        openSessionId={openSessionId}
-        onOpenSession={onOpenSession}
-      />
-      <ChatFooter>
-        {request ? (
-          <PendingRequestCard
-            request={request}
-            responding={responding.has(request.id)}
-            onRespond={(response) => {
-              setError(null)
-              void respond(request.id, response).then((result) => {
-                if (!result.ok) setError(result.message)
-              })
-            }}
-          />
-        ) : null}
-        {error ? (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        ) : null}
-        {transcript ? (
-          <SessionQueue
-            id={id}
-            queue={transcript.queue}
-            composer={composer}
-            onError={setError}
-          />
-        ) : null}
-        {transcript === null ? null : cleanup ? (
-          <CleanupJobPanel id={id} job={cleanup} />
-        ) : transcript.session.takesMessages ? (
-          <SessionComposer
-            ref={composerRef}
-            session={transcript.session}
-            history={history}
-            onError={setError}
-            autoFocus={!request}
-            stopShortcut={stopShortcut}
-          />
-        ) : (
-          <NativeSubagentBar session={transcript.session} onError={setError} />
-        )}
-      </ChatFooter>
-    </div>
+    <LoadedSessionView
+      {...props}
+      transcript={transcript}
+      feedWindow={feedWindow}
+      earlier={earlier}
+    />
   )
 }

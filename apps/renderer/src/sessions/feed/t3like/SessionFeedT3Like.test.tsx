@@ -14,17 +14,6 @@ import {
 import { makeFeedState } from "./testing/makeFeedState"
 import { SessionFeedT3Like } from "./SessionFeedT3Like"
 
-const feedState = vi.hoisted(() => ({ current: null as FeedState | null }))
-const askedPages = vi.hoisted(() => ({ current: [] as number[] }))
-vi.mock("./useFeedWindow", () => ({
-  useFeedWindow: (sessionId: string, earlierPages: number) => {
-    askedPages.current.push(earlierPages)
-    return (
-      feedState.current && { sessionId, earlierPages, feed: feedState.current }
-    )
-  },
-}))
-
 const composer: ComposerHandle = {
   setText: vi.fn(),
   insertText: vi.fn(),
@@ -38,17 +27,19 @@ const transcript = {
   requests: [],
 } as unknown as Transcript
 
-const renderFeed = (feed: FeedState) => {
-  feedState.current = feed
-  return render(
+const loadEarlier = vi.fn()
+
+const renderFeed = (feed: FeedState) =>
+  render(
     <SessionFeedT3Like
       transcript={transcript}
+      feedWindow={{ sessionId: transcript.session.id, earlierPages: 0, feed }}
+      earlier={{ pages: 0, loadEarlier }}
       composer={composer}
       openSessionId={null}
       onOpenSession={vi.fn()}
     />
   )
-}
 
 const markdownReply = makeTurnItem(9, {
   id: "i-reply",
@@ -61,14 +52,13 @@ const markdownReply = makeTurnItem(9, {
 
 describe("SessionFeedT3Like", () => {
   it("asks for an earlier page when older history is left out", () => {
-    askedPages.current = []
+    loadEarlier.mockReset()
     renderFeed(
       makeFeedState({ hasMoreHistory: true, visibleTurnItems: [prompt] })
     )
-    expect(askedPages.current.at(-1)).toBe(0)
 
     fireEvent.click(screen.getByRole("button", { name: "Load earlier turns" }))
-    expect(askedPages.current.at(-1)).toBe(1)
+    expect(loadEarlier).toHaveBeenCalledOnce()
   })
 
   it("offers no earlier turns once all history is shown", () => {

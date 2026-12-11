@@ -1,12 +1,15 @@
 import type { SessionId, Transcript } from "@mp-lb/simplkode-sessions"
 import { ChatTranscript } from "../chat/ChatTranscript"
 import type { ComposerHandle } from "./composer/ComposerHandle"
+import type { EarlierPages } from "./feed/t3like/EarlierPages"
+import type { FeedWindow } from "./feed/t3like/FeedWindow"
 import { SessionFeed } from "./feed/SessionFeed"
 
 type SessionTranscriptProps = {
   id: SessionId
-  /** Null until the transcript's snapshot arrives. */
-  transcript: Transcript | null
+  transcript: Transcript
+  feedWindow: FeedWindow
+  earlier: EarlierPages
   /** The session's composer, for the feed. */
   composer: ComposerHandle
   openSessionId: SessionId | null
@@ -19,12 +22,10 @@ type SessionTranscriptProps = {
  */
 export function SessionTranscript({
   id,
-  transcript,
   composer,
-  openSessionId,
-  onOpenSession,
+  ...feed
 }: SessionTranscriptProps) {
-  const last = transcript?.entries.at(-1)
+  const last = feed.transcript.entries.at(-1)
 
   return (
     <ChatTranscript
@@ -38,14 +39,7 @@ export function SessionTranscript({
         composer.focus()
       }}
     >
-      {transcript ? (
-        <SessionFeed
-          transcript={transcript}
-          composer={composer}
-          openSessionId={openSessionId}
-          onOpenSession={onOpenSession}
-        />
-      ) : null}
+      <SessionFeed {...feed} composer={composer} />
     </ChatTranscript>
   )
 }

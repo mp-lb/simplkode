@@ -8,7 +8,10 @@ import { useMemo } from "react"
 import { useLiveStream } from "../../server/useLiveStream"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
 
-/** A session's live transcript; null until its snapshot arrives. */
+/**
+ * A session's live transcript; null until its snapshot arrives. A restarted
+ * stream keeps showing the last one until its new snapshot replaces it.
+ */
 export function useTranscript(id: SessionId): Transcript | null {
   const connection = useSessionsConnection()
 
@@ -20,6 +23,7 @@ export function useTranscript(id: SessionId): Transcript | null {
   return useLiveStream<TranscriptEvent, Transcript | null>(
     stream,
     null,
-    applyTranscriptEvent
+    applyTranscriptEvent,
+    { resetOnStart: false }
   )
 }

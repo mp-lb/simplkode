@@ -9,8 +9,6 @@ import { quoteReply } from "./timeline/quoteReply"
 import { useAnswerSecret } from "./timeline/useAnswerSecret"
 import { useFeedTimeline } from "./timeline/useFeedTimeline"
 import { useResolvedTheme } from "./timeline/useResolvedTheme"
-import { useEarlierPages } from "./useEarlierPages"
-import { useFeedWindow } from "./useFeedWindow"
 
 /**
  * The feed ported from T3 Code: T3's timeline rows, built from the feed
@@ -19,17 +17,14 @@ import { useFeedWindow } from "./useFeedWindow"
  * earlier turns" reads the feed again with another page of older history.
  */
 export function SessionFeedT3Like(props: FeedProps) {
-  const sessionId = props.transcript.session.id
-  const earlier = useEarlierPages(sessionId)
-  const shown = useFeedWindow(sessionId, earlier.pages)
-  if (shown === null) return null
+  const { feedWindow, earlier } = props
   return (
     <FeedRows
       {...props}
-      feed={shown.feed}
+      feed={feedWindow.feed}
       historyControls={{
-        hasMoreHistory: shown.feed.hasMoreHistory,
-        loading: shown.earlierPages < earlier.pages,
+        hasMoreHistory: feedWindow.feed.hasMoreHistory,
+        loading: feedWindow.earlierPages < earlier.pages,
         onLoadEarlier: earlier.loadEarlier,
       }}
     />

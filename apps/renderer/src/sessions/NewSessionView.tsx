@@ -1,5 +1,7 @@
 import type { SessionId } from "@mp-lb/simplkode-sessions"
+import { DelayedLoading } from "@/components/DelayedLoading"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { LoadingState } from "@/components/ui-states/ui-states"
 import { cn } from "@/lib/utils"
 import { DraftComposer } from "./DraftComposer"
 import { useDrafts } from "./drafts/useDrafts"
@@ -40,10 +42,11 @@ export function NewSessionView({
             kickedOff ? "grow-0" : "grow"
           )}
         />
-        {/* A saved draft opens once the drafts have loaded; the composer has
-            the heading. */}
+        {/* A saved draft opens once the drafts have loaded. */}
         {draftId && byId === null ? (
-          <h1 className="text-lg font-medium">New session</h1>
+          <DelayedLoading>
+            <LoadingState label="Loading draft" />
+          </DelayedLoading>
         ) : (
           <DraftComposer
             draftId={draftId}
