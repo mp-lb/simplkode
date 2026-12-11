@@ -43,12 +43,12 @@ const setup = (
     sessions: {
       list: Effect.succeed(sessions),
       providers: Effect.succeed([]),
-      ask: (prompt: string) => {
-        prompts.push(prompt);
-        return answer instanceof Error
-          ? Effect.fail(answer)
-          : Effect.succeed(answer);
-      },
+    },
+    ask: (prompt: string) => {
+      prompts.push(prompt);
+      return answer instanceof Error
+        ? Effect.fail(answer)
+        : Effect.succeed(answer);
     },
     labels: { current: Effect.succeed([labels("s1", ["Bugfix"])]) },
     repos: { get: Effect.succeed([berth, forum]) },
@@ -232,7 +232,7 @@ describe("organizeDraft", () => {
   });
 
   it("fails as unavailable when the model can't be asked", async () => {
-    const { deps } = setup(new Error("Claude isn't signed in."));
+    const { deps } = setup(new Error("Out of credits."));
     const error = await Effect.runPromise(
       Effect.flip(organizeDraft(deps, open)),
     );

@@ -2,7 +2,6 @@ import type { Provider } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Stream from "effect/Stream";
-import { askModel } from "../../sessions/calls/askModel.ts";
 import { listSessions } from "../../sessions/calls/listSessions.ts";
 import type { SessionsDeps } from "../../sessions/SessionsDeps.ts";
 import { toProvider } from "../../sessions/translate/toProvider.ts";
@@ -24,5 +23,4 @@ export const makeOrganizerSessions = (
       }),
     ),
   ),
-  ask: (prompt, schema) => askModel(deps, { prompt, schema }),
 });

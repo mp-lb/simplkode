@@ -46,7 +46,12 @@ const PROMPT_MAX_LENGTH = 120_000;
  */
 export const organizeDraft = (
   deps: {
-    readonly sessions: OrganizerSessions;
+    readonly sessions: Pick<OrganizerSessions, "list" | "providers">;
+    /** The preparation model, asked one JSON question. */
+    readonly ask: (
+      prompt: string,
+      schema: Record<string, unknown>,
+    ) => Effect.Effect<unknown, Error>;
     readonly labels: Pick<SessionLabelsStore, "current">;
     /** The repos with their settings in effect, files freshly read. */
     readonly repos: { readonly get: Effect.Effect<ReadonlyArray<Repo>> };
@@ -133,7 +138,7 @@ export const organizeDraft = (
           "The organizer's context window overflowed: there's too much to tell it.",
       });
 
-    const answer = yield* deps.sessions
+    const answer = yield* deps
       .ask(prompt, organizerAnswerJsonSchema)
       .pipe(
         Effect.flatMap(decodeAnswer),

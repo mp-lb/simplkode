@@ -58,7 +58,7 @@ export const appRoute = Layer.unwrap(
     });
     const cleanup = makeWorktreeCleanup({ labels, jobs, runner });
     // The organizer picks new chats' labels, tags and repos as they're
-    // written, asking a model through the sessions interface's own calls.
+    // written, seeing chats and agents through the sessions interface.
     const organizer = makeOrganizerSessions(sessions);
     // The integration center installs and connects agents, asking the
     // engine how they stand.

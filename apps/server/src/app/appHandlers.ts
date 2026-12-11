@@ -27,6 +27,7 @@ import type { ReposStore } from "./repos/makeRepos.ts";
 import type { ResolvedReposStore } from "./repos/makeResolvedRepos.ts";
 import { worktreeHandlers } from "./worktrees/worktreeHandlers.ts";
 import { zapperHandlers } from "./zapper/zapperHandlers.ts";
+import { askPreparationModel } from "./organizer/askPreparationModel.ts";
 import { organizeDraft } from "./organizer/organizeDraft.ts";
 import type { OrganizerSessions } from "./organizer/OrganizerSessions.ts";
 import { prepareDraftRepos } from "./sessionRepos/prepareDraftRepos.ts";
@@ -126,6 +127,7 @@ export const appHandlers = (deps: {
       organizeDraft(
         {
           sessions: deps.organizer,
+          ask: askPreparationModel,
           labels: deps.labels,
           repos: { get: deps.resolvedRepos.refresh() },
           settings: deps.settings,

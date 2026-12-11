@@ -11,13 +11,16 @@ identity:
   workloadIdentityProvider: projects/328456643076/locations/global/workloadIdentityPools/github/providers/github-actions
   serviceAccount: arc-deploy@arcnet-simplkode.iam.gserviceaccount.com
 # Remote control's relay. One instance: it joins each person's computer and
-# phones in memory, so they must reach the same one.
+# phones in memory, so they must reach the same one. It also answers new
+# chats' preparation calls with our OpenRouter key (from the standard secrets).
 services:
   relay:
     module: cloud-run-web
     domain: relay.simplkode.com
     dns-zone: simplkode.com
     dockerfile: .arcnet/relay.Dockerfile
+    env:
+      - OPENROUTER_API_KEY
     params:
       min-instances: 0
       max-instances: 1

@@ -1,9 +1,10 @@
 // Runs the remote-control relay: `node src/main.ts [--port 4790] [--host 127.0.0.1]`.
 // MAPLAB_ACCOUNTS picks which accounts sign in: production (the default)
-// or development.
+// or development. OPENROUTER_API_KEY turns on new chats' preparation.
 import { accountConfigs } from "@mp-lb/simplkode-account";
 import { parseArgs } from "node:util";
 import { accountTokenVerifier } from "./accountTokenVerifier.ts";
+import { openRouterPreparationModel } from "./preparation/openRouterPreparationModel.ts";
 import { startRelay } from "./startRelay.ts";
 
 const { values } = parseArgs({
@@ -13,8 +14,13 @@ const { values } = parseArgs({
 const accounts =
   process.env.MAPLAB_ACCOUNTS === "development" ? "development" : "production";
 
+const openRouterKey = process.env.OPENROUTER_API_KEY;
+
 const relay = await startRelay({
   verifyToken: accountTokenVerifier(accountConfigs[accounts]),
+  preparation: openRouterKey
+    ? openRouterPreparationModel(openRouterKey)
+    : undefined,
   port: Number(values.port ?? process.env.PORT ?? 4790),
   host: values.host ?? process.env.HOST ?? "127.0.0.1",
   // One JSON line per event, which Cloud Logging reads as structured.

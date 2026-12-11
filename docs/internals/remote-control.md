@@ -11,7 +11,7 @@ Status: deployed on ArcNet, with the relay at `wss://relay.simplkode.com` (Cloud
 - **The phone page is the desktop UI.** The renderer is built a second time for phones, and we keep it mobile friendly instead of building a separate web client. Everything the window gains, the phone gets for free, and a web page needs no install, which helps people try it. This stays true once there's a native app.
 - **A native app comes later, copied from T3 Code.** A React Native (Expo) app on the same Effect RPC contracts, through the same relay. For any open question about it, look at how T3 Code does it first (`apps/mobile`, `packages/client-runtime`, `infra/relay`).
 - **Our own relay, not a tunnel.** T3 Code reaches computers through Cloudflare Tunnel, where Cloudflare can read the traffic. We run our own relay and encrypt end to end, so privacy is something we can sell.
-- **The relay knows nothing about simplkode.** It matches a computer and its phones by account and passes messages along, reading only their kind. The protocol, versions and encryption live at the two ends.
+- **The relay knows nothing about simplkode.** It matches a computer and its phones by account and passes messages along, reading only their kind. The protocol, versions and encryption live at the two ends. (It's also the one hosted server, so it answers new chats' [preparation](#preparation) calls too, which have nothing to do with remote control.)
 - **MAP Lab accounts, not QR codes.** You sign in once on each device with the account Forum already uses (its Clerk instance, branded MAP Lab). The account matches the two ends and rate-limits the hosted relay.
 - **A six-digit PIN, once per phone.** It's how a phone gets trusted, rather than scanning a code or approving on the computer. It's checked with a PAKE, and the computer allows five wrong tries, so a guess has a 1 in 200,000 chance.
 - **Versions must match exactly.** The phone and computer compare an API version (see [sessions interface](./sessions-interface.md#versions)) and the page says which side to update, as T3 Code does.
@@ -75,9 +75,18 @@ They're in `accountConfigs`. Their redirect URIs are `http://127.0.0.1/callback`
 - **Its own messages:** `{"type":"peer","present":…}` tells a phone whether the computer is connected, and the bridge whether any phone is. `{"type":"left","phone":…}` tells the bridge a phone went, so it ends that phone's streams.
 - **Limits:** message size, connections per address, phones per account, and a heartbeat that drops dead connections. Messages per second are limited per connection, more for a bridge, which carries every phone's replies. A connection that goes over is slowed down, not dropped, since dropping a bridge would end every phone's streams.
 - **Waiting too long:** a connection that waits `waitMs` (20 seconds) for the other side, such as a bridge with no phones, is closed with 1001, and reconnects. After a deploy, Cloud Run keeps old connections on the old instance for up to an hour while new ones reach the new instance; this brings both ends back together on the new one.
-- **Logs:** one JSON line when a connection signs in (`joined`) and when it closes (`closed`, with its code, reason, how long it lasted, its messages and how often it was slowed down). On Cloud Run they're in the service's logs.
+- **Logs:** one JSON line when a connection signs in (`joined`) and when it closes (`closed`, with its code, reason, how long it lasted, its messages and how often it was slowed down), and one per [preparation](#preparation) call (`prepared`, with whether it worked and how long it took). On Cloud Run they're in the service's logs.
 - **Running it:** `node src/main.ts --port … --host …`; `MAPLAB_ACCOUNTS=development` verifies development accounts instead of production ones. `GET /health` answers `ok`.
 - **What it can read:** who's connected to whom, when, and how much they send. Not what: that's end-to-end encrypted (see [End-to-end encryption](#end-to-end-encryption)).
+
+### Preparation
+
+The relay is simplkode's one hosted server, so it also runs new chats' preparation ([the organizer](app.md#the-organizer)), keeping the model's key off people's computers (`src/preparation`).
+
+- **The call:** `POST /v1/prepare` with `{"prompt":…,"schema":…}` answers `{"answer":…}`, the model's JSON held to the schema, or `{"message":…}` with an error status: 400 for a bad body (over 1 MB, or no prompt and schema), 502 when the model fails, 503 when the relay has no key. It gives up after 30 seconds, and stops the model's call if the app hangs up.
+- **The model:** Claude Haiku 5.5 on OpenRouter (`openRouterPreparationModel.ts`), with thinking off, output capped, structured output, and the provider with the lowest latency that supports all of that.
+- **The key:** `OPENROUTER_API_KEY`, from MAP Lab's standard secrets, which ArcNet gives the relay's service alone (`env` in `.arcnet/arcnet.yaml`). It's shared across projects and has a spending cap. Without it the relay runs as before and refuses preparation.
+- **No sign-in:** anyone can call it, so preparation works for everyone. What a caller can do is bounded by the fixed model, the output cap and the key's spending cap. If it's abused, or we grow, it needs a rate limit or the MAP Lab account.
 
 ## End-to-end encryption
 

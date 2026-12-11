@@ -7,6 +7,11 @@ import {
 } from "@mp-lb/simplkode-remote-protocol";
 import { type WebSocket, WebSocketServer } from "ws";
 import { createRooms } from "./createRooms.ts";
+import {
+  handlePreparation,
+  PREPARATION_PATH,
+} from "./preparation/handlePreparation.ts";
+import type { PreparationModel } from "./preparation/PreparationModel.ts";
 import { rateLimiter } from "./rateLimiter.ts";
 import type { RelayEvent } from "./RelayEvent.ts";
 import { defaultRelayLimits, type RelayLimits } from "./RelayLimits.ts";
@@ -16,10 +21,14 @@ import type { TokenVerifier } from "./TokenVerifier.ts";
  * The remote-control relay. Each end connects, then signs in with its
  * MAP Lab access token as its first message; the relay joins a person's
  * computer (the bridge) with their phones and passes envelopes between
- * them. Each side hears when the other comes and goes.
+ * them. Each side hears when the other comes and goes. It also answers
+ * new chats' preparation calls, which keeps the model's key off people's
+ * computers.
  */
 export const startRelay = async (input: {
   readonly verifyToken: TokenVerifier;
+  /** The model behind new chats' preparation; without it, that's refused. */
+  readonly preparation?: PreparationModel | undefined;
   readonly port?: number;
   readonly host?: string;
   readonly limits?: Partial<RelayLimits>;
@@ -33,6 +42,11 @@ export const startRelay = async (input: {
   const http = createServer((request, response) => {
     if (request.url === "/health") {
       response.writeHead(200, { "content-type": "text/plain" }).end("ok");
+      return;
+    }
+
+    if (request.url === PREPARATION_PATH) {
+      void handlePreparation(request, response, input.preparation, log);
       return;
     }
 
