@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils"
 import { Pinstripe } from "./Pinstripe"
 
 /**
- * A sidebar section's heading: its title, a count and a chevron sit centred,
- * with a pinstripe running out to either side. It renders as `trigger`, a
+ * A sidebar section's heading: its title on the left, its count and a
+ * chevron on the right, with a pinstripe running between them. It renders as `trigger`, a
  * plain button unless something else (say, a popover trigger) opens it.
  */
 export function SectionHeading({
@@ -33,7 +33,6 @@ export function SectionHeading({
       {...props}
       className="w-full cursor-pointer gap-2 hover:text-sidebar-foreground"
     >
-      <Pinstripe />
       <span className="flex shrink-0 items-center gap-1">
         {title}
         {alert ? (
@@ -42,12 +41,17 @@ export function SectionHeading({
             className="size-1.5 rounded-full bg-primary"
           />
         ) : null}
-        <span className="tabular-nums">{count}</span>
-        <ChevronDown
-          className={cn("transition-transform", !open && "-rotate-90")}
-        />
       </span>
       <Pinstripe />
+      <span className="flex shrink-0 items-center gap-1">
+        <span className="tabular-nums">{count}</span>
+        <ChevronDown
+          className={cn(
+            "size-3.5 opacity-60 transition-transform",
+            !open && "-rotate-90"
+          )}
+        />
+      </span>
     </SidebarGroupLabel>
   )
 }
