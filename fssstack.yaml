@@ -1,7 +1,7 @@
 type: fssstack
 name: simplkode
 emoji: 👾
-description: "A coding agent orchestrator."
+description: "A coding agent orchestrator with a square, no-nonsense interface."
 githubRepository: mp-lb/simplkode
 projectSlug: simplkode
 packagePrefix: "@mp-lb"
