@@ -34,6 +34,7 @@ describe("buildSessionInfo", () => {
       repos: [{ id: repoId, worktree: "/tmp/wt-123" }],
       readAt: "2026-12-04T10:06:00.000Z",
       notes: "Check oauth callback",
+      snoozeNote: "",
     }
 
     const feed = {

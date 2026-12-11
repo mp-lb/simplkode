@@ -6,7 +6,4 @@ export type MenuKit = {
   Group: ComponentType<{ children?: ReactNode }>
   Label: ComponentType<{ children?: ReactNode }>
   Separator: ComponentType
-  Sub: ComponentType<{ children?: ReactNode }>
-  SubTrigger: ComponentType<{ children?: ReactNode }>
-  SubContent: ComponentType<{ children?: ReactNode }>
 }

@@ -33,6 +33,7 @@ import Migration0028 from "./Migrations/028_RepoEmojis.ts";
 import Migration0029 from "./Migrations/029_TokenUsage.ts";
 import Migration0030 from "./Migrations/030_JobHistory.ts";
 import Migration0031 from "./Migrations/031_DraftWorktrees.ts";
+import Migration0032 from "./Migrations/032_SnoozeNotes.ts";
 
 // simplkode: T3 Code's migration history is collapsed into one baseline. Add
 // schema changes as new entries after it.
@@ -68,30 +69,38 @@ const migrationEntries = [
   [29, "TokenUsage", Migration0029],
   [30, "JobHistory", Migration0030],
   [31, "DraftWorktrees", Migration0031],
+  [32, "SnoozeNotes", Migration0032],
 ] as const;
 
-export const migrationManifest = migrationEntries.map(([id, name]) => [id, name] as const);
+export const migrationManifest = migrationEntries.map(
+  ([id, name]) => [id, name] as const,
+);
 
 const loader = Migrator.fromRecord(
   Object.fromEntries(
-    migrationEntries.map(([id, name, migration]) => [`${id}_${name}`, migration]),
+    migrationEntries.map(([id, name, migration]) => [
+      `${id}_${name}`,
+      migration,
+    ]),
   ),
 );
 
 const latestMigrationId = Math.max(...migrationEntries.map(([id]) => id));
 
 // Mirrors the Migrator, which runs only ids above the highest recorded.
-export const hasPendingMigrations = Effect.fn("hasPendingMigrations")(function* () {
-  const sql = yield* SqlClient.SqlClient;
-  const tables = yield* sql`
+export const hasPendingMigrations = Effect.fn("hasPendingMigrations")(
+  function* () {
+    const sql = yield* SqlClient.SqlClient;
+    const tables = yield* sql`
     SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'effect_sql_migrations'
   `;
-  if (tables.length === 0) return true;
-  const rows = yield* sql<{ readonly latestId: number | null }>`
+    if (tables.length === 0) return true;
+    const rows = yield* sql<{ readonly latestId: number | null }>`
     SELECT MAX(migration_id) AS latestId FROM effect_sql_migrations
   `;
-  return (rows[0]?.latestId ?? 0) < latestMigrationId;
-});
+    return (rows[0]?.latestId ?? 0) < latestMigrationId;
+  },
+);
 
 const run = Migrator.make({});
 
@@ -104,7 +113,9 @@ export const runMigrations = Effect.fn("runMigrations")(function* () {
   }
   const executed = yield* run({ loader });
   yield* Effect.log("Database migrations ran").pipe(
-    Effect.annotateLogs({ migrations: executed.map(([id, name]) => `${id}_${name}`) }),
+    Effect.annotateLogs({
+      migrations: executed.map(([id, name]) => `${id}_${name}`),
+    }),
   );
   return executed;
 });

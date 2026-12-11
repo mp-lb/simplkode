@@ -59,6 +59,7 @@ const makeLabel = (
     tags,
     readAt: null,
     notes: "",
+    snoozeNote: "",
     repos: [],
     ...overrides,
   },

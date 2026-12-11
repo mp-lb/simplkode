@@ -7,6 +7,7 @@ import type { ComposerHandle } from "./composer/ComposerHandle"
 import { SessionQueue } from "./composer/SessionQueue"
 import { useComposerBridge } from "./composer/useComposerBridge"
 import { SessionNotes } from "./notes/SessionNotes"
+import { SessionSnoozeNote } from "./snooze/SessionSnoozeNote"
 import { SessionActions } from "./SessionActions"
 import { SessionOverflowMenu } from "./SessionOverflowMenu"
 import { useMarkRead } from "./useMarkRead"
@@ -94,7 +95,10 @@ export function SessionView({
           {headerEnd}
         </div>
         {transcript?.session.parentId === null ? (
-          <SessionNotes id={id} />
+          <>
+            <SessionNotes id={id} />
+            <SessionSnoozeNote id={id} />
+          </>
         ) : null}
       </header>
       <SessionTranscript

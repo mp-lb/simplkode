@@ -24,6 +24,7 @@ const label = (
     repos: [],
     readAt: null,
     notes: "",
+    snoozeNote: "",
     ...overrides,
   } as SessionLabels,
 ]

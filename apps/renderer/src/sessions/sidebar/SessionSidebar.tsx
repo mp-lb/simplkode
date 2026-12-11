@@ -483,19 +483,24 @@ export function SessionSidebar({
   })
 
   // Snoozing can be undone too; redo snoozes again the same way.
-  const snoozeSession = (id: SessionId, until: Date) => {
+  const snoozeSession = (id: SessionId, until: Date, note = "") => {
     if (!connection) return
     const current = labels.get(id)
     selectNextFrom(id)
-    void callSessions(connection.app.snooze({ id, until: until.toISOString() }))
+    void callSessions(
+      connection.app.snooze({ id, until: until.toISOString(), note })
+    )
+
     recordUndo({
       eventType: "chat.snoozed",
       details: {
         sessionId: id,
         until: until.toISOString(),
+        note,
         previousUntil: isSnoozed(current, Date.now())
           ? (current?.snoozedUntil ?? null)
           : null,
+        previousNote: current?.snoozeNote ?? "",
       },
     })
   }
@@ -529,7 +534,8 @@ export function SessionSidebar({
   useEffect(() => {
     setMoveSession({
       archive: (id) => latestMove.current.archiveSession(id),
-      snooze: (id, until) => latestMove.current.snoozeSession(id, until),
+      snooze: (id, until, note) =>
+        latestMove.current.snoozeSession(id, until, note),
     })
 
     return () => setMoveSession(null)

@@ -69,6 +69,7 @@ const labelsMap = new Map<SessionId, SessionLabels>([
       ],
       readAt: null,
       notes: "",
+      snoozeNote: "",
     },
   ],
 ])

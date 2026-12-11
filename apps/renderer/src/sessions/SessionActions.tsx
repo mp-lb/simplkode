@@ -37,6 +37,7 @@ import { SnoozeMenuItems } from "./sidebar/SnoozeMenuItems"
 import { useNow } from "./sidebar/useNow"
 import { notesEditorAtom } from "./notes/notesEditorAtom"
 import { usePinSession } from "./pin/usePinSession"
+import { snoozeDialogAtom } from "./snooze/snoozeDialogAtom"
 import { useWakeSession } from "./snooze/useWakeSession"
 import { snoozeMenuAtom } from "./snoozeMenuAtom"
 import { tagEditorAtom } from "./tags/tagEditorAtom"
@@ -50,6 +51,7 @@ export function SessionActions({ id }: { id: SessionId }) {
   const wakeSession = useWakeSession()
   const editTags = useSetAtom(tagEditorAtom)
   const editNotes = useSetAtom(notesEditorAtom)
+  const openSnoozeDialog = useSetAtom(snoozeDialogAtom)
   // Open from the button or the snooze shortcut.
   const [snoozeMenu, setSnoozeMenu] = useAtom(snoozeMenuAtom)
   // Leaving the chat closes it, so it doesn't open again on coming back.
@@ -127,6 +129,7 @@ export function SessionActions({ id }: { id: SessionId }) {
           <SnoozeMenuItems
             kit={dropdownKit}
             onSnooze={(until) => moveSession?.snooze(id, until)}
+            onMore={() => openSnoozeDialog(id)}
           />
           {snoozed ? (
             <>

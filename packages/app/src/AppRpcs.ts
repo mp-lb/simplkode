@@ -50,9 +50,26 @@ export const AppRpcs = RpcGroup.make(
     success: Schema.Array(SessionLabels),
     stream: true,
   }),
-  /** Snoozes a session until `until`, which also unarchives and unpins it. Null wakes it. */
+  /**
+   * Snoozes a session until `until`, which also unarchives and unpins it.
+   * Null wakes it. A `note` replaces the snooze note (empty clears it);
+   * without one the note stays as it is.
+   */
   Rpc.make("snooze", {
-    payload: { id: SessionId, until: Schema.NullOr(UtcTimestamp) },
+    payload: {
+      id: SessionId,
+      until: Schema.NullOr(UtcTimestamp),
+      note: Schema.optional(
+        Schema.String.check(Schema.isMaxLength(NOTES_MAX_LENGTH)),
+      ),
+    },
+  }),
+  /** Replaces a session's snooze note without touching the snooze (empty clears it). */
+  Rpc.make("setSnoozeNote", {
+    payload: {
+      id: SessionId,
+      note: Schema.String.check(Schema.isMaxLength(NOTES_MAX_LENGTH)),
+    },
   }),
   /**
    * Archives or unarchives a session. Either way it wakes; archiving also

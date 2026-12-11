@@ -22,6 +22,7 @@ type Row = {
   readonly repos: string;
   readonly readAt: string | null;
   readonly notes: string;
+  readonly snoozeNote: string;
 };
 
 const none = (id: SessionId): SessionLabels => ({
@@ -35,6 +36,7 @@ const none = (id: SessionId): SessionLabels => ({
   repos: [],
   readAt: null,
   notes: "",
+  snoozeNote: "",
 });
 
 /**
@@ -49,7 +51,7 @@ export const makeSessionLabels = Effect.gen(function* () {
   const rows = yield* sql<Row>`
     SELECT session_id AS "sessionId", snoozed_until AS "snoozedUntil", archived,
       archived_at AS "archivedAt", pinned_at AS "pinnedAt", pin_position AS "pinPosition",
-      tags, repos, read_at AS "readAt", notes
+      tags, repos, read_at AS "readAt", notes, snooze_note AS "snoozeNote"
     FROM app_session_labels
   `;
   const all = yield* SubscriptionRef.make<ReadonlyArray<SessionLabels>>(
@@ -64,6 +66,7 @@ export const makeSessionLabels = Effect.gen(function* () {
       repos: JSON.parse(row.repos) as Array<SessionRepo>,
       readAt: row.readAt,
       notes: row.notes,
+      snoozeNote: row.snoozeNote,
     })),
   );
 
@@ -92,7 +95,7 @@ export const makeSessionLabels = Effect.gen(function* () {
       yield* empty
         ? sql`DELETE FROM app_session_labels WHERE session_id = ${id}`
         : sql`
-            INSERT INTO app_session_labels (session_id, snoozed_until, archived, archived_at, pinned_at, pin_position, tags, repos, read_at, notes)
+            INSERT INTO app_session_labels (session_id, snoozed_until, archived, archived_at, pinned_at, pin_position, tags, repos, read_at, notes, snooze_note)
             VALUES (
               ${id},
               ${labels.snoozedUntil},
@@ -103,7 +106,8 @@ export const makeSessionLabels = Effect.gen(function* () {
               ${JSON.stringify(labels.tags)},
               ${JSON.stringify(labels.repos)},
               ${labels.readAt},
-              ${labels.notes}
+              ${labels.notes},
+              ${labels.snoozeNote}
             )
             ON CONFLICT (session_id) DO UPDATE SET
               snoozed_until = excluded.snoozed_until,
@@ -114,7 +118,8 @@ export const makeSessionLabels = Effect.gen(function* () {
               tags = excluded.tags,
               repos = excluded.repos,
               read_at = excluded.read_at,
-              notes = excluded.notes
+              notes = excluded.notes,
+              snooze_note = excluded.snooze_note
           `;
       yield* SubscriptionRef.update(all, (labelsNow) => [
         ...labelsNow.filter((other) => other.id !== id),
@@ -148,21 +153,28 @@ export const makeSessionLabels = Effect.gen(function* () {
     changes: SubscriptionRef.changes(all),
     /** Every session's labels now. */
     current: SubscriptionRef.get(all),
-    /** Snoozing a session unarchives and unpins it; a null `until` wakes it. */
-    snooze: (id: SessionId, until: string | null) =>
-      update(id, (current) =>
-        until === null
-          ? { ...current, snoozedUntil: null }
+    /**
+     * Snoozing a session unarchives and unpins it; a null `until` wakes it.
+     * A `note` replaces the snooze note (blank clears it); without one the
+     * note stays, so waking keeps it.
+     */
+    snooze: (id: SessionId, until: string | null, note?: string) =>
+      update(id, (current) => {
+        const snoozeNote =
+          note === undefined ? current.snoozeNote : limitNotes(note);
+        return until === null
+          ? { ...current, snoozedUntil: null, snoozeNote }
           : {
               ...current,
               snoozedUntil: until,
+              snoozeNote,
               archived: false,
               archivedAt: null,
               pinnedAt: null,
               pinPosition: null,
-            },
-      ),
-    /** Archiving or unarchiving a session wakes it; archiving also unpins it. */
+            };
+      }),
+    /** Archiving or unarchiving a session wakes it; archiving also unpins it and drops its snooze note. */
     archive: (id: SessionId, archived: boolean) =>
       update(id, (current) =>
         archived
@@ -173,6 +185,7 @@ export const makeSessionLabels = Effect.gen(function* () {
               archivedAt: current.archivedAt ?? new Date().toISOString(),
               pinnedAt: null,
               pinPosition: null,
+              snoozeNote: "",
             }
           : {
               ...current,
@@ -225,6 +238,9 @@ export const makeSessionLabels = Effect.gen(function* () {
     /** Replaces a session's notes; blank notes clear them, and they're cut off at the limit. */
     setNotes: (id: SessionId, notes: string) =>
       update(id, (current) => ({ ...current, notes: limitNotes(notes) })),
+    /** Replaces a session's snooze note without touching the snooze; blank clears it. */
+    setSnoozeNote: (id: SessionId, note: string) =>
+      update(id, (current) => ({ ...current, snoozeNote: limitNotes(note) })),
     /** Marks a session read now, or unread. */
     markRead: (id: SessionId, read: boolean) =>
       update(id, (current) => ({

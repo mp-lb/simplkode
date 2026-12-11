@@ -12,13 +12,18 @@ type ChatsArchivedEvent = {
   readonly details: { readonly sessionIds: ReadonlyArray<SessionId> }
 }
 
-/** A chat was snoozed until `until`; its earlier snooze, or none, undoes that. */
+/**
+ * A chat was snoozed until `until` with `note`; its earlier snooze (or none)
+ * and snooze note undo that.
+ */
 type ChatSnoozedEvent = {
   readonly eventType: "chat.snoozed"
   readonly details: {
     readonly sessionId: SessionId
     readonly until: string
+    readonly note: string
     readonly previousUntil: string | null
+    readonly previousNote: string
   }
 }
 

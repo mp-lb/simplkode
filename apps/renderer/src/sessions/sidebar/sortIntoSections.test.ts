@@ -39,6 +39,7 @@ const label = (
     tags: [],
     readAt: null,
     notes: "",
+    snoozeNote: "",
     repos: [],
   },
 ]

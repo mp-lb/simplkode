@@ -8,5 +8,6 @@ import { atom } from "jotai"
  */
 export const moveSessionAtom = atom<{
   readonly archive: (id: SessionId) => void
-  readonly snooze: (id: SessionId, until: Date) => void
+  /** Snoozes with `note` as its snooze note, or none. */
+  readonly snooze: (id: SessionId, until: Date, note?: string) => void
 } | null>(null)

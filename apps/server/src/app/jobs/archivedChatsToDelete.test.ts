@@ -21,6 +21,7 @@ const labels = (n: number, archived: boolean): SessionLabels => ({
   repos: [],
   readAt: null,
   notes: "",
+  snoozeNote: "",
 });
 
 const cleanup = (n: number, state: Job["state"] = "failed"): Job => ({
@@ -45,8 +46,8 @@ describe("archivedChatsToDelete", () => {
   });
 
   it("doesn't hold back a chat whose cleanup is done", () => {
-    expect(archivedChatsToDelete([labels(1, true)], [cleanup(1, "done")])).toEqual(
-      [id(1)],
-    );
+    expect(
+      archivedChatsToDelete([labels(1, true)], [cleanup(1, "done")]),
+    ).toEqual([id(1)]);
   });
 });

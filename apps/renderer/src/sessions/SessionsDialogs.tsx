@@ -1,6 +1,7 @@
 import { DeleteArchivedChatsDialog } from "../jobs/DeleteArchivedChatsDialog"
 import { CloneReposDialog } from "../repos/clone/CloneReposDialog"
 import { SessionInfoDialog } from "./info/SessionInfoDialog"
+import { SnoozeDialog } from "./snooze/SnoozeDialog"
 import { DeleteTagDialog } from "./tags/DeleteTagDialog"
 import { RenameTagDialog } from "./tags/RenameTagDialog"
 import { SessionTagsDialog } from "./tags/SessionTagsDialog"
@@ -14,6 +15,7 @@ export function SessionsDialogs() {
     <>
       <SessionTagsDialog />
       <SessionInfoDialog />
+      <SnoozeDialog />
       <RenameTagDialog />
       <DeleteTagDialog />
       <DeleteArchivedChatsDialog />

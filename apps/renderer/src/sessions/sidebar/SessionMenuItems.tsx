@@ -16,6 +16,7 @@ import { callSessions } from "../../server/callSessions"
 import { useSessionsConnection } from "../../server/useSessionsConnection"
 import { sessionInfoAtom } from "../info/sessionInfoAtom"
 import { usePinSession } from "../pin/usePinSession"
+import { snoozeDialogAtom } from "../snooze/snoozeDialogAtom"
 import { useWakeSession } from "../snooze/useWakeSession"
 import { isSnoozed } from "./isSnoozed"
 import { isUnread } from "./isUnread"
@@ -50,6 +51,7 @@ export function SessionMenuItems({
   const { Item, Separator } = kit
   const connection = useSessionsConnection()
   const showInfo = useSetAtom(sessionInfoAtom)
+  const openSnoozeDialog = useSetAtom(snoozeDialogAtom)
   const snoozed = isSnoozed(labels, now)
   const archived = labels?.archived === true
   const pinned = labels?.pinnedAt != null
@@ -75,7 +77,11 @@ export function SessionMenuItems({
 
   return (
     <>
-      <SnoozeMenuItems kit={kit} onSnooze={onSnooze} />
+      <SnoozeMenuItems
+        kit={kit}
+        onSnooze={onSnooze}
+        onMore={() => openSnoozeDialog(session.id)}
+      />
       <Separator />
       {snoozed ? (
         <Item onClick={wake}>

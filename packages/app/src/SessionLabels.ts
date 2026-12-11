@@ -41,5 +41,11 @@ export const SessionLabels = Schema.Struct({
   readAt: Schema.NullOr(UtcTimestamp),
   /** The user's own plain-text notes on the session, for their reference; empty for none. */
   notes: Schema.String.check(Schema.isMaxLength(NOTES_MAX_LENGTH)),
+  /**
+   * The user's note to themselves for when the snooze ends; empty for none.
+   * It outlasts the snooze, so it's there once the session wakes, until the
+   * next snooze, archiving or the user dismisses it.
+   */
+  snoozeNote: Schema.String.check(Schema.isMaxLength(NOTES_MAX_LENGTH)),
 });
 export type SessionLabels = typeof SessionLabels.Type;

@@ -62,7 +62,8 @@ export const appHandlers = (deps: {
 }) =>
   AppRpcs.of({
     labels: () => deps.labels.changes,
-    snooze: ({ id, until }) => deps.labels.snooze(id, until),
+    snooze: ({ id, until, note }) => deps.labels.snooze(id, until, note),
+    setSnoozeNote: ({ id, note }) => deps.labels.setSnoozeNote(id, note),
     // Archiving stops a busy agent, then starts removing the session's
     // worktrees; unarchiving stops removing them.
     archive: ({ id, archived }) =>

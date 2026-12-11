@@ -12,7 +12,9 @@ const folders: string[] = [];
 
 afterEach(async () => {
   await Promise.all(
-    folders.splice(0).map((folder) => rm(folder, { recursive: true, force: true })),
+    folders
+      .splice(0)
+      .map((folder) => rm(folder, { recursive: true, force: true })),
   );
 });
 
@@ -71,6 +73,7 @@ const makeLabels = (repoIds: ReadonlyArray<string>): SessionLabels => ({
   repos: repoIds.map((id) => ({ id: id as Repo["id"], worktree: null })),
   readAt: null,
   notes: "",
+  snoozeNote: "",
 });
 
 describe("zapperHandlers", () => {
@@ -79,7 +82,11 @@ describe("zapperHandlers", () => {
     await writeFile(join(dir, "zap.yaml"), "project: demo\n");
     const repo = makeRepo("repo-1", "demo", dir);
     const handlers = zapperHandlers(
-      makeDeps({ zapper: false, repos: [repo], labels: [makeLabels([repo.id])] }),
+      makeDeps({
+        zapper: false,
+        repos: [repo],
+        labels: [makeLabels([repo.id])],
+      }),
     );
 
     expect(
@@ -128,9 +135,7 @@ describe("zapperHandlers", () => {
     expect(overview[0]?.repoId).toBe(zapRepo.id);
     expect(overview[0]?.slug).toBe("demo");
     expect(overview[0]?.error).toBeNull();
-    expect(overview[0]?.tasks).toEqual([
-      { name: "hello", desc: "Say hi" },
-    ]);
+    expect(overview[0]?.tasks).toEqual([{ name: "hello", desc: "Say hi" }]);
     expect(overview[0]?.links).toEqual([
       { name: "Web", url: "http://localhost:3000", isHomepage: false },
     ]);
