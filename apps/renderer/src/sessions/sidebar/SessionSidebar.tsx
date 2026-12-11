@@ -544,7 +544,14 @@ export function SessionSidebar({
   const editTags = useSetAtom(tagEditorAtom)
   const setSnoozeMenu = useSetAtom(snoozeMenuAtom)
   const duplicate = useDuplicateChat(onSelectDraft)
-  const rename = useSetAtom(renameAtom)
+  const setRenaming = useSetAtom(renameAtom)
+
+  // Opens the chat, if it isn't already, with its title ready to edit.
+  const rename = (id: SessionId) => {
+    if (id !== selectedId) select(id)
+    setRenaming(id)
+  }
+
   const editNotes = useSetAtom(notesEditorAtom)
 
   useSidebarShortcuts({
@@ -639,6 +646,7 @@ export function SessionSidebar({
       hasDraft={replyDrafts.has(session.id)}
       onArchive={() => archiveSession(session.id)}
       onSnooze={(until) => snoozeSession(session.id, until)}
+      onRename={() => rename(session.id)}
       onDuplicate={() => duplicate(session.id)}
       labels={labels.get(session.id)}
       repos={sessionRowRepos(labels.get(session.id), reposById)}

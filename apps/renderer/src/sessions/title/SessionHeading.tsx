@@ -14,7 +14,8 @@ import { renameAtom } from "./renameAtom"
 const titleText = "text-base font-medium leading-6"
 
 /**
- * A session's title in its header. Renaming it (renameAtom, mod+r) turns
+ * A session's title in its header. Renaming it (clicking it, mod+r, or the
+ * sidebar's menus, all through renameAtom) turns
  * it into a field as wide as its text, with confirm and cancel buttons:
  * Enter confirms, Escape cancels.
  */
@@ -30,8 +31,23 @@ export function SessionHeading({
 }) {
   const [renaming, setRenaming] = useAtom(renameAtom)
 
-  if (!renamable || renaming !== id)
+  if (!renamable)
     return <h1 className={`min-w-0 truncate ${titleText}`}>{title}</h1>
+
+  if (renaming !== id)
+    return (
+      <h1 className="flex min-w-0">
+        <button
+          type="button"
+          title="Rename"
+          // A hover background a little wider than the text, taking no room.
+          className={`-mx-1 truncate rounded-sm px-1 text-left hover:bg-accent ${titleText}`}
+          onClick={() => setRenaming(id)}
+        >
+          {title}
+        </button>
+      </h1>
+    )
 
   return (
     <RenameForm

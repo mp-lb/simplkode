@@ -1,4 +1,5 @@
 import type { Transcript } from "@mp-lb/simplkode-sessions"
+import { useAtomValue } from "jotai"
 import { useRef, useState } from "react"
 import { ChatFooter } from "../chat/ChatFooter"
 import { CleanupJobPanel } from "../jobs/CleanupJobPanel"
@@ -16,6 +17,7 @@ import { SessionTranscript } from "./SessionTranscript"
 import { SessionLabels } from "./SessionLabels"
 import { SessionLabelsButton } from "./SessionLabelsButton"
 import { SessionHeading } from "./title/SessionHeading"
+import { renameAtom } from "./title/renameAtom"
 import { PendingRequestCard } from "./requests/PendingRequestCard"
 import { NativeSubagentBar } from "./subagents/NativeSubagentBar"
 import { useRespond } from "./useRespond"
@@ -52,6 +54,7 @@ export function LoadedSessionView({
   const { respond, responding } = useRespond(id)
   const [error, setError] = useState<string | null>(null)
   const request = transcript.requests[0]
+  const renaming = useAtomValue(renameAtom)
   // The feed changes the composer's draft only through this.
   const composerRef = useRef<ComposerHandle | null>(null)
   const composer = useComposerBridge(composerRef)
@@ -141,7 +144,8 @@ export function LoadedSessionView({
             session={transcript.session}
             history={history}
             onError={setError}
-            autoFocus={!request}
+            // Opened to rename, the cursor stays in the title until that's done.
+            autoFocus={!request && renaming !== id}
             stopShortcut={stopShortcut}
           />
         ) : (

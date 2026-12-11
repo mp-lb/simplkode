@@ -13,6 +13,7 @@ import { shortcutSchemeAtom } from "../../shortcuts/shortcutSchemeAtom"
 import { sessionsDataContext } from "../data/sessionsDataContext"
 import { idleKickoffs } from "../kickoff/idleKickoffs"
 import { KickoffContext } from "../kickoff/kickoffContext"
+import { renameAtom } from "../title/renameAtom"
 import { moveSessionAtom } from "./moveSessionAtom"
 import { SessionSidebar } from "./SessionSidebar"
 import { noTagFilter } from "./tagFilter"
@@ -341,5 +342,18 @@ describe("SessionSidebar collapsing the selected chat's section", () => {
 
     await pressModL()
     expect(selectedRowId()).toBe("work-1")
+  })
+
+  it("opens a chat ready to rename from its right-click menu", async () => {
+    const { store } = renderSidebar()
+
+    fireEvent.contextMenu(screen.getByText("Work chat"))
+    const item = await screen.findByRole("menuitem", { name: "Rename" })
+    await act(async () => {
+      fireEvent.click(item)
+    })
+
+    expect(selectedRowId()).toBe("work-1")
+    expect(store.get(renameAtom)).toBe("work-1")
   })
 })

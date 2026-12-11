@@ -1,7 +1,7 @@
 import type { SessionLabels } from "@mp-lb/simplkode-app"
 import type { Session } from "@mp-lb/simplkode-sessions"
 import { CircleX, Ellipsis, Pencil } from "lucide-react"
-import type { HTMLAttributes } from "react"
+import { useRef, type HTMLAttributes } from "react"
 import { cn } from "@/lib/utils"
 import {
   ContextMenu,
@@ -42,6 +42,7 @@ export function SessionRow({
   hasDraft,
   onArchive,
   onSnooze,
+  onRename,
   onDuplicate,
   onSelect,
   drag,
@@ -58,6 +59,8 @@ export function SessionRow({
   onArchive: () => void
   /** Snoozes the chat, moving the selection off it first. */
   onSnooze: (until: Date) => void
+  /** Opens the chat with its title ready to edit. */
+  onRename: () => void
   /** Opens a new chat with its repos, tags and worktrees. */
   onDuplicate: () => void
   onSelect: () => void
@@ -72,6 +75,16 @@ export function SessionRow({
   const unread = isUnread(session, labels)
   const woken = hasWoken(labels, now)
 
+  // Renaming leaves the cursor in the title field, rather than handing it
+  // back to the row when the menu closes.
+  const renamed = useRef(false)
+
+  const finalFocus = () => {
+    const toRow = !renamed.current
+    renamed.current = false
+    return toRow
+  }
+
   const menuItems = (kit: typeof dropdownKit) => (
     <SessionMenuItems
       kit={kit}
@@ -80,6 +93,10 @@ export function SessionRow({
       now={now}
       onArchive={onArchive}
       onSnooze={onSnooze}
+      onRename={() => {
+        renamed.current = true
+        onRename()
+      }}
       onDuplicate={onDuplicate}
     />
   )
@@ -149,7 +166,7 @@ export function SessionRow({
             </SidebarMenuButton>
           }
         />
-        <ContextMenuContent className="w-48">
+        <ContextMenuContent className="w-48" finalFocus={finalFocus}>
           {menuItems(contextKit)}
         </ContextMenuContent>
       </ContextMenu>
@@ -192,7 +209,12 @@ export function SessionRow({
           >
             <Ellipsis />
           </DropdownMenuTrigger>
-          <DropdownMenuContent side="right" align="start" className="w-48">
+          <DropdownMenuContent
+            side="right"
+            align="start"
+            className="w-48"
+            finalFocus={finalFocus}
+          >
             {menuItems(dropdownKit)}
           </DropdownMenuContent>
         </DropdownMenu>

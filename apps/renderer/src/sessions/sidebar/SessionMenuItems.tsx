@@ -8,6 +8,7 @@ import {
   Info,
   Mail,
   MailOpen,
+  Pencil,
   Pin,
   PinOff,
   Sun,
@@ -24,7 +25,7 @@ import type { MenuKit } from "./MenuKit"
 import { SnoozeMenuItems } from "./SnoozeMenuItems"
 
 /**
- * A session's menu items: snooze, wake, mark read or unread, pin,
+ * A session's menu items: snooze, wake, mark read or unread, pin, rename,
  * duplicate and archive. The row's "…" menu and its right-click menu both show them, so
  * the two never drift apart.
  */
@@ -35,6 +36,7 @@ export function SessionMenuItems({
   now,
   onArchive,
   onSnooze,
+  onRename,
   onDuplicate,
 }: {
   kit: MenuKit
@@ -45,6 +47,8 @@ export function SessionMenuItems({
   onArchive: () => void
   /** Snoozes the chat, moving the selection off it first. */
   onSnooze: (until: Date) => void
+  /** Opens the chat with its title ready to edit. */
+  onRename: () => void
   /** Opens a new chat with its repos, tags and worktrees. */
   onDuplicate: () => void
 }) {
@@ -111,6 +115,10 @@ export function SessionMenuItems({
           Pin
         </Item>
       )}
+      <Item onClick={onRename}>
+        <Pencil />
+        Rename
+      </Item>
       <Item onClick={onDuplicate}>
         <CopyPlus />
         Duplicate
