@@ -19,9 +19,7 @@
       {
         "name": "next"
       }
-    ],
-    "noUnusedLocals": false,
-    "noUnusedParameters": false
+    ]
   },
   "include": [
     "next-env.d.ts",
@@ -32,6 +30,7 @@
     "**/*.mts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    ".next/dev"
   ]
 }
