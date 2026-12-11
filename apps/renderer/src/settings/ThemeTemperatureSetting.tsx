@@ -13,7 +13,7 @@ export function ThemeTemperatureSetting() {
   const [temperature, setTemperature] = useAtom(themeTemperatureAtom)
 
   return (
-    <SettingRow label="Temperature" description="How the greys are tinted.">
+    <SettingRow label="Temperature" description="How the greys are tinted. Noir is also higher contrast.">
       <ChoiceTabs
         label="Temperature"
         options={options}
