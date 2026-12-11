@@ -9,6 +9,12 @@ export default mergeConfig(
     plugins: [react()],
     test: {
       setupFiles: ["./src/test-setup.ts"],
+      // Node 25+ has its own (empty) localStorage, which hides jsdom's.
+      execArgv: process.allowedNodeEnvironmentFlags.has(
+        "--no-experimental-webstorage"
+      )
+        ? ["--no-experimental-webstorage"]
+        : [],
     },
     resolve: {
       alias: {
