@@ -15,9 +15,9 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@mp-lb/maplab-accounts": "0.1.0",
     "@mp-lb/simplkode-account": "workspace:*",
     "@mp-lb/simplkode-remote-protocol": "workspace:*",
-    "jose": "6.2.18",
     "ws": "8.23.0"
   },
   "devDependencies": {

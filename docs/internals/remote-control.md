@@ -46,21 +46,20 @@ Status: deployed on ArcNet, with the relay at `wss://relay.simplkode.com` (Cloud
 
 ## MAP Lab accounts
 
-A MAP Lab account is the Clerk application named MAP Lab, which Forum signs in with too (it was called Forum). simplkode is a **public OAuth client** on it: it signs in with PKCE and has no secret. There's one client per Clerk instance, both called simplkode:
+A MAP Lab account is the account every MAP Lab product signs in with (Sign in with MAP Lab). simplkode is a **public OAuth client**: it signs in with PKCE and has no secret. The issuers, the shared rules and every product's clients are in its provider doc: `fm read shared/fssstack/extensions/maplab-sign-in/provider.md --store mp-lb/stackforge`. The signing in itself is the shared `@mp-lb/maplab-accounts` package (in mp-lb/tools): the desktop uses `signInWithLoopback` and `createTokenRefresher`, the phone page `createBrowserAccount`, and the relay `accountTokenVerifier`. There's one simplkode client per issuer:
 
 | Environment | Issuer                                          | Client ID          | Used by                                                       |
 | ----------- | ----------------------------------------------- | ------------------ | ------------------------------------------------------------- |
 | production  | `https://clerk.forumlabs.net`                   | `yntdHX49mVNRoiKY` | Releases, the hosted phone page and relay                     |
 | development | `https://closing-peacock-72.clerk.accounts.dev` | `zygSF6J6AX385ZVu` | Dev builds, `phone:dev`, `MAPLAB_ACCOUNTS=development` relays |
 
-They're in `accountConfigs`. Their redirect URIs are `http://127.0.0.1/callback` (the desktop, any port) and the phone page's front page: `https://remote.simplkode.com/` in production, `http://localhost/` in development. To sign in to a development phone page from a real phone on your network, add its address (`http://<this computer>:<REMOTE_WEB_PORT>/`) to the development client's redirect URIs.
+They're in `accountConfigs` (`packages/account`). Their redirect URIs are `http://127.0.0.1/callback` (the desktop, any port) and the phone page's front page: `https://remote.simplkode.com/` in production, `http://localhost/` in development. To sign in to a development phone page from a real phone on your network, add its address (`http://<this computer>:<REMOTE_WEB_PORT>/`) to the development client's redirect URIs.
 
 - **Tokens:** the access token is a JWT for 24 hours, and the refresh token (`offline_access`) keeps you signed in. Refreshing happens five minutes before expiry, one refresh at a time, as refresh tokens rotate. If the issuer refuses a refresh, that device signs out.
-- **New accounts:** the instance makes new accounts set up an organization (Forum's workspaces) before they finish signing in.
 
 ## In the desktop app
 
-- **Signing in:** `signInWithBrowser` listens on a random loopback port, opens the sign-in page in the system browser, and swaps the code it comes back with for tokens. The issuer accepts any port on `127.0.0.1`.
+- **Signing in:** `signInWithLoopback` listens on a random loopback port, opens the sign-in page in the system browser, and swaps the code it comes back with for tokens. The issuer accepts any port on `127.0.0.1`.
 - **What it keeps:** the tokens in `account/account.json` in the app's settings folder (`~/.config/simplkode`), encrypted with the system keychain (`safeStorage`); whether remote control is on in `remote/remote.json`; pairing (the PIN, wrong tries and each paired phone's secret) in `remote/pairing.json`, encrypted the same way (`openPairingFile`).
 - **When the bridge runs:** while remote control is on and the account is signed in. It signs in to the relay with the account, and reaches the app's own server with the app's sign-in.
 - **Addresses:** releases use the hosted relay and phone page; dev builds read `SIMPLKODE_REMOTE_RELAY_URL` and `SIMPLKODE_REMOTE_WEB_URL` (`.env.local`).
@@ -113,7 +112,7 @@ The relay passes messages between a phone and the computer, but only those two c
 
 The phone page is the renderer itself, built a second time from `apps/renderer/phone.html` (`vite.phone.config.ts`: served at `/` in development, written to `dist-phone/index.html`). So the phone gets the window's chat list, feed, composer, approvals and questions, new chats, labels and unread state, with nothing of its own to keep in step.
 
-- **Signing in:** signed out, the page offers Sign in with MAP Lab (`startSignIn`), which goes to the sign-in page and comes back to `/` with a code. `finishSignIn` swaps it for tokens and drops it from the address bar. The tokens stay in local storage, so the page opens signed in next time. PKCE uses noble's SHA-256, not `crypto.subtle`, which plain-HTTP pages on a local network don't have.
+- **Signing in:** signed out, the page shows the shared signed-out page (`MapLabSignedOut`, from shad), whose Sign in with MAP Lab button goes to the sign-in page and comes back to `/` with a code. `phoneAccount` (`createBrowserAccount`) swaps it for tokens when the page loads and drops it from the address bar. The tokens stay in local storage (`simplkode-account`), so the page opens signed in next time. A refused refresh signs out and reloads. PKCE uses noble's SHA-256, not `crypto.subtle`, which plain-HTTP pages on a local network don't have.
 - **Pairing:** signed in but not paired, the page asks for the PIN (`PhonePinEntry`), and says why if it's asking again (wrong PIN, locked, or the computer forgot this phone). It names itself by device and browser, such as "iPhone, Safari" (`deviceName`), for the computer's list.
 - **Connecting:** `src/phone/main.tsx` connects once, outside React (`connectPhone`, on `connectSecurePhone`). A computer that doesn't answer the encrypted start within ten seconds predates encryption, and the page asks to update it. `connectRemoteSessions` makes the window's sessions and app clients over `remoteWebSocketConstructor`, and `SessionsConnectionProvider` shares them as it does in the window.
 - **Relay address:** the hosted relay, or in development the one on the same computer as the page (`VITE_REMOTE_RELAY_PORT`).

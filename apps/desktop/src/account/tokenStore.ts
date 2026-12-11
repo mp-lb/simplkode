@@ -1,4 +1,4 @@
-import type { AccountTokens } from "@mp-lb/simplkode-account";
+import type { AccountTokens } from "@mp-lb/maplab-accounts";
 import { safeStorage } from "electron";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";

@@ -2,14 +2,14 @@ import {
   type AccountConfig,
   AccountRejectedError,
   type AccountTokens,
-  freshTokens,
-} from "@mp-lb/simplkode-account";
+  createTokenRefresher,
+} from "@mp-lb/maplab-accounts";
+import { signInWithLoopback } from "@mp-lb/maplab-accounts/node";
 import type { AccountState } from "@mp-lb/simplkode-core";
-import { app, ipcMain } from "electron";
+import { app, ipcMain, shell } from "electron";
 import { join } from "node:path";
 import { sendToWindows } from "../sendToWindows";
 import { accountChannels } from "./accountChannels";
-import { signInWithBrowser } from "./signInWithBrowser";
 import { tokenStore } from "./tokenStore";
 
 /**
@@ -26,9 +26,7 @@ export const registerAccount = async (config: AccountConfig) => {
   let tokens = await store.read();
   let signingIn = false;
   let error: string | null = null;
-  // One refresh at a time: refresh tokens rotate, so a second refresh with
-  // the same one would be refused.
-  let refreshing: Promise<AccountTokens> | null = null;
+  const refresh = createTokenRefresher(config);
   const listeners = new Set<() => void>();
 
   const state = (): AccountState => ({
@@ -56,7 +54,13 @@ export const registerAccount = async (config: AccountConfig) => {
     changed();
 
     try {
-      await keep(await signInWithBrowser(config));
+      await keep(
+        await signInWithLoopback({
+          config,
+          appName: "simplkode",
+          openUrl: (url) => shell.openExternal(url),
+        }),
+      );
     } catch (failure) {
       error = failure instanceof Error ? failure.message : String(failure);
     }
@@ -81,24 +85,18 @@ export const registerAccount = async (config: AccountConfig) => {
 
       const current = tokens;
 
-      refreshing ??= freshTokens(config, current)
-        .then(async (next) => {
-          if (next !== current) await keep(next);
-          return next;
-        })
-        .catch(async (failure: unknown) => {
-          if (failure instanceof AccountRejectedError) {
-            await keep(null);
-            changed();
-          }
+      try {
+        const next = await refresh(current);
+        if (next !== current) await keep(next);
+        return next.accessToken;
+      } catch (failure) {
+        if (failure instanceof AccountRejectedError && tokens) {
+          await keep(null);
+          changed();
+        }
 
-          throw failure;
-        })
-        .finally(() => {
-          refreshing = null;
-        });
-
-      return (await refreshing).accessToken;
+        throw failure;
+      }
     },
   };
 };

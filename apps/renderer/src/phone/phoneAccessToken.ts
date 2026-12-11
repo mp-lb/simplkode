@@ -1,31 +1,16 @@
-import { AccountRejectedError, freshTokens } from "@mp-lb/simplkode-account"
-import { phoneAccountConfig } from "./phoneAccountConfig"
-import { storedTokens } from "./storedTokens"
-
-let refreshing: Promise<string> | null = null
+import { phoneAccount } from "./phoneAccount"
 
 /**
- * A current access token for the relay, refreshed (and kept) as needed,
- * one refresh at a time. If MAP Lab refuses the refresh, the phone signs
- * out and starts over.
+ * A current access token for the relay, refreshed as needed. If MAP Lab
+ * refuses the refresh, the account signs out and the page starts over.
  */
-export const phoneAccessToken = (): Promise<string> =>
-  (refreshing ??= (async () => {
-    const tokens = storedTokens.read()
-    if (!tokens) throw new Error("Not signed in")
-
-    try {
-      const next = await freshTokens(phoneAccountConfig, tokens)
-      if (next !== tokens) storedTokens.write(next)
-      return next.accessToken
-    } catch (failure) {
-      if (failure instanceof AccountRejectedError) {
-        storedTokens.write(null)
-        location.reload()
-      }
-
-      throw failure
-    }
-  })().finally(() => {
-    refreshing = null
-  }))
+export const phoneAccessToken = async (): Promise<string> => {
+  try {
+    const token = await phoneAccount.accessToken()
+    if (!token) throw new Error("Not signed in")
+    return token
+  } catch (failure) {
+    if (phoneAccount.getState().status === "signed_out") location.reload()
+    throw failure
+  }
+}

@@ -1,9 +1,9 @@
 // Runs the remote-control relay: `node src/main.ts [--port 4790] [--host 127.0.0.1]`.
 // MAPLAB_ACCOUNTS picks which accounts sign in: production (the default)
 // or development. OPENROUTER_API_KEY turns on new chats' preparation.
+import { accountTokenVerifier } from "@mp-lb/maplab-accounts/server";
 import { accountConfigs } from "@mp-lb/simplkode-account";
 import { parseArgs } from "node:util";
-import { accountTokenVerifier } from "./accountTokenVerifier.ts";
 import { openRouterPreparationModel } from "./preparation/openRouterPreparationModel.ts";
 import { startRelay } from "./startRelay.ts";
 

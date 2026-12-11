@@ -1,17 +1,16 @@
-import type { AccountConfig } from "./AccountConfig.ts";
+import { type AccountConfig, mapLabIssuers } from "@mp-lb/maplab-accounts";
 
 /**
- * MAP Lab accounts: Clerk's MAP Lab application, which Forum signs in with
- * too. simplkode is a public OAuth client on each instance (sign-in with
- * PKCE, no secret). Dev builds and local relays use the development one.
+ * simplkode's public OAuth clients on MAP Lab accounts, one per issuer.
+ * Dev builds and local relays use the development one.
  */
 export const accountConfigs = {
   production: {
-    issuer: "https://clerk.forumlabs.net",
+    issuer: mapLabIssuers.production,
     clientId: "yntdHX49mVNRoiKY",
   },
   development: {
-    issuer: "https://closing-peacock-72.clerk.accounts.dev",
+    issuer: mapLabIssuers.development,
     clientId: "zygSF6J6AX385ZVu",
   },
 } as const satisfies Record<string, AccountConfig>;

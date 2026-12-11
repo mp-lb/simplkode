@@ -10,14 +10,12 @@
     }
   },
   "scripts": {
-    "typecheck": "effect-tsgo tsrs --noEmit -p tsconfig.json",
-    "test": "vitest run"
+    "typecheck": "effect-tsgo tsrs --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@noble/hashes": "2.4.0"
+    "@mp-lb/maplab-accounts": "0.1.0"
   },
   "devDependencies": {
-    "@types/node": "24.12.4",
-    "vitest": "5.1.1"
+    "@types/node": "24.12.4"
   }
 }
