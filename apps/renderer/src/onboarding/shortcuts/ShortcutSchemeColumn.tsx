@@ -25,8 +25,8 @@ export function ShortcutSchemeColumn({
       aria-checked={selected}
       onClick={onSelect}
       className={cn(
-        "flex flex-col gap-3 border p-3 text-left text-xs transition-colors outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring",
-        selected && "border-foreground/60"
+        "flex flex-col gap-3 p-3 text-left text-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        selected ? "bg-muted" : "bg-muted/40 hover:bg-muted/70"
       )}
     >
       <span className="flex items-center justify-between gap-2">
@@ -42,7 +42,10 @@ export function ShortcutSchemeColumn({
         </span>
       </span>
       <span className="text-muted-foreground">{description}</span>
-      <ShortcutList scheme={scheme} className="border-t pt-3" />
+      <ShortcutList
+        scheme={scheme}
+        className="border-t border-foreground/10 pt-3"
+      />
     </button>
   )
 }

@@ -23,11 +23,16 @@ export function OnboardingBlock({
   onDone: () => void
 }) {
   const bodyId = `onboarding-${step.id}`
+  const untouched = !done && !open
 
   return (
     <section
       aria-labelledby={`${bodyId}-title`}
-      className={cn("border transition-colors", open && "border-foreground/30")}
+      className={cn(
+        "transition-[background-color,opacity] duration-300",
+        done && !open && "bg-muted",
+        untouched && "opacity-35"
+      )}
     >
       <button
         type="button"
@@ -35,14 +40,13 @@ export function OnboardingBlock({
         aria-expanded={open}
         aria-controls={bodyId}
         onClick={onToggle}
-        className="flex w-full items-center gap-3 p-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring enabled:hover:bg-muted/50"
+        className="flex w-full items-center gap-3 p-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring enabled:hover:bg-foreground/5"
       >
         <span
           aria-hidden
           className={cn(
             "grid size-6 shrink-0 place-items-center rounded-full border text-xs",
-            done && "border-primary bg-primary text-primary-foreground",
-            !done && !open && "text-muted-foreground"
+            done && "border-primary bg-primary text-primary-foreground"
           )}
         >
           {done ? (
@@ -52,13 +56,7 @@ export function OnboardingBlock({
           )}
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
-          <span
-            id={`${bodyId}-title`}
-            className={cn(
-              "text-sm font-medium",
-              !done && !open && "text-muted-foreground"
-            )}
-          >
+          <span id={`${bodyId}-title`} className="text-sm font-medium">
             {step.title}
           </span>
           {done && !open ? (

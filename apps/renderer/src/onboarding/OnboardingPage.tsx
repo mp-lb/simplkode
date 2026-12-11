@@ -17,7 +17,7 @@ export function OnboardingPage({ onFinish }: { onFinish: () => void }) {
       {/* The window is dragged from here; its buttons sit over the far end. */}
       <div className="h-8 shrink-0 [-webkit-app-region:drag]" />
       <main className="flex-1 overflow-y-auto">
-        <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-6 pb-16">
+        <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 pt-6 pb-16">
           <header className="flex items-start justify-between gap-4">
             <div className="flex flex-col gap-1">
               <h1 className="text-lg font-medium">Welcome to simplkode</h1>
