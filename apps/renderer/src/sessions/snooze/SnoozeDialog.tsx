@@ -87,16 +87,16 @@ function SnoozeForm({
         className="max-h-40 min-h-16 text-sm"
         onChange={(event) => setNote(event.target.value)}
       />
-      <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+      <div className="-mx-2 flex max-h-64 flex-col overflow-y-auto px-2">
         {moreSnoozeChoices(now).map((choice) => (
           <Button
             key={choice.label}
             variant="ghost"
-            className="justify-between font-normal"
+            className="shrink-0 justify-between gap-4 font-normal"
             onClick={() => snooze(choice.until)}
           >
-            {choice.label}
-            <span className="text-muted-foreground">
+            <span className="truncate">{choice.label}</span>
+            <span className="shrink-0 text-muted-foreground">
               {formatWake(choice.until.toISOString(), now)}
             </span>
           </Button>
