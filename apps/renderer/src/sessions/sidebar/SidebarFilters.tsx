@@ -39,7 +39,7 @@ export function SidebarFilters({
   if (tags.length === 0 && !filtering) return null
 
   return (
-    <div className="flex flex-col gap-2 px-3 py-2">
+    <div className="flex flex-col gap-1 px-3 py-2">
       <TagFilterPanel
         tags={tags}
         counts={counts}
@@ -53,7 +53,7 @@ export function SidebarFilters({
               render={
                 <button
                   type="button"
-                  className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                  className="px-2 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
                   onClick={clear}
                 />
               }
