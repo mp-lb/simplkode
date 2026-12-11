@@ -3,6 +3,8 @@ import { AddReposSummary } from "./addRepos/AddReposSummary"
 import { AgentsStep } from "./agents/AgentsStep"
 import { AgentsSummary } from "./agents/AgentsSummary"
 import type { OnboardingStep } from "./OnboardingStep"
+import { PreparationStep } from "./preparation/PreparationStep"
+import { PreparationSummary } from "./preparation/PreparationSummary"
 import { RemoteControlStep } from "./remote/RemoteControlStep"
 import { RemoteControlSummary } from "./remote/RemoteControlSummary"
 import { ReposFolderStep } from "./reposFolder/ReposFolderStep"
@@ -38,6 +40,14 @@ export const onboardingSteps: ReadonlyArray<OnboardingStep> = [
       "Added repos can be handed to an agent when you start one, so it knows where to work.",
     Content: AddReposStep,
     Summary: AddReposSummary,
+  },
+  {
+    id: "preparation",
+    title: "Tell agents how to be prepared",
+    description:
+      "While you write a new agent's first message, simplkode names and tags it for you, so a long list stays easy to tell apart. These instructions say how. Change them any time in Settings.",
+    Content: PreparationStep,
+    Summary: PreparationSummary,
   },
   {
     id: "shortcuts",

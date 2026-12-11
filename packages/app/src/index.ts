@@ -16,11 +16,8 @@ export {
   ExportedRepo,
   ExportedRepoField,
 } from "./ExportedRepo.ts";
-export { composeOrganizerInstructions } from "./composeOrganizerInstructions.ts";
 export { DEFAULT_ORGANIZER_INSTRUCTIONS } from "./defaultOrganizerInstructions.ts";
 export { ImportableChat } from "./ImportableChat.ts";
-export { organizerLabelStyles } from "./organizerLabelStyles.ts";
-export { organizerTagSchemes } from "./organizerTagSchemes.ts";
 export { FileMatch } from "./FileMatch.ts";
 export { FoundRepo, FoundRepos } from "./FoundRepo.ts";
 export { InspectedRepoPath } from "./InspectedRepoPath.ts";
