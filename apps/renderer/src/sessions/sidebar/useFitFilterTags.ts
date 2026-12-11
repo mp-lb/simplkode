@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react"
-import { fitFilterTags } from "./fitFilterTags"
+import { fitChips } from "./fitChips"
 
 type FitState = {
   readonly shown: ReadonlyArray<string>
@@ -65,7 +65,7 @@ export function useFitFilterTags({
         if (requiredSet.has(tag)) required.add(index)
       })
 
-      const result = fitFilterTags({
+      const result = fitChips({
         availableWidth: width,
         chipWidths,
         required,

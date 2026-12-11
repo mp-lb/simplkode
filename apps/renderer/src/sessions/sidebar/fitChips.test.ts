@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest"
-import { fitFilterTags } from "./fitFilterTags"
+import { fitChips } from "./fitChips"
 
 const none = new Set<number>()
 
-describe("fitFilterTags", () => {
+describe("fitChips", () => {
   it("returns empty lists for no tags", () => {
     expect(
-      fitFilterTags({
+      fitChips({
         availableWidth: 200,
         chipWidths: [],
         required: none,
@@ -18,7 +18,7 @@ describe("fitFilterTags", () => {
 
   it("shows every tag with no overflow when all fit on one line", () => {
     expect(
-      fitFilterTags({
+      fitChips({
         availableWidth: 190,
         chipWidths: [60, 60, 60],
         required: none,
@@ -31,7 +31,7 @@ describe("fitFilterTags", () => {
   it("overflows trailing optional chips and reserves room for the +N button", () => {
     // 3 chips (180) + 2 gaps (8) + gap (4) + +2 (28) = 220
     expect(
-      fitFilterTags({
+      fitChips({
         availableWidth: 220,
         chipWidths: [60, 60, 60, 60, 60],
         required: none,
@@ -44,7 +44,7 @@ describe("fitFilterTags", () => {
   it("pulls a required overflow tag into the single line by displacing optional chips", () => {
     // Tag 4 is required; tags 0, 1, 4 fit with +2 in 220px without wrapping.
     expect(
-      fitFilterTags({
+      fitChips({
         availableWidth: 220,
         chipWidths: [60, 60, 60, 60, 60],
         required: new Set([4]),
@@ -65,7 +65,7 @@ describe("fitFilterTags", () => {
     )
 
     expect(
-      fitFilterTags({
+      fitChips({
         availableWidth: 100,
         chipWidths,
         required: none,
@@ -81,7 +81,7 @@ describe("fitFilterTags", () => {
 
   it("wraps only when required tags themselves exceed one line, leaving optional tags in overflow", () => {
     expect(
-      fitFilterTags({
+      fitChips({
         availableWidth: 150,
         chipWidths: [60, 60, 60, 60],
         required: new Set([1, 2, 3]),
@@ -93,7 +93,7 @@ describe("fitFilterTags", () => {
 
   it("wraps when every tag is required and they exceed one line", () => {
     expect(
-      fitFilterTags({
+      fitChips({
         availableWidth: 100,
         chipWidths: [60, 60],
         required: new Set([0, 1]),
@@ -105,7 +105,7 @@ describe("fitFilterTags", () => {
 
   it("moves all optional tags to overflow without wrapping on a very narrow bar", () => {
     expect(
-      fitFilterTags({
+      fitChips({
         availableWidth: 40,
         chipWidths: [60, 60],
         required: none,

@@ -1,36 +1,37 @@
-export type FitFilterTagsInput = {
+export type FitChipsInput = {
   readonly availableWidth: number
   readonly chipWidths: ReadonlyArray<number>
-  /** Indices of picked tags (included or excluded) that must never be hidden. */
+  /** Indices of chips that must never be hidden (the filter's picked tags). */
   readonly required: ReadonlySet<number>
-  /** Width of the `+N` trigger for N = 1..total (index N - 1 is `+N`). */
+  /** Width of the `+N` marker for N = 1..total (index N - 1 is `+N`). */
   readonly overflowWidths: ReadonlyArray<number>
   readonly gap: number
 }
 
-export type FittedFilterTags = {
-  /** Indices of tags shown inline, in their original order. */
+export type FittedChips = {
+  /** Indices of chips shown inline, in their original order. */
   readonly shown: ReadonlyArray<number>
-  /** Indices of tags moved into the overflow menu, in their original order. */
+  /** Indices of chips left out behind the `+N`, in their original order. */
   readonly overflow: ReadonlyArray<number>
-  /** Whether the required tags (plus any overflow trigger) exceed one line and must wrap. */
+  /** Whether the required chips (plus any `+N`) exceed one line and must wrap. */
   readonly wraps: boolean
 }
 
 /**
- * Picks which tag chips fit on one line without hiding any `required` (picked)
- * tag. When all tags fit, none overflow. Otherwise, required tags stay visible
- * and the remaining space on that line fills with optional tags in order,
- * leaving room for the matching `+N` trigger. Only when the required tags
- * themselves exceed the line does the strip wrap (`wraps: true`).
+ * Picks which chips fit on one line without hiding any `required` one. When
+ * all fit, none overflow. Otherwise, required chips stay visible and the
+ * remaining space on that line fills with optional chips in order, leaving
+ * room for the matching `+N`. Only when the required chips themselves exceed
+ * the line does it wrap (`wraps: true`). Used by the tag filter and by
+ * sidebar rows' labels.
  */
-export function fitFilterTags({
+export function fitChips({
   availableWidth,
   chipWidths,
   required,
   overflowWidths,
   gap,
-}: FitFilterTagsInput): FittedFilterTags {
+}: FitChipsInput): FittedChips {
   const total = chipWidths.length
   if (total === 0) return { shown: [], overflow: [], wraps: false }
 
@@ -98,7 +99,7 @@ function partition(
   required: ReadonlySet<number>,
   keptOptional: ReadonlyArray<number>,
   wraps: boolean
-): FittedFilterTags {
+): FittedChips {
   const shownSet = new Set(keptOptional)
   const shown: number[] = []
   const overflow: number[] = []
