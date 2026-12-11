@@ -28,8 +28,7 @@ export const handlePreparation = async (
       .writeHead(status, { "content-type": "application/json" })
       .end(JSON.stringify(body));
 
-  if (request.method !== "POST")
-    return reply(405, { message: "Use POST." });
+  if (request.method !== "POST") return reply(405, { message: "Use POST." });
 
   if (!model)
     return reply(503, { message: "Preparation isn't set up on this relay." });
@@ -41,12 +40,14 @@ export const handlePreparation = async (
   // Stop the model's call if the app gives up first.
   const controller = new AbortController();
   response.on("close", () => controller.abort());
+
   const signal = AbortSignal.any([
     controller.signal,
     AbortSignal.timeout(TIMEOUT_MS),
   ]);
 
   const started = Date.now();
+
   try {
     const answer = await model(question, signal);
     log({ event: "prepared", ok: true, ms: Date.now() - started });
@@ -54,6 +55,7 @@ export const handlePreparation = async (
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "The model didn't answer.";
+
     log({ event: "prepared", ok: false, ms: Date.now() - started, message });
     if (!response.writableEnded) reply(502, { message });
   }
