@@ -1,14 +1,6 @@
-# MAP Lab repo manifest. Edit this file; .simplkode/config.yaml is derived from it.
+# MAP Lab repo manifest. Name, emoji, description and tags come from its product manifest unless set here; .simplkode/config.yaml is derived from both.
 slug: simplkode
-name: simplkode
 product: simplkode
 type: github
 remote: mp-lb/simplkode
-emoji: 👾
-description: A coding agent orchestrator with a square, no-nonsense interface.
-tags:
-- mp-lb
-- experiment
-- fssstack
-- arcnet
 setupCommand: zap task worktree-setup
