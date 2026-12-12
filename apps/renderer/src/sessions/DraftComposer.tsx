@@ -43,6 +43,7 @@ import { modelChoiceKey } from "./model/modelChoiceKey"
 import { resolveDraftModel } from "./model/resolveDraftModel"
 import { toModelOptions } from "./model/toModelOptions"
 import { SetupJobCard } from "./kickoff/SetupJobCard"
+import { showsProgress } from "./kickoff/showsProgress"
 import { useKickoffs } from "./kickoff/useKickoffs"
 import { DraftRepos } from "./repos/DraftRepos"
 import { DraftTags } from "./tags/DraftTags"
@@ -481,7 +482,7 @@ export function DraftComposer({
           ) : null}
         </fieldset>
       </div>
-      {key && job && deleteDraft ? (
+      {key && job && deleteDraft && showsProgress(job) ? (
         <SetupJobCard
           job={job}
           onCancel={() => kickoffs.cancel(key)}
