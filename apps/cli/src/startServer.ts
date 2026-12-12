@@ -34,7 +34,7 @@ export const startServer = async (input: {
   const entry = fileURLToPath(new URL("./server.mjs", import.meta.url));
   if (!existsSync(entry))
     throw new CliError(
-      `This build of the CLI has no server (${entry}). Build it with pnpm --filter @mp-lb/simplkode-cli build.`,
+      `This build of the CLI has no server (${entry}). Build it with pnpm --filter simplkode build.`,
     );
   mkdirSync(input.home, { recursive: true });
   const port = await freePort();

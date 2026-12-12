@@ -1,6 +1,6 @@
 # The `simplkode` CLI
 
-`apps/cli` (`@mp-lb/simplkode-cli`) is simplkode's command line. It runs a computer headless (`simplkode up`, for the [fleet](fleet.md)), signs a computer in and out and shows where it stands, and exports and imports the repo list, so it can be backed up, compared and restored on another machine (the `simplkode-data-sync` skill in Forum's `mp-lb/skills` store uses it to keep a copy in Forum).
+`apps/cli` (the `simplkode` npm package) is simplkode's command line, installed as both `simplkode` and `sk`. It runs a computer headless (`simplkode up`, for the [fleet](fleet.md)), signs a computer in and out and shows where it stands, and exports and imports the repo list, so it can be backed up, compared and restored on another machine (the `simplkode-data-sync` skill in Forum's `mp-lb/skills` store uses it to keep a copy in Forum).
 
 ```sh
 simplkode up                                         # run this computer headless, until Ctrl+C
@@ -9,6 +9,7 @@ simplkode login                                      # sign in to MAP Lab, which
 simplkode logout                                     # sign out, which leaves it
 simplkode repos export [--output <file>]             # JSON to stdout by default
 simplkode repos import <file> [--dry-run] [--prune]  # "-" reads stdin
+simplkode --version
 ```
 
 All take `--dev` (the dev build's home, simplkode dev) and `--home <dir>` (a server with that home, such as a throwaway one from `startDevServer.ts`).
@@ -22,11 +23,15 @@ All take `--dev` (the dev build's home, simplkode dev) and `--home <dir>` (a ser
 - **Signing in:** when the server isn't signed in and there's someone at the terminal, `up` signs in first (`signInFleet.ts`), as `simplkode login` does on a running one. The server makes the sign-in page (`signInFlow` in `apps/server/src/fleet`) and the CLI prints it. When the browser can open on this machine, its page comes back to a loopback port on the server; over SSH or without a display, the page it lands on won't load, and you paste its address back into the terminal, which the server finishes with (`finishSignIn`). Without a terminal, `up` runs signed out until `simplkode login`.
 - **Stopping:** Ctrl+C (or SIGTERM) stops the server and waits for it.
 
-It ships as the `simplkode` npm package, with the server bundled (see the fleet's [Decided](fleet.md#decided)); until it's published, build it from the repo.
-
 ## Install
 
-`zap task cli-link` bundles it into one file with tsup (`apps/cli/dist/simplkode.mjs`, no workspace sources or `node_modules` needed at run time) and symlinks it as `~/.local/bin/simplkode`. Run it again after changing the CLI. `pnpm build` rebuilds it with everything else.
+```sh
+npm install -g simplkode    # or run once with npx simplkode up
+```
+
+The package is the bundled CLI and server and nothing else (`files: dist`); the workspace packages it builds from are dev dependencies, so installing it pulls in nothing. Its README is what npm shows. It's published by hand: bump `version` in `apps/cli/package.json`, then `pnpm --filter simplkode build` and `pnpm --filter simplkode publish --access public`.
+
+From the repo, `zap task cli-link` bundles it with tsup into `apps/cli/dist` (the CLI in `simplkode.mjs`, the server beside it; no workspace sources or `node_modules` needed at run time) and `npm link`s it, so `simplkode` and `sk` run this checkout's build in place of the published package (a computer set up with ws-setup has that installed, and leaves a linked one alone). The link follows the folder, so after a change `pnpm build` (here or at the root) is enough.
 
 ## It talks to the running app
 
@@ -49,7 +54,7 @@ It trades the token, hex-encoded, for a bearer session at `/oauth/token` exactly
 
 ## Code
 
-- `src/main.ts`: arguments and dispatch; errors print as `simplkode: <message>`.
+- `src/main.ts`: arguments and dispatch; errors print as `simplkode: <message>`. `src/version.ts`: the version, from `package.json`.
 - `src/commands/`: one file per command.
 - `src/callApp.ts`, `src/signIn.ts`: sign in and make one call through `makeAppClient`, giving up after 20 seconds (or a day, for calls that wait on the person).
 - `src/startServer.ts`: starting the bundled server, for `up`. `src/signInFleet.ts`, `src/askLine.ts`, `src/canOpenBrowser.ts`: signing in to MAP Lab from the terminal. `src/formatFleet.ts`: `status`'s text.
