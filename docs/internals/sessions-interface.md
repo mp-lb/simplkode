@@ -91,7 +91,7 @@ Agents act; they don't propose plans for approval. Claude never gets its plan-mo
 
 ### Claude comes first
 
-Claude Code is the priority provider. Other providers follow its behaviour where they can, and their limits show up as fewer options rather than as different concepts. The providers are Claude, OpenCode and Antigravity. Codex was dropped.
+Claude Code is the priority provider. Other providers follow its behaviour where they can, and their limits show up as fewer options rather than as different concepts. The providers are Claude, Codex, OpenCode and Antigravity.
 
 Simplicity wins over parity: simplkode leans on what each harness does natively, and accepts that some providers offer fewer features rather than building a feature itself to cover the gap. Undo is an example: Claude can restore files, and a provider without file checkpoints simply can't.
 

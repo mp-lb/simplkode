@@ -2,7 +2,7 @@
 
 The integration center is where you install and connect what simplkode works with, and turn on optional integrations. It is split into three sections:
 
-- **Agents**: coding agent providers (Claude Code, OpenCode, Antigravity) — installs their CLIs, signs you in and out, and tests that chats can start with them.
+- **Agents**: coding agent providers (Claude Code, Codex, OpenCode, Antigravity) — installs their CLIs, signs you in and out, and tests that chats can start with them.
 - **Quick chats**: API keys for quick chat providers (OpenAI, Anthropic, OpenRouter); see [Quick chats](quick-chats.md).
 - **Other integrations**: optional integrations that are off by default and explicitly enabled via a toggle in `AppSettings.integrations` (starting with Zapper).
 
@@ -40,6 +40,7 @@ Steps that need a person, such as an interactive sign-in, open a terminal window
 | Integration | Install                                                                 | Sign in                                                                    | Sign out           |
 | ----------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------ |
 | Claude Code | Anthropic's native installer (`~/.local/bin`)                           | `claude auth login` in a terminal, then waits until the engine sees it     | `claude auth logout` |
+| Codex       | `npm install -g @openai/codex`                                          | `codex login` in a terminal (ChatGPT plan or OpenAI API key)               | `codex logout`     |
 | OpenCode    | OpenCode's installer (`~/.opencode/bin`), npm on Windows                | "Connect a model provider": `opencode auth login` in a terminal; always offered, as OpenCode works without it | Not offered        |
 | Antigravity | The engine's own installer (downloads, checks and test-runs Google's release) | The engine's Google sign-in: opens Google's page, asks for the code it shows | The engine's sign-out |
 | OpenAI, Anthropic, OpenRouter | None: always installed | "Add API key": the engine's sign-in asks for the key (a secret `prompt`), checks it by listing models and saves it | "Remove API key": the engine's sign-out deletes it |

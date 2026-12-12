@@ -1,15 +1,14 @@
 # Providers
 
-A provider is one agent harness (Claude Code, OpenCode or Antigravity) or a quick chat model API (OpenAI, Anthropic or OpenRouter). Each lives in its own package and implements one contract. The server registers the providers and runs the plumbing they share; the engine reaches them only through the contract. The decisions providers follow are in [sessions-interface.md](../sessions-interface.md#decisions).
+A provider is one agent harness (Claude Code, Codex, OpenCode or Antigravity) or a quick chat model API (OpenAI, Anthropic or OpenRouter). Each lives in its own package and implements one contract. The server registers the providers and runs the plumbing they share; the engine reaches them only through the contract. The decisions providers follow are in [sessions-interface.md](../sessions-interface.md#decisions).
 
 | Provider    | Package                         | Doc                              | Status                                      |
 | ----------- | ------------------------------- | -------------------------------- | ------------------------------------------- |
 | Claude      | `packages/provider-claude`      | [claude.md](claude.md)           | Priority. Verified end to end in simplkode. |
+| Codex       | `packages/provider-codex`       | [codex.md](codex.md)             | Re-ported; not yet run for real.            |
 | OpenCode    | `packages/provider-opencode`    | [opencode.md](opencode.md)       | Ported; not yet run for real.               |
 | Antigravity | `packages/provider-antigravity` | [antigravity.md](antigravity.md) | Ported; not yet run for real.               |
 | Quick chats | `packages/provider-quickchat`   | [quickchat.md](quickchat.md)     | New; OpenAI, Anthropic and OpenRouter.      |
-
-Codex was dropped, so it has no doc.
 
 Each provider is an agent or a quick chat: the sessions `Provider` says which in `kind` (`"agent"` or `"quick_chat"`, set in `apps/server/src/sessions/translate/toProvider.ts`). A quick chat has no tools, folders or repos, and its sessions get their history from the engine on each turn (`wantsConversationHistory`).
 
@@ -49,7 +48,7 @@ packages/provider-<name>/
   src/server/usageLimits.ts, auth.ts, skills.ts   where the provider has them
 ```
 
-Provider-specific files keep their names beside these, such as `ClaudeHome.ts`, `OpenCodeRuntime.ts` or `AntigravityInstallation.ts`. OpenCode has a second adapter for OpenCode 2.x in `src/server/v2/`. Antigravity's ACP helpers are in `src/server/acp/`, and it builds on the shared ACP packages: `packages/provider-acp` (the generic ACP adapter and session runtime) and `packages/effect-acp` (the protocol).
+Provider-specific files keep their names beside these, such as `ClaudeHome.ts`, `OpenCodeRuntime.ts`, `CodexHomeLayout.ts` or `AntigravityInstallation.ts`. Codex's adapter stays one file, close to upstream, and builds on `packages/effect-codex-app-server` (the app-server protocol). OpenCode has a second adapter for OpenCode 2.x in `src/server/v2/`. Antigravity's ACP helpers are in `src/server/acp/`, and it builds on the shared ACP packages: `packages/provider-acp` (the generic ACP adapter and session runtime) and `packages/effect-acp` (the protocol).
 
 Providers import only from provider-core, contracts, shared and the ACP packages, never from `apps/server`. `pnpm lint`'s module dependency check enforces it, since no provider declares the server as a dependency.
 
@@ -77,7 +76,7 @@ src/server/adapter/session/      the factories openSession chains to build one s
 
 `apps/server/src/provider` holds the generic plumbing:
 
-- `builtInDrivers.ts` registers the drivers: the three agents and the three quick chats. `ProviderInstanceRegistry.ts` and `ProviderInstanceRegistryHydration.ts` build their instances from settings.
+- `builtInDrivers.ts` registers the drivers: the four agents and the three quick chats. `ProviderInstanceRegistry.ts` and `ProviderInstanceRegistryHydration.ts` build their instances from settings.
 - `ProviderRegistry.ts` keeps status snapshots fresh, runs updates and applies version compatibility. `ModelManifest.ts` fetches newer model manifests and checks them, including Claude's adapter metadata.
 - `ProviderAuthService.ts` routes sign-in to each instance's auth controller. `ProviderCredentialStore.ts` keeps credentials.
 - `ProviderHostLive.ts` implements `ProviderHost`. `DocumentText.ts` and `documentTextWorker.ts` extract document text, which providers read through the host.
