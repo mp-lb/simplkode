@@ -62,6 +62,7 @@ describe("DraftHeader", () => {
     fireEvent.keyDown(screen.getByRole("textbox", { name: "Label" }), {
       key: "Enter",
     })
+
     expect(onLabelSubmit).toHaveBeenCalledTimes(1)
   })
 })

@@ -147,26 +147,6 @@ export function MessageComposer({
   }
 
   // Changes from outside count as edits, so they're saved to the draft too.
-  useImperativeHandle(ref, () => ({
-    setText: (next) => {
-      edited.current = true
-      setText(next)
-    },
-    insertText: (block) => {
-      edited.current = true
-      setText((current) => appendBlock(current, block))
-    },
-    focus: () => requestAnimationFrame(focusAtEnd),
-    addFiles: (files) => {
-      edited.current = true
-      add(files)
-    },
-    submit: () => {
-      if (canSend) void send()
-      else requestAnimationFrame(focusAtEnd)
-    },
-  }))
-
   const ready = readyAttachmentIds(attachments)
 
   const canSend =
@@ -192,6 +172,26 @@ export function MessageComposer({
       setSending(false)
     }
   }
+
+  useImperativeHandle(ref, () => ({
+    setText: (next) => {
+      edited.current = true
+      setText(next)
+    },
+    insertText: (block) => {
+      edited.current = true
+      setText((current) => appendBlock(current, block))
+    },
+    focus: () => requestAnimationFrame(focusAtEnd),
+    addFiles: (files) => {
+      edited.current = true
+      add(files)
+    },
+    submit: () => {
+      if (canSend) void send()
+      else requestAnimationFrame(focusAtEnd)
+    },
+  }))
 
   return (
     <ComposerFrame
