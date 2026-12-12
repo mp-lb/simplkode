@@ -1,6 +1,7 @@
 import { NOTES_MAX_LENGTH } from "@mp-lb/simplkode-app"
 import { useState } from "react"
 import { cn } from "@/lib/utils"
+import { NotesMarkdown } from "./NotesMarkdown"
 
 // The count shows once the notes get this close to the limit.
 const COUNT_FROM = NOTES_MAX_LENGTH - 100
@@ -9,17 +10,20 @@ const COUNT_FROM = NOTES_MAX_LENGTH - 100
  * Notes for the user's own reference, as a row under a header: shown while
  * there are notes or they're being edited. Clicking them edits them;
  * clicking away or Ctrl/⌘+Enter saves, Escape cancels. For a session's
- * notes, or a draft's.
+ * notes, or a draft's. Shown as Markdown (NotesMarkdown), edited as text.
  */
 export function NotesRow({
   notes,
   editing,
   onEditingChange,
   onSave,
+  disabled = false,
   className,
 }: {
   notes: string
   editing: boolean
+  /** Shows the notes without letting them be edited; links still open. */
+  disabled?: boolean
   onEditingChange: (editing: boolean) => void
   /** Called with changed notes only. */
   onSave: (notes: string) => void
@@ -39,18 +43,35 @@ export function NotesRow({
 
   if (notes === "") return null
 
+  const edit = () => {
+    if (!disabled) onEditingChange(true)
+  }
+
+  // A div rather than a button, since the notes can hold links.
   return (
-    <button
-      type="button"
-      title="Edit notes"
+    <div
+      role="button"
+      tabIndex={disabled ? -1 : 0}
+      aria-disabled={disabled}
+      title={disabled ? undefined : "Edit notes"}
       className={cn(
-        "w-full cursor-text border-t px-4 py-2 text-left text-xs whitespace-pre-wrap text-muted-foreground hover:bg-muted/30",
+        "w-full border-t px-4 py-2 text-left text-xs break-words text-muted-foreground",
+        !disabled && "cursor-text hover:bg-muted/30",
         className
       )}
-      onClick={() => onEditingChange(true)}
+      onClick={edit}
+      onKeyDown={(event) => {
+        if (
+          event.target === event.currentTarget &&
+          (event.key === "Enter" || event.key === " ")
+        ) {
+          event.preventDefault()
+          edit()
+        }
+      }}
     >
-      {notes}
-    </button>
+      <NotesMarkdown notes={notes} />
+    </div>
   )
 }
 

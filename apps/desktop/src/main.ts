@@ -27,6 +27,7 @@ import { remoteAddresses } from "./remote/remoteAddresses";
 import { registerTitleBarColors } from "./registerTitleBarColors";
 import { titleBarOptions } from "./titleBar";
 import { isAppUrl } from "./isAppUrl";
+import { hasProtocolHandler } from "./hasProtocolHandler";
 import { isExternalLink } from "./isExternalLink";
 import { setupUpdates } from "./setupUpdates";
 
@@ -85,14 +86,14 @@ const createMainWindow = () => {
   if (linux) window.once("ready-to-show", () => window.show());
 
   window.webContents.setWindowOpenHandler(({ url }) => {
-    if (isExternalLink(url)) void shell.openExternal(url);
+    if (isExternalLink(url, hasProtocolHandler)) void shell.openExternal(url);
     return { action: "deny" };
   });
 
   window.webContents.on("will-navigate", (event, url) => {
     if (isAppUrl(url, appUrl)) return;
     event.preventDefault();
-    if (isExternalLink(url)) void shell.openExternal(url);
+    if (isExternalLink(url, hasProtocolHandler)) void shell.openExternal(url);
   });
 
   const stopObserving = handleRendererFailure({

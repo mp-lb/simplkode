@@ -92,15 +92,14 @@ export function DraftHeader({
           ) : null}
         </div>
       </div>
-      <fieldset disabled={locked} className="contents">
-        <NotesRow
-          className="rounded-md border px-3"
-          notes={notes}
-          editing={editingNotes}
-          onEditingChange={setEditingNotes}
-          onSave={(notes) => onChange({ notes })}
-        />
-      </fieldset>
+      <NotesRow
+        className="rounded-md border px-3"
+        notes={notes}
+        editing={editingNotes}
+        disabled={locked}
+        onEditingChange={setEditingNotes}
+        onSave={(notes) => onChange({ notes })}
+      />
     </div>
   )
 }

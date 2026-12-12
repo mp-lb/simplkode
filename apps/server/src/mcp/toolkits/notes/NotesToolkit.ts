@@ -23,7 +23,7 @@ const ReadNotesTool = Tool.make("read_notes", {
   .annotate(Tool.OpenWorld, false);
 
 const WriteNotesTool = Tool.make("write_notes", {
-  description: `Replace this chat's notes (shown under its header in simplkode) when the user asks you to change them. At most ${NOTES_MAX_LENGTH} characters; read them first to keep what's there. Empty clears them.`,
+  description: `Replace this chat's notes (shown under its header in simplkode) when the user asks you to change them. Notes are Markdown: links ([text](url)) are clickable and open with the system's handler, including apps' own schemes such as agent-browser://; bold, italics and code render too, other blocks show as plain text. At most ${NOTES_MAX_LENGTH} characters; read them first to keep what's there. Empty clears them.`,
   parameters: WriteNotesInput,
   success: NotesResult,
   failure: OrchestratorMcpFailure,
