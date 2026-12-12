@@ -1,0 +1,15 @@
+{
+  "name": "@mp-lb/simplkode-preparation",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "node src/main.ts",
+    "typecheck": "effect-tsgo tsrs --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "24.12.4",
+    "vitest": "5.1.1"
+  }
+}

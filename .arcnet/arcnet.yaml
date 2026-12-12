@@ -10,22 +10,28 @@ foundation:
 identity:
   workloadIdentityProvider: projects/328456643076/locations/global/workloadIdentityPools/github/providers/github-actions
   serviceAccount: arc-deploy@arcnet-simplkode.iam.gserviceaccount.com
-# Remote control's relay. One instance: it joins each person's computer and
-# phones in memory, so they must reach the same one. It also answers new
-# chats' preparation calls with our OpenRouter key (from the standard secrets).
 services:
+  # Remote control's relay. One instance: it joins each person's computer and
+  # phones in memory, so they must reach the same one.
   relay:
     module: cloud-run-web
     domain: relay.simplkode.com
     dns-zone: simplkode.com
     dockerfile: .arcnet/relay.Dockerfile
-    env:
-      - OPENROUTER_API_KEY
     params:
       min-instances: 0
       max-instances: 1
       concurrency: 1000
       cpu-idle: true
+  # New chats' preparation, with our OpenRouter key (from the standard
+  # secrets). A Worker, so a call never waits on a cold start.
+  preparation:
+    module: cloudflare-worker
+    domain: prepare.simplkode.com
+    dns-zone: simplkode.com
+    entry: packages/preparation/src/worker.ts
+    env:
+      - OPENROUTER_API_KEY
 variables:
   store: mp-lb/mp-lb
   paths:

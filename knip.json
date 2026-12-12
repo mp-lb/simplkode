@@ -40,6 +40,10 @@
       "entry": ["src/main.ts", "src/**/*.test.ts"],
       "project": ["src/**/*.ts"]
     },
+    "packages/preparation": {
+      "entry": ["src/main.ts", "src/worker.ts", "src/**/*.test.ts"],
+      "project": ["src/**/*.ts"]
+    },
     "packages/remote-bridge": {
       "entry": ["src/**/*.test.ts"],
       "project": ["src/**/*.ts"]

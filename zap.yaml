@@ -19,6 +19,7 @@ ports:
   - LANDING_PAGE_PORT
   - REMOTE_RELAY_PORT
   - REMOTE_WEB_PORT
+  - PREPARATION_PORT
 links:
   - name: landing-page
     url: http://localhost:${LANDING_PAGE_PORT}
@@ -41,6 +42,12 @@ native:
     env: "*"
   remote-web:
     cmd: pnpm --filter @mp-lb/simplkode-renderer phone:dev --port ${REMOTE_WEB_PORT}
+    env: "*"
+  # New chats' preparation, as the hosted Worker runs it (needs
+  # OPENROUTER_API_KEY). Not in a profile: start it with `zap up preparation`
+  # and point the server at it with SIMPLKODE_PREPARATION_URL.
+  preparation:
+    cmd: pnpm --filter @mp-lb/simplkode-preparation dev --port ${PREPARATION_PORT}
     env: "*"
 tasks:
   scripts:

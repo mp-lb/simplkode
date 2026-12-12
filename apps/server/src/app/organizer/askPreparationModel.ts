@@ -1,19 +1,19 @@
 import * as Effect from "effect/Effect";
 
 /**
- * The hosted relay answers preparation calls with the app's own model and
- * key. SIMPLKODE_PREPARATION_URL points elsewhere, such as the relay
- * `zap up` runs (http://127.0.0.1:4790/v1/prepare).
+ * The hosted preparation service answers with the app's own model and key.
+ * SIMPLKODE_PREPARATION_URL points elsewhere, such as the one
+ * `zap up preparation` runs (http://127.0.0.1:<PREPARATION_PORT>/v1/prepare).
  */
 const preparationUrl = () =>
   process.env.SIMPLKODE_PREPARATION_URL ??
-  "https://relay.simplkode.com/v1/prepare";
+  "https://prepare.simplkode.com/v1/prepare";
 
-/** Its first call can wait for the relay to start; past this, give up. */
+/** Past this, the model has failed anyway: give up. */
 const TIMEOUT_MS = 30_000;
 
 /**
- * Asks the preparation model one JSON question, through the relay, and
+ * Asks the preparation model one JSON question, through the hosted service, and
  * returns its answer held to `schema`. Fails with what went wrong.
  */
 export const askPreparationModel = (

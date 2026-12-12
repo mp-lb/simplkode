@@ -1,0 +1,5 @@
+{
+  "extends": "../../etc/tsconfig.t3-port.json",
+  "compilerOptions": { "lib": ["ESNext", "DOM"], "types": ["node"] },
+  "include": ["src"]
+}
