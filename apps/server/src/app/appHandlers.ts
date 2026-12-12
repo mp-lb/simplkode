@@ -23,6 +23,7 @@ import { importRepos } from "./repos/importRepos.ts";
 import { inspectRepoPath } from "./repos/inspectRepoPath.ts";
 import { missingRepos } from "./repos/missingRepos.ts";
 import type { PinnedTagsStore } from "./makePinnedTags.ts";
+import type { Fleet } from "../fleet/Fleet.ts";
 import type { ReposStore } from "./repos/makeRepos.ts";
 import type { ResolvedReposStore } from "./repos/makeResolvedRepos.ts";
 import { worktreeHandlers } from "./worktrees/worktreeHandlers.ts";
@@ -45,6 +46,7 @@ export const appHandlers = (deps: {
   readonly resolvedRepos: ResolvedReposStore;
   readonly settings: AppSettingsStore;
   readonly pinnedTags: PinnedTagsStore;
+  readonly fleet: Fleet["Service"];
   /** Stops a session's agent if it's busy, before it's archived. */
   readonly stopBusySession: (id: SessionId) => Effect.Effect<void>;
   /** Removes archived sessions' and deleted drafts' worktrees. */
@@ -121,6 +123,10 @@ export const appHandlers = (deps: {
     deleteTag: ({ tag }) =>
       Effect.andThen(deps.labels.deleteTag(tag), deps.pinnedTags.remove(tag)),
     pinnedTags: () => deps.pinnedTags.changes,
+    fleet: () => deps.fleet.changes,
+    signIn: () => deps.fleet.signIn,
+    signOut: () => deps.fleet.signOut,
+    retryComputer: ({ id }) => deps.fleet.retry(id),
     setPinnedTags: ({ tags }) => deps.pinnedTags.set(tags),
     setNotes: ({ id, notes }) => deps.labels.setNotes(id, notes),
     organizeDraft: (input) =>

@@ -6,21 +6,19 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { Separator } from "@/components/ui/separator"
-import { useAccountState } from "../account/useAccountState"
+import { useFleetState } from "../fleet/useFleetState"
 import { RemoteControlPanel } from "./RemoteControlPanel"
 import { RemoteStatusDot } from "./RemoteStatusDot"
-import { useRemoteState } from "./useRemoteState"
 
 /**
  * After a divider, the toolbar's remote control: a labelled button with
  * its status and a lock (it's end-to-end encrypted), opening a popover to
- * sign in, turn it on, get the phone page and pair phones. Only in the
- * desktop app.
+ * sign in (which joins the fleet), see the account's devices and get the
+ * phone page.
  */
 export function RemoteControlButton() {
-  const account = useAccountState()
-  const remote = useRemoteState()
-  if (!account || !remote) return null
+  const state = useFleetState()
+  if (!state) return null
 
   return (
     <>
@@ -35,14 +33,12 @@ export function RemoteControlButton() {
             />
           }
         >
-          <RemoteStatusDot
-            status={account.user && remote.enabled ? remote.status : "off"}
-          />
+          <RemoteStatusDot status={state.relay} />
           Remote kontrol
           <LockKeyhole aria-label="End-to-end encrypted" />
         </PopoverTrigger>
         <PopoverContent align="start" className="w-80">
-          <RemoteControlPanel account={account} remote={remote} />
+          <RemoteControlPanel state={state} />
         </PopoverContent>
       </Popover>
     </>

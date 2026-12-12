@@ -62,6 +62,7 @@ export {
   type ApiCompatibility,
   apiCompatibility,
 } from "./version/apiCompatibility.ts";
+export { descriptorCheck } from "./version/descriptorCheck.ts";
 export {
   SERVER_DESCRIPTOR_PATH,
   ServerDescriptor,

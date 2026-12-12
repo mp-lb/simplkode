@@ -1,16 +1,18 @@
-import type { AccountState } from "@mp-lb/simplkode-core"
+import type { FleetState } from "@mp-lb/simplkode-app"
 import { Button } from "@/components/ui/button"
-import { getDesktop } from "../getDesktop"
+import { useFleetCalls } from "../fleet/useFleetCalls"
 
-/** Signing in to a MAP Lab account, in the browser, with why it's needed. */
+/** Signing in to a MAP Lab account, in the browser, with what it's for. */
 export function AccountSignIn({
   state,
   reason,
 }: {
-  state: AccountState
+  state: FleetState["account"]
   /** What signing in is for. */
   reason: string
 }) {
+  const { signIn } = useFleetCalls()
+
   return (
     <div className="flex flex-col gap-2">
       <p className="text-muted-foreground">{reason}</p>
@@ -19,7 +21,7 @@ export function AccountSignIn({
         size="sm"
         className="self-start"
         disabled={state.signingIn}
-        onClick={() => void getDesktop()?.account?.signIn()}
+        onClick={signIn}
       >
         {state.signingIn
           ? "Finish signing in in your browser…"

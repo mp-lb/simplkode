@@ -34,6 +34,7 @@ export {
 } from "./fleet/FleetMessage.ts";
 export { parseDevice } from "./fleet/parseDevice.ts";
 export type { ComputerState, FleetComputer } from "./fleet/ComputerState.ts";
+export { computerWebSocket } from "./fleet/computerWebSocket.ts";
 export {
   type DrivenComputers,
   driveComputers,

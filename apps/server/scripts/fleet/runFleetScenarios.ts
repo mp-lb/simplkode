@@ -7,12 +7,16 @@ import * as Effect from "effect/Effect";
 import { faultyRelay } from "./faultyRelay.ts";
 import type { FleetScenario } from "./FleetScenario.ts";
 import { fleetScenarios } from "./fleetScenarios.ts";
-import { type Computer, startComputer } from "./startComputer.ts";
+import type { FaultyLink } from "./faultyLink.ts";
+import { startComputer } from "./startComputer.ts";
 
 const account = "fleet-account";
 const only = process.env.FLEET_SCENARIOS?.split(",").filter(Boolean);
 
-const runOne = (computer: Computer, scenario: FleetScenario) =>
+// Each row's computers get the next ports from here.
+let nextPort = 3895;
+
+const runOne = (scenario: FleetScenario) =>
   Effect.gen(function* () {
     if (!scenario.run) return { outcome: "planned" as const, failed: [] };
     const failed: Array<string> = [];
@@ -20,15 +24,20 @@ const runOne = (computer: Computer, scenario: FleetScenario) =>
       Effect.promise(faultyRelay),
       (started) => Effect.promise(started.stop),
     );
+    const addComputerOn = (link: FaultyLink) =>
+      Effect.acquireRelease(
+        Effect.promise(() =>
+          startComputer({ port: nextPort++, account, link }),
+        ),
+        (started) => Effect.promise(started.stop),
+      );
     const computerLink = yield* Effect.promise(relay.link);
-    yield* Effect.acquireRelease(
-      Effect.sync(() => computer.connect(computerLink)),
-      () => Effect.sync(computer.disconnect),
-    );
+    const computer = yield* addComputerOn(computerLink);
     yield* scenario
       .run({
         relay,
         computer,
+        addComputer: Effect.flatMap(Effect.promise(relay.link), addComputerOn),
         computerLink,
         account,
         check: (name, ok, detail) =>
@@ -64,15 +73,11 @@ const main = Effect.gen(function* () {
   const scenarios = fleetScenarios.filter(
     (scenario) => !only || only.includes(scenario.name),
   );
-  const computer = yield* Effect.acquireRelease(
-    Effect.promise(() => startComputer({ port: 3895, account })),
-    (started) => Effect.promise(started.stop),
-  );
   const counts = { pass: 0, fail: 0, planned: 0 };
 
   for (const scenario of scenarios) {
     const started = Date.now();
-    const { outcome, failed } = yield* runOne(computer, scenario);
+    const { outcome, failed } = yield* runOne(scenario);
     counts[outcome]++;
     const stage = scenario.stage ? ` (stage ${scenario.stage})` : "";
     const seconds =

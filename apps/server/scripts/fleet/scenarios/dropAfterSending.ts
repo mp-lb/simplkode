@@ -11,17 +11,21 @@ export const dropAfterSending: FleetScenario = {
   name: "dropAfterSending",
   description:
     "The phone's connection drops just after a change leaves it: the call ends, and the outcome matches the computer",
-  run: ({ relay, account, check }) =>
+  run: ({ computer, relay, account, check }) =>
     Effect.gen(function* () {
       const link = yield* Effect.promise(relay.link);
-      const { phone, app } = yield* startPhone({ link, account });
+      const { phone, app } = yield* startPhone({
+        link,
+        account,
+        computer: computer.id,
+      });
       const id = "fleet-drop-after" as SessionId;
       yield* writeNotes(app, id, "before");
       // The next encrypted message out is the call; drop right after it.
       link.failAfter({ direction: "toRelay", kind: "sealed", fault: "cut" });
       const ended = yield* writeNotes(app, id, "during");
       yield* check("the call ends", ended !== "hung", ended);
-      yield* until(() => phone.security().step === "secure", 30_000);
+      yield* until(() => phone.online(), 30_000);
       const notes = yield* notesOf(app, id);
       yield* check(
         "a call that says done really landed",

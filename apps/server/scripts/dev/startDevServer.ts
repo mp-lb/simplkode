@@ -13,10 +13,14 @@ import {
 
 /**
  * Starts the server the way the desktop app does, in a fresh home (or the
- * given one), and signs
- * in with its bootstrap token. Set SMOKE_SERVER_LOGS=1 to see its logs.
+ * given one), with `env` added to this process's, and signs in with its
+ * bootstrap token. Set SMOKE_SERVER_LOGS=1 to see its logs.
  */
-export async function startDevServer(port = 3795, existingHome?: string) {
+export async function startDevServer(
+  port = 3795,
+  existingHome?: string,
+  env: NodeJS.ProcessEnv = {},
+) {
   const httpBaseUrl = `http://127.0.0.1:${port}`;
   const token = randomBytes(32).toString("hex");
   const home = existingHome ?? mkdtempSync(join(tmpdir(), "simplkode-smoke-"));
@@ -28,6 +32,7 @@ export async function startDevServer(port = 3795, existingHome?: string) {
       "3",
     ],
     {
+      env: { ...process.env, ...env },
       stdio: [
         "ignore",
         process.env.SMOKE_SERVER_LOGS ? "inherit" : "ignore",

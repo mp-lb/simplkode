@@ -15,11 +15,15 @@ export const retriedStartMakesOneChat: FleetScenario = {
   stage: 2,
   description:
     "The phone's connection drops just after a new chat leaves it: the client tries again with the same id, and there's one chat",
-  run: ({ relay, account, check }) =>
+  run: ({ computer, relay, account, check }) =>
     Effect.gen(function* () {
       const link = yield* Effect.promise(relay.link);
-      const { phone, sessions } = yield* startPhone({ link, account });
-      yield* until(() => phone.security().step === "secure");
+      const { phone, sessions } = yield* startPhone({
+        link,
+        account,
+        computer: computer.id,
+      });
+      yield* until(() => phone.online());
       const title = `Fleet start ${Date.now()}`;
       link.failAfter({ direction: "toRelay", kind: "sealed", fault: "cut" });
       const started = yield* sessions

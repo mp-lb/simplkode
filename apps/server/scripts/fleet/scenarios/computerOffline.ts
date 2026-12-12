@@ -12,11 +12,12 @@ export const computerOffline: FleetScenario = {
   name: "computerOffline",
   description:
     "A change made while the computer is offline never hangs, and the computer is usable once it's back",
-  run: ({ relay, computerLink, account, check }) =>
+  run: ({ computer, relay, computerLink, account, check }) =>
     Effect.gen(function* () {
       const { phone, app } = yield* startPhone({
         link: yield* Effect.promise(relay.link),
         account,
+        computer: computer.id,
       });
       const id = "fleet-offline" as SessionId;
       yield* writeNotes(app, id, "before");
@@ -28,10 +29,7 @@ export const computerOffline: FleetScenario = {
       computerLink.online();
       const ended = yield* Fiber.join(writing);
       yield* check("the change ends", ended !== "hung", ended);
-      yield* check(
-        "secure again",
-        yield* until(() => phone.security().step === "secure", 30_000),
-      );
+      yield* check("secure again", yield* until(() => phone.online(), 30_000));
       const notes = yield* notesOf(app, id);
       yield* check(
         "the computer has the change, or the phone was told it failed",

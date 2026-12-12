@@ -61,7 +61,7 @@ export const onboardingSteps: ReadonlyArray<OnboardingStep> = [
     id: "remote_control",
     title: "Remote kontrol",
     description:
-      "Use simplkode from your phone. It needs a MAP Lab account. You can always turn it on later from the toolbar.",
+      "Use simplkode from your phone and your other computers. It needs a MAP Lab account. You can always sign in later from the toolbar.",
     Content: RemoteControlStep,
     Summary: RemoteControlSummary,
   },

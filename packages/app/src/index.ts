@@ -90,6 +90,12 @@ export { ZapperLink } from "./ZapperLink.ts";
 export { ZapperRepoOverview } from "./ZapperRepoOverview.ts";
 export { ZapperService } from "./ZapperService.ts";
 export { ZapperTask, ZapperTaskParam } from "./ZapperTask.ts";
+export {
+  FleetComputer,
+  FleetComputerState,
+  FleetDevice,
+  FleetState,
+} from "./FleetState.ts";
 export { Job } from "./Job.ts";
 export { isActiveJob } from "./isActiveJob.ts";
 export { JobId } from "./JobId.ts";

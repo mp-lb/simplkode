@@ -35,6 +35,8 @@ import {
 import { fixPath } from "./os-jank.ts";
 import { sessionsRoute } from "./sessions/sessionsRoute.ts";
 import { appRoute } from "./app/appRoute.ts";
+import * as FleetLayer from "./fleet/layer.ts";
+import { fleetRoute } from "./fleet/fleetRoute.ts";
 import * as AppStores from "./app/AppStores.ts";
 import * as TokenUsageService from "./sessions/usage/TokenUsageService.ts";
 import * as McpHttpServer from "./mcp/McpHttpServer.ts";
@@ -250,12 +252,16 @@ const layerMakeRoutes = Layer.mergeAll(
     sessionsRoute,
     // The desktop app's own calls (snoozes and the like), beside the sessions interface.
     appRoute,
+    // The window's sockets to other computers in the fleet, through this one.
+    fleetRoute,
     // The tools agents call (see mcp/), authenticated by each thread's credential.
     McpHttpServer.layer,
   ),
 ).pipe(
   // One live set of app stores for /app and /mcp (so agent-created drafts show up live).
   Layer.provide(AppStores.layer),
+  // This computer in the fleet, for /app (its state, signing in) and /fleet.
+  Layer.provide(FleetLayer.layer),
   // The token usage ledger, recording turns for as long as the server runs.
   Layer.provide(TokenUsageService.layer),
   Layer.provide(layerServerSettings),

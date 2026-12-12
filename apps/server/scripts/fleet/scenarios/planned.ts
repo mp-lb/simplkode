@@ -13,22 +13,10 @@ export const planned: ReadonlyArray<FleetScenario> = [
       "A reply sent while the computer is offline shows not started, and is sent once when it's back",
   },
   {
-    name: "existingPhoneKeepsWorking",
-    stage: 4,
-    description:
-      "A phone paired with the PIN keeps working after its computer moves to device keys",
-  },
-  {
     name: "firstCallAfterReconnect",
     stage: 5,
     description:
       "A call made as the link comes back waits for the computer instead of failing (one retry owner per computer)",
-  },
-  {
-    name: "phoneDrivesTwoComputers",
-    stage: 5,
-    description:
-      "A phone lists both computers' chats, labelled, and changes a chat on each",
   },
   {
     name: "offlineComputerFromCache",
@@ -41,12 +29,6 @@ export const planned: ReadonlyArray<FleetScenario> = [
     stage: 5,
     description:
       "The account's token is refused while a chat streams: computers go offline, nothing is removed",
-  },
-  {
-    name: "windowDrivesOtherComputer",
-    stage: 6,
-    description:
-      "A desktop window starts a chat on another computer, then that computer drops mid-start",
   },
   {
     name: "newDeviceAnnounced",

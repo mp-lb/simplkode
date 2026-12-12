@@ -26,7 +26,11 @@ export const recoversAfter =
   (fleet: Fleet) =>
     Effect.gen(function* () {
       const link = yield* Effect.promise(fleet.relay.link);
-      const phone = yield* startPhone({ link, account: fleet.account });
+      const phone = yield* startPhone({
+        link,
+        account: fleet.account,
+        computer: fleet.computer.id,
+      });
       const session = id as SessionId;
       yield* fleet.check(
         "works before",
@@ -35,8 +39,8 @@ export const recoversAfter =
       yield* fault(fleet, { ...phone, link });
       yield* fleet.check(
         "secure again",
-        yield* until(() => phone.phone.security().step === "secure", 30_000),
-        phone.phone.security(),
+        yield* until(() => phone.phone.online(), 30_000),
+        phone.phone.state(),
       );
       const ended = yield* writeNotesWithin(phone.app, session, "after");
       yield* fleet.check("works again within 15 s", ended === "done", ended);

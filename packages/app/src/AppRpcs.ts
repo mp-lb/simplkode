@@ -5,6 +5,7 @@ import * as Schema from "effect/Schema";
 import { AppSettings } from "./AppSettings.ts";
 import { DataExport } from "./DataExport.ts";
 import { FileMatch } from "./FileMatch.ts";
+import { FleetState } from "./FleetState.ts";
 import { FoundRepos } from "./FoundRepo.ts";
 import { GitCallError } from "./GitCallError.ts";
 import { GitRepoResult } from "./GitRepoResult.ts";
@@ -133,6 +134,25 @@ export const AppRpcs = RpcGroup.make(
    */
   Rpc.make("deleteTag", {
     payload: { tag: Tag },
+  }),
+  /**
+   * This computer's place in the fleet (its account, its link to the relay,
+   * the account's other computers and devices), re-sent whenever it changes.
+   */
+  Rpc.make("fleet", {
+    success: FleetState,
+    stream: true,
+  }),
+  /**
+   * Signs in to a MAP Lab account in the browser, which joins the fleet;
+   * resolves once it's done or failed (see the state's `error`).
+   */
+  Rpc.make("signIn", {}),
+  /** Signs out, which leaves the fleet. */
+  Rpc.make("signOut", {}),
+  /** Tries reaching a computer again now. */
+  Rpc.make("retryComputer", {
+    payload: { id: Schema.String },
   }),
   /** The pinned tags, in order, re-sent whenever they change. */
   Rpc.make("pinnedTags", {

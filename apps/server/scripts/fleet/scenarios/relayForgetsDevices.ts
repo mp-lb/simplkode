@@ -9,7 +9,7 @@ export const relayForgetsDevices: FleetScenario = {
   stage: 3,
   description:
     "The relay restarts and forgets the device list; every device comes back on its own",
-  run: ({ relay, account, check }) =>
+  run: ({ computer, relay, account, check }) =>
     Effect.gen(function* () {
       const device = (id: string, serves: boolean) =>
         Effect.gen(function* () {
@@ -19,7 +19,7 @@ export const relayForgetsDevices: FleetScenario = {
       const laptop = yield* device("laptop", true);
       const desktop = yield* device("desktop", true);
       const phone = yield* device("phone", false);
-      const all = ["desktop", "laptop", "phone"].join();
+      const all = [computer.id, "desktop", "laptop", "phone"].toSorted().join();
       yield* until(() => phone.online().join() === all);
       yield* Effect.promise(() => relay.restart(1_000));
       yield* check(

@@ -13,13 +13,14 @@ export const repeatedSendOnce: FleetScenario = {
   stage: 2,
   description:
     "The same reply sent twice with one command id (a retry after a lost answer) shows once",
-  run: ({ relay, account, check }) =>
+  run: ({ computer, relay, account, check }) =>
     Effect.gen(function* () {
       const { phone, sessions } = yield* startPhone({
         link: yield* Effect.promise(relay.link),
         account,
+        computer: computer.id,
       });
-      yield* until(() => phone.security().step === "secure");
+      yield* until(() => phone.online());
       const id = yield* sessions.start({
         prompt: { text: "First", attachments: [] },
         model,

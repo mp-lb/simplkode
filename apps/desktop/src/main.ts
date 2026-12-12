@@ -18,12 +18,9 @@ import { buildInfoArgument } from "./devBuild/buildInfoArgument";
 import { readBuildInfo } from "./devBuild/readBuildInfo";
 import { claimSingleInstance } from "./claimSingleInstance";
 import { showWindow } from "./showWindow";
-import { accountConfig } from "./account/accountConfig";
-import { registerAccount } from "./account/registerAccount";
 import { registerBackend } from "./backend/registerBackend";
 import { registerFolders } from "./folders/registerFolders";
-import { registerRemote } from "./remote/registerRemote";
-import { remoteAddresses } from "./remote/remoteAddresses";
+import { fleetEnvironment } from "./fleet/fleetEnvironment";
 import { registerTitleBarColors } from "./registerTitleBarColors";
 import { titleBarOptions } from "./titleBar";
 import { isAppUrl } from "./isAppUrl";
@@ -117,11 +114,9 @@ const start = async () => {
   if (devIdentity) app.dock?.setIcon(devIcon);
   if (process.platform !== "darwin") Menu.setApplicationMenu(null);
 
-  await registerRemote({
-    server: await registerBackend(),
-    account: await registerAccount(accountConfig(build)),
-    ...remoteAddresses(build),
-  });
+  // The server runs the account and the fleet; it inherits this environment.
+  Object.assign(process.env, fleetEnvironment(build));
+  await registerBackend();
 
   registerTitleBarColors();
   registerFolders();

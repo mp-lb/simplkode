@@ -9,7 +9,7 @@ export const secondComputerJoins: FleetScenario = {
   stage: 3,
   description:
     "A second computer on the account doesn't replace the first: both stay connected",
-  run: ({ relay, account, check }) =>
+  run: ({ computer, relay, account, check }) =>
     Effect.gen(function* () {
       const device = (id: string, serves: boolean) =>
         Effect.gen(function* () {
@@ -20,7 +20,7 @@ export const secondComputerJoins: FleetScenario = {
       yield* until(() => laptop.link.status() === "connected");
       const desktop = yield* device("desktop", true);
       const phone = yield* device("phone", false);
-      const all = ["desktop", "laptop", "phone"];
+      const all = [computer.id, "desktop", "laptop", "phone"].toSorted();
       yield* check(
         "the phone sees both computers",
         yield* until(() => phone.online().join() === all.join()),

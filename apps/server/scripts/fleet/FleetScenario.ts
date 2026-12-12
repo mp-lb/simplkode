@@ -4,10 +4,12 @@ import type * as Scope from "effect/Scope";
 import type { Computer } from "./startComputer.ts";
 import type { FaultyRelay } from "./faultyRelay.ts";
 
-/** What a scenario gets: a fresh relay, and the computer, connected to it. */
+/** What a scenario gets: a fresh relay, and a fresh computer in the fleet. */
 export interface Fleet {
   readonly relay: FaultyRelay;
   readonly computer: Computer;
+  /** Another fresh computer on the account, with its own link. */
+  readonly addComputer: Effect.Effect<Computer, never, Scope.Scope>;
   /** The computer's link to the relay. */
   readonly computerLink: Awaited<ReturnType<FaultyRelay["link"]>>;
   /** The account everything signs in to. */

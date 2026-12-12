@@ -1,0 +1,71 @@
+import type { FleetState } from "@mp-lb/simplkode-app"
+import { Laptop, RefreshCw, Smartphone } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+import { computerStateText } from "../fleet/computerStateText"
+import { useFleetCalls } from "../fleet/useFleetCalls"
+import { formatAgo } from "../jobCenter/formatAgo"
+
+/**
+ * The account's devices: this computer, the other computers (with how this
+ * one reaches each, and trying again), and the phones.
+ */
+export function FleetMembers({ state }: { state: FleetState }) {
+  const { retry } = useFleetCalls()
+  const now = Date.now()
+
+  return (
+    <ul className="flex flex-col gap-1">
+      <li className="flex items-center gap-2">
+        <Laptop className="size-4 shrink-0 text-muted-foreground" />
+        <span className="min-w-0 flex-1 truncate">{state.self.name}</span>
+        <span className="shrink-0 text-xs text-muted-foreground">
+          This computer
+        </span>
+      </li>
+      {state.computers.map((computer) => (
+        <li key={computer.id} className="flex items-center gap-2">
+          <Laptop
+            className={cn(
+              "size-4 shrink-0",
+              computer.state.status === "online"
+                ? "text-primary"
+                : "text-muted-foreground"
+            )}
+          />
+          <span className="min-w-0 flex-1 truncate">{computer.name}</span>
+          <span className="shrink-0 text-xs text-muted-foreground">
+            {computerStateText(computer, now)}
+          </span>
+          {computer.state.status === "online" ||
+          computer.state.status === "offline" ? null : (
+            <Button
+              size="icon-xs"
+              variant="ghost"
+              aria-label={`Try ${computer.name} again`}
+              onClick={() => retry(computer.id)}
+            >
+              <RefreshCw />
+            </Button>
+          )}
+        </li>
+      ))}
+      {state.devices.map((device) => (
+        <li key={device.id} className="flex items-center gap-2">
+          <Smartphone
+            className={cn(
+              "size-4 shrink-0",
+              device.online ? "text-primary" : "text-muted-foreground"
+            )}
+          />
+          <span className="min-w-0 flex-1 truncate">{device.name}</span>
+          <span className="shrink-0 text-xs text-muted-foreground">
+            {device.online
+              ? "Online"
+              : `Seen ${formatAgo(device.lastSeen, now)}`}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}

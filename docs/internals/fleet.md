@@ -1,6 +1,6 @@
 # Fleet
 
-Status: **being built.** Stages 1 (the [harness](#the-fake-fleet-harness)), 2 ([command ids](sessions-interface.md#command-ids)) and 3 ([relay v2](#the-relay)) are done. Reviewed with Felix in December 2026: signing in is joining (no codes), and the server owns the account and keys.
+Status: **being built.** Stages 1 (the [harness](#the-fake-fleet-harness)), 2 ([command ids](sessions-interface.md#command-ids)), 3 ([relay v2](#the-relay)) and 4 (device keys, the account and the fleet in the server) are done. The phone page still speaks v1 until stage 5. Reviewed with Felix in December 2026: signing in is joining (no codes), and the server owns the account and keys.
 
 Several computers run simplkode, and you can sit at any of them (or a phone) and see and drive the chats on all of them. Today [remote control](remote-control.md) joins one computer to phones. The fleet makes that one case of a general model: any number of computers, any number of devices, one network per person, end-to-end encrypted through our own relay.
 

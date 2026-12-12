@@ -1,69 +1,64 @@
 // simplkode dev tool (not from T3 Code).
-import { simplkodeAdapter, startBridge } from "@mp-lb/simplkode-remote-bridge";
-import type { PairingStore } from "@mp-lb/simplkode-remote-protocol";
+import { type FleetState, makeAppClient } from "@mp-lb/simplkode-app";
+import { sessionsSocketUrl } from "@mp-lb/simplkode-sessions";
+import * as Effect from "effect/Effect";
+import * as Stream from "effect/Stream";
 import { startDevServer } from "../dev/startDevServer.ts";
 import type { FaultyLink } from "./faultyLink.ts";
 
-/** The PIN every computer in the harness shows. */
-export const FLEET_PIN = "246810";
-
-const memoryPairing = (): PairingStore => {
-  let tries = 0;
-  const secrets = new Map<string, Uint8Array>();
-  return {
-    pin: () => FLEET_PIN,
-    tries: () => tries,
-    setTries: (next) => (tries = next),
-    secretOf: (device) => secrets.get(device) ?? null,
-    addPhone: ({ device, secret }) => secrets.set(device, secret),
-  };
-};
-
 /**
- * A computer: a throwaway server (its own home and port) and its bridge,
- * signed in to `account` and reaching the relay through `link`. The server
- * restarts in place (same home and port), as after an update or a crash.
+ * A computer: a throwaway server (its own home and port) in the fleet,
+ * signed in to `account` (a test token the harness's relay accepts) and
+ * reaching the relay through `link`. The server restarts in place (same
+ * home, port and fleet identity), as after an update or a crash.
  */
 export const startComputer = async (input: {
   readonly port: number;
   readonly account: string;
+  readonly link: FaultyLink;
 }) => {
-  let server = await startDevServer(input.port);
-  const pairing = memoryPairing();
-  let bridge: ReturnType<typeof startBridge> | null = null;
+  const env = {
+    SIMPLKODE_RELAY_URL: input.link.url,
+    SIMPLKODE_FLEET_TEST_TOKEN: `token-${input.account}`,
+  };
+  let server = await startDevServer(input.port, undefined, env);
 
-  const adapter = simplkodeAdapter({
-    httpBaseUrl: server.httpBaseUrl,
-    bearerToken: async () => server.bearerToken,
-    appVersion: "fleet",
-  });
+  /** A client of this computer's `/app` at `path`, as its window makes it. */
+  const appClient = (path = "/app") =>
+    makeAppClient(
+      sessionsSocketUrl({
+        httpBaseUrl: server.httpBaseUrl,
+        bearerToken: Effect.sync(() => server.bearerToken),
+        path,
+      }),
+    );
+
+  // Its fleet identity, as its window sees it.
+  const fleet = await Effect.runPromise(
+    Effect.gen(function* () {
+      const app = yield* appClient();
+      return yield* app.fleet().pipe(Stream.runHead);
+    }).pipe(Effect.scoped),
+  );
+  if (fleet._tag === "None") throw new Error("The computer has no fleet state");
+  const id = fleet.value.self.id;
 
   return {
+    id,
     server: () => server,
-    /** Starts its bridge on `link`, replacing any running one. */
-    connect: (link: FaultyLink) => {
-      bridge?.stop();
-      bridge = startBridge({
-        relayUrl: link.url,
-        token: async () => `token-${input.account}`,
-        adapter,
-        pairing,
-      });
-    },
-    bridgeStatus: () => bridge?.status() ?? "closed",
-    disconnect: () => {
-      bridge?.stop();
-      bridge = null;
-    },
+    appClient,
+    /** Its fleet state, as its window sees it now. */
+    fleet: Effect.gen(function* () {
+      const app = yield* appClient();
+      const state = yield* app.fleet().pipe(Stream.runHead);
+      return state._tag === "Some" ? state.value : null;
+    }).pipe(Effect.scoped) as Effect.Effect<FleetState | null>,
     /** Stops the server and starts it again on the same home and port. */
     restartServer: async () => {
       await server.stop();
-      server = await startDevServer(input.port, server.home);
+      server = await startDevServer(input.port, server.home, env);
     },
-    stop: async () => {
-      bridge?.stop();
-      await server.stop();
-    },
+    stop: () => server.stop(),
   };
 };
 

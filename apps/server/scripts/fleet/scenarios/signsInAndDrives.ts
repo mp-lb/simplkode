@@ -8,23 +8,25 @@ import { startPhone } from "../startPhone.ts";
 import { until } from "../until.ts";
 import { writeNotes } from "../writeNotes.ts";
 
-export const pairsAndDrives: FleetScenario = {
-  name: "pairsAndDrives",
-  description: "A phone pairs with the PIN, lists chats and changes one",
-  run: ({ relay, account, check }) =>
+export const signsInAndDrives: FleetScenario = {
+  name: "signsInAndDrives",
+  description:
+    "A phone signed in to the account reaches the computer encrypted, with no pairing, lists chats and changes one",
+  run: ({ computer, relay, account, check }) =>
     Effect.gen(function* () {
       const { phone, sessions, app } = yield* startPhone({
         link: yield* Effect.promise(relay.link),
         account,
+        computer: computer.id,
       });
       yield* check(
         "connects encrypted",
-        yield* until(() => phone.security().step === "secure"),
-        phone.security(),
+        yield* until(() => phone.online()),
+        phone.state(),
       );
       const listed = yield* sessions.list().pipe(Stream.runHead);
       yield* check("lists chats", listed._tag === "Some", listed);
-      const id = "fleet-pairs" as SessionId;
+      const id = "fleet-signs-in" as SessionId;
       const ended = yield* writeNotes(app, id, "From the phone");
       yield* check("a change lands", ended === "done", ended);
       yield* check(

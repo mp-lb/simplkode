@@ -8,6 +8,7 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import { RpcServer } from "effect/rpc";
 import { rpcServerOptions, rpcSocket } from "../rpcSocket.ts";
 import { appHandlers } from "./appHandlers.ts";
+import { Fleet } from "../fleet/Fleet.ts";
 import * as AppStores from "./AppStores.ts";
 import { makeEngine } from "../sessions/engine/makeEngine.ts";
 import { makeUploads } from "../sessions/makeUploads.ts";
@@ -37,6 +38,7 @@ export const appRoute = Layer.unwrap(
       settings,
       pinnedTags,
     } = yield* AppStores.AppStores;
+    const fleet = yield* Fleet;
     const engine = yield* makeEngine;
     const sessions = { engine, uploads: yield* makeUploads };
     // Background jobs: archived sessions' worktree cleanups, and deleting
@@ -78,6 +80,7 @@ export const appRoute = Layer.unwrap(
           resolvedRepos,
           settings,
           pinnedTags,
+          fleet,
           stopBusySession: (id) => stopBusySession(sessions, id),
           cleanup,
           jobs,
