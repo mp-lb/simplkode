@@ -30,7 +30,7 @@ variables:
   store: mp-lb/mp-lb
   paths:
     - /admin/standard-variables.json
-    - /projects/simplkode/variables.json
+    - /repos/simplkode/variables.json
 vercel:
   dnsZone: simplkode.com
   sites:
@@ -61,7 +61,7 @@ secrets:
       path: /admin/standard-secrets.json.enc
     - key: ARCNET_PROJECT_SECRETS_KEY
       store: mp-lb/mp-lb
-      path: /projects/simplkode/secrets.json.enc
+      path: /repos/simplkode/secrets.json.enc
   consumers:
     deploy:
       CLOUDFLARE_API_TOKEN: CLOUDFLARE_API_TOKEN

@@ -269,7 +269,7 @@ Push `main` to run the configured delivery workflows for applications and packag
 
 ## Secrets and variables
 
-ArcNet configuration lives in `.arcnet/arcnet.yaml`. Encrypted secret sources are Forum files in `mp-lb/mp-lb`: shared `/admin/standard-secrets.json.enc` and project `/projects/simplkode/secrets.json.enc`. Non-secret variables come from `/admin/standard-variables.json` and `/projects/simplkode/variables.json`; project values override standard ones.
+ArcNet configuration lives in `.arcnet/arcnet.yaml`. Encrypted secret sources are Forum files in `mp-lb/mp-lb`: shared `/admin/standard-secrets.json.enc` and project `/repos/simplkode/secrets.json.enc`. Non-secret variables come from `/admin/standard-variables.json` and `/repos/simplkode/variables.json`; project values override standard ones.
 
 The repository commits encrypted snapshots in `.arcnet/secrets/` and variable snapshots in `.arcnet/variables/`. GitHub holds only the decryption keys (`ARCNET_STANDARD_SECRETS_KEY`, `ARCNET_PROJECT_SECRETS_KEY`). After a source changes in Forum, refresh snapshots with `pnpm exec arcnet secrets sync` or `pnpm exec arcnet variables sync` and commit them.
 

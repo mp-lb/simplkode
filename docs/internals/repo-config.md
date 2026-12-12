@@ -1,6 +1,6 @@
 # Repo config file (`.simplkode/config.yaml`)
 
-> A redesign (slug as ID, one metadata source per repo, machine-only paths) is planned in the issue `mp-lb/mp-lb::projects/simplkode/issues/repo-model.md`.
+> A redesign (slug as ID, one metadata source per repo, machine-only paths) is planned in the issue `mp-lb/mp-lb::repos/simplkode/issues/repo-model.md`.
 
 Each repository can define its own simplkode settings in `<repo>/.simplkode/config.yaml` so shared settings (like its worktree setup command) live alongside the code rather than only in local app state. The file is meant to be the source of a repo's emoji, description, tags and setup command; the app stores only what's specific to this machine (local path, pin) and deliberate overrides.
 
