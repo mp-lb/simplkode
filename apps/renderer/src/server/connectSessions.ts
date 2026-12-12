@@ -7,7 +7,7 @@ import type { SessionsConnection } from "./SessionsConnection"
 /** Connects to the server for the window's lifetime; it reconnects on its own. */
 export function connectSessions(
   server: DesktopBridge["server"]
-): Promise<SessionsConnection> {
+): SessionsConnection {
   return openSessionsConnection({
     socketUrl: (path) =>
       sessionsSocketUrl({

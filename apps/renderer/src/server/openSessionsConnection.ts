@@ -6,21 +6,21 @@ import type { SessionsConnection } from "./SessionsConnection"
 
 /**
  * Opens the sessions and app clients, which live as long as the page and
- * reconnect on their own.
+ * reconnect on their own. They dial on their first call.
  */
-export async function openSessionsConnection(options: {
+export function openSessionsConnection(options: {
   /** The socket URL for a path, such as `/sessions`. */
   readonly socketUrl: (path: string) => Effect.Effect<string>
   readonly webSocket?: (url: string) => WebSocket
   readonly httpBaseUrl: string | null
-}): Promise<SessionsConnection> {
+}): SessionsConnection {
   const scope = Effect.runSync(Scope.make())
 
   const clientOptions = options.webSocket
     ? { webSocket: options.webSocket }
     : {}
 
-  const [client, app] = await Effect.runPromise(
+  const [client, app] = Effect.runSync(
     Effect.all(
       [
         makeSessionsClient(options.socketUrl("/sessions"), clientOptions),

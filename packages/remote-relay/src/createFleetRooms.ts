@@ -47,6 +47,7 @@ export const createFleetRooms = (limits: {
   const changed = (room: Map<string, Entry>) => {
     const message: FleetControl = { type: "devices", devices: listOf(room) };
     const online = [...room.values()].filter((entry) => entry.socket);
+
     for (const entry of online) {
       send(entry.socket, message);
       if (online.length === 1) waiting.start(entry.socket);
@@ -57,9 +58,11 @@ export const createFleetRooms = (limits: {
   // Makes room for one more device: forgets the one gone longest, if any.
   const makeRoom = (room: Map<string, Entry>) => {
     if (room.size < limits.devicesPerUser) return true;
+
     const gone = [...room.values()]
       .filter((entry) => !entry.socket)
       .toSorted((a, b) => a.lastSeen - b.lastSeen)[0];
+
     if (!gone) return false;
     room.delete(gone.device.id);
     return true;

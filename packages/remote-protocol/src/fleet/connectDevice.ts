@@ -76,6 +76,7 @@ export const connectDevice = (input: {
     }
 
     const control = value as { type?: unknown; devices?: unknown };
+
     if (control.type === "devices") {
       devices = parseListedDevices(control.devices);
       setStatus("connected");
@@ -84,6 +85,7 @@ export const connectDevice = (input: {
     }
 
     const message = parseFleetMessage(value);
+
     if (message) {
       const { peer, dir, ...rest } = message;
       input.onMessage(peer, rest as SecureMessage, dir);
@@ -105,6 +107,7 @@ export const connectDevice = (input: {
             token,
             device: input.device,
           };
+
           current.send(JSON.stringify(hello));
         });
 

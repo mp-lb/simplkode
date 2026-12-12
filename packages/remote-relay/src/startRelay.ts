@@ -91,8 +91,10 @@ export const startRelay = async (input: {
 
       if (hello.type !== "hello" || typeof hello.token !== "string")
         return refuse("Expected hello");
+
       const device: Device | null =
         role === "device" ? parseDevice(hello.device) : null;
+
       if (role === "device" && !device) return refuse("Expected a device");
 
       void input.verifyToken(hello.token).then((user) => {

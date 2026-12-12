@@ -4,6 +4,7 @@ import { formatAgo } from "../jobCenter/formatAgo"
 /** Where this device stands with a computer, for the person at it. */
 export function computerStateText(computer: FleetComputer, now: number) {
   const { state } = computer
+
   switch (state.status) {
     case "online":
       return "Online"

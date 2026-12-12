@@ -7,7 +7,7 @@ export function PhoneSignIn() {
     <MapLabSignedOut
       className="min-h-dvh"
       product="simplkode"
-      description="Sign in with the MAP Lab account you use in simplkode on your computer, and turn on remote kontrol there."
+      description="Sign in with the MAP Lab account you use in simplkode on your computer."
       onSignIn={() => phoneAccount.signIn("/")}
     />
   )

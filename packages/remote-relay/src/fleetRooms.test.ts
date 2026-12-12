@@ -17,6 +17,7 @@ const verifyToken = async (token: string) =>
 
 const until = async (check: () => boolean, ms = 3000) => {
   const start = Date.now();
+
   while (!check()) {
     if (Date.now() - start > ms) throw new Error("Timed out");
     await new Promise((resolve) => setTimeout(resolve, 10));
@@ -40,7 +41,9 @@ const device = (
     message: SecureMessage;
     dir: FleetDirection;
   }> = [];
+
   let devices: ReadonlyArray<ListedDevice> = [];
+
   const link = connectDevice({
     relayUrl,
     token: async () => `token-${options.account ?? "ada"}`,
@@ -53,6 +56,7 @@ const device = (
     onMessage: (from, message, dir) => received.push({ from, message, dir }),
     onDevices: (next) => (devices = next),
   });
+
   cleanups.push(() => link.close());
   return { link, received, devices: () => devices };
 };
@@ -92,6 +96,7 @@ describe("the fleet's rooms (v2)", () => {
       message: { t: "sealed", box: "hello" },
       dir: "toComputer",
     });
+
     expect(laptop.received).toEqual([]);
   });
 
@@ -135,6 +140,7 @@ describe("the fleet's rooms (v2)", () => {
     socket.addEventListener("open", () =>
       socket.send(JSON.stringify({ type: "hello", token: "token-ada" })),
     );
+
     socket.addEventListener("close", (event) => (code = event.code));
     await until(() => code !== null);
     expect(code).toBe(4001);

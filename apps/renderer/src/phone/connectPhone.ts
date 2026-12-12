@@ -1,58 +1,45 @@
 import {
-  connectSecurePhone,
-  type RefuseReason,
+  computerWebSocket,
+  driveComputers,
+  type FleetSend,
+  joinFleet,
+  type RemoteStream,
 } from "@mp-lb/simplkode-remote-protocol"
 import {
-  apiCompatibility,
+  descriptorCheck,
   SERVER_DESCRIPTOR_PATH,
-  ServerDescriptor,
 } from "@mp-lb/simplkode-sessions"
-import * as Schema from "effect/Schema"
+import * as Effect from "effect/Effect"
+import { fleetConnection } from "../fleet/fleetConnection"
+import type { FleetMember, FleetSource } from "../fleet/FleetSource"
+import { rememberComputers } from "../fleet/rememberComputers"
+import { openSessionsConnection } from "../server/openSessionsConnection"
 import type { SessionsConnection } from "../server/SessionsConnection"
 import { callTracker } from "./callTracker"
-import { connectRemoteSessions } from "./connectRemoteSessions"
 import { deviceName } from "./deviceName"
 import { phoneAccessToken } from "./phoneAccessToken"
+import { phoneDevice } from "./phoneDevice"
 import { phoneRelayUrl } from "./phoneRelayUrl"
 import type { PhoneRemote, RemoteLogEntry } from "./PhoneRemote"
 import type { PhoneStatus } from "./PhoneStatus"
-import { storedPairing } from "./storedPairing"
+import { phoneStatusOf } from "./phoneStatusOf"
 
 const keptEntries = 200
 
-// How long a client's socket waits for the computer before failing, so the
-// client retries (Effect's sockets give up on opening after ten seconds).
-const waitForComputerMs = 8_000
-
-// A computer that doesn't answer `start` in this long predates encryption.
-const securingTimeoutMs = 10_000
-
-// Computers from before the descriptor speak the first version.
-const versionBeforeDescriptor = 1
-
-const readDescriptor = Schema.decodeUnknownOption(
-  Schema.fromJsonString(ServerDescriptor)
-)
-
 /**
- * Connects the phone to its computer: through the relay, signed in to
- * MAP Lab, and end-to-end encrypted (paired with the PIN, the first time).
- * Each time the connection is secure, it checks the computer's version,
- * and only lets the clients in if they can talk. Keeps a log of what
- * happened, and times the clients' calls, for Connection details.
+ * Joins the phone to the fleet: signed in to MAP Lab, with its own keys
+ * (signing in is joining; there's nothing to pair), and through the relay
+ * to every computer on the account, each end-to-end encrypted and checked
+ * for its version. Keeps a log and times the clients' calls, for
+ * Connection details.
  */
 export function connectPhone(): PhoneRemote {
-  const listeners = new Set<() => void>()
   const relayUrl = phoneRelayUrl()
-  const paths = new Map<number, string>()
-  let status: PhoneStatus = "connecting"
-  // The computer's verdict on its version, while the connection is secure.
-  let version: "checking" | "connected" | "updateComputer" | "updatePhone" =
-    "checking"
-  let securingTimer: ReturnType<typeof setTimeout> | null = null
-  let securingTimedOut = false
+  const { id, keys } = phoneDevice.get()
+  const listeners = new Set<() => void>()
   let log: ReadonlyArray<RemoteLogEntry> = []
-  let connection: Promise<SessionsConnection> | null = null
+  let status: PhoneStatus = "connecting"
+  const states = new Map<string, string>()
 
   const changed = () => listeners.forEach((listener) => listener())
   const calls = callTracker(changed)
@@ -62,165 +49,138 @@ export function connectPhone(): PhoneRemote {
     changed()
   }
 
-  const phone = connectSecurePhone({
+  const joined = joinFleet({
     relayUrl,
     token: phoneAccessToken,
-    pairing: storedPairing,
-    deviceName: deviceName(navigator.userAgent),
-    onChange: () => update(),
-    // Logs the streams opening and closing, both ways, and times the calls
-    // on them. These are the envelopes inside the encryption.
-    onEnvelope: (envelope, from) => {
-      if (envelope.t === "open") {
-        paths.set(envelope.stream, envelope.path)
-        record(`Opened ${envelope.path}`)
-      } else if (envelope.t === "data") {
-        if (from === "phone")
-          calls.sent(
-            envelope.stream,
-            paths.get(envelope.stream) ?? "?",
-            envelope.data
-          )
-        else calls.received(envelope.stream, envelope.data)
-      } else if (paths.has(envelope.stream)) {
-        const path = paths.get(envelope.stream)
-        paths.delete(envelope.stream)
-        calls.ended(envelope.stream)
-        const reason = envelope.reason ? `: ${envelope.reason}` : ""
-        record(`Closed ${path} (by the ${from}${reason})`)
-      }
+    device: { id, name: deviceName(navigator.userAgent) },
+    keys,
+    drive: (send: FleetSend) =>
+      driveComputers({
+        self: id,
+        keys,
+        send,
+        descriptorPath: SERVER_DESCRIPTOR_PATH,
+        checkVersion: descriptorCheck,
+        onChange: () => update(),
+      }),
+    onStatus: (next) => {
+      record(`Relay: ${next}`)
+      update()
     },
   })
 
-  const next = (): PhoneStatus => {
-    const relay = phone.status()
-    if (relay !== "connected") return relay
-    const security = phone.security()
+  const drive = joined.drive!
 
-    switch (security.step) {
-      case "needsPin":
-        return "needsPin"
-      case "pairing":
-        return "pairing"
-      case "secure":
-        return version
-      default:
-        return securingTimedOut ? "updateComputer" : "securing"
-    }
-  }
+  const source: FleetSource = rememberComputers({
+    computers: () =>
+      drive.computers().map((one): FleetMember => ({ ...one, local: false })),
+    settled: () => joined.devices().length > 0,
+    subscribe: (listener) => {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    connect: (computer) => connect(computer),
+  })
 
-  // Works out the status after any change, and acts on entering a new one.
+  // Works out the status, and logs each computer's changes.
   const update = () => {
-    const previous = status
-    status = next()
+    for (const computer of drive.computers()) {
+      const now = computer.state.status
 
-    if (status === "securing" && !securingTimer)
-      securingTimer = setTimeout(() => {
-        securingTimedOut = true
-        record(
-          "The computer didn't answer: simplkode there predates encryption"
-        )
-
-        update()
-      }, securingTimeoutMs)
-    else if (status !== "securing" && status !== "updateComputer")
-      clearSecuringTimer()
-
-    if (status !== previous) {
-      record(`Status: ${status}`)
-      if (previous !== "checking" && status === "checking") checkComputer()
+      if (states.get(computer.id) !== now) {
+        states.set(computer.id, now)
+        record(`${computer.name}: ${now}`)
+      }
     }
 
-    if (phone.security().step !== "secure") {
-      paths.clear()
-      version = "checking"
-    }
+    const next = phoneStatusOf(
+      joined.status(),
+      source.computers(),
+      source.settled()
+    )
 
+    if (next !== status) record(`Status: ${next}`)
+    status = next
     changed()
   }
 
-  const clearSecuringTimer = () => {
-    if (securingTimer) clearTimeout(securingTimer)
-    securingTimer = null
-    securingTimedOut = false
-  }
+  // A computer's streams, timed for Connection details.
+  let streams = 0
 
-  // Reads the computer's descriptor: one message, then the stream closes.
-  // A computer from before descriptors just closes it.
-  const checkComputer = () => {
-    let answered = false
-    const asked = Date.now()
+  const open = (
+    computer: string,
+    path: string,
+    handlers: Parameters<typeof drive.open>[2]
+  ): RemoteStream | null => {
+    const stream = ++streams
 
-    phone.streams.open(SERVER_DESCRIPTOR_PATH, {
+    const opened = drive.open(computer, path, {
       onMessage: (data) => {
-        const descriptor = readDescriptor(data)
-        if (descriptor._tag === "None") return
-        answered = true
-        const { apiVersion, appVersion } = descriptor.value
-        record(`Computer runs simplkode ${appVersion} (API ${apiVersion})`)
-        record(`Round trip to the computer: ${Date.now() - asked} ms`)
-        decide(apiVersion)
+        calls.received(stream, data)
+        handlers.onMessage(data)
       },
-      onClose: () => {
-        if (answered || phone.security().step !== "secure") return
-        record("Computer runs simplkode from before version checks")
-        decide(versionBeforeDescriptor)
+      onClose: (reason) => {
+        calls.ended(stream)
+        record(`Closed ${path}${reason ? `: ${reason}` : ""}`)
+        handlers.onClose(reason)
       },
     })
+
+    if (!opened) return null
+    record(`Opened ${path}`)
+    return {
+      send: (data) => {
+        calls.sent(stream, path, data)
+        opened.send(data)
+      },
+      close: () => {
+        calls.ended(stream)
+        opened.close()
+      },
+    }
   }
 
-  const decide = (apiVersion: number) => {
-    const compatibility = apiCompatibility(apiVersion)
+  const connections = new Map<string, SessionsConnection>()
 
-    version =
-      compatibility === "compatible"
-        ? "connected"
-        : compatibility === "updateServer"
-          ? "updateComputer"
-          : "updatePhone"
+  const connect = (computer: string) => {
+    let connection = connections.get(computer)
 
-    update()
+    if (!connection) {
+      connection = openSessionsConnection({
+        socketUrl: (path) => Effect.succeed(`remote:${path}`),
+        webSocket: computerWebSocket(
+          { computers: drive.computers, open },
+          computer
+        ),
+        httpBaseUrl: null,
+      })
+
+      connections.set(computer, connection)
+    }
+
+    return connection
   }
 
-  // True once the clients may talk to the computer; false after `timeoutMs`.
-  const whenUsable = (timeoutMs: number) =>
-    new Promise<boolean>((resolve) => {
-      const settle = (usable: boolean) => {
-        clearTimeout(timer)
-        listeners.delete(check)
-        resolve(usable)
-      }
-
-      const check = () => {
-        if (status === "connected") settle(true)
-      }
-
-      const timer = setTimeout(() => settle(false), timeoutMs)
-      listeners.add(check)
-      check()
-    })
+  // Calls that aren't about a chat go to an online computer, else any.
+  const home = () => {
+    const computers = source.computers()
+    return (
+      computers.find((one) => one.state.status === "online")?.id ??
+      computers[0]?.id ??
+      null
+    )
+  }
 
   record(`Connecting to ${relayUrl}`)
 
   return {
     relayUrl,
     status: () => status,
-    pinProblem: (): RefuseReason | null => {
-      const security = phone.security()
-      return security.step === "needsPin" ? security.problem : null
-    },
-    pair: phone.pair,
+    computers: source.computers,
     log: () => log,
     calls: calls.calls,
-    onChange: (listener) => {
-      listeners.add(listener)
-
-      return () => listeners.delete(listener)
-    },
-    connect: () =>
-      (connection ??= connectRemoteSessions(phone.streams, () =>
-        whenUsable(waitForComputerMs)
-      )),
-    close: phone.close,
+    onChange: source.subscribe,
+    connection: fleetConnection({ source, home, httpBaseUrl: null }),
+    close: joined.close,
   }
 }

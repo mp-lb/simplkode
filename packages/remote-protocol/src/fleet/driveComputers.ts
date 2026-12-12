@@ -27,10 +27,12 @@ export const driveComputers = (input: {
     string,
     { readonly link: ComputerLink; device: ListedDevice }
   >();
+
   const changed = () => input.onChange?.();
 
   const linkFor = (device: ListedDevice) => {
     const known = links.get(device.id);
+
     // A device with a new key is a new device: start over with it.
     if (known && known.device.key !== device.key) {
       known.link.close();
@@ -39,13 +41,16 @@ export const driveComputers = (input: {
       known.device = device;
       return known.link;
     }
+
     const secret = pairSecretOf({
       mine: input.keys,
       myId: input.self,
       theirKey: device.key,
       theirId: device.id,
     });
+
     if (!secret) return null;
+
     const link = computerLink({
       device: input.self,
       secret,
@@ -54,6 +59,7 @@ export const driveComputers = (input: {
       checkVersion: input.checkVersion,
       onState: changed,
     });
+
     links.set(device.id, { link, device });
     return link;
   };

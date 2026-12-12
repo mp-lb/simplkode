@@ -1,17 +1,15 @@
-import type { EndpointStatus } from "@mp-lb/simplkode-remote-protocol"
-
 /**
- * Where the phone is: the relay connection's status until the computer is
- * there; then securing the connection (or needing the PIN, or pairing),
- * checking the computer's version, and `connected`, or one side needs
- * updating to talk to the other.
+ * Where the phone is: reaching the relay; then, with the account's
+ * computers listed, whether any is online (or there are none yet), or why
+ * none can be reached (one side needs updating, or the relay refused).
  */
 export type PhoneStatus =
-  | Exclude<EndpointStatus, "connected">
-  | "securing"
-  | "needsPin"
-  | "pairing"
-  | "checking"
+  | "connecting"
+  | "noComputers"
+  | "offline"
   | "connected"
   | "updateComputer"
   | "updatePhone"
+  | "replaced"
+  | "unauthorized"
+  | "closed"

@@ -94,11 +94,13 @@ export const serveDevices = (input: {
 
   const handle = (device: string, envelope: Envelope) => {
     const { stream } = envelope;
+
     switch (envelope.t) {
       case "open":
         return open(device, stream, envelope.path);
       case "data":
         return devices.get(device)?.get(stream)?.send(envelope.data);
+
       case "close": {
         const local = devices.get(device)?.get(stream);
         devices.get(device)?.delete(stream);
@@ -120,6 +122,7 @@ export const serveDevices = (input: {
     },
     onDevices: (listed) => {
       known = new Map(listed.map((device) => [device.id, device]));
+
       for (const id of [...devices.keys()]) {
         const device = known.get(id);
         if (!device?.online) closeDevice(id);

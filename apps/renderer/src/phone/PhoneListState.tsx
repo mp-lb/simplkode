@@ -9,20 +9,15 @@ import { useRemoteStatus } from "./useRemoteStatus"
 
 /**
  * In place of the chat list until it arrives: how far along the phone is
- * (reaching the relay, waiting for the computer, loading), or what failed.
+ * (reaching the relay, finding the account's computers, loading), or what
+ * failed.
  */
 export function PhoneListState({ remote }: { remote: PhoneRemote }) {
   const status = useRemoteStatus(remote)
   const { error, retry } = useSessionsConnectionState()
   const [details, setDetails] = useState(false)
 
-  const busy =
-    !error &&
-    (status === "connecting" ||
-      status === "waiting" ||
-      status === "securing" ||
-      status === "checking" ||
-      status === "connected")
+  const busy = !error && (status === "connecting" || status === "connected")
 
   return (
     <div

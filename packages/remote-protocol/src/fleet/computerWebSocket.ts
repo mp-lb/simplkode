@@ -17,12 +17,14 @@ export const computerWebSocket = (
     () =>
       new Promise<boolean>((resolve) => {
         const started = Date.now();
+
         const check = () => {
           const computer = computers.computers().find((one) => one.id === id);
           if (computer?.state.status === "online") return resolve(true);
           if (Date.now() - started > waitMs) return resolve(false);
           setTimeout(check, 50);
         };
+
         check();
       }),
   );

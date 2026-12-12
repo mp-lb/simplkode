@@ -1,0 +1,30 @@
+import type { FleetComputerState } from "@mp-lb/simplkode-app"
+import type { SessionsConnection } from "../server/SessionsConnection"
+
+/** A computer this device shows chats from. */
+export type FleetMember = {
+  readonly id: string
+  readonly name: string
+  /** The computer this window runs on (never on the phone). */
+  readonly local: boolean
+  readonly state: FleetComputerState
+  /** When it was last connected (ms since the epoch); now, while it is. */
+  readonly lastSeen: number
+}
+
+/**
+ * Where a device's computers come from: the window's own server (which
+ * reaches the others), or the phone's link to the fleet. Each computer's
+ * connection is the only thing that retries reaching it; the UI reads.
+ */
+export type FleetSource = {
+  readonly computers: () => ReadonlyArray<FleetMember>
+  /**
+   * Whether the computers are known well enough to show a list: the
+   * window's at once, the phone's once the relay has listed the account.
+   */
+  readonly settled: () => boolean
+  readonly subscribe: (listener: () => void) => () => void
+  /** Computer `id`'s connection, made once and kept; its clients retry on their own. */
+  readonly connect: (id: string) => SessionsConnection
+}

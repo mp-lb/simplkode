@@ -88,12 +88,15 @@ export const drivingSecurity = (input: {
         input.onState("refused");
       } else if (message.t === "sealed") {
         const text = channel?.open(message.box) ?? null;
+
         if (channel && text === null) {
           channel = null;
           input.onState("idle");
         }
+
         return text;
       }
+
       return null;
     },
     /** Encrypts `text` to the computer; false if not connected securely. */

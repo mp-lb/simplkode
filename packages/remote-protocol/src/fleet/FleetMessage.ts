@@ -30,6 +30,8 @@ export const parseFleetMessage = (value: unknown): FleetMessage | null => {
   const { peer, dir } = (value ?? {}) as { peer?: unknown; dir?: unknown };
   if (!message || !isDeviceId(peer)) return null;
   if (dir !== "toComputer" && dir !== "toDevice") return null;
-  const { phone: _, ...rest } = message as SecureMessage & { phone?: number };
+  // A v1 field the relay adds for phones; it has no place here.
+  const rest: SecureMessage & { phone?: number } = { ...message };
+  delete rest.phone;
   return { ...rest, peer, dir };
 };

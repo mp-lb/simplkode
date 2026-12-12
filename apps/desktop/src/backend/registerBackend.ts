@@ -12,6 +12,7 @@ import { moveAccountToServer } from "../fleet/moveAccountToServer";
 export const registerBackend = async () => {
   const home = join(app.getPath("userData"), "server");
   await moveAccountToServer(home);
+
   const backend = await startBackend({
     // The packaged app runs the bundled server (tsup.config.ts); development
     // runs it from source, as Electron's Node strips types.

@@ -27,6 +27,7 @@ export const joinFleet = <
     (dir: "toComputer" | "toDevice"): FleetSend =>
     (to: string, message: SecureMessage) =>
       link.send(to, message, dir);
+
   const drive = input.drive?.(send("toComputer")) ?? null;
   const serve = input.serve?.(send("toDevice")) ?? null;
   const parts = [drive, serve].filter((part) => part !== null);

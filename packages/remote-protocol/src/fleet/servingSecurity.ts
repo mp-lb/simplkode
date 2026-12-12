@@ -33,6 +33,7 @@ export const servingSecurity = (input: {
     const phoneKey = fromBase64(message.key);
     const phoneNonce = fromBase64(message.nonce);
     if (!phoneKey || !phoneNonce) return;
+
     // `device` in the message must be the sender the relay names.
     if (!pairingSecret || message.device !== device) {
       peers.delete(device);
@@ -59,6 +60,7 @@ export const servingSecurity = (input: {
       computerKey,
       computerNonce,
     });
+
     peers.set(device, { step: "starting", keys });
     input.send(device, {
       t: "accept",
@@ -72,10 +74,12 @@ export const servingSecurity = (input: {
     const state = peers.get(device);
     const theirs = fromBase64(proof);
     if (state?.step !== "starting" || !theirs) return;
+
     if (!sameProof(theirs, proofOf(state.keys.proof, "phone"))) {
       peers.delete(device);
       return;
     }
+
     peers.set(device, {
       step: "secure",
       channel: secureChannel({
@@ -101,6 +105,7 @@ export const servingSecurity = (input: {
         if (text === null) peers.delete(device);
         return text;
       }
+
       return null;
     },
     /** Encrypts `text` to `device`; false if it isn't connected securely. */

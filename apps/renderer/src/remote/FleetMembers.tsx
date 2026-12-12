@@ -1,6 +1,7 @@
 import type { FleetState } from "@mp-lb/simplkode-app"
 import { Laptop, RefreshCw, Smartphone } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { useNow } from "../sessions/sidebar/useNow"
 import { cn } from "@/lib/utils"
 import { computerStateText } from "../fleet/computerStateText"
 import { useFleetCalls } from "../fleet/useFleetCalls"
@@ -12,7 +13,7 @@ import { formatAgo } from "../jobCenter/formatAgo"
  */
 export function FleetMembers({ state }: { state: FleetState }) {
   const { retry } = useFleetCalls()
-  const now = Date.now()
+  const now = useNow((now) => now + 60_000)
 
   return (
     <ul className="flex flex-col gap-1">

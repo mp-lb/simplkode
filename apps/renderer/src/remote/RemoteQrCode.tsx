@@ -10,6 +10,7 @@ export function RemoteQrCode({ url }: { url: string }) {
     void QRCode.toString(url, { type: "svg", margin: 1 }).then((next) => {
       if (live) setSvg(next)
     })
+
     return () => {
       live = false
     }

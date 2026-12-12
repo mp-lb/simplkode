@@ -18,6 +18,7 @@ afterEach(async () => {
 
 const until = async (check: () => boolean, ms = 3000) => {
   const start = Date.now();
+
   while (!check()) {
     if (Date.now() - start > ms) throw new Error("Timed out");
     await new Promise((resolve) => setTimeout(resolve, 10));
@@ -34,6 +35,7 @@ const adapter: RemoteAdapter = {
       handlers.onMessage("{}");
       handlers.onClose();
     });
+
     return { send: () => {}, close: () => {} };
   },
 };
@@ -44,6 +46,7 @@ const relay = async () => {
     verifyToken: async (token) =>
       token.startsWith("token-") ? token.slice(6) : null,
   });
+
   cleanups.push(() => started.stop());
   return started;
 };
@@ -58,6 +61,7 @@ const member = (
   } = {},
 ) => {
   const keys = newDeviceKeys();
+
   const joined = joinFleet({
     relayUrl,
     token: async () => `token-${options.account ?? "ada"}`,
@@ -82,6 +86,7 @@ const member = (
           })
       : undefined,
   });
+
   cleanups.push(() => joined.close());
   return joined;
 };
@@ -101,10 +106,12 @@ describe("serveDevices", () => {
     );
 
     const heard: Array<string> = [];
+
     const stream = phone.drive?.open("desktop", "/sessions", {
       onMessage: (data) => heard.push(data),
       onClose: () => {},
     });
+
     stream?.send("ping");
     await until(() => heard.length === 1);
     expect(heard).toEqual(["ping"]);
@@ -117,9 +124,11 @@ describe("serveDevices", () => {
     await until(
       () => stateOf(laptop.drive?.computers(), "desktop") === "online",
     );
+
     await until(
       () => stateOf(desktop.drive?.computers(), "laptop") === "online",
     );
+
     // A computer doesn't list itself.
     expect(desktop.drive?.computers().map((one) => one.id)).toEqual(["laptop"]);
   });
@@ -131,10 +140,12 @@ describe("serveDevices", () => {
     await until(
       () => stateOf(phone.drive?.computers(), "desktop") === "online",
     );
+
     desktop.close();
     await until(
       () => stateOf(phone.drive?.computers(), "desktop") === "offline",
     );
+
     member(url, "desktop", { serve: true });
     // Same id, new keys: a new device, which it reaches again.
     await until(
