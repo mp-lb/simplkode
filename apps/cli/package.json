@@ -25,7 +25,7 @@
   },
   "scripts": {
     "build": "tsup",
-    "link:local": "pnpm build && mkdir -p ~/.local/bin && ln -sf \"$PWD/dist/simplkode.mjs\" ~/.local/bin/simplkode && ln -sf \"$PWD/dist/simplkode.mjs\" ~/.local/bin/sk",
+    "link:local": "pnpm build && npm link",
     "typecheck": "effect-tsgo tsrs --noEmit -p tsconfig.json",
     "test": "vitest run"
   },
