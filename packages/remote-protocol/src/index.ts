@@ -20,3 +20,12 @@ export {
   type RefuseReason,
   type SecureMessage,
 } from "./secure/SecureMessage.ts";
+export {
+  connectDevice,
+  type DeviceLink,
+  type DeviceLinkStatus,
+} from "./fleet/connectDevice.ts";
+export type { Device, ListedDevice } from "./fleet/Device.ts";
+export { FLEET_CONNECT_PATH, type FleetControl } from "./fleet/FleetControl.ts";
+export { type FleetMessage, parseFleetMessage } from "./fleet/FleetMessage.ts";
+export { parseDevice } from "./fleet/parseDevice.ts";

@@ -13,18 +13,6 @@ export const planned: ReadonlyArray<FleetScenario> = [
       "A reply sent while the computer is offline shows not started, and is sent once when it's back",
   },
   {
-    name: "secondComputerJoins",
-    stage: 3,
-    description:
-      "A second computer on the account doesn't replace the first: both stay connected",
-  },
-  {
-    name: "relayForgetsDevices",
-    stage: 3,
-    description:
-      "The relay restarts and forgets the device list; every device comes back on its own",
-  },
-  {
     name: "existingPhoneKeepsWorking",
     stage: 4,
     description:

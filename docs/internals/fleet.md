@@ -1,6 +1,6 @@
 # Fleet
 
-Status: **being built.** Stages 1 (the [harness](#the-fake-fleet-harness)) and 2 ([command ids](sessions-interface.md#command-ids)) are done. Reviewed with Felix in December 2026: signing in is joining (no codes), and the server owns the account and keys.
+Status: **being built.** Stages 1 (the [harness](#the-fake-fleet-harness)), 2 ([command ids](sessions-interface.md#command-ids)) and 3 ([relay v2](#the-relay)) are done. Reviewed with Felix in December 2026: signing in is joining (no codes), and the server owns the account and keys.
 
 Several computers run simplkode, and you can sit at any of them (or a phone) and see and drive the chats on all of them. Today [remote control](remote-control.md) joins one computer to phones. The fleet makes that one case of a general model: any number of computers, any number of devices, one network per person, end-to-end encrypted through our own relay.
 
@@ -92,11 +92,13 @@ Remote control is reworked in place, and keeps working at every stage:
 
 ## The relay
 
-- **Rooms of devices:** each account has any number of devices, each connected once by device id (a newer connection of the same device replaces the older, so `replaced` still means "this device is connected elsewhere"). Limits are per account (devices, computers) as `phonesPerUser` is today.
-- **Routing:** messages name the device they're for (`to`), and the relay adds who they're from. It reads only `t`, `to` and `from`.
-- **Presence:** `{ type: "members", devices: [{ device, name, keys, serves, online, lastSeen }] }` on join and on every change, replacing `peer`/`left`.
-- **Device keys:** each device sends its public keys and name when it joins; the relay includes them in `members`, and remembers devices that are offline (in memory, with when they were last seen), so the fleet can list them. A restart forgets offline devices until they connect again; computers keep their own copy, so nothing is lost but the relay's.
-- `/v2/connect`; `/v1/connect` keeps today's behaviour during the migration.
+Built (stage 3): `/v2/connect`, beside `/v1/connect`, which keeps remote control's bridge and phones working during the migration. The code is `packages/remote-relay/src/createFleetRooms.ts` and, for devices, `packages/remote-protocol/src/fleet` (`connectDevice`).
+
+- **Hello:** `{ type: "hello", token, device: { id, name, serves, key } }`. `id` is the device's own (made once and kept), `serves` says it's a computer, and `key` its public keys, which the relay passes on without reading.
+- **Rooms of devices:** each account has any number of devices by id, up to `devicesPerUser` (50) connected or remembered; the one gone longest is forgotten to make room. A newer connection of the same device replaces the older (`replaced`, 4000), so two copies never take turns.
+- **The device list:** `{ type: "devices", devices: [{ id, name, serves, key, online, lastSeen }] }`, sent to every connected device when one joins and whenever any changes. It replaces v1's `peer` and `left`. Devices that went are remembered with when they were last seen, in memory: a restart forgets them until they connect again, and computers keep their own copy, so nothing is lost but the relay's.
+- **Routing:** a message names the device it's for in `peer`, and the relay delivers it with `peer` naming the sender. It reads only `t` and `peer`, and drops messages to devices that aren't connected.
+- **Waiting:** a device alone on its account is closed after `waitMs` and reconnects, as in v1, to bring devices back together after a deploy.
 
 ## The UI
 

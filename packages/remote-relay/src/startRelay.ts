@@ -1,11 +1,15 @@
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import {
+  type Device,
+  FLEET_CONNECT_PATH,
+  parseDevice,
   RELAY_CONNECT_PATH,
   type RelayControl,
   relayCloseCodes,
 } from "@mp-lb/simplkode-remote-protocol";
 import { type WebSocket, WebSocketServer } from "ws";
+import { createFleetRooms } from "./createFleetRooms.ts";
 import { createRooms } from "./createRooms.ts";
 import {
   handlePreparation,
@@ -18,10 +22,12 @@ import { defaultRelayLimits, type RelayLimits } from "./RelayLimits.ts";
 import type { TokenVerifier } from "./TokenVerifier.ts";
 
 /**
- * The remote-control relay. Each end connects, then signs in with its
- * MAP Lab access token as its first message; the relay joins a person's
- * computer (the bridge) with their phones and passes envelopes between
- * them. Each side hears when the other comes and goes. It also answers
+ * The relay. Each end connects, then signs in with its MAP Lab access
+ * token as its first message. On `/v2/connect` it's a device of the fleet:
+ * the relay joins it with the account's other devices and passes messages
+ * between them by device id. On `/v1/connect` (remote control before the
+ * fleet) it's a computer's bridge or a phone, joined one bridge to many
+ * phones. It also answers
  * new chats' preparation calls, which keeps the model's key off people's
  * computers.
  */
@@ -37,6 +43,7 @@ export const startRelay = async (input: {
   const log = input.log ?? (() => {});
   const limits = { ...defaultRelayLimits, ...input.limits };
   const rooms = createRooms(limits);
+  const fleet = createFleetRooms(limits);
   const perAddress = new Map<string, number>();
 
   const http = createServer((request, response) => {
@@ -61,7 +68,7 @@ export const startRelay = async (input: {
   // Signs a new connection in, then hands it to its room.
   const admit = (
     socket: WebSocket,
-    role: "bridge" | "phone",
+    role: Role,
     onUser: (user: string) => void,
   ) => {
     const refuse = (reason: string) =>
@@ -74,23 +81,29 @@ export const startRelay = async (input: {
 
     socket.once("message", (data) => {
       clearTimeout(timer);
-      let hello: Partial<RelayControl> = {};
+      let hello: Partial<RelayControl> & { device?: unknown } = {};
 
       try {
-        hello = JSON.parse(data.toString()) as Partial<RelayControl>;
+        hello = JSON.parse(data.toString()) as typeof hello;
       } catch {
         // Not a hello: refused below.
       }
 
       if (hello.type !== "hello" || typeof hello.token !== "string")
         return refuse("Expected hello");
+      const device: Device | null =
+        role === "device" ? parseDevice(hello.device) : null;
+      if (role === "device" && !device) return refuse("Expected a device");
 
       void input.verifyToken(hello.token).then((user) => {
         if (socket.readyState !== socket.OPEN) return;
         if (!user) return refuse("Sign in again");
         onUser(user);
         log({ event: "joined", role, user });
-        if (role === "bridge") rooms.joinBridge(user, socket);
+        if (device) {
+          if (!fleet.join(user, device, socket))
+            socket.close(4029, "Too many devices");
+        } else if (role === "bridge") rooms.joinBridge(user, socket);
         else if (!rooms.joinPhone(user, socket))
           socket.close(4029, "Too many phones");
       });
@@ -99,12 +112,11 @@ export const startRelay = async (input: {
 
   http.on("upgrade", (request: IncomingMessage, stream, head) => {
     const url = new URL(request.url ?? "/", "http://relay");
-    const role = url.searchParams.get("role");
+    const role = roleOf(url);
     const address = request.socket.remoteAddress ?? "unknown";
 
     if (
-      url.pathname !== RELAY_CONNECT_PATH ||
-      (role !== "bridge" && role !== "phone") ||
+      role === null ||
       (perAddress.get(address) ?? 0) >= limits.connectionsPerAddress
     ) {
       stream.end(
@@ -118,7 +130,7 @@ export const startRelay = async (input: {
       perAddress.set(address, (perAddress.get(address) ?? 0) + 1);
 
       const limiter = rateLimiter(
-        role === "bridge"
+        role !== "phone"
           ? limits.bridgeMessagesPerSecond
           : limits.phoneMessagesPerSecond,
       );
@@ -191,4 +203,16 @@ export const startRelay = async (input: {
         http.close(() => resolve());
       }),
   };
+};
+
+/** What a connection is: a fleet device (v2), or a bridge or phone (v1). */
+type Role = "device" | "bridge" | "phone";
+
+const roleOf = (url: URL): Role | null => {
+  if (url.pathname === FLEET_CONNECT_PATH) return "device";
+  const role = url.searchParams.get("role");
+  return url.pathname === RELAY_CONNECT_PATH &&
+    (role === "bridge" || role === "phone")
+    ? role
+    : null;
 };

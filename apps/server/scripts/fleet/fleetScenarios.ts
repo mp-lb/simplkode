@@ -8,9 +8,11 @@ import { otherAccount } from "./scenarios/otherAccount.ts";
 import { pairsAndDrives } from "./scenarios/pairsAndDrives.ts";
 import { phoneLinkCut } from "./scenarios/phoneLinkCut.ts";
 import { planned } from "./scenarios/planned.ts";
+import { relayForgetsDevices } from "./scenarios/relayForgetsDevices.ts";
 import { relayRestart } from "./scenarios/relayRestart.ts";
 import { repeatedSendOnce } from "./scenarios/repeatedSendOnce.ts";
 import { retriedStartMakesOneChat } from "./scenarios/retriedStartMakesOneChat.ts";
+import { secondComputerJoins } from "./scenarios/secondComputerJoins.ts";
 import { serverRestart } from "./scenarios/serverRestart.ts";
 import { slowLinks } from "./scenarios/slowLinks.ts";
 import { wrongPin } from "./scenarios/wrongPin.ts";
@@ -30,5 +32,7 @@ export const fleetScenarios: ReadonlyArray<FleetScenario> = [
   serverRestart,
   retriedStartMakesOneChat,
   repeatedSendOnce,
+  secondComputerJoins,
+  relayForgetsDevices,
   ...planned,
 ];
