@@ -10,7 +10,6 @@ const model = { provider: ProviderId.make("openrouter"), model: "fleet-test" };
 
 export const repeatedSendOnce: FleetScenario = {
   name: "repeatedSendOnce",
-  stage: 2,
   description:
     "The same reply sent twice with one command id (a retry after a lost answer) shows once",
   run: ({ computer, relay, account, check }) =>

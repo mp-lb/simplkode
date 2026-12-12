@@ -18,7 +18,6 @@ let nextPort = 3895;
 
 const runOne = (scenario: FleetScenario) =>
   Effect.gen(function* () {
-    if (!scenario.run) return { outcome: "planned" as const, failed: [] };
     const failed: Array<string> = [];
     const relay = yield* Effect.acquireRelease(
       Effect.promise(faultyRelay),
@@ -67,32 +66,26 @@ const runOne = (scenario: FleetScenario) =>
     };
   }).pipe(Effect.scoped);
 
-const marks = { pass: "PASS   ", fail: "FAIL   ", planned: "PLANNED" };
+const marks = { pass: "PASS", fail: "FAIL" };
 
 const main = Effect.gen(function* () {
   const scenarios = fleetScenarios.filter(
     (scenario) => !only || only.includes(scenario.name),
   );
-  const counts = { pass: 0, fail: 0, planned: 0 };
+  const counts = { pass: 0, fail: 0 };
 
   for (const scenario of scenarios) {
     const started = Date.now();
     const { outcome, failed } = yield* runOne(scenario);
     counts[outcome]++;
-    const stage = scenario.stage ? ` (stage ${scenario.stage})` : "";
-    const seconds =
-      outcome === "planned"
-        ? ""
-        : ` ${((Date.now() - started) / 1000).toFixed(1)}s`;
+    const seconds = ((Date.now() - started) / 1000).toFixed(1);
     console.log(
-      `${marks[outcome]} ${scenario.name}${stage}${seconds}: ${scenario.description}`,
+      `${marks[outcome]} ${scenario.name} ${seconds}s: ${scenario.description}`,
     );
-    for (const failure of failed) console.log(`          ${failure}`);
+    for (const failure of failed) console.log(`       ${failure}`);
   }
 
-  console.log(
-    `\n${counts.pass} passed, ${counts.fail} failed, ${counts.planned} planned`,
-  );
+  console.log(`\n${counts.pass} passed, ${counts.fail} failed`);
   if (counts.fail > 0) process.exitCode = 1;
 }).pipe(Effect.scoped);
 

@@ -24,13 +24,10 @@ export interface Fleet {
 
 /**
  * One row of the fleet's failure table: a setup, something going wrong at
- * an awkward moment, and what must hold afterwards. A row without `run` is
- * planned: it describes what the stage named in `stage` must make pass.
+ * an awkward moment, and what must hold afterwards.
  */
 export interface FleetScenario {
   readonly name: string;
   readonly description: string;
-  /** The fleet design's stage that makes this pass (planned rows). */
-  readonly stage?: number;
-  readonly run?: (fleet: Fleet) => Effect.Effect<void, unknown, Scope.Scope>;
+  readonly run: (fleet: Fleet) => Effect.Effect<void, unknown, Scope.Scope>;
 }

@@ -28,7 +28,6 @@ import {
 import { openUrl } from "@mp-lb/simplkode-system";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
-import * as Schedule from "effect/Schedule";
 import * as Scope from "effect/Scope";
 import * as SubscriptionRef from "effect/SubscriptionRef";
 import { hostname } from "node:os";
@@ -213,16 +212,15 @@ export const makeFleet = (input: {
       for (const id of [...peers.keys()]) closePeer(id);
     };
 
-    // Makes a call to another computer's app, in the background, trying a
-    // failed one again; it's made again when that computer next comes online.
+    // Makes a call to another computer's app, in the background (the client
+    // retries it while it's lost on the way); it's made again when that
+    // computer next comes online.
     const reach = (id: string, call: PeerCall) => {
       const client = peer(id);
       if (!client) return;
       void run(
         call(client).pipe(
           Effect.timeout("30 seconds"),
-          // Safe to repeat: they pass on state the other computer merges.
-          Effect.retry({ times: 2, schedule: Schedule.spaced("2 seconds") }),
           Effect.catchCause((cause) =>
             Effect.logWarning(`A call to computer ${id} failed`, cause),
           ),

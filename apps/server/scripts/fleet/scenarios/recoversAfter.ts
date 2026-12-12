@@ -7,13 +7,11 @@ import { notesOf } from "../notesOf.ts";
 import { type Phone, startPhone } from "../startPhone.ts";
 import { until } from "../until.ts";
 import { writeNotes } from "../writeNotes.ts";
-import { writeNotesWithin } from "../writeNotesWithin.ts";
 
 /**
  * The shape of most rows: a phone connects and works, `fault` happens, and
- * the phone must come back on its own and work again. Calls made while it
- * comes back may fail (today each client reconnects its own socket; see
- * the planned `firstCallAfterReconnect`), so it tries for 15 seconds.
+ * the phone must come back on its own and work again: one call, made as
+ * soon as it's secure, must go through.
  */
 export const recoversAfter =
   (
@@ -42,7 +40,7 @@ export const recoversAfter =
         yield* until(() => phone.phone.online(), 30_000),
         phone.phone.state(),
       );
-      const ended = yield* writeNotesWithin(phone.app, session, "after");
+      const ended = yield* writeNotes(phone.app, session, "after", 15_000);
       yield* fleet.check("works again within 15 s", ended === "done", ended);
       yield* fleet.check(
         "the computer has it",

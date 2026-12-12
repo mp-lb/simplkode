@@ -6,7 +6,6 @@ import { until } from "../until.ts";
 
 export const relayForgetsDevices: FleetScenario = {
   name: "relayForgetsDevices",
-  stage: 3,
   description:
     "The relay restarts and forgets the device list; every device comes back on its own",
   run: ({ computer, relay, account, check }) =>

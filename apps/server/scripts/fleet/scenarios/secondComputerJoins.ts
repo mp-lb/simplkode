@@ -6,7 +6,6 @@ import { until } from "../until.ts";
 
 export const secondComputerJoins: FleetScenario = {
   name: "secondComputerJoins",
-  stage: 3,
   description:
     "A second computer on the account doesn't replace the first: both stay connected",
   run: ({ computer, relay, account, check }) =>

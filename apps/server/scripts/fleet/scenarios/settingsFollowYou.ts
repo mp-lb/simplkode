@@ -31,7 +31,6 @@ const pin = (computer: Computer, tags: ReadonlyArray<string>) =>
 
 export const settingsFollowYou: FleetScenario = {
   name: "settingsFollowYou",
-  stage: 10,
   description:
     "Pinned tags changed on one computer reach the others, including one that was offline, and the newest change wins",
   run: ({ computer, computerLink, addComputer, check }) =>

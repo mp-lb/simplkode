@@ -56,6 +56,7 @@ export {
   makeSessionsClient,
   type SessionsClient,
 } from "./client/makeSessionsClient.ts";
+export { retryLostCalls } from "./client/retryLostCalls.ts";
 export { sessionsSocketUrl } from "./client/sessionsSocketUrl.ts";
 export { API_VERSION } from "./version/API_VERSION.ts";
 export {

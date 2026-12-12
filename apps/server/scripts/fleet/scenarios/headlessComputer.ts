@@ -10,7 +10,6 @@ import { writeNotes } from "../writeNotes.ts";
 
 export const headlessComputer: FleetScenario = {
   name: "headlessComputer",
-  stage: 9,
   description: "A computer started with simplkode up joins and takes chats",
   run: ({ computer, relay, account, check }) =>
     Effect.gen(function* () {

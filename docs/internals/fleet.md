@@ -143,11 +143,11 @@ It needs no model: rows drive the app's labels (notes on a session id), which ex
 - `faultyLink.ts`: a proxy each device connects to instead of the relay. A row can cut its connection (it reconnects), take it offline (refused until back), delay every message, hold messages without closing (a dead socket), or fail right after the nth message of a kind passes (`failAfter`, for awkward moments).
 - `faultyRelay.ts`: the real relay behind those links, which can restart and forget everything.
 - `startComputer.ts`: a throwaway server (`startDevServer.ts`) signed in to the account (`SIMPLKODE_FLEET_TEST_TOKEN`) and joined to the fleet, which can restart in place. `startPhone.ts`: a phone in the fleet with the window's own sessions and app clients for one computer, as the phone page makes them. A row can add more computers (`addComputer`).
-- `fleetScenarios.ts` and `scenarios/`: the table. Each row is a `FleetScenario` (name, description, `run`). A row without `run` is planned: it names the stage that must make it pass, so the table is also the target. `recoversAfter` is the common shape: work, fault, work again.
+- `fleetScenarios.ts` and `scenarios/`: the table. Each row is a `FleetScenario` (name, description, `run`). `recoversAfter` is the common shape: work, fault, work again.
 
-Remote control was the baseline, and every row passes on the fleet: signing in and driving, another account, either side's connection cut, slow links, a dead socket, a drop just after a call leaves, the computer offline, the relay and the server restarting, retried starts and replies, more computers joining, the relay forgetting devices, a phone and a window driving two computers, new and removed devices, computers on other versions, a headless computer, and settings following you. What it showed:
+Remote control was the baseline, and every row passes on the fleet: signing in and driving, another account, either side's connection cut, slow links, a dead socket, a drop just after a call leaves, the computer offline, the relay and the server restarting, retried starts and replies, more computers joining, the relay forgetting devices, a phone and a window driving two computers, new and removed devices, computers on other versions, a headless computer, settings following you, the first call after a reconnect, a reply sent while the computer is offline, and the account's token refused mid-stream. A computer offline for a day, listed from the window's cache, is a renderer test (`followFleetChats.test.ts`), since the cache lives there. What it showed:
 
-- A call made while the link is coming back can fail once, because each client reconnects its own socket on its own schedule. Rows give such calls 15 seconds; the planned `firstCallAfterReconnect` (stage 5) makes calls wait for the computer instead, as rule 3 asks.
+- A call made while the link is coming back would fail once, because each client reconnects its own socket on its own schedule, so calls wait for the computer instead, as rule 3 asks: the sessions client retries lost calls with their command ids, and the app client does the same for its set-style calls (`withRetries`), which are safe to repeat.
 - A call in flight when a link drops ends (done or failed) rather than hanging, and one that says done really landed.
 
 ## What's built
@@ -161,7 +161,7 @@ Remote control was the baseline, and every row passes on the fleet: signing in a
 
 - **A new chat's repos and drafts come from the home computer** (this one in the window, the first one reached on the phone), not the one picked. Paths are often the same across machines, so it mostly works; the picker should re-check them, as [The UI](#the-ui) says.
 - **Drafts on the phone** come from whichever computer was home first.
-- **Commands in flight** aren't shown as waiting yet (`replyWhileOffline`), and a call made as a link comes back can still fail once (`firstCallAfterReconnect`).
+- **Commands in flight** wait for their computer and are sent once it's back, but the message doesn't show "waiting for MacBook" yet.
 - **The window remembers computers** (for their cached chats) in its local storage; the server only knows the ones the relay lists.
 
 ## Stages

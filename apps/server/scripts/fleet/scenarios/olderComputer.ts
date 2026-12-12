@@ -12,7 +12,6 @@ import { until } from "../until.ts";
 
 export const olderComputer: FleetScenario = {
   name: "olderComputer",
-  stage: 8,
   description:
     "Computers on other API versions: one whose range overlaps is usable, ones that don't say which side to update",
   run: ({ computer, relay, account, check }) =>

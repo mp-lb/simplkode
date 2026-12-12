@@ -6,7 +6,6 @@ import { until } from "../until.ts";
 
 export const removedDeviceRefused: FleetScenario = {
   name: "removedDeviceRefused",
-  stage: 7,
   description:
     "A removed device is cut off and refused, even after the relay restarts",
   run: ({ computer, relay, account, addComputer, check }) =>

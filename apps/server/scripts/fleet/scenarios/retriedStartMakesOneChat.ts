@@ -12,7 +12,6 @@ const model = { provider: ProviderId.make("openrouter"), model: "fleet-test" };
 
 export const retriedStartMakesOneChat: FleetScenario = {
   name: "retriedStartMakesOneChat",
-  stage: 2,
   description:
     "The phone's connection drops just after a new chat leaves it: the client tries again with the same id, and there's one chat",
   run: ({ computer, relay, account, check }) =>

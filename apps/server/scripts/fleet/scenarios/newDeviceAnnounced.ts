@@ -17,7 +17,6 @@ const announcedBy = (computer: Computer, id: string) =>
 
 export const newDeviceAnnounced: FleetScenario = {
   name: "newDeviceAnnounced",
-  stage: 7,
   description: "A new device signs in: every other device announces it",
   run: ({ computer, relay, account, addComputer, check }) =>
     Effect.gen(function* () {
