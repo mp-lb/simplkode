@@ -35,8 +35,8 @@ describe("showsProgress", () => {
   })
 
   it("shows a kick-off that failed", () => {
-    expect(
-      showsProgress({ ...job, phase: "failed", steps: [startStep] })
-    ).toBe(true)
+    expect(showsProgress({ ...job, phase: "failed", steps: [startStep] })).toBe(
+      true
+    )
   })
 })
