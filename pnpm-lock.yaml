@@ -102,8 +102,8 @@ importers:
         specifier: 0.1.11
         version: 0.1.11(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@20.19.39)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
       '@mp-lb/maplab-accounts':
-        specifier: 0.1.0
-        version: 0.1.0(react@19.3.1)
+        specifier: 0.1.3
+        version: 0.1.3(react@19.3.1)
       '@mp-lb/simplkode-account':
         specifier: workspace:*
         version: link:../../packages/account
@@ -242,8 +242,8 @@ importers:
         specifier: 0.1.11
         version: 0.1.11(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@24.19.3)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
       '@mp-lb/maplab-accounts':
-        specifier: 0.1.0
-        version: 0.1.0(react@19.3.1)
+        specifier: 0.1.3
+        version: 0.1.3(react@19.3.1)
       '@mp-lb/simplkode-account':
         specifier: workspace:*
         version: link:../../packages/account
@@ -481,8 +481,8 @@ importers:
   packages/account:
     dependencies:
       '@mp-lb/maplab-accounts':
-        specifier: 0.1.0
-        version: 0.1.0(react@19.3.1)
+        specifier: 0.1.3
+        version: 0.1.3(react@19.3.1)
     devDependencies:
       '@types/node':
         specifier: 24.12.4
@@ -929,8 +929,8 @@ importers:
   packages/remote-relay:
     dependencies:
       '@mp-lb/maplab-accounts':
-        specifier: 0.1.0
-        version: 0.1.0(react@19.3.1)
+        specifier: 0.1.3
+        version: 0.1.3(react@19.3.1)
       '@mp-lb/simplkode-account':
         specifier: workspace:*
         version: link:../account
@@ -2086,8 +2086,8 @@ packages:
       vitest:
         optional: true
 
-  '@mp-lb/maplab-accounts@0.1.0':
-    resolution: {integrity: sha512-6JGBOz3uG6jad/iuvhu5QS9r/eZYNw77y4iVtHWb3FyY8nXO65tgE4klsMKlAGiNjfzMi7J2Kz98adln6bq61Q==}
+  '@mp-lb/maplab-accounts@0.1.3':
+    resolution: {integrity: sha512-r4wSme0rTiw+1LgRv9Ag32cxuSrMkfwJwvi2RfFTbhreVlAP80qovmzh+s/40u00Mb6TDVnwq1pTDRRuo0o71g==}
     peerDependencies:
       react: '>=18'
     peerDependenciesMeta:
@@ -8854,7 +8854,7 @@ snapshots:
       '@testing-library/jest-dom': 8.0.0(@testing-library/dom@10.4.2)(vitest@4.0.16(@types/node@24.19.3)(jiti@2.7.0)(jsdom@31.0.1(@noble/hashes@2.4.0))(lightningcss@1.33.0)(tsx@4.20.6)(yaml@2.9.1))
       vitest: 4.0.16(@types/node@24.19.3)(jiti@2.7.0)(jsdom@31.0.1(@noble/hashes@2.4.0))(lightningcss@1.33.0)(tsx@4.20.6)(yaml@2.9.1)
 
-  '@mp-lb/maplab-accounts@0.1.0(react@19.3.1)':
+  '@mp-lb/maplab-accounts@0.1.3(react@19.3.1)':
     dependencies:
       '@noble/hashes': 2.4.0
       jose: 6.2.18

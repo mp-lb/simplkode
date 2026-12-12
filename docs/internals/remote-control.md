@@ -50,7 +50,7 @@ A MAP Lab account is the account every MAP Lab product signs in with (Sign in wi
 
 | Environment | Issuer                                          | Client ID          | Used by                                                       |
 | ----------- | ----------------------------------------------- | ------------------ | ------------------------------------------------------------- |
-| production  | `https://clerk.forumlabs.net`                   | `yntdHX49mVNRoiKY` | Releases, the hosted phone page and relay                     |
+| production  | `https://clerk.mp-lb.dev`                       | `yntdHX49mVNRoiKY` | Releases, the hosted phone page and relay                     |
 | development | `https://closing-peacock-72.clerk.accounts.dev` | `zygSF6J6AX385ZVu` | Dev builds, `phone:dev`, `MAPLAB_ACCOUNTS=development` relays |
 
 They're in `accountConfigs` (`packages/account`). Their redirect URIs are `http://127.0.0.1/callback` (the desktop, any port) and the phone page's front page: `https://remote.simplkode.com/` in production, `http://localhost/` in development. To sign in to a development phone page from a real phone on your network, add its address (`http://<this computer>:<REMOTE_WEB_PORT>/`) to the development client's redirect URIs.

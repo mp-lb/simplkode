@@ -84,7 +84,7 @@
   "desktopName": "simplkode-desktop.desktop",
   "dependencies": {
     "@mp-lb/electron-kit": "0.1.11",
-    "@mp-lb/maplab-accounts": "0.1.0",
+    "@mp-lb/maplab-accounts": "0.1.3",
     "@mp-lb/simplkode-account": "workspace:*",
     "@mp-lb/simplkode-core": "workspace:*",
     "@mp-lb/simplkode-remote-bridge": "workspace:*",
