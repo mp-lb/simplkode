@@ -21,9 +21,11 @@ import {
 import { AlertDot } from "./AlertDot"
 import { formatWake } from "./formatWake"
 import { hasWoken } from "./hasWoken"
+import { useChatComputer } from "../../fleet/useChatComputer"
 import { isSnoozed } from "./isSnoozed"
 import { isUnread } from "./isUnread"
 import type { RowRepo } from "./RowRepo"
+import { RowComputer } from "./RowComputer"
 import { RowTitle } from "./RowTitle"
 import { rowCornerMarks } from "./rowCornerMarks"
 import { contextKit, dropdownKit } from "./menuKits"
@@ -71,6 +73,8 @@ export function SessionRow({
     readonly dragged: boolean
   }
 }) {
+  const computer = useChatComputer(session.id)
+  const away = computer !== null && computer.state.status !== "online"
   const snoozed = isSnoozed(labels, now)
   const unread = isUnread(session, labels)
   const woken = hasWoken(labels, now)
@@ -108,6 +112,8 @@ export function SessionRow({
       className={cn(
         rowCornerMarks(selected),
         drag?.dragged && "opacity-50",
+        // Its computer is away: shown from what was last seen.
+        away && "opacity-60",
         // A line where the dragged chat would land.
         drag?.edge &&
           "after:pointer-events-none after:absolute after:inset-x-2 after:h-0.5 after:bg-primary",
@@ -153,6 +159,9 @@ export function SessionRow({
                         aria-label="Unread"
                         className="size-2 shrink-0 rounded-full bg-unread"
                       />
+                    ) : null}
+                    {computer ? (
+                      <RowComputer computer={computer} now={now} />
                     ) : null}
                     {hasDraft ? (
                       <Pencil

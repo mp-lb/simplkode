@@ -5,6 +5,7 @@ import * as Schema from "effect/Schema";
 import { AppSettings } from "./AppSettings.ts";
 import { DataExport } from "./DataExport.ts";
 import { FileMatch } from "./FileMatch.ts";
+import { FleetState } from "./FleetState.ts";
 import { FoundRepos } from "./FoundRepo.ts";
 import { GitCallError } from "./GitCallError.ts";
 import { GitRepoResult } from "./GitRepoResult.ts";
@@ -31,6 +32,7 @@ import { ResolvedRepo } from "./ResolvedRepo.ts";
 import { PinnedTags } from "./PinnedTags.ts";
 import { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
 import { SessionRepo } from "./SessionRepo.ts";
+import { SyncedSettings } from "./SyncedSettings.ts";
 import { SetupEvent } from "./SetupEvent.ts";
 import { Worktree } from "./Worktree.ts";
 import { WorktreeError } from "./WorktreeError.ts";
@@ -134,7 +136,66 @@ export const AppRpcs = RpcGroup.make(
   Rpc.make("deleteTag", {
     payload: { tag: Tag },
   }),
+  /**
+   * This computer's place in the fleet (its account, its link to the relay,
+   * the account's other computers and devices), re-sent whenever it changes.
+   */
+  Rpc.make("fleet", {
+    success: FleetState,
+    stream: true,
+  }),
+  /**
+   * Signs in to a MAP Lab account in the browser (opened on this computer
+   * unless `openBrowser` is false), which joins the fleet; resolves once
+   * it's done or failed (see the state's `error`). The state's `signInUrl`
+   * is the page to open elsewhere.
+   */
+  Rpc.make("signIn", {
+    payload: { openBrowser: Schema.optional(Schema.Boolean) },
+  }),
+  /**
+   * Finishes a sign-in whose browser is on another machine, with the
+   * address the sign-in page came back to; false if it isn't that.
+   */
+  Rpc.make("finishSignIn", {
+    payload: { address: Schema.String },
+    success: Schema.Boolean,
+  }),
+  /** Signs out, which leaves the fleet. */
+  Rpc.make("signOut", {}),
+  /** Tries reaching a computer again now. */
+  Rpc.make("retryComputer", {
+    payload: { id: Schema.String },
+  }),
+  /**
+   * Removes a device from the fleet: every computer refuses it from now
+   * on, and it has to sign in again (as a new device) to come back.
+   */
+  Rpc.make("removeDevice", {
+    payload: { id: Schema.String },
+  }),
+  /** The person has seen the new devices' notices. */
+  Rpc.make("acknowledgeNewDevices", {}),
+  /**
+   * Devices another computer removed, passed on so this one refuses them
+   * too. Repeats are harmless.
+   */
+  Rpc.make("forgetDevices", {
+    payload: {
+      devices: Schema.Array(
+        Schema.Struct({ id: Schema.String, key: Schema.String }),
+      ),
+    },
+  }),
   /** The pinned tags, in order, re-sent whenever they change. */
+  /**
+   * Another computer's synced settings (pinned tags, the organizer's
+   * instructions), passed on when one changes there or this computer comes
+   * online; this one keeps each that changed more recently than its own.
+   */
+  Rpc.make("mergeSyncedSettings", {
+    payload: { settings: SyncedSettings },
+  }),
   Rpc.make("pinnedTags", {
     success: PinnedTags,
     stream: true,

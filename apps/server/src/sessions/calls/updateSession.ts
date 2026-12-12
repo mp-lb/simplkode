@@ -1,7 +1,7 @@
 import type { Access, ModelChoice, SessionId } from "@mp-lb/simplkode-sessions";
 import { ThreadId } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
-import { newIds } from "../newIds.ts";
+import { commandIdFor } from "../commandIdFor.ts";
 import type { SessionsDeps } from "../SessionsDeps.ts";
 import { accessToRuntimeMode } from "../translate/accessToRuntimeMode.ts";
 import { toModelSelection } from "../translate/toModelSelection.ts";
@@ -12,6 +12,7 @@ import { refuseNativeSubagent } from "./refuseNativeSubagent.ts";
 export const updateSession = (
   deps: SessionsDeps,
   input: {
+    readonly commandId?: string | undefined;
     readonly id: SessionId;
     readonly model?: ModelChoice | undefined;
     readonly access?: Access | undefined;
@@ -25,21 +26,21 @@ export const updateSession = (
     if (input.title !== undefined)
       yield* dispatch(deps, {
         type: "thread.metadata.update",
-        commandId: newIds.command(),
+        commandId: commandIdFor(input.commandId, "title"),
         threadId,
         title: input.title,
       });
     if (input.model !== undefined)
       yield* dispatch(deps, {
         type: "thread.model-selection.set",
-        commandId: newIds.command(),
+        commandId: commandIdFor(input.commandId, "model"),
         threadId,
         modelSelection: toModelSelection(input.model),
       });
     if (input.access !== undefined)
       yield* dispatch(deps, {
         type: "thread.runtime-mode.set",
-        commandId: newIds.command(),
+        commandId: commandIdFor(input.commandId, "access"),
         threadId,
         runtimeMode: accessToRuntimeMode(input.access),
       });

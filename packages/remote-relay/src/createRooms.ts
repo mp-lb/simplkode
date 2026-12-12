@@ -4,33 +4,13 @@ import {
   relayCloseCodes,
 } from "@mp-lb/simplkode-remote-protocol";
 import type { WebSocket } from "ws";
+import { waitTimers } from "./waitTimers.ts";
 
 /** One person's connections: their computer's bridge, and their phones. */
 interface Room {
   bridge: WebSocket | null;
   readonly phones: Map<number, WebSocket>;
 }
-
-// Closes a connection that waits too long for the other side, so it
-// reconnects. After a deploy, Cloud Run keeps old connections on the old
-// instance for up to an hour, while new ones reach the new instance: this
-// brings both ends back together on the new one.
-const waitTimers = new WeakMap<WebSocket, ReturnType<typeof setTimeout>>();
-
-const startWaiting = (socket: WebSocket | null, waitMs: number) => {
-  if (!socket || waitTimers.has(socket)) return;
-
-  waitTimers.set(
-    socket,
-    setTimeout(() => socket.close(1001, "Waited too long; reconnect"), waitMs),
-  );
-};
-
-const stopWaiting = (socket: WebSocket | null) => {
-  if (!socket) return;
-  clearTimeout(waitTimers.get(socket));
-  waitTimers.delete(socket);
-};
 
 const send = (socket: WebSocket | null | undefined, message: object) => {
   if (socket && socket.readyState === socket.OPEN)
@@ -51,6 +31,7 @@ export const createRooms = (limits: {
   readonly waitMs: number;
 }) => {
   const rooms = new Map<string, Room>();
+  const waiting = waitTimers(limits.waitMs);
   let nextPhone = 1;
 
   const roomOf = (user: string) => {
@@ -74,10 +55,10 @@ export const createRooms = (limits: {
 
       room.bridge = socket;
       control(socket, { type: "peer", present: room.phones.size > 0 });
-      if (room.phones.size === 0) startWaiting(socket, limits.waitMs);
+      if (room.phones.size === 0) waiting.start(socket);
 
       for (const phone of room.phones.values()) {
-        stopWaiting(phone);
+        waiting.stop(phone);
         control(phone, { type: "peer", present: true });
       }
 
@@ -89,12 +70,12 @@ export const createRooms = (limits: {
       });
 
       socket.on("close", () => {
-        stopWaiting(socket);
+        waiting.stop(socket);
         if (room.bridge !== socket) return;
         room.bridge = null;
 
         for (const phone of room.phones.values()) {
-          startWaiting(phone, limits.waitMs);
+          waiting.start(phone);
           control(phone, { type: "peer", present: false });
         }
 
@@ -109,8 +90,8 @@ export const createRooms = (limits: {
       const id = nextPhone++;
       room.phones.set(id, socket);
       control(socket, { type: "peer", present: room.bridge !== null });
-      if (!room.bridge) startWaiting(socket, limits.waitMs);
-      stopWaiting(room.bridge);
+      if (!room.bridge) waiting.start(socket);
+      waiting.stop(room.bridge);
       if (room.phones.size === 1)
         control(room.bridge, { type: "peer", present: true });
 
@@ -121,12 +102,12 @@ export const createRooms = (limits: {
       });
 
       socket.on("close", () => {
-        stopWaiting(socket);
+        waiting.stop(socket);
         room.phones.delete(id);
         control(room.bridge, { type: "left", phone: id });
 
         if (room.phones.size === 0) {
-          startWaiting(room.bridge, limits.waitMs);
+          waiting.start(room.bridge);
           control(room.bridge, { type: "peer", present: false });
         }
 

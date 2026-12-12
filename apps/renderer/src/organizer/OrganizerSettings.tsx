@@ -50,7 +50,10 @@ export function OrganizerSettings() {
           if (draft !== null) persist(draft)
         }}
       />
-      <div className="flex justify-end">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs text-muted-foreground">
+          Signed in, they follow you to your other computers.
+        </p>
         <Button
           size="sm"
           variant="ghost"

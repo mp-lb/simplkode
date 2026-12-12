@@ -1,17 +1,21 @@
 import type { QueuedPromptId, SessionId } from "@mp-lb/simplkode-sessions";
 import { RunId, ThreadId } from "@mp-lb/simplkode-contracts";
-import { newIds } from "../newIds.ts";
+import { commandIdFor } from "../commandIdFor.ts";
 import type { SessionsDeps } from "../SessionsDeps.ts";
 import { dispatch } from "./dispatch.ts";
 
 /** Removes a queued prompt: cancels its queued run. */
 export const unqueuePrompt = (
   deps: SessionsDeps,
-  input: { readonly id: SessionId; readonly queuedId: QueuedPromptId },
+  input: {
+    readonly commandId?: string | undefined;
+    readonly id: SessionId;
+    readonly queuedId: QueuedPromptId;
+  },
 ) =>
   dispatch(deps, {
     type: "queued-run.cancel",
-    commandId: newIds.command(),
+    commandId: commandIdFor(input.commandId),
     threadId: ThreadId.make(input.id),
     runId: RunId.make(input.queuedId),
   });

@@ -2,18 +2,18 @@ import type { PhoneStatus } from "./PhoneStatus"
 
 /** What each connection status means, for the person holding the phone. */
 export const remoteStatusText: Record<PhoneStatus, string> = {
-  connecting: "Connecting to the relay…",
-  waiting: "Waiting for your computer. Turn on remote kontrol in simplkode.",
-  securing: "Encrypting the connection…",
-  needsPin: "Enter the PIN from Remote kontrol on your computer.",
-  pairing: "Pairing with your computer…",
-  checking: "Checking simplkode on your computer…",
+  connecting: "Connecting…",
+  noComputers:
+    "No computers yet. Sign in to simplkode on your computer with the same MAP Lab account.",
+  offline: "Your computers are offline. Their chats show as last seen.",
   connected: "Connected",
   updateComputer:
     "simplkode on your computer is too old for this page. Update it there, and this page connects.",
   updatePhone:
     "This page is older than simplkode on your computer. Reload to update it.",
-  replaced: "Replaced by another connection. Reload to use it here.",
+  removed:
+    "This phone was removed from your fleet. Sign out, then sign in again to rejoin.",
+  replaced: "This phone connected again elsewhere. Reload to use it here.",
   unauthorized: "Your account was refused. Sign out and in again.",
   closed: "Disconnected",
 }

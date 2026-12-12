@@ -5,24 +5,20 @@ import { useSessionsConnectionState } from "../server/useSessionsConnectionState
 import { ConnectionDetailsDialog } from "./ConnectionDetailsDialog"
 import type { PhoneRemote } from "./PhoneRemote"
 import { remoteStatusText } from "./remoteStatusText"
+import { signOut } from "./signOut"
 import { useRemoteStatus } from "./useRemoteStatus"
 
 /**
  * In place of the chat list until it arrives: how far along the phone is
- * (reaching the relay, waiting for the computer, loading), or what failed.
+ * (reaching the relay, finding the account's computers, loading), or what
+ * failed.
  */
 export function PhoneListState({ remote }: { remote: PhoneRemote }) {
   const status = useRemoteStatus(remote)
   const { error, retry } = useSessionsConnectionState()
   const [details, setDetails] = useState(false)
 
-  const busy =
-    !error &&
-    (status === "connecting" ||
-      status === "waiting" ||
-      status === "securing" ||
-      status === "checking" ||
-      status === "connected")
+  const busy = !error && (status === "connecting" || status === "connected")
 
   return (
     <div
@@ -46,6 +42,11 @@ export function PhoneListState({ remote }: { remote: PhoneRemote }) {
         {status === "updatePhone" ? (
           <Button size="sm" onClick={() => location.reload()}>
             Reload
+          </Button>
+        ) : null}
+        {status === "removed" || status === "unauthorized" ? (
+          <Button size="sm" onClick={() => signOut(remote)}>
+            Sign out
           </Button>
         ) : null}
         <Button size="sm" variant="ghost" onClick={() => setDetails(true)}>

@@ -1,6 +1,6 @@
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { getDesktop } from "./getDesktop"
-import { connectSessions } from "./server/connectSessions"
+import { connectWindow } from "./fleet/connectWindow"
 import { SessionsConnectionProvider } from "./server/SessionsConnectionProvider"
 import { SessionsDataProvider } from "./sessions/data/SessionsDataProvider"
 import { DraftsProvider } from "./sessions/drafts/DraftsProvider"
@@ -29,7 +29,7 @@ export function App() {
   }
 
   return (
-    <SessionsConnectionProvider connect={() => connectSessions(server)}>
+    <SessionsConnectionProvider connect={() => connectWindow(server)}>
       <SessionsDataProvider>
         <DraftsProvider>
           <JobsProvider>

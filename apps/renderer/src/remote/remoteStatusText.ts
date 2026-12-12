@@ -1,12 +1,11 @@
-import type { RemoteState } from "@mp-lb/simplkode-core"
+import type { FleetState } from "@mp-lb/simplkode-app"
 
-/** What the computer's link to the relay means, for the person at it. */
-export const remoteStatusText: Record<RemoteState["status"], string> = {
+/** What this computer's link to the relay means, for the person at it. */
+export const remoteStatusText: Record<FleetState["relay"], string> = {
   off: "Off",
   connecting: "Connecting…",
-  waiting: "On. Waiting for your phone",
-  connected: "Your phone is connected",
-  replaced: "Another computer on your account took over",
+  connected: "Connected to your devices",
+  replaced: "This computer connected again from elsewhere",
   unauthorized: "Your account was refused. Sign in again",
   closed: "Stopped",
 }

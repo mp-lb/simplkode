@@ -1,7 +1,7 @@
 import type { SessionId } from "@mp-lb/simplkode-sessions";
 import { isWorkActive, ThreadId } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
-import { newIds } from "../newIds.ts";
+import { commandIdFor } from "../commandIdFor.ts";
 import { rejected } from "../rejected.ts";
 import type { SessionsDeps } from "../SessionsDeps.ts";
 import { dispatch } from "./dispatch.ts";
@@ -12,7 +12,10 @@ import { dispatch } from "./dispatch.ts";
  */
 export const stopSession = (
   deps: SessionsDeps,
-  input: { readonly id: SessionId },
+  input: {
+    readonly commandId?: string | undefined;
+    readonly id: SessionId;
+  },
 ) =>
   Effect.gen(function* () {
     const threadId = ThreadId.make(input.id);
@@ -22,7 +25,7 @@ export const stopSession = (
     if (native === null) {
       return yield* dispatch(deps, {
         type: "thread.stop",
-        commandId: newIds.command(),
+        commandId: commandIdFor(input.commandId),
         threadId,
       });
     }
@@ -30,7 +33,7 @@ export const stopSession = (
     if (task?.runId == null || !isWorkActive(task.status)) return;
     yield* dispatch(deps, {
       type: "subagent.stop",
-      commandId: newIds.command(),
+      commandId: commandIdFor(input.commandId),
       threadId: native.parentThreadId,
       runId: task.runId,
       subagentId: task.id,

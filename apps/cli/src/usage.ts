@@ -1,17 +1,24 @@
 /** The CLI's help text. */
 export const usage = `Usage: simplkode <command> [options]
 
-Talks to the running simplkode app.
+Runs simplkode headless, or talks to the running app.
 
 Commands:
+  up                                         Run this computer headless (no desktop app), signed in to your fleet
+  status                                     Show the account, this computer and the fleet
+  login                                      Sign in to MAP Lab, which joins this computer to your fleet
+  logout                                     Sign out, which leaves the fleet
   repos export [--output <file>]             Write every repo as JSON (stdout by default)
   repos import <file> [--dry-run] [--prune]  Merge repos from an export by slug ("-" reads stdin)
+
+Signing in prints a link; when the browser is on another machine (over SSH),
+paste back the address the sign-in page lands on.
 
 Import adds missing repos and updates changed fields. It only deletes repos
 the file lacks with --prune. --dry-run lists the changes without making them.
 
 Options:
-  --dev           Use the dev build's app (simplkode dev)
-  --home <dir>    Use the server whose home is <dir> (its userdata folder holds its state)
+  --dev           Use the dev build's home and data (simplkode dev)
+  --home <dir>    Use the server home <dir> (its userdata folder holds its state)
   -h, --help      Show this help
 `;

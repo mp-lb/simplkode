@@ -20,16 +20,28 @@ import { SessionTitle } from "../session/SessionTitle.ts";
 import { QueuedPromptId } from "../transcript/QueuedPromptId.ts";
 import { TranscriptEvent } from "../transcript/TranscriptEvent.ts";
 import { TokenUsage } from "../usage/TokenUsage.ts";
+import { CommandId } from "./CommandId.ts";
 import { SessionError } from "./SessionError.ts";
 
 /**
  * Everything a client can do with sessions. A session runs one agent in its
  * own working folder; clients never choose or see that folder.
+ *
+ * Every call that changes a session takes an optional `commandId` (and
+ * `start` and `import` an `id`) made by the client: the computer carries a
+ * command out once, and a repeat gets the same outcome, so clients retry
+ * freely and never have to guess whether something happened.
  */
 export const SessionsRpcs = RpcGroup.make(
-  /** Starts a session with its first prompt. `access` defaults to `full`. */
+  /**
+   * Starts a session with its first prompt. `access` defaults to `full`.
+   * With `id` (a random UUID the client made), starting again with the same
+   * id returns that session instead of making another, so a client can
+   * retry a start whose answer it never got.
+   */
   Rpc.make("start", {
     payload: {
+      id: Schema.optional(SessionId),
       prompt: Prompt,
       model: ModelChoice,
       access: Schema.optional(Access),
@@ -61,6 +73,8 @@ export const SessionsRpcs = RpcGroup.make(
    */
   Rpc.make("import", {
     payload: {
+      /** As `start`'s: importing again with the same id returns that session. */
+      id: Schema.optional(SessionId),
       transcript: Schema.NonEmptyString,
       model: ModelChoice,
       title: Schema.optional(Schema.NonEmptyString),
@@ -75,6 +89,7 @@ export const SessionsRpcs = RpcGroup.make(
    */
   Rpc.make("send", {
     payload: {
+      commandId: Schema.optional(CommandId),
       id: SessionId,
       prompt: Prompt,
       delivery: Schema.optional(Delivery),
@@ -83,17 +98,25 @@ export const SessionsRpcs = RpcGroup.make(
   }),
   /** Removes a prompt from the queue without sending it. */
   Rpc.make("unqueue", {
-    payload: { id: SessionId, queuedId: QueuedPromptId },
+    payload: {
+      commandId: Schema.optional(CommandId),
+      id: SessionId,
+      queuedId: QueuedPromptId,
+    },
     error: SessionError,
   }),
   /** Sends a queued prompt now: into the current turn, or as a new one. */
   Rpc.make("sendNow", {
-    payload: { id: SessionId, queuedId: QueuedPromptId },
+    payload: {
+      commandId: Schema.optional(CommandId),
+      id: SessionId,
+      queuedId: QueuedPromptId,
+    },
     error: SessionError,
   }),
   /** Stops the agent's current work. The session stays open for more prompts. */
   Rpc.make("stop", {
-    payload: { id: SessionId },
+    payload: { commandId: Schema.optional(CommandId), id: SessionId },
     error: SessionError,
   }),
   /**
@@ -102,12 +125,17 @@ export const SessionsRpcs = RpcGroup.make(
    * provider's own transcript (such as Claude's) is left where it is.
    */
   Rpc.make("delete", {
-    payload: { id: SessionId },
+    payload: { commandId: Schema.optional(CommandId), id: SessionId },
     error: SessionError,
   }),
   /** Answers something the agent asked. */
   Rpc.make("respond", {
-    payload: { id: SessionId, requestId: RequestId, response: RequestResponse },
+    payload: {
+      commandId: Schema.optional(CommandId),
+      id: SessionId,
+      requestId: RequestId,
+      response: RequestResponse,
+    },
     error: SessionError,
   }),
   /**
@@ -116,12 +144,18 @@ export const SessionsRpcs = RpcGroup.make(
    * never the values themselves.
    */
   Rpc.make("answerSecret", {
-    payload: { id: SessionId, requestId: RequestId, answer: SecretAnswer },
+    payload: {
+      commandId: Schema.optional(CommandId),
+      id: SessionId,
+      requestId: RequestId,
+      answer: SecretAnswer,
+    },
     error: SessionError,
   }),
   /** Changes the model or access level, from the next turn, or renames the session. */
   Rpc.make("update", {
     payload: {
+      commandId: Schema.optional(CommandId),
       id: SessionId,
       model: Schema.optional(ModelChoice),
       access: Schema.optional(Access),

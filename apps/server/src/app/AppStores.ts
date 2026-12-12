@@ -5,6 +5,10 @@ import { makeAppSettings, type AppSettingsStore } from "./makeAppSettings.ts";
 import { makeDrafts, type DraftsStore } from "./makeDrafts.ts";
 import { makePinnedTags, type PinnedTagsStore } from "./makePinnedTags.ts";
 import {
+  makeSyncedSettings,
+  type SyncedSettingsStore,
+} from "./makeSyncedSettings.ts";
+import {
   makeSessionImports,
   type SessionImportsStore,
 } from "./makeSessionImports.ts";
@@ -27,6 +31,8 @@ export interface AppStoresShape {
   readonly resolvedRepos: ResolvedReposStore;
   readonly settings: AppSettingsStore;
   readonly pinnedTags: PinnedTagsStore;
+  /** The settings synced across the fleet, over `settings` and `pinnedTags`. */
+  readonly synced: SyncedSettingsStore;
 }
 
 /**
@@ -47,6 +53,7 @@ export const layer = Layer.effect(
     const resolvedRepos = yield* makeResolvedRepos(repos);
     const settings = yield* makeAppSettings;
     const pinnedTags = yield* makePinnedTags;
+    const synced = yield* makeSyncedSettings({ pinnedTags, settings });
 
     return AppStores.of({
       labels,
@@ -56,6 +63,7 @@ export const layer = Layer.effect(
       resolvedRepos,
       settings,
       pinnedTags,
+      synced,
     });
   }),
 );

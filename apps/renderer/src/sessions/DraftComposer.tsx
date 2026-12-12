@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils"
 import { useRepos } from "../repos/useRepos"
 import { useSessionsConnection } from "../server/useSessionsConnection"
 import { AccessPicker } from "./access/AccessPicker"
+import { ComputerPicker } from "./ComputerPicker"
 import { lastAccessAtom } from "./access/lastAccessAtom"
 import { supportedAccess } from "./access/supportedAccess"
 import { mentionFoldersFromRepos } from "./composer/mentions/mentionFoldersFromRepos"
@@ -417,6 +418,7 @@ export function DraftComposer({
             sendingLabel="Preparing"
             trailingControls={
               <>
+                <ComputerPicker />
                 {quickChat ? null : (
                   <AccessPicker
                     levels={levels}

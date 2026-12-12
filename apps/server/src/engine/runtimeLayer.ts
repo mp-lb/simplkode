@@ -281,6 +281,8 @@ const layer = Layer.mergeAll(
   layerProjectionMaintenanceProvided,
   // simplkode: imported chats write their earlier messages straight to the event sink.
   layerEventSink,
+  // simplkode: sessions read receipts, so a repeat of a client's command gets the first try's outcome.
+  layerCommandReceiptStoreProvided,
 );
 
 export const layerProduction = Layer.mergeAll(

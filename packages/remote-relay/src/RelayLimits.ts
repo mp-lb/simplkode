@@ -6,12 +6,14 @@ export interface RelayLimits {
    * Messages a phone may send per second; more are slowed down, not refused.
    */
   readonly phoneMessagesPerSecond: number;
-  /** The same for a computer's bridge, which carries every phone's replies. */
+  /** The same for a computer's bridge or a fleet device, which carry other devices' replies. */
   readonly bridgeMessagesPerSecond: number;
   /** Connections one address may hold at once, signed in or not. */
   readonly connectionsPerAddress: number;
-  /** Phones one person may have connected at once. */
+  /** Phones one person may have connected at once (v1). */
   readonly phonesPerUser: number;
+  /** Devices one account may have in the fleet, connected or remembered. */
+  readonly devicesPerUser: number;
   /** How long a new connection has to sign in. */
   readonly helloTimeoutMs: number;
   /**
@@ -27,6 +29,7 @@ export const defaultRelayLimits: RelayLimits = {
   bridgeMessagesPerSecond: 2000,
   connectionsPerAddress: 20,
   phonesPerUser: 10,
+  devicesPerUser: 50,
   helloTimeoutMs: 10_000,
   waitMs: 20_000,
 };

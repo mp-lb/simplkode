@@ -96,7 +96,7 @@ export const remoteWebSocketConstructor =
       readonly open: (
         path: string,
         handlers: Parameters<StreamOpener>[1],
-      ) => RemoteStream;
+      ) => RemoteStream | null;
     },
     connected: () => Promise<boolean>,
   ) =>

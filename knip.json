@@ -23,6 +23,9 @@
       ],
       "project": ["src/**/*.ts", "scripts/**/*.ts"]
     },
+    "apps/cli": {
+      "ignoreDependencies": ["@mp-lb/simplkode-server"]
+    },
     "apps/desktop": {
       "entry": ["src/**/*.test.ts"],
       "project": ["src/**/*.ts"],

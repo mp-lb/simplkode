@@ -1,7 +1,7 @@
 import type { QueuedPromptId, SessionId } from "@mp-lb/simplkode-sessions";
 import { RunId, ThreadId } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
-import { newIds } from "../newIds.ts";
+import { commandIdFor } from "../commandIdFor.ts";
 import { rejected } from "../rejected.ts";
 import type { SessionsDeps } from "../SessionsDeps.ts";
 import { dispatch } from "./dispatch.ts";
@@ -15,7 +15,11 @@ const steerableStatuses: ReadonlySet<string> = new Set(["starting", "running"]);
  */
 export const sendQueuedNow = (
   deps: SessionsDeps,
-  input: { readonly id: SessionId; readonly queuedId: QueuedPromptId },
+  input: {
+    readonly commandId?: string | undefined;
+    readonly id: SessionId;
+    readonly queuedId: QueuedPromptId;
+  },
 ) =>
   Effect.gen(function* () {
     const threadId = ThreadId.make(input.id);
@@ -31,13 +35,13 @@ export const sendQueuedNow = (
       active === undefined
         ? {
             type: "queued-run.start",
-            commandId: newIds.command(),
+            commandId: commandIdFor(input.commandId),
             threadId,
             runId,
           }
         : {
             type: "queued-message.promote-to-steer",
-            commandId: newIds.command(),
+            commandId: commandIdFor(input.commandId),
             threadId,
             queuedRunId: runId,
             targetRunId: active.id,

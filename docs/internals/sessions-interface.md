@@ -123,6 +123,14 @@ Planned: `delete` also removes the provider's saved files. Sessions report their
 
 The protocol is an Effect RPC group, `SessionsRpcs`, so the server and every client share one typed definition. `makeSessionsClient(sessionsSocketUrl({ httpBaseUrl, bearerToken }))` gives a typed client (`client.start(...)`, `client.watch(...)`) that reconnects on its own.
 
+## Command ids
+
+Every call that changes something can carry an id the client made: `commandId` on `send`, `unqueue`, `sendNow`, `stop`, `delete`, `respond`, `answerSecret` and `update`, and the session `id` on `start` and `import`. The computer carries a command out once and answers a repeat with the first try's outcome, so a client can retry whenever it lost the answer, and never makes a second chat or a doubled message. It's the [fleet's](fleet.md#the-rules) second rule.
+
+- **On the server:** the client's id becomes the engine's command id (`commandIdFor`; a call that becomes several engine commands adds a part, such as `:model`), so the engine's command receipts replay a repeat. Calls that do work before reaching the engine check the receipt first (`alreadyDone`): `send` doesn't take its uploads again. `start` with an id returns the session if it exists, and starts with ids take turns so two tries at once make one chat. A repeated `delete` succeeds though the chat is gone, and a repeated `answerSecret` finds the card answered and succeeds.
+- **In the client:** `makeSessionsClient` wraps every such call (`withCommandIds`): it adds a random UUID (`newClientId`, which works on plain-HTTP pages too) unless the caller gave one, and tries again with it while the call is lost on the way (an `RpcClientError`), backing off up to five seconds, for up to two minutes (`retryLostCalls`). The computer's own answers, such as a refusal, aren't retried.
+- **The app's calls** (labels, drafts, tags) need no ids: each sets state rather than adding to it, so a repeat changes nothing.
+
 ## The words
 
 - **Prompt:** text plus uploaded attachment ids.
@@ -217,12 +225,13 @@ Providers plug in beneath the engine through one contract, defined in `packages/
 
 ## Versions
 
-A phone may be older or newer than the computer it reaches, unlike the window, which always matches its server. So the interface has a version, `API_VERSION` (in `src/version`), covering the sessions interface and the app's calls (`@mp-lb/simplkode-app`). A remote client reads the server's `ServerDescriptor` first (its `apiVersion` and simplkode release) and talks only if the versions match exactly; `apiCompatibility` says which side to update otherwise. It's how T3 Code's mobile app does it (`ORCHESTRATION_PROTOCOL_VERSION`).
+A phone or another computer may be older or newer than the computer it reaches, unlike the window, which always matches its server. So the interface has a range of versions, `MIN_API_VERSION` to `API_VERSION` (in `src/version`), covering the sessions interface and the app's calls (`@mp-lb/simplkode-app`). A remote client reads the server's `ServerDescriptor` first (its range, its `capabilities` and its simplkode release) and talks when the two ranges overlap; `apiCompatibility` says which side to update otherwise, and `descriptorCheck` is what the fleet uses. It's how T3 Code's mobile app does it (`ORCHESTRATION_PROTOCOL_VERSION`), with ranges added.
 
 Keep changes readable by both sides, and bump `API_VERSION` only when they can't be:
 
 - **No bump:** a new call, or a new optional field. Unknown fields are ignored when decoding, so older clients skip them; clients treat a missing one as the older behaviour.
-- **Bump:** removing or renaming a call or field, changing what one means, making an optional field required, or adding a value to a union or literal that older clients decode (they fail on values they don't know).
+- **Bump:** removing or renaming a call or field, changing what one means, making an optional field required, or adding a value to a union or literal that older clients decode (they fail on values they don't know). Where you can, keep serving the older shape beside the new one, so `MIN_API_VERSION` stays put and older devices keep working; raise it once they're gone.
+- **A capability:** a feature older servers lack, which a client should offer only where it's there. Add its name to `CAPABILITIES`; a client checks the computer's `version.capabilities` before offering it.
 
 ## Known limits
 

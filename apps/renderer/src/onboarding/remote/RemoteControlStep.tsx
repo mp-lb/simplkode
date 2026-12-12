@@ -1,42 +1,26 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { AccountSignIn } from "../../account/AccountSignIn"
-import { useAccountState } from "../../account/useAccountState"
-import { getDesktop } from "../../getDesktop"
+import { useFleetState } from "../../fleet/useFleetState"
 import { EncryptedNote } from "../../remote/EncryptedNote"
-import { useRemoteState } from "../../remote/useRemoteState"
 import { StepActions } from "../StepActions"
 
 /**
- * A yes or no to remote control. Yes asks for a MAP Lab account, if
- * needed, and turns it on as soon as there is one.
+ * A yes or no to remote kontrol. Yes asks for a MAP Lab account, which is
+ * all it needs: signing in joins this computer to your devices.
  */
 export function RemoteControlStep({ onDone }: { onDone: () => void }) {
-  const account = useAccountState()
-  const remote = useRemoteState()
+  const state = useFleetState()
   const [settingUp, setSettingUp] = useState(false)
-  const signedIn = account?.user != null
-  const enabling = useRef(false)
+  const signedIn = state?.account.user != null
 
   useEffect(() => {
-    if (!settingUp || !signedIn || enabling.current) return
-    enabling.current = true
-    void getDesktop()
-      ?.remote?.setEnabled(true)
-      .then(() => onDone())
+    if (settingUp && signedIn) onDone()
   }, [settingUp, signedIn, onDone])
 
-  if (!account || !remote)
-    return (
-      <>
-        <p className="text-muted-foreground">
-          Remote kontrol is only in the desktop app.
-        </p>
-        <StepActions onContinue={onDone} />
-      </>
-    )
+  if (!state) return <StepActions onContinue={onDone} />
 
-  if (signedIn && remote.enabled)
+  if (signedIn)
     return (
       <>
         <p className="text-muted-foreground">Remote kontrol is on.</p>
@@ -48,8 +32,8 @@ export function RemoteControlStep({ onDone }: { onDone: () => void }) {
     return (
       <div className="flex flex-col gap-3">
         <AccountSignIn
-          state={account}
-          reason="Sign in with your MAP Lab account. On your phone, you'll sign in with the same one."
+          state={state.account}
+          reason="Sign in with your MAP Lab account. On your phone and other computers, you'll sign in with the same one."
         />
         <Button
           variant="ghost"

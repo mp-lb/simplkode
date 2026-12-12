@@ -79,6 +79,9 @@ importers:
       '@mp-lb/simplkode-contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@mp-lb/simplkode-server':
+        specifier: workspace:*
+        version: link:../server
       '@mp-lb/simplkode-sessions':
         specifier: workspace:*
         version: link:../../packages/sessions
@@ -101,34 +104,16 @@ importers:
       '@mp-lb/electron-kit':
         specifier: 0.1.11
         version: 0.1.11(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@20.19.39)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
-      '@mp-lb/maplab-accounts':
-        specifier: 0.1.0
-        version: 0.1.0(react@19.3.1)
-      '@mp-lb/simplkode-account':
-        specifier: workspace:*
-        version: link:../../packages/account
       '@mp-lb/simplkode-core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@mp-lb/simplkode-remote-bridge':
-        specifier: workspace:*
-        version: link:../../packages/remote-bridge
-      '@mp-lb/simplkode-remote-protocol':
-        specifier: workspace:*
-        version: link:../../packages/remote-protocol
       effect:
         specifier: 4.1.5
         version: 4.1.5(patch_hash=14a7acd734809d8dddbf2c19c4ec01fdd2ffae60a612de42b5ed29860216052a)
       electron-updater:
         specifier: 6.8.11
         version: 6.8.11
-      qrcode:
-        specifier: 1.5.4
-        version: 1.5.4
     devDependencies:
-      '@mp-lb/simplkode-remote-relay':
-        specifier: workspace:*
-        version: link:../../packages/remote-relay
       '@mp-lb/simplkode-renderer':
         specifier: workspace:*
         version: link:../renderer
@@ -138,9 +123,6 @@ importers:
       '@types/node':
         specifier: 20.19.39
         version: 20.19.39
-      '@types/qrcode':
-        specifier: 1.5.5
-        version: 1.5.5
       electron:
         specifier: 44.11.5
         version: 44.11.5
@@ -289,6 +271,9 @@ importers:
       lucide-react:
         specifier: 1.80.0
         version: 1.80.0(@types/react@19.3.1)(react@19.3.1)
+      qrcode:
+        specifier: 1.5.4
+        version: 1.5.4
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -338,6 +323,9 @@ importers:
       '@types/node':
         specifier: ^24
         version: 24.19.3
+      '@types/qrcode':
+        specifier: 1.5.5
+        version: 1.5.5
       '@types/react':
         specifier: ^19
         version: 19.3.1
@@ -374,6 +362,12 @@ importers:
       '@effect/platform-node-shared':
         specifier: 4.1.5
         version: 4.1.5(patch_hash=06952843c6f431ca83c78762fd18d23cda76883801049ee311feced2438ecf14)(effect@4.1.5(patch_hash=14a7acd734809d8dddbf2c19c4ec01fdd2ffae60a612de42b5ed29860216052a))
+      '@mp-lb/maplab-accounts':
+        specifier: 0.1.0
+        version: 0.1.0(react@19.3.1)
+      '@mp-lb/simplkode-account':
+        specifier: workspace:*
+        version: link:../../packages/account
       '@mp-lb/simplkode-app':
         specifier: workspace:*
         version: link:../../packages/app
@@ -410,6 +404,12 @@ importers:
       '@mp-lb/simplkode-provider-quickchat':
         specifier: workspace:*
         version: link:../../packages/provider-quickchat
+      '@mp-lb/simplkode-remote-bridge':
+        specifier: workspace:*
+        version: link:../../packages/remote-bridge
+      '@mp-lb/simplkode-remote-protocol':
+        specifier: workspace:*
+        version: link:../../packages/remote-protocol
       '@mp-lb/simplkode-repo-core':
         specifier: workspace:*
         version: link:../../packages/repo-core
@@ -459,24 +459,24 @@ importers:
       '@mp-lb/simplkode-provider-testing':
         specifier: workspace:*
         version: link:../../packages/provider-testing
-      '@mp-lb/simplkode-remote-bridge':
-        specifier: workspace:*
-        version: link:../../packages/remote-bridge
-      '@mp-lb/simplkode-remote-protocol':
-        specifier: workspace:*
-        version: link:../../packages/remote-protocol
       '@mp-lb/simplkode-remote-relay':
         specifier: workspace:*
         version: link:../../packages/remote-relay
       '@types/node':
         specifier: 24.12.4
         version: 24.12.4
+      '@types/ws':
+        specifier: 8.18.2
+        version: 8.18.2
       '@types/yauzl':
         specifier: ^3.4.0
         version: 3.4.0
       vitest:
         specifier: 5.1.1
         version: 5.1.1(@types/node@24.12.4)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.3.8(@types/node@24.12.4)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.0))
+      ws:
+        specifier: 8.23.0
+        version: 8.23.0
 
   packages/account:
     dependencies:

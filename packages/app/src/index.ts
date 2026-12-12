@@ -43,6 +43,7 @@ export { TimeOfDay } from "./TimeOfDay.ts";
 export { Weekday } from "./Weekday.ts";
 export { DraftOrganization } from "./DraftOrganization.ts";
 export { MAX_PINNED_TAGS, PinnedTags } from "./PinnedTags.ts";
+export { SyncedSettings } from "./SyncedSettings.ts";
 export { OrganizerError } from "./OrganizerError.ts";
 export { mergeRepoConfig } from "./mergeRepoConfig.ts";
 export { PreparedRepos } from "./PreparedRepos.ts";
@@ -90,6 +91,13 @@ export { ZapperLink } from "./ZapperLink.ts";
 export { ZapperRepoOverview } from "./ZapperRepoOverview.ts";
 export { ZapperService } from "./ZapperService.ts";
 export { ZapperTask, ZapperTaskParam } from "./ZapperTask.ts";
+export {
+  FleetComputer,
+  FleetComputerState,
+  FleetDevice,
+  FleetState,
+  NewFleetDevice,
+} from "./FleetState.ts";
 export { Job } from "./Job.ts";
 export { isActiveJob } from "./isActiveJob.ts";
 export { JobId } from "./JobId.ts";

@@ -4,7 +4,8 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import { findChatFolder } from "../../chats/findChatFolder.ts";
 import { ServerConfig } from "../../config.ts";
-import { newIds } from "../newIds.ts";
+import { commandIdFor } from "../commandIdFor.ts";
+import { alreadyDone } from "./alreadyDone.ts";
 import { rejected } from "../rejected.ts";
 import type { SessionsDeps } from "../SessionsDeps.ts";
 import { dispatch } from "./dispatch.ts";
@@ -12,17 +13,29 @@ import { dispatch } from "./dispatch.ts";
 /**
  * Deletes a session for good: its subagents' threads and then its own (the
  * engine stops their work and purges their records), then its chat folder.
- * Claude's own transcript, which the folder only links to, stays.
+ * Claude's own transcript, which the folder only links to, stays. A repeat
+ * of the client's command succeeds, though the session is gone by then.
  */
 export const deleteSession = (
   deps: SessionsDeps,
-  input: { readonly id: SessionId },
+  input: {
+    readonly commandId?: string | undefined;
+    readonly id: SessionId;
+  },
 ) =>
   Effect.gen(function* () {
     const threads = yield* deps.engine
       .sessionThreads(ThreadId.make(input.id))
       .pipe(Effect.mapError(rejected));
-    if (threads.length === 0)
+    if (
+      threads.length === 0 &&
+      !(yield* alreadyDone(
+        deps,
+        input.commandId === undefined
+          ? undefined
+          : `${input.commandId}:${input.id}`,
+      ))
+    )
       return yield* new SessionError({
         reason: "not_found",
         message: "That chat no longer exists.",
@@ -32,7 +45,7 @@ export const deleteSession = (
       (threadId) =>
         dispatch(deps, {
           type: "thread.delete",
-          commandId: newIds.command(),
+          commandId: commandIdFor(input.commandId, threadId),
           threadId,
         }),
       { discard: true },

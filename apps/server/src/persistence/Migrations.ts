@@ -34,6 +34,7 @@ import Migration0029 from "./Migrations/029_TokenUsage.ts";
 import Migration0030 from "./Migrations/030_JobHistory.ts";
 import Migration0031 from "./Migrations/031_DraftWorktrees.ts";
 import Migration0032 from "./Migrations/032_SnoozeNotes.ts";
+import Migration0033 from "./Migrations/033_SyncedSettings.ts";
 
 // simplkode: T3 Code's migration history is collapsed into one baseline. Add
 // schema changes as new entries after it.
@@ -70,6 +71,7 @@ const migrationEntries = [
   [30, "JobHistory", Migration0030],
   [31, "DraftWorktrees", Migration0031],
   [32, "SnoozeNotes", Migration0032],
+  [33, "SyncedSettings", Migration0033],
 ] as const;
 
 export const migrationManifest = migrationEntries.map(

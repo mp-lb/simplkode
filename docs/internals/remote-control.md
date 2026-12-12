@@ -1,10 +1,12 @@
 # Remote control
 
-Use simplkode from a phone or another device, without a VPN, Tailscale or port forwarding. You sign in with your **MAP Lab account** in the desktop app and on the phone, and turn remote control on in the desktop app. A **relay** joins the two over outgoing WebSockets: a **bridge** inside the desktop app, and the **phone page**. The relay matches them by account. Each phone pairs with the computer once, with a PIN, and everything between them is **end-to-end encrypted**: the relay can't read it.
+Use simplkode from a phone or another device, without a VPN, Tailscale or port forwarding. You sign in with your **MAP Lab account** in the desktop app and on the phone, and that's all: signing in joins the account's [fleet](fleet.md), and a phone is a device in it that runs no agents. A **relay** joins them over outgoing WebSockets and matches them by account, and everything between two devices is **end-to-end encrypted**: the relay can't read it.
+
+The fleet doc describes the model (devices, keys, the device list, computers' states); this one covers what's particular to the phone and the hosted pieces.
 
 Users see it as **Remote kontrol** (with a k, matching the simplkode brand): in the toolbar, onboarding, the phone page and the landing page. Code, docs and logs keep calling it remote control.
 
-Status: deployed on ArcNet, with the relay at `wss://relay.simplkode.com` (Cloud Run) and the phone page at `https://remote.simplkode.com/` (Vercel). Parked in December 2026 as working well; what's left is in [To revisit](#to-revisit).
+Status: deployed on ArcNet, with the relay at `wss://relay.simplkode.com` (Cloud Run) and the phone page at `https://remote.simplkode.com/` (Vercel). Deploy the desktop app before the phone page: the page only speaks the fleet's `/v2/connect`.
 
 ## Decisions
 
@@ -12,37 +14,32 @@ Status: deployed on ArcNet, with the relay at `wss://relay.simplkode.com` (Cloud
 - **A native app comes later, copied from T3 Code.** A React Native (Expo) app on the same Effect RPC contracts, through the same relay. For any open question about it, look at how T3 Code does it first (`apps/mobile`, `packages/client-runtime`, `infra/relay`).
 - **Our own relay, not a tunnel.** T3 Code reaches computers through Cloudflare Tunnel, where Cloudflare can read the traffic. We run our own relay and encrypt end to end, so privacy is something we can sell.
 - **The relay knows nothing about simplkode.** It matches a computer and its phones by account and passes messages along, reading only their kind. The protocol, versions and encryption live at the two ends.
-- **MAP Lab accounts, not QR codes.** You sign in once on each device with the account Forum already uses (its Clerk instance, branded MAP Lab). The account matches the two ends and rate-limits the hosted relay.
-- **A six-digit PIN, once per phone.** It's how a phone gets trusted, rather than scanning a code or approving on the computer. It's checked with a PAKE, and the computer allows five wrong tries, so a guess has a 1 in 200,000 chance.
-- **Versions must match exactly.** The phone and computer compare an API version (see [sessions interface](./sessions-interface.md#versions)) and the page says which side to update, as T3 Code does.
+- **MAP Lab accounts, not QR codes or PINs.** You sign in once on each device with the account Forum already uses (its Clerk instance, branded MAP Lab). Signing in is joining: the account is trusted, and new devices are announced on every computer and can be removed (see [Keys and trust](fleet.md#keys-and-trust)).
+- **Versions are ranges.** The phone and each computer compare their API version ranges (see [sessions interface](./sessions-interface.md#versions)) and the page says which side to update when they don't overlap, as T3 Code does.
 - **One relay instance.** Rooms live in the relay's memory, so Cloud Run runs at most one instance.
 
 ## To revisit
 
 - **The native app**, above.
 - **Files over the relay:** images, attachments and uploads (see [What the phone can't do](#what-the-phone-cant-do)).
-- **Several computers:** one computer per account for now (a newer one replaces the older).
-- **A standalone bridge:** a bridge in the `simplkode` CLI.
 - **More than one relay instance:** would need rooms shared between instances, or routing by account.
-- **Version ranges:** an exact match means every API change makes the other side update. Accepting a range of versions would ease that once there are other users.
-- **The PIN stays the same after pairing.** It changes only with New PIN. Changing it after every pairing would be safer, but the user would need to read off a new PIN for each phone.
-- **The phone's pairing secret is in local storage,** so a script injected into the phone page could read it. A native app should use the device's secure storage.
+- **The phone's device keys are in local storage,** so a script injected into the phone page could read them. A native app should use the device's secure storage.
 - **The relay still sees metadata:** who's connected, when, and roughly how much is sent.
-- **The fallback for computers from before encryption** (the phone asks to update the computer after ten seconds) can go once no such computers are left.
+- **The relay's `/v1/connect`** (the old bridge and phone page, paired with a PIN) can go once no desktop app from before the fleet is left.
 - **Desktop releases** were blocked in December 2026 by GitHub's artifact storage quota, and we installed local builds instead. The release workflow should upload straight to the release, or release less often.
 
 ## Pieces
 
-| Where                      | What it is                                                                                                                                                                                         |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/account`         | MAP Lab accounts: the issuer and client for each environment, PKCE, the sign-in URL, swapping a code for tokens and refreshing them                                                                |
-| `packages/remote-protocol` | Envelopes, relay messages and close codes, end-to-end encryption (`src/secure`), the shared connection code (`connectEndpoint`, `connectSecurePhone`, `openStreams`), `remoteWebSocketConstructor` |
-| `packages/remote-relay`    | The relay: a Node WebSocket server (`ws`) that verifies account tokens (`jose`)                                                                                                                    |
-| `packages/remote-bridge`   | The bridge (`startBridge`) against a `RemoteAdapter`, and `simplkodeAdapter`, which connects it to simplkode's server                                                                              |
-| `apps/renderer/src/phone`  | The phone page: the window's own screens, connected through the bridge (see [The phone page](#the-phone-page))                                                                                     |
-| `apps/desktop/src/account` | The account in the desktop app: browser sign-in, keeping the tokens, `simplkode.account`                                                                                                           |
-| `apps/desktop/src/remote`  | The bridge in the desktop app: on or off, running it, `simplkode.remote`                                                                                                                           |
-| `apps/renderer/src/remote` | The toolbar's Remote control button and popover                                                                                                                                                    |
+| Where                      | What it is                                                                                                                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/account`         | MAP Lab accounts: the issuer and client for each environment, PKCE, the sign-in URL, swapping a code for tokens and refreshing them                                                 |
+| `packages/remote-protocol` | Envelopes, relay messages and close codes, the encrypted channel (`src/secure`), and the fleet (`src/fleet`: `joinFleet`, `driveComputers`, `servingSecurity`, `computerWebSocket`) |
+| `packages/remote-relay`    | The relay: a Node WebSocket server (`ws`) that verifies account tokens (`jose`)                                                                                                     |
+| `packages/remote-bridge`   | A computer's side: `serveDevices` against a `RemoteAdapter`, and `simplkodeAdapter`, which connects it to simplkode's server                                                        |
+| `apps/server/src/fleet`    | The account, the device's keys, what it remembers of the fleet, and joining it (`makeFleet`); `/fleet/<computer>/…` for the window                                                  |
+| `apps/renderer/src/phone`  | The phone page: the window's own screens, driving the account's computers (see [The phone page](#the-phone-page))                                                                   |
+| `apps/renderer/src/fleet`  | What the window and phone share: chats across computers (`fleetConnection`), their cache, and the computers' states                                                                 |
+| `apps/renderer/src/remote` | The toolbar's Remote control button and popover                                                                                                                                     |
 
 ## MAP Lab accounts
 
@@ -57,16 +54,20 @@ They're in `accountConfigs` (`packages/account`). Their redirect URIs are `http:
 
 - **Tokens:** the access token is a JWT for 24 hours, and the refresh token (`offline_access`) keeps you signed in. Refreshing happens five minutes before expiry, one refresh at a time, as refresh tokens rotate. If the issuer refuses a refresh, that device signs out.
 
-## In the desktop app
+## On a computer
 
-- **Signing in:** `signInWithLoopback` listens on a random loopback port, opens the sign-in page in the system browser, and swaps the code it comes back with for tokens. The issuer accepts any port on `127.0.0.1`.
-- **What it keeps:** the tokens in `account/account.json` in the app's settings folder (`~/.config/simplkode`), encrypted with the system keychain (`safeStorage`); whether remote control is on in `remote/remote.json`; pairing (the PIN, wrong tries and each paired phone's secret) in `remote/pairing.json`, encrypted the same way (`openPairingFile`).
-- **When the bridge runs:** while remote control is on and the account is signed in. It signs in to the relay with the account, and reaches the app's own server with the app's sign-in.
-- **Addresses:** releases use the hosted relay and phone page; dev builds read `SIMPLKODE_REMOTE_RELAY_URL` and `SIMPLKODE_REMOTE_WEB_URL` (`.env.local`).
-- **What the window gets:** `simplkode.account` (`AccountBridge`: `getState`, `signIn`, `signOut`, `onState`) and `simplkode.remote` (`RemoteBridge`: `getState`, `setEnabled`, `newPin`, `removePhone`, `onState`).
-- **In the toolbar:** after the machine stats and a divider, a labelled Remote control button with a status dot and a lock. Its popover signs in, turns it on and off, says prominently that it's end-to-end encrypted, and shows the phone page's address and its QR code, the PIN for a new phone (with New PIN, which also unlocks pairing after too many wrong tries), and the paired phones, each removable. Removing a phone ends its connection and makes it pair again.
+The server holds the account, not the desktop app, so the desktop app and a headless computer are the same (`apps/server/src/fleet`).
+
+- **Signing in:** `signInWithLoopback` listens on a random loopback port, opens the sign-in page in the system browser, and swaps the code it comes back with for tokens. The issuer accepts any port on `127.0.0.1`. The window asks for it with the app's `signIn` call.
+- **What it keeps,** in the server's secrets folder (`<home>/userdata/secrets`): the tokens (`fleet-account`), the device's id and keys (`fleet-device`, made again on sign-out, so signing in again is a new device), and what it has seen of the fleet (`fleet-memory`: the devices it has seen, to announce new ones, and the removed ones). The desktop app moves a token from before the fleet across once (`moveAccountToServer`).
+- **While signed in** it joins the fleet: it serves its `/sessions` and `/app` to the other devices, reaching its own server with a session of its own, and drives the other computers, for the window.
+- **Addresses:** releases use the hosted relay and phone page; `SIMPLKODE_RELAY_URL`, `SIMPLKODE_PHONE_URL` and `SIMPLKODE_ACCOUNTS=development` change them (dev desktop builds set them from `SIMPLKODE_REMOTE_RELAY_URL` and `SIMPLKODE_REMOTE_WEB_URL` in `.env.local`).
+- **What the window gets:** the app's `fleet` stream (`FleetState`: the account, this device, the relay's status, the other computers with their states, the phones, new devices and the phone page's address) and `signIn`, `signOut`, `retryComputer`, `removeDevice` and `acknowledgeNewDevices`.
+- **In the toolbar:** after the machine stats and a divider, a labelled Remote control button with a status dot and a lock (and a dot when a device is new). Its popover signs in, says prominently that it's end-to-end encrypted, lists the fleet's devices (each removable) with new ones called out, and shows the phone page's address and its QR code.
 
 ## Relay
+
+Devices connect to `/v2/connect`, described in the fleet doc's [relay](fleet.md#the-relay) section. `/v1/connect`, below, stays for desktop apps from before the fleet.
 
 - **Connecting:** ends connect to `/v1/connect?role=bridge|phone`, then send `{"type":"hello","token":…}` as their first message, within ten seconds. The relay verifies the token against the issuer's published keys, its issuer, its expiry and that it was issued to simplkode's client (`client_id`); otherwise it closes with `unauthorized` (4001), and the end stops instead of retrying.
 - **Rooms:** each account has one bridge and any number of phones (up to `phonesPerUser`). A newer bridge replaces the older, which closes with `replaced` (4000) and stops: without that, two computers would take turns forever.
@@ -80,37 +81,34 @@ They're in `accountConfigs` (`packages/account`). Their redirect URIs are `http:
 
 ## End-to-end encryption
 
-The relay passes messages between a phone and the computer, but only those two can read them. The code is in `packages/remote-protocol/src/secure`: `phoneSecurity` and `computerSecurity` are the two sides, and `connectSecurePhone` and `startBridge` run them.
+Only the two devices can read what passes between them. Each device has an X25519 key, made once, and the relay passes its public half around in the device list. Two devices derive their shared secret from their keys (`pairSecretOf`: X25519, then HKDF with both ids), so there's nothing to pair. The code is in `packages/remote-protocol/src/fleet` (`drivingSecurity`, `servingSecurity`) and `src/secure` (the channel).
 
-- **Pairing, once per phone:** the computer shows a random six-digit PIN in Remote control, and the phone asks for it the first time. They run **CPace**, a password-authenticated key exchange, on ristretto255 (`cpace`): each hashes the PIN to a generator and they swap shares (`pair`, `paired`), getting the same key only if their PINs match, and prove it to each other (`paired`'s proof, then `pairProof`). Someone in the middle, the relay included, learns nothing they could test PINs against offline; each pairing lets them try one guess.
-- **Wrong PINs:** every pairing counts as a try until the phone proves it had the PIN. After `MAX_PIN_TRIES` (5) the computer refuses pairing (`locked`) until a new PIN is made. So a guesser gets 5 tries in a million.
-- **The pairing secret:** pairing leaves both with a random 32-byte secret, derived from CPace's key. The phone keeps it with its id in local storage (`storedPairing`; signing out forgets it). The computer keeps it in `remote/pairing.json` (`PairingStore`).
-- **Each connection:** the phone sends a fresh X25519 key (`start`); the computer answers with its own and a proof (`accept`); the phone proves itself (`confirm`). Both derive the connection's keys (HKDF-SHA256) from the X25519 result and the pairing secret, so only the paired computer and phone get them, and a leaked key doesn't expose other connections. Then every envelope crosses as `sealed`: ChaCha20-Poly1305, a key each way, with counters for nonces. A message that's tampered with, replayed, reordered or dropped fails to decrypt, and ends that connection.
-- **Refusals:** the computer refuses a phone it doesn't know (`unknownPhone`: it was removed, or the computer lost its pairing), which asks for the PIN again, and pairing while locked (`locked`).
-- **Libraries:** noble's `@noble/curves` (ristretto255, X25519), `@noble/ciphers` (ChaCha20-Poly1305) and `@noble/hashes`: audited, pure JavaScript, the same on the phone and the computer.
-- **What it doesn't hide:** who's connected, when, and roughly how much traffic, which the relay sees. Someone who knows the PIN and can sign in to the account can pair a phone; so can anyone who unlocks the phone, or the computer.
+- **Each connection:** the driving device sends a fresh X25519 key (`start`); the computer answers with its own and a proof (`accept`); the driving device proves itself (`confirm`). Both derive the connection's keys (HKDF-SHA256) from the fresh X25519 result and their shared secret, so only those two get them, and a leaked key doesn't expose other connections. Then every envelope crosses as `sealed`: ChaCha20-Poly1305, a key each way, with counters for nonces. A message that's tampered with, replayed, reordered or dropped fails to decrypt, and ends that connection.
+- **Refusals:** a computer refuses a device that was removed, which shows the computer as `notAllowed`; the phone says it was removed and offers to sign out (signing in again makes new keys, and is announced as a new device).
+- **Libraries:** noble's `@noble/curves` (X25519), `@noble/ciphers` (ChaCha20-Poly1305) and `@noble/hashes`: audited, pure JavaScript, the same on the phone and the computer.
+- **What it doesn't hide:** who's connected, when, and roughly how much traffic, which the relay sees. Anyone who can sign in to the account can add a device, which every computer then announces (see [What end to end still buys](fleet.md#what-end-to-end-still-buys-and-what-it-doesnt)).
 
 ## Streams
 
-- **Envelopes** carry streams (`open`, `data`, `close`), inside sealed messages. The phone opens a stream to a path. The bridge calls its adapter's `open(path)` and passes messages both ways, keeping each phone's streams apart.
+- **Envelopes** carry streams (`open`, `data`, `close`), inside sealed messages. The driving device opens a stream to a path. The computer (`serveDevices`) calls its adapter's `open(path)` and passes messages both ways, keeping each device's streams apart.
 - **The simplkode adapter** opens the server's own WebSockets, `/sessions` and `/app`, and nothing else. It signs in like the window does, with a fresh ticket from the bearer token, and holds messages until the socket opens.
-- **The same clients as the window:** `makeSessionsClient` and `makeAppClient` take a `webSocket` constructor. The phone passes `remoteWebSocketConstructor`, a stand-in WebSocket over a stream. So the bridge doesn't understand simplkode's API, and the phone needs no API of its own.
-- **Versions:** before the clients connect, the phone opens a stream to `/descriptor`, which `simplkodeAdapter` answers itself with the computer's `ServerDescriptor`, then closes. The phone lets the clients in only if `apiCompatibility` says `compatible`; otherwise it asks to update the computer or reload the page. It checks again every time the computer reconnects, so updating the computer is enough. A computer from before descriptors closes the stream without answering, and counts as version 1. See [Versions](sessions-interface.md#versions).
+- **The same clients as the window:** `makeSessionsClient` and `makeAppClient` take a `webSocket` constructor. The phone passes `computerWebSocket`, a stand-in WebSocket over a stream to one computer. So the computer's side doesn't understand simplkode's API, and the phone needs no API of its own.
+- **Versions:** before the clients connect, the driving device opens a stream to `/descriptor`, which `simplkodeAdapter` answers itself with the computer's `ServerDescriptor`, then closes. The computer is `online` only if `descriptorCheck` says ok; otherwise it's `needsUpdate`, saying which side. It checks again every time the computer reconnects, so updating the computer is enough. See [Versions](sessions-interface.md#versions).
 - **No acks:** the server's RPC servers run with `disableClientAcks` (`rpcServerOptions`). By default a stream waits for the client to acknowledge each chunk before sending the next, which over the relay cost a round trip per chunk: opening a chat took tens of seconds.
-- **When the other side goes:** every stream ends, and the clients retry once it's back. A client's socket waits up to eight seconds for the computer, connected securely and with a matching version, before failing (`whenUsable` in `connectPhone`), so clients don't back off while the phone is still connecting.
+- **When the other side goes:** every stream ends, and the clients retry once it's back. A client's socket waits up to eight seconds for the computer to be `online` before failing (`computerWebSocket`), so clients don't back off while the phone is still connecting.
 
 ## The phone page
 
 The phone page is the renderer itself, built a second time from `apps/renderer/phone.html` (`vite.phone.config.ts`: served at `/` in development, written to `dist-phone/index.html`). So the phone gets the window's chat list, feed, composer, approvals and questions, new chats, labels and unread state, with nothing of its own to keep in step.
 
 - **Signing in:** signed out, the page shows the shared signed-out page (`MapLabSignedOut`, from shad), whose Sign in with MAP Lab button goes to the sign-in page and comes back to `/` with a code. `phoneAccount` (`createBrowserAccount`) swaps it for tokens when the page loads and drops it from the address bar. The tokens stay in local storage (`simplkode-account`), so the page opens signed in next time. A refused refresh signs out and reloads. PKCE uses noble's SHA-256, not `crypto.subtle`, which plain-HTTP pages on a local network don't have.
-- **Pairing:** signed in but not paired, the page asks for the PIN (`PhonePinEntry`), and says why if it's asking again (wrong PIN, locked, or the computer forgot this phone). It names itself by device and browser, such as "iPhone, Safari" (`deviceName`), for the computer's list.
-- **Connecting:** `src/phone/main.tsx` connects once, outside React (`connectPhone`, on `connectSecurePhone`). A computer that doesn't answer the encrypted start within ten seconds predates encryption, and the page asks to update it. `connectRemoteSessions` makes the window's sessions and app clients over `remoteWebSocketConstructor`, and `SessionsConnectionProvider` shares them as it does in the window.
+- **Joining:** signed in, the page joins the fleet with its own keys (`phoneDevice`, in local storage as `simplkode-device`), named by device and browser, such as "iPhone, Safari" (`deviceName`), for the computers' lists.
+- **Connecting:** `src/phone/main.tsx` connects once, outside React (`connectPhone`, on `joinFleet` and `driveComputers`). `fleetConnection` gives the window's sessions and app clients, routing each call to the chat's computer and merging the chat lists, and `SessionsConnectionProvider` shares them as it does in the window. An offline computer's chats come from the page's cache.
 - **Relay address:** the hosted relay, or in development the one on the same computer as the page (`VITE_REMOTE_RELAY_PORT`).
 - **Layout:** one pane at a time (`PhoneSessionsScreen`): the chat list, then a chat or a new one in its place. Opening a chat adds a history entry, so the phone's back gesture returns to the list. Subagents open in their parent's place (`SessionWithSubagents`' `stacked`). The session header holds back and the connection status, and leaves the labels to the list.
-- **Until the chat list arrives** it says how far along it is: reaching the relay, waiting for the computer, encrypting the connection, checking its version, loading chats, or what failed (including which side to update). Once connected, the status shows a lock.
+- **Until the chat list arrives** it says how far along it is: reaching the relay, finding the account's computers, loading chats, or what failed (no computers yet, all offline, which side to update, or the phone was removed). Once connected, the status shows a lock.
 - **Connection details** (in the list's ⋯ menu, and under the loading state) shows the status and the relay's address, with two tabs. **Events** logs what happened on the link: status changes, the computer's version and the round trip to it, and streams opening and closing, with reasons. **Calls** times each call the clients made (`callTracker`, read from the RPC messages on the streams): how long its first answer and the whole call took, and its chunks, acks and size. Copy puts both on the clipboard.
-- **Signing out** is in the list's ⋯ menu.
+- **Signing out** is in the list's ⋯ menu. It forgets the device's keys, the computers and the cache.
 
 ### What the phone can't do
 
@@ -119,15 +117,16 @@ Only the `/sessions` and `/app` sockets cross the relay, not the server's HTTP, 
 - images and videos in the feed say they're not available, and sent attachments show without their pictures;
 - the composer has no attach button.
 
-Carrying them would take a file stream through the bridge, and limits to go with it.
+Carrying them would take a file stream through `serveDevices`, and limits to go with it.
 
 ## Testing it
 
 1. `zap up` starts the relay and phone page with the rest of the default profile (`remote-relay` and `remote-web`), with development accounts (`.env.local`). `zap --profile desktop up` runs a dev build of the app, which uses them.
-2. In the dev build, open **Remote control** in the toolbar, sign in with a development MAP Lab account and turn it on.
-3. Open the phone page's address (`http://localhost:<REMOTE_WEB_PORT>/`), sign in with the same account, and enter the PIN from the popover.
+2. In the dev build, open **Remote control** in the toolbar and sign in with a development MAP Lab account.
+3. Open the phone page's address (`http://localhost:<REMOTE_WEB_PORT>/`) and sign in with the same account.
 
 Tests:
 
-- **Unit tests:** `vitest` in each remote package and in `packages/account`, and `apps/desktop/src/remote/registerRemote.test.ts`, which stubs out Electron and the account and pairs a phone. `src/secure/security.test.ts` covers pairing, wrong PINs and locking, a relay swapping keys, and tampering.
-- **End to end:** `remote-bridge`'s test runs the whole path, pairing and encryption included, with an echo adapter and stand-in tokens. The `remoteControl` e2e scenario (`E2E_SCENARIOS=remoteControl pnpm --filter @mp-lb/simplkode-server e2e`) reaches a real server the way the phone does, with the real clients.
+- **Unit tests:** `vitest` in each remote package and in `packages/account`. `remote-bridge`'s `serveDevices.test.ts` runs the whole path, encryption included, with an echo adapter and stand-in tokens: several computers, going offline and back, removed devices and accounts kept apart.
+- **Failures:** the [fake fleet harness](fleet.md#the-fake-fleet-harness) (`pnpm --filter @mp-lb/simplkode-server fleet`) runs real servers through dropped, slow and dead links, relay and server restarts, several computers, and new and removed devices.
+- **End to end:** the `remoteControl` e2e scenario (`E2E_SCENARIOS=remoteControl pnpm --filter @mp-lb/simplkode-server e2e`) reaches a real server the way the phone does, with the real clients.

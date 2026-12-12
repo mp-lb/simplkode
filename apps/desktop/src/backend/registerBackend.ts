@@ -2,6 +2,7 @@ import { app, ipcMain } from "electron";
 import { join } from "node:path";
 import { backendChannels } from "./backendChannels";
 import { startBackend } from "./startBackend";
+import { moveAccountToServer } from "../fleet/moveAccountToServer";
 
 /**
  * Starts the local server and tells the window how to reach it. Waits for the
@@ -9,13 +10,16 @@ import { startBackend } from "./startBackend";
  * update never races against the previous server's ownership lock.
  */
 export const registerBackend = async () => {
+  const home = join(app.getPath("userData"), "server");
+  await moveAccountToServer(home);
+
   const backend = await startBackend({
     // The packaged app runs the bundled server (tsup.config.ts); development
     // runs it from source, as Electron's Node strips types.
     entry: app.isPackaged
       ? join(__dirname, "server.mjs")
       : join(__dirname, "../../server/src/simplkode/main.ts"),
-    home: join(app.getPath("userData"), "server"),
+    home,
     // ~/Documents/simplkode, or ~/Documents/simplkode dev for a dev build.
     dataDir: join(app.getPath("documents"), app.getName()),
   });

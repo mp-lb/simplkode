@@ -20,8 +20,8 @@ export function PrivacySection() {
           it, simplkode never asks who you are.
         </Fact>
         <Fact title="What the relay sees">
-          With remote kontrol on, the relay knows which devices are connected,
-          when, and roughly how much they send. Never what they say.
+          Once you sign in, the relay knows which devices are connected, when,
+          and roughly how much they send. Never what they say.
         </Fact>
       </FactGrid>
     </Section>

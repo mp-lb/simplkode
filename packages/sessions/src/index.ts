@@ -27,6 +27,7 @@ export { QuestionRequest } from "./requests/QuestionRequest.ts";
 export { RequestId } from "./requests/RequestId.ts";
 export { RequestResponse } from "./requests/RequestResponse.ts";
 export { SecretAnswer } from "./requests/SecretAnswer.ts";
+export { CommandId } from "./rpc/CommandId.ts";
 export { SessionError } from "./rpc/SessionError.ts";
 export { SessionsRpcs } from "./rpc/SessionsRpcs.ts";
 export { Access } from "./session/Access.ts";
@@ -55,12 +56,16 @@ export {
   makeSessionsClient,
   type SessionsClient,
 } from "./client/makeSessionsClient.ts";
+export { retryLostCalls } from "./client/retryLostCalls.ts";
 export { sessionsSocketUrl } from "./client/sessionsSocketUrl.ts";
 export { API_VERSION } from "./version/API_VERSION.ts";
 export {
   type ApiCompatibility,
   apiCompatibility,
 } from "./version/apiCompatibility.ts";
+export { CAPABILITIES } from "./version/CAPABILITIES.ts";
+export { descriptorCheck } from "./version/descriptorCheck.ts";
+export { MIN_API_VERSION } from "./version/MIN_API_VERSION.ts";
 export {
   SERVER_DESCRIPTOR_PATH,
   ServerDescriptor,

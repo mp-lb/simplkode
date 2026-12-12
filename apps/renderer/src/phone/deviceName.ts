@@ -15,7 +15,7 @@ const browsers: ReadonlyArray<readonly [RegExp, string]> = [
   [/Safari/, "Safari"],
 ]
 
-/** How this phone appears in the computer's paired phones: "iPhone, Safari". */
+/** How this phone appears among the account's devices: "iPhone, Safari". */
 export const deviceName = (userAgent: string) => {
   const device = devices.find(([pattern]) => pattern.test(userAgent))?.[1]
   const browser = browsers.find(([pattern]) => pattern.test(userAgent))?.[1]

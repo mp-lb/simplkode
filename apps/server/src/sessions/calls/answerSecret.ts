@@ -22,10 +22,13 @@ const toAnswer = (answer: SecretAnswer): SecretRequestAnswerInput["answer"] => {
 /**
  * Answers or declines a secret request card. The values go only to the secret
  * store; errors carry the engine's own messages, which never include them.
+ * A repeat of the client's command finds the card answered, which is the
+ * outcome it asked for, so it succeeds.
  */
 export const answerSecret = (
   deps: SessionsDeps,
   input: {
+    readonly commandId?: string | undefined;
     readonly id: SessionId;
     readonly requestId: RequestId;
     readonly answer: SecretAnswer;
@@ -38,6 +41,11 @@ export const answerSecret = (
       answer: toAnswer(input.answer),
     })
     .pipe(
+      Effect.catchIf(
+        (error) =>
+          input.commandId !== undefined && error.reason === "already_answered",
+        () => Effect.void,
+      ),
       Effect.mapError(
         (error) =>
           new SessionError({

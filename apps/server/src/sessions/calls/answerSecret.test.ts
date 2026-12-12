@@ -75,4 +75,22 @@ describe("answerSecret", () => {
     expect(stopped.message).toContain("has stopped");
     expect(JSON.stringify(stopped)).not.toContain("hunter2");
   });
+
+  it("treats a repeat of the client's answer as done, and only a repeat", () => {
+    const answered = fakeDeps(
+      [],
+      new SecretRequestError({ reason: "already_answered" }),
+    );
+    const answer = { type: "decline" } as const;
+    expect(
+      Effect.runSync(
+        answerSecret(answered, { ...call, commandId: "cmd-1", answer }),
+      ),
+    ).toBeUndefined();
+    expect(
+      Effect.runSync(
+        answerSecret(answered, { ...call, answer }).pipe(Effect.flip),
+      ).reason,
+    ).toBe("rejected");
+  });
 });

@@ -1,4 +1,9 @@
-import { API_VERSION, SERVER_DESCRIPTOR_PATH } from "@mp-lb/simplkode-sessions";
+import {
+  API_VERSION,
+  CAPABILITIES,
+  MIN_API_VERSION,
+  SERVER_DESCRIPTOR_PATH,
+} from "@mp-lb/simplkode-sessions";
 import { describe, expect, it } from "vitest";
 import { simplkodeAdapter } from "./simplkodeAdapter.ts";
 
@@ -24,7 +29,12 @@ describe("simplkodeAdapter", () => {
   it("answers the descriptor itself, then closes", async () => {
     const { messages } = await open(SERVER_DESCRIPTOR_PATH);
     expect(messages.map((m) => JSON.parse(m) as unknown)).toEqual([
-      { apiVersion: API_VERSION, appVersion: "1.2.3" },
+      {
+        apiVersion: API_VERSION,
+        minApiVersion: MIN_API_VERSION,
+        capabilities: CAPABILITIES,
+        appVersion: "1.2.3",
+      },
     ]);
   });
 

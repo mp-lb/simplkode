@@ -1,12 +1,10 @@
-import { useAccountState } from "../../account/useAccountState"
-import { useRemoteState } from "../../remote/useRemoteState"
+import { useFleetState } from "../../fleet/useFleetState"
 
-/** Whether remote control is on. */
+/** Whether this computer is signed in, so in the fleet. */
 export function RemoteControlSummary() {
-  const account = useAccountState()
-  const remote = useRemoteState()
+  const state = useFleetState()
 
-  return account?.user && remote?.enabled
-    ? "On. Pair your phone from Remote kontrol in the toolbar."
+  return state?.account.user
+    ? "On. Open the phone page from Remote kontrol in the toolbar."
     : "Off"
 }
