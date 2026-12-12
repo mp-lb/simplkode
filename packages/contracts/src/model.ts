@@ -115,6 +115,7 @@ type CustomModelEntry = typeof CustomModelEntry.Type;
 export const CustomModelSetting = Schema.Union([Schema.String, CustomModelEntry]);
 export type CustomModelSetting = typeof CustomModelSetting.Type;
 
+const CODEX_DRIVER_KIND = ProviderDriverKind.make("codex");
 const CLAUDE_DRIVER_KIND = ProviderDriverKind.make("claudeAgent");
 const CURSOR_DRIVER_KIND = ProviderDriverKind.make("cursor");
 const GROK_DRIVER_KIND = ProviderDriverKind.make("grok");
@@ -128,6 +129,16 @@ const OPENCODE_DRIVER_KIND = ProviderDriverKind.make("opencode");
 // simplkode: Claude is the default provider.
 const DEFAULT_MODEL = "claude-opus-5-5";
 export const DEFAULT_TEXT_GENERATION_MODEL = "claude-haiku-5-5";
+
+const DEFAULT_CODEX_MODEL = "gpt-6-astra";
+/** First model present in model/list wins; otherwise use Codex's isDefault. */
+export const PREFERRED_DEFAULT_CODEX_MODELS: ReadonlyArray<string> = [
+  DEFAULT_CODEX_MODEL,
+  "gpt-5.6-sol",
+  "gpt-5.6-terra",
+];
+const DEFAULT_CODEX_TEXT_GENERATION_MODEL = "gpt-6-luna";
+export const DEFAULT_TEXT_GENERATION_REASONING_EFFORT = "low";
 /** Keep the official Antigravity session's current model. Never send this ID to ACP. */
 export const ANTIGRAVITY_DEFAULT_MODEL = "antigravity-default";
 
@@ -135,6 +146,7 @@ export const ANTIGRAVITY_DEFAULT_MODEL = "antigravity-default";
 const MUSE_DEFAULT_MODEL = "default";
 
 export const DEFAULT_MODEL_BY_PROVIDER: Partial<Record<ProviderDriverKind, string>> = {
+  [CODEX_DRIVER_KIND]: DEFAULT_CODEX_MODEL,
   [CLAUDE_DRIVER_KIND]: DEFAULT_MODEL,
   [CURSOR_DRIVER_KIND]: "auto",
   // Product slug meaning the current session model, never an ACP model id.
@@ -154,6 +166,7 @@ export const DEFAULT_TEXT_GENERATION_MODEL_BY_PROVIDER: Partial<
   Record<ProviderDriverKind, string>
 > = {
   [ProviderDriverKind.make("antigravity")]: ANTIGRAVITY_DEFAULT_MODEL,
+  [CODEX_DRIVER_KIND]: DEFAULT_CODEX_TEXT_GENERATION_MODEL,
   [CLAUDE_DRIVER_KIND]: DEFAULT_TEXT_GENERATION_MODEL,
   [CURSOR_DRIVER_KIND]: "composer-2",
   [OPENCODE_DRIVER_KIND]: "opencode/big-pickle",
@@ -161,6 +174,7 @@ export const DEFAULT_TEXT_GENERATION_MODEL_BY_PROVIDER: Partial<
 
 export const PROVIDER_DISPLAY_NAMES: Partial<Record<ProviderDriverKind, string>> = {
   [ProviderDriverKind.make("antigravity")]: "Antigravity",
+  [CODEX_DRIVER_KIND]: "Codex",
   [CLAUDE_DRIVER_KIND]: "Claude",
   [CURSOR_DRIVER_KIND]: "Cursor",
   [GROK_DRIVER_KIND]: "Grok",

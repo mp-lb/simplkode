@@ -3,6 +3,7 @@ import type { IntegrationDriver } from "@mp-lb/simplkode-integration-core";
 import { antigravityIntegration } from "@mp-lb/simplkode-provider-antigravity/setup";
 import type { AntigravityInstallation } from "@mp-lb/simplkode-provider-antigravity/server/AntigravityInstallation";
 import { claudeIntegration } from "@mp-lb/simplkode-provider-claude/setup";
+import { codexIntegration } from "@mp-lb/simplkode-provider-codex/setup";
 import { openCodeIntegration } from "@mp-lb/simplkode-provider-opencode/setup";
 import {
   anthropicIntegration,
@@ -20,6 +21,7 @@ export type IntegrationServices = ChildProcessSpawner.ChildProcessSpawner | Anti
  */
 export const integrationDrivers: Record<IntegrationId, IntegrationDriver<IntegrationServices>> = {
   claude: claudeIntegration,
+  codex: codexIntegration,
   opencode: openCodeIntegration,
   antigravity: antigravityIntegration,
   openai: openAiIntegration,

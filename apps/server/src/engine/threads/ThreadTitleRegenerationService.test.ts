@@ -54,10 +54,7 @@ function makeHarness(
     layerRegistry,
     { databaseLayer: layerDatabase, runEffectWorker: false },
   );
-  // simplkode doesn't ship Codex, so the stand-in "codex" instance must be turned on.
-  const layerServerSettings = ServerSettings.layerTest({
-    providerInstances: { [modelSelection.instanceId]: { driver: "codex", enabled: true } },
-  });
+  const layerServerSettings = ServerSettings.layerTest();
   const layerThreadManagement = ThreadManagement.layer.pipe(
     Layer.provide(layerOrchestrator),
     Layer.provide(layerServerSettings),

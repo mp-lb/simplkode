@@ -1,6 +1,7 @@
-import { Bot, Sparkles, Waypoints } from "lucide-react"
+import { Bot, Waypoints } from "lucide-react"
 import { AntigravityIcon } from "./icons/AntigravityIcon"
 import { ClaudeIcon } from "./icons/ClaudeIcon"
+import { OpenAIIcon } from "./icons/OpenAIIcon"
 import { OpenCodeIcon } from "./icons/OpenCodeIcon"
 
 /**
@@ -22,7 +23,8 @@ export function ProviderIcon({
 
   if (providerId === "opencode") return <OpenCodeIcon className={className} />
 
-  if (providerId === "openai") return <Sparkles className={className} />
+  if (providerId === "codex" || providerId === "openai")
+    return <OpenAIIcon className={className} />
 
   if (providerId === "openrouter") return <Waypoints className={className} />
 

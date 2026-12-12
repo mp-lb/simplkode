@@ -29,6 +29,7 @@
     "@mp-lb/simplkode-provider-acp": "workspace:*",
     "@mp-lb/simplkode-provider-antigravity": "workspace:*",
     "@mp-lb/simplkode-provider-claude": "workspace:*",
+    "@mp-lb/simplkode-provider-codex": "workspace:*",
     "@mp-lb/simplkode-provider-core": "workspace:*",
     "@mp-lb/simplkode-provider-opencode": "workspace:*",
     "@mp-lb/simplkode-provider-quickchat": "workspace:*",

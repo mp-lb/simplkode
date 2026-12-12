@@ -4,7 +4,10 @@
   "ignoreExportsUsedInFile": true,
   "ignoreBinaries": ["mkfifo", "zap"],
   "ignoreDependencies": ["vite-plus"],
-  "ignore": ["packages/effect-acp/src/_generated/**"],
+  "ignore": [
+    "packages/effect-acp/src/_generated/**",
+    "packages/effect-codex-app-server/src/_generated/**"
+  ],
   "workspaces": {
     ".": {
       "entry": [],

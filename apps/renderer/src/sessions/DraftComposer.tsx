@@ -404,7 +404,7 @@ export function DraftComposer({
               !connection || !providers
                 ? "Connecting to the local server…"
                 : !model
-                  ? "No agent is ready. Check that Claude is installed."
+                  ? "No agent is ready. Check that Claude or Codex is installed."
                   : quickChat
                     ? "Ask anything"
                     : "What should we work on?"

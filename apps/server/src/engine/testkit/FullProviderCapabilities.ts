@@ -1,5 +1,5 @@
 // simplkode: a provider that supports every engine feature, for tests of the engine itself.
-// It was the Codex adapter's capability set before Codex was dropped.
+// It started as T3's Codex capability set, so engine tests don't depend on one real adapter.
 import type { ProviderCapabilities } from "@mp-lb/simplkode-contracts";
 
 export const FullProviderCapabilities = {

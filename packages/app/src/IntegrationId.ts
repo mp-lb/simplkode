@@ -8,6 +8,7 @@ import * as Schema from "effect/Schema";
  */
 export const IntegrationId = Schema.Literals([
   "claude",
+  "codex",
   "opencode",
   "antigravity",
   "openai",

@@ -25,6 +25,13 @@ export const HomeDirectory = Context.Reference<string>(
   },
 );
 
+export const WorkingDirectory = Context.Reference<string>(
+  "@t3tools/shared/HostProcess/WorkingDirectory",
+  {
+    defaultValue: () => process.cwd(),
+  },
+);
+
 export const Environment = Context.Reference<NodeJS.ProcessEnv>(
   "@t3tools/shared/HostProcess/Environment",
   {

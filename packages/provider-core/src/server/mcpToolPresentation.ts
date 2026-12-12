@@ -6,7 +6,7 @@ export function normalizeMcpText(value: unknown, maxLength = 160): string | unde
   return text.length > 0 && text.length <= maxLength ? text : undefined;
 }
 
-function normalizeMcpHttpUrl(value: unknown): string | undefined {
+export function normalizeMcpHttpUrl(value: unknown): string | undefined {
   if (typeof value !== "string" || value.length > 4096) return undefined;
   try {
     const url = new URL(value);

@@ -21,7 +21,9 @@
     "apps/server/scripts": "apps/server/scripts",
     "packages/effect-acp/test": "packages/effect-acp/test",
     "apps/web/src": "apps/renderer/src/sessions/feed/t3like",
-    "packages/client-runtime/src": "apps/renderer/src/sessions/feed/t3like/client-runtime"
+    "packages/client-runtime/src": "apps/renderer/src/sessions/feed/t3like/client-runtime",
+    "packages/effect-codex-app-server/src": "packages/effect-codex-app-server/src",
+    "packages/effect-codex-app-server/test": "packages/effect-codex-app-server/test"
   },
   "cuts": [
     "apps/server/src/terminal",
@@ -97,15 +99,7 @@
     "apps/server/src/provider/providerInstallation.ts",
     "packages/provider-acp-registry",
     "apps/server/src/provider/AcpRegistrySessions.ts",
-    "packages/effect-codex-app-server",
-    "apps/server/src/orchestration-v2/Adapters/CodexAdapterV2",
-    "apps/server/src/provider/Codex",
-    "apps/server/src/provider/codex",
-    "apps/server/src/provider/Drivers/Codex",
-    "apps/server/src/provider/Drivers/codex",
-    "apps/server/src/textGeneration/CodexTextGeneration",
     "apps/server/src/usage/CodexUsageHistory",
-    "apps/server/src/codexModelOptions",
     "packages/shared/src/codex",
     "apps/server/src/orchestration-v2/pullRequestWatch.ts",
     "apps/server/src/orchestration-v2/GuestShareDecider.ts",
@@ -144,7 +138,8 @@
     "packages/shared/src/relaySigning.ts",
     "packages/shared/src/mcpResponsePayloads.ts",
     "packages/provider-core/src/server/orchestrationInstructions.ts",
-    "packages/provider-acp/src/server/mcpOverAcpBridge.ts"
+    "packages/provider-acp/src/server/mcpOverAcpBridge.ts",
+    "apps/server/src/provider/CodexInstallation.ts"
   ],
   "skippedTests": {
     "apps/server/src/background/HostPowerMonitor.test.ts": "Tests desktop power telemetry, which DesktopTelemetryReceiver stubs out.",
@@ -154,7 +149,7 @@
     "apps/server/src/serverRuntimeState.test.ts": "Tests rendering T3's boot service units, which cloud/bootService.ts stubs out.",
     "apps/server/src/policy/ManagedPolicy.test.ts": "Tests policies naming T3's packaged providers, which managedProviders.ts trims.",
     "apps/server/src/serverSettings.test.ts": "Tests source control host and OpenCode secrets, which the stubs and settingsSecrets.ts trim.",
-    "apps/server/src/provider/CodexInstallation.test.ts": "Builds fake launchers with a C compiler (cc), which dev machines may not have. Re-add when one is.",
+    "apps/server/src/provider/CodexInstallation.test.ts": "Tests the managed Codex install, which simplkode doesn't ship; it runs the person's own Codex.",
     "apps/server/src/auth/replayMarkers.test.ts": "Exercises features that generated stubs replace (assets, MCP apps, pull requests, issue trackers or unported providers). Revisit once the server runs.",
     "apps/server/src/git/linkCreatedPullRequest.test.ts": "Exercises features that generated stubs replace (assets, MCP apps, pull requests, issue trackers or unported providers). Revisit once the server runs.",
     "apps/server/src/http.test.ts": "Exercises features that generated stubs replace (assets, MCP apps, pull requests, issue trackers or unported providers). Revisit once the server runs.",
@@ -220,25 +215,10 @@
     "apps/server/src/git/GitWorkflowService.test.ts": "Tests git behaviour; simplkode doesn't integrate with git.",
     "apps/server/src/vcs/VcsProcess.test.ts": "Tests git behaviour; simplkode doesn't integrate with git.",
     "apps/server/src/project/worktreeContainer.test.ts": "Tests git behaviour; simplkode doesn't integrate with git.",
-    "apps/server/src/codexModelOptions.test.ts": "Tests Codex; simplkode doesn't ship Codex.",
-    "apps/server/src/orchestration-v2/testkit/CodexReplayFixtures.integration.test.ts": "Tests Codex; simplkode doesn't ship Codex.",
-    "apps/server/src/provider/CodexDeveloperInstructions.test.ts": "Tests Codex; simplkode doesn't ship Codex.",
-    "apps/server/src/provider/codexLaunchArgs.test.ts": "Tests Codex; simplkode doesn't ship Codex.",
-    "apps/server/src/provider/CodexManagedErrors.test.ts": "Tests Codex; simplkode doesn't ship Codex.",
-    "apps/server/src/provider/CodexMcpElicitation.test.ts": "Tests Codex; simplkode doesn't ship Codex.",
-    "apps/server/src/provider/codexModelCatalog.test.ts": "Tests Codex; simplkode doesn't ship Codex.",
-    "apps/server/src/provider/CodexProvider.test.ts": "Tests Codex; simplkode doesn't ship Codex.",
-    "apps/server/src/provider/CodexThreadRevert.test.ts": "Tests Codex; simplkode doesn't ship Codex.",
-    "apps/server/src/provider/codexUsageLimits.test.ts": "Tests Codex; simplkode doesn't ship Codex.",
-    "apps/server/src/provider/Drivers/codexUsage.test.ts": "Tests Codex; simplkode doesn't ship Codex.",
-    "packages/effect-codex-app-server/src/_internal/shared.test.ts": "Tests Codex; simplkode doesn't ship Codex.",
-    "packages/effect-codex-app-server/src/_internal/stdio.test.ts": "Tests Codex; simplkode doesn't ship Codex.",
-    "packages/effect-codex-app-server/src/client.test.ts": "Tests Codex; simplkode doesn't ship Codex.",
-    "packages/effect-codex-app-server/src/protocol.test.ts": "Tests Codex; simplkode doesn't ship Codex.",
-    "packages/effect-codex-app-server/src/schema.test.ts": "Tests Codex; simplkode doesn't ship Codex.",
-    "packages/shared/src/codexArtifactTemplates.test.ts": "Tests Codex; simplkode doesn't ship Codex.",
-    "packages/shared/src/codexFileCitations.test.ts": "Tests Codex; simplkode doesn't ship Codex.",
-    "packages/shared/src/codexMarkdownDirectives.test.ts": "Tests Codex; simplkode doesn't ship Codex.",
+    "apps/server/src/orchestration-v2/testkit/CodexReplayFixtures.integration.test.ts": "Codex replay transcripts were recorded with T3's turn context and forks, plans and MCP apps; not restored with the Codex port.",
+    "packages/shared/src/codexArtifactTemplates.test.ts": "Tests T3's Codex markdown rendering, which simplkode doesn't port.",
+    "packages/shared/src/codexFileCitations.test.ts": "Tests T3's Codex markdown rendering, which simplkode doesn't port.",
+    "packages/shared/src/codexMarkdownDirectives.test.ts": "Tests T3's Codex markdown rendering, which simplkode doesn't port.",
     "apps/server/src/checkpointing/Diffs.test.ts": "Tests code that only ran for git repositories; simplkode doesn't integrate with git.",
     "apps/server/src/orchestration-v2/ShellStream.test.ts": "Tests T3's sidebar stream, which simplkode removed.",
     "apps/server/src/project/ProjectCloneTracker.test.ts": "Tests code that only ran for git repositories; simplkode doesn't integrate with git.",
@@ -4689,11 +4669,6 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
-    "packages/provider-antigravity/src/server/textGeneration.ts": {
-      "source": "apps/server/src/textGeneration/AntigravityTextGeneration.ts",
-      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
-      "status": "modified"
-    },
     "packages/provider-antigravity/src/server/usage.ts": {
       "source": "apps/server/src/provider/Drivers/AntigravityUsage.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
@@ -6598,6 +6573,221 @@
       "source": "packages/shared/src/windowsSystem.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
+    },
+    "packages/provider-codex/src/server/adapter.ts": {
+      "source": "apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-codex/src/server/driver.ts": {
+      "source": "apps/server/src/provider/Drivers/CodexDriver.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-codex/src/server/status.ts": {
+      "source": "apps/server/src/provider/CodexProvider.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-codex/src/server/status.test.ts": {
+      "source": "apps/server/src/provider/CodexProvider.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-codex/src/server/textGeneration.ts": {
+      "source": "apps/server/src/textGeneration/CodexTextGeneration.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-codex/src/server/usage.ts": {
+      "source": "apps/server/src/provider/Drivers/codexUsage.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-codex/src/server/usage.test.ts": {
+      "source": "apps/server/src/provider/Drivers/codexUsage.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-codex/src/server/usageLimits.ts": {
+      "source": "apps/server/src/provider/codexUsageLimits.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/provider-codex/src/server/usageLimits.test.ts": {
+      "source": "apps/server/src/provider/codexUsageLimits.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-codex/src/server/CodexHomeLayout.ts": {
+      "source": "apps/server/src/provider/Drivers/CodexHomeLayout.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/provider-codex/src/server/codexModelOptions.ts": {
+      "source": "apps/server/src/codexModelOptions.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/provider-codex/src/server/codexModelOptions.test.ts": {
+      "source": "apps/server/src/codexModelOptions.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/provider-codex/src/server/CodexDeveloperInstructions.test.ts": {
+      "source": "apps/server/src/provider/CodexDeveloperInstructions.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-codex/src/server/CodexDeveloperInstructions.ts": {
+      "source": "apps/server/src/provider/CodexDeveloperInstructions.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-codex/src/server/codexLaunchArgs.test.ts": {
+      "source": "apps/server/src/provider/codexLaunchArgs.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-codex/src/server/codexLaunchArgs.ts": {
+      "source": "apps/server/src/provider/codexLaunchArgs.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-codex/src/server/CodexManagedErrors.test.ts": {
+      "source": "apps/server/src/provider/CodexManagedErrors.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/provider-codex/src/server/CodexManagedErrors.ts": {
+      "source": "apps/server/src/provider/CodexManagedErrors.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/provider-codex/src/server/CodexManagedRuntime.ts": {
+      "source": "apps/server/src/provider/CodexManagedRuntime.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "stub"
+    },
+    "packages/provider-codex/src/server/CodexMcpElicitation.test.ts": {
+      "source": "apps/server/src/provider/CodexMcpElicitation.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/provider-codex/src/server/CodexMcpElicitation.ts": {
+      "source": "apps/server/src/provider/CodexMcpElicitation.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/provider-codex/src/server/codexModelCatalog.test.ts": {
+      "source": "apps/server/src/provider/codexModelCatalog.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/provider-codex/src/server/codexModelCatalog.ts": {
+      "source": "apps/server/src/provider/codexModelCatalog.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/provider-codex/src/server/CodexThreadRevert.test.ts": {
+      "source": "apps/server/src/provider/CodexThreadRevert.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/provider-codex/src/server/CodexThreadRevert.ts": {
+      "source": "apps/server/src/provider/CodexThreadRevert.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/provider-codex/src/server/CodexToolPresentation.ts": {
+      "source": "apps/server/src/provider/CodexToolPresentation.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/provider-codex/src/server/CodexTurnTokenUsage.ts": {
+      "source": "apps/server/src/provider/CodexTurnTokenUsage.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/effect-codex-app-server/src/_generated/meta.gen.ts": {
+      "source": "packages/effect-codex-app-server/src/_generated/meta.gen.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/effect-codex-app-server/src/_generated/namespaces.gen.ts": {
+      "source": "packages/effect-codex-app-server/src/_generated/namespaces.gen.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/effect-codex-app-server/src/_generated/schema.gen.ts": {
+      "source": "packages/effect-codex-app-server/src/_generated/schema.gen.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/effect-codex-app-server/src/_internal/shared.test.ts": {
+      "source": "packages/effect-codex-app-server/src/_internal/shared.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/effect-codex-app-server/src/_internal/shared.ts": {
+      "source": "packages/effect-codex-app-server/src/_internal/shared.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/effect-codex-app-server/src/_internal/stdio.test.ts": {
+      "source": "packages/effect-codex-app-server/src/_internal/stdio.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/effect-codex-app-server/src/_internal/stdio.ts": {
+      "source": "packages/effect-codex-app-server/src/_internal/stdio.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/effect-codex-app-server/src/client.test.ts": {
+      "source": "packages/effect-codex-app-server/src/client.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/effect-codex-app-server/src/client.ts": {
+      "source": "packages/effect-codex-app-server/src/client.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/effect-codex-app-server/src/errors.ts": {
+      "source": "packages/effect-codex-app-server/src/errors.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/effect-codex-app-server/src/protocol.test.ts": {
+      "source": "packages/effect-codex-app-server/src/protocol.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/effect-codex-app-server/src/protocol.ts": {
+      "source": "packages/effect-codex-app-server/src/protocol.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/effect-codex-app-server/src/replay.ts": {
+      "source": "packages/effect-codex-app-server/src/replay.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
+    "packages/effect-codex-app-server/src/schema.test.ts": {
+      "source": "packages/effect-codex-app-server/src/schema.test.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/effect-codex-app-server/src/schema.ts": {
+      "source": "packages/effect-codex-app-server/src/schema.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
+    },
+    "packages/effect-codex-app-server/test/fixtures/codex-app-server-mock-peer.ts": {
+      "source": "packages/effect-codex-app-server/test/fixtures/codex-app-server-mock-peer.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "copied"
     }
   }
 }

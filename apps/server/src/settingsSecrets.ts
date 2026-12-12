@@ -1,8 +1,9 @@
-// Modified from T3 Code: simplkode ships only the Claude, OpenCode and Antigravity drivers
+// Modified from T3 Code: simplkode ships only the Claude, Codex, OpenCode and Antigravity drivers
 // (plus contracts' built-ins), so the packaged provider clients are gone.
 import {
   AntigravitySettings,
   ClaudeSettings,
+  CodexSettings,
   type ProviderInstanceConfig,
   type ProviderInstanceId,
   type ServerSettings,
@@ -46,6 +47,7 @@ function writeSecretFieldValues(
 }
 
 const providerSecretFields = new Map([
+  ["codex", secretSettingsFields(CodexSettings)],
   ["claudeAgent", secretSettingsFields(ClaudeSettings)],
   ["antigravity", secretSettingsFields(AntigravitySettings)],
 ]);
