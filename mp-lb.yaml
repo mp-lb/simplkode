@@ -1,0 +1,13 @@
+# MAP Lab repo manifest. Edit this file; .simplkode/config.yaml is derived from it.
+slug: simplkode
+name: simplkode
+type: github
+remote: mp-lb/simplkode
+emoji: 👾
+description: A coding agent orchestrator with a square, no-nonsense interface.
+tags:
+- mp-lb
+- fssstack
+- arcnet
+- featured
+setupCommand: zap task worktree-setup
