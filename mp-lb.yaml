@@ -12,12 +12,3 @@ tags:
 - fssstack
 - arcnet
 setupCommand: zap task worktree-setup
-icon:
-  background: ink
-  foreground: lime
-  pixels:
-    - "#...."
-    - ".#..."
-    - "..#.."
-    - ".#..."
-    - "#..##"
