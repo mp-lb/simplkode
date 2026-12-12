@@ -138,4 +138,5 @@ Carrying them would take a file stream through the bridge, and limits to go with
 Tests:
 
 - **Unit tests:** `vitest` in each remote package and in `packages/account`, and `apps/desktop/src/remote/registerRemote.test.ts`, which stubs out Electron and the account and pairs a phone. `src/secure/security.test.ts` covers pairing, wrong PINs and locking, a relay swapping keys, and tampering.
+- **Failures:** the [fake fleet harness](fleet.md#the-fake-fleet-harness) (`pnpm --filter @mp-lb/simplkode-server fleet`) runs remote control through dropped, slow and dead links, relay and server restarts.
 - **End to end:** `remote-bridge`'s test runs the whole path, pairing and encryption included, with an echo adapter and stand-in tokens. The `remoteControl` e2e scenario (`E2E_SCENARIOS=remoteControl pnpm --filter @mp-lb/simplkode-server e2e`) reaches a real server the way the phone does, with the real clients.

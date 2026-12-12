@@ -1,0 +1,30 @@
+// simplkode dev tool (not from T3 Code).
+import type { FleetScenario } from "./FleetScenario.ts";
+import { computerLinkCut } from "./scenarios/computerLinkCut.ts";
+import { computerOffline } from "./scenarios/computerOffline.ts";
+import { deadSocket } from "./scenarios/deadSocket.ts";
+import { dropAfterSending } from "./scenarios/dropAfterSending.ts";
+import { otherAccount } from "./scenarios/otherAccount.ts";
+import { pairsAndDrives } from "./scenarios/pairsAndDrives.ts";
+import { phoneLinkCut } from "./scenarios/phoneLinkCut.ts";
+import { planned } from "./scenarios/planned.ts";
+import { relayRestart } from "./scenarios/relayRestart.ts";
+import { serverRestart } from "./scenarios/serverRestart.ts";
+import { slowLinks } from "./scenarios/slowLinks.ts";
+import { wrongPin } from "./scenarios/wrongPin.ts";
+
+/** The fleet's failure table, in the order it runs. */
+export const fleetScenarios: ReadonlyArray<FleetScenario> = [
+  pairsAndDrives,
+  wrongPin,
+  otherAccount,
+  phoneLinkCut,
+  computerLinkCut,
+  slowLinks,
+  deadSocket,
+  dropAfterSending,
+  computerOffline,
+  relayRestart,
+  serverRestart,
+  ...planned,
+];

@@ -1,6 +1,6 @@
 # Fleet
 
-Status: **design, not built yet.** Reviewed with Felix in December 2026: signing in is joining (no codes), and the server owns the account and keys.
+Status: **being built.** Stage 1 (the [harness](#the-fake-fleet-harness)) is done. Reviewed with Felix in December 2026: signing in is joining (no codes), and the server owns the account and keys.
 
 Several computers run simplkode, and you can sit at any of them (or a phone) and see and drive the chats on all of them. Today [remote control](remote-control.md) joins one computer to phones. The fleet makes that one case of a general model: any number of computers, any number of devices, one network per person, end-to-end encrypted through our own relay.
 
@@ -126,13 +126,24 @@ The descriptor grows into what a computer supports: `{ computerId, name, apiVers
 
 ## The fake fleet harness
 
-Every edge case becomes a scenario row, run against the same failures, so new features get tested for free:
+Every edge case is a row in one failure table, run against the real relay and real servers with faults injected, so new features get tested against the same failures for free. Built (stage 1):
 
-- **Pieces:** an in-process relay with fault injection (drop or delay messages, close connections, partition devices from each other, restart and forget state), several throwaway servers (`startDevServer.ts`), and headless fleet clients using the real code.
-- **Scenarios:** a table of `{ setup, action, failure at a named moment, expected outcome }`, such as: computer drops right after `start` reaches it but before the answer (expect: one chat, shown when it reconnects); relay restarts and forgets the device list; token refresh refused while a chat streams; computer on an older API version; device removed while connected; laptop offline for a day.
-- **Baseline:** the first scenarios are today's remote control (pair, connect, open a chat, computer restarts), so the rework is checked against them at every stage.
+```sh
+pnpm --filter @mp-lb/simplkode-server fleet                        # every row
+FLEET_SCENARIOS=relayRestart,serverRestart pnpm --filter @mp-lb/simplkode-server fleet
+```
 
-It lives with the server's e2e checks (`apps/server/scripts/dev`, `pnpm --filter @mp-lb/simplkode-server e2e`).
+It needs no model: rows drive the app's labels (notes on a session id), which exercises the whole path without running agents. It lives in `apps/server/scripts/fleet`:
+
+- `faultyLink.ts`: a proxy each device connects to instead of the relay. A row can cut its connection (it reconnects), take it offline (refused until back), delay every message, hold messages without closing (a dead socket), or fail right after the nth message of a kind passes (`failAfter`, for awkward moments).
+- `faultyRelay.ts`: the real relay behind those links, which can restart and forget everything.
+- `startComputer.ts`: a throwaway server (`startDevServer.ts`) and its bridge, which can restart in place. `startPhone.ts`: a phone with the window's own sessions and app clients over the relay, as the phone page makes them.
+- `fleetScenarios.ts` and `scenarios/`: the table. Each row is a `FleetScenario` (name, description, `run`). A row without `run` is planned: it names the stage that must make it pass, so the table is also the target. `recoversAfter` is the common shape: work, fault, work again.
+
+Today's remote control is the baseline: pairing, a wrong PIN, another account, either side's connection cut, slow links, a dead socket, a drop just after a call leaves, the computer offline, the relay restarting and the server restarting all pass. What it showed:
+
+- A call made while the link is coming back can fail once, because each client reconnects its own socket on its own schedule. Rows give such calls 15 seconds; the planned `firstCallAfterReconnect` (stage 5) makes calls wait for the computer instead, as rule 3 asks.
+- A call in flight when a link drops ends (done or failed) rather than hanging, and one that says done really landed.
 
 ## Stages
 
