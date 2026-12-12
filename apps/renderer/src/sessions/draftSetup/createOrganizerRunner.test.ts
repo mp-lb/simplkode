@@ -68,10 +68,12 @@ describe("createOrganizerRunner", () => {
 
   it("calls at least once per max wait while typing without pause", async () => {
     const { runner, calls } = setup()
+
     for (let i = 1; i <= 25; i++) {
       runner.update(request("x".repeat(i)))
       await vi.advanceTimersByTimeAsync(50)
     }
+
     // 1.25 seconds of typing, never pausing for the debounce.
     expect(calls.map((c) => c.text.length)).toEqual([20])
   })
