@@ -27,6 +27,7 @@ export { QuestionRequest } from "./requests/QuestionRequest.ts";
 export { RequestId } from "./requests/RequestId.ts";
 export { RequestResponse } from "./requests/RequestResponse.ts";
 export { SecretAnswer } from "./requests/SecretAnswer.ts";
+export { CommandId } from "./rpc/CommandId.ts";
 export { SessionError } from "./rpc/SessionError.ts";
 export { SessionsRpcs } from "./rpc/SessionsRpcs.ts";
 export { Access } from "./session/Access.ts";

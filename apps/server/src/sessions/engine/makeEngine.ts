@@ -4,6 +4,7 @@ import * as Stream from "effect/Stream";
 import { activeThreads } from "./activeThreads.ts";
 import { answerSecret } from "./answerSecret.ts";
 import { checkProvider } from "./checkProvider.ts";
+import { commandReceipt } from "./commandReceipt.ts";
 import { attachmentUrl } from "./attachmentUrl.ts";
 import { dispatchCommand } from "./dispatchCommand.ts";
 import { fileUrl } from "./fileUrl.ts";
@@ -29,6 +30,7 @@ import { writeHistory } from "./writeHistory.ts";
 type EngineServices =
   | Effect.Services<ReturnType<typeof launchThread>>
   | Effect.Services<ReturnType<typeof dispatchCommand>>
+  | Effect.Services<ReturnType<typeof commandReceipt>>
   | Effect.Services<ReturnType<typeof answerSecret>>
   | Effect.Services<ReturnType<typeof readThread>>
   | Effect.Services<ReturnType<typeof nativeSubagent>>
@@ -68,6 +70,8 @@ export const makeEngine = Effect.gen(function* () {
       run(launchThread(input)),
     dispatch: (command: Parameters<typeof dispatchCommand>[0]) =>
       run(dispatchCommand(command)),
+    receipt: (commandId: Parameters<typeof commandReceipt>[0]) =>
+      run(commandReceipt(commandId)),
     answerSecret: (input: Parameters<typeof answerSecret>[0]) =>
       run(answerSecret(input)),
     writeHistory: (input: Parameters<typeof writeHistory>[0]) =>

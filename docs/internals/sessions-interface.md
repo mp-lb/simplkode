@@ -123,6 +123,14 @@ Planned: `delete` also removes the provider's saved files. Sessions report their
 
 The protocol is an Effect RPC group, `SessionsRpcs`, so the server and every client share one typed definition. `makeSessionsClient(sessionsSocketUrl({ httpBaseUrl, bearerToken }))` gives a typed client (`client.start(...)`, `client.watch(...)`) that reconnects on its own.
 
+## Command ids
+
+Every call that changes something can carry an id the client made: `commandId` on `send`, `unqueue`, `sendNow`, `stop`, `delete`, `respond`, `answerSecret` and `update`, and the session `id` on `start` and `import`. The computer carries a command out once and answers a repeat with the first try's outcome, so a client can retry whenever it lost the answer, and never makes a second chat or a doubled message. It's the [fleet's](fleet.md#the-rules) second rule.
+
+- **On the server:** the client's id becomes the engine's command id (`commandIdFor`; a call that becomes several engine commands adds a part, such as `:model`), so the engine's command receipts replay a repeat. Calls that do work before reaching the engine check the receipt first (`alreadyDone`): `send` doesn't take its uploads again. `start` with an id returns the session if it exists, and starts with ids take turns so two tries at once make one chat. A repeated `delete` succeeds though the chat is gone, and a repeated `answerSecret` finds the card answered and succeeds.
+- **In the client:** `makeSessionsClient` wraps every such call (`withCommandIds`): it adds a random UUID (`newClientId`, which works on plain-HTTP pages too) unless the caller gave one, and tries again with it while the call is lost on the way (an `RpcClientError`), backing off up to five seconds, for up to two minutes (`retryLostCalls`). The computer's own answers, such as a refusal, aren't retried.
+- **The app's calls** (labels, drafts, tags) need no ids: each sets state rather than adding to it, so a repeat changes nothing.
+
 ## The words
 
 - **Prompt:** text plus uploaded attachment ids.

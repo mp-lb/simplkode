@@ -51,7 +51,9 @@ export const createChatFolder = (input: {
         2,
       )}\n`,
     );
-    if (input.provider === "claude") {
+    // Already there when a start is tried again after failing part way.
+    const link = path.join(folder, "claude.jsonl");
+    if (input.provider === "claude" && !(yield* fs.exists(link))) {
       yield* fs.symlink(
         claudeTranscriptPath({
           cwd: work,
@@ -59,7 +61,7 @@ export const createChatFolder = (input: {
           home: NodeOS.homedir(),
           configDir: process.env.CLAUDE_CONFIG_DIR,
         }),
-        path.join(folder, "claude.jsonl"),
+        link,
       );
     }
 

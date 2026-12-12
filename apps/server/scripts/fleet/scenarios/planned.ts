@@ -7,14 +7,8 @@ import type { FleetScenario } from "../FleetScenario.ts";
  */
 export const planned: ReadonlyArray<FleetScenario> = [
   {
-    name: "retriedStartMakesOneChat",
-    stage: 2,
-    description:
-      "A new chat whose answer is lost to a drop is sent again with the same id: one chat",
-  },
-  {
     name: "replyWhileOffline",
-    stage: 2,
+    stage: 6,
     description:
       "A reply sent while the computer is offline shows not started, and is sent once when it's back",
   },

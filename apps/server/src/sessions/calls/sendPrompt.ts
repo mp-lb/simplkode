@@ -1,7 +1,9 @@
 import type { Delivery, Prompt, SessionId } from "@mp-lb/simplkode-sessions";
-import { ThreadId } from "@mp-lb/simplkode-contracts";
+import { MessageId, ThreadId } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
+import { commandIdFor } from "../commandIdFor.ts";
 import { newIds } from "../newIds.ts";
+import { alreadyDone } from "./alreadyDone.ts";
 import type { SessionsDeps } from "../SessionsDeps.ts";
 import { dispatch } from "./dispatch.ts";
 import { refuseNativeSubagent } from "./refuseNativeSubagent.ts";
@@ -10,17 +12,20 @@ import { resolveAttachments } from "./resolveAttachments.ts";
 
 /**
  * Sends a follow-up. While the agent works, the engine steers it, or queues
- * it as the next turn when asked to.
+ * it as the next turn when asked to. A repeat of the client's command is
+ * answered from the first try, without taking its attachments again.
  */
 export const sendPrompt = (
   deps: SessionsDeps,
   input: {
+    readonly commandId?: string | undefined;
     readonly id: SessionId;
     readonly prompt: Prompt;
     readonly delivery?: Delivery | undefined;
   },
 ) =>
   Effect.gen(function* () {
+    if (yield* alreadyDone(deps, input.commandId)) return;
     yield* refusePlanCommand(input.prompt);
     yield* refuseNativeSubagent(deps, input.id, "take messages");
     const attachments = yield* resolveAttachments(
@@ -29,11 +34,14 @@ export const sendPrompt = (
     );
     yield* dispatch(deps, {
       type: "message.dispatch",
-      commandId: newIds.command(),
+      commandId: commandIdFor(input.commandId),
       createdBy: "user",
       creationSource: "web",
       threadId: ThreadId.make(input.id),
-      messageId: newIds.message(),
+      messageId:
+        input.commandId === undefined
+          ? newIds.message()
+          : MessageId.make(input.commandId),
       text: input.prompt.text,
       attachments,
       ...(input.delivery === "queue"
