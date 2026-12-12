@@ -18,13 +18,16 @@ export const recommendDesktopDownload = <
 
   if (/Macintosh|Mac OS X/i.test(userAgent)) {
     const mac = options.filter(({ platform }) => platform === "macos")
+
     const find = (arch: DesktopDownload["arch"]) =>
       mac.find((option) => (option.arch ?? "arm64") === arch)
+
     // Apple Silicon runs Intel builds through Rosetta; not the other way round.
     return macArch === "x64" ? find("x64") : (find("arm64") ?? find("x64"))
   }
 
   if (!/Linux/i.test(userAgent)) return undefined
+
   const arch = /aarch64|arm64/i.test(userAgent)
     ? "arm64"
     : /ARM/i.test(userAgent)
