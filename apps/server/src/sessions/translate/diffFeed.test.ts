@@ -24,6 +24,7 @@ const state = (
   providerSessions: [],
   providerThreads: [],
   providerTurns: [],
+  checkpoints: [],
   hasMoreHistory: false,
   attachmentUrls: {},
 });
@@ -67,6 +68,7 @@ describe("diffFeed", () => {
         providerSessions: [],
         providerThreads: [],
         providerTurns: [],
+        checkpoints: [],
         hasMoreHistory: false,
       },
     ]);

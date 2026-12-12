@@ -8,6 +8,7 @@ import { listSessions } from "./calls/listSessions.ts";
 import { prepareUpload } from "./calls/prepareUpload.ts";
 import { providerCommands } from "./calls/providerCommands.ts";
 import { respondToRequest } from "./calls/respondToRequest.ts";
+import { rewindSession } from "./calls/rewindSession.ts";
 import { sendPrompt } from "./calls/sendPrompt.ts";
 import { sendQueuedNow } from "./calls/sendQueuedNow.ts";
 import { startSession } from "./calls/startSession.ts";
@@ -34,6 +35,7 @@ export const sessionsHandlers = (
     send: (input) => sendPrompt(deps, input),
     unqueue: (input) => unqueuePrompt(deps, input),
     sendNow: (input) => sendQueuedNow(deps, input),
+    rewind: (input) => rewindSession(deps, input),
     stop: (input) => stopSession(deps, input),
     delete: (input) => deleteSession(deps, input),
     respond: (input) => respondToRequest(deps, input),

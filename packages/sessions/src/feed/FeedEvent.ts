@@ -7,8 +7,8 @@ import { FeedStructure } from "./FeedStructure.ts";
  * A change to a watched feed. The first event is always a `snapshot`.
  * - `items`: turn items added or changed (by `item.id`, in place), and the
  *   ids of items that left the window;
- * - `structure`: the thread, its runs, attempts, nodes, plans or provider
- *   records, or whether older history is left out, changed (all of them are
+ * - `structure`: the thread, its runs, attempts, nodes, plans, provider
+ *   records or checkpoints, or whether older history is left out, changed (all of them are
  *   sent);
  * - `attachmentUrls`: the attachment URLs changed.
  */

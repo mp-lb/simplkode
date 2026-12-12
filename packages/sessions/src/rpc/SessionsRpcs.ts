@@ -114,6 +114,20 @@ export const SessionsRpcs = RpcGroup.make(
     },
     error: SessionError,
   }),
+  /**
+   * Rewinds the conversation to a checkpoint from the feed, as T3 Code's
+   * "Edit from here" does: the turns after it are discarded, and files stay
+   * as they are. Answers once the agent has rewound.
+   */
+  Rpc.make("rewind", {
+    payload: {
+      commandId: Schema.optional(CommandId),
+      id: SessionId,
+      checkpointId: Schema.String,
+      scopeId: Schema.String,
+    },
+    error: SessionError,
+  }),
   /** Stops the agent's current work. The session stays open for more prompts. */
   Rpc.make("stop", {
     payload: { commandId: Schema.optional(CommandId), id: SessionId },

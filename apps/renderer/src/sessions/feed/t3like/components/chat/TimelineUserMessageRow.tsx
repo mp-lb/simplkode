@@ -9,6 +9,7 @@ import {
   FileTextIcon,
   type LucideIcon,
   MessagesSquareIcon,
+  PencilIcon,
   Redo2Icon,
 } from "lucide-react";
 import { Button, InlineButton } from "../ui/button";
@@ -18,7 +19,8 @@ import { cn } from "~/lib/utils";
 import { formatBytes } from "../../lib/formatBytes";
 import { formatChatTimestampTooltip, formatDayAwareTimestamp } from "../../timestampFormat";
 import { useTallEnoughToFold } from "./useTallEnoughToFold";
-import { TimelineRowCtx, type TimelineRow } from "./timelineRowContext";
+import { TimelineRowActivityCtx, TimelineRowCtx, type TimelineRow } from "./timelineRowContext";
+import type { MessageId } from "@mp-lb/simplkode-contracts";
 import { MESSAGE_HEADING_LEVEL, MessageAuthorHeading } from "./TimelineRowParts";
 import { userMessageFileLabel } from "./TimelineUserMessageRow.logic";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -28,8 +30,8 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 // attachment URL and files their name and size (T3 previews and downloads
 // both, and plays video and audio). Cut with their features: automations and
 // workflow openings, model switch rows, guest messages, context chips and
-// copying them, snapshots, prompt links, reverting ("Edit from here"), find
-// and image previews. Actions float beside a grouped bubble whenever there's
+// copying them, snapshots, prompt links, find and image previews. "Edit from
+// here" shows only where the session view passes a rewind. Actions float beside a grouped bubble whenever there's
 // room (T3 keeps them below on touch screens). The images' row is relative, so
 // its screen-reader heading stays inside the feed rather than stretching the page.
 
@@ -250,6 +252,9 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
         )}
       </SharedTooltipTrigger>
       <div className={cn("flex items-center gap-0.5", floatActions && "flex-wrap justify-end")}>
+        {typeof row.revertTurnCount === "number" && ctx.onRevertToTurnCount ? (
+          <RevertUserMessageButton turnCount={row.revertTurnCount} messageId={row.message.id} />
+        ) : null}
         {text && <MessageCopyButton text={text} variant="ghost" />}
       </div>
     </div>
@@ -404,6 +409,40 @@ function UserMessageIntentMarker({
       {unread
         ? gt("Steer · waiting to be read")
         : gt("Steer", { $context: "noun, a message that steers the running turn" })}
+    </SharedTooltipTrigger>
+  );
+}
+
+function RevertUserMessageButton({
+  turnCount,
+  messageId,
+}: {
+  turnCount: number;
+  messageId: MessageId;
+}) {
+  const ctx = use(TimelineRowCtx);
+  const activity = use(TimelineRowActivityCtx);
+  const gt = useGT();
+
+  return (
+    <SharedTooltipTrigger
+      render={
+        <Button
+          type="button"
+          size="xs"
+          variant="ghost"
+          disabled={activity.isRevertingCheckpoint || activity.isWorking}
+          onClick={() => ctx.onRevertToTurnCount?.(turnCount, messageId)}
+          aria-label={gt("Edit from here")}
+        />
+      }
+      label={
+        <>
+          <T>Edit from here</T>
+        </>
+      }
+    >
+      <PencilIcon className="size-3" />
     </SharedTooltipTrigger>
   );
 }

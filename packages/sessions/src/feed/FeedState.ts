@@ -1,5 +1,6 @@
 import {
   AppThread,
+  Checkpoint,
   ExecutionNode,
   PlanArtifact,
   ProjectedTurnItem,
@@ -28,6 +29,8 @@ export const FeedState = Schema.Struct({
   providerSessions: Schema.Array(ProviderSession),
   providerThreads: Schema.Array(ProviderThread),
   providerTurns: Schema.Array(ProviderTurn),
+  /** Where the conversation can rewind to: one per finished run. */
+  checkpoints: Schema.Array(Checkpoint),
   /** Older history is left out; `watchFeed` with more `earlierPages` reads it. */
   hasMoreHistory: Schema.Boolean,
   /** Fetchable URLs for the turn items' attachments, by attachment id. */

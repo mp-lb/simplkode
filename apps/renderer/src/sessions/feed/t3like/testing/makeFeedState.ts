@@ -19,6 +19,7 @@ export function makeFeedState(parts: Partial<FeedState> = {}): FeedState {
     providerSessions: [],
     providerThreads: [],
     providerTurns: [],
+    checkpoints: [],
     hasMoreHistory: false,
     attachmentUrls: {},
     ...parts,

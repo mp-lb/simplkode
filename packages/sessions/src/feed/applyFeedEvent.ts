@@ -26,6 +26,7 @@ export const applyFeedEvent = (
       providerSessions: event.providerSessions,
       providerThreads: event.providerThreads,
       providerTurns: event.providerTurns,
+      checkpoints: event.checkpoints,
       hasMoreHistory: event.hasMoreHistory,
     };
 

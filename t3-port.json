@@ -384,6 +384,11 @@
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
       "status": "modified"
     },
+    "apps/renderer/src/sessions/feed/t3like/client-runtime/state/threadCheckpoints.ts": {
+      "source": "packages/client-runtime/src/state/threadCheckpoints.ts",
+      "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",
+      "status": "modified"
+    },
     "apps/renderer/src/sessions/feed/t3like/client-runtime/state/threadExecution.ts": {
       "source": "packages/client-runtime/src/state/threadExecution.ts",
       "commit": "15c42f7a67273fccff1f664fd022bba6bb3bc4a2",

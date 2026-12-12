@@ -28,6 +28,7 @@ import {
   workEntryHiddenByToolCallVisibility,
 } from "~/client-runtime/work-log/presentation";
 import {
+  deriveRevertTurnCountByUserMessageId,
   isStreamingMessageTextUpdate,
   isStreamingTurnItemTextUpdate,
   timelineEntryIsPersistentResourceCard,
@@ -64,7 +65,7 @@ import {
 } from "@mp-lb/simplkode-shared/toolActivity";
 
 // Modified from T3 Code: the rows simplkode's feed has. Cut with their
-// features: worktree setup, checkpoints and revert, proposed plans, html
+// features: worktree setup, checkpoint summaries, proposed plans, html
 // renders, MCP apps, sent messages, created threads and other persistent
 // resource cards, handoffs, T3's own MCP tools (their labels and hiding
 // delegation rows), find-in-thread and citations (fold lookups), and the
@@ -398,6 +399,8 @@ type MessagesTimelineRowContent =
       groupedWithPrevious?: boolean;
       /** Set when the message above is a steer too, so the label shows once. */
       continuesSteer?: boolean;
+      /** The turn count "Edit from here" rewinds to; absent when this message can't rewind. */
+      revertTurnCount?: number | undefined;
     }
   | {
       kind: "assistant-meta";
@@ -1266,6 +1269,9 @@ export function deriveMessagesTimelineRows(
     activeTurnStartedAt?: string | null;
     toolCallVisibility?: ToolCallVisibility;
     revealedMessageId?: MessageId | null;
+    supportsConversationRollback?: boolean;
+    threadStartCheckpointAvailable?: boolean;
+    availableRevertTurnCounts?: ReadonlyMap<RunId | null, number> | undefined;
   },
   resolve: MessageResolver = m,
 ): MessagesTimelineRow[] {
@@ -1278,6 +1284,15 @@ export function deriveMessagesTimelineRows(
     );
   };
   const unsettledRunId = deriveUnsettledRunId(input.latestRun ?? null, input.runningRunId ?? null);
+  const revertTurnCountByUserMessageId =
+    input.supportsConversationRollback && input.availableRevertTurnCounts !== undefined
+      ? deriveRevertTurnCountByUserMessageId({
+          timelineEntries: input.timelineEntries,
+          threadStartCheckpointAvailable: input.threadStartCheckpointAvailable === true,
+          unsettledRunId,
+          availableRevertTurnCounts: input.availableRevertTurnCounts,
+        })
+      : new Map<MessageId, number>();
   const nextRows: MessagesTimelineRow[] = [];
   const terminalAssistantMessageIds = deriveTerminalAssistantMessageIds(timelineEntries);
   const failedRunIds = failedTimelineRunIds(timelineEntries, input.latestRun ?? null);
@@ -1893,6 +1908,10 @@ export function deriveMessagesTimelineRows(
       showAssistantMeta,
       showAssistantCopyButton: showAssistantMeta,
       assistantCopyStreaming: timelineEntry.message.streaming || assistantResponseStillInProgress,
+      revertTurnCount:
+        timelineEntry.message.role === "user"
+          ? revertTurnCountByUserMessageId.get(timelineEntry.message.id)
+          : undefined,
     });
   }
 
@@ -2300,6 +2319,7 @@ function isRowUnchanged(a: MessagesTimelineRow, b: MessagesTimelineRow): boolean
         a.showAssistantMeta === bm.showAssistantMeta &&
         a.showAssistantCopyButton === bm.showAssistantCopyButton &&
         a.assistantCopyStreaming === bm.assistantCopyStreaming &&
+        a.revertTurnCount === bm.revertTurnCount &&
         a.groupedWithNext === bm.groupedWithNext &&
         a.groupedWithPrevious === bm.groupedWithPrevious &&
         a.continuesSteer === bm.continuesSteer

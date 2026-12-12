@@ -825,3 +825,47 @@ export function derivePhase(runtime: ThreadStructureRuntime | null): SessionPhas
   if (runtime.status === "running" || runtime.status === "waiting") return "running";
   return "ready";
 }
+
+// Modified from T3 Code: the feed has no history gaps (it widens one window
+// instead of paging) and no inherited history (no forks), so only the turn
+// counts the timeline can rewind to decide each message's target.
+// Run ordinals keep increasing after a rewind; only visible local runs define predecessors.
+export function deriveRevertTurnCountByUserMessageId(input: {
+  readonly timelineEntries: ReadonlyArray<TimelineEntry>;
+  readonly threadStartCheckpointAvailable: boolean;
+  readonly availableRevertTurnCounts: ReadonlyMap<RunId | null, number>;
+  readonly unsettledRunId?: RunId | null;
+}): Map<ChatMessage["id"], number> {
+  const turnCountByRunId = input.availableRevertTurnCounts;
+  const targetByRunId = new Map<RunId, number | undefined>();
+  const byUserMessageId = new Map<ChatMessage["id"], number>();
+  let previousRunId: RunId | null = null;
+  for (const entry of input.timelineEntries) {
+    if (entry.kind !== "message" && entry.kind !== "work") continue;
+    const runId =
+      entry.kind === "message"
+        ? entry.message.runId
+        : entry.entry.itemType === "notification"
+          ? entry.entry.runId
+          : null;
+    if (runId == null) continue;
+    if (!targetByRunId.has(runId)) {
+      targetByRunId.set(
+        runId,
+        previousRunId === null
+          ? input.threadStartCheckpointAvailable && input.availableRevertTurnCounts.has(null)
+            ? 0
+            : undefined
+          : turnCountByRunId.get(previousRunId),
+      );
+      previousRunId = runId;
+    }
+    if (entry.kind !== "message") continue;
+    const { message } = entry;
+    if (message.role !== "user" || message.runId === input.unsettledRunId) continue;
+    if (message.inputIntent !== "turn_start" && message.inputIntent !== "queued_turn") continue;
+    const target = targetByRunId.get(runId);
+    if (target !== undefined) byUserMessageId.set(message.id, target);
+  }
+  return byUserMessageId;
+}

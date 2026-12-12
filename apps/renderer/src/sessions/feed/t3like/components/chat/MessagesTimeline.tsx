@@ -59,6 +59,7 @@ interface MessagesTimelineProps {
   latestRunId: TimelineRowActivityState["latestRunId"];
   providerStartingLabel: string | null;
   providerStarting: TimelineRowActivityState["providerStarting"];
+  isRevertingCheckpoint: boolean;
   shared: Omit<
     TimelineRowSharedState,
     "pendingApprovals" | "workGroupViewState"
@@ -73,6 +74,7 @@ export function MessagesTimeline({
   latestRunId,
   providerStartingLabel,
   providerStarting,
+  isRevertingCheckpoint,
   shared,
   historyControls,
 }: MessagesTimelineProps) {
@@ -94,6 +96,7 @@ export function MessagesTimeline({
     providerStartingLabel,
     providerStarting,
     latestRunId,
+    isRevertingCheckpoint,
   };
   const matchedApprovalRequestIds = new Set<string>();
   for (const row of pendingApprovals.length > 0 ? rows : []) {

@@ -1,7 +1,8 @@
 // simplkode dev tool (not from T3 Code): runs real sessions through the
 // sessions interface covering an image attachment, an approval, a chat's
 // repos as its agent's working folders, a question, stopping, a harness's own
-// subagent (and stopping one), a delegated subagent and resuming a session
+// subagent (and stopping one), rewinding to an earlier message, a delegated
+// subagent and resuming a session
 // after a server restart, and exits non-zero if any of them misbehaves. It
 // also restarts the server mid-turn and checks the turn carries on, checks
 // the app's session labels (snooze, archive, pin, notes), drafts, uploads and
@@ -232,6 +233,77 @@ const stop = (client: SessionsClient, model: ModelChoice) =>
       "stopped",
       transcript.session.status === "idle",
       transcript.session.status,
+    );
+  });
+
+// Rewinds past a second turn, as "Edit from here" does, and checks the agent
+// forgot it: both the transcript and the provider's own conversation.
+const rewind = (client: SessionsClient, model: ModelChoice) =>
+  Effect.gen(function* () {
+    console.log("\n# rewind");
+    const repliesDone = (count: number) => (t: Transcript) =>
+      t.session.status === "idle" &&
+      t.entries.filter(
+        (entry) => entry.type === "assistant" && !entry.streaming,
+      ).length >= count;
+    const id = yield* client.start({
+      prompt: {
+        text: "Remember the word ALPHA. Reply with exactly: ok",
+        attachments: [],
+      },
+      model,
+    });
+    yield* followSession(client, id, repliesDone(1));
+    yield* client.send({
+      id,
+      prompt: {
+        text: "Now forget ALPHA and remember the word BRAVO instead. Reply with exactly: ok",
+        attachments: [],
+      },
+    });
+    yield* followSession(client, id, repliesDone(2));
+    const snapshot = yield* client.watchFeed({ id }).pipe(Stream.runHead);
+    const feed =
+      snapshot._tag === "Some" && snapshot.value.type === "snapshot"
+        ? snapshot.value.state
+        : null;
+    const firstTurn = feed?.checkpoints
+      .filter((checkpoint) => checkpoint.appRunOrdinal !== null)
+      .toSorted((a, b) => (a.appRunOrdinal ?? 0) - (b.appRunOrdinal ?? 0))[0];
+    yield* check(
+      "first turn has a checkpoint",
+      firstTurn !== undefined,
+      JSON.stringify(feed?.checkpoints),
+    );
+    if (firstTurn === undefined) return;
+    yield* client.rewind({
+      id,
+      checkpointId: firstTurn.id,
+      scopeId: firstTurn.scopeId,
+    });
+    const rewound = yield* followSession(client, id, () => true);
+    const prompts = rewound.entries.filter((entry) => entry.type === "user");
+    yield* check(
+      "second turn left the transcript",
+      prompts.length === 1 && !/BRAVO/.test(JSON.stringify(rewound.entries)),
+      JSON.stringify(rewound.entries),
+    );
+    yield* client.send({
+      id,
+      prompt: {
+        text: "Which word are you remembering? Reply with exactly that word.",
+        attachments: [],
+      },
+    });
+    const transcript = yield* followSession(client, id, repliesDone(2));
+    const last = transcript.entries.findLast(
+      (entry) => entry.type === "assistant",
+    );
+    const answer = last?.type === "assistant" ? last.text : "";
+    yield* check(
+      "agent forgot the rewound turn",
+      /ALPHA/.test(answer) && !/BRAVO/.test(answer),
+      answer,
     );
   });
 
@@ -1224,6 +1296,7 @@ const program = Effect.gen(function* () {
     repoFolders,
     question,
     stop,
+    rewind,
     subagent,
     subagentStop,
     delegatedSubagent,

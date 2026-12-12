@@ -16,6 +16,7 @@ export const toFeedState = (
   providerSessions: projection.providerSessions,
   providerThreads: projection.providerThreads,
   providerTurns: projection.providerTurns,
+  checkpoints: projection.checkpoints,
   hasMoreHistory,
   attachmentUrls,
 });

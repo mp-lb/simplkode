@@ -19,6 +19,7 @@ export const withCommandIds = (client: SessionsClient): SessionsClient => {
       | "send"
       | "unqueue"
       | "sendNow"
+      | "rewind"
       | "stop"
       | "delete"
       | "respond"
@@ -54,6 +55,7 @@ export const withCommandIds = (client: SessionsClient): SessionsClient => {
     send: withId("send"),
     unqueue: withId("unqueue"),
     sendNow: withId("sendNow"),
+    rewind: withId("rewind"),
     stop: withId("stop"),
     delete: withId("delete"),
     respond: withId("respond"),

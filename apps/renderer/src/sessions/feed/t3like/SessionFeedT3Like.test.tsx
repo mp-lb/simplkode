@@ -10,6 +10,7 @@ import {
   makeRun,
   makeTurnItem,
   prompt,
+  reply,
 } from "./testing/feedFixtures"
 import { makeFeedState } from "./testing/makeFeedState"
 import { SessionFeedT3Like } from "./SessionFeedT3Like"
@@ -109,5 +110,51 @@ describe("SessionFeedT3Like", () => {
     // The label shows twice: once more under the activity shimmer, hidden from screen readers.
     const labels = screen.getAllByText("Connecting to Claude")
     expect(labels.some((label) => !label.closest("[aria-hidden]"))).toBe(true)
+  })
+
+  describe("Edit from here", () => {
+    // A finished first turn on Claude, with checkpoints before and after it.
+    const settled = (providerSessionId: string | null) =>
+      makeFeedState({
+        thread: {
+          ...makeFeedState().thread,
+          activeProviderThreadId: "pth1",
+          modelSelection: { instanceId: "claudeAgent" },
+        } as unknown as FeedState["thread"],
+        runs: [makeRun({ status: "completed", completedAt: at(9) })],
+        attempts: [
+          { id: "a1", providerTurnId: "pt1" },
+        ] as unknown as FeedState["attempts"],
+        providerThreads: [
+          {
+            id: "pth1",
+            providerSessionId,
+            providerInstanceId: "claudeAgent",
+          },
+        ] as unknown as FeedState["providerThreads"],
+        providerTurns: [makeProviderTurn("completed")],
+        checkpoints: [
+          { id: "c0", scopeId: "s1", runId: null, appRunOrdinal: null },
+          { id: "c1", scopeId: "s1", runId: "r1", appRunOrdinal: 1 },
+        ].map((checkpoint, ordinalWithinScope) => ({
+          ...checkpoint,
+          ordinalWithinScope,
+          status: "missing",
+        })) as unknown as FeedState["checkpoints"],
+        visibleTurnItems: [prompt, reply(9)],
+      })
+
+    it("asks before rewinding to before a prompt", () => {
+      renderFeed(settled("ps1"))
+      fireEvent.click(screen.getByRole("button", { name: "Edit from here" }))
+      expect(screen.getByText("Edit from here?")).toBeInTheDocument()
+    })
+
+    it("is hidden while the provider has no session to rewind", () => {
+      renderFeed(settled(null))
+      expect(
+        screen.queryByRole("button", { name: "Edit from here" })
+      ).not.toBeInTheDocument()
+    })
   })
 })

@@ -1,6 +1,7 @@
 import type { ThreadRunSummary } from "~/client-runtime/state/models";
 import type { RuntimeRequestId } from "@mp-lb/simplkode-contracts";
 import {
+  type MessageId,
   type RunAttemptId,
   type RunId,
   type ThreadId,
@@ -13,7 +14,7 @@ import { type TimestampFormat } from "../../timestampFormat";
 import type { SecretRequestAnswer } from "./SecretRequestCard";
 
 // Modified from T3 Code: what simplkode's feed has. Environments, diffs, side
-// threads, worktrees, citations, forks, reverting, artifact templates, HTML
+// threads, worktrees, citations, forks, artifact templates, HTML
 // renders, MCP apps, find, guest views, terminals, image previews and the
 // virtualized list's scroll anchors are cut; replies go to the session's
 // composer, the live subagents come from the feed's turn items, and secret
@@ -36,6 +37,8 @@ export interface TimelineRowSharedState {
   subagents: ReadonlyArray<TimelineSubagent>;
   onOpenThread: (threadId: ThreadId) => void;
   onAnswerSecret: SecretRequestAnswer;
+  /** Absent hides "Edit from here". */
+  onRevertToTurnCount: ((targetTurnCount: number, messageId: MessageId) => void) | undefined;
   onToggleTurnFold: (runId: RunId) => void;
   onToggleAttemptFold: (attemptId: RunAttemptId) => void;
   onToggleWorkGroup: (groupId: string, anchorKey: string) => void;
@@ -48,6 +51,7 @@ export interface TimelineRowActivityState {
   providerStartingLabel: string | null;
   providerStarting: NonNullable<ThreadRunSummary["providerStarting"]> | null;
   latestRunId: RunId | null;
+  isRevertingCheckpoint: boolean;
 }
 
 export const TimelineRowCtx = createContext<TimelineRowSharedState>(null!);

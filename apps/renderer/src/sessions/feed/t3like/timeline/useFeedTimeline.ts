@@ -4,6 +4,10 @@ import {
   useIncrementalTimelineRows,
   useStableRows,
 } from "../components/chat/useTimelineRows"
+import {
+  deriveAvailableRevertTurnCounts,
+  hasThreadStartCheckpoint,
+} from "../components/ChatView.logic"
 import { useTimelineEntries } from "../useTimelineEntries"
 import type { FeedTimeline } from "./FeedTimeline"
 import { toPendingApprovalRequestIds } from "./toPendingApprovalRequestIds"
@@ -34,6 +38,10 @@ export function useFeedTimeline(
     [feed, requests]
   )
   const subagents = useMemo(() => toTimelineSubagents(feed), [feed])
+  const availableRevertTurnCounts = useMemo(
+    () => deriveAvailableRevertTurnCounts(feed),
+    [feed]
+  )
 
   const rawRows = useIncrementalTimelineRows(sessionId, {
     timelineEntries,
@@ -48,6 +56,13 @@ export function useFeedTimeline(
     runlessWorkActive: runState.runlessWorkActive,
     activeTurnStartedAt: runState.activeTurnStartedAt,
     toolCallVisibility: "showAll",
+    // Every provider simplkode runs can rewind its conversation; the engine refuses one that can't.
+    supportsConversationRollback: true,
+    threadStartCheckpointAvailable: hasThreadStartCheckpoint(
+      feed,
+      feed.hasMoreHistory
+    ),
+    availableRevertTurnCounts,
   })
 
   return {
