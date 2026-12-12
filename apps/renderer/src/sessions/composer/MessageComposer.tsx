@@ -161,6 +161,10 @@ export function MessageComposer({
       edited.current = true
       add(files)
     },
+    submit: () => {
+      if (canSend) void send()
+      else requestAnimationFrame(focusAtEnd)
+    },
   }))
 
   const ready = readyAttachmentIds(attachments)

@@ -8,7 +8,8 @@ import { cn } from "@/lib/utils"
  * `missing` (kicking off without one), its placeholder asks for it. It
  * names an agent, or a quick chat (a "chat"). An agent's placeholder reads
  * "Untitled agent", since preparation names it; a quick chat isn't
- * prepared, so its placeholder asks for a name.
+ * prepared, so its placeholder asks for a name. Enter submits, as it
+ * would in the message box.
  */
 export function DraftLabelField({
   label,
@@ -17,6 +18,7 @@ export function DraftLabelField({
   noun,
   inputRef,
   onChange,
+  onSubmit,
 }: {
   label: string | null
   suggested: boolean
@@ -24,6 +26,7 @@ export function DraftLabelField({
   noun: "agent" | "chat"
   inputRef?: Ref<HTMLInputElement> | undefined
   onChange: (label: string) => void
+  onSubmit: () => void
 }) {
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -45,6 +48,11 @@ export function DraftLabelField({
           missing && "placeholder:text-destructive"
         )}
         onChange={(event) => onChange(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" || event.nativeEvent.isComposing) return
+          event.preventDefault()
+          onSubmit()
+        }}
       />
     </div>
   )

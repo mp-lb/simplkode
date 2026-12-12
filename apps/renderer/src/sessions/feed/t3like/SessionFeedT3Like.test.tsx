@@ -19,6 +19,7 @@ const composer: ComposerHandle = {
   insertText: vi.fn(),
   focus: vi.fn(),
   addFiles: vi.fn(),
+  submit: vi.fn(),
 }
 
 const transcript = {

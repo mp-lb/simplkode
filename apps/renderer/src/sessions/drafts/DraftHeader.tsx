@@ -25,6 +25,7 @@ export function DraftHeader({
   labelMissing,
   labelRef,
   onLabelChange,
+  onLabelSubmit,
   notes,
   pinned,
   onChange,
@@ -40,6 +41,8 @@ export function DraftHeader({
   labelMissing: boolean
   labelRef?: Ref<HTMLInputElement>
   onLabelChange: (label: string) => void
+  /** Enter in the label: sends the message, as Enter there would. */
+  onLabelSubmit: () => void
   notes: string
   pinned: boolean
   onChange: (change: Partial<Pick<DraftLabels, "notes" | "pinned">>) => void
@@ -66,6 +69,7 @@ export function DraftHeader({
             noun={quickChat ? "chat" : "agent"}
             inputRef={labelRef}
             onChange={onLabelChange}
+            onSubmit={onLabelSubmit}
           />
         </fieldset>
         <div className="flex shrink-0 items-center gap-0.5">

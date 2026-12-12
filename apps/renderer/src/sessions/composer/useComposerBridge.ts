@@ -14,6 +14,7 @@ export function useComposerBridge(
       insertText: (text) => composer.current?.insertText(text),
       focus: () => composer.current?.focus(),
       addFiles: (files) => composer.current?.addFiles(files),
+      submit: () => composer.current?.submit(),
     }),
     [composer]
   )

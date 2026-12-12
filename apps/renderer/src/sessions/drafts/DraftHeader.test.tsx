@@ -3,7 +3,11 @@ import { describe, expect, it, vi } from "vitest"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { DraftHeader } from "./DraftHeader"
 
-const renderHeader = (onClear?: () => void, locked = false) =>
+const renderHeader = (
+  onClear?: () => void,
+  locked = false,
+  onLabelSubmit = vi.fn()
+) =>
   render(
     <TooltipProvider>
       <DraftHeader
@@ -11,6 +15,7 @@ const renderHeader = (onClear?: () => void, locked = false) =>
         labelSuggested={false}
         labelMissing={false}
         onLabelChange={vi.fn()}
+        onLabelSubmit={onLabelSubmit}
         notes=""
         pinned={false}
         onChange={vi.fn()}
@@ -48,5 +53,15 @@ describe("DraftHeader", () => {
     expect(screen.getByRole("button", { name: "Pin" })).toBeDisabled()
     fireEvent.click(screen.getByRole("button", { name: "Delete draft" }))
     expect(onClear).toHaveBeenCalledTimes(1)
+  })
+
+  it("submits when Enter is pressed in the label", () => {
+    const onLabelSubmit = vi.fn()
+    renderHeader(undefined, false, onLabelSubmit)
+
+    fireEvent.keyDown(screen.getByRole("textbox", { name: "Label" }), {
+      key: "Enter",
+    })
+    expect(onLabelSubmit).toHaveBeenCalledTimes(1)
   })
 })

@@ -14,4 +14,6 @@ export type ComposerHandle = {
   focus: () => void
   /** Attaches files, as when they're dropped on the feed. */
   addFiles: (files: File[]) => void
+  /** Sends the draft as the send button would, or, with nothing to send, focuses it. */
+  submit: () => void
 }

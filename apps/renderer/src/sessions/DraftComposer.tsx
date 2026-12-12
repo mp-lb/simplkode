@@ -16,6 +16,7 @@ import { ComputerPicker } from "./ComputerPicker"
 import { lastAccessAtom } from "./access/lastAccessAtom"
 import { supportedAccess } from "./access/supportedAccess"
 import { mentionFoldersFromRepos } from "./composer/mentions/mentionFoldersFromRepos"
+import type { ComposerHandle } from "./composer/ComposerHandle"
 import { MessageComposer } from "./composer/MessageComposer"
 import { SaveDefaultsBanner } from "./SaveDefaultsBanner"
 import { useProviders } from "./data/useProviders"
@@ -169,6 +170,7 @@ export function DraftComposer({
 
   const [labelMissing, setLabelMissing] = useState(false)
   const labelRef = useRef<HTMLInputElement>(null)
+  const composerRef = useRef<ComposerHandle>(null)
 
   const [pickedAccess, setPickedAccess] = useState(saved?.access ?? null)
 
@@ -344,6 +346,7 @@ export function DraftComposer({
             setLabelMissing(false)
             change((current) => setByUser(current, "label", { label }))
           }}
+          onLabelSubmit={() => composerRef.current?.submit()}
           notes={setup.notes}
           pinned={pinned}
           schedule={schedule}
@@ -396,6 +399,7 @@ export function DraftComposer({
             <OrganizerNotice reason={organizer.failure.reason} />
           ) : null}
           <MessageComposer
+            ref={composerRef}
             autoFocus
             initial={{
               text: saved?.text ?? "",
