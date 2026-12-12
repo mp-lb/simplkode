@@ -6,8 +6,10 @@ type SnoozeChoice = {
   readonly until: (now: Date) => Date
 }
 
-const hoursFrom = (hours: number) => (now: Date) =>
-  new Date(now.getTime() + hours * 60 * 60 * 1000)
+const minutesFrom = (minutes: number) => (now: Date) =>
+  new Date(now.getTime() + minutes * 60 * 1000)
+
+const hoursFrom = (hours: number) => minutesFrom(hours * 60)
 
 const mornings = (days: number) => (now: Date) => morningAfter(now, days)
 
@@ -19,8 +21,8 @@ const monthFrom = (now: Date) => {
 }
 
 /**
- * The snooze menu's choices: two quick ones at the top, and `lengths` for
- * the "More" submenu, roughly doubling from an hour to a month. Lengths of
+ * The snooze menu's choices: three quick ones at the top, and `lengths` for
+ * the "More" submenu, roughly doubling from 20 minutes to a month. Lengths of
  * a day or more end at 9:00. Times are worked out in the user's time zone;
  * the app stores only when the snooze ends, in UTC.
  */
@@ -29,10 +31,12 @@ export const snoozeChoices: {
   readonly lengths: ReadonlyArray<SnoozeChoice>
 } = {
   quick: [
+    { label: "20 minutes", until: minutesFrom(20) },
     { label: "1 hour", until: hoursFrom(1) },
     { label: "Tomorrow", until: mornings(1) },
   ],
   lengths: [
+    { label: "20 minutes", until: minutesFrom(20) },
     { label: "1 hour", until: hoursFrom(1) },
     { label: "2 hours", until: hoursFrom(2) },
     { label: "3 hours", until: hoursFrom(3) },

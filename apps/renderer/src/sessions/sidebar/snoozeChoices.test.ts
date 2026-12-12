@@ -11,13 +11,19 @@ const choice = (list: "quick" | "lengths", label: string) => {
 const wednesday = new Date(2026, 11, 2, 15, 30)
 
 describe("snoozeChoices", () => {
-  it("offers 12 increasing lengths from an hour to a month", () => {
+  it("offers 13 increasing lengths from 20 minutes to a month", () => {
     const ends = snoozeChoices.lengths.map((c) => c.until(wednesday).getTime())
 
-    expect(ends).toHaveLength(12)
+    expect(ends).toHaveLength(13)
     expect(ends).toEqual([...ends].sort((a, b) => a - b))
-    expect(snoozeChoices.lengths[0]?.label).toBe("1 hour")
+    expect(snoozeChoices.lengths[0]?.label).toBe("20 minutes")
     expect(snoozeChoices.lengths.at(-1)?.label).toBe("1 month")
+  })
+
+  it("adds minutes to now", () => {
+    expect(choice("quick", "20 minutes").until(wednesday).getTime()).toBe(
+      wednesday.getTime() + 20 * 60 * 1000
+    )
   })
 
   it("adds hours to now", () => {

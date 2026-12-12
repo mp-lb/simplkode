@@ -7,6 +7,7 @@ describe("moreSnoozeChoices", () => {
   it("puts named mornings among the lengths, soonest first", () => {
     // Wednesday 2 December 2026, afternoon.
     expect(labels(new Date(2026, 11, 2, 15, 30))).toEqual([
+      "20 minutes",
       "1 hour",
       "2 hours",
       "3 hours",
@@ -28,6 +29,7 @@ describe("moreSnoozeChoices", () => {
     // Friday 4 December 2026, evening: "5 days" (Wednesday) and "1 week"
     // (Friday) sit either side of Thursday.
     expect(labels(new Date(2026, 11, 4, 18, 40))).toEqual([
+      "20 minutes",
       "1 hour",
       "2 hours",
       "3 hours",
