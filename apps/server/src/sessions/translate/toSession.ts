@@ -6,7 +6,7 @@ import { runtimeModeToAccess } from "./runtimeModeToAccess.ts";
 import { toModelChoice } from "./toModelChoice.ts";
 import { toSessionLineage } from "./toSessionLineage.ts";
 import { toSessionStatus } from "./toSessionStatus.ts";
-import { waitsOnUserKinds } from "./waitsOnUserKinds.ts";
+import { waitsOnUser } from "./waitsOnUser.ts";
 
 /** A session's summary from the engine's thread shell. */
 export const toSession = (thread: ThreadShell): Session => ({
@@ -14,8 +14,7 @@ export const toSession = (thread: ThreadShell): Session => ({
   title: thread.title,
   status: toSessionStatus(
     thread.status,
-    thread.pendingRuntimeRequest !== null &&
-      waitsOnUserKinds.has(thread.pendingRuntimeRequest.kind),
+    waitsOnUser(thread.pendingRuntimeRequest),
     backgroundWorkHoldsCompletion(thread.pendingBackgroundTasks ?? []),
   ),
   model: toModelChoice(thread.modelSelection),
