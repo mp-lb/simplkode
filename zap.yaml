@@ -115,7 +115,7 @@ tasks:
   cli-link:
     desc: Build the simplkode CLI and link it into ~/.local/bin
     cmds:
-      - pnpm --filter @mp-lb/simplkode-cli link:local
+      - pnpm --filter simplkode link:local
   desktop-package:
     desc: Build an unsigned local desktop package for this OS
     cmds:

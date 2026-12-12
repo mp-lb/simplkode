@@ -11,6 +11,7 @@ import { findServer } from "./findServer.ts";
 import { readDataExport } from "./readDataExport.ts";
 import { serverStateDir } from "./serverStateDir.ts";
 import { usage } from "./usage.ts";
+import { version } from "./version.ts";
 
 const readSource = (file: string) => {
   try {
@@ -33,10 +34,16 @@ const run = async (argv: ReadonlyArray<string>) => {
       dev: { type: "boolean", default: false },
       home: { type: "string" },
       help: { type: "boolean", short: "h", default: false },
+      version: { type: "boolean", short: "v", default: false },
     },
   });
 
   const [group, command, ...rest] = positionals;
+
+  if (values.version || (group === "version" && command === undefined)) {
+    process.stdout.write(`${version}\n`);
+    return;
+  }
 
   if (values.help || group === undefined) {
     process.stdout.write(usage);

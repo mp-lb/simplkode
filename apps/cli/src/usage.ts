@@ -1,5 +1,5 @@
 /** The CLI's help text. */
-export const usage = `Usage: simplkode <command> [options]
+export const usage = `Usage: simplkode <command> [options]   (or sk <command>)
 
 Runs simplkode headless, or talks to the running app.
 
@@ -10,6 +10,7 @@ Commands:
   logout                                     Sign out, which leaves the fleet
   repos export [--output <file>]             Write every repo as JSON (stdout by default)
   repos import <file> [--dry-run] [--prune]  Merge repos from an export by slug ("-" reads stdin)
+  version                                    Show the CLI's version
 
 Signing in prints a link; when the browser is on another machine (over SSH),
 paste back the address the sign-in page lands on.
@@ -21,4 +22,5 @@ Options:
   --dev           Use the dev build's home and data (simplkode dev)
   --home <dir>    Use the server home <dir> (its userdata folder holds its state)
   -h, --help      Show this help
+  -v, --version   Show the CLI's version
 `;

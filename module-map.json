@@ -12,14 +12,6 @@
       ]
     },
     {
-      "name": "@mp-lb/simplkode-cli",
-      "dependencies": [
-        "@mp-lb/simplkode-app",
-        "@mp-lb/simplkode-contracts",
-        "@mp-lb/simplkode-sessions"
-      ]
-    },
-    {
       "name": "@mp-lb/simplkode-contracts",
       "dependencies": []
     },
@@ -30,17 +22,17 @@
     {
       "name": "@mp-lb/simplkode-desktop",
       "dependencies": [
-        "@mp-lb/simplkode-account",
         "@mp-lb/simplkode-core",
-        "@mp-lb/simplkode-remote-bridge",
-        "@mp-lb/simplkode-remote-protocol",
-        "@mp-lb/simplkode-remote-relay",
         "@mp-lb/simplkode-renderer",
         "@mp-lb/simplkode-server"
       ]
     },
     {
       "name": "@mp-lb/simplkode-effect-acp",
+      "dependencies": []
+    },
+    {
+      "name": "@mp-lb/simplkode-effect-codex-app-server",
       "dependencies": []
     },
     {
@@ -58,6 +50,10 @@
     },
     {
       "name": "@mp-lb/simplkode-landing-page",
+      "dependencies": []
+    },
+    {
+      "name": "@mp-lb/simplkode-preparation",
       "dependencies": []
     },
     {
@@ -88,6 +84,16 @@
         "@mp-lb/simplkode-provider-core",
         "@mp-lb/simplkode-shared",
         "@mp-lb/simplkode-system"
+      ]
+    },
+    {
+      "name": "@mp-lb/simplkode-provider-codex",
+      "dependencies": [
+        "@mp-lb/simplkode-contracts",
+        "@mp-lb/simplkode-effect-codex-app-server",
+        "@mp-lb/simplkode-integration-core",
+        "@mp-lb/simplkode-provider-core",
+        "@mp-lb/simplkode-shared"
       ]
     },
     {
@@ -180,6 +186,7 @@
     {
       "name": "@mp-lb/simplkode-server",
       "dependencies": [
+        "@mp-lb/simplkode-account",
         "@mp-lb/simplkode-app",
         "@mp-lb/simplkode-contracts",
         "@mp-lb/simplkode-effect-acp",
@@ -188,6 +195,7 @@
         "@mp-lb/simplkode-provider-acp",
         "@mp-lb/simplkode-provider-antigravity",
         "@mp-lb/simplkode-provider-claude",
+        "@mp-lb/simplkode-provider-codex",
         "@mp-lb/simplkode-provider-core",
         "@mp-lb/simplkode-provider-opencode",
         "@mp-lb/simplkode-provider-quickchat",
@@ -218,6 +226,15 @@
     {
       "name": "@mp-lb/simplkode-system",
       "dependencies": []
+    },
+    {
+      "name": "simplkode",
+      "dependencies": [
+        "@mp-lb/simplkode-app",
+        "@mp-lb/simplkode-contracts",
+        "@mp-lb/simplkode-server",
+        "@mp-lb/simplkode-sessions"
+      ]
     }
   ],
   "cycles": []

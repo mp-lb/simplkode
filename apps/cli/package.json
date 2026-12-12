@@ -1,26 +1,41 @@
 {
-  "name": "@mp-lb/simplkode-cli",
-  "private": true,
-  "version": "0.0.1",
+  "name": "simplkode",
+  "version": "0.1.0",
+  "description": "Run a simplkode computer headless, and drive the running simplkode app from the command line",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mp-lb/simplkode.git",
+    "directory": "apps/cli"
+  },
+  "homepage": "https://simplkode.com",
   "type": "module",
   "bin": {
-    "simplkode": "dist/simplkode.mjs"
+    "simplkode": "dist/simplkode.mjs",
+    "sk": "dist/simplkode.mjs"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsup",
-    "link:local": "pnpm build && mkdir -p ~/.local/bin && ln -sf \"$PWD/dist/simplkode.mjs\" ~/.local/bin/simplkode",
+    "link:local": "pnpm build && mkdir -p ~/.local/bin && ln -sf \"$PWD/dist/simplkode.mjs\" ~/.local/bin/simplkode && ln -sf \"$PWD/dist/simplkode.mjs\" ~/.local/bin/sk",
     "typecheck": "effect-tsgo tsrs --noEmit -p tsconfig.json",
     "test": "vitest run"
   },
-  "dependencies": {
+  "devDependencies": {
     "@mp-lb/simplkode-app": "workspace:*",
     "@mp-lb/simplkode-contracts": "workspace:*",
     "@mp-lb/simplkode-server": "workspace:*",
     "@mp-lb/simplkode-sessions": "workspace:*",
-    "effect": "4.1.5"
-  },
-  "devDependencies": {
     "@types/node": "24.12.4",
+    "effect": "4.1.5",
     "tsup": "8.5.0",
     "vitest": "5.1.1"
   }
