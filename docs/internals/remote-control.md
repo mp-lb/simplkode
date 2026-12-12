@@ -21,8 +21,7 @@ Status: deployed on ArcNet, with the relay at `wss://relay.simplkode.com` (Cloud
 
 - **The native app**, above.
 - **Files over the relay:** images, attachments and uploads (see [What the phone can't do](#what-the-phone-cant-do)).
-- **Several computers:** one computer per account for now (a newer one replaces the older).
-- **A standalone bridge:** a bridge in the `simplkode` CLI.
+- **Several computers** and **a standalone bridge** (`simplkode up`): being designed as the [fleet](fleet.md), which reworks remote control in place.
 - **More than one relay instance:** would need rooms shared between instances, or routing by account.
 - **Version ranges:** an exact match means every API change makes the other side update. Accepting a range of versions would ease that once there are other users.
 - **The PIN stays the same after pairing.** It changes only with New PIN. Changing it after every pairing would be safer, but the user would need to read off a new PIN for each phone.
