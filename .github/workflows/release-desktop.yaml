@@ -1,4 +1,4 @@
-# Managed by ArcNet desktop setup v7
+# Managed by ArcNet desktop setup v8
 name: Release desktop apps
 on:
   push:
@@ -54,8 +54,8 @@ jobs:
       fail-fast: false
       matrix:
         app: ${{ fromJSON(needs.discover.outputs.apps) }}
-        platform: [mac, linux, windows]
-    runs-on: ${{ matrix.platform == 'mac' && 'blacksmith-6vcpu-macos-latest' || matrix.platform == 'windows' && 'blacksmith-4vcpu-windows-2025' || 'blacksmith-4vcpu-ubuntu-2404' }}
+        platform: [mac, linux-x64, linux-arm64, windows]
+    runs-on: ${{ matrix.platform == 'mac' && 'blacksmith-6vcpu-macos-latest' || matrix.platform == 'windows' && 'blacksmith-4vcpu-windows-2025' || matrix.platform == 'linux-arm64' && 'blacksmith-4vcpu-ubuntu-2404-arm' || 'blacksmith-4vcpu-ubuntu-2404' }}
     env:
       APP_PATH: ${{ matrix.app.path }}
       PLATFORM: ${{ matrix.platform }}
@@ -76,6 +76,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential libgtk-3-0t64 libnss3 libgbm1 libasound2t64 rpm cpio libarchive-tools
+      # electron-builder's bundled fpm (DEB and RPM) runs on x86-64 only.
+      - name: Install fpm for arm64 packaging
+        if: matrix.platform == 'linux-arm64' && matrix.app.framework == 'electron'
+        run: |
+          sudo apt-get install -y ruby ruby-dev
+          sudo gem install fpm --no-document
+          echo 'USE_SYSTEM_FPM=true' >> "$GITHUB_ENV"
       # Tauri apps compile a Rust core against the system webview.
       - name: Install Tauri Linux libraries
         if: runner.os == 'Linux' && matrix.app.framework == 'tauri'
@@ -83,6 +90,9 @@ jobs:
       - name: Install Rust
         if: matrix.app.framework == 'tauri'
         uses: dtolnay/rust-toolchain@stable
+        with:
+          # macOS builds both architectures in one job.
+          targets: ${{ matrix.platform == 'mac' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
       - name: Cache Rust builds
         if: matrix.app.framework == 'tauri'
         uses: Swatinem/rust-cache@v2
@@ -110,6 +120,7 @@ jobs:
             out/arcnet-desktop/${{ matrix.app.slug }}/${{ matrix.platform }}/*.zip
             out/arcnet-desktop/${{ matrix.app.slug }}/${{ matrix.platform }}/*.deb
             out/arcnet-desktop/${{ matrix.app.slug }}/${{ matrix.platform }}/*.rpm
+            out/arcnet-desktop/${{ matrix.app.slug }}/${{ matrix.platform }}/*.AppImage
             out/arcnet-desktop/${{ matrix.app.slug }}/${{ matrix.platform }}/*.exe
             out/arcnet-desktop/${{ matrix.app.slug }}/${{ matrix.platform }}/*.yml
             out/arcnet-desktop/${{ matrix.app.slug }}/${{ matrix.platform }}/*.tar.gz
