@@ -13,7 +13,7 @@ export function ChatWidthSetting() {
   const [width, setWidth] = useAtom(chatWidthAtom)
 
   return (
-    <SettingRow label="Width" description="How wide the chat can get.">
+    <SettingRow label="Chat width" description="How wide a chat can get.">
       <ChoiceTabs
         label="Chat width"
         options={options}

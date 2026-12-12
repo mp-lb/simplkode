@@ -1,30 +1,16 @@
-import {
-  FolderGit2,
-  Keyboard,
-  MessageSquare,
-  Palette,
-  Tags,
-} from "lucide-react"
+import { FolderGit2, Settings2, Tags } from "lucide-react"
 import { OrganizerSettings } from "../organizer/OrganizerSettings"
-import { AppearanceSettings } from "./AppearanceSettings"
-import { ChatSettings } from "./ChatSettings"
-import { KeyboardSettings } from "./KeyboardSettings"
+import { GeneralSettings } from "./GeneralSettings"
 import { ReposSettings } from "./ReposSettings"
 
 /** The settings dialog's sidebar, in order. */
 export const settingsSections = [
+  { id: "repos", label: "Repos", icon: FolderGit2, Content: ReposSettings },
   {
-    id: "appearance",
-    label: "Appearance",
-    icon: Palette,
-    Content: AppearanceSettings,
-  },
-  { id: "chat", label: "Chat", icon: MessageSquare, Content: ChatSettings },
-  {
-    id: "keyboard",
-    label: "Keyboard",
-    icon: Keyboard,
-    Content: KeyboardSettings,
+    id: "general",
+    label: "General",
+    icon: Settings2,
+    Content: GeneralSettings,
   },
   {
     id: "preparation",
@@ -32,7 +18,6 @@ export const settingsSections = [
     icon: Tags,
     Content: OrganizerSettings,
   },
-  { id: "repos", label: "Repos", icon: FolderGit2, Content: ReposSettings },
 ] as const
 
 export type SettingsSectionId = (typeof settingsSections)[number]["id"]

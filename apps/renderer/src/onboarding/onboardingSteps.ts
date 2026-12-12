@@ -2,6 +2,8 @@ import { AddReposStep } from "./addRepos/AddReposStep"
 import { AddReposSummary } from "./addRepos/AddReposSummary"
 import { AgentsStep } from "./agents/AgentsStep"
 import { AgentsSummary } from "./agents/AgentsSummary"
+import { AppearanceStep } from "./appearance/AppearanceStep"
+import { AppearanceSummary } from "./appearance/AppearanceSummary"
 import type { OnboardingStep } from "./OnboardingStep"
 import { PreparationStep } from "./preparation/PreparationStep"
 import { PreparationSummary } from "./preparation/PreparationSummary"
@@ -50,10 +52,18 @@ export const onboardingSteps: ReadonlyArray<OnboardingStep> = [
     Summary: PreparationSummary,
   },
   {
+    id: "appearance",
+    title: "Make it yours",
+    description:
+      "Pick how simplkode looks. Change it any time in Settings > General.",
+    Content: AppearanceStep,
+    Summary: AppearanceSummary,
+  },
+  {
     id: "shortcuts",
     title: "Pick your keyboard shortcuts",
     description:
-      "simplkode has a lot of shortcuts, and they make you much quicker. Pro has a key for almost everything; Chill keeps to a few that are easy to remember. Press ⌘/ or Ctrl+/ any time to see them, and switch in Settings.",
+      "simplkode has a lot of shortcuts, and they make you much quicker. Pro has a key for almost everything; Chill keeps to a few that are easy to remember. Press ⌘/ or Ctrl+/ any time to see them, and switch in Settings > General.",
     Content: ShortcutsStep,
     Summary: ShortcutsSummary,
   },
