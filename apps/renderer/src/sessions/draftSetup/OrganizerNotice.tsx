@@ -18,15 +18,15 @@ export function OrganizerNotice({
         className="flex items-center gap-2 border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
       >
         <TriangleAlert className="size-4 shrink-0" />
-        Preparation context window overflowed. Fill in the label, repos and tags
-        yourself.
+        There's too much context to prepare this chat automatically. Pick a
+        label, repos and tags to start it.
       </p>
     )
 
   return (
     <p className="text-xs text-muted-foreground">
-      Automatic preparation isn't available, so fill in the label, repos and
-      tags yourself.
+      Sorry, we couldn't prepare this chat automatically. Pick a label, repos
+      and tags to start it.
     </p>
   )
 }
