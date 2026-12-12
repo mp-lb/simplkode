@@ -2,10 +2,10 @@ import type { DraftOrganization, OrganizerError } from "@mp-lb/simplkode-app"
 import type { OrganizerOutcome } from "./OrganizerOutcome"
 import type { OrganizerRequest } from "./OrganizerRequest"
 
-// The organizer runs once the message has been still this long…
-const DEBOUNCE_MS = 150
-// …or once a change has waited this long, however fast the typing.
-const MAX_WAIT_MS = 1000
+// Until the first answer, the organizer runs at most this often while typing…
+const THROTTLE_MS = 500
+// …and after it, only once the message has been still this long.
+const DEBOUNCE_MS = 800
 
 type Call = {
   readonly seq: number
@@ -14,9 +14,11 @@ type Call = {
 }
 
 /**
- * Runs the organizer as a message is written, so it's usually prepared by
- * the time the user stops: 0.15 seconds after the last change, and at
- * least once a second while they keep typing. Calls may overlap. Answers
+ * Runs the organizer as a message is written. Until it has a first answer
+ * it's eager, so the message is usually prepared by the time the user
+ * stops: it asks at once, then at most every 0.5 seconds while they keep
+ * typing. After that it's calm, so the picks don't keep shifting: it asks
+ * only once the message has been still for 0.8 seconds. Calls may overlap. Answers
  * are passed on newest call first: once one is, older calls are cancelled
  * and anything they'd say is dropped, so a slow old answer never replaces
  * a newer one. (The user's fields are protected where it's applied.)
@@ -39,18 +41,19 @@ export function createOrganizerRunner(options: {
   ) => void
   /** Whether a call is under way, as opposed to waiting out the delay. */
   readonly onCallingChange: (calling: boolean) => void
+  readonly throttleMs?: number
   readonly debounceMs?: number
-  readonly maxWaitMs?: number
 }) {
+  const throttleMs = options.throttleMs ?? THROTTLE_MS
   const debounceMs = options.debounceMs ?? DEBOUNCE_MS
-  const maxWaitMs = options.maxWaitMs ?? MAX_WAIT_MS
 
   let latest: OrganizerRequest | null = null
   let latestKey = "null"
   let answeredKey = "null"
   let timer: ReturnType<typeof setTimeout> | null = null
-  // When the oldest change not yet asked about was made.
-  let pendingSince: number | null = null
+  // Whether an answer has been passed on yet; it calms down after the first.
+  let prepared = false
+  let lastCallAt: number | null = null
   let nextSeq = 0
   const calls = new Set<Call>()
   let stopped = false
@@ -102,12 +105,12 @@ export function createOrganizerRunner(options: {
 
     calls.forEach((other) => other.seq < call.seq && cancel(other))
     if (call.key === latestKey) answeredKey = call.key
+    prepared = true
     options.onAnswer(outcome.value)
     refresh()
   }
 
   const call = () => {
-    pendingSince = null
     if (stopped || latest === null || isAsking(latestKey)) return refresh()
 
     const mine: Call = {
@@ -117,6 +120,7 @@ export function createOrganizerRunner(options: {
     }
 
     calls.add(mine)
+    lastCallAt = Date.now()
     refresh()
 
     void options
@@ -124,12 +128,7 @@ export function createOrganizerRunner(options: {
       .then((outcome) => settleAnswer(mine, outcome))
   }
 
-  const schedule = () => {
-    clearTimer()
-    const at = Date.now()
-    pendingSince ??= at
-    const wait = Math.min(debounceMs, pendingSince + maxWaitMs - at)
-
+  const callLater = (wait: number) => {
     timer = setTimeout(
       () => {
         timer = null
@@ -137,6 +136,17 @@ export function createOrganizerRunner(options: {
       },
       Math.max(0, wait)
     )
+  }
+
+  const schedule = () => {
+    if (prepared) {
+      clearTimer()
+      return callLater(debounceMs)
+    }
+
+    // Throttled: a call already waiting will ask about the latest message.
+    if (timer) return
+    callLater(lastCallAt === null ? 0 : lastCallAt + throttleMs - Date.now())
   }
 
   return {
@@ -152,7 +162,6 @@ export function createOrganizerRunner(options: {
       // With nothing to organize, there's nothing to answer.
       if (request === null) {
         clearTimer()
-        pendingSince = null
         answeredKey = key
         calls.forEach(cancel)
       } else schedule()
@@ -167,7 +176,6 @@ export function createOrganizerRunner(options: {
       // Don't wait on calls for older messages: ask about the latest now.
       calls.forEach((c) => c.key !== latestKey && cancel(c))
       if (latestKey !== answeredKey) call()
-      else pendingSince = null
       refresh()
 
       if (!isBusy()) return Promise.resolve()

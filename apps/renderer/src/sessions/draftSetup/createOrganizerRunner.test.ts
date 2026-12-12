@@ -42,8 +42,8 @@ const setup = () => {
     onAnswer: (picks) => answers.push(picks.label),
     onFailure: (reason) => failures.push(reason),
     onCallingChange: (c) => calling.push(c),
-    debounceMs: 100,
-    maxWaitMs: 1000,
+    throttleMs: 100,
+    debounceMs: 300,
   })
 
   return { runner, calls, answers, failures, calling }
@@ -55,27 +55,35 @@ beforeEach(() => vi.useFakeTimers())
 afterEach(() => vi.useRealTimers())
 
 describe("createOrganizerRunner", () => {
-  it("waits for a short pause after the last change", async () => {
-    const { runner, calls } = setup()
-    runner.update(request("f"))
-    await vi.advanceTimersByTimeAsync(60)
-    runner.update(request("fix"))
-    await vi.advanceTimersByTimeAsync(90)
-    expect(calls).toHaveLength(0)
-    await vi.advanceTimersByTimeAsync(10)
-    expect(calls.map((c) => c.text)).toEqual(["fix"])
-  })
-
-  it("calls at least once per max wait while typing without pause", async () => {
+  it("asks at once, then at most once per throttle while typing, until a first answer", async () => {
     const { runner, calls } = setup()
 
-    for (let i = 1; i <= 25; i++) {
+    for (let i = 1; i <= 6; i++) {
       runner.update(request("x".repeat(i)))
-      await vi.advanceTimersByTimeAsync(50)
+      await vi.advanceTimersByTimeAsync(40)
     }
 
-    // 1.25 seconds of typing, never pausing for the debounce.
-    expect(calls.map((c) => c.text.length)).toEqual([20])
+    // 0.24 seconds of typing, never pausing; the last change is still asked about.
+    expect(calls.map((c) => c.text.length)).toEqual([1, 3, 5])
+    await vi.advanceTimersByTimeAsync(100)
+    expect(calls.map((c) => c.text.length)).toEqual([1, 3, 5, 6])
+  })
+
+  it("waits for a long pause after the last change once it has an answer", async () => {
+    const { runner, calls } = setup()
+    runner.update(request("fix"))
+    await flush()
+    calls[0]!.resolve(answer("Fix"))
+    await flush()
+
+    for (let i = 1; i <= 10; i++) {
+      runner.update(request("fix " + "x".repeat(i)))
+      await vi.advanceTimersByTimeAsync(100)
+    }
+
+    expect(calls).toHaveLength(1)
+    await vi.advanceTimersByTimeAsync(200)
+    expect(calls.map((c) => c.text)).toEqual(["fix", "fix xxxxxxxxxx"])
   })
 
   it("lets calls overlap, passing on each newer answer", async () => {
@@ -123,7 +131,7 @@ describe("createOrganizerRunner", () => {
     expect(failures).toEqual([])
 
     runner.update(request("three"))
-    await vi.advanceTimersByTimeAsync(100)
+    await vi.advanceTimersByTimeAsync(300)
     calls[2]!.resolve(answer("third"))
     await flush()
     expect(answers).toEqual(["second", "third"])
