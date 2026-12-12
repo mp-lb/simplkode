@@ -14,13 +14,13 @@ export function RemoteControlSection() {
       <RemoteSteps />
       <FactGrid className="border-t-0">
         <Fact title="Completely optional">
-          Remote kontrol is off until you turn it on. The desktop app works
-          fully without an account.
+          Remote kontrol is off until you sign in. The desktop app works fully
+          without an account.
         </Fact>
         <Fact title="End-to-end encrypted">
-          Everything between your phone and your computer is encrypted. The
+          Everything between your phone and your computers is encrypted. The
           relay that connects them passes messages along and can&apos;t read
-          them.
+          them. Every computer tells you when a new device signs in.
         </Fact>
         <Fact title="No network setup">
           No VPN, Tailscale or port forwarding. Both ends make outgoing

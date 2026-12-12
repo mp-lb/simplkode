@@ -1,15 +1,15 @@
 const steps = [
   {
     title: "Sign in",
-    body: "Create a MAP Lab account and sign in with it in the desktop app and on your phone.",
+    body: "Create a MAP Lab account and sign in with it in the desktop app.",
   },
   {
-    title: "Turn it on",
-    body: "Switch on remote kontrol from the toolbar. It shows your phone's address and a QR code.",
+    title: "Open the page",
+    body: "Remote kontrol in the toolbar shows your phone's address and a QR code.",
   },
   {
-    title: "Pair once",
-    body: "Enter the six-digit PIN from the desktop app on each new phone. After that it just connects.",
+    title: "Sign in there too",
+    body: "With the same account, your phone reaches every computer you've signed in on. No codes, no pairing.",
   },
 ]
 

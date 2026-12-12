@@ -16,10 +16,6 @@ export const sameProof = (a: Uint8Array, b: Uint8Array) => {
   return difference === 0;
 };
 
-/** The secret a phone and computer keep after pairing, from CPace's key. */
-export const pairingSecretOf = (pakeKey: Uint8Array, sid: Uint8Array) =>
-  hkdf(sha256, pakeKey, sid, utf8ToBytes("simplkode-pairing-secret"), 32);
-
 /**
  * One connection's keys: each way's encryption key, and the key the two
  * sides prove themselves with. From a fresh X25519 exchange (`shared`) and

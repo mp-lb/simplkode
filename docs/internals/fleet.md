@@ -1,6 +1,6 @@
 # Fleet
 
-Status: **being built.** Stages 1 (the [harness](#the-fake-fleet-harness)), 2 ([command ids](sessions-interface.md#command-ids)), 3 ([relay v2](#the-relay)) and 4 (device keys, the account and the fleet in the server) are done. The phone page still speaks v1 until stage 5. Reviewed with Felix in December 2026: signing in is joining (no codes), and the server owns the account and keys.
+Status: **being built.** Stages 1 to 7 are done: the [harness](#the-fake-fleet-harness), [command ids](sessions-interface.md#command-ids), [relay v2](#the-relay), device keys with the account in the server, the phone and the window driving every computer, and new and removed devices. [What's built](#whats-built) says where each piece is, and [Known gaps](#known-gaps) what's still rough. Reviewed with Felix in December 2026: signing in is joining (no codes), and the server owns the account and keys.
 
 Several computers run simplkode, and you can sit at any of them (or a phone) and see and drive the chats on all of them. Today [remote control](remote-control.md) joins one computer to phones. The fleet makes that one case of a general model: any number of computers, any number of devices, one network per person, end-to-end encrypted through our own relay.
 
@@ -84,15 +84,11 @@ From any device, **Remove** on another device signs it out of the fleet: every c
 
 ### Moving remote control onto it
 
-Remote control is reworked in place, and keeps working at every stage:
-
-- A computer on the new version registers its keys on sign-in, and its existing paired phones keep connecting with their pairing secrets until they've updated. A phone on the new version is already signed in, so it just registers its keys and joins. No phone re-pairs or types anything.
-- The PIN, the Remote control on/off switch and `remote/pairing.json` go once no phone needs them (the same way the fallback for computers from before encryption goes).
-- The relay keeps its v1 `bridge`/`phone` roles until no old clients are left.
+Remote control was reworked in place: the phone page is a device in the fleet, and the PIN, the on/off switch, `remote/pairing.json` and the v1 bridge and phone code are gone. A desktop app from before keeps its token (the desktop moves it into the server once, `moveAccountToServer`), so nobody signs in again; a phone that's signed in joins on its next load. The relay keeps its v1 `bridge`/`phone` roles until no desktop app from before is left. Deploy the desktop app before the phone page, since the new page only speaks v2.
 
 ## The relay
 
-Built (stage 3): `/v2/connect`, beside `/v1/connect`, which keeps remote control's bridge and phones working during the migration. The code is `packages/remote-relay/src/createFleetRooms.ts` and, for devices, `packages/remote-protocol/src/fleet` (`connectDevice`).
+Built (stage 3): `/v2/connect`, beside `/v1/connect`, which old desktop apps still use. The code is `packages/remote-relay/src/createFleetRooms.ts` and, for devices, `packages/remote-protocol/src/fleet` (`connectDevice`).
 
 - **Hello:** `{ type: "hello", token, device: { id, name, serves, key } }`. `id` is the device's own (made once and kept), `serves` says it's a computer, and `key` its public keys, which the relay passes on without reading.
 - **Rooms of devices:** each account has any number of devices by id, up to `devicesPerUser` (50) connected or remembered; the one gone longest is forgotten to make room. A newer connection of the same device replaces the older (`replaced`, 4000), so two copies never take turns.
@@ -139,13 +135,27 @@ It needs no model: rows drive the app's labels (notes on a session id), which ex
 
 - `faultyLink.ts`: a proxy each device connects to instead of the relay. A row can cut its connection (it reconnects), take it offline (refused until back), delay every message, hold messages without closing (a dead socket), or fail right after the nth message of a kind passes (`failAfter`, for awkward moments).
 - `faultyRelay.ts`: the real relay behind those links, which can restart and forget everything.
-- `startComputer.ts`: a throwaway server (`startDevServer.ts`) and its bridge, which can restart in place. `startPhone.ts`: a phone with the window's own sessions and app clients over the relay, as the phone page makes them.
+- `startComputer.ts`: a throwaway server (`startDevServer.ts`) signed in to the account (`SIMPLKODE_FLEET_TEST_TOKEN`) and joined to the fleet, which can restart in place. `startPhone.ts`: a phone in the fleet with the window's own sessions and app clients for one computer, as the phone page makes them. A row can add more computers (`addComputer`).
 - `fleetScenarios.ts` and `scenarios/`: the table. Each row is a `FleetScenario` (name, description, `run`). A row without `run` is planned: it names the stage that must make it pass, so the table is also the target. `recoversAfter` is the common shape: work, fault, work again.
 
-Today's remote control is the baseline: pairing, a wrong PIN, another account, either side's connection cut, slow links, a dead socket, a drop just after a call leaves, the computer offline, the relay restarting and the server restarting all pass. What it showed:
+Remote control was the baseline, and every row passes on the fleet: signing in and driving, another account, either side's connection cut, slow links, a dead socket, a drop just after a call leaves, the computer offline, the relay and the server restarting, retried starts and replies, more computers joining, the relay forgetting devices, a phone and a window driving two computers, and new and removed devices. What it showed:
 
 - A call made while the link is coming back can fail once, because each client reconnects its own socket on its own schedule. Rows give such calls 15 seconds; the planned `firstCallAfterReconnect` (stage 5) makes calls wait for the computer instead, as rule 3 asks.
 - A call in flight when a link drops ends (done or failed) rather than hanging, and one that says done really landed.
+
+## What's built
+
+- **Protocol** (`packages/remote-protocol/src/fleet`): `joinFleet` (one relay connection that drives, serves or both), `driveComputers` (one `computerLink` per computer: the explicit states and the only retries), `drivingSecurity` and `servingSecurity` (the handshake with `pairSecretOf`), `computerWebSocket` (a client socket to one computer that waits for it to be online).
+- **A computer's side** (`packages/remote-bridge`): `serveDevices`, which serves `/sessions` and `/app` to each allowed device through `simplkodeAdapter`, and can refuse one.
+- **The server** (`apps/server/src/fleet`): the account, the device's keys and the fleet memory (see [On a computer](remote-control.md#on-a-computer)); the app's `fleet` stream and calls; `/fleet/<computer>/<path>`, which the window opens to reach another computer through this one.
+- **The window and phone** (`apps/renderer/src/fleet`): `fleetConnection` gives the usual sessions and app clients, routing each call to its chat's computer (new chats to the picker's) and merging the chat lists and labels; `followFleetChats` caches other computers' chats so an offline computer's still show, with when it was last seen. `connectWindow` and `connectPhone` set it up for each. The sidebar marks each chat's computer, and the composer has the computer picker.
+
+## Known gaps
+
+- **A new chat's repos and drafts come from the home computer** (this one in the window, the first one reached on the phone), not the one picked. Paths are often the same across machines, so it mostly works; the picker should re-check them, as [The UI](#the-ui) says.
+- **Pinned tags and drafts on the phone** follow whichever computer was home first, until settings sync.
+- **Commands in flight** aren't shown as waiting yet (`replyWhileOffline`), and a call made as a link comes back can still fail once (`firstCallAfterReconnect`).
+- **The window remembers computers** (for their cached chats) in its local storage; the server only knows the ones the relay lists.
 
 ## Stages
 

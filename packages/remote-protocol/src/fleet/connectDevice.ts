@@ -151,5 +151,3 @@ export const connectDevice = (input: {
     },
   };
 };
-
-export type DeviceLink = ReturnType<typeof connectDevice>;
