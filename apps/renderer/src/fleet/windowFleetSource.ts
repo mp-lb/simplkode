@@ -45,6 +45,7 @@ export function windowFleetSource(
       local: true,
       state: { status: "online" },
       lastSeen: Date.now(),
+      version: null,
     }
 
     return [

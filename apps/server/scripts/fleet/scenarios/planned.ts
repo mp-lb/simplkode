@@ -31,12 +31,6 @@ export const planned: ReadonlyArray<FleetScenario> = [
       "The account's token is refused while a chat streams: computers go offline, nothing is removed",
   },
   {
-    name: "olderComputer",
-    stage: 8,
-    description:
-      "A computer on an older API version: usable for what both support, needs update for the rest",
-  },
-  {
     name: "headlessComputer",
     stage: 9,
     description: "A computer started with simplkode up joins and takes chats",

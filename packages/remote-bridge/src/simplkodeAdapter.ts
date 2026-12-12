@@ -1,5 +1,7 @@
 import {
   API_VERSION,
+  CAPABILITIES,
+  MIN_API_VERSION,
   SERVER_DESCRIPTOR_PATH,
   type ServerDescriptor,
   sessionsSocketUrl,
@@ -36,6 +38,8 @@ export const simplkodeAdapter = (server: {
     if (path === SERVER_DESCRIPTOR_PATH) {
       const descriptor: ServerDescriptor = {
         apiVersion: API_VERSION,
+        minApiVersion: MIN_API_VERSION,
+        capabilities: CAPABILITIES,
         appVersion: server.appVersion,
       };
 

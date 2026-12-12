@@ -11,6 +11,7 @@ const member = (id: string, local = false): FleetMember => ({
   local,
   state: { status: "online" },
   lastSeen: 0,
+  version: null,
 })
 
 // A computer whose calls are recorded, with one chat of its own.

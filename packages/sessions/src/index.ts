@@ -62,7 +62,9 @@ export {
   type ApiCompatibility,
   apiCompatibility,
 } from "./version/apiCompatibility.ts";
+export { CAPABILITIES } from "./version/CAPABILITIES.ts";
 export { descriptorCheck } from "./version/descriptorCheck.ts";
+export { MIN_API_VERSION } from "./version/MIN_API_VERSION.ts";
 export {
   SERVER_DESCRIPTOR_PATH,
   ServerDescriptor,

@@ -1,4 +1,4 @@
-import type { FleetComputerState } from "@mp-lb/simplkode-app"
+import type { FleetComputer, FleetComputerState } from "@mp-lb/simplkode-app"
 import type { SessionsConnection } from "../server/SessionsConnection"
 
 /** A computer this device shows chats from. */
@@ -10,6 +10,8 @@ export type FleetMember = {
   readonly state: FleetComputerState
   /** When it was last connected (ms since the epoch); now, while it is. */
   readonly lastSeen: number
+  /** What it ran when last online; null until then (and for this one). */
+  readonly version: FleetComputer["version"]
 }
 
 /**

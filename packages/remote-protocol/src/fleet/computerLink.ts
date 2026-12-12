@@ -2,7 +2,7 @@ import type { Envelope } from "../Envelope.ts";
 import { openStreams } from "../openStreams.ts";
 import { parseEnvelope } from "../parseEnvelope.ts";
 import type { SecureMessage } from "../secure/SecureMessage.ts";
-import type { ComputerState } from "./ComputerState.ts";
+import type { ComputerState, ComputerVersion } from "./ComputerState.ts";
 import { drivingSecurity } from "./drivingSecurity.ts";
 import type { VersionCheck } from "./VersionCheck.ts";
 
@@ -34,6 +34,7 @@ export const computerLink = (input: {
 }) => {
   let state: ComputerState = { status: "offline" };
   let present = false;
+  let version: ComputerVersion | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let retryMs = 1_000;
 
@@ -89,21 +90,18 @@ export const computerLink = (input: {
       onClose: () => {
         if (state.status !== "connecting" || !present) return;
         const verdict = input.checkVersion(answer);
-        setState(
-          verdict === "ok"
-            ? { status: "online" }
-            : {
-                status: "needsUpdate",
-                update:
-                  verdict === "updateComputer" ? "computer" : "thisDevice",
-              },
-        );
+        if (verdict.status === "ok") {
+          version = verdict.version;
+          setState({ status: "online" });
+        } else setState(verdict);
       },
     });
   };
 
   return {
     state: () => state,
+    /** What the computer ran when last online; null until then. */
+    version: () => version,
     /** Whether the relay lists the computer as connected. */
     setPresent: (next: boolean) => {
       if (next === present) return;

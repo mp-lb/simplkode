@@ -225,12 +225,13 @@ Providers plug in beneath the engine through one contract, defined in `packages/
 
 ## Versions
 
-A phone may be older or newer than the computer it reaches, unlike the window, which always matches its server. So the interface has a version, `API_VERSION` (in `src/version`), covering the sessions interface and the app's calls (`@mp-lb/simplkode-app`). A remote client reads the server's `ServerDescriptor` first (its `apiVersion` and simplkode release) and talks only if the versions match exactly; `apiCompatibility` says which side to update otherwise. It's how T3 Code's mobile app does it (`ORCHESTRATION_PROTOCOL_VERSION`).
+A phone or another computer may be older or newer than the computer it reaches, unlike the window, which always matches its server. So the interface has a range of versions, `MIN_API_VERSION` to `API_VERSION` (in `src/version`), covering the sessions interface and the app's calls (`@mp-lb/simplkode-app`). A remote client reads the server's `ServerDescriptor` first (its range, its `capabilities` and its simplkode release) and talks when the two ranges overlap; `apiCompatibility` says which side to update otherwise, and `descriptorCheck` is what the fleet uses. It's how T3 Code's mobile app does it (`ORCHESTRATION_PROTOCOL_VERSION`), with ranges added.
 
 Keep changes readable by both sides, and bump `API_VERSION` only when they can't be:
 
 - **No bump:** a new call, or a new optional field. Unknown fields are ignored when decoding, so older clients skip them; clients treat a missing one as the older behaviour.
-- **Bump:** removing or renaming a call or field, changing what one means, making an optional field required, or adding a value to a union or literal that older clients decode (they fail on values they don't know).
+- **Bump:** removing or renaming a call or field, changing what one means, making an optional field required, or adding a value to a union or literal that older clients decode (they fail on values they don't know). Where you can, keep serving the older shape beside the new one, so `MIN_API_VERSION` stays put and older devices keep working; raise it once they're gone.
+- **A capability:** a feature older servers lack, which a client should offer only where it's there. Add its name to `CAPABILITIES`; a client checks the computer's `version.capabilities` before offering it.
 
 ## Known limits
 

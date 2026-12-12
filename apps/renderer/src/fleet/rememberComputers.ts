@@ -81,6 +81,7 @@ export function rememberComputers(source: FleetSource): FleetSource {
               ...one,
               local: false,
               state: { status: "offline" },
+              version: null,
             })
           ),
       ]

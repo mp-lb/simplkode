@@ -15,7 +15,7 @@ Status: deployed on ArcNet, with the relay at `wss://relay.simplkode.com` (Cloud
 - **Our own relay, not a tunnel.** T3 Code reaches computers through Cloudflare Tunnel, where Cloudflare can read the traffic. We run our own relay and encrypt end to end, so privacy is something we can sell.
 - **The relay knows nothing about simplkode.** It matches a computer and its phones by account and passes messages along, reading only their kind. The protocol, versions and encryption live at the two ends. (It's also the one hosted server, so it answers new chats' [preparation](#preparation) calls too, which have nothing to do with remote control.)
 - **MAP Lab accounts, not QR codes or PINs.** You sign in once on each device with the account Forum already uses (its Clerk instance, branded MAP Lab). Signing in is joining: the account is trusted, and new devices are announced on every computer and can be removed (see [Keys and trust](fleet.md#keys-and-trust)).
-- **Versions must match exactly, for now.** The phone and each computer compare an API version (see [sessions interface](./sessions-interface.md#versions)) and the page says which side to update, as T3 Code does. Ranges come with the fleet's [versions](fleet.md#versions) stage.
+- **Versions are ranges.** The phone and each computer compare their API version ranges (see [sessions interface](./sessions-interface.md#versions)) and the page says which side to update when they don't overlap, as T3 Code does.
 - **One relay instance.** Rooms live in the relay's memory, so Cloud Run runs at most one instance.
 
 ## To revisit

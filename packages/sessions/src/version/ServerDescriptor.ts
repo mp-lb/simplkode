@@ -7,6 +7,10 @@ export const SERVER_DESCRIPTOR_PATH = "/descriptor";
 export const ServerDescriptor = Schema.Struct({
   /** The server's `API_VERSION`. */
   apiVersion: Schema.Int,
+  /** The server's `MIN_API_VERSION`; missing means `apiVersion`. */
+  minApiVersion: Schema.optional(Schema.Int),
+  /** The server's `CAPABILITIES`; missing means none. */
+  capabilities: Schema.optional(Schema.Array(Schema.String)),
   /** The simplkode release it's part of, such as "0.1.3". */
   appVersion: Schema.String,
 });

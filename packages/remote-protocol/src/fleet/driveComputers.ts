@@ -116,6 +116,7 @@ export const driveComputers = (input: {
         name: device.name,
         lastSeen: device.online ? Date.now() : device.lastSeen,
         state: link.state(),
+        version: link.version(),
       })),
     /** Opens a stream to `path` on computer `id`; null if it isn't known. */
     open: (

@@ -14,6 +14,14 @@ export type ComputerState =
     }
   | { readonly status: "notAllowed" };
 
+/** What a computer runs, from its descriptor. */
+export interface ComputerVersion {
+  /** The simplkode release, such as "0.4.2". */
+  readonly appVersion: string;
+  /** Features it added without an API bump (see `CAPABILITIES`). */
+  readonly capabilities: ReadonlyArray<string>;
+}
+
 /** A computer in the fleet, as a device that drives it sees it. */
 export interface FleetComputer {
   readonly id: string;
@@ -21,4 +29,6 @@ export interface FleetComputer {
   /** When it was last connected (ms since the epoch); now, while it is. */
   readonly lastSeen: number;
   readonly state: ComputerState;
+  /** What it ran when last online; null until then. */
+  readonly version: ComputerVersion | null;
 }

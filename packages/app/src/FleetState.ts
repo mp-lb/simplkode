@@ -13,6 +13,12 @@ export const FleetComputerState = Schema.Union([
 ]);
 export type FleetComputerState = typeof FleetComputerState.Type;
 
+/** What a computer runs (see `ComputerVersion`). */
+export const FleetComputerVersion = Schema.Struct({
+  appVersion: Schema.String,
+  capabilities: Schema.Array(Schema.String),
+});
+
 /** Another computer on the account, and how this one reaches it. */
 export const FleetComputer = Schema.Struct({
   id: Schema.String,
@@ -20,6 +26,8 @@ export const FleetComputer = Schema.Struct({
   /** When it was last connected (ms since the epoch); now, while it is. */
   lastSeen: Schema.Number,
   state: FleetComputerState,
+  /** What it ran when last online; null until then. */
+  version: Schema.NullOr(FleetComputerVersion),
 });
 export type FleetComputer = typeof FleetComputer.Type;
 

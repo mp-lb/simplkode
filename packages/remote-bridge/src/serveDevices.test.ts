@@ -73,7 +73,10 @@ const member = (
         keys,
         send,
         descriptorPath: DESCRIPTOR,
-        checkVersion: () => "ok",
+        checkVersion: () => ({
+          status: "ok",
+          version: { appVersion: "test", capabilities: [] },
+        }),
       }),
     serve: options.serve
       ? (send: FleetSend) =>

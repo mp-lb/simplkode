@@ -7,7 +7,9 @@ export function computerStateText(computer: FleetComputer, now: number) {
 
   switch (state.status) {
     case "online":
-      return "Online"
+      return computer.version
+        ? `Online, simplkode ${computer.version.appVersion}`
+        : "Online"
     case "connecting":
       return "Connecting…"
     case "offline":

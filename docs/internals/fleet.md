@@ -1,6 +1,6 @@
 # Fleet
 
-Status: **being built.** Stages 1 to 7 are done: the [harness](#the-fake-fleet-harness), [command ids](sessions-interface.md#command-ids), [relay v2](#the-relay), device keys with the account in the server, the phone and the window driving every computer, and new and removed devices. [What's built](#whats-built) says where each piece is, and [Known gaps](#known-gaps) what's still rough. Reviewed with Felix in December 2026: signing in is joining (no codes), and the server owns the account and keys.
+Status: **being built.** Stages 1 to 8 are done: the [harness](#the-fake-fleet-harness), [command ids](sessions-interface.md#command-ids), [relay v2](#the-relay), device keys with the account in the server, the phone and the window driving every computer, new and removed devices, and version ranges. [What's built](#whats-built) says where each piece is, and [Known gaps](#known-gaps) what's still rough. Reviewed with Felix in December 2026: signing in is joining (no codes), and the server owns the account and keys.
 
 Several computers run simplkode, and you can sit at any of them (or a phone) and see and drive the chats on all of them. Today [remote control](remote-control.md) joins one computer to phones. The fleet makes that one case of a general model: any number of computers, any number of devices, one network per person, end-to-end encrypted through our own relay.
 
@@ -116,7 +116,9 @@ Not designed yet; noted so the fleet doesn't block it. Chats never sync (rule 1)
 
 ## Versions
 
-The descriptor grows into what a computer supports: `{ computerId, name, apiVersion, minApiVersion, capabilities, appVersion, alwaysOn }`. A device talks to a computer when their API ranges overlap, and uses a feature only when the computer lists its capability; otherwise it says which side to update. Once ranges are in, `API_VERSION` bumps become rarer: an incompatible change keeps the older shape served alongside for a while, then raises `minApiVersion`. `alwaysOn` (from T3) is the computer's own measure of its uptime, so the UI doesn't treat a laptop being away as a failure.
+Built (stage 8): the descriptor says what a computer supports, `{ apiVersion, minApiVersion, capabilities, appVersion }`. A device talks to a computer when their API ranges overlap (`apiCompatibility`), and uses a feature only when the computer lists its capability; otherwise the computer is `needsUpdate`, saying which side. Each computer's last known version (`appVersion` and `capabilities`) travels with it to the UI, which shows the release beside an online computer. With ranges, `API_VERSION` bumps become rarer: an incompatible change keeps the older shape served alongside for a while, then raises `MIN_API_VERSION` (see [Versions](sessions-interface.md#versions)).
+
+Left for later: `alwaysOn` (from T3), the computer's own measure of its uptime, so the UI doesn't treat a laptop being away as a failure. The descriptor doesn't repeat the computer's id and name, which the device list already carries.
 
 ## Headless computers
 
@@ -138,7 +140,7 @@ It needs no model: rows drive the app's labels (notes on a session id), which ex
 - `startComputer.ts`: a throwaway server (`startDevServer.ts`) signed in to the account (`SIMPLKODE_FLEET_TEST_TOKEN`) and joined to the fleet, which can restart in place. `startPhone.ts`: a phone in the fleet with the window's own sessions and app clients for one computer, as the phone page makes them. A row can add more computers (`addComputer`).
 - `fleetScenarios.ts` and `scenarios/`: the table. Each row is a `FleetScenario` (name, description, `run`). A row without `run` is planned: it names the stage that must make it pass, so the table is also the target. `recoversAfter` is the common shape: work, fault, work again.
 
-Remote control was the baseline, and every row passes on the fleet: signing in and driving, another account, either side's connection cut, slow links, a dead socket, a drop just after a call leaves, the computer offline, the relay and the server restarting, retried starts and replies, more computers joining, the relay forgetting devices, a phone and a window driving two computers, and new and removed devices. What it showed:
+Remote control was the baseline, and every row passes on the fleet: signing in and driving, another account, either side's connection cut, slow links, a dead socket, a drop just after a call leaves, the computer offline, the relay and the server restarting, retried starts and replies, more computers joining, the relay forgetting devices, a phone and a window driving two computers, new and removed devices, and computers on other versions. What it showed:
 
 - A call made while the link is coming back can fail once, because each client reconnects its own socket on its own schedule. Rows give such calls 15 seconds; the planned `firstCallAfterReconnect` (stage 5) makes calls wait for the computer instead, as rule 3 asks.
 - A call in flight when a link drops ends (done or failed) rather than hanging, and one that says done really landed.
