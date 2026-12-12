@@ -27,5 +27,25 @@ export {
 } from "./fleet/connectDevice.ts";
 export type { Device, ListedDevice } from "./fleet/Device.ts";
 export { FLEET_CONNECT_PATH, type FleetControl } from "./fleet/FleetControl.ts";
-export { type FleetMessage, parseFleetMessage } from "./fleet/FleetMessage.ts";
+export {
+  type FleetDirection,
+  type FleetMessage,
+  parseFleetMessage,
+} from "./fleet/FleetMessage.ts";
 export { parseDevice } from "./fleet/parseDevice.ts";
+export type { ComputerState, FleetComputer } from "./fleet/ComputerState.ts";
+export {
+  type DrivenComputers,
+  driveComputers,
+} from "./fleet/driveComputers.ts";
+export type { FleetPart, FleetSend } from "./fleet/FleetPart.ts";
+export { type JoinedFleet, joinFleet } from "./fleet/joinFleet.ts";
+export {
+  type DeviceKeys,
+  newDeviceKeys,
+  validDeviceKeys,
+} from "./fleet/deviceKeys.ts";
+export { pairSecretOf } from "./fleet/pairSecretOf.ts";
+export { servingSecurity } from "./fleet/servingSecurity.ts";
+export type { VersionCheck } from "./fleet/VersionCheck.ts";
+export type { RemoteStream } from "./openStreams.ts";

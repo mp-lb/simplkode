@@ -2,7 +2,7 @@ import { relayCloseCodes } from "../relayCloseCodes.ts";
 import type { SecureMessage } from "../secure/SecureMessage.ts";
 import type { Device, ListedDevice } from "./Device.ts";
 import { FLEET_CONNECT_PATH, type FleetControl } from "./FleetControl.ts";
-import { parseFleetMessage } from "./FleetMessage.ts";
+import { type FleetDirection, parseFleetMessage } from "./FleetMessage.ts";
 import { parseListedDevices } from "./parseListedDevices.ts";
 
 /**
@@ -33,7 +33,11 @@ export const connectDevice = (input: {
   readonly relayUrl: string;
   readonly token: () => Promise<string>;
   readonly device: Device;
-  readonly onMessage: (from: string, message: SecureMessage) => void;
+  readonly onMessage: (
+    from: string,
+    message: SecureMessage,
+    dir: FleetDirection,
+  ) => void;
   readonly onDevices?: (devices: ReadonlyArray<ListedDevice>) => void;
   readonly onStatus?: (status: DeviceLinkStatus) => void;
   readonly maxRetryMs?: number;
@@ -81,8 +85,8 @@ export const connectDevice = (input: {
 
     const message = parseFleetMessage(value);
     if (message) {
-      const { peer, ...rest } = message;
-      input.onMessage(peer, rest as SecureMessage);
+      const { peer, dir, ...rest } = message;
+      input.onMessage(peer, rest as SecureMessage, dir);
     }
   };
 
@@ -127,10 +131,10 @@ export const connectDevice = (input: {
 
   return {
     /** Sends a message to device `to`; dropped unless connected. */
-    send: (to: string, message: SecureMessage) => {
+    send: (to: string, message: SecureMessage, dir: FleetDirection) => {
       if (status !== "connected" || socket?.readyState !== WebSocket.OPEN)
         return;
-      socket.send(JSON.stringify({ ...message, peer: to }));
+      socket.send(JSON.stringify({ ...message, peer: to, dir }));
     },
     status: () => status,
     /** The account's devices, as the relay last listed them. */

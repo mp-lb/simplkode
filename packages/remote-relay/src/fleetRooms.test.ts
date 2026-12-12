@@ -1,5 +1,6 @@
 import {
   connectDevice,
+  type FleetDirection,
   type ListedDevice,
   type SecureMessage,
 } from "@mp-lb/simplkode-remote-protocol";
@@ -34,7 +35,11 @@ const device = (
   id: string,
   options: { readonly account?: string; readonly serves?: boolean } = {},
 ) => {
-  const received: Array<{ from: string; message: SecureMessage }> = [];
+  const received: Array<{
+    from: string;
+    message: SecureMessage;
+    dir: FleetDirection;
+  }> = [];
   let devices: ReadonlyArray<ListedDevice> = [];
   const link = connectDevice({
     relayUrl,
@@ -45,7 +50,7 @@ const device = (
       serves: options.serves ?? true,
       key: `key-${id}`,
     },
-    onMessage: (from, message) => received.push({ from, message }),
+    onMessage: (from, message, dir) => received.push({ from, message, dir }),
     onDevices: (next) => (devices = next),
   });
   cleanups.push(() => link.close());
@@ -80,11 +85,12 @@ describe("the fleet's rooms (v2)", () => {
     const desktop = device(url, "desktop");
     const phone = device(url, "phone", { serves: false });
     await until(() => online(phone.devices()).length === 3);
-    phone.link.send("desktop", { t: "sealed", box: "hello" });
+    phone.link.send("desktop", { t: "sealed", box: "hello" }, "toComputer");
     await until(() => desktop.received.length === 1);
     expect(desktop.received[0]).toEqual({
       from: "phone",
       message: { t: "sealed", box: "hello" },
+      dir: "toComputer",
     });
     expect(laptop.received).toEqual([]);
   });
@@ -116,7 +122,7 @@ describe("the fleet's rooms (v2)", () => {
     const theirs = device(url, "phone", { account: "bob", serves: false });
     await until(() => theirs.link.status() === "connected");
     await until(() => mine.link.status() === "connected");
-    theirs.link.send("laptop", { t: "sealed", box: "hi" });
+    theirs.link.send("laptop", { t: "sealed", box: "hi" }, "toComputer");
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(mine.received).toEqual([]);
     expect(online(theirs.devices())).toEqual(["phone"]);
