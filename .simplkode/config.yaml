@@ -9,5 +9,4 @@ tags:
 - experiment
 - fssstack
 - arcnet
-- featured
 setupCommand: zap task worktree-setup
