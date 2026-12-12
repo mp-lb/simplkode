@@ -19,6 +19,7 @@ import { retriedStartMakesOneChat } from "./scenarios/retriedStartMakesOneChat.t
 import { secondComputerJoins } from "./scenarios/secondComputerJoins.ts";
 import { serverRestart } from "./scenarios/serverRestart.ts";
 import { signsInAndDrives } from "./scenarios/signsInAndDrives.ts";
+import { settingsFollowYou } from "./scenarios/settingsFollowYou.ts";
 import { slowLinks } from "./scenarios/slowLinks.ts";
 import { windowDrivesOtherComputer } from "./scenarios/windowDrivesOtherComputer.ts";
 
@@ -44,5 +45,6 @@ export const fleetScenarios: ReadonlyArray<FleetScenario> = [
   removedDeviceRefused,
   olderComputer,
   headlessComputer,
+  settingsFollowYou,
   ...planned,
 ];

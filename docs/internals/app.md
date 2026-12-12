@@ -59,7 +59,7 @@ A chat's repos count as its tags: the tag filter matches a chat by its repos' sl
 
 ### Pinned tags
 
-The user can pin up to nine tags (`MAX_PINNED_TAGS`, matching the nine number keys) to the front of the sidebar's tag filter. They're one list for the whole app, in the user's order (`PinnedTags` in `packages/app`, one row of `app_pinned_tags`, `makePinnedTags.ts`), not a label on any session. Unlike other tags, a pinned tag stays in the filter while no chat has it, with no count.
+The user can pin up to nine tags (`MAX_PINNED_TAGS`, matching the nine number keys) to the front of the sidebar's tag filter. They're one list for the whole app, in the user's order (`PinnedTags` in `packages/app`, one row of `app_pinned_tags`, `makePinnedTags.ts`), not a label on any session, and signed in they follow you to your other computers ([settings sync](fleet.md#settings-sync)). Unlike other tags, a pinned tag stays in the filter while no chat has it, with no count.
 
 - A tag's right-click menu or the tag switcher popover pins or unpins it (`tags/TagContextMenu.tsx`, `sidebar/TagOverflowMenu.tsx`); a new pin goes last, and with nine pinned, Pin is disabled until one is unpinned.
 - In the filter, pinned tags come first, each marked with a pin, then repos, then the rest, each by use (`sidebar/rankTags.ts`). So they take the number keys (`mod+1` to `mod+9`) first. When the sidebar is narrow, trailing pinned tags can overflow into the switcher menu—still at the top of the list, where they can be unpinned or dragged to reorder.

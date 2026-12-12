@@ -32,6 +32,7 @@ import { ResolvedRepo } from "./ResolvedRepo.ts";
 import { PinnedTags } from "./PinnedTags.ts";
 import { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
 import { SessionRepo } from "./SessionRepo.ts";
+import { SyncedSettings } from "./SyncedSettings.ts";
 import { SetupEvent } from "./SetupEvent.ts";
 import { Worktree } from "./Worktree.ts";
 import { WorktreeError } from "./WorktreeError.ts";
@@ -187,6 +188,14 @@ export const AppRpcs = RpcGroup.make(
     },
   }),
   /** The pinned tags, in order, re-sent whenever they change. */
+  /**
+   * Another computer's synced settings (pinned tags, the organizer's
+   * instructions), passed on when one changes there or this computer comes
+   * online; this one keeps each that changed more recently than its own.
+   */
+  Rpc.make("mergeSyncedSettings", {
+    payload: { settings: SyncedSettings },
+  }),
   Rpc.make("pinnedTags", {
     success: PinnedTags,
     stream: true,

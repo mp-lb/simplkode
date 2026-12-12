@@ -28,6 +28,7 @@ import {
 import { openUrl } from "@mp-lb/simplkode-system";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
+import * as Schedule from "effect/Schedule";
 import * as Scope from "effect/Scope";
 import * as SubscriptionRef from "effect/SubscriptionRef";
 import { hostname } from "node:os";
@@ -43,6 +44,9 @@ import {
   type RemovedDevice,
 } from "./fleetMemory.ts";
 import { type SignInFlow, signInFlow } from "./signInFlow.ts";
+
+/** A call to another computer's app, made over the fleet. */
+type PeerCall = (client: AppClient) => Effect.Effect<unknown, unknown>;
 
 /** The subject of the session the fleet's devices reach this server with. */
 const FLEET_SUBJECT = "fleet";
@@ -165,52 +169,74 @@ export const makeFleet = (input: {
     // Computers it was online with, to pass the removed list to each that
     // comes online.
     const online = new Set<string>();
+    // Calls made to each computer as it comes online.
+    const onOnline: Array<PeerCall> = [];
     const changed = () => {
       remember();
       for (const computer of joined?.drive?.computers() ?? []) {
         const now = computer.state.status === "online";
         if (now && !online.has(computer.id)) {
           online.add(computer.id);
-          passRemoved(computer.id);
-        } else if (!now) online.delete(computer.id);
+          for (const call of onOnline) reach(computer.id, call);
+        } else if (!now && online.delete(computer.id)) closePeer(computer.id);
       }
       Effect.runSync(SubscriptionRef.set(state, snapshot()));
     };
 
-    // The other computers' app calls, over the fleet, while signed in.
-    let peersScope = Effect.runSync(Scope.make());
-    const peers = new Map<string, AppClient>();
+    // The other computers' app calls, over the fleet, while each is online:
+    // a computer that comes back gets a fresh client.
+    const peers = new Map<
+      string,
+      { readonly client: AppClient; readonly scope: Scope.Closeable }
+    >();
     const peer = (id: string) => {
       const drive = joined?.drive;
       if (!drive) return null;
-      let client = peers.get(id);
-      if (!client) {
-        client = Effect.runSync(
-          makeAppClient(Effect.succeed("remote:/app"), {
-            webSocket: computerWebSocket(drive, id),
-          }).pipe(Scope.provide(peersScope)),
-        );
-        peers.set(id, client);
-      }
+      const known = peers.get(id);
+      if (known) return known.client;
+      const scope = Effect.runSync(Scope.make());
+      const client = Effect.runSync(
+        makeAppClient(Effect.succeed("remote:/app"), {
+          webSocket: computerWebSocket(drive, id),
+        }).pipe(Scope.provide(scope)),
+      );
+      peers.set(id, { client, scope });
       return client;
     };
+    const closePeer = (id: string) => {
+      const known = peers.get(id);
+      if (!known) return;
+      peers.delete(id);
+      void Effect.runFork(Scope.close(known.scope, Exit.void));
+    };
     const closePeers = () => {
-      peers.clear();
-      void Effect.runFork(Scope.close(peersScope, Exit.void));
-      peersScope = Effect.runSync(Scope.make());
+      for (const id of [...peers.keys()]) closePeer(id);
     };
 
-    // Passes the removed list on, so a removal reaches every computer.
-    const passRemoved = (id: string) => {
-      if (memory.removed.length === 0) return;
+    // Makes a call to another computer's app, in the background, trying a
+    // failed one again; it's made again when that computer next comes online.
+    const reach = (id: string, call: PeerCall) => {
       const client = peer(id);
       if (!client) return;
       void run(
-        client
-          .forgetDevices({ devices: memory.removed })
-          .pipe(Effect.timeout("30 seconds"), Effect.ignore),
+        call(client).pipe(
+          Effect.timeout("30 seconds"),
+          // Safe to repeat: they pass on state the other computer merges.
+          Effect.retry({ times: 2, schedule: Schedule.spaced("2 seconds") }),
+          Effect.catchCause((cause) =>
+            Effect.logWarning(`A call to computer ${id} failed`, cause),
+          ),
+        ),
       );
     };
+
+    // Passes the removed list on, so a removal reaches every computer.
+    const passRemoved: PeerCall = (client) =>
+      memory.removed.length === 0
+        ? Effect.void
+        : client.forgetDevices({ devices: memory.removed });
+
+    onOnline.push(passRemoved);
 
     // Refuses these devices from now on: ends their connections here, and
     // stops reaching them.
@@ -367,6 +393,15 @@ export const makeFleet = (input: {
     return {
       changes: SubscriptionRef.changes(state),
       signIn,
+      whenOnline: (call: PeerCall) =>
+        Effect.sync(() => {
+          onOnline.push(call);
+          for (const id of online) reach(id, call);
+        }),
+      reachAll: (call: PeerCall) =>
+        Effect.sync(() => {
+          for (const id of online) reach(id, call);
+        }),
       finishSignIn: (address: string) =>
         Effect.sync(() => signingIn?.finish(address) ?? false),
       signOut,
@@ -384,7 +419,7 @@ export const makeFleet = (input: {
             joined?.devices().find((one) => one.id === id) ??
             memory.seen.find((one) => one.id === id);
           if (!device || !forget([{ id, key: device.key }])) return;
-          for (const computer of online) passRemoved(computer);
+          for (const computer of online) reach(computer, passRemoved);
         }),
       acknowledgeNewDevices: Effect.sync(() => {
         if (memory.seen.every((seen) => seen.acknowledged)) return;

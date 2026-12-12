@@ -1,4 +1,4 @@
-import type { FleetState } from "@mp-lb/simplkode-app";
+import type { AppClient, FleetState } from "@mp-lb/simplkode-app";
 import type { RemoteStream } from "@mp-lb/simplkode-remote-protocol";
 import * as Context from "effect/Context";
 import type * as Effect from "effect/Effect";
@@ -18,6 +18,17 @@ export class Fleet extends Context.Service<
     /** Finishes a sign-in with the address its page came back to. */
     readonly finishSignIn: (address: string) => Effect.Effect<boolean>;
     readonly signOut: Effect.Effect<void>;
+    /**
+     * Makes `call` to each other computer's app as it comes online (and to
+     * those online now), in the background.
+     */
+    readonly whenOnline: (
+      call: (app: AppClient) => Effect.Effect<unknown, unknown>,
+    ) => Effect.Effect<void>;
+    /** Makes `call` to every other computer online now, in the background. */
+    readonly reachAll: (
+      call: (app: AppClient) => Effect.Effect<unknown, unknown>,
+    ) => Effect.Effect<void>;
     readonly retry: (id: string) => Effect.Effect<void>;
     /** Removes a device from the fleet, on every computer. */
     readonly removeDevice: (id: string) => Effect.Effect<void>;

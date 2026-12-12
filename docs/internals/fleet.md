@@ -1,6 +1,6 @@
 # Fleet
 
-Status: **being built.** Stages 1 to 9 are done: the [harness](#the-fake-fleet-harness), [command ids](sessions-interface.md#command-ids), [relay v2](#the-relay), device keys with the account in the server, the phone and the window driving every computer, new and removed devices, version ranges, and `simplkode up`. [What's built](#whats-built) says where each piece is, and [Known gaps](#known-gaps) what's still rough. Reviewed with Felix in December 2026: signing in is joining (no codes), and the server owns the account and keys.
+Status: **built.** All ten stages are done: the [harness](#the-fake-fleet-harness), [command ids](sessions-interface.md#command-ids), [relay v2](#the-relay), device keys with the account in the server, the phone and the window driving every computer, new and removed devices, version ranges, `simplkode up` and settings sync. [What's built](#whats-built) says where each piece is, and [Known gaps](#known-gaps) what's still rough. Reviewed with Felix in December 2026: signing in is joining (no codes), and the server owns the account and keys.
 
 Several computers run simplkode, and you can sit at any of them (or a phone) and see and drive the chats on all of them. Today [remote control](remote-control.md) joins one computer to phones. The fleet makes that one case of a general model: any number of computers, any number of devices, one network per person, end-to-end encrypted through our own relay.
 
@@ -39,7 +39,7 @@ simplkode works fully without an account: one computer, its own chats, nothing l
 
 - **Fleet:** this device joins every other device on the account. Its chats appear on them, theirs appear here.
 - **Remote control:** a phone is just a device that signs in. No PIN, no turning it on.
-- **Settings sync (later):** your own settings follow you across devices. Not designed yet, but nothing here should get in its way; see [Settings sync](#settings-sync-later).
+- **Settings sync:** your own settings follow you across computers; see [Settings sync](#settings-sync).
 
 Signing out turns all of it off on that device. A computer can still be told not to serve others (for a work machine you only drive from), but that's a setting on top, not a second sign-in.
 
@@ -108,11 +108,16 @@ Built (stage 3): `/v2/connect`, beside `/v1/connect`, which old desktop apps sti
 - **Commands in flight:** a reply sent while the computer drops shows "waiting for MacBook" on the message, and is sent again with the same id when it's back (rule 2).
 - **Phone:** the same screens, with the list across computers. Signing in is all it asks for.
 
-Per computer: drafts (a new chat's draft lives on its chosen computer, and moves if you change computer) and repos (paths are per machine). Your own preferences (pinned tags, default model, appearance) belong to settings sync.
+Per computer: drafts (a new chat's draft lives on its chosen computer, and moves if you change computer) and repos (paths are per machine). Your own preferences belong to [settings sync](#settings-sync).
 
-## Settings sync (later)
+## Settings sync
 
-Not designed yet; noted so the fleet doesn't block it. Chats never sync (rule 1), but your own settings are yours, not a computer's, so once signed in they should follow you. The likely shape: settings that are about you (pinned tags, default model and access, appearance) are stored on every computer and passed between them, newest change winning per setting, while settings about a machine (its repos, its providers, whether it serves others) stay on it. Pinned tags are among the synced settings. Until then they stay per computer.
+Built (stage 10). Chats never sync (rule 1), but your own settings are yours, not a computer's, so once signed in they follow you. Settings about you are kept on every computer and passed between them, the newest change winning per setting; settings about a machine (its repos and folders, its providers and integrations, whether it serves others) stay on it.
+
+- **What syncs:** `SyncedSettings` in `packages/app`: the pinned tags and the organizer's instructions so far. Appearance and other window preferences live in the window's local storage and don't yet; a new synced setting is a field there and a line in `makeSyncedSettings`.
+- **Stamps:** each computer keeps when each synced setting last changed there (`app_synced_settings`, `makeSyncedSettings.ts` in `apps/server/src/app`). It notices changes however they're made (the window, the phone, renaming a tag) by following the stores, and stamps them now. A setting never changed is left out, so a new computer's defaults never overwrite yours.
+- **Passing them on** (`syncSettings.ts`): a computer passes its synced settings to each other computer as it comes online, and to every online one when one changes here (`mergeSyncedSettings`, through the fleet's `whenOnline` and `reachAll`). The other keeps each that's newer than its own, with its stamp, and doesn't pass it on, so nothing echoes; computers converge as they meet. Unknown settings are ignored, so adding one needs no API bump.
+- **The window and phone** see them as before, from their home computer.
 
 ## Versions
 
@@ -140,7 +145,7 @@ It needs no model: rows drive the app's labels (notes on a session id), which ex
 - `startComputer.ts`: a throwaway server (`startDevServer.ts`) signed in to the account (`SIMPLKODE_FLEET_TEST_TOKEN`) and joined to the fleet, which can restart in place. `startPhone.ts`: a phone in the fleet with the window's own sessions and app clients for one computer, as the phone page makes them. A row can add more computers (`addComputer`).
 - `fleetScenarios.ts` and `scenarios/`: the table. Each row is a `FleetScenario` (name, description, `run`). A row without `run` is planned: it names the stage that must make it pass, so the table is also the target. `recoversAfter` is the common shape: work, fault, work again.
 
-Remote control was the baseline, and every row passes on the fleet: signing in and driving, another account, either side's connection cut, slow links, a dead socket, a drop just after a call leaves, the computer offline, the relay and the server restarting, retried starts and replies, more computers joining, the relay forgetting devices, a phone and a window driving two computers, new and removed devices, computers on other versions, and a headless computer. What it showed:
+Remote control was the baseline, and every row passes on the fleet: signing in and driving, another account, either side's connection cut, slow links, a dead socket, a drop just after a call leaves, the computer offline, the relay and the server restarting, retried starts and replies, more computers joining, the relay forgetting devices, a phone and a window driving two computers, new and removed devices, computers on other versions, a headless computer, and settings following you. What it showed:
 
 - A call made while the link is coming back can fail once, because each client reconnects its own socket on its own schedule. Rows give such calls 15 seconds; the planned `firstCallAfterReconnect` (stage 5) makes calls wait for the computer instead, as rule 3 asks.
 - A call in flight when a link drops ends (done or failed) rather than hanging, and one that says done really landed.
@@ -155,7 +160,7 @@ Remote control was the baseline, and every row passes on the fleet: signing in a
 ## Known gaps
 
 - **A new chat's repos and drafts come from the home computer** (this one in the window, the first one reached on the phone), not the one picked. Paths are often the same across machines, so it mostly works; the picker should re-check them, as [The UI](#the-ui) says.
-- **Pinned tags and drafts on the phone** follow whichever computer was home first, until settings sync.
+- **Drafts on the phone** come from whichever computer was home first.
 - **Commands in flight** aren't shown as waiting yet (`replyWhileOffline`), and a call made as a link comes back can still fail once (`firstCallAfterReconnect`).
 - **The window remembers computers** (for their cached chats) in its local storage; the server only knows the ones the relay lists.
 
@@ -172,12 +177,12 @@ Each stage ships on its own, with remote control working throughout.
 7. **Devices.** New-device notices, removing a device, `notAllowed`, and dropping the PIN once no phone needs it.
 8. **Version ranges and capabilities.**
 9. **`simplkode up`.** The headless computer, signing in by pasting the sign-in page's address back where there's no browser.
-10. **Settings sync.** Designed when we get there.
+10. **Settings sync.** Pinned tags and the organizer's instructions, newest change winning.
 
 ## Decided
 
 - **The server owns the account and keys**, moving the bridge out of desktop main, so the desktop app and `simplkode up` are the same.
 - **Signing in is joining:** no codes and no approving. The account is trusted, new devices are announced everywhere and can be removed from any device.
-- **Signing in is all or nothing:** fleet, remote control and later settings sync come together.
+- **Signing in is all or nothing:** fleet, remote control and settings sync come together.
 - **`simplkode up` ships as an npm package** (`simplkode`, with the server bundled, run with `npx simplkode up` or installed globally), as T3 Code's `t3` and most developer tools with a headless mode do. The `simplkode` CLI that drives the desktop app becomes the same package.
-- **Pinned tags and settings sync** across the fleet (see [Settings sync](#settings-sync-later)).
+- **Pinned tags and settings sync** across the fleet (see [Settings sync](#settings-sync)).
