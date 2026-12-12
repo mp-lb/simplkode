@@ -6,7 +6,7 @@ The fleet doc describes the model (devices, keys, the device list, computers' st
 
 Users see it as **Remote kontrol** (with a k, matching the simplkode brand): in the toolbar, onboarding, the phone page and the landing page. Code, docs and logs keep calling it remote control.
 
-Status: deployed on ArcNet, with the relay at `wss://relay.simplkode.com` (Cloud Run) and the phone page at `https://remote.simplkode.com/` (Vercel). Reworked onto the fleet in December 2026 (no PIN, any number of computers). Deploy the desktop app before the phone page: the new page only speaks the fleet's `/v2/connect`.
+Status: deployed on ArcNet, with the relay at `wss://relay.simplkode.com` (Cloud Run) and the phone page at `https://remote.simplkode.com/` (Vercel). Deploy the desktop app before the phone page: the page only speaks the fleet's `/v2/connect`.
 
 ## Decisions
 
@@ -22,7 +22,6 @@ Status: deployed on ArcNet, with the relay at `wss://relay.simplkode.com` (Cloud
 
 - **The native app**, above.
 - **Files over the relay:** images, attachments and uploads (see [What the phone can't do](#what-the-phone-cant-do)).
-- **A headless computer** (`simplkode up`): a [fleet](fleet.md) stage.
 - **More than one relay instance:** would need rooms shared between instances, or routing by account.
 - **The phone's device keys are in local storage,** so a script injected into the phone page could read them. A native app should use the device's secure storage.
 - **The relay still sees metadata:** who's connected, when, and roughly how much is sent.
