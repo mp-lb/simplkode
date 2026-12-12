@@ -4,6 +4,7 @@ import { computerLinkCut } from "./scenarios/computerLinkCut.ts";
 import { computerOffline } from "./scenarios/computerOffline.ts";
 import { deadSocket } from "./scenarios/deadSocket.ts";
 import { dropAfterSending } from "./scenarios/dropAfterSending.ts";
+import { headlessComputer } from "./scenarios/headlessComputer.ts";
 import { newDeviceAnnounced } from "./scenarios/newDeviceAnnounced.ts";
 import { olderComputer } from "./scenarios/olderComputer.ts";
 import { otherAccount } from "./scenarios/otherAccount.ts";
@@ -42,5 +43,6 @@ export const fleetScenarios: ReadonlyArray<FleetScenario> = [
   newDeviceAnnounced,
   removedDeviceRefused,
   olderComputer,
+  headlessComputer,
   ...planned,
 ];

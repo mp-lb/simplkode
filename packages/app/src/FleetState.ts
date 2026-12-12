@@ -68,6 +68,8 @@ export const FleetState = Schema.Struct({
     ),
     /** While a browser sign-in is under way. */
     signingIn: Schema.Boolean,
+    /** The sign-in page under way, to open on another machine if need be. */
+    signInUrl: Schema.NullOr(Schema.String),
     /** Why the last sign-in failed, until the next one. */
     error: Schema.NullOr(Schema.String),
   }),

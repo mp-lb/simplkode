@@ -13,7 +13,10 @@ export class Fleet extends Context.Service<
   Fleet,
   {
     readonly changes: Stream.Stream<FleetState>;
-    readonly signIn: Effect.Effect<void>;
+    /** Signs in in a browser (opening it here if asked); ends when done. */
+    readonly signIn: (openBrowser: boolean) => Effect.Effect<void>;
+    /** Finishes a sign-in with the address its page came back to. */
+    readonly finishSignIn: (address: string) => Effect.Effect<boolean>;
     readonly signOut: Effect.Effect<void>;
     readonly retry: (id: string) => Effect.Effect<void>;
     /** Removes a device from the fleet, on every computer. */

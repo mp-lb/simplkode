@@ -3,7 +3,6 @@ import {
   type AccountTokens,
   createTokenRefresher,
 } from "@mp-lb/maplab-accounts";
-import { signInWithLoopback } from "@mp-lb/maplab-accounts/node";
 import {
   type AppClient,
   type FleetState,
@@ -43,6 +42,7 @@ import {
   fleetMemory,
   type RemovedDevice,
 } from "./fleetMemory.ts";
+import { type SignInFlow, signInFlow } from "./signInFlow.ts";
 
 /** The subject of the session the fleet's devices reach this server with. */
 const FLEET_SUBJECT = "fleet";
@@ -71,7 +71,8 @@ export const makeFleet = (input: {
     const name = hostname();
     let identity = yield* identities.get;
     let tokens: AccountTokens | null = yield* tokensStore.read;
-    let signingIn = false;
+    let signingIn: SignInFlow | null = null;
+    let signInUrl: string | null = null;
     let error: string | null = null;
     let joined: JoinedFleet<DrivenComputers, ServedDevices> | null = null;
     const refresh = createTokenRefresher(addresses.account);
@@ -131,7 +132,8 @@ export const makeFleet = (input: {
               email: tokens.user.email,
               name: tokens.user.name,
             },
-        signingIn,
+        signingIn: signingIn !== null,
+        signInUrl,
         error,
       },
       self: { id: identity.id, name },
@@ -311,6 +313,7 @@ export const makeFleet = (input: {
     };
 
     const signOut = Effect.gen(function* () {
+      signingIn?.cancel();
       yield* keepTokens(null);
       joined?.close();
       joined = null;
@@ -322,33 +325,35 @@ export const makeFleet = (input: {
       sync();
     });
 
-    const signIn = Effect.gen(function* () {
-      if (signingIn) return;
-      signingIn = true;
-      error = null;
-      changed();
-      const result = yield* Effect.tryPromise(() =>
-        signInWithLoopback({
-          config: addresses.account,
-          appName: "simplkode",
-          openUrl: (url) =>
-            run(
-              Effect.logInfo(`Sign in to MAP Lab: ${url}`).pipe(
-                Effect.andThen(openUrl(url)),
-                Effect.ignore,
-              ),
+    const signIn = (openBrowser: boolean) =>
+      Effect.gen(function* () {
+        if (signingIn) return;
+        const flow = signInFlow({ config: addresses.account });
+        signingIn = flow;
+        error = null;
+        changed();
+        const result = yield* Effect.tryPromise(async () => {
+          signInUrl = await flow.url;
+          changed();
+          await run(
+            Effect.logInfo(`Sign in to MAP Lab: ${signInUrl}`).pipe(
+              Effect.andThen(openBrowser ? openUrl(signInUrl) : Effect.void),
+              Effect.ignore,
             ),
-        }),
-      ).pipe(Effect.result);
-      signingIn = false;
-      if (result._tag === "Success") yield* keepTokens(result.success);
-      else
-        error =
-          result.failure.cause instanceof Error
-            ? result.failure.cause.message
-            : String(result.failure.cause);
-      sync();
-    });
+          );
+          return await flow.tokens;
+        }).pipe(Effect.result);
+        if (signingIn !== flow) return;
+        signingIn = null;
+        signInUrl = null;
+        if (result._tag === "Success") yield* keepTokens(result.success);
+        else
+          error =
+            result.failure.cause instanceof Error
+              ? result.failure.cause.message
+              : String(result.failure.cause);
+        sync();
+      });
 
     sync();
     yield* Effect.addFinalizer(() =>
@@ -362,6 +367,8 @@ export const makeFleet = (input: {
     return {
       changes: SubscriptionRef.changes(state),
       signIn,
+      finishSignIn: (address: string) =>
+        Effect.sync(() => signingIn?.finish(address) ?? false),
       signOut,
       retry: (id: string) =>
         Effect.sync(() => {

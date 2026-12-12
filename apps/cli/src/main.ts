@@ -3,6 +3,10 @@ import { parseArgs } from "node:util";
 import { CliError } from "./CliError.ts";
 import { exportRepos } from "./commands/exportRepos.ts";
 import { importRepos } from "./commands/importRepos.ts";
+import { login } from "./commands/login.ts";
+import { logout } from "./commands/logout.ts";
+import { status } from "./commands/status.ts";
+import { up } from "./commands/up.ts";
 import { findServer } from "./findServer.ts";
 import { readDataExport } from "./readDataExport.ts";
 import { serverStateDir } from "./serverStateDir.ts";
@@ -39,8 +43,15 @@ const run = async (argv: ReadonlyArray<string>) => {
     return;
   }
 
-  const server = () =>
-    findServer(serverStateDir({ home: values.home, dev: values.dev }));
+  const stateDir = serverStateDir({ home: values.home, dev: values.dev });
+  const server = () => findServer(stateDir);
+  const alone = command === undefined;
+
+  if (group === "up" && alone)
+    return up({ stateDir, home: values.home, dev: values.dev });
+  if (group === "status" && alone) return status(server());
+  if (group === "login" && alone) return login(server());
+  if (group === "logout" && alone) return logout(server());
 
   if (group === "repos" && command === "export" && rest.length === 0)
     return exportRepos({ server: server(), output: values.output });

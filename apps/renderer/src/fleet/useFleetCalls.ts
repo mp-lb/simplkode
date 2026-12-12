@@ -10,7 +10,7 @@ export function useFleetCalls() {
 
   return {
     signIn: () => {
-      if (connection) void callSessions(connection.app.signIn())
+      if (connection) void callSessions(connection.app.signIn({}))
     },
     signOut: () => {
       if (connection) void callSessions(connection.app.signOut())

@@ -30,9 +30,4 @@ export const planned: ReadonlyArray<FleetScenario> = [
     description:
       "The account's token is refused while a chat streams: computers go offline, nothing is removed",
   },
-  {
-    name: "headlessComputer",
-    stage: 9,
-    description: "A computer started with simplkode up joins and takes chats",
-  },
 ];

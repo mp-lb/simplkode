@@ -27,6 +27,19 @@ export function AccountSignIn({
           ? "Finish signing in in your browser…"
           : "Sign in with MAP Lab"}
       </Button>
+      {state.signInUrl ? (
+        <p className="text-xs text-muted-foreground">
+          Browser didn't open?{" "}
+          <a
+            href={state.signInUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="underline"
+          >
+            Open the sign-in page
+          </a>
+        </p>
+      ) : null}
     </div>
   )
 }

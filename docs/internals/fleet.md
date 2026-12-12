@@ -1,6 +1,6 @@
 # Fleet
 
-Status: **being built.** Stages 1 to 8 are done: the [harness](#the-fake-fleet-harness), [command ids](sessions-interface.md#command-ids), [relay v2](#the-relay), device keys with the account in the server, the phone and the window driving every computer, new and removed devices, and version ranges. [What's built](#whats-built) says where each piece is, and [Known gaps](#known-gaps) what's still rough. Reviewed with Felix in December 2026: signing in is joining (no codes), and the server owns the account and keys.
+Status: **being built.** Stages 1 to 9 are done: the [harness](#the-fake-fleet-harness), [command ids](sessions-interface.md#command-ids), [relay v2](#the-relay), device keys with the account in the server, the phone and the window driving every computer, new and removed devices, version ranges, and `simplkode up`. [What's built](#whats-built) says where each piece is, and [Known gaps](#known-gaps) what's still rough. Reviewed with Felix in December 2026: signing in is joining (no codes), and the server owns the account and keys.
 
 Several computers run simplkode, and you can sit at any of them (or a phone) and see and drive the chats on all of them. Today [remote control](remote-control.md) joins one computer to phones. The fleet makes that one case of a general model: any number of computers, any number of devices, one network per person, end-to-end encrypted through our own relay.
 
@@ -122,7 +122,7 @@ Left for later: `alwaysOn` (from T3), the computer's own measure of its uptime, 
 
 ## Headless computers
 
-`simplkode up` runs the server and its fleet endpoint without the Electron app, so a machine can take agents driven from elsewhere. It signs in with the device-code flow when there's no browser (otherwise the loopback flow), which joins it to the fleet, and keeps running. `simplkode status` shows the account and fleet state. It ships as the `simplkode` npm package with the server bundled (see [Decided](#decided)).
+Built (stage 9): `simplkode up` runs the server without the Electron app, so a machine can take agents driven from elsewhere, and `simplkode status`, `login` and `logout` show and change where a computer stands (see [the CLI](cli.md#running-a-computer-headless)). MAP Lab accounts have no device-code flow, so a computer without a browser signs in by pasting back the address the sign-in page lands on, which works over SSH with no setup. It ships as the `simplkode` npm package with the server bundled (see [Decided](#decided)); publishing it is still to do.
 
 ## The fake fleet harness
 
@@ -140,7 +140,7 @@ It needs no model: rows drive the app's labels (notes on a session id), which ex
 - `startComputer.ts`: a throwaway server (`startDevServer.ts`) signed in to the account (`SIMPLKODE_FLEET_TEST_TOKEN`) and joined to the fleet, which can restart in place. `startPhone.ts`: a phone in the fleet with the window's own sessions and app clients for one computer, as the phone page makes them. A row can add more computers (`addComputer`).
 - `fleetScenarios.ts` and `scenarios/`: the table. Each row is a `FleetScenario` (name, description, `run`). A row without `run` is planned: it names the stage that must make it pass, so the table is also the target. `recoversAfter` is the common shape: work, fault, work again.
 
-Remote control was the baseline, and every row passes on the fleet: signing in and driving, another account, either side's connection cut, slow links, a dead socket, a drop just after a call leaves, the computer offline, the relay and the server restarting, retried starts and replies, more computers joining, the relay forgetting devices, a phone and a window driving two computers, new and removed devices, and computers on other versions. What it showed:
+Remote control was the baseline, and every row passes on the fleet: signing in and driving, another account, either side's connection cut, slow links, a dead socket, a drop just after a call leaves, the computer offline, the relay and the server restarting, retried starts and replies, more computers joining, the relay forgetting devices, a phone and a window driving two computers, new and removed devices, computers on other versions, and a headless computer. What it showed:
 
 - A call made while the link is coming back can fail once, because each client reconnects its own socket on its own schedule. Rows give such calls 15 seconds; the planned `firstCallAfterReconnect` (stage 5) makes calls wait for the computer instead, as rule 3 asks.
 - A call in flight when a link drops ends (done or failed) rather than hanging, and one that says done really landed.
@@ -171,7 +171,7 @@ Each stage ships on its own, with remote control working throughout.
 6. **Window in the fleet.** The desktop window lists and drives other computers; the computer picker for new chats.
 7. **Devices.** New-device notices, removing a device, `notAllowed`, and dropping the PIN once no phone needs it.
 8. **Version ranges and capabilities.**
-9. **`simplkode up`.** The headless computer and device-code sign-in.
+9. **`simplkode up`.** The headless computer, signing in by pasting the sign-in page's address back where there's no browser.
 10. **Settings sync.** Designed when we get there.
 
 ## Decided

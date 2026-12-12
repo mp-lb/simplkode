@@ -79,6 +79,9 @@ importers:
       '@mp-lb/simplkode-contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@mp-lb/simplkode-server':
+        specifier: workspace:*
+        version: link:../server
       '@mp-lb/simplkode-sessions':
         specifier: workspace:*
         version: link:../../packages/sessions

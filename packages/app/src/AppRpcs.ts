@@ -144,10 +144,22 @@ export const AppRpcs = RpcGroup.make(
     stream: true,
   }),
   /**
-   * Signs in to a MAP Lab account in the browser, which joins the fleet;
-   * resolves once it's done or failed (see the state's `error`).
+   * Signs in to a MAP Lab account in the browser (opened on this computer
+   * unless `openBrowser` is false), which joins the fleet; resolves once
+   * it's done or failed (see the state's `error`). The state's `signInUrl`
+   * is the page to open elsewhere.
    */
-  Rpc.make("signIn", {}),
+  Rpc.make("signIn", {
+    payload: { openBrowser: Schema.optional(Schema.Boolean) },
+  }),
+  /**
+   * Finishes a sign-in whose browser is on another machine, with the
+   * address the sign-in page came back to; false if it isn't that.
+   */
+  Rpc.make("finishSignIn", {
+    payload: { address: Schema.String },
+    success: Schema.Boolean,
+  }),
   /** Signs out, which leaves the fleet. */
   Rpc.make("signOut", {}),
   /** Tries reaching a computer again now. */

@@ -15,6 +15,7 @@
   "dependencies": {
     "@mp-lb/simplkode-app": "workspace:*",
     "@mp-lb/simplkode-contracts": "workspace:*",
+    "@mp-lb/simplkode-server": "workspace:*",
     "@mp-lb/simplkode-sessions": "workspace:*",
     "effect": "4.1.5"
   },
