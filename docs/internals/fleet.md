@@ -1,6 +1,6 @@
 # Fleet
 
-Status: **design, not built yet.** To be checked with Felix before building past stage 1.
+Status: **design, not built yet.** Reviewed with Felix in December 2026: signing in is joining (no codes), and the server owns the account and keys.
 
 Several computers run simplkode, and you can sit at any of them (or a phone) and see and drive the chats on all of them. Today [remote control](remote-control.md) joins one computer to phones. The fleet makes that one case of a general model: any number of computers, any number of devices, one network per person, end-to-end encrypted through our own relay.
 
@@ -10,10 +10,9 @@ The model and UX come from T3 Code (`~/Work/_scratch/t3code`: `docs/internals/05
 
 - **Computer:** a machine running simplkode's server, so it can run agents: the desktop app, or a headless `simplkode up`. Never "environment". A future hosted kind is a **cloud computer**.
 - **Device:** anything in the fleet with its own keys. Every computer is a device; a phone is a device that runs no agents. The desktop app is one device: its window drives other computers with its computer's identity.
-- **Fleet:** your computers and devices, and the trust between them.
-- **Keyring:** the fleet's membership: each device's public keys, signed by the device that added it. It's what makes a device "yours".
-- **Account:** your MAP Lab account. It's only how devices find each other at the relay (and what the relay rate-limits). It grants nothing on its own.
-- **Joining:** a new device entering the fleet, approved from any device already in it.
+- **Fleet:** every device signed in to your MAP Lab account.
+- **Device list:** the fleet's devices and their public keys, which every device keeps a copy of and checks for newcomers.
+- **Account:** your MAP Lab account. Signing in is the one switch: it joins the fleet, and turns on everything connected (see [Signing in is everything](#signing-in-is-everything)).
 
 ## The rules
 
@@ -30,9 +29,19 @@ Edge cases (a computer going offline as a chat starts, tokens changing mid-sessi
 
    Opening a socket is a single attempt; clients' sockets wait for `online` (as `whenUsable` does today) rather than running their own loops. Reconnecting never replays a mutation; the command's own retry (rule 2) does.
 
-4. **Which computers are yours (the keyring) is separate from login.** Signing out, switching accounts or a refused token refresh stops a device reaching the relay; it doesn't change the keyring. A device signed in to the right account but not in the keyring sees nothing. Account changes never discard cached data of another account silently: they show it as `notAllowed`.
+4. **The account is the fleet, and a token problem is not a membership change.** Signing in joins; signing out (or removing the device) leaves. A refused token refresh or a relay outage only stops the device reaching the relay: its computers go `offline`, not removed, and their cached chats stay. Switching to another account never mixes fleets: the old account's computers show as `notAllowed` until you switch back or forget them.
 5. **Offline is a normal state.** An offline computer's chats stay in the list from cache, labelled with when it was last seen. You can read them; commands wait or are refused with a clear "offline", never a spinner that doesn't end.
 6. **Computers can run different versions.** Each says what it supports (an API version range and named capabilities); devices use what both support and grey out the rest, instead of requiring an exact match.
+
+## Signing in is everything
+
+simplkode works fully without an account: one computer, its own chats, nothing leaves it. Signing in with a MAP Lab account is the single opt-in, all or nothing, and there's nothing else to set up:
+
+- **Fleet:** this device joins every other device on the account. Its chats appear on them, theirs appear here.
+- **Remote control:** a phone is just a device that signs in. No PIN, no turning it on.
+- **Settings sync (later):** your own settings follow you across devices. Not designed yet, but nothing here should get in its way; see [Settings sync](#settings-sync-later).
+
+Signing out turns all of it off on that device. A computer can still be told not to serve others (for a work machine you only drive from), but that's a setting on top, not a second sign-in.
 
 ## Pieces after the change
 
@@ -42,7 +51,7 @@ Edge cases (a computer going offline as a chat starts, tokens changing mid-sessi
  fleet client                           rooms by account           fleet endpoint
   ├ connection manager: computer A ───┐  routes by device id  ┌──> serves /sessions, /app
   ├ connection manager: computer B ───┼─────────────────────────> (each its own E2E channel)
-  └ (this computer: direct socket)    │  presence, keyring    │
+  └ (this computer: direct socket)    │  presence, keys       │
                                        └──────── mirror ───────┘
 ```
 
@@ -50,59 +59,62 @@ Edge cases (a computer going offline as a chat starts, tokens changing mid-sessi
 - **Clients own the connecting side.** The window and the phone page run the same fleet client (one connection manager per computer). The window reaches its own computer over its local socket, as now, and the others through the relay. The phone page has no local computer.
 - **The relay stays dumb.** It matches by account, routes by device id and passes sealed messages, reading only their kind.
 
-## Keys and the keyring
+## Keys and trust
 
 Each device makes, once, an Ed25519 signing key and an X25519 key. The private keys never leave it (the server's secrets folder for a computer; the window asks its server for what it needs, so the key stays there; the phone page's local storage, as its pairing secret is today).
 
-The keyring is a small signed log: entries `add` (a device's id, name, kind, public keys) and `remove`, each signed by a device that was a member when it was signed. The first entry is the device that started the fleet. Every device keeps a copy and checks every entry back to the first; a copy is valid however it arrived. Devices exchange their copies when they connect and merge them (union, and a removal wins). The relay keeps a copy per account in memory, as an untrusted mirror, so a device can learn about changes made while it was offline, and a new device can learn that a fleet exists.
+**Joining is signing in.** When a device connects to the relay, it registers its public keys under the account. The relay tells every device on the account about every other device and its keys, and that list is the fleet. No codes, no approving.
 
-**Connecting needs no pairing.** Two members derive their shared secret from their X25519 keys (`DH(mine, theirs)`, through HKDF with both ids), and use it where the existing handshake uses the phone's pairing secret: `start` → `accept` → `confirm`, then `sealed` with ChaCha20-Poly1305. So every pair is encrypted end to end with no N×M pairing, and the handshake is the one we already trust. A computer refuses a `start` from a device that isn't in its keyring.
+**Connecting needs no pairing.** Two devices derive their shared secret from their X25519 keys (`DH(mine, theirs)`, through HKDF with both ids), and use it where the existing handshake uses the phone's pairing secret: `start` → `accept` → `confirm`, then `sealed` with ChaCha20-Poly1305. So every pair is encrypted end to end with no pairing, and the handshake is the one we already trust. A computer refuses a `start` from a device that isn't in its device list, or that was removed.
 
-### Joining
+### What end to end still buys, and what it doesn't
 
-Signing in with the account gets a new device to the relay; joining gets it into the keyring:
+Trusting the account means trusting whoever can sign in to it, and the relay that hands out keys. We say so plainly, as T3 Code does with its relay:
 
-1. The new device shows a one-time code (six digits) and announces itself to the account's members: "MacBook Pro wants to join".
-2. Every online member shows that request. You type the code into any one of them (a desktop window, a phone, or `simplkode fleet approve` on a computer).
-3. They run CPace with that code, as remote control's PIN does today, so a relay that swaps keys learns nothing and gets one guess. The approving device signs an `add` for the new device's keys, sends the keyring, and the new device sees every computer.
+- **It still hides everything from the relay's logs, its storage and anyone watching the network.** Messages are sealed between the two devices; a relay that only passes them along, even a compromised one, reads nothing.
+- **It doesn't stop a relay that lies about keys, or someone who signs in to your account.** They could add a device of their own. So adding a device is never silent:
+  - every device keeps the keys it has seen and shows **"New device: iPhone, Safari, just now"** when one appears, with **Remove** beside it (like a new sign-in email);
+  - a device's key never changes under the same id: a changed key is a new device, and is announced as one.
 
-The code is shown on the new device because that works for every kind: a headless `simplkode up` prints it, a phone or a new desktop displays it. Codes last ten minutes and allow five tries, like the PIN.
+  A relay that injected a device would have to show it to every device you own. That's the trade-off for no codes; an opt-in "approve new devices" setting (T3 has one) can come later if anyone needs more.
 
-- **The first device** finds no fleet on the relay and starts one, without asking.
-- **No member online:** the new device waits, saying so ("Open simplkode on one of your computers to approve this one").
-- **Two fleets on one account** (a device started one while the relay had forgotten the other, after a restart): the smaller is offered to join the larger, and joining is just being approved, since a fleet holds no chats.
-- **Removing a device** (from any member): a signed `remove`. Computers end its connections and refuse it; it shows `notAllowed`. A removed device that rejoins gets new keys.
+### Removing a device
+
+From any device, **Remove** on another device signs it out of the fleet: every computer adds its key to a removed list (kept on each computer and passed between them, so a relay restart can't bring it back), ends its connections and refuses it. The removed device shows `notAllowed` and forgets its keys; signing in again makes new keys and announces it as a new device.
 
 ### Moving remote control onto it
 
 Remote control is reworked in place, and keeps working at every stage:
 
-- The computer starts a fleet (on first run with the new version) and its existing paired phones keep connecting with their pairing secrets. Once one connects securely, the computer enrols it: the phone makes its keys, sends them over the secure channel, and the computer signs their `add`. No phone re-pairs.
-- The PIN in the Remote control popover stays only until stage 7 (joining) lands, for phones that haven't updated; after that a new phone joins like any device.
-- The relay keeps its v1 `bridge`/`phone` roles until no old clients are left (as it does for computers from before encryption).
+- A computer on the new version registers its keys on sign-in, and its existing paired phones keep connecting with their pairing secrets until they've updated. A phone on the new version is already signed in, so it just registers its keys and joins. No phone re-pairs or types anything.
+- The PIN, the Remote control on/off switch and `remote/pairing.json` go once no phone needs them (the same way the fallback for computers from before encryption goes).
+- The relay keeps its v1 `bridge`/`phone` roles until no old clients are left.
 
 ## The relay
 
 - **Rooms of devices:** each account has any number of devices, each connected once by device id (a newer connection of the same device replaces the older, so `replaced` still means "this device is connected elsewhere"). Limits are per account (devices, computers) as `phonesPerUser` is today.
 - **Routing:** messages name the device they're for (`to`), and the relay adds who they're from. It reads only `t`, `to` and `from`.
-- **Presence:** `{ type: "members", online: [{ device, serves }] }` on join and on every change, replacing `peer`/`left`.
-- **Keyring mirror:** a device can publish its keyring copy (opaque bytes with a length limit) and read the account's. Kept in memory, so a relay restart loses it and members re-publish when they connect.
-- **Join requests:** forwarded to the account's members as opaque messages, like any other.
+- **Presence:** `{ type: "members", devices: [{ device, name, keys, serves, online, lastSeen }] }` on join and on every change, replacing `peer`/`left`.
+- **Device keys:** each device sends its public keys and name when it joins; the relay includes them in `members`, and remembers devices that are offline (in memory, with when they were last seen), so the fleet can list them. A restart forgets offline devices until they connect again; computers keep their own copy, so nothing is lost but the relay's.
 - `/v2/connect`; `/v1/connect` keeps today's behaviour during the migration.
 
 ## The UI
 
 - **Chat list:** one list across computers. Each chat shows its computer's name when there's more than one computer. An offline computer's chats come from cache, dimmed, with "last seen 2h ago" on its group or row.
-- **Computers:** the toolbar's Remote control button becomes a fleet button: this device, every computer with its state and version, devices in the fleet, join requests, and removing a device. Computers can be renamed (stored on the computer; default is the hostname).
+- **Account and devices:** the toolbar's Remote control button becomes the account button. Signed out, it offers to sign in and says what that turns on. Signed in, it lists this device, every computer with its state and version, and the other devices, each removable, with new devices called out. Computers can be renamed (stored on the computer; default is the hostname).
 - **New chat on which computer?** The composer has a computer picker beside the model picker:
   - default: the computer of the chat you came from, else the last computer you started a chat on, else this computer;
   - repos, models and skills come from the chosen computer, so switching computer re-checks them (a repo that isn't on that computer is called out, not silently dropped);
   - offline or `needsUpdate` computers are listed but not selectable, with why;
   - if the computer goes away while sending, the draft stays as a draft, marked "not started: MacBook offline", to send later or to another computer.
 - **Commands in flight:** a reply sent while the computer drops shows "waiting for MacBook" on the message, and is sent again with the same id when it's back (rule 2).
-- **Phone:** the same screens, with the list across computers. Joining replaces PIN entry.
+- **Phone:** the same screens, with the list across computers. Signing in is all it asks for.
 
-Per computer: drafts (a new chat's draft lives on its chosen computer, and moves if you change computer), repos (paths are per machine), pinned tags and settings. Whether pinned tags should be shared across the fleet is an open question below.
+Per computer: drafts (a new chat's draft lives on its chosen computer, and moves if you change computer) and repos (paths are per machine). Your own preferences (pinned tags, default model, appearance) belong to settings sync.
+
+## Settings sync (later)
+
+Not designed yet; noted so the fleet doesn't block it. Chats never sync (rule 1), but your own settings are yours, not a computer's, so once signed in they should follow you. The likely shape: settings that are about you (pinned tags, default model and access, appearance) are stored on every computer and passed between them, newest change winning per setting, while settings about a machine (its repos, its providers, whether it serves others) stay on it. Pinned tags are among the synced settings. Until then they stay per computer.
 
 ## Versions
 
@@ -110,14 +122,14 @@ The descriptor grows into what a computer supports: `{ computerId, name, apiVers
 
 ## Headless computers
 
-`simplkode up` runs the server and its fleet endpoint without the Electron app, so a machine can take agents driven from elsewhere. It signs in with the device-code flow when there's no browser (otherwise the loopback flow), prints the joining code, and keeps running. `simplkode status` shows the fleet state; `simplkode fleet approve <code>` approves a new device from a computer.
+`simplkode up` runs the server and its fleet endpoint without the Electron app, so a machine can take agents driven from elsewhere. It signs in with the device-code flow when there's no browser (otherwise the loopback flow), which joins it to the fleet, and keeps running. `simplkode status` shows the account and fleet state. It ships as the `simplkode` npm package with the server bundled (see [Decided](#decided)).
 
 ## The fake fleet harness
 
 Every edge case becomes a scenario row, run against the same failures, so new features get tested for free:
 
 - **Pieces:** an in-process relay with fault injection (drop or delay messages, close connections, partition devices from each other, restart and forget state), several throwaway servers (`startDevServer.ts`), and headless fleet clients using the real code.
-- **Scenarios:** a table of `{ setup, action, failure at a named moment, expected outcome }`, such as: computer drops right after `start` reaches it but before the answer (expect: one chat, shown when it reconnects); relay restarts mid-join; token refresh refused while a chat streams; computer on an older API version; device removed while connected; laptop offline for a day.
+- **Scenarios:** a table of `{ setup, action, failure at a named moment, expected outcome }`, such as: computer drops right after `start` reaches it but before the answer (expect: one chat, shown when it reconnects); relay restarts and forgets the device list; token refresh refused while a chat streams; computer on an older API version; device removed while connected; laptop offline for a day.
 - **Baseline:** the first scenarios are today's remote control (pair, connect, open a chat, computer restarts), so the rework is checked against them at every stage.
 
 It lives with the server's e2e checks (`apps/server/scripts/dev`, `pnpm --filter @mp-lb/simplkode-server e2e`).
@@ -128,18 +140,19 @@ Each stage ships on its own, with remote control working throughout.
 
 1. **Harness.** The fake fleet with today's remote control as the baseline scenarios.
 2. **Command ids end to end.** Client-made command ids and session ids through the sessions interface; pending commands shown as "not started yet" and retried with the same id.
-3. **Relay v2.** Device rooms, presence, routing by device id, keyring mirror; v1 kept.
-4. **Keyring and identity.** Device keys, the signed log, DH-derived secrets; the bridge moves into the server; existing phones enrolled without re-pairing.
+3. **Relay v2.** Device rooms, the device list with keys, routing by device id; v1 kept.
+4. **Device keys.** Keys per device, DH-derived secrets, the removed list; the account and the bridge move into the server; signing in turns everything on; existing phones keep working until they update.
 5. **Fleet client.** One connection manager per computer with the explicit states, in a shared package; the phone page uses it for every computer; cached lists with last seen.
 6. **Window in the fleet.** The desktop window lists and drives other computers; the computer picker for new chats.
-7. **Joining and removing devices.** The join request UX on every device, removal, `notAllowed`.
+7. **Devices.** New-device notices, removing a device, `notAllowed`, and dropping the PIN once no phone needs it.
 8. **Version ranges and capabilities.**
-9. **`simplkode up`.** The headless computer, device-code sign-in, `simplkode fleet approve`.
+9. **`simplkode up`.** The headless computer and device-code sign-in.
+10. **Settings sync.** Designed when we get there.
 
-## Open questions for Felix
+## Decided
 
-1. **The server owns the account and keys** (moving the bridge out of desktop main), so desktop and headless are identical. OK?
-2. **Joining by typing the new device's code on an existing one** (CPace, as the PIN today), rather than comparing two codes and tapping approve. Typing is a little more effort, but safe against a relay that swaps keys. OK?
-3. **The relay keeps a mirror of the keyring in memory** (public keys and signatures only). It learns which devices are in the fleet, which it already mostly sees. OK, or keep it purely member to member?
-4. **How `simplkode up` is installed:** run the server from the installed desktop app (Electron as Node, so one package), or publish a separate npm package with the server bundled?
-5. **Pinned tags and settings:** per computer (simplest, rule 1) or per device?
+- **The server owns the account and keys**, moving the bridge out of desktop main, so the desktop app and `simplkode up` are the same.
+- **Signing in is joining:** no codes and no approving. The account is trusted, new devices are announced everywhere and can be removed from any device.
+- **Signing in is all or nothing:** fleet, remote control and later settings sync come together.
+- **`simplkode up` ships as an npm package** (`simplkode`, with the server bundled, run with `npx simplkode up` or installed globally), as T3 Code's `t3` and most developer tools with a headless mode do. The `simplkode` CLI that drives the desktop app becomes the same package.
+- **Pinned tags and settings sync** across the fleet (see [Settings sync](#settings-sync-later)).
