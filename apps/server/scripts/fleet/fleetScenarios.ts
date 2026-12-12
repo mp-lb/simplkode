@@ -4,12 +4,14 @@ import { computerLinkCut } from "./scenarios/computerLinkCut.ts";
 import { computerOffline } from "./scenarios/computerOffline.ts";
 import { deadSocket } from "./scenarios/deadSocket.ts";
 import { dropAfterSending } from "./scenarios/dropAfterSending.ts";
+import { newDeviceAnnounced } from "./scenarios/newDeviceAnnounced.ts";
 import { otherAccount } from "./scenarios/otherAccount.ts";
 import { phoneDrivesTwoComputers } from "./scenarios/phoneDrivesTwoComputers.ts";
 import { phoneLinkCut } from "./scenarios/phoneLinkCut.ts";
 import { planned } from "./scenarios/planned.ts";
 import { relayForgetsDevices } from "./scenarios/relayForgetsDevices.ts";
 import { relayRestart } from "./scenarios/relayRestart.ts";
+import { removedDeviceRefused } from "./scenarios/removedDeviceRefused.ts";
 import { repeatedSendOnce } from "./scenarios/repeatedSendOnce.ts";
 import { retriedStartMakesOneChat } from "./scenarios/retriedStartMakesOneChat.ts";
 import { secondComputerJoins } from "./scenarios/secondComputerJoins.ts";
@@ -36,5 +38,7 @@ export const fleetScenarios: ReadonlyArray<FleetScenario> = [
   relayForgetsDevices,
   phoneDrivesTwoComputers,
   windowDrivesOtherComputer,
+  newDeviceAnnounced,
+  removedDeviceRefused,
   ...planned,
 ];

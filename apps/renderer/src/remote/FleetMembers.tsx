@@ -1,5 +1,5 @@
 import type { FleetState } from "@mp-lb/simplkode-app"
-import { Laptop, RefreshCw, Smartphone } from "lucide-react"
+import { Laptop, RefreshCw, Smartphone, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useNow } from "../sessions/sidebar/useNow"
 import { cn } from "@/lib/utils"
@@ -9,10 +9,11 @@ import { formatAgo } from "../jobCenter/formatAgo"
 
 /**
  * The account's devices: this computer, the other computers (with how this
- * one reaches each, and trying again), and the phones.
+ * one reaches each, and trying again), and the phones. Any but this one
+ * can be removed: every computer refuses it from then on.
  */
 export function FleetMembers({ state }: { state: FleetState }) {
-  const { retry } = useFleetCalls()
+  const { retry, remove } = useFleetCalls()
   const now = useNow((now) => now + 60_000)
 
   return (
@@ -49,6 +50,10 @@ export function FleetMembers({ state }: { state: FleetState }) {
               <RefreshCw />
             </Button>
           )}
+          <RemoveButton
+            name={computer.name}
+            onRemove={() => remove(computer.id)}
+          />
         </li>
       ))}
       {state.devices.map((device) => (
@@ -65,8 +70,32 @@ export function FleetMembers({ state }: { state: FleetState }) {
               ? "Online"
               : `Seen ${formatAgo(device.lastSeen, now)}`}
           </span>
+          <RemoveButton name={device.name} onRemove={() => remove(device.id)} />
         </li>
       ))}
     </ul>
+  )
+}
+
+function RemoveButton({
+  name,
+  onRemove,
+}: {
+  name: string
+  onRemove: () => void
+}) {
+  return (
+    <Button
+      size="icon-xs"
+      variant="ghost"
+      aria-label={`Remove ${name}`}
+      title={`Remove ${name} from your fleet`}
+      onClick={() => {
+        if (window.confirm(`Remove ${name}? It can sign in again later.`))
+          onRemove()
+      }}
+    >
+      <X />
+    </Button>
   )
 }

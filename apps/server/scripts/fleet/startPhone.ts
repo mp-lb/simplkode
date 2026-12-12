@@ -61,6 +61,7 @@ export const startPhone = (input: {
       drive.computers().find((one) => one.id === input.computer)?.state ?? null;
     return {
       phone: {
+        id,
         joined,
         /** Its state with the computer, or null while it doesn't know it. */
         state,

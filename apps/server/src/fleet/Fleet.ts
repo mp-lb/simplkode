@@ -16,6 +16,13 @@ export class Fleet extends Context.Service<
     readonly signIn: Effect.Effect<void>;
     readonly signOut: Effect.Effect<void>;
     readonly retry: (id: string) => Effect.Effect<void>;
+    /** Removes a device from the fleet, on every computer. */
+    readonly removeDevice: (id: string) => Effect.Effect<void>;
+    readonly acknowledgeNewDevices: Effect.Effect<void>;
+    /** Refuses devices another computer removed. */
+    readonly forgetDevices: (
+      devices: ReadonlyArray<{ readonly id: string; readonly key: string }>,
+    ) => Effect.Effect<void>;
     /**
      * Opens a stream to `path` on computer `id`, while it's online; null
      * otherwise.

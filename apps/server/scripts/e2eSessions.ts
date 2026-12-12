@@ -11,20 +11,24 @@
 //   pnpm --filter @mp-lb/simplkode-server e2e [provider] [model]
 //
 // E2E_SCENARIOS=subagent,subagentStop runs only the named scenarios.
-// remoteControl reaches this server like a phone would: through a relay and
-// a bridge, with the same sessions and app clients the window uses (signed
-// in to the relay with a stand-in account).
+// remoteControl reaches this server like a phone would: through the fleet on
+// a relay, with the same sessions and app clients the window uses (signed in
+// to the relay with a stand-in account).
 import { makeAppClient } from "@mp-lb/simplkode-app";
-import { simplkodeAdapter, startBridge } from "@mp-lb/simplkode-remote-bridge";
+import { serveDevices, simplkodeAdapter } from "@mp-lb/simplkode-remote-bridge";
 import {
-  connectSecurePhone,
-  remoteWebSocketConstructor,
-  type SecurePhone,
-  type StoredPairing,
+  computerWebSocket,
+  type DeviceKeys,
+  driveComputers,
+  type FleetSend,
+  joinFleet,
+  newDeviceKeys,
 } from "@mp-lb/simplkode-remote-protocol";
 import { startRelay } from "@mp-lb/simplkode-remote-relay";
 import {
+  descriptorCheck,
   makeSessionsClient,
+  SERVER_DESCRIPTOR_PATH,
   sessionsSocketUrl,
   type ModelChoice,
   type SessionId,
@@ -907,60 +911,67 @@ const remoteControl = (client: SessionsClient) =>
       ),
       (started) => Effect.promise(() => started.stop()),
     );
-    const signedIn = { relayUrl: relay.url, token: async () => "e2e-token" };
-    const secrets = new Map<string, Uint8Array>();
-    let tries = 0;
-    yield* Effect.acquireRelease(
-      Effect.sync(() =>
-        startBridge({
-          ...signedIn,
+    // This server joins the fleet to serve; the phone joins it to drive.
+    const deviceKeys: Record<string, DeviceKeys> = {
+      "e2e-computer": newDeviceKeys(),
+      "e2e-phone": newDeviceKeys(),
+    };
+    const join = <Drive, Serve>(
+      id: string,
+      parts: {
+        readonly drive?: (send: FleetSend) => Drive;
+        readonly serve?: (send: FleetSend) => Serve;
+      },
+    ) =>
+      Effect.acquireRelease(
+        Effect.sync(() =>
+          joinFleet({
+            relayUrl: relay.url,
+            token: async () => "e2e-token",
+            device: { id, name: id },
+            keys: deviceKeys[id]!,
+            drive: parts.drive,
+            serve: parts.serve,
+          }),
+        ),
+        (joined) => Effect.sync(() => joined.close()),
+      );
+    yield* join("e2e-computer", {
+      serve: (send) =>
+        serveDevices({
+          self: "e2e-computer",
+          keys: deviceKeys["e2e-computer"]!,
+          send,
+          allowed: () => true,
           adapter: simplkodeAdapter({
             httpBaseUrl,
             bearerToken: async () => bearerToken,
             appVersion: "e2e",
           }),
-          pairing: {
-            pin: () => "246810",
-            tries: () => tries,
-            setTries: (next) => (tries = next),
-            secretOf: (device) => secrets.get(device) ?? null,
-            addPhone: ({ device, secret }) => secrets.set(device, secret),
-          },
         }),
-      ),
-      (bridge) => Effect.sync(() => bridge.stop()),
-    );
-    // The phone pairs with the PIN the first time it's asked.
-    let stored: StoredPairing | null = null;
-    const phone: SecurePhone = yield* Effect.acquireRelease(
-      Effect.sync(() =>
-        connectSecurePhone({
-          ...signedIn,
-          pairing: { read: () => stored, write: (next) => (stored = next) },
-          deviceName: "e2e phone",
-          onChange: () => {
-            if (phone?.security().step === "needsPin" && !stored)
-              phone.pair("246810");
-          },
+    });
+    const phone = yield* join("e2e-phone", {
+      drive: (send) =>
+        driveComputers({
+          self: "e2e-phone",
+          keys: deviceKeys["e2e-phone"]!,
+          send,
+          descriptorPath: SERVER_DESCRIPTOR_PATH,
+          checkVersion: descriptorCheck,
         }),
-      ),
-      (connected) => Effect.sync(() => connected.close()),
-    );
-    for (
-      let tries = 0;
-      phone.security().step !== "secure" && tries < 100;
-      tries++
-    )
+    });
+    const drive = phone.drive!;
+    const online = () =>
+      drive.computers().find((one) => one.id === "e2e-computer")?.state
+        .status === "online";
+    for (let tries = 0; !online() && tries < 200; tries++)
       yield* Effect.sleep("50 millis");
     yield* check(
-      "a phone pairs with the PIN and connects encrypted",
-      phone.security().step === "secure" && secrets.size === 1,
-      JSON.stringify(phone.security()),
+      "a phone reaches the computer, end-to-end encrypted",
+      online(),
+      JSON.stringify(drive.computers()),
     );
-    const webSocket = remoteWebSocketConstructor(
-      phone.streams,
-      async () => phone.security().step === "secure",
-    );
+    const webSocket = computerWebSocket(drive, "e2e-computer");
     const remoteSessions = yield* makeSessionsClient(
       Effect.succeed("remote:/sessions"),
       { webSocket },

@@ -4,9 +4,18 @@ import {
   createTokenRefresher,
 } from "@mp-lb/maplab-accounts";
 import { signInWithLoopback } from "@mp-lb/maplab-accounts/node";
-import type { FleetState } from "@mp-lb/simplkode-app";
-import { simplkodeAdapter, serveDevices } from "@mp-lb/simplkode-remote-bridge";
 import {
+  type AppClient,
+  type FleetState,
+  makeAppClient,
+} from "@mp-lb/simplkode-app";
+import {
+  type ServedDevices,
+  serveDevices,
+  simplkodeAdapter,
+} from "@mp-lb/simplkode-remote-bridge";
+import {
+  computerWebSocket,
   type DrivenComputers,
   driveComputers,
   type FleetSend,
@@ -19,6 +28,8 @@ import {
 } from "@mp-lb/simplkode-sessions";
 import { openUrl } from "@mp-lb/simplkode-system";
 import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
+import * as Scope from "effect/Scope";
 import * as SubscriptionRef from "effect/SubscriptionRef";
 import { hostname } from "node:os";
 import { ServerSecretStore } from "../auth/ServerSecretStore.ts";
@@ -27,6 +38,11 @@ import { accountTokens } from "./accountTokens.ts";
 import { deviceIdentity } from "./deviceIdentity.ts";
 import type { Fleet } from "./Fleet.ts";
 import type { FleetAddresses } from "./fleetAddresses.ts";
+import {
+  type FleetMemory,
+  fleetMemory,
+  type RemovedDevice,
+} from "./fleetMemory.ts";
 
 /** The subject of the session the fleet's devices reach this server with. */
 const FLEET_SUBJECT = "fleet";
@@ -57,8 +73,54 @@ export const makeFleet = (input: {
     let tokens: AccountTokens | null = yield* tokensStore.read;
     let signingIn = false;
     let error: string | null = null;
-    let joined: JoinedFleet<DrivenComputers> | null = null;
+    let joined: JoinedFleet<DrivenComputers, ServedDevices> | null = null;
     const refresh = createTokenRefresher(addresses.account);
+
+    // What it has seen of the fleet, and the removed devices.
+    const memoryStore = fleetMemory(secrets);
+    let memory: FleetMemory = (yield* memoryStore.read) ?? {
+      seen: [],
+      removed: [],
+      baselined: false,
+    };
+    const keepMemory = (next: FleetMemory) => {
+      memory = next;
+      void run(memoryStore.write(next).pipe(Effect.orDie));
+    };
+    const isRemoved = (device: { readonly id: string; readonly key: string }) =>
+      memory.removed.some(
+        (removed) => removed.id === device.id && removed.key === device.key,
+      );
+
+    // Remembers each device the relay lists. Those already there when this
+    // computer first joined are known; any later one is announced.
+    const remember = () => {
+      const listed = joined?.devices() ?? [];
+      if (listed.length === 0) return;
+      const fresh = listed.filter(
+        (device) =>
+          device.id !== identity.id &&
+          !memory.seen.some(
+            (seen) => seen.id === device.id && seen.key === device.key,
+          ),
+      );
+      if (fresh.length === 0 && memory.baselined) return;
+      keepMemory({
+        ...memory,
+        baselined: true,
+        seen: [
+          ...memory.seen,
+          ...fresh.map((device) => ({
+            id: device.id,
+            name: device.name,
+            key: device.key,
+            serves: device.serves,
+            firstSeen: Date.now(),
+            acknowledged: !memory.baselined,
+          })),
+        ],
+      });
+    };
 
     const snapshot = (): FleetState => ({
       account: {
@@ -76,19 +138,91 @@ export const makeFleet = (input: {
       relay: joined ? joined.status() : "off",
       computers: joined?.drive?.computers() ?? [],
       devices: (joined?.devices() ?? [])
-        .filter((device) => !device.serves && device.id !== identity.id)
+        .filter(
+          (device) =>
+            !device.serves && device.id !== identity.id && !isRemoved(device),
+        )
         .map(({ id, name, online, lastSeen }) => ({
           id,
           name,
           online,
           lastSeen,
         })),
+      newDevices: memory.seen
+        .filter((seen) => !seen.acknowledged && !isRemoved(seen))
+        .map(({ id, name, serves, firstSeen }) => ({
+          id,
+          name,
+          serves,
+          firstSeen,
+        })),
       phoneUrl: addresses.phoneUrl,
     });
 
     const state = yield* SubscriptionRef.make(snapshot());
-    const changed = () =>
+    // Computers it was online with, to pass the removed list to each that
+    // comes online.
+    const online = new Set<string>();
+    const changed = () => {
+      remember();
+      for (const computer of joined?.drive?.computers() ?? []) {
+        const now = computer.state.status === "online";
+        if (now && !online.has(computer.id)) {
+          online.add(computer.id);
+          passRemoved(computer.id);
+        } else if (!now) online.delete(computer.id);
+      }
       Effect.runSync(SubscriptionRef.set(state, snapshot()));
+    };
+
+    // The other computers' app calls, over the fleet, while signed in.
+    let peersScope = Effect.runSync(Scope.make());
+    const peers = new Map<string, AppClient>();
+    const peer = (id: string) => {
+      const drive = joined?.drive;
+      if (!drive) return null;
+      let client = peers.get(id);
+      if (!client) {
+        client = Effect.runSync(
+          makeAppClient(Effect.succeed("remote:/app"), {
+            webSocket: computerWebSocket(drive, id),
+          }).pipe(Scope.provide(peersScope)),
+        );
+        peers.set(id, client);
+      }
+      return client;
+    };
+    const closePeers = () => {
+      peers.clear();
+      void Effect.runFork(Scope.close(peersScope, Exit.void));
+      peersScope = Effect.runSync(Scope.make());
+    };
+
+    // Passes the removed list on, so a removal reaches every computer.
+    const passRemoved = (id: string) => {
+      if (memory.removed.length === 0) return;
+      const client = peer(id);
+      if (!client) return;
+      void run(
+        client
+          .forgetDevices({ devices: memory.removed })
+          .pipe(Effect.timeout("30 seconds"), Effect.ignore),
+      );
+    };
+
+    // Refuses these devices from now on: ends their connections here, and
+    // stops reaching them.
+    const forget = (devices: ReadonlyArray<RemovedDevice>) => {
+      const added = devices.filter(
+        (device) => device.id !== identity.id && !isRemoved(device),
+      );
+      if (added.length === 0) return false;
+      keepMemory({ ...memory, removed: [...memory.removed, ...added] });
+      for (const device of added) joined?.serve?.refuse(device.id);
+      joined?.drive?.recheck();
+      changed();
+      return true;
+    };
 
     const keepTokens = (next: AccountTokens | null) =>
       Effect.gen(function* () {
@@ -143,6 +277,8 @@ export const makeFleet = (input: {
       if (signedIn === (joined !== null)) return changed();
       joined?.close();
       joined = null;
+      closePeers();
+      online.clear();
       if (signedIn) {
         const { id, keys } = identity;
         joined = joinFleet({
@@ -157,10 +293,17 @@ export const makeFleet = (input: {
               send,
               descriptorPath: SERVER_DESCRIPTOR_PATH,
               checkVersion: descriptorCheck,
+              allowed: (device) => !isRemoved(device),
               onChange: changed,
             }),
           serve: (send: FleetSend) =>
-            serveDevices({ self: id, keys, adapter, send }),
+            serveDevices({
+              self: id,
+              keys,
+              adapter,
+              send,
+              allowed: (device) => !isRemoved(device),
+            }),
           onStatus: changed,
         });
       }
@@ -171,6 +314,9 @@ export const makeFleet = (input: {
       yield* keepTokens(null);
       joined?.close();
       joined = null;
+      closePeers();
+      online.clear();
+      keepMemory({ seen: [], removed: [], baselined: false });
       // Signing in again is a new device to the fleet.
       identity = yield* identities.renew.pipe(Effect.orDie);
       sync();
@@ -209,6 +355,7 @@ export const makeFleet = (input: {
       Effect.sync(() => {
         joined?.close();
         joined = null;
+        closePeers();
       }),
     );
 
@@ -223,6 +370,26 @@ export const makeFleet = (input: {
             .find((one) => one.id === id);
           if (computer && computer.state.status !== "online")
             joined?.drive?.retry();
+        }),
+      removeDevice: (id: string) =>
+        Effect.sync(() => {
+          const device =
+            joined?.devices().find((one) => one.id === id) ??
+            memory.seen.find((one) => one.id === id);
+          if (!device || !forget([{ id, key: device.key }])) return;
+          for (const computer of online) passRemoved(computer);
+        }),
+      acknowledgeNewDevices: Effect.sync(() => {
+        if (memory.seen.every((seen) => seen.acknowledged)) return;
+        keepMemory({
+          ...memory,
+          seen: memory.seen.map((seen) => ({ ...seen, acknowledged: true })),
+        });
+        changed();
+      }),
+      forgetDevices: (devices: ReadonlyArray<RemovedDevice>) =>
+        Effect.sync(() => {
+          forget(devices);
         }),
       open: (id, path, handlers) => {
         const drive = joined?.drive;

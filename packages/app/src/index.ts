@@ -95,6 +95,7 @@ export {
   FleetComputerState,
   FleetDevice,
   FleetState,
+  NewFleetDevice,
 } from "./FleetState.ts";
 export { Job } from "./Job.ts";
 export { isActiveJob } from "./isActiveJob.ts";

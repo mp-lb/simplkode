@@ -5,6 +5,7 @@ import { useSessionsConnectionState } from "../server/useSessionsConnectionState
 import { ConnectionDetailsDialog } from "./ConnectionDetailsDialog"
 import type { PhoneRemote } from "./PhoneRemote"
 import { remoteStatusText } from "./remoteStatusText"
+import { signOut } from "./signOut"
 import { useRemoteStatus } from "./useRemoteStatus"
 
 /**
@@ -41,6 +42,11 @@ export function PhoneListState({ remote }: { remote: PhoneRemote }) {
         {status === "updatePhone" ? (
           <Button size="sm" onClick={() => location.reload()}>
             Reload
+          </Button>
+        ) : null}
+        {status === "removed" || status === "unauthorized" ? (
+          <Button size="sm" onClick={() => signOut(remote)}>
+            Sign out
           </Button>
         ) : null}
         <Button size="sm" variant="ghost" onClick={() => setDetails(true)}>

@@ -36,6 +36,12 @@ export function RemoteControlButton() {
           <RemoteStatusDot status={state.relay} />
           Remote kontrol
           <LockKeyhole aria-label="End-to-end encrypted" />
+          {state.newDevices.length > 0 ? (
+            <span
+              aria-label="New devices"
+              className="size-1.5 rounded-full bg-primary"
+            />
+          ) : null}
         </PopoverTrigger>
         <PopoverContent align="start" className="w-80">
           <RemoteControlPanel state={state} />

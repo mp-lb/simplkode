@@ -3,6 +3,7 @@ import { AccountFooter } from "../account/AccountFooter"
 import { AccountSignIn } from "../account/AccountSignIn"
 import { EncryptedNote } from "./EncryptedNote"
 import { FleetMembers } from "./FleetMembers"
+import { NewDevicesNotice } from "./NewDevicesNotice"
 import { RemoteQrCode } from "./RemoteQrCode"
 import { RemoteStatusDot } from "./RemoteStatusDot"
 import { remoteStatusText } from "./remoteStatusText"
@@ -33,6 +34,7 @@ export function RemoteControlPanel({ state }: { state: FleetState }) {
         <RemoteStatusDot status={state.relay} />
         {remoteStatusText[state.relay]}
       </p>
+      <NewDevicesNotice state={state} />
       <FleetMembers state={state} />
       <EncryptedNote />
       <p className="text-muted-foreground">

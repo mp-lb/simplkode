@@ -31,17 +31,6 @@ export const planned: ReadonlyArray<FleetScenario> = [
       "The account's token is refused while a chat streams: computers go offline, nothing is removed",
   },
   {
-    name: "newDeviceAnnounced",
-    stage: 7,
-    description: "A new device signs in: every other device announces it",
-  },
-  {
-    name: "removedDeviceRefused",
-    stage: 7,
-    description:
-      "A removed device is cut off and refused, even after the relay restarts",
-  },
-  {
     name: "olderComputer",
     stage: 8,
     description:

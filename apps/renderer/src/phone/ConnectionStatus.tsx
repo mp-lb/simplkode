@@ -25,7 +25,8 @@ export function ConnectionStatus({ remote }: { remote: PhoneRemote }) {
             status === "unauthorized" ||
             status === "closed" ||
             status === "updateComputer" ||
-            status === "updatePhone") &&
+            status === "updatePhone" ||
+            status === "removed") &&
             "bg-destructive"
         )}
       />

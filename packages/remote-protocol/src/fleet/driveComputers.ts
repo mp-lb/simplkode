@@ -21,6 +21,8 @@ export const driveComputers = (input: {
   /** The computers' descriptor path, such as `/descriptor`. */
   readonly descriptorPath: string;
   readonly checkVersion: VersionCheck;
+  /** Whether to reach a computer at all; false for one that was removed. */
+  readonly allowed?: (device: ListedDevice) => boolean;
   readonly onChange?: () => void;
 }) => {
   const links = new Map<
@@ -64,13 +66,34 @@ export const driveComputers = (input: {
     return link;
   };
 
+  let listed: ReadonlyArray<ListedDevice> = [];
+
+  // Links to the listed computers it may reach, and drops the rest.
+  const sync = () => {
+    const reachable = listed.filter(
+      (device) =>
+        device.serves &&
+        device.id !== input.self &&
+        (input.allowed?.(device) ?? true),
+    );
+
+    const ids = new Set(reachable.map((device) => device.id));
+
+    for (const [id, { link }] of links)
+      if (!ids.has(id)) {
+        link.close();
+        links.delete(id);
+      }
+
+    for (const device of reachable) linkFor(device)?.setPresent(device.online);
+    changed();
+  };
+
   const part: FleetPart = {
     receive: (from, message) => links.get(from)?.link.receive(message),
     onDevices: (devices) => {
-      for (const device of devices)
-        if (device.serves && device.id !== input.self)
-          linkFor(device)?.setPresent(device.online);
-      changed();
+      listed = devices;
+      sync();
     },
     // Off the relay, every computer is out of reach (but still listed).
     onLinkStatus: (status) => {
@@ -100,6 +123,8 @@ export const driveComputers = (input: {
       path: string,
       handlers: Parameters<ComputerLink["open"]>[1],
     ): RemoteStream | null => links.get(id)?.link.open(path, handlers) ?? null,
+    /** Checks which computers it may reach again (after `allowed` changed). */
+    recheck: sync,
     /** Tries every computer that isn't online again now. */
     retry: () => {
       for (const { link } of links.values()) link.retry();

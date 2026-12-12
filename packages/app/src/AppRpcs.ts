@@ -154,6 +154,26 @@ export const AppRpcs = RpcGroup.make(
   Rpc.make("retryComputer", {
     payload: { id: Schema.String },
   }),
+  /**
+   * Removes a device from the fleet: every computer refuses it from now
+   * on, and it has to sign in again (as a new device) to come back.
+   */
+  Rpc.make("removeDevice", {
+    payload: { id: Schema.String },
+  }),
+  /** The person has seen the new devices' notices. */
+  Rpc.make("acknowledgeNewDevices", {}),
+  /**
+   * Devices another computer removed, passed on so this one refuses them
+   * too. Repeats are harmless.
+   */
+  Rpc.make("forgetDevices", {
+    payload: {
+      devices: Schema.Array(
+        Schema.Struct({ id: Schema.String, key: Schema.String }),
+      ),
+    },
+  }),
   /** The pinned tags, in order, re-sent whenever they change. */
   Rpc.make("pinnedTags", {
     success: PinnedTags,

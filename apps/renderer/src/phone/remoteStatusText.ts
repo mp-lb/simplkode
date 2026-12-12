@@ -11,6 +11,8 @@ export const remoteStatusText: Record<PhoneStatus, string> = {
     "simplkode on your computer is too old for this page. Update it there, and this page connects.",
   updatePhone:
     "This page is older than simplkode on your computer. Reload to update it.",
+  removed:
+    "This phone was removed from your fleet. Sign out, then sign in again to rejoin.",
   replaced: "This phone connected again elsewhere. Reload to use it here.",
   unauthorized: "Your account was refused. Sign out and in again.",
   closed: "Disconnected",

@@ -32,6 +32,17 @@ export const FleetDevice = Schema.Struct({
 });
 export type FleetDevice = typeof FleetDevice.Type;
 
+/** A device that joined the account since this computer last looked. */
+export const NewFleetDevice = Schema.Struct({
+  id: Schema.String,
+  name: Schema.String,
+  /** Whether it's a computer. */
+  serves: Schema.Boolean,
+  /** When this computer first saw it (ms since the epoch). */
+  firstSeen: Schema.Number,
+});
+export type NewFleetDevice = typeof NewFleetDevice.Type;
+
 /**
  * This computer's place in the fleet: the MAP Lab account it's signed in to
  * (signing in is the one switch), its link to the relay, and the account's
@@ -65,6 +76,11 @@ export const FleetState = Schema.Struct({
   ]),
   computers: Schema.Array(FleetComputer),
   devices: Schema.Array(FleetDevice),
+  /**
+   * Devices that joined since the person last looked, to announce: joining
+   * needs only the account, so no device joins silently.
+   */
+  newDevices: Schema.Array(NewFleetDevice),
   /** The phone page, where a phone signs in to join. */
   phoneUrl: Schema.String,
 });

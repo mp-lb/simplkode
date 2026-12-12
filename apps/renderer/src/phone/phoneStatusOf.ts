@@ -17,5 +17,6 @@ export function phoneStatusOf(
   const update = states.find((state) => state.status === "needsUpdate")
   if (update?.status === "needsUpdate")
     return update.update === "computer" ? "updateComputer" : "updatePhone"
+  if (states.every((state) => state.status === "notAllowed")) return "removed"
   return "offline"
 }
