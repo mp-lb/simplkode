@@ -220,7 +220,7 @@ Main passes the build identity (`buildInfoSchema` in `packages/core`) to the san
 
 ### Releases
 
-ArcNet's managed `.github/workflows/release-desktop.yaml` builds signed and notarized macOS arm64 (DMG/ZIP), Linux x64 (DEB/RPM) and Windows x64 (NSIS) installers on pushes to `main` that change the desktop app or anything it bundles (its workspace dependencies, including `apps/renderer`, plus the root toolchain files); other pushes skip the build. Manual dispatch with `force` releases regardless. It publishes tag `simplkode-desktop-v<version>` to `mp-lb/releases` and updates the feed at `https://raw.githubusercontent.com/mp-lb/releases/main/feeds/simplkode/`, which `apps/desktop/src/setupUpdates.ts` uses. Do not bump the version for releases: ArcNet adds the workflow run number to the patch in `apps/desktop/package.json#version` (so `0.1.2` in run 15 releases `0.1.17`); change only major or minor there. A newer push replaces a queued release. The landing page reads `feeds/simplkode/release.json` through `apps/landing-page/lib/getDesktopDownloads.ts`. Verify with `pnpm exec arcnet desktop verify --repository mp-lb/releases --tag <tag> --linux --windows`.
+ArcNet's managed `.github/workflows/release-desktop.yaml` builds signed and notarized macOS installers for Apple Silicon and Intel (DMG/ZIP), Linux DEB, signed RPM and AppImage packages for x64 and arm64, and Windows x64 (NSIS) installers on pushes to `main` that change the desktop app or anything it bundles (its workspace dependencies, including `apps/renderer`, plus the root toolchain files); other pushes skip the build. Manual dispatch with `force` releases regardless. It publishes tag `simplkode-desktop-v<version>` to `mp-lb/releases` and updates the feed at `https://raw.githubusercontent.com/mp-lb/releases/main/feeds/simplkode/`, which `apps/desktop/src/setupUpdates.ts` uses. Do not bump the version for releases: ArcNet adds the workflow run number to the patch in `apps/desktop/package.json#version` (so `0.1.2` in run 15 releases `0.1.17`); change only major or minor there. A newer push replaces a queued release. The landing page reads `feeds/simplkode/release.json` through `apps/landing-page/lib/downloads/getDesktopDownloads.ts`, offering every installer in `arcnetDesktopInstallers` that the release has and recommending the one for the visitor's OS, chip and distro. Verify with `pnpm exec arcnet desktop verify --repository mp-lb/releases --tag <tag> --linux --windows`.
 
 ## Local development
 
@@ -258,7 +258,8 @@ These delivery sources are distinct from local `.env` secrets and `.env.local` n
 
 ## Desktop releases
 
-Desktop release support is available even when this repo has no Electron app. The managed desktop workflow is installed during setup and skips when no app exists; do not add signing consumers to ordinary validation merely for readiness. When an Electron app is added, the existing workflow discovers the app at runtime and, on each push to `main`, releases it when its installer inputs changed, versioned from the run number. Desktop releases do not require hosted services.
+Desktop release support is available even when this repo has no desktop app. The managed desktop workflow is installed during setup and skips when no app exists; do not add signing consumers to ordinary validation merely for readiness. When an Electron or Tauri app is added, the existing workflow discovers the app at runtime and, on each push to `main`, releases it when its installer inputs changed, versioned from the run number. Desktop releases do not require hosted services.
+
 
 
 

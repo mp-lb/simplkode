@@ -4,6 +4,7 @@ import type { DesktopDownload } from "@/lib/downloads/DesktopDownload"
 import { recommendDesktopDownload } from "@/lib/downloads/recommendDesktopDownload"
 
 import { SplitDownloadButton } from "./SplitDownloadButton"
+import { useMacArch } from "./useMacArch"
 import { useUserAgent } from "./useUserAgent"
 
 export function HeroDownload({
@@ -15,10 +16,17 @@ export function HeroDownload({
   releaseUrl: string
   version: string | undefined
 }) {
-  const recommended = recommendDesktopDownload(downloads, useUserAgent())
+  const recommended = recommendDesktopDownload(
+    downloads,
+    useUserAgent(),
+    useMacArch()
+  )
 
   const formats = recommended
-    ? downloads.filter(({ platform }) => platform === recommended.platform)
+    ? downloads.filter(
+        ({ platform, arch }) =>
+          platform === recommended.platform && arch === recommended.arch
+      )
     : downloads
 
   return (
@@ -43,7 +51,7 @@ export function HeroDownload({
                   title={download.label}
                   className="transition-colors hover:text-foreground"
                 >
-                  {download.format}
+                  {download.extension}
                 </a>
               </span>
             ))}

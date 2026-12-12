@@ -1,3 +1,4 @@
+import { arcnetDesktopInstallers } from "./arcnetDesktopInstallers"
 import type { DesktopDownload } from "./DesktopDownload"
 
 const releasesUrl = "https://github.com/mp-lb/releases/releases"
@@ -6,35 +7,6 @@ const releaseIndexUrl =
   "https://raw.githubusercontent.com/mp-lb/releases/main/feeds/simplkode/release.json"
 
 const tagPattern = /^simplkode-desktop-(v\d+\.\d+\.\d+)$/
-
-// Only these stable, allowlisted installer names are offered. ArcNet names the
-// feed, tags and installers after the project slug in .arcnet/arcnet.yaml.
-const installers = [
-  {
-    name: "simplkode-arm64.dmg",
-    label: "macOS · Apple Silicon (.dmg)",
-    format: ".dmg",
-    platform: "macos",
-  },
-  {
-    name: "simplkode-windows-x64.exe",
-    label: "Windows · x86-64 (.exe)",
-    format: ".exe",
-    platform: "windows",
-  },
-  {
-    name: "simplkode-linux-amd64.deb",
-    label: "Linux · Debian / Ubuntu (.deb, x86-64)",
-    format: ".deb",
-    platform: "linux",
-  },
-  {
-    name: "simplkode-linux-x86_64.rpm",
-    label: "Linux · Fedora / RPM-based (.rpm, x86-64)",
-    format: ".rpm",
-    platform: "linux",
-  },
-] satisfies (Omit<DesktopDownload, "url"> & { name: string })[]
 
 type ReleaseIndex = { tag: string; assets: Record<string, string> }
 
@@ -58,9 +30,14 @@ export const getDesktopDownloads = async () => {
   const assetUrl = (name: string) =>
     `${releasesUrl}/download/${tag}/${encodeURIComponent(name)}`
 
-  const downloads: DesktopDownload[] = installers
+  // Only ArcNet's stable, allowlisted installer names are offered.
+  const downloads: DesktopDownload[] = arcnetDesktopInstallers("simplkode")
     .filter(({ name }) => release.assets[name] === assetUrl(name))
-    .map(({ name, ...installer }) => ({ ...installer, url: assetUrl(name) }))
+    .map(({ name, ...installer }) => ({
+      ...installer,
+      extension: name.slice(name.lastIndexOf(".")),
+      url: assetUrl(name),
+    }))
 
   return { downloads, releaseUrl: `${releasesUrl}/tag/${tag}`, version }
 }
