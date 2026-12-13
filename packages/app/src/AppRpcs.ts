@@ -29,6 +29,8 @@ import { RepoError } from "./RepoError.ts";
 import { RepoId } from "./RepoId.ts";
 import { RepoImportPlan } from "./RepoImportPlan.ts";
 import { ResolvedRepo } from "./ResolvedRepo.ts";
+import { Lock } from "./Lock.ts";
+import { LockName } from "./LockName.ts";
 import { PinnedTags } from "./PinnedTags.ts";
 import { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
 import { SessionRepo } from "./SessionRepo.ts";
@@ -195,6 +197,27 @@ export const AppRpcs = RpcGroup.make(
    */
   Rpc.make("mergeSyncedSettings", {
     payload: { settings: SyncedSettings },
+  }),
+  /** Every lock, with its holder and queue, re-sent whenever any change. */
+  Rpc.make("locks", {
+    success: Schema.Array(Lock),
+    stream: true,
+  }),
+  /** Takes a lock from its holder and hands it to the first in its queue, who is woken. */
+  Rpc.make("releaseLock", {
+    payload: { name: LockName },
+  }),
+  /** Takes a session out of a lock's queue. */
+  Rpc.make("dequeueLock", {
+    payload: { name: LockName, sessionId: SessionId },
+  }),
+  /** Puts a lock's queue in this order; sessions not listed keep their place after those listed. */
+  Rpc.make("reorderLockQueue", {
+    payload: { name: LockName, sessionIds: Schema.Array(SessionId) },
+  }),
+  /** Deletes a lock nobody holds or waits for. */
+  Rpc.make("deleteLock", {
+    payload: { name: LockName },
   }),
   Rpc.make("pinnedTags", {
     success: PinnedTags,

@@ -1,5 +1,5 @@
 // Modified from T3 Code: simplkode's tool server at /mcp serves the delegation toolkit (plus
-// request_secret) and simplkode's own draft and session toolkits, to credentials the provider session manager
+// request_secret) and simplkode's own draft, session and lock toolkits, to credentials the provider session manager
 // issues each thread. T3's other toolkits, outside clients (OAuth), links, mode limits, webhooks,
 // tool search and analytics are left out.
 import * as Context from "effect/Context";
@@ -21,6 +21,8 @@ import * as OrchestratorHandlers from "./toolkits/orchestrator/handlers.ts";
 import { OrchestratorToolkit } from "./toolkits/orchestrator/tools.ts";
 import { draftHandlers } from "./toolkits/drafts/draftHandlers.ts";
 import { DraftToolkit } from "./toolkits/drafts/DraftToolkit.ts";
+import { lockHandlers } from "./toolkits/locks/lockHandlers.ts";
+import { LockToolkit } from "./toolkits/locks/LockToolkit.ts";
 import { sessionHandlers } from "./toolkits/session/sessionHandlers.ts";
 import { SessionToolkit } from "./toolkits/session/SessionToolkit.ts";
 
@@ -168,6 +170,8 @@ const layerDraftToolkit = toolkitRegistration(DraftToolkit, draftHandlers);
 
 const layerSessionToolkit = toolkitRegistration(SessionToolkit, sessionHandlers);
 
+const layerLockToolkit = toolkitRegistration(LockToolkit, lockHandlers);
+
 export const layer = McpServer.layerHttp({
   name: "simplkode",
   version: packageJson.version,
@@ -178,5 +182,6 @@ export const layer = McpServer.layerHttp({
     layerOrchestratorToolkit,
     layerDraftToolkit,
     layerSessionToolkit,
+    layerLockToolkit,
   ),
 }).pipe(Layer.provide(layerMcpAuthMiddleware));

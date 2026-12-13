@@ -37,6 +37,7 @@ import { isQuickChatModel } from "./quickChats/isQuickChatModel.ts";
 import { withoutQuickChatRepos } from "./quickChats/withoutQuickChatRepos.ts";
 import type { SessionImportsStore } from "./makeSessionImports.ts";
 import type { SessionLabelsStore } from "./makeSessionLabels.ts";
+import type { Locks } from "./locks/makeLocks.ts";
 
 /** The app's calls, answered from its own stores. */
 export const appHandlers = (deps: {
@@ -47,6 +48,8 @@ export const appHandlers = (deps: {
   readonly resolvedRepos: ResolvedReposStore;
   readonly settings: AppSettingsStore;
   readonly pinnedTags: PinnedTagsStore;
+  /** The locks agents take, with their holders and queues. */
+  readonly locks: Locks;
   readonly synced: SyncedSettingsStore;
   readonly fleet: Fleet["Service"];
   /** Stops a session's agent if it's busy, before it's archived. */
@@ -125,6 +128,11 @@ export const appHandlers = (deps: {
     deleteTag: ({ tag }) =>
       Effect.andThen(deps.labels.deleteTag(tag), deps.pinnedTags.remove(tag)),
     pinnedTags: () => deps.pinnedTags.changes,
+    locks: () => deps.locks.changes,
+    releaseLock: ({ name }) => Effect.asVoid(deps.locks.release(name, null)),
+    dequeueLock: ({ name, sessionId }) => Effect.asVoid(deps.locks.release(name, sessionId)),
+    reorderLockQueue: ({ name, sessionIds }) => deps.locks.reorder(name, sessionIds),
+    deleteLock: ({ name }) => Effect.asVoid(deps.locks.remove(name)),
     fleet: () => deps.fleet.changes,
     signIn: ({ openBrowser }) => deps.fleet.signIn(openBrowser ?? true),
     finishSignIn: ({ address }) => deps.fleet.finishSignIn(address),

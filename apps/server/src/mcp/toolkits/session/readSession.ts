@@ -3,7 +3,7 @@ import type { OrchestratorMcpFailure } from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import type { SessionLabelsStore } from "../../../app/makeSessionLabels.ts";
 import type { McpInvocationScope } from "../../McpInvocationContext.ts";
-import { callerSessionId } from "./callerSessionId.ts";
+import { callerSessionId } from "../callerSessionId.ts";
 import type { ChatNames } from "./ChatNames.ts";
 import type { SessionDetails } from "./SessionDetails.ts";
 

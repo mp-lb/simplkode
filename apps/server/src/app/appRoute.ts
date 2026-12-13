@@ -10,6 +10,7 @@ import { rpcServerOptions, rpcSocket } from "../rpcSocket.ts";
 import { appHandlers } from "./appHandlers.ts";
 import { Fleet } from "../fleet/Fleet.ts";
 import { syncSettings } from "./syncSettings.ts";
+import * as LocksService from "./locks/LocksService.ts";
 import * as AppStores from "./AppStores.ts";
 import { makeEngine } from "../sessions/engine/makeEngine.ts";
 import { makeUploads } from "../sessions/makeUploads.ts";
@@ -40,6 +41,7 @@ export const appRoute = Layer.unwrap(
       pinnedTags,
       synced,
     } = yield* AppStores.AppStores;
+    const locks = yield* LocksService.LocksService;
     const fleet = yield* Fleet;
     yield* syncSettings({ fleet, synced });
     const engine = yield* makeEngine;
@@ -83,6 +85,7 @@ export const appRoute = Layer.unwrap(
           resolvedRepos,
           settings,
           pinnedTags,
+          locks,
           synced,
           fleet,
           stopBusySession: (id) => stopBusySession(sessions, id),

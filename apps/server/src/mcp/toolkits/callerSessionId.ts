@@ -4,9 +4,9 @@ import * as Effect from "effect/Effect";
 import {
   type McpInvocationScope,
   requireThreadScope,
-} from "../../McpInvocationContext.ts";
+} from "../McpInvocationContext.ts";
 
-/** The chat a session tool acts on: always the calling agent's own. */
+/** The chat a session or lock tool acts on: always the calling agent's own. */
 export const callerSessionId = (
   scope: McpInvocationScope,
   operation: string,

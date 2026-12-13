@@ -37,6 +37,7 @@ import { sessionsRoute } from "./sessions/sessionsRoute.ts";
 import { appRoute } from "./app/appRoute.ts";
 import * as FleetLayer from "./fleet/layer.ts";
 import { fleetRoute } from "./fleet/fleetRoute.ts";
+import * as LocksService from "./app/locks/LocksService.ts";
 import * as AppStores from "./app/AppStores.ts";
 import * as TokenUsageService from "./sessions/usage/TokenUsageService.ts";
 import * as McpHttpServer from "./mcp/McpHttpServer.ts";
@@ -260,6 +261,8 @@ const layerMakeRoutes = Layer.mergeAll(
 ).pipe(
   // One live set of app stores for /app and /mcp (so agent-created drafts show up live).
   Layer.provide(AppStores.layer),
+  // One live set of locks for /app and /mcp, which wakes agents as locks are handed over.
+  Layer.provide(LocksService.layer),
   // This computer in the fleet, for /app (its state, signing in) and /fleet.
   Layer.provide(FleetLayer.layer),
   // The token usage ledger, recording turns for as long as the server runs.
