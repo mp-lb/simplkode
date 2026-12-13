@@ -31,7 +31,7 @@ import { rowCornerMarks } from "./rowCornerMarks"
 import { contextKit, dropdownKit } from "./menuKits"
 import { SessionMenuItems } from "./SessionMenuItems"
 import { WorkingLoader } from "@/components/workingLoader/WorkingLoader"
-import { lockWaits } from "../../locks/lockWaits"
+import { sessionLockClaims } from "../../locks/sessionLockClaims"
 import { useLocks } from "../../locks/useLocks"
 
 /**
@@ -76,7 +76,8 @@ export function SessionRow({
   }
 }) {
   // A chat in line for a lock has ended its turn, but it's woken when it gets the lock.
-  const waitsForLock = lockWaits(useLocks(), session.id).length > 0
+  const lockClaims = sessionLockClaims(useLocks(), session.id)
+  const waitsForLock = lockClaims.some((claim) => claim.place !== null)
   const computer = useChatComputer(session.id)
   const away = computer !== null && computer.state.status !== "online"
   const snoozed = isSnoozed(labels, now)
@@ -146,6 +147,7 @@ export function SessionRow({
                 title={session.title}
                 repos={repos}
                 tags={labels?.tags ?? []}
+                locks={lockClaims}
                 leading={
                   <>
                     {/* Needing the user: a warning dot once it's back from a

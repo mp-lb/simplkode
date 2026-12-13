@@ -4,12 +4,13 @@ import { fitChips } from "./fitChips"
 /**
  * Measures a sidebar row's hidden strip of labels and `+N` markers before
  * paint and on resize, returning how many of its `count` labels fit on the
- * row's one line (all of them until measured).
+ * row's one line, by index (all of them until measured). The last
+ * `requiredCount` always show.
  */
-export function useFitRowLabels(count: number) {
+export function useFitRowLabels(count: number, requiredCount = 0) {
   const containerRef = useRef<HTMLSpanElement | null>(null)
   const measurementRef = useRef<HTMLSpanElement | null>(null)
-  const [shownCount, setShownCount] = useState<number | null>(null)
+  const [shown, setShown] = useState<ReadonlyArray<number> | null>(null)
 
   useLayoutEffect(() => {
     const container = containerRef.current
@@ -24,15 +25,17 @@ export function useFitRowLabels(count: number) {
         (item) => item.getBoundingClientRect().width
       )
 
-      const { shown } = fitChips({
+      const fitted = fitChips({
         availableWidth,
         chipWidths: widths.slice(0, count),
-        required: new Set(),
+        required: new Set(
+          Array.from({ length: requiredCount }, (_, index) => count - 1 - index)
+        ),
         overflowWidths: widths.slice(count, count * 2),
         gap: Number.parseFloat(getComputedStyle(container).columnGap) || 0,
       })
 
-      setShownCount(shown.length)
+      setShown(fitted.shown)
     }
 
     measure()
@@ -44,7 +47,11 @@ export function useFitRowLabels(count: number) {
     observer?.observe(measurement)
 
     return () => observer?.disconnect()
-  }, [count])
+  }, [count, requiredCount])
 
-  return { containerRef, measurementRef, shownCount: shownCount ?? count }
+  return {
+    containerRef,
+    measurementRef,
+    shown: shown ?? Array.from({ length: count }, (_, index) => index),
+  }
 }
