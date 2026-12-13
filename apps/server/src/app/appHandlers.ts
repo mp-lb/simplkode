@@ -78,6 +78,8 @@ export const appHandlers = (deps: {
       Effect.gen(function* () {
         if (archived) yield* deps.stopBusySession(id);
         yield* deps.labels.archive(id, archived);
+        // An archived chat won't release its locks, so the next in line gets them now.
+        if (archived) yield* deps.locks.releaseAll(id);
         yield* archived ? deps.cleanup.start(id, false) : deps.cleanup.stop(id);
       }),
     jobs: () => deps.jobs.changes,
@@ -199,7 +201,11 @@ export const appHandlers = (deps: {
         yield* deps.labels.markRead(id, true);
         yield* Effect.forEach(
           earlier,
-          (old) => deps.labels.archive(old, true),
+          (old) =>
+            Effect.andThen(
+              deps.labels.archive(old, true),
+              deps.locks.releaseAll(old),
+            ),
           {
             discard: true,
           },

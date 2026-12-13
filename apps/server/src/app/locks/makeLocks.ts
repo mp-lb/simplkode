@@ -71,6 +71,25 @@ export const makeLocks = (store: LockStore, handover: LockHandover) => {
      * the first in its queue (who is woken), or its place in the queue.
      */
     release,
+    /**
+     * Takes every claim a session has off every lock, as when it's archived:
+     * the locks it holds go to the next in line, and it leaves every queue.
+     */
+    releaseAll: (sessionId: SessionId) =>
+      Effect.gen(function* () {
+        const claimed = (yield* store.current).filter(
+          (lock) =>
+            lock.holder?.sessionId === sessionId ||
+            lock.queue.some((claim) => claim.sessionId === sessionId),
+        );
+        yield* Effect.forEach(
+          claimed,
+          (lock) => release(lock.name, sessionId),
+          {
+            discard: true,
+          },
+        );
+      }),
     reorder: (name: LockName, order: ReadonlyArray<SessionId>) =>
       store.change(name, (current) => ({
         lock:

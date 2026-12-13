@@ -102,6 +102,27 @@ describe("locks", () => {
       ),
   );
 
+  it.effect(
+    "releases every claim of an archived chat, handing its locks on",
+    () =>
+      withLocks((locks, handedTo) =>
+        Effect.gen(function* () {
+          yield* locks.create("one", "One");
+          yield* locks.create("two", "Two");
+          yield* locks.request("one", a, "");
+          yield* locks.request("one", b, "");
+          yield* locks.request("two", c, "");
+          yield* locks.request("two", a, "");
+          yield* locks.releaseAll(a);
+          const [one, two] = yield* locks.current;
+          assert.strictEqual(one?.holder?.sessionId, b);
+          assert.strictEqual(two?.holder?.sessionId, c);
+          assert.deepEqual(two?.queue, []);
+          assert.deepEqual(handedTo, ["b:one"]);
+        }),
+      ),
+  );
+
   it.effect("keeps locks across restarts", () =>
     Effect.gen(function* () {
       yield* runMigrations();
