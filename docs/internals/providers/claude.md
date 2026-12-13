@@ -71,7 +71,7 @@ The session's working folder is its chat's `work/` folder. `additionalDirectorie
 
 ## Subagents and background work
 
-Claude's own subagents become child threads. Background commands, the Monitor tool and scheduled wake-ups are tracked from Claude's task events. When one finishes, the agent wakes and the engine records the wake as a notification. Monitor events are inferred, since Claude sends no notification for them. A background command that only sleeps is a timer (`adapter/sleepTimers.ts`), so the agent counts as waiting on it, and the system prompt tells Claude to start one whenever it says it will check back (`adapter/waitInstructions.ts`). While a chat waits, the strip above its composer lists what it waits on, and when each timer wakes it (`apps/renderer/src/sessions/waiting/`).
+Claude's own subagents become child threads. Background commands, the Monitor tool and scheduled wake-ups are tracked from Claude's task events. When one finishes, the agent wakes and the engine records the wake as a notification. Monitor events are inferred, since Claude sends no notification for them. A background command that only sleeps is a timer (`adapter/sleepTimers.ts`), so the agent counts as waiting on it, and the system prompt tells Claude to start one whenever it says it will check back (`adapter/waitInstructions.ts`). While a chat waits, an orange alert under its composer lists what it waits on (its place in line for a lock, too), and when each timer wakes it (`apps/renderer/src/sessions/waiting/`).
 
 ## Undo
 

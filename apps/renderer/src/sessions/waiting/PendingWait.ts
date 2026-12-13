@@ -1,6 +1,20 @@
-/** Something the agent waits on before it carries on, and when it wakes, if that's known. */
-export type PendingWait = {
-  readonly id: string
-  readonly label: string
-  readonly wakesAt: number | null
-}
+import type { LockName } from "@mp-lb/simplkode-app"
+
+/**
+ * Something the agent waits on before it carries on: its place in line for
+ * a lock, or background work it started, with when it ends if that's known
+ * (a timer).
+ */
+export type PendingWait =
+  | {
+      readonly kind: "lock"
+      readonly id: string
+      readonly lock: LockName
+      readonly place: number
+    }
+  | {
+      readonly kind: "work"
+      readonly id: string
+      readonly command: string
+      readonly wakesAt: number | null
+    }

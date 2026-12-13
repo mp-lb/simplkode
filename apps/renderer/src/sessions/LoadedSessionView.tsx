@@ -26,7 +26,7 @@ import { SessionLockChips } from "../locks/SessionLockChips"
 import { lockWaits } from "../locks/lockWaits"
 import { useLocks } from "../locks/useLocks"
 import { pendingWaits } from "./waiting/pendingWaits"
-import { WaitingOnStrip } from "./waiting/WaitingOnStrip"
+import { WaitingAlert } from "./waiting/WaitingAlert"
 import type { EarlierPages } from "./feed/t3like/EarlierPages"
 import type { FeedWindow } from "./feed/t3like/FeedWindow"
 import type { SessionViewProps } from "./SessionViewProps"
@@ -137,14 +137,6 @@ export function LoadedSessionView({
             {error}
           </p>
         ) : null}
-        <WaitingOnStrip
-          waits={[
-            ...waitsForLocks,
-            ...(transcript.session.status === "background"
-              ? pendingWaits(feedWindow.feed)
-              : []),
-          ]}
-        />
         <SessionQueue
           id={id}
           queue={transcript.queue}
@@ -166,6 +158,15 @@ export function LoadedSessionView({
         ) : (
           <NativeSubagentBar session={transcript.session} onError={setError} />
         )}
+        {/* Under the input, so what pops up above it doesn't jostle it. */}
+        <WaitingAlert
+          waits={[
+            ...waitsForLocks,
+            ...(transcript.session.status === "background"
+              ? pendingWaits(feedWindow.feed)
+              : []),
+          ]}
+        />
       </ChatFooter>
     </div>
   )
