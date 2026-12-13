@@ -6,7 +6,8 @@ import { DraftHeader } from "./DraftHeader"
 const renderHeader = (
   onClear?: () => void,
   locked = false,
-  onLabelSubmit = vi.fn()
+  onLabelSubmit = vi.fn(),
+  origin: { chat: string | null; draftRef: string } | null = null
 ) =>
   render(
     <TooltipProvider>
@@ -24,6 +25,7 @@ const renderHeader = (
         quickChat={false}
         onQuickChatChange={vi.fn()}
         onClear={onClear}
+        origin={origin}
         locked={locked}
       />
     </TooltipProvider>
@@ -53,6 +55,16 @@ describe("DraftHeader", () => {
     expect(screen.getByRole("button", { name: "Pin" })).toBeDisabled()
     fireEvent.click(screen.getByRole("button", { name: "Delete draft" }))
     expect(onClear).toHaveBeenCalledTimes(1)
+  })
+
+  it("shows which chat's agent drafted it, and its ref", () => {
+    renderHeader(undefined, false, vi.fn(), {
+      chat: "forum sync bug",
+      draftRef: "07db0fe8",
+    })
+
+    expect(screen.getByText("forum sync bug")).toBeInTheDocument()
+    expect(screen.getByText("07db0fe8")).toBeInTheDocument()
   })
 
   it("submits when Enter is pressed in the label", () => {

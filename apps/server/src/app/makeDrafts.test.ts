@@ -92,10 +92,36 @@ describe("makeDrafts", () => {
     }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );
 
+  it.effect("remembers the agent's chat that created a draft", () =>
+    Effect.gen(function* () {
+      const drafts = yield* setup;
+      const chat = "thread-1" as SessionId;
+      yield* drafts.saveByAgent("draft:a", content, chat);
+      const [created] = yield* current(drafts);
+      assert.strictEqual(created?.createdBy, chat);
+      assert.isNotNull(created?.agentSavedAt);
+
+      // The user's saves keep its creator and when its agent last saved it.
+      yield* drafts.save("draft:a", { ...content, text: "Edited" });
+      const [edited] = yield* current(yield* makeDrafts);
+      assert.strictEqual(edited?.createdBy, chat);
+      assert.strictEqual(edited?.agentSavedAt, created?.agentSavedAt);
+
+      // A draft the user made has no creator, whoever saves it later.
+      yield* drafts.save("draft:b", content);
+      yield* drafts.saveByAgent("draft:b", content, chat);
+      const b = (yield* current(drafts)).find((d) => d.id === "draft:b");
+      assert.isNull(b?.createdBy);
+    }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
+  );
+
   it.effect("never deletes a draft holding worktrees as empty", () =>
     Effect.gen(function* () {
       const drafts = yield* setup;
-      const made = { id: RepoId.make("00000000-0000-4000-8000-000000000001"), worktree: "/wt/app/wt-1" };
+      const made = {
+        id: RepoId.make("00000000-0000-4000-8000-000000000001"),
+        worktree: "/wt/app/wt-1",
+      };
       yield* drafts.save("draft:a", content);
       yield* drafts.holdWorktree("draft:a", made);
       yield* drafts.save("draft:a", { ...content, text: "" });

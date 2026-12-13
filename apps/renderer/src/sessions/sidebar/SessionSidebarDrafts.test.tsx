@@ -87,6 +87,8 @@ const makeDraft = (id: string, overrides: Partial<Draft> = {}): Draft => ({
   schedule: null,
   lastLaunchedAt: null,
   madeWorktrees: [],
+  createdBy: null,
+  agentSavedAt: null,
   createdAt: "2026-12-05T09:00:00.000Z",
   updatedAt: "2026-12-05T10:00:00.000Z",
   ...overrides,

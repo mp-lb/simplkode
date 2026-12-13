@@ -36,6 +36,7 @@ export { GitRepoStatus } from "./GitRepoStatus.ts";
 export { GitTarget } from "./GitTarget.ts";
 export { makeAppClient, type AppClient } from "./makeAppClient.ts";
 export { Draft, DraftAttachment, DraftContent } from "./Draft.ts";
+export { draftRef } from "./draftRef.ts";
 export { draftTitle } from "./draftTitle.ts";
 export { DraftField } from "./DraftField.ts";
 export { DraftSchedule } from "./DraftSchedule.ts";

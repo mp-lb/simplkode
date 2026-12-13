@@ -12,7 +12,7 @@ import { useKickoffs } from "./kickoff/useKickoffs"
  * its session starts only once its setup is done. It sits in the middle of
  * the page; once kicked off it moves up, making room for the kick-off below.
  * When the composer and kick-off are taller than the window, the page
- * scrolls.
+ * scrolls. When the agent that created a draft changes it, it reloads.
  */
 export function NewSessionView({
   draftId,
@@ -28,6 +28,7 @@ export function NewSessionView({
   const { byId } = useDrafts()
   const { jobs } = useKickoffs()
   const kickedOff = draftId !== null && jobs.has(draftId)
+  const agentSavedAt = (draftId && byId?.get(draftId)?.agentSavedAt) ?? null
 
   return (
     <ScrollArea className="min-h-0 flex-1">
@@ -49,6 +50,7 @@ export function NewSessionView({
           </DelayedLoading>
         ) : (
           <DraftComposer
+            key={agentSavedAt}
             draftId={draftId}
             onDraftCreated={onDraftCreated}
             onStarted={onStarted}

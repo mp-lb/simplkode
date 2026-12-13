@@ -85,6 +85,17 @@ export const Draft = Schema.Struct({
    * never empty.
    */
   madeWorktrees: Schema.Array(SessionRepo),
+  /**
+   * The chat whose agent created it with `create_draft`, or null for one
+   * the user made. Only that agent can change or delete it through
+   * simplkode's tools. The server keeps it.
+   */
+  createdBy: Schema.NullOr(SessionId),
+  /**
+   * When its agent last saved it (created or changed it), or null if no
+   * agent has. An open draft reloads when it changes. The server keeps it.
+   */
+  agentSavedAt: Schema.NullOr(UtcTimestamp),
   createdAt: UtcTimestamp,
   updatedAt: UtcTimestamp,
 });

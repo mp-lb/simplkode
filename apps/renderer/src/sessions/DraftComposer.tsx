@@ -1,4 +1,8 @@
-import type { DraftContent, DraftSchedule } from "@mp-lb/simplkode-app"
+import {
+  draftRef,
+  type DraftContent,
+  type DraftSchedule,
+} from "@mp-lb/simplkode-app"
 import type {
   Access,
   ModelChoice,
@@ -20,6 +24,7 @@ import type { ComposerHandle } from "./composer/ComposerHandle"
 import { MessageComposer } from "./composer/MessageComposer"
 import { SaveDefaultsBanner } from "./SaveDefaultsBanner"
 import { useProviders } from "./data/useProviders"
+import { useSessionList } from "./data/useSessionList"
 import { DraftHeader } from "./drafts/DraftHeader"
 import { draftIds } from "./drafts/draftIds"
 import { startsDraft } from "./drafts/startsDraft"
@@ -104,6 +109,7 @@ export function DraftComposer({
   const allTags = useAllTags()
   const tagFilter = useAtomValue(tagFilterAtom)
   const drafts = useDrafts()
+  const sessions = useSessionList()
   const kickoffs = useKickoffs()
   const removeDraft = useDeleteDraft()
   const { schedule: queueSave, flush } = useSaveDraft()
@@ -159,9 +165,19 @@ export function DraftComposer({
     saved?.schedule ?? null
   )
 
-  // When it was last launched, live: the server keeps it.
-  const lastLaunchedAt =
-    (draftId ? drafts.byId?.get(draftId)?.lastLaunchedAt : null) ?? null
+  // What the server keeps, live.
+  const live = draftId ? drafts.byId?.get(draftId) : undefined
+  const lastLaunchedAt = live?.lastLaunchedAt ?? null
+  const createdBy = live?.createdBy ?? null
+
+  const origin =
+    draftId && createdBy
+      ? {
+          chat:
+            sessions.find((session) => session.id === createdBy)?.title ?? null,
+          draftRef: draftRef(draftId),
+        }
+      : null
 
   const now = useNow((now) => {
     const at = schedule ? dueAt({ schedule, lastLaunchedAt }) : null
@@ -366,6 +382,7 @@ export function DraftComposer({
             }
           }}
           onClear={deleteDraft}
+          origin={origin}
           locked={job !== undefined}
         />
         {/* Locked while it's kicked off: a fieldset disables every control in it. */}

@@ -68,7 +68,7 @@ The user can pin up to nine tags (`MAX_PINNED_TAGS`, matching the nine number ke
 
 ## Drafts
 
-A draft is a message not sent yet: a new chat's first prompt (`sessionId` null) or a reply to a chat. It holds a `title` (a new chat's label; null when it has none yet), the `text`, its uploaded `attachments`, and optionally a `model` and `access` level; null ones are picked when it's sent, so a draft you type doesn't freeze today's model, while one an agent writes can carry its suggestion. A new chat's draft also holds the `tags`, `notes`, `pinned`, `repoIds` and `worktrees` the chat starts with, and `userSet`: which of the label, tags, repos, worktrees, model and notes the user has set rather than the [organizer](#the-organizer) (a reply draft leaves them empty). The server keeps `createdAt` and `updatedAt`. Sending a draft is the sessions interface's `start` or `send`; drafts live in the app layer (`app_drafts`, `makeDrafts.ts`), not the sessions interface.
+A draft is a message not sent yet: a new chat's first prompt (`sessionId` null) or a reply to a chat. It holds a `title` (a new chat's label; null when it has none yet), the `text`, its uploaded `attachments`, and optionally a `model` and `access` level; null ones are picked when it's sent, so a draft you type doesn't freeze today's model, while one an agent writes can carry its suggestion. A new chat's draft also holds the `tags`, `notes`, `pinned`, `repoIds` and `worktrees` the chat starts with, and `userSet`: which of the label, tags, repos, worktrees, model and notes the user has set rather than the [organizer](#the-organizer) (a reply draft leaves them empty). The server keeps `createdAt` and `updatedAt`, and for a draft an agent created, `createdBy` (its chat) and `agentSavedAt` (see [Agent-created drafts](#agent-created-drafts)). Sending a draft is the sessions interface's `start` or `send`; drafts live in the app layer (`app_drafts`, `makeDrafts.ts`), not the sessions interface.
 
 | Call                | What it does                                                                        |
 | ------------------- | ----------------------------------------------------------------------------------- |
@@ -129,11 +129,18 @@ A chat's header shows its repos as chips after its title (`SessionRepos.tsx`). C
 
 ### Agent-created drafts
 
-Agents running inside simplkode can create new-chat drafts through the `create_draft` tool on simplkode's `/mcp` tool server (`apps/server/src/mcp/toolkits/drafts/`). It shares the live `DraftsStore` with `/app` via `AppStores`, so a draft an agent creates shows up immediately in the sidebar's **Drafts** section for the user to review and launch later. Nothing runs until the user launches it.
+Agents running inside simplkode can create new-chat drafts, and change or delete the ones they created, through the `create_draft`, `update_draft` and `delete_draft` tools on simplkode's `/mcp` tool server (`apps/server/src/mcp/toolkits/drafts/`). They share the live `DraftsStore` with `/app` via `AppStores`, so a draft an agent creates or changes shows up immediately in the sidebar's **Drafts** section for the user to review and launch later. Nothing runs until the user launches it.
 
-- Required: `prompt` (the new chat's first message).
-- Optional: `title`, `repos` (configured repo slugs, validated case-insensitively with a hint on unknown slugs), `worktrees`, `tags` (validated against `tagPattern`, matching existing tag casing), `notes`, `pinned`, `provider`, `model` (validated against ready providers and their advertised models/aliases), `access`, and `clientRequestId` (for idempotent retries).
+- `create_draft` requires `prompt` (the new chat's first message). Optional: `title`, `repos` (configured repo slugs, validated case-insensitively with a hint on unknown slugs), `worktrees`, `tags` (validated against `tagPattern`, matching existing tag casing), `notes`, `pinned`, `provider`, `model` (validated against ready providers and their advertised models/aliases), `access`, and `clientRequestId` (for idempotent retries).
+- `update_draft` takes the draft (`draftId`) and any of `prompt` and those optional fields; only the fields given change, so what the user changed since stays. `delete_draft` takes the draft. A draft still holding worktrees from a launch that didn't finish is left to the user, whose delete cleans them up.
 - Any of `title`, `repos`, `worktrees`, `tags`, `provider`/`model` and `notes` the agent provides is added to `userSet`, so preparation leaves it alone when the user opens the draft; omitted fields stay unset for preparation to pick.
+- Each tool reports the draft's `draftId`, its `ref` and its `label` (what the sidebar shows: its title, or else the start of its prompt).
+
+**Which drafts an agent can touch.** The draft records the chat whose agent created it (`createdBy`, kept by the server; `makeDrafts`' `saveByAgent` sets it on a new draft, and nothing changes it after). `update_draft` and `delete_draft` look only among the calling chat's own drafts (`findOwnDraft.ts`), so the user's drafts, another chat's and a reply draft all read as not found, whatever id is given. An agent learns a draft's id only from `create_draft`; no tool lists drafts.
+
+**Naming a draft.** A draft's `ref` is the first eight characters of its id after `draft:` (`draftRef`, `packages/app`). An agent-created draft shows it under its heading, with the chat that created it ("Drafted by … · 07db0fe8", `drafts/DraftOrigin.tsx`), and the command palette finds the draft by it. The tools take either the full id or the ref, so the agent and the user can name the same draft.
+
+**An open draft follows its agent.** Each save by an agent stamps `agentSavedAt`; an open draft is keyed on it (`NewSessionView.tsx`), so it reloads with the agent's change rather than overwriting it on the user's next edit.
 
 ### Notes
 

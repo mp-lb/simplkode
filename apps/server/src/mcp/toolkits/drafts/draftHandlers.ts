@@ -5,22 +5,28 @@ import * as AppStores from "../../../app/AppStores.ts";
 import * as ProviderRegistry from "../../../provider/ProviderRegistry.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import { createDraft } from "./createDraft.ts";
+import { deleteDraft } from "./deleteDraft.ts";
 import { DraftToolkit } from "./DraftToolkit.ts";
+import type { DraftToolDeps } from "./DraftToolDeps.ts";
+import { updateDraft } from "./updateDraft.ts";
 
 export const draftHandlers = DraftToolkit.toLayer(
   Effect.gen(function* () {
-    const stores = yield* AppStores.AppStores;
-    const providerRegistry = yield* ProviderRegistry.ProviderRegistry;
-    const digest = yield* Digest.Digest;
-    const random = yield* SecureRandom.SecureRandom;
-    const deps = { stores, providerRegistry, digest, random };
+    const deps: DraftToolDeps = {
+      stores: yield* AppStores.AppStores,
+      providerRegistry: yield* ProviderRegistry.ProviderRegistry,
+      digest: yield* Digest.Digest,
+      random: yield* SecureRandom.SecureRandom,
+    };
+    const scope = McpInvocationContext.McpInvocationContext;
 
     return {
       create_draft: (input) =>
-        Effect.gen(function* () {
-          const scope = yield* McpInvocationContext.McpInvocationContext;
-          return yield* createDraft(deps, scope, input);
-        }),
+        Effect.flatMap(scope, (scope) => createDraft(deps, scope, input)),
+      update_draft: (input) =>
+        Effect.flatMap(scope, (scope) => updateDraft(deps, scope, input)),
+      delete_draft: (input) =>
+        Effect.flatMap(scope, (scope) => deleteDraft(deps, scope, input)),
     };
   }),
 );

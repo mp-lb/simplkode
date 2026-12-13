@@ -7,6 +7,7 @@ import {
   ThreadId,
   type ServerProvider,
 } from "@mp-lb/simplkode-contracts";
+import { RepoId } from "@mp-lb/simplkode-app";
 import type { SessionId } from "@mp-lb/simplkode-sessions";
 import * as NodeSqliteClient from "@mp-lb/simplkode-shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
@@ -20,7 +21,8 @@ import * as ServerConfig from "../../../config.ts";
 import { runMigrations } from "../../../persistence/Migrations.ts";
 import * as ProviderRegistry from "../../../provider/ProviderRegistry.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
-import { CreateDraftResult } from "./CreateDraftResult.ts";
+import type { DeleteDraftResult } from "./DeleteDraftResult.ts";
+import type { DraftResult } from "./DraftResult.ts";
 import { DraftToolkit } from "./DraftToolkit.ts";
 import { draftHandlers } from "./draftHandlers.ts";
 
@@ -109,15 +111,17 @@ const testProviders: ReadonlyArray<ServerProvider> = [
   }),
 ];
 
-type ToolOutcome =
-  | { readonly isFailure: false; readonly result: CreateDraftResult }
+type ToolName = keyof typeof DraftToolkit.tools;
+
+type ToolOutcome<A> =
+  | { readonly isFailure: false; readonly result: A }
   | { readonly isFailure: true; readonly result: OrchestratorMcpFailure };
 
 const isMcpFailure = Schema.is(OrchestratorMcpFailure);
 
-const toToolOutcome = (
-  raw: Tool.HandlerResult<typeof DraftToolkit.tools.create_draft>,
-): ToolOutcome =>
+const toToolOutcome = <A>(
+  raw: Tool.HandlerResult<(typeof DraftToolkit.tools)[ToolName]>,
+): ToolOutcome<A> =>
   raw.isFailure
     ? {
         isFailure: true,
@@ -128,7 +132,7 @@ const toToolOutcome = (
               message: String(raw.result),
             }),
       }
-    : { isFailure: false, result: raw.result as CreateDraftResult };
+    : { isFailure: false, result: raw.result as A };
 
 const mockServerConfig = Layer.mock(ServerConfig.ServerConfig)({
   dataDir: "/tmp/simplkode-test",
@@ -140,7 +144,15 @@ const withDraftHarness = <A, E>(
     readonly call: (
       input: Schema.Json,
       scope?: McpInvocationContext.McpInvocationScope,
-    ) => Effect.Effect<ToolOutcome, unknown>;
+    ) => Effect.Effect<ToolOutcome<DraftResult>, unknown>;
+    readonly update: (
+      input: Schema.Json,
+      scope?: McpInvocationContext.McpInvocationScope,
+    ) => Effect.Effect<ToolOutcome<DraftResult>, unknown>;
+    readonly remove: (
+      input: Schema.Json,
+      scope?: McpInvocationContext.McpInvocationScope,
+    ) => Effect.Effect<ToolOutcome<DeleteDraftResult>, unknown>;
   }) => Effect.Effect<A, E>,
 ) =>
   Effect.gen(function* () {
@@ -158,26 +170,31 @@ const withDraftHarness = <A, E>(
     return yield* Effect.gen(function* () {
       const stores = yield* AppStores.AppStores;
       const toolkit = yield* DraftToolkit;
-      const call = (
-        input: Schema.Json,
-        scope: McpInvocationContext.McpInvocationScope = defaultScope,
-      ) =>
-        toolkit
-          .handle("create_draft", input)
-          .pipe(
+      const handle =
+        <A>(name: ToolName) =>
+        (
+          input: Schema.Json,
+          scope: McpInvocationContext.McpInvocationScope = defaultScope,
+        ) =>
+          toolkit.handle(name, input as never).pipe(
             Effect.flatMap(Stream.runLast),
             Effect.map(
               Option.getOrThrowWith(
-                () => new Error("create_draft handler emitted no result"),
+                () => new Error(`${name} handler emitted no result`),
               ),
             ),
-            Effect.map(toToolOutcome),
+            Effect.map((raw) => toToolOutcome<A>(raw)),
             Effect.provideService(
               McpInvocationContext.McpInvocationContext,
               scope,
             ),
           );
-      return yield* body({ stores, call });
+      return yield* body({
+        stores,
+        call: handle<DraftResult>("create_draft"),
+        update: handle<DraftResult>("update_draft"),
+        remove: handle<DeleteDraftResult>("delete_draft"),
+      });
     }).pipe(Effect.provide(fullLayer));
   }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" })));
 
@@ -187,7 +204,7 @@ const latestDrafts = (stores: AppStores.AppStoresShape) =>
     Effect.map(Option.getOrElse(() => [])),
   );
 
-describe("create_draft MCP tool", () => {
+describe("draft MCP tools", () => {
   it.effect(
     "creates a minimal draft with empty userSet so preparation fills the rest",
     () =>
@@ -200,7 +217,14 @@ describe("create_draft MCP tool", () => {
           assert.isFalse(outcome.isFailure);
           if (outcome.isFailure) return;
           assert.isTrue(outcome.result.draftId.startsWith("draft:"));
-          assert.isNull(outcome.result.title);
+          assert.strictEqual(
+            outcome.result.ref,
+            outcome.result.draftId.slice("draft:".length, "draft:".length + 8),
+          );
+          assert.strictEqual(
+            outcome.result.label,
+            "Investigate flaky CI runs in the desktop workflow.",
+          );
           assert.deepEqual(outcome.result.repos, []);
           assert.isFalse(outcome.result.worktrees);
           assert.deepEqual(outcome.result.tags, []);
@@ -213,6 +237,8 @@ describe("create_draft MCP tool", () => {
           const saved = drafts[0]!;
           assert.strictEqual(saved.id, outcome.result.draftId);
           assert.isNull(saved.sessionId);
+          assert.strictEqual(saved.createdBy, "thread-1");
+          assert.isNotNull(saved.agentSavedAt);
           assert.strictEqual(
             saved.text,
             "Investigate flaky CI runs in the desktop workflow.",
@@ -255,7 +281,7 @@ describe("create_draft MCP tool", () => {
 
           assert.isFalse(outcome.isFailure);
           if (outcome.isFailure) return;
-          assert.strictEqual(outcome.result.title, "Test draft tool");
+          assert.strictEqual(outcome.result.label, "Test draft tool");
           assert.deepEqual(outcome.result.repos, ["simplkode"]);
           assert.isTrue(outcome.result.worktrees);
           assert.deepEqual(outcome.result.tags, [
@@ -445,6 +471,148 @@ describe("create_draft MCP tool", () => {
           assert.isTrue(blankPrompt.isFailure);
         }),
       ),
+  );
+
+  it.effect(
+    "updates only the given fields of the caller's own draft, by id or ref",
+    () =>
+      withDraftHarness(({ stores, call, update }) =>
+        Effect.gen(function* () {
+          const created = yield* call({
+            prompt: "Fix the Forum sync bug.",
+            tags: ["bugfix"],
+          });
+          assert.isFalse(created.isFailure);
+          if (created.isFailure) return;
+
+          const byId = yield* update({
+            draftId: created.result.draftId,
+            prompt: "Fix the Forum sync bug. New findings: it's the cache.",
+          });
+          assert.isFalse(byId.isFailure);
+          if (byId.isFailure) return;
+          assert.strictEqual(byId.result.draftId, created.result.draftId);
+          assert.deepEqual(byId.result.tags, ["bugfix"]);
+
+          const byRef = yield* update({
+            draftId: created.result.ref.toUpperCase(),
+            title: "Forum sync bug",
+            pinned: true,
+          });
+          assert.isFalse(byRef.isFailure);
+          if (byRef.isFailure) return;
+          assert.strictEqual(byRef.result.label, "Forum sync bug");
+
+          const drafts = yield* latestDrafts(stores);
+          assert.lengthOf(drafts, 1);
+          const saved = drafts[0]!;
+          assert.strictEqual(
+            saved.text,
+            "Fix the Forum sync bug. New findings: it's the cache.",
+          );
+          assert.strictEqual(saved.title, "Forum sync bug");
+          assert.isTrue(saved.pinned);
+          assert.deepEqual(saved.tags, ["bugfix"]);
+          assert.deepEqual(saved.userSet, ["tags", "label"]);
+          assert.strictEqual(saved.createdBy, "thread-1");
+
+          const nothing = yield* update({ draftId: created.result.ref });
+          assert.isTrue(nothing.isFailure);
+        }),
+      ),
+  );
+
+  it.effect("deletes the caller's own draft", () =>
+    withDraftHarness(({ stores, call, remove }) =>
+      Effect.gen(function* () {
+        const created = yield* call({ prompt: "A stale draft." });
+        assert.isFalse(created.isFailure);
+        if (created.isFailure) return;
+
+        const deleted = yield* remove({ draftId: created.result.ref });
+        assert.isFalse(deleted.isFailure);
+        if (deleted.isFailure) return;
+        assert.strictEqual(deleted.result.draftId, created.result.draftId);
+        assert.strictEqual(deleted.result.label, "A stale draft.");
+        assert.lengthOf(yield* latestDrafts(stores), 0);
+
+        const again = yield* remove({ draftId: created.result.draftId });
+        assert.isTrue(again.isFailure);
+      }),
+    ),
+  );
+
+  it.effect("never touches the user's drafts or another chat's", () =>
+    withDraftHarness(({ stores, call, update, remove }) =>
+      Effect.gen(function* () {
+        const usersId = "draft:0123abcd-0000-4000-8000-000000000000";
+        yield* stores.drafts.save(usersId, {
+          sessionId: null,
+          title: null,
+          text: "The user's own draft",
+          attachments: [],
+          model: null,
+          access: null,
+          tags: [],
+          notes: "",
+          pinned: false,
+          repoIds: [],
+          worktrees: false,
+          userSet: [],
+          schedule: null,
+        });
+        const others = yield* call(
+          { prompt: "Another chat's draft" },
+          {
+            ...defaultScope,
+            requestNamespace: "session-2",
+            thread: {
+              ...defaultScope.thread!,
+              threadId: ThreadId.make("thread-2"),
+            },
+          },
+        );
+        assert.isFalse(others.isFailure);
+        if (others.isFailure) return;
+
+        for (const draftId of [
+          usersId,
+          "0123abcd",
+          others.result.draftId,
+          others.result.ref,
+        ]) {
+          const changed = yield* update({ draftId, prompt: "Hijacked" });
+          assert.isTrue(changed.isFailure);
+          if (changed.isFailure)
+            assert.include(changed.result.message, "created by this chat");
+          assert.isTrue((yield* remove({ draftId })).isFailure);
+        }
+
+        const drafts = yield* latestDrafts(stores);
+        assert.lengthOf(drafts, 2);
+        assert.isTrue(drafts.every((draft) => draft.text !== "Hijacked"));
+      }),
+    ),
+  );
+
+  it.effect("leaves a draft holding worktrees to the user", () =>
+    withDraftHarness(({ stores, call, remove }) =>
+      Effect.gen(function* () {
+        const created = yield* call({ prompt: "Launched once, failed." });
+        assert.isFalse(created.isFailure);
+        if (created.isFailure) return;
+        yield* stores.drafts.holdWorktree(created.result.draftId, {
+          id: RepoId.make("00000000-0000-4000-8000-000000000001"),
+          worktree: "/tmp/wt-1",
+        });
+
+        const deleted = yield* remove({ draftId: created.result.draftId });
+        assert.isTrue(deleted.isFailure);
+        if (deleted.isFailure)
+          assert.include(deleted.result.message, "worktrees");
+        assert.lengthOf(yield* latestDrafts(stores), 1);
+      }),
+    ),
   );
 
   it.effect(

@@ -11,6 +11,7 @@ const draft = (overrides: Partial<Draft>) =>
     tags: [],
     repoIds: [],
     schedule: null,
+    createdBy: null,
     updatedAt: "2026-12-07T10:00:00.000Z",
     ...overrides,
   }) as Draft
@@ -36,6 +37,23 @@ describe("draftPaletteItems", () => {
     ])
 
     expect(items[0]?.title).toBe("Fix the login bug")
+  })
+
+  it("finds an agent's draft by its ref, which its subtitle shows", () => {
+    const [item] = draftPaletteItems({
+      drafts: [
+        draft({
+          id: "draft:07db0fe8-1c2d-4e5f-8a9b-0c1d2e3f4a5b",
+          createdBy: "s1" as never,
+        }),
+      ],
+      reposById: new Map(),
+      open: vi.fn(),
+      reveal: vi.fn(),
+    })
+
+    expect(item?.subtitle).toBe("Draft · 07db0fe8")
+    expect(item?.keywords).toContain("07db0fe8")
   })
 
   it("shows the draft in the sidebar by its repos and tags, then opens it", () => {

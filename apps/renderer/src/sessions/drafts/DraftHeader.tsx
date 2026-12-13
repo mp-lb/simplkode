@@ -6,6 +6,7 @@ import { DraftLabelField } from "../draftSetup/DraftLabelField"
 import { KindToggle } from "../kind/KindToggle"
 import { NotesRow } from "../notes/NotesRow"
 import { ScheduleButton } from "../schedules/ScheduleButton"
+import { DraftOrigin } from "./DraftOrigin"
 
 /** The labels a draft gives the chat it starts. */
 export interface DraftLabels {
@@ -17,7 +18,8 @@ export interface DraftLabels {
 /**
  * A new chat's heading: its label, edited in place, the buttons for its
  * notes, pin, schedule and whether it's a quick chat (and, once it's a
- * draft, to delete it), and its notes below. Locked, everything but deleting is disabled.
+ * draft, to delete it), which agent drafted it (if one did) and its notes
+ * below. Locked, everything but deleting is disabled.
  */
 export function DraftHeader({
   label,
@@ -34,6 +36,7 @@ export function DraftHeader({
   quickChat,
   onQuickChatChange,
   onClear,
+  origin = null,
   locked = false,
 }: {
   label: string | null
@@ -53,6 +56,8 @@ export function DraftHeader({
   onQuickChatChange: (quickChat: boolean) => void
   /** Deletes the draft, leaving an empty new chat; absent until it's a draft. */
   onClear?: (() => void) | undefined
+  /** The chat whose agent created it and its ref, or null if the user made it. */
+  origin?: { chat: string | null; draftRef: string } | null
   /** While a kick-off holds the draft: only deleting stays enabled. */
   locked?: boolean
 }) {
@@ -96,6 +101,7 @@ export function DraftHeader({
           ) : null}
         </div>
       </div>
+      {origin ? <DraftOrigin {...origin} /> : null}
       <NotesRow
         className="rounded-md border px-3"
         notes={notes}

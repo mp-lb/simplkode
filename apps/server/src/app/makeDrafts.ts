@@ -9,7 +9,7 @@ import {
   Tag,
   type DraftContent,
 } from "@mp-lb/simplkode-app";
-import { ModelChoice } from "@mp-lb/simplkode-sessions";
+import { ModelChoice, type SessionId } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
@@ -32,6 +32,8 @@ type Row = {
   readonly scheduleJson: string | null;
   readonly lastLaunchedAt: string | null;
   readonly madeWorktreesJson: string;
+  readonly createdBy: string | null;
+  readonly agentSavedAt: string | null;
   readonly createdAt: string;
   readonly updatedAt: string;
 };
@@ -75,6 +77,7 @@ export const makeDrafts = Effect.gen(function* () {
       repo_ids_json AS "repoIdsJson", worktrees, user_set_json AS "userSetJson",
       schedule_json AS "scheduleJson", last_launched_at AS "lastLaunchedAt",
       made_worktrees_json AS "madeWorktreesJson",
+      created_by AS "createdBy", agent_saved_at AS "agentSavedAt",
       created_at AS "createdAt", updated_at AS "updatedAt"
     FROM app_drafts
   `;
@@ -109,6 +112,8 @@ export const makeDrafts = Effect.gen(function* () {
             madeWorktrees: Schema.decodeUnknownSync(MadeWorktrees)(
               row.madeWorktreesJson,
             ),
+            createdBy: row.createdBy,
+            agentSavedAt: row.agentSavedAt,
             createdAt: row.createdAt,
             updatedAt: row.updatedAt,
           }),
@@ -151,8 +156,8 @@ export const makeDrafts = Effect.gen(function* () {
         INSERT INTO app_drafts (
           id, session_id, title, text, attachments_json, model_json, access,
           tags_json, notes, pinned, repo_ids_json, worktrees, user_set_json,
-          schedule_json, last_launched_at, made_worktrees_json, created_at,
-          updated_at
+          schedule_json, last_launched_at, made_worktrees_json, created_by,
+          agent_saved_at, created_at, updated_at
         ) VALUES (
           ${draft.id},
           ${draft.sessionId},
@@ -170,6 +175,8 @@ export const makeDrafts = Effect.gen(function* () {
           ${draft.schedule === null ? null : Schema.encodeSync(ScheduleJson)(draft.schedule)},
           ${draft.lastLaunchedAt},
           ${Schema.encodeSync(MadeWorktrees)(draft.madeWorktrees)},
+          ${draft.createdBy},
+          ${draft.agentSavedAt},
           ${draft.createdAt},
           ${draft.updatedAt}
         )
@@ -189,6 +196,8 @@ export const makeDrafts = Effect.gen(function* () {
           schedule_json = excluded.schedule_json,
           last_launched_at = excluded.last_launched_at,
           made_worktrees_json = excluded.made_worktrees_json,
+          created_by = excluded.created_by,
+          agent_saved_at = excluded.agent_saved_at,
           updated_at = excluded.updated_at
       `;
       yield* SubscriptionRef.update(all, (drafts) => [
@@ -197,7 +206,12 @@ export const makeDrafts = Effect.gen(function* () {
       ]);
     }).pipe(Effect.orDie);
 
-  const save = (id: string, given: DraftContent) =>
+  /**
+   * Saves a draft, by the user unless an agent's chat is given: the first
+   * agent to save a new draft becomes its creator, and every save by an
+   * agent stamps `agentSavedAt` so an open draft reloads.
+   */
+  const put = (id: string, given: DraftContent, agent: SessionId | null) =>
     Effect.gen(function* () {
       const limited = { ...given, notes: limitNotes(given.notes) };
       const content: DraftContent =
@@ -213,10 +227,18 @@ export const makeDrafts = Effect.gen(function* () {
         lastLaunchedAt:
           content.schedule === null ? null : (current?.lastLaunchedAt ?? now),
         madeWorktrees,
+        createdBy: current ? current.createdBy : agent,
+        agentSavedAt: agent === null ? (current?.agentSavedAt ?? null) : now,
         createdAt: current?.createdAt ?? now,
         updatedAt: now,
       });
     });
+
+  const save = (id: string, content: DraftContent) => put(id, content, null);
+
+  /** Saves a draft as the agent of this chat (see `put`). */
+  const saveByAgent = (id: string, content: DraftContent, agent: SessionId) =>
+    put(id, content, agent);
 
   /**
    * Records that a draft started its chat, which took over its worktrees:
@@ -269,8 +291,10 @@ export const makeDrafts = Effect.gen(function* () {
 
   return {
     changes: SubscriptionRef.changes(all),
+    current: SubscriptionRef.get(all),
     find,
     save,
+    saveByAgent,
     remove,
     removeReplies,
     markLaunched,

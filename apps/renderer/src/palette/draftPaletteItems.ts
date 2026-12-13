@@ -1,4 +1,5 @@
 import {
+  draftRef,
   draftTitle,
   type Draft,
   type Repo,
@@ -8,7 +9,8 @@ import type { PaletteItem } from "./PaletteItem"
 
 /**
  * Every draft of a new chat (scheduled ones too) as a palette item, found
- * by title, then its text, tags and repos. Picking one shows it in the
+ * by title, then its text, tags and repos, and one an agent created by its
+ * ref too. Picking one shows it in the
  * sidebar (`reveal`, by its repos' slugs and tags) and opens it.
  */
 export function draftPaletteItems({
@@ -28,13 +30,15 @@ export function draftPaletteItems({
     .map((draft) => {
       const slugs = draft.repoIds.flatMap((id) => reposById.get(id)?.slug ?? [])
       const tags = [...new Set([...slugs, ...draft.tags])]
+      const ref = draft.createdBy === null ? null : draftRef(draft.id)
+      const kind = draft.schedule ? "Scheduled draft" : "Draft"
 
       return {
         id: `draft:${draft.id}`,
         title: draftTitle(draft),
-        keywords: [...tags, draft.text],
+        keywords: [...tags, draft.text, ...(ref ? [ref] : [])],
         source: "draft",
-        subtitle: draft.schedule ? "Scheduled draft" : "Draft",
+        subtitle: ref ? `${kind} · ${ref}` : kind,
         binding: null,
         run: () => {
           reveal(tags)
