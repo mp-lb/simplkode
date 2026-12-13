@@ -10,7 +10,12 @@ import type { LockHandover } from "./LockHandover.ts";
  * waits for the one under way. A chat that can't take it just isn't woken.
  */
 export const makeLockHandover =
-  (threads: Pick<ThreadManagementService.ThreadManagementServiceShape, "dispatch">): LockHandover =>
+  (
+    threads: Pick<
+      ThreadManagementService.ThreadManagementServiceShape,
+      "dispatch"
+    >,
+  ): LockHandover =>
   (sessionId, lock) => {
     const text = `You now hold the lock \`${lock.name}\`. Carry on with what you needed it for, and release it with the \`lock\` tool as soon as you're done.`;
     return threads
@@ -34,7 +39,11 @@ export const makeLockHandover =
       .pipe(
         Effect.asVoid,
         Effect.catchCause((cause) =>
-          Effect.logWarning("app.lock-handover-failed", { sessionId, lock: lock.name, cause }),
+          Effect.logWarning("app.lock-handover-failed", {
+            sessionId,
+            lock: lock.name,
+            cause,
+          }),
         ),
       );
   };

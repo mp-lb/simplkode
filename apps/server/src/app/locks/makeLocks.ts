@@ -15,12 +15,18 @@ const now = () => new Date().toISOString();
  * it), and the user's own changes to a queue.
  */
 export const makeLocks = (store: LockStore, handover: LockHandover) => {
-  const release = (name: LockName, sessionId: SessionId | null) =>
+  const release = (name: LockName, sessionId: SessionId) =>
     Effect.gen(function* () {
       const { next, lock } = yield* store.change(
         name,
-        (current): { lock: Lock | undefined; result: { next: SessionId | null; lock: Lock | undefined } } => {
-          if (current === undefined) return { lock: undefined, result: { next: null, lock: undefined } };
+        (
+          current,
+        ): {
+          lock: Lock | undefined;
+          result: { next: SessionId | null; lock: Lock | undefined };
+        } => {
+          if (current === undefined)
+            return { lock: undefined, result: { next: null, lock: undefined } };
           const released = releaseLock(current, sessionId, now());
           return { lock: released.lock, result: released };
         },
@@ -37,32 +43,46 @@ export const makeLocks = (store: LockStore, handover: LockHandover) => {
       store.change(name, (current) =>
         current === undefined
           ? {
-              lock: { name, description, holder: null, queue: [], createdAt: now() } satisfies Lock,
+              lock: {
+                name,
+                description,
+                holder: null,
+                queue: [],
+                createdAt: now(),
+              } satisfies Lock,
               result: true,
             }
           : { lock: current, result: false },
       ),
     /** Asks for a lock for a session; null when there's no lock by that name. */
     request: (name: LockName, sessionId: SessionId, note: string) =>
-      store.change(name, (current): { lock: Lock | undefined; result: LockRequestOutcome | null } => {
-        if (current === undefined) return { lock: undefined, result: null };
-        const requested = requestLock(current, sessionId, note, now());
-        return { lock: requested.lock, result: requested.outcome };
-      }),
+      store.change(
+        name,
+        (
+          current,
+        ): { lock: Lock | undefined; result: LockRequestOutcome | null } => {
+          if (current === undefined) return { lock: undefined, result: null };
+          const requested = requestLock(current, sessionId, note, now());
+          return { lock: requested.lock, result: requested.outcome };
+        },
+      ),
     /**
-     * Releases a session's claim on a lock (the lock it holds, or its place
-     * in the queue), or with no session, takes the lock from its holder.
+     * Takes a session's claim off a lock: the lock it holds, which goes to
+     * the first in its queue (who is woken), or its place in the queue.
      */
     release,
     reorder: (name: LockName, order: ReadonlyArray<SessionId>) =>
       store.change(name, (current) => ({
-        lock: current === undefined ? undefined : reorderLockQueue(current, order),
+        lock:
+          current === undefined ? undefined : reorderLockQueue(current, order),
         result: undefined,
       })),
     /** Deletes a lock nobody holds or waits for; true when it went. */
     remove: (name: LockName) =>
       store.change(name, (current) =>
-        current !== undefined && current.holder === null && current.queue.length === 0
+        current !== undefined &&
+        current.holder === null &&
+        current.queue.length === 0
           ? { lock: null, result: true }
           : { lock: current, result: false },
       ),

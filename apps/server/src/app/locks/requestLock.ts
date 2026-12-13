@@ -16,9 +16,11 @@ export const requestLock = (
   note: string,
   now: string,
 ): { readonly lock: Lock; readonly outcome: LockRequestOutcome } => {
-  if (lock.holder?.sessionId === sessionId) return { lock, outcome: { kind: "held" } };
+  if (lock.holder?.sessionId === sessionId)
+    return { lock, outcome: { kind: "held" } };
   const place = lock.queue.findIndex((claim) => claim.sessionId === sessionId);
-  if (place !== -1) return { lock, outcome: { kind: "queued", place: place + 1 } };
+  if (place !== -1)
+    return { lock, outcome: { kind: "queued", place: place + 1 } };
   const claim = { sessionId, note, since: now };
   return lock.holder === null
     ? { lock: { ...lock, holder: claim }, outcome: { kind: "held" } }

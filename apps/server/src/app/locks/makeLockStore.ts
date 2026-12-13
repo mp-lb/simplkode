@@ -22,7 +22,11 @@ export const makeLockStore = Effect.gen(function* () {
     SELECT lock_json AS "lockJson" FROM app_locks
   `;
   const all = yield* SubscriptionRef.make<ReadonlyArray<Lock>>(
-    byName(rows.flatMap((row) => Option.toArray(Schema.decodeUnknownOption(LockJson)(row.lockJson)))),
+    byName(
+      rows.flatMap((row) =>
+        Option.toArray(Schema.decodeUnknownOption(LockJson)(row.lockJson)),
+      ),
+    ),
   );
   const permit = yield* Semaphore.make(1);
 
@@ -32,7 +36,10 @@ export const makeLockStore = Effect.gen(function* () {
    */
   const change = <A>(
     name: LockName,
-    change: (lock: Lock | undefined) => { readonly lock: Lock | null | undefined; readonly result: A },
+    change: (lock: Lock | undefined) => {
+      readonly lock: Lock | null | undefined;
+      readonly result: A;
+    },
   ) =>
     Effect.gen(function* () {
       const locks = yield* SubscriptionRef.get(all);
@@ -47,7 +54,10 @@ export const makeLockStore = Effect.gen(function* () {
           ON CONFLICT (name) DO UPDATE SET lock_json = excluded.lock_json
         `;
       const others = locks.filter((other) => other.name !== name);
-      yield* SubscriptionRef.set(all, byName(lock === null ? others : [...others, lock]));
+      yield* SubscriptionRef.set(
+        all,
+        byName(lock === null ? others : [...others, lock]),
+      );
       return result;
     }).pipe(permit.withPermits(1), Effect.orDie);
 

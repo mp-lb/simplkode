@@ -31,6 +31,8 @@ import { rowCornerMarks } from "./rowCornerMarks"
 import { contextKit, dropdownKit } from "./menuKits"
 import { SessionMenuItems } from "./SessionMenuItems"
 import { WorkingLoader } from "@/components/workingLoader/WorkingLoader"
+import { lockWaits } from "../../locks/lockWaits"
+import { useLocks } from "../../locks/useLocks"
 
 /**
  * One session in the sidebar, with a menu to snooze, pin or archive it.
@@ -73,6 +75,8 @@ export function SessionRow({
     readonly dragged: boolean
   }
 }) {
+  // A chat in line for a lock has ended its turn, but it's woken when it gets the lock.
+  const waitsForLock = lockWaits(useLocks(), session.id).length > 0
   const computer = useChatComputer(session.id)
   const away = computer !== null && computer.state.status !== "online"
   const snoozed = isSnoozed(labels, now)
@@ -189,10 +193,14 @@ export function SessionRow({
             </span>
           ) : session.status === "running" ? (
             <WorkingLoader label="Working" className="mx-[3px]" />
-          ) : session.status === "background" ? (
+          ) : session.status === "background" || waitsForLock ? (
             // Still working, but only waiting, so a calmer animation.
             <WorkingLoader
-              label="Waiting on background work"
+              label={
+                session.status === "background"
+                  ? "Waiting on background work"
+                  : "Waiting for a lock"
+              }
               className="mx-[3px]"
               waiting
             />

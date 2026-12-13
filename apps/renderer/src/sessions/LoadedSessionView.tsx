@@ -22,6 +22,9 @@ import { PendingRequestCard } from "./requests/PendingRequestCard"
 import { NativeSubagentBar } from "./subagents/NativeSubagentBar"
 import { useRespond } from "./useRespond"
 import { SessionZapper } from "./zapper/SessionZapper"
+import { SessionLockChips } from "../locks/SessionLockChips"
+import { lockWaits } from "../locks/lockWaits"
+import { useLocks } from "../locks/useLocks"
 import { pendingWaits } from "./waiting/pendingWaits"
 import { WaitingOnStrip } from "./waiting/WaitingOnStrip"
 import type { EarlierPages } from "./feed/t3like/EarlierPages"
@@ -60,6 +63,7 @@ export function LoadedSessionView({
   // The feed changes the composer's draft only through this.
   const composerRef = useRef<ComposerHandle | null>(null)
   const composer = useComposerBridge(composerRef)
+  const waitsForLocks = lockWaits(useLocks(), id)
 
   const history = transcript.entries.flatMap((entry) =>
     entry.type === "user" && entry.text !== "" ? [entry.text] : []
@@ -83,6 +87,7 @@ export function LoadedSessionView({
                 <SessionLabels id={id} />
               </div>
             ) : null}
+            <SessionLockChips id={id} />
           </div>
           {/* Labels are for top-level sessions, not subagents. */}
           {transcript.session.parentId === null ? (
@@ -132,9 +137,14 @@ export function LoadedSessionView({
             {error}
           </p>
         ) : null}
-        {transcript.session.status === "background" ? (
-          <WaitingOnStrip waits={pendingWaits(feedWindow.feed)} />
-        ) : null}
+        <WaitingOnStrip
+          waits={[
+            ...waitsForLocks,
+            ...(transcript.session.status === "background"
+              ? pendingWaits(feedWindow.feed)
+              : []),
+          ]}
+        />
         <SessionQueue
           id={id}
           queue={transcript.queue}

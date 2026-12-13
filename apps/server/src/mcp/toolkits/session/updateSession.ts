@@ -38,7 +38,9 @@ export const updateSession = (
   Effect.gen(function* () {
     const id = yield* callerSessionId(scope, "update_session");
     const until =
-      input.snoozeUntil == null ? input.snoozeUntil : yield* snoozeTime(input.snoozeUntil);
+      input.snoozeUntil == null
+        ? input.snoozeUntil
+        : yield* snoozeTime(input.snoozeUntil);
     if (input.name !== undefined) yield* deps.names.set(id, input.name);
     if (input.notes !== undefined) yield* deps.labels.setNotes(id, input.notes);
     if (input.tags !== undefined) yield* deps.labels.setTags(id, input.tags);
@@ -47,8 +49,14 @@ export const updateSession = (
     if (until !== undefined)
       yield* deps.labels.snooze(id, until, input.snoozeNote);
     else if (input.snoozeNote !== undefined) {
-      const current = (yield* deps.labels.current).find((label) => label.id === id);
-      yield* deps.labels.snooze(id, current?.snoozedUntil ?? null, input.snoozeNote);
+      const current = (yield* deps.labels.current).find(
+        (label) => label.id === id,
+      );
+      yield* deps.labels.snooze(
+        id,
+        current?.snoozedUntil ?? null,
+        input.snoozeNote,
+      );
     }
     return yield* readSession(deps, scope, "update_session");
   });

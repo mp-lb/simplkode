@@ -25,36 +25,62 @@ const scopeFor = (threadId: string): McpInvocationScope => ({
 });
 
 describe("lock tool", () => {
-  it.effect("creates, requests, queues and releases, naming who holds the lock", () =>
-    Effect.gen(function* () {
-      yield* runMigrations();
-      const locks = makeLocks(yield* makeLockStore, () => Effect.void);
-      const deps = { locks, names: { get: (id: string) => Effect.succeed(`chat ${id}`) } };
-      const one = scopeFor("one");
-      const two = scopeFor("two");
+  it.effect(
+    "creates, requests, queues and releases, naming who holds the lock",
+    () =>
+      Effect.gen(function* () {
+        yield* runMigrations();
+        const locks = makeLocks(yield* makeLockStore, () => Effect.void);
+        const deps = {
+          locks,
+          names: { get: (id: string) => Effect.succeed(`chat ${id}`) },
+        };
+        const one = scopeFor("one");
+        const two = scopeFor("two");
 
-      const unknown = yield* Effect.flip(runLockAction(deps, one, { action: "request", name: "staging" }));
-      assert.include(unknown.message, `no lock named "staging"`);
+        const unknown = yield* Effect.flip(
+          runLockAction(deps, one, { action: "request", name: "staging" }),
+        );
+        assert.include(unknown.message, `no lock named "staging"`);
 
-      yield* runLockAction(deps, one, { action: "create", name: "staging", description: "Staging" });
-      const held = yield* runLockAction(deps, one, { action: "request", name: "staging" });
-      assert.include(held.outcome, "You hold staging");
+        yield* runLockAction(deps, one, {
+          action: "create",
+          name: "staging",
+          description: "Staging",
+        });
+        const held = yield* runLockAction(deps, one, {
+          action: "request",
+          name: "staging",
+        });
+        assert.include(held.outcome, "You hold staging");
 
-      const queued = yield* runLockAction(deps, two, { action: "request", name: "staging" });
-      assert.include(queued.outcome, "you're next");
-      assert.deepEqual(queued.locks, [
-        { name: "staging", description: "Staging", heldBy: "chat one", waiting: 1, yourPlace: 1 },
-      ]);
+        const queued = yield* runLockAction(deps, two, {
+          action: "request",
+          name: "staging",
+        });
+        assert.include(queued.outcome, "you're next");
+        assert.deepEqual(queued.locks, [
+          {
+            name: "staging",
+            description: "Staging",
+            heldBy: "chat one",
+            waiting: 1,
+            yourPlace: 1,
+          },
+        ]);
 
-      const released = yield* runLockAction(deps, one, { action: "release", name: "staging" });
-      assert.strictEqual(released.outcome, "Released staging.");
-      const listed = yield* runLockAction(deps, two, { action: "list" });
-      assert.strictEqual(listed.locks[0]?.heldBy, "you");
+        const released = yield* runLockAction(deps, one, {
+          action: "release",
+          name: "staging",
+        });
+        assert.strictEqual(released.outcome, "Released staging.");
+        const listed = yield* runLockAction(deps, two, { action: "list" });
+        assert.strictEqual(listed.locks[0]?.heldBy, "you");
 
-      const missingDescription = yield* Effect.flip(
-        runLockAction(deps, one, { action: "create", name: "other" }),
-      );
-      assert.strictEqual(missingDescription.code, "invalid_request");
-    }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
+        const missingDescription = yield* Effect.flip(
+          runLockAction(deps, one, { action: "create", name: "other" }),
+        );
+        assert.strictEqual(missingDescription.code, "invalid_request");
+      }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );
 });

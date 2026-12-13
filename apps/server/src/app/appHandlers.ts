@@ -129,9 +129,10 @@ export const appHandlers = (deps: {
       Effect.andThen(deps.labels.deleteTag(tag), deps.pinnedTags.remove(tag)),
     pinnedTags: () => deps.pinnedTags.changes,
     locks: () => deps.locks.changes,
-    releaseLock: ({ name }) => Effect.asVoid(deps.locks.release(name, null)),
-    dequeueLock: ({ name, sessionId }) => Effect.asVoid(deps.locks.release(name, sessionId)),
-    reorderLockQueue: ({ name, sessionIds }) => deps.locks.reorder(name, sessionIds),
+    releaseLock: ({ name, sessionId }) =>
+      Effect.asVoid(deps.locks.release(name, sessionId)),
+    reorderLockQueue: ({ name, sessionIds }) =>
+      deps.locks.reorder(name, sessionIds),
     deleteLock: ({ name }) => Effect.asVoid(deps.locks.remove(name)),
     fleet: () => deps.fleet.changes,
     signIn: ({ openBrowser }) => deps.fleet.signIn(openBrowser ?? true),

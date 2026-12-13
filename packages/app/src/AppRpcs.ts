@@ -203,12 +203,11 @@ export const AppRpcs = RpcGroup.make(
     success: Schema.Array(Lock),
     stream: true,
   }),
-  /** Takes a lock from its holder and hands it to the first in its queue, who is woken. */
+  /**
+   * Takes a session's claim off a lock: the lock it holds, which goes to the
+   * first in the queue (who is woken), or its place in the queue.
+   */
   Rpc.make("releaseLock", {
-    payload: { name: LockName },
-  }),
-  /** Takes a session out of a lock's queue. */
-  Rpc.make("dequeueLock", {
     payload: { name: LockName, sessionId: SessionId },
   }),
   /** Puts a lock's queue in this order; sessions not listed keep their place after those listed. */

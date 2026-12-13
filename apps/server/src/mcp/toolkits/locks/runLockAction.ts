@@ -13,7 +13,9 @@ const invalid = (message: string) =>
   new OrchestratorMcpFailure({ code: "invalid_request", message });
 
 const ordinal = (place: number) =>
-  place === 1 ? "next" : `${place}${place === 2 ? "nd" : place === 3 ? "rd" : "th"} in line`;
+  place === 1
+    ? "next"
+    : `${place}${place === 2 ? "nd" : place === 3 ? "rd" : "th"} in line`;
 
 /** Runs one `lock` call for the calling chat. */
 export const runLockAction = (
@@ -36,7 +38,9 @@ export const runLockAction = (
               ? null
               : holder === me
                 ? "you"
-                : yield* deps.names.get(holder).pipe(Effect.orElseSucceed(() => "another chat")),
+                : yield* deps.names
+                    .get(holder)
+                    .pipe(Effect.orElseSucceed(() => "another chat")),
           waiting: lock.queue.length,
           yourPlace: place === -1 ? null : place + 1,
         } satisfies LockView;
@@ -46,23 +50,34 @@ export const runLockAction = (
       Effect.gen(function* () {
         const all = yield* deps.locks.current;
         return yield* Effect.forEach(
-          all.filter((lock) => names === undefined || names.includes(lock.name)),
+          all.filter(
+            (lock) => names === undefined || names.includes(lock.name),
+          ),
           view,
         );
       });
 
     if (input.action === "list") {
       const locks = yield* views();
-      return { outcome: locks.length === 0 ? "There are no locks yet." : `${locks.length} lock(s).`, locks };
+      return {
+        outcome:
+          locks.length === 0
+            ? "There are no locks yet."
+            : `${locks.length} lock(s).`,
+        locks,
+      };
     }
 
     const name = input.name;
-    if (name === undefined) return yield* invalid(`${input.action} needs the lock's name.`);
+    if (name === undefined)
+      return yield* invalid(`${input.action} needs the lock's name.`);
     const unknown = Effect.gen(function* () {
       const locks = yield* views();
       return yield* invalid(
         `There's no lock named "${name}". Existing locks: ${
-          locks.map((lock) => `${lock.name} (${lock.description})`).join("; ") || "none"
+          locks
+            .map((lock) => `${lock.name} (${lock.description})`)
+            .join("; ") || "none"
         }. Create one only if none of these fits.`,
       );
     });
@@ -70,10 +85,18 @@ export const runLockAction = (
     switch (input.action) {
       case "create": {
         if (input.description === undefined)
-          return yield* invalid("create needs a description of what the lock guards.");
+          return yield* invalid(
+            "create needs a description of what the lock guards.",
+          );
         const created = yield* deps.locks.create(name, input.description);
-        if (!created) return yield* invalid(`A lock named "${name}" exists already: request it instead.`);
-        return { outcome: `Created the lock ${name}. Request it to take it.`, locks: yield* views([name]) };
+        if (!created)
+          return yield* invalid(
+            `A lock named "${name}" exists already: request it instead.`,
+          );
+        return {
+          outcome: `Created the lock ${name}. Request it to take it.`,
+          locks: yield* views([name]),
+        };
       }
       case "request": {
         const outcome = yield* deps.locks.request(name, me, input.note ?? "");
@@ -87,11 +110,19 @@ export const runLockAction = (
         };
       }
       case "release": {
-        const before = (yield* deps.locks.current).find((lock) => lock.name === name);
+        const before = (yield* deps.locks.current).find(
+          (lock) => lock.name === name,
+        );
         if (before === undefined) return yield* unknown;
         const held = before.holder?.sessionId === me;
-        const queued = before.queue.some((claim: { sessionId: SessionId }) => claim.sessionId === me);
-        if (!held && !queued) return { outcome: `You didn't hold or wait for ${name}.`, locks: yield* views([name]) };
+        const queued = before.queue.some(
+          (claim: { sessionId: SessionId }) => claim.sessionId === me,
+        );
+        if (!held && !queued)
+          return {
+            outcome: `You didn't hold or wait for ${name}.`,
+            locks: yield* views([name]),
+          };
         yield* deps.locks.release(name, me);
         return {
           outcome: held ? `Released ${name}.` : `Left the queue for ${name}.`,

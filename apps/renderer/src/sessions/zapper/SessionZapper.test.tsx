@@ -131,6 +131,7 @@ const renderZapper = (options: {
             sessions: [],
             labels: labelsMap,
             repos: [repoA, repoB],
+            locks: [],
           }}
         >
           <SessionZapper id={sessionId} />

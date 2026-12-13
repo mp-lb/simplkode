@@ -8,16 +8,25 @@ export const LockInput = Schema.Struct({
       "list: every lock and what it guards. create: make a lock (name and description). request: take a lock, or join its queue. release: let go of a lock you hold, or leave its queue.",
   }),
   name: Schema.optional(
-    LockName.annotate({ description: "The lock's name: a short lowercase slug such as fleet-changes." }),
+    LockName.annotate({
+      description:
+        "The lock's name: a short lowercase slug such as fleet-changes.",
+    }),
   ),
   description: Schema.optional(
-    Schema.String.check(Schema.isTrimmed(), Schema.isNonEmpty(), Schema.isMaxLength(300)).annotate({
-      description: "For create: what the lock guards, so other agents know when to take it.",
+    Schema.String.check(
+      Schema.isTrimmed(),
+      Schema.isNonEmpty(),
+      Schema.isMaxLength(300),
+    ).annotate({
+      description:
+        "For create: what the lock guards, so other agents know when to take it.",
     }),
   ),
   note: Schema.optional(
     Schema.String.check(Schema.isMaxLength(200)).annotate({
-      description: "For request: what you need the lock for, shown to the user.",
+      description:
+        "For request: what you need the lock for, shown to the user.",
     }),
   ),
 });

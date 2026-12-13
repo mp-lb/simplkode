@@ -1,4 +1,5 @@
 import { DeleteArchivedChatsDialog } from "../jobs/DeleteArchivedChatsDialog"
+import { LockDialog } from "../locks/LockDialog"
 import { CloneReposDialog } from "../repos/clone/CloneReposDialog"
 import { SessionInfoDialog } from "./info/SessionInfoDialog"
 import { SnoozeDialog } from "./snooze/SnoozeDialog"
@@ -20,6 +21,7 @@ export function SessionsDialogs() {
       <DeleteTagDialog />
       <DeleteArchivedChatsDialog />
       <CloneReposDialog />
+      <LockDialog />
     </>
   )
 }

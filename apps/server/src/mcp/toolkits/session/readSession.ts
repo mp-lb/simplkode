@@ -18,7 +18,9 @@ export const readSession = (
 ): Effect.Effect<SessionDetails, OrchestratorMcpFailure> =>
   Effect.gen(function* () {
     const id = yield* callerSessionId(scope, operation);
-    const labels = (yield* deps.labels.current).find((label) => label.id === id);
+    const labels = (yield* deps.labels.current).find(
+      (label) => label.id === id,
+    );
     return {
       name: yield* deps.names.get(id),
       notes: labels?.notes ?? "",

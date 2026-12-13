@@ -2,24 +2,27 @@ import type { Lock } from "@mp-lb/simplkode-app";
 import type { SessionId } from "@mp-lb/simplkode-sessions";
 
 /**
- * Releases a lock: the first in its queue takes it, from now. Given a
- * session, only that session's claim goes: releasing the lock it holds, or
- * leaving the queue it waits in. Without one, the holder is released,
- * whoever it is. `next` is the session handed the lock, if any.
+ * Takes a session's claim off a lock. Holding it, the first in the queue
+ * takes it, from now (`next`); waiting for it, it leaves the queue.
  */
 export const releaseLock = (
   lock: Lock,
-  sessionId: SessionId | null,
+  sessionId: SessionId,
   now: string,
 ): { readonly lock: Lock; readonly next: SessionId | null } => {
-  if (sessionId !== null && lock.holder?.sessionId !== sessionId)
+  if (lock.holder?.sessionId !== sessionId)
     return {
-      lock: { ...lock, queue: lock.queue.filter((claim) => claim.sessionId !== sessionId) },
+      lock: {
+        ...lock,
+        queue: lock.queue.filter((claim) => claim.sessionId !== sessionId),
+      },
       next: null,
     };
-  if (lock.holder === null) return { lock, next: null };
   const [first, ...rest] = lock.queue;
   return first === undefined
     ? { lock: { ...lock, holder: null }, next: null }
-    : { lock: { ...lock, holder: { ...first, since: now }, queue: rest }, next: first.sessionId };
+    : {
+        lock: { ...lock, holder: { ...first, since: now }, queue: rest },
+        next: first.sessionId,
+      };
 };

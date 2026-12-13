@@ -1,4 +1,4 @@
-import type { ResolvedRepo, SessionLabels } from "@mp-lb/simplkode-app"
+import type { Lock, ResolvedRepo, SessionLabels } from "@mp-lb/simplkode-app"
 import type { Session, SessionId } from "@mp-lb/simplkode-sessions"
 
 /**
@@ -9,4 +9,5 @@ export type SessionsData = {
   readonly sessions: ReadonlyArray<Session> | null
   readonly labels: ReadonlyMap<SessionId, SessionLabels> | null
   readonly repos: ReadonlyArray<ResolvedRepo> | null
+  readonly locks: ReadonlyArray<Lock> | null
 }

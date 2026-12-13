@@ -124,7 +124,7 @@ function Harness({
   return (
     <sessionsConnectionContext.Provider value={connection}>
       <sessionsDataContext.Provider
-        value={{ sessions: initialSessions, labels, repos: [] }}
+        value={{ sessions: initialSessions, labels, repos: [], locks: [] }}
       >
         <KickoffContext value={idleKickoffs}>
           <SidebarProvider>

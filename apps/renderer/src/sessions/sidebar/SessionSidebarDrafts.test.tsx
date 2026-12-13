@@ -181,7 +181,9 @@ describe("SessionSidebar drafts filtering and Needs attention", () => {
     render(
       <Provider store={store}>
         <sessionsConnectionContext.Provider value={null}>
-          <sessionsDataContext.Provider value={{ sessions, labels, repos: [] }}>
+          <sessionsDataContext.Provider
+            value={{ sessions, labels, repos: [], locks: [] }}
+          >
             <DraftsContext.Provider
               value={{
                 byId: drafts,

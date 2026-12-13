@@ -1,4 +1,8 @@
-import { CommandId, OrchestratorMcpFailure, ThreadId } from "@mp-lb/simplkode-contracts";
+import {
+  CommandId,
+  OrchestratorMcpFailure,
+  ThreadId,
+} from "@mp-lb/simplkode-contracts";
 import * as Effect from "effect/Effect";
 import type * as ThreadManagementService from "../../../engine/threads/ThreadManagementService.ts";
 import type { ChatNames } from "./ChatNames.ts";
@@ -11,7 +15,10 @@ const failed = (message: string) => (error: unknown) =>
 
 /** Chat names from the engine's threads. */
 export const makeChatNames = (
-  threads: Pick<ThreadManagementService.ThreadManagementServiceShape, "getThreadShell" | "dispatch">,
+  threads: Pick<
+    ThreadManagementService.ThreadManagementServiceShape,
+    "getThreadShell" | "dispatch"
+  >,
 ): ChatNames => ({
   get: (id) =>
     threads.getThreadShell(ThreadId.make(id)).pipe(
@@ -26,5 +33,8 @@ export const makeChatNames = (
         threadId: ThreadId.make(id),
         title: name,
       })
-      .pipe(Effect.asVoid, Effect.mapError(failed("Unable to rename the chat"))),
+      .pipe(
+        Effect.asVoid,
+        Effect.mapError(failed("Unable to rename the chat")),
+      ),
 });

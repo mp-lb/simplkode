@@ -7,7 +7,9 @@ import { makeLocks, type Locks } from "./makeLocks.ts";
 import { makeLockStore } from "./makeLockStore.ts";
 
 /** One live set of locks, shared by `/app` (the user's view) and `/mcp` (agents' `lock` tool). */
-export class LocksService extends Context.Service<LocksService, Locks>()("simplkode/app/Locks") {}
+export class LocksService extends Context.Service<LocksService, Locks>()(
+  "simplkode/app/Locks",
+) {}
 
 export const layer = Layer.effect(
   LocksService,

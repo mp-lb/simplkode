@@ -5,11 +5,15 @@ const LockView = Schema.Struct({
   name: Schema.String,
   description: Schema.String,
   heldBy: Schema.NullOr(Schema.String).annotate({
-    description: '"you", the name of the chat that holds it, or null when it\'s free.',
+    description:
+      '"you", the name of the chat that holds it, or null when it\'s free.',
   }),
-  waiting: Schema.Number.annotate({ description: "How many chats wait in its queue." }),
+  waiting: Schema.Number.annotate({
+    description: "How many chats wait in its queue.",
+  }),
   yourPlace: Schema.NullOr(Schema.Number).annotate({
-    description: "Your place in its queue (1 is next), or null when you aren't in it.",
+    description:
+      "Your place in its queue (1 is next), or null when you aren't in it.",
   }),
 });
 
