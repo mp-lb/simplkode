@@ -2,7 +2,7 @@
   "name": "simplkode",
   "version": "0.1.0",
   "description": "Run a simplkode computer headless, and drive the running simplkode app from the command line",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mp-lb/simplkode.git",
