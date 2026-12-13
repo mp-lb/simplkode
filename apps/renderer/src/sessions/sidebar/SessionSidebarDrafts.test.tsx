@@ -220,6 +220,7 @@ describe("SessionSidebar drafts filtering and Needs attention", () => {
     expect(
       within(ci as HTMLElement).getByLabelText("Waiting on background work")
     ).toBeTruthy()
+
     expect(within(ci as HTMLElement).queryByLabelText("Unread")).toBeNull()
 
     // Hidden open drafts (due + plain) surface in Needs attention alongside

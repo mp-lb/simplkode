@@ -114,6 +114,7 @@ describe("sortIntoSections", () => {
       undefined,
       new Set([session("a").id])
     )
+
     expect(ids(sections.idle)).toEqual(["a"])
   })
 
