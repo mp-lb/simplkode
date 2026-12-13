@@ -25,4 +25,5 @@ jobs:
           ARCNET_STANDARD_SECRETS_KEY: ${{ secrets.ARCNET_STANDARD_SECRETS_KEY }}
           ARCNET_PROJECT_SECRETS_KEY: ${{ secrets.ARCNET_PROJECT_SECRETS_KEY }}
         run: |
-          pnpm exec arcnet env run --consumer desktop -- sh -c 'xcrun notarytool history --apple-id "$APPLE_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" --team-id "$APPLE_TEAM_ID" --output-format json 2>&1 | head -c 2000; echo; echo "exit: $?"' 2>&1 | grep -v -i 'password'
+          sed -i '' 's/stdio: \["ignore", "pipe", "pipe"\]/stdio: ["ignore", "inherit", "inherit"]/' node_modules/@mp-lb/arcnet/dist/secrets/runWithSecrets.js
+          pnpm exec arcnet env run --consumer desktop -- sh -c 'xcrun notarytool history --apple-id "$APPLE_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" --team-id "$APPLE_TEAM_ID" --output-format json 2>&1 | head -c 2000; echo; echo "exit: $?"' 2>&1 | grep -v -i 'app_specific\|key_password'
