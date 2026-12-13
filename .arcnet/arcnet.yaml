@@ -73,6 +73,10 @@ secrets:
       CLOUDFLARE_API_TOKEN: CLOUDFLARE_API_TOKEN
       VERCEL_API_TOKEN: VERCEL_API_TOKEN
       VERCEL_TOKEN: VERCEL_API_TOKEN
+    publish:
+      NPM_TOKEN: NPM_TOKEN
+      NODE_AUTH_TOKEN: NPM_TOKEN
+      pnpm_config_//registry.npmjs.org/:_authToken: NPM_TOKEN
     desktopRelease:
       GH_TOKEN: DESKTOP_RELEASES_GITHUB_TOKEN
     desktop:

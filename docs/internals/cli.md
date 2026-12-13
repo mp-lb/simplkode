@@ -29,7 +29,7 @@ All take `--dev` (the dev build's home, simplkode dev) and `--home <dir>` (a ser
 npm install -g simplkode    # or run once with npx simplkode up
 ```
 
-The package is the bundled CLI and server and nothing else (`files: dist`); the workspace packages it builds from are dev dependencies, so installing it pulls in nothing. Its README is what npm shows. It's published by hand: bump `version` in `apps/cli/package.json`, then `pnpm --filter simplkode build` and `pnpm --filter simplkode publish --access public`.
+The package is the bundled CLI and server and nothing else (`files: dist`); the workspace packages it builds from are dev dependencies, so installing it pulls in nothing. Its README is what npm shows. ArcNet's "Release npm packages" workflow (`.github/workflows/release-packages.yaml`) publishes it on every push to `main` that changes what it packs, with the next patch version; don't bump `version` by hand.
 
 From the repo, `zap task cli-link` bundles it with tsup into `apps/cli/dist` (the CLI in `simplkode.mjs`, the server beside it; no workspace sources or `node_modules` needed at run time) and `npm link`s it, so `simplkode` and `sk` run this checkout's build in place of the published package (a computer set up with computer-setup has that installed, and leaves a linked one alone). The link follows the folder, so after a change `pnpm build` (here or at the root) is enough.
 

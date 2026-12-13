@@ -1,0 +1,44 @@
+name: Release npm packages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  packages: write
+
+concurrency:
+  group: npm-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'mp-lb/simplkode'
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint && pnpm typecheck && pnpm test
+      - run: pnpm build
+      - name: Publish changed package builds
+        id: publish
+        run: pnpm exec arcnet env run --consumer publish -- pnpm exec arcnet packages publish --github-output="$GITHUB_OUTPUT"
+        env:
+          ARCNET_STANDARD_SECRETS_KEY: ${{ secrets.ARCNET_STANDARD_SECRETS_KEY }}
+          ARCNET_PROJECT_SECRETS_KEY: ${{ secrets.ARCNET_PROJECT_SECRETS_KEY }}
+      - name: Verify exact public versions
+        run: pnpm exec arcnet packages verify
+        env:
+          ARCNET_RELEASE_RESULT: ${{ steps.publish.outputs.release_report }}
+      - name: Mirror public versions to GitHub Packages
+        run: pnpm exec arcnet packages mirror
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
