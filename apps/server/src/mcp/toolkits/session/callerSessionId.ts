@@ -6,7 +6,7 @@ import {
   requireThreadScope,
 } from "../../McpInvocationContext.ts";
 
-/** The chat a notes tool acts on: always the calling agent's own. */
+/** The chat a session tool acts on: always the calling agent's own. */
 export const callerSessionId = (
   scope: McpInvocationScope,
   operation: string,

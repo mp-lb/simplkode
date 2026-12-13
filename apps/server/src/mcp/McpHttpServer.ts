@@ -1,5 +1,5 @@
 // Modified from T3 Code: simplkode's tool server at /mcp serves the delegation toolkit (plus
-// request_secret) and simplkode's own draft and notes toolkits, to credentials the provider session manager
+// request_secret) and simplkode's own draft and session toolkits, to credentials the provider session manager
 // issues each thread. T3's other toolkits, outside clients (OAuth), links, mode limits, webhooks,
 // tool search and analytics are left out.
 import * as Context from "effect/Context";
@@ -21,8 +21,8 @@ import * as OrchestratorHandlers from "./toolkits/orchestrator/handlers.ts";
 import { OrchestratorToolkit } from "./toolkits/orchestrator/tools.ts";
 import { draftHandlers } from "./toolkits/drafts/draftHandlers.ts";
 import { DraftToolkit } from "./toolkits/drafts/DraftToolkit.ts";
-import { notesHandlers } from "./toolkits/notes/notesHandlers.ts";
-import { NotesToolkit } from "./toolkits/notes/NotesToolkit.ts";
+import { sessionHandlers } from "./toolkits/session/sessionHandlers.ts";
+import { SessionToolkit } from "./toolkits/session/SessionToolkit.ts";
 
 /** Launched agents cannot open OAuth browsers; only the credential their session carries works. */
 const unauthorized = (presentedToken: boolean) =>
@@ -166,7 +166,7 @@ const layerOrchestratorToolkit = toolkitRegistration(
 
 const layerDraftToolkit = toolkitRegistration(DraftToolkit, draftHandlers);
 
-const layerNotesToolkit = toolkitRegistration(NotesToolkit, notesHandlers);
+const layerSessionToolkit = toolkitRegistration(SessionToolkit, sessionHandlers);
 
 export const layer = McpServer.layerHttp({
   name: "simplkode",
@@ -177,6 +177,6 @@ export const layer = McpServer.layerHttp({
   registrations: Layer.mergeAll(
     layerOrchestratorToolkit,
     layerDraftToolkit,
-    layerNotesToolkit,
+    layerSessionToolkit,
   ),
 }).pipe(Layer.provide(layerMcpAuthMiddleware));

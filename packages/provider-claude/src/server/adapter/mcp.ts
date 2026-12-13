@@ -15,7 +15,7 @@ const CLAUDE_ORCHESTRATION_MCP_TOOL_WILDCARD = `mcp__${ORCHESTRATION_MCP_SERVER_
 
 // Keep in sync with the tool server's Tool.Readonly annotations.
 const CLAUDE_READ_ONLY_ORCHESTRATION_MCP_ALLOWED_TOOLS: ReadonlyArray<string> = [
-  `mcp__${ORCHESTRATION_MCP_SERVER_NAME}__read_notes`,
+  `mcp__${ORCHESTRATION_MCP_SERVER_NAME}__read_session`,
 ];
 
 // request_secret can wait an hour, and task_cancel and a wait-mode delegate_task can take longer
