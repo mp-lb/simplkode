@@ -22,6 +22,8 @@ import { PendingRequestCard } from "./requests/PendingRequestCard"
 import { NativeSubagentBar } from "./subagents/NativeSubagentBar"
 import { useRespond } from "./useRespond"
 import { SessionZapper } from "./zapper/SessionZapper"
+import { pendingWaits } from "./waiting/pendingWaits"
+import { WaitingOnStrip } from "./waiting/WaitingOnStrip"
 import type { EarlierPages } from "./feed/t3like/EarlierPages"
 import type { FeedWindow } from "./feed/t3like/FeedWindow"
 import type { SessionViewProps } from "./SessionViewProps"
@@ -129,6 +131,9 @@ export function LoadedSessionView({
           <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
+        ) : null}
+        {transcript.session.status === "background" ? (
+          <WaitingOnStrip waits={pendingWaits(feedWindow.feed)} />
         ) : null}
         <SessionQueue
           id={id}
