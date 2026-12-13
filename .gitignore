@@ -5,6 +5,7 @@ coverage
 /tmp/
 .DS_Store
 .env
+.env.secrets
 .zap
 *.tsbuildinfo
 AGENTS.local.md

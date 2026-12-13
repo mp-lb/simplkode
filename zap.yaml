@@ -4,13 +4,13 @@ profiles:
   # docs/internals/remote-control.md); they listen on the network so a phone
   # on the same Wi-Fi can reach them.
   default:
-    env-files: [.env.local, .env]
+    env-files: [.env.local, .env.secrets, .env]
     services: [server, renderer, remote-relay, remote-web]
   desktop:
-    env-files: [.env.local, .env]
+    env-files: [.env.local, .env.secrets, .env]
     services: [renderer, desktop]
   landing:
-    env-files: [.env.local, .env]
+    env-files: [.env.local, .env.secrets, .env]
     services: [landing-page]
 homepage: http://localhost:${RENDERER_PORT}
 ports:
@@ -87,6 +87,10 @@ tasks:
     cmds:
       - pnpm install
       - zap task dev-token
+  get-local-secrets:
+    desc: Write local secrets from Forum to .env.secrets (repos/simplkode/local-secrets.yaml)
+    cmds:
+      - local-secrets pull simplkode
   dev-token:
     desc: Create the browser dev sign-in token in .env if it's missing
     cmds:
@@ -128,5 +132,5 @@ tasks:
   worktree-setup:
     cmds:
       - pnpm install
-      - cp "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.env" . 2>/dev/null || true
+      - for file in .env .env.secrets; do cp "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/$file" . 2>/dev/null || true; done
       - zap task dev-token

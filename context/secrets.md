@@ -6,4 +6,4 @@ The repository commits encrypted snapshots in `.arcnet/secrets/` and variable sn
 
 Consumers in `.arcnet/arcnet.yaml`: `deploy` (Vercel and Cloudflare tokens for the landing page), `desktop` (macOS signing and notarization) and `desktopRelease` (publishing to `mp-lb/releases`). Validate locally with `pnpm exec arcnet env check --password` and run a command with selected values using `pnpm exec arcnet env run --consumer <name> -- <command>`.
 
-These are deployment and release secrets. Local development needs none: `.env.local` holds committed non-secret defaults and the ignored `.env` holds machine-local overrides. Never commit plaintext secrets or print their values.
+These are deployment and release secrets. Local development needs only `OPENROUTER_API_KEY`, for `zap up preparation`: `zap task get-local-secrets` writes it from Forum to the ignored `.env.secrets`. `.env.local` holds committed non-secret defaults and the ignored `.env` holds machine-local overrides, such as the dev sign-in token. Never commit plaintext secrets or print their values.

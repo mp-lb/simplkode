@@ -314,7 +314,7 @@ New chats' preparation is simplkode's one hosted call, keeping the model's key o
 - **The key:** `OPENROUTER_API_KEY`, from MAP Lab's standard secrets, which ArcNet gives the Worker alone as a secret. It's shared across projects and has a spending cap.
 - **No sign-in:** anyone can call it, so preparation works for everyone. What a caller can do is bounded by the fixed model, the output cap and the key's spending cap. If it's abused, or we grow, it needs a rate limit or the MAP Lab account.
 - **Logs:** one JSON line per call (`prepared`, with whether it worked and how long it took). Workers don't keep them: watch them live with `wrangler tail simplkode-preparation`.
-- **Locally:** `zap up preparation` runs the same handler on Node (`src/main.ts`, which needs `OPENROUTER_API_KEY` in `.env`). Point the server at it with `SIMPLKODE_PREPARATION_URL=http://127.0.0.1:<PREPARATION_PORT>/v1/prepare`.
+- **Locally:** `zap up preparation` runs the same handler on Node (`src/main.ts`, which needs `OPENROUTER_API_KEY`: run `zap task get-local-secrets` first, which writes the shared local development key from Forum to `.env.secrets`). Point the server at it with `SIMPLKODE_PREPARATION_URL=http://127.0.0.1:<PREPARATION_PORT>/v1/prepare`.
 
 ## The sidebar
 
