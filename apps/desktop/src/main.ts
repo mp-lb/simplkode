@@ -27,6 +27,7 @@ import { isAppUrl } from "./isAppUrl";
 import { hasProtocolHandler } from "./hasProtocolHandler";
 import { isExternalLink } from "./isExternalLink";
 import { setupUpdates } from "./setupUpdates";
+import { logRendererErrors } from "./logRendererErrors";
 
 // The renderer is bundled into the app. In development, DESKTOP_DEV_URL points
 // at the renderer's Vite dev server for hot reload.
@@ -93,9 +94,12 @@ const createMainWindow = () => {
     if (isExternalLink(url, hasProtocolHandler)) void shell.openExternal(url);
   });
 
+  logRendererErrors(window.webContents);
+
   const stopObserving = handleRendererFailure({
     window,
-    onFailure: () => {
+    onFailure: ({ reason, exitCode }) => {
+      console.error(`[renderer] process gone: ${reason} (exit ${exitCode})`);
       if (!window.isDestroyed()) void loadApp(window);
     },
   });

@@ -2,6 +2,7 @@ import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 
 import "../index.css"
+import { AppErrorGuard } from "../errors/AppErrorGuard"
 import { ThemeSync } from "../theme/ThemeSync"
 import { connectPhone } from "./connectPhone"
 import { PhoneApp } from "./PhoneApp"
@@ -18,6 +19,8 @@ const remote =
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeSync />
-    <PhoneApp remote={remote} />
+    <AppErrorGuard>
+      <PhoneApp remote={remote} />
+    </AppErrorGuard>
   </StrictMode>
 )
