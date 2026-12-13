@@ -83,7 +83,7 @@ type SessionSidebarProps = {
   onSelectDraft: (id: string) => void
 }
 
-// Pins first; snoozed, scheduled, cleaning up and archived sit at the bottom, out of the way.
+// Pins first; waiting, snoozed, scheduled, cleaning up and archived sit at the bottom, out of the way.
 const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
   { id: "attention", title: "Needs attention" },
   { id: "pinned", title: "Pinned" },
@@ -326,6 +326,7 @@ export function SessionSidebar({
 
   const bottomSection = shown.find(
     ({ id }) =>
+      id === "waiting" ||
       id === "snoozed" ||
       id === "scheduled" ||
       id === "cleanup" ||
