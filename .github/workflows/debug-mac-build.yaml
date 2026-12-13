@@ -19,7 +19,12 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Build and typecheck the desktop app, as ArcNet does
+      - name: Run ArcNet's real macOS build, with its output visible
+        env:
+          CI: "true"
+          ARCNET_DESKTOP_RELEASE_NUMBER: "9000"
+          ARCNET_STANDARD_SECRETS_KEY: ${{ secrets.ARCNET_STANDARD_SECRETS_KEY }}
+          ARCNET_PROJECT_SECRETS_KEY: ${{ secrets.ARCNET_PROJECT_SECRETS_KEY }}
         run: |
-          pnpm --filter "@mp-lb/simplkode-desktop..." build
-          pnpm --filter @mp-lb/simplkode-desktop typecheck
+          sed -i '' 's/: \["ignore", "pipe", "pipe"\]/: ["ignore", "inherit", "inherit"]/' node_modules/@mp-lb/arcnet/dist/desktop/runDesktopCommand.js
+          pnpm exec arcnet desktop build --app apps/desktop --platform mac 2>&1 | grep -v -i 'password\|BEGIN \|END \|dist/assets/'
