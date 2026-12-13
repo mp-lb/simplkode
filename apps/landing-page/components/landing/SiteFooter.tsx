@@ -5,8 +5,9 @@ import { Container } from "./Container"
 const footerLinks = [
   { label: "Providers", href: siteLinks.providers },
   { label: "Remote kontrol", href: siteLinks.remoteControl },
-  { label: "Privacy", href: siteLinks.privacy },
   { label: "Changelog", href: siteLinks.changelog },
+  { label: "Privacy policy", href: siteLinks.privacyPolicy },
+  { label: "Terms", href: siteLinks.terms },
 ]
 
 export function SiteFooter() {
