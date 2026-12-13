@@ -122,7 +122,7 @@ Patterns we use often are skills too, named `dev-*-pattern` (for example `dev-fi
 
 Use Zapper for processes and tasks: `zap status`, `zap up`, `zap logs <service> --no-follow`, and `zap task <task>`. Inspect the existing stack before starting another copy. Services and tasks that need environment variables must receive Zapper's resolved environment.
 
-Keep service names, dynamic ports and task commands in `zap.yaml`; do not hardcode development ports. Non-secret defaults live in `.env.local`; secrets belong in ignored `.env` or the configured secret source. Never put secret values in context.
+Keep service names, dynamic ports and task commands in `zap.yaml`; do not hardcode development ports. Non-secret defaults live in `.env.local`; local secrets live in gitignored env files that `zap.yaml` loads, filled from the configured secret source rather than by hand (the repo's docs say how). Never put secret values in context.
 
 The canonical tool versions are `.node-version` and `package.json#packageManager`; preserve them when changing local tooling or CI.
 
@@ -131,6 +131,7 @@ The canonical tool versions are `.node-version` and `package.json#packageManager
 Mise is the base layer: it selects Node and the package manager. Zapper runs tasks and services on top of those tools. Run `mise trust` and `mise install` for checkout setup. With mise’s shell integration or shims configured, run commands normally, such as `zap task <task>`. Otherwise use `mise exec -- <command>` to select the repo’s pinned tools.
 
 Read Node from `.node-version` and pnpm from `package.json#packageManager`; `mise.toml` reads these pins rather than duplicating them. npm repos use npm bundled with Node. Preserve the repo's versions and package manager.
+
 
 
 
@@ -282,4 +283,4 @@ The repository commits encrypted snapshots in `.arcnet/secrets/` and variable sn
 
 Consumers in `.arcnet/arcnet.yaml`: `deploy` (Vercel and Cloudflare tokens for the landing page), `desktop` (macOS signing and notarization) and `desktopRelease` (publishing to `mp-lb/releases`). Validate locally with `pnpm exec arcnet env check --password` and run a command with selected values using `pnpm exec arcnet env run --consumer <name> -- <command>`.
 
-These are deployment and release secrets. Local development needs none: `.env.local` holds committed non-secret defaults and the ignored `.env` holds machine-local overrides. Never commit plaintext secrets or print their values.
+These are deployment and release secrets. Local development needs only `OPENROUTER_API_KEY`, for `zap up preparation`: `zap task get-local-secrets` writes it from Forum to the ignored `.env.secrets`. `.env.local` holds committed non-secret defaults and the ignored `.env` holds machine-local overrides, such as the dev sign-in token. Never commit plaintext secrets or print their values.
