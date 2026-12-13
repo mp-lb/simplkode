@@ -27,6 +27,7 @@ const makeConnection = (input?: {
       labels: () => Stream.make([] as const),
       repos: () => Stream.make([] as const),
       drafts: () => Stream.make([] as const),
+      locks: () => Stream.make([] as const),
     } as unknown as SessionsConnection["app"],
   }
 }
