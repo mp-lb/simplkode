@@ -33,7 +33,7 @@ export const makeLockHandover =
         },
         attachments: [],
         dispatchMode: { type: "queue_after_active" },
-        createdBy: "system",
+        createdBy: "agent",
         creationSource: "server",
       })
       .pipe(
