@@ -50,7 +50,7 @@ export function LockDialog() {
         {lock === undefined ? null : (
           <>
             <DialogHeader>
-              <DialogTitle className="font-mono">{lock.name}</DialogTitle>
+              <DialogTitle>{lock.name}</DialogTitle>
               <DialogDescription>{lock.description}</DialogDescription>
             </DialogHeader>
             <section className="flex flex-col gap-1.5">

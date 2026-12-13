@@ -26,7 +26,7 @@ export function WaitingAlert({ waits }: { waits: ReadonlyArray<PendingWait> }) {
             <>
               <LockIcon aria-hidden className="size-4 shrink-0 text-warning" />
               <span className="min-w-0 truncate">
-                Waiting for the <span className="font-mono">{wait.lock}</span>{" "}
+                Waiting for the <span className="font-medium">{wait.lock}</span>{" "}
                 lock, {placeLabel(wait.place)}
               </span>
               <button

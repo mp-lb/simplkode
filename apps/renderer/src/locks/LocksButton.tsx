@@ -60,7 +60,7 @@ export function LocksButton() {
                     openLock(lock.name)
                   }}
                 >
-                  <span className="truncate font-mono font-medium">
+                  <span className="truncate font-medium">
                     {lock.name}
                   </span>
                   <span className="truncate text-muted-foreground">
