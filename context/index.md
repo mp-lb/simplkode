@@ -29,8 +29,8 @@
 
 <!-- arcnet -->
 
-[ArcNet](https://hyperdoc.forumlabs.net/232107c4-d98b-4065-851f-9e29d9b5497e)
+[ArcNet](https://hyperdoc.forumlabs.net/9071989e-90f7-483e-8f22-6362ddd2267c)
 
-[Delivery](https://hyperdoc.forumlabs.net/0a66417d-d743-45af-ba2f-3a56adb43509)
+[Delivery](https://hyperdoc.forumlabs.net/1fe939a1-651a-4f07-a064-ff78b4c8f97c)
 
 @secrets.md

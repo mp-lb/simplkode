@@ -250,7 +250,7 @@ Several agents may work in this checkout at once. Commit only your own files (`g
 
 This repo uses ArcNet. `.arcnet/arcnet.yaml` records its configured sources, consumers and selected deployment services. Read that configuration and the repo’s delivery instructions before changing infrastructure. Minimal installations may only manage secrets/variables; do not assume an application is deployed.
 
-Keep deployment build paths, runtime entrypoints, health settings and domains aligned with the actual applications. Local databases are not automatically deployment services. Verify the relevant workflow and runtime result after delivery. To audit the ArcNet setup, follow the [ArcNet audit](https://hyperdoc.forumlabs.net/@/mp-lb/arcnet/audit.md).
+Keep deployment build paths, runtime entrypoints, health settings and domains aligned with the actual applications. Local databases are not automatically deployment services. Verify the relevant workflow and runtime result after delivery. To audit the ArcNet setup, follow the [ArcNet audit](https://hyperdoc.forumlabs.net/@/mp-lb/skills/deploy/arcnet/audit.md).
 
 ## ArcNet secrets and variables
 
