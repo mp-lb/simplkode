@@ -9,10 +9,12 @@ import {
 /** An icon button for a header, its label in a tooltip below it. */
 export function ActionButton({
   label,
+  expanded,
   onClick,
   children,
 }: {
   label: string
+  expanded?: boolean
   onClick: () => void
   children: ReactNode
 }) {
@@ -24,6 +26,7 @@ export function ActionButton({
             size="icon-sm"
             variant="ghost"
             aria-label={label}
+            aria-expanded={expanded}
             onClick={onClick}
           />
         }

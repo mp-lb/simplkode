@@ -7,7 +7,7 @@ import { useCleanupJob } from "../jobs/useCleanupJob"
 import type { ComposerHandle } from "./composer/ComposerHandle"
 import { SessionQueue } from "./composer/SessionQueue"
 import { useComposerBridge } from "./composer/useComposerBridge"
-import { SessionNotes } from "./notes/SessionNotes"
+import { NotesLayout } from "./notes/NotesLayout"
 import { SessionSnoozeNote } from "./snooze/SessionSnoozeNote"
 import { SessionActions } from "./SessionActions"
 import { SessionOverflowMenu } from "./SessionOverflowMenu"
@@ -71,7 +71,6 @@ export function LoadedSessionView({
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
-      {/* Two rows when the session has notes: the title row, then them. */}
       <header className="shrink-0 border-b">
         <div className="flex h-10 min-w-0 items-center gap-2 px-4">
           {headerStart}
@@ -103,72 +102,74 @@ export function LoadedSessionView({
           {headerEnd}
         </div>
         {transcript.session.parentId === null ? (
-          <>
-            <SessionNotes id={id} />
-            <SessionSnoozeNote id={id} />
-          </>
+          <SessionSnoozeNote id={id} />
         ) : null}
       </header>
-      <SessionTranscript
-        key={id}
-        id={id}
-        transcript={transcript}
-        feedWindow={feedWindow}
-        earlier={earlier}
-        composer={composer}
-        openSessionId={openSessionId}
-        onOpenSession={onOpenSession}
-      />
-      <ChatFooter>
-        {request ? (
-          <PendingRequestCard
-            request={request}
-            responding={responding.has(request.id)}
-            onRespond={(response) => {
-              setError(null)
-              void respond(request.id, response).then((result) => {
-                if (!result.ok) setError(result.message)
-              })
-            }}
-          />
-        ) : null}
-        {error ? (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        ) : null}
-        <SessionQueue
+      <NotesLayout id={transcript.session.parentId === null ? id : null}>
+        <SessionTranscript
+          key={id}
           id={id}
-          queue={transcript.queue}
+          transcript={transcript}
+          feedWindow={feedWindow}
+          earlier={earlier}
           composer={composer}
-          onError={setError}
+          openSessionId={openSessionId}
+          onOpenSession={onOpenSession}
         />
-        {cleanup ? (
-          <CleanupJobPanel id={id} job={cleanup} />
-        ) : transcript.session.takesMessages ? (
-          <SessionComposer
-            ref={composerRef}
-            session={transcript.session}
-            history={history}
+        <ChatFooter>
+          {request ? (
+            <PendingRequestCard
+              request={request}
+              responding={responding.has(request.id)}
+              onRespond={(response) => {
+                setError(null)
+                void respond(request.id, response).then((result) => {
+                  if (!result.ok) setError(result.message)
+                })
+              }}
+            />
+          ) : null}
+          {error ? (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          ) : null}
+          <SessionQueue
+            id={id}
+            queue={transcript.queue}
+            composer={composer}
             onError={setError}
-            // Opened to rename, the cursor stays in the title until that's done.
-            autoFocus={!request && renaming !== id}
-            stopShortcut={stopShortcut}
           />
-        ) : (
-          <NativeSubagentBar session={transcript.session} onError={setError} />
-        )}
-        {/* Under the input, so what pops up above it doesn't jostle it. */}
-        <WaitingAlert
-          waits={[
-            ...waitsForLocks,
-            ...(transcript.session.status === "background" ||
-            (transcript.session.status === "waiting" && !request)
-              ? pendingWaits(feedWindow.feed)
-              : []),
-          ]}
-        />
-      </ChatFooter>
+          {cleanup ? (
+            <CleanupJobPanel id={id} job={cleanup} />
+          ) : transcript.session.takesMessages ? (
+            <SessionComposer
+              ref={composerRef}
+              session={transcript.session}
+              history={history}
+              onError={setError}
+              // Opened to rename, the cursor stays in the title until that's done.
+              autoFocus={!request && renaming !== id}
+              stopShortcut={stopShortcut}
+            />
+          ) : (
+            <NativeSubagentBar
+              session={transcript.session}
+              onError={setError}
+            />
+          )}
+          {/* Under the input, so what pops up above it doesn't jostle it. */}
+          <WaitingAlert
+            waits={[
+              ...waitsForLocks,
+              ...(transcript.session.status === "background" ||
+              (transcript.session.status === "waiting" && !request)
+                ? pendingWaits(feedWindow.feed)
+                : []),
+            ]}
+          />
+        </ChatFooter>
+      </NotesLayout>
     </div>
   )
 }

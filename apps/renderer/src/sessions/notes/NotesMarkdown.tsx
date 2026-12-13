@@ -3,11 +3,24 @@ import Markdown, { type Components } from "react-markdown"
 import remarkBreaks from "remark-breaks"
 import remarkGfm from "remark-gfm"
 
-// Notes are short, so only inline formatting renders; anything else (headings,
-// lists, quotes) shows as its text.
-const ALLOWED = ["p", "br", "a", "strong", "em", "del", "code"]
+// Notes are short, so only lists and inline formatting render; anything else (headings,
+// quotes) shows as its text.
+const ALLOWED = [
+  "p",
+  "ul",
+  "ol",
+  "li",
+  "br",
+  "a",
+  "strong",
+  "em",
+  "del",
+  "code",
+]
 
 const COMPONENTS: Components = {
+  ul: ({ children }) => <ul className="list-disc pl-4">{children}</ul>,
+  ol: ({ children }) => <ol className="list-decimal pl-4">{children}</ol>,
   p: ({ children }) => <p className="not-first:mt-1">{children}</p>,
   a: ({ href, children }) =>
     href ? (

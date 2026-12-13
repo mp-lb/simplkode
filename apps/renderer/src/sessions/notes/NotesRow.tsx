@@ -7,7 +7,7 @@ import { NotesMarkdown } from "./NotesMarkdown"
 const COUNT_FROM = NOTES_MAX_LENGTH - 100
 
 /**
- * Notes for the user's own reference, as a row under a header: shown while
+ * Notes for the user's own reference, in a chat panel or draft header: shown while
  * there are notes or they're being edited. Clicking them edits them;
  * clicking away or Ctrl/⌘+Enter saves, Escape cancels. For a session's
  * notes, or a draft's. Shown as Markdown (NotesMarkdown), edited as text.
@@ -85,7 +85,8 @@ function NotesEditor({
   /** The notes to save, or null to cancel. */
   onDone: (notes: string | null) => void
 }) {
-  const [text, setText] = useState(initial)
+  const [original] = useState(initial)
+  const [text, setText] = useState(original)
 
   return (
     <div className={cn("flex flex-col gap-1 border-t px-4 py-2", className)}>
@@ -97,7 +98,7 @@ function NotesEditor({
         placeholder="Notes for yourself about this chat"
         className="field-sizing-content max-h-40 min-h-10 w-full resize-none bg-transparent text-xs outline-none placeholder:text-muted-foreground"
         onChange={(event) => setText(event.target.value)}
-        onBlur={() => onDone(text)}
+        onBlur={() => onDone(text === original ? null : text)}
         onKeyDown={(event) => {
           if (event.key === "Escape") {
             event.preventDefault()
@@ -108,7 +109,7 @@ function NotesEditor({
             (event.metaKey || event.ctrlKey)
           ) {
             event.preventDefault()
-            onDone(text)
+            onDone(text === original ? null : text)
           }
         }}
       />

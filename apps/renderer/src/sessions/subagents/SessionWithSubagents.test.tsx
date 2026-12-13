@@ -152,7 +152,11 @@ describe("SessionWithSubagents", () => {
     expect(within(pane()).queryByLabelText("Message")).toBeNull()
 
     fireEvent.click(screen.getByRole("button", { name: "Close subagent" }))
-    expect(screen.queryByRole("complementary")).toBeNull()
+    expect(screen.queryByRole("complementary", { name: "Subagent" })).toBeNull()
+
+    expect(
+      screen.getByRole("complementary", { name: "Session notes" })
+    ).toBeVisible()
   })
 
   it("lets a delegated subagent take messages and opens its own subagents", async () => {

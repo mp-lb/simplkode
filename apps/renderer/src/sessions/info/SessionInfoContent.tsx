@@ -7,6 +7,7 @@ import {
 import { useRepos } from "../../repos/useRepos"
 import { useSessionLabels } from "../data/useSessionLabels"
 import { useSessionList } from "../data/useSessionList"
+import { NotesMarkdown } from "../notes/NotesMarkdown"
 import { DebugLog } from "../feed/debug/DebugLog"
 import { useFeedState } from "../feed/t3like/useFeedState"
 import { buildSessionInfo } from "./buildSessionInfo"
@@ -147,7 +148,9 @@ export function SessionInfoContent({ id }: { id: SessionId }) {
         {info.tags.length > 0 ? (
           <InfoRow label="Tags" value={info.tags.join(", ")} />
         ) : null}
-        {info.notes ? <InfoRow label="Notes" value={info.notes} /> : null}
+        {info.notes ? (
+          <InfoRow label="Notes" value={<NotesMarkdown notes={info.notes} />} />
+        ) : null}
       </dl>
       <div className="flex flex-col gap-2 pt-1">
         <div className="flex items-center justify-between">

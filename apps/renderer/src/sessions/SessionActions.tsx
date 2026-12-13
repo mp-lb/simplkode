@@ -4,7 +4,6 @@ import {
   AlarmClock,
   Archive,
   ArchiveRestore,
-  NotebookPen,
   Pin,
   PinOff,
   Sun,
@@ -35,7 +34,7 @@ import { moveSessionAtom } from "./sidebar/moveSessionAtom"
 import { dropdownKit } from "./sidebar/menuKits"
 import { SnoozeMenuItems } from "./sidebar/SnoozeMenuItems"
 import { useNow } from "./sidebar/useNow"
-import { notesEditorAtom } from "./notes/notesEditorAtom"
+import { NotesToggle } from "./notes/NotesToggle"
 import { usePinSession } from "./pin/usePinSession"
 import { snoozeDialogAtom } from "./snooze/snoozeDialogAtom"
 import { useWakeSession } from "./snooze/useWakeSession"
@@ -50,7 +49,6 @@ export function SessionActions({ id }: { id: SessionId }) {
   const pinSession = usePinSession()
   const wakeSession = useWakeSession()
   const editTags = useSetAtom(tagEditorAtom)
-  const editNotes = useSetAtom(notesEditorAtom)
   const openSnoozeDialog = useSetAtom(snoozeDialogAtom)
   // Open from the button or the snooze shortcut.
   const [snoozeMenu, setSnoozeMenu] = useAtom(snoozeMenuAtom)
@@ -79,9 +77,7 @@ export function SessionActions({ id }: { id: SessionId }) {
       <ActionButton label="Tags" onClick={() => editTags(id)}>
         <Tag />
       </ActionButton>
-      <ActionButton label="Notes" onClick={() => editNotes(id)}>
-        <NotebookPen />
-      </ActionButton>
+      <NotesToggle hasNotes={Boolean(labels?.notes.trim())} />
       <ActionButton
         label={pinned ? "Unpin" : "Pin"}
         onClick={() => {
