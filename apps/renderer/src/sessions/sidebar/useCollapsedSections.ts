@@ -50,6 +50,7 @@ export function useCollapsedSections() {
         "drafts",
         "idle",
         "working",
+        "waiting",
         "snoozed",
         "scheduled",
         "cleanup",

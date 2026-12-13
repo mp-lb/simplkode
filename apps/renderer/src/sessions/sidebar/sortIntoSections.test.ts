@@ -90,7 +90,22 @@ describe("sortIntoSections", () => {
     expect(ids(sections.working)).toEqual(["b"])
   })
 
-  it("puts sessions waiting on background work in working", () => {
+  it("puts sessions in line for a lock in waiting, unless they're running", () => {
+    const sections = sortIntoSections(
+      [session("a"), session("b"), session("c", "running")],
+      new Map([label("d", "2026-12-01T00:00:00.000Z")]),
+      now,
+      new Set(),
+      () => false,
+      new Set(["b", "c", "d"] as SessionId[])
+    )
+
+    expect(ids(sections.waiting)).toEqual(["b"])
+    expect(ids(sections.working)).toEqual(["c"])
+    expect(ids(sections.idle)).toEqual(["a"])
+  })
+
+  it("puts sessions waiting on background work in waiting", () => {
     const sections = sortIntoSections(
       [session("a"), session("b", "background")],
       new Map(),
@@ -99,7 +114,7 @@ describe("sortIntoSections", () => {
     )
 
     expect(ids(sections.idle)).toEqual(["a"])
-    expect(ids(sections.working)).toEqual(["b"])
+    expect(ids(sections.waiting)).toEqual(["b"])
   })
 
   it("puts snoozed sessions first, soonest to wake first, even while running", () => {

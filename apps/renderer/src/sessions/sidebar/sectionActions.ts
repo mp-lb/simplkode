@@ -10,6 +10,7 @@ export function sectionActions(id: SectionId): ReadonlyArray<SectionAction> {
     case "pinned":
       return ["unpin_all", "archive_all"]
     case "working":
+    case "waiting":
       return ["stop_all", "archive_all"]
     case "quickChats":
     case "idle":

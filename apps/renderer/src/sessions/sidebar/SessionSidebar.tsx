@@ -31,6 +31,7 @@ import {
   type TagFilter,
 } from "./tagFilter"
 import { tagFilterAtom } from "./tagFilterAtom"
+import { useLocks } from "../../locks/useLocks"
 import { AttentionBlock } from "./AttentionBlock"
 import { SidebarFilters } from "./SidebarFilters"
 import { moveSessionAtom } from "./moveSessionAtom"
@@ -90,6 +91,7 @@ const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
   { id: "drafts", title: "Drafts" },
   { id: "idle", title: "Idle" },
   { id: "working", title: "Working" },
+  { id: "waiting", title: "Waiting" },
   { id: "snoozed", title: "Snoozed" },
   { id: "scheduled", title: "Scheduled" },
   { id: "cleanup", title: "Cleaning up" },
@@ -98,7 +100,7 @@ const SECTIONS: ReadonlyArray<{ id: SectionId; title: string }> = [
 
 /**
  * Every session, and every draft of a new chat, under collapsible headings
- * (pinned, quick chats, drafts, idle, working, snoozed, scheduled,
+ * (pinned, quick chats, drafts, idle, working, waiting, snoozed, scheduled,
  * cleaning up and archived), and above the
  * filters, the chats needing attention that they hide. New chats start
  * from the toolbar. Empty sections other than idle
@@ -189,6 +191,9 @@ export function SessionSidebar({
     )
   )
 
+  // Chats in line for a lock wait in Waiting, with those on background work.
+  const locks = useLocks()
+
   const sessionsById = new Map(
     useSessionList().map((session) => [session.id, session])
   )
@@ -207,7 +212,8 @@ export function SessionSidebar({
     cleaningUp,
     (session) =>
       quickChatProviders.size > 0 &&
-      quickChatProviders.has(session.model.provider)
+      quickChatProviders.has(session.model.provider),
+    new Set(locks.flatMap((lock) => lock.queue.map((claim) => claim.sessionId)))
   )
 
   const filtering = isFiltering(filter)
@@ -263,9 +269,12 @@ export function SessionSidebar({
   const held = heldSession(
     needsAttentionHold,
     selectedId,
-    [...sorted.pinned, ...sorted.idle, ...sorted.working].filter(
-      (session) => !passes(session)
-    )
+    [
+      ...sorted.pinned,
+      ...sorted.idle,
+      ...sorted.working,
+      ...sorted.waiting,
+    ].filter((session) => !passes(session))
   )
 
   const attentionSessions = [...sorted.pinned, ...sorted.idle].filter(

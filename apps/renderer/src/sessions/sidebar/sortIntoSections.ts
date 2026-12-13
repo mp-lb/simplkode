@@ -1,6 +1,5 @@
 import type { SessionLabels } from "@mp-lb/simplkode-app"
 import type { Session, SessionId } from "@mp-lb/simplkode-sessions"
-import { isWorking } from "../isWorking"
 import { isSnoozed } from "./isSnoozed"
 import { lastInteractedAt } from "./lastInteractedAt"
 import type { SectionId } from "./SectionId"
@@ -11,8 +10,9 @@ type Sections = Record<SectionId, ReadonlyArray<Session>>
  * Sorts sessions into the sidebar's sections: archived first (cleaning up
  * while a job removing their worktrees runs or is stuck), then snoozed,
  * pinned, quick chats (whether answering or not: their state hardly
- * matters), working (the agent is running, or waiting on background work
- * it started), and the rest are idle,
+ * matters), working (the agent is running a turn), waiting (on background work it
+ * started, such as a timer, or in line for a lock: woken either way), and
+ * the rest are idle,
  * including those that need the user. Pinned sessions are in the order the user put
  * them in, snoozed ones wake soonest first, archived ones are most recently
  * archived first, and the rest are by when the user last interacted with
@@ -27,7 +27,9 @@ export function sortIntoSections(
   /** Sessions with a worktree cleanup job. */
   cleaningUp: ReadonlySet<SessionId>,
   /** Whether a session is a quick chat rather than an agent. */
-  isQuickChat: (session: Session) => boolean = () => false
+  isQuickChat: (session: Session) => boolean = () => false,
+  /** Sessions in line for a lock. */
+  inLockQueue: ReadonlySet<SessionId> = new Set()
 ): Sections {
   const sections: Record<SectionId, Session[]> = {
     // What the tag filter hides; the sidebar works it out itself.
@@ -37,6 +39,7 @@ export function sortIntoSections(
     drafts: [],
     idle: [],
     working: [],
+    waiting: [],
     quickChats: [],
     snoozed: [],
     // Scheduled drafts aren't sessions either.
@@ -59,9 +62,11 @@ export function sortIntoSections(
           ? "pinned"
           : isQuickChat(session)
             ? "quickChats"
-            : isWorking(session)
+            : session.status === "running"
               ? "working"
-              : "idle"
+              : session.status === "background" || inLockQueue.has(session.id)
+                ? "waiting"
+                : "idle"
 
     sections[section].push(session)
   }
@@ -83,6 +88,7 @@ export function sortIntoSections(
 
   sections.idle.sort((a, b) => waiting(a) - waiting(b) || newest(a, b))
   sections.working.sort(newest)
+  sections.waiting.sort(newest)
   sections.quickChats.sort(newest)
   sections.archived.sort(archivedNewest)
   // The pinned are in the order the user put them in.
