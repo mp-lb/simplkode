@@ -1,4 +1,4 @@
-# Managed by ArcNet desktop setup v8
+# Managed by ArcNet desktop setup v9
 name: Release desktop apps
 on:
   push:
@@ -83,6 +83,16 @@ jobs:
           sudo apt-get install -y ruby ruby-dev
           sudo gem install fpm --no-document
           echo 'USE_SYSTEM_FPM=true' >> "$GITHUB_ENV"
+      # Flatpak bundles build with flatpak-builder on Flathub's runtime, which
+      # sandboxes with bubblewrap: Ubuntu's AppArmor blocks its user namespaces.
+      - name: Install Flatpak tooling
+        if: runner.os == 'Linux' && matrix.app.flatpak
+        run: |
+          sudo apt-get install -y flatpak flatpak-builder
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
       # Tauri apps compile a Rust core against the system webview.
       - name: Install Tauri Linux libraries
         if: runner.os == 'Linux' && matrix.app.framework == 'tauri'
@@ -121,6 +131,7 @@ jobs:
             out/arcnet-desktop/${{ matrix.app.slug }}/${{ matrix.platform }}/*.deb
             out/arcnet-desktop/${{ matrix.app.slug }}/${{ matrix.platform }}/*.rpm
             out/arcnet-desktop/${{ matrix.app.slug }}/${{ matrix.platform }}/*.AppImage
+            out/arcnet-desktop/${{ matrix.app.slug }}/${{ matrix.platform }}/*.flatpak
             out/arcnet-desktop/${{ matrix.app.slug }}/${{ matrix.platform }}/*.exe
             out/arcnet-desktop/${{ matrix.app.slug }}/${{ matrix.platform }}/*.yml
             out/arcnet-desktop/${{ matrix.app.slug }}/${{ matrix.platform }}/*.tar.gz
