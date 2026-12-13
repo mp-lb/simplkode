@@ -22,6 +22,7 @@ import { AlertDot } from "./AlertDot"
 import { formatWake } from "./formatWake"
 import { hasWoken } from "./hasWoken"
 import { useChatComputer } from "../../fleet/useChatComputer"
+import { sessionActivity } from "./sessionActivity"
 import { isSnoozed } from "./isSnoozed"
 import { isUnread } from "./isUnread"
 import type { RowRepo } from "./RowRepo"
@@ -81,7 +82,8 @@ export function SessionRow({
   const computer = useChatComputer(session.id)
   const away = computer !== null && computer.state.status !== "online"
   const snoozed = isSnoozed(labels, now)
-  const unread = isUnread(session, labels)
+  const activity = sessionActivity(session.status, waitsForLock)
+  const unread = activity === "idle" && isUnread(session, labels)
   const woken = hasWoken(labels, now)
 
   // Renaming leaves the cursor in the title field, rather than handing it
@@ -135,9 +137,10 @@ export function SessionRow({
               onClick={onSelect}
               // The selected chat shows only by its background: no outline (it's
               // also the focused row, so the background shows focus too). Taller
-              // than a plain menu row, for its tags under the title.
+              // than a plain menu row, for its tags and any wait reason.
               className={cn(
-                "h-12 focus-visible:ring-0 data-active:font-normal",
+                "focus-visible:ring-0 data-active:font-normal",
+                session.waitReasons?.length ? "h-auto min-h-12" : "h-12",
                 // Room for a snooze's wake time, so the title shortens instead of
                 // running under it.
                 snoozed && "pr-20!"
@@ -145,6 +148,7 @@ export function SessionRow({
             >
               <RowTitle
                 title={session.title}
+                waitReasons={session.waitReasons}
                 repos={repos}
                 tags={labels?.tags ?? []}
                 locks={lockClaims}
@@ -193,9 +197,9 @@ export function SessionRow({
             <span className="pr-1 text-xs text-muted-foreground">
               {formatWake(labels.snoozedUntil, new Date(now))}
             </span>
-          ) : session.status === "running" ? (
+          ) : activity === "working" ? (
             <WorkingLoader label="Working" className="mx-[3px]" />
-          ) : session.status === "background" || waitsForLock ? (
+          ) : activity === "waiting" ? (
             // Still working, but only waiting, so a calmer animation.
             <WorkingLoader
               label={

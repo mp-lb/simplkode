@@ -124,6 +124,7 @@ export const makeClaudeSessionState = Effect.fnUntraced(function* (ctx: ClaudeSe
   const awaitedBackgroundTasksByNativeThread = yield* Ref.make(
     new Map<string, Set<string>>(),
   );
+  const userActionTasksByNativeThread = yield* Ref.make(new Map<string, Set<string>>());
   // Wake eligibility is separate from the Waiting roster. It survives empty
   // background_tasks_changed levels (SDK: empty level can precede task_notification) and
   // is consumed when the first idle notification is buffered/offered so duplicates cannot
@@ -281,6 +282,7 @@ export const makeClaudeSessionState = Effect.fnUntraced(function* (ctx: ClaudeSe
     lastTurnRouteByNativeThread,
     pendingBackgroundTasksByNativeThread,
     awaitedBackgroundTasksByNativeThread,
+    userActionTasksByNativeThread,
     wakeEligibleBackgroundTasksByNativeThread,
     heldTurnNotificationsByNativeThread,
     opaqueBackgroundTaskReplayTombstonesByNativeThread,

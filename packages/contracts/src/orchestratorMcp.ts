@@ -15,8 +15,18 @@ import { ProviderOptionSelection } from "./model.ts";
 import { ProviderInstanceId } from "./providerInstance.ts";
 import { secretRequestPageUrl } from "./secretRequest.ts";
 
-// simplkode: only the delegation tools (delegate_task, task_status, task_cancel) and
-// request_secret are served.
+export const BackgroundWaitInput = Schema.Struct({
+  taskIds: Schema.Array(TrimmedNonEmptyString).check(Schema.isMinLength(1), Schema.isMaxLength(20)),
+  waiting: Schema.optional(Schema.Boolean),
+  needsUserAction: Schema.optional(Schema.Boolean),
+});
+export type BackgroundWaitInput = typeof BackgroundWaitInput.Type;
+
+export const BackgroundWaitResult = Schema.Struct({
+  matched: Schema.Array(Schema.String),
+  unmatched: Schema.Array(Schema.String),
+});
+export type BackgroundWaitResult = typeof BackgroundWaitResult.Type;
 
 /** True when `value` holds no lone UTF-16 surrogate. */
 function hasOnlyPairedSurrogates(value: string): boolean {

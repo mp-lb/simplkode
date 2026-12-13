@@ -1,5 +1,6 @@
 import type { SessionLabels } from "@mp-lb/simplkode-app"
 import type { Session, SessionId } from "@mp-lb/simplkode-sessions"
+import { sessionActivity } from "./sessionActivity"
 import { isSnoozed } from "./isSnoozed"
 import { lastInteractedAt } from "./lastInteractedAt"
 import type { SectionId } from "./SectionId"
@@ -62,11 +63,7 @@ export function sortIntoSections(
           ? "pinned"
           : isQuickChat(session)
             ? "quickChats"
-            : session.status === "running"
-              ? "working"
-              : session.status === "background" || inLockQueue.has(session.id)
-                ? "waiting"
-                : "idle"
+            : sessionActivity(session.status, inLockQueue.has(session.id))
 
     sections[section].push(session)
   }

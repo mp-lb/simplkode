@@ -1,5 +1,5 @@
 // Modified from T3 Code: simplkode's tool server at /mcp serves the delegation toolkit (plus
-// request_secret) and simplkode's own draft, session and lock toolkits, to credentials the provider session manager
+// background_wait and request_secret) and simplkode's own draft, session and lock toolkits, to credentials the provider session manager
 // issues each thread. T3's other toolkits, outside clients (OAuth), links, mode limits, webhooks,
 // tool search and analytics are left out.
 import * as Context from "effect/Context";
@@ -136,6 +136,15 @@ const provideRegistrationServices = <Services>() =>
     ),
   );
 
+// Check the same per-thread grant for discovery and invocation.
+const backgroundWaitVisibility = McpServer.visibility(({ target }) =>
+  target === "background_wait"
+    ? Effect.map(McpInvocationContext.McpInvocationContext, (scope) =>
+        scope.capabilities.has("background_wait"),
+      )
+    : Effect.succeed(true),
+);
+
 /**
  * Tools declare their handler services as request-level dependencies. Those
  * built with the server are provided here; `McpInvocationContext` is left to
@@ -149,7 +158,7 @@ const toolkitRegistration = <Tools extends Record<string, Tool.Any>, EX, RX>(
     Layer.provide(
       provideRegistrationServices<
         Exclude<Tool.Requirements<Tools[keyof Tools]>, McpInvocationContext.McpInvocationContext>
-      >().layer,
+      >().combine(backgroundWaitVisibility).layer,
     ),
     Layer.provide(McpServer.McpServer.layer),
     Layer.provide(handlers),

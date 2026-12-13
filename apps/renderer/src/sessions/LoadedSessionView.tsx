@@ -162,7 +162,8 @@ export function LoadedSessionView({
         <WaitingAlert
           waits={[
             ...waitsForLocks,
-            ...(transcript.session.status === "background"
+            ...(transcript.session.status === "background" ||
+            (transcript.session.status === "waiting" && !request)
               ? pendingWaits(feedWindow.feed)
               : []),
           ]}

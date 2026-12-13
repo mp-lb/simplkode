@@ -16,5 +16,6 @@ export type PendingWait =
       readonly kind: "work"
       readonly id: string
       readonly command: string
+      readonly needsUserAction?: boolean | undefined
       readonly wakesAt: number | null
     }

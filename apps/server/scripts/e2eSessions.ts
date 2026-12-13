@@ -307,6 +307,41 @@ const rewind = (client: SessionsClient, model: ModelChoice) =>
     );
   });
 
+// Deliberately name neither the marking tool nor a sleep timer. Exercise Claude's instructions.
+const backgroundWait = (client: SessionsClient, model: ModelChoice) =>
+  Effect.gen(function* () {
+    if (model.provider !== "claude") return;
+    const id = yield* client.start({
+      model,
+      access: "full",
+      prompt: {
+        text: [
+          "Run this simulated test suite once with Bash run_in_background=true:",
+          "node -e \"setTimeout(() => console.log('SUITE_PASSED'), 25000)\"",
+          "Use the description 'Run simulated tests'. You need its result.",
+          "End your turn with STARTED while waiting. Do not poll.",
+          "When the completion wakes you, reply with the output and stop.",
+        ].join("\n"),
+        attachments: [],
+      },
+    });
+    const waiting = yield* followSession(client, id, (t) =>
+      t.session.status === "background" || isFinished(t) || t.session.status === "failed",
+    );
+    yield* check("waiting for the suite", waiting.session.status === "background", replies(waiting));
+    const list = yield* client.list().pipe(Stream.runHead);
+    const row = list._tag === "Some" ? list.value.find((session) => session.id === id) : undefined;
+    yield* check(
+      "sidebar reports the same wait",
+      row?.status === "background" && row.waitReasons?.[0] === "Run simulated tests",
+      JSON.stringify(row),
+    );
+    const done = yield* followSession(client, id, (t) =>
+      isFinished(t) && replies(t).includes("SUITE_PASSED"),
+    );
+    yield* check("wait cleared after wake", !done.session.waitReasons, replies(done));
+  });
+
 const listedIds = (client: SessionsClient) =>
   client.list().pipe(
     Stream.runHead,
@@ -1291,6 +1326,7 @@ const program = Effect.gen(function* () {
   const model = yield* readyModel(client, providerId, modelId);
   const only = process.env.E2E_SCENARIOS?.split(",");
   for (const scenario of [
+    backgroundWait,
     imageAttachment,
     approval,
     repoFolders,

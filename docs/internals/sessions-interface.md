@@ -139,6 +139,7 @@ Every call that changes something can carry an id the client made: `commandId` o
 - **Model:** `{ provider, model }`, such as `{ provider: "claude", model: "claude-opus-5-5" }`.
 - **Access:** `ask`, `edits`, `auto` or `full`.
 - **Folders:** optional absolute paths the agent works in besides its own folder, such as the chat's repos. Its harness treats them as its workspace.
+- **Background work.** A session can include `waitReasons`, the descriptions of pending tasks. A settled session is `background` while it awaits work or `waiting` if only the user can unblock it. Both the list and transcript derive this from the same task records.
 - **Transcript:** the session summary, its entries (`user`, `assistant`, `thinking`, `tool`, `notice`), the requests the agent is waiting on (`approval` or `questions`) and its queue (prompts waiting for the current turn to end, next first).
 - **Subagent session:** a session another session started. Its `Session` has `parentId` (its parent's id; null for a top-level session) and `takesMessages` (false for a harness's own subagent, true for a delegated one). In the parent's transcript, a subagent is a `tool` entry of kind `agent` whose `childSessionId` names the subagent's session.
 

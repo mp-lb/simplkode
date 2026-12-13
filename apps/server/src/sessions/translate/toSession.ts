@@ -1,21 +1,20 @@
 import { SessionId, type Session } from "@mp-lb/simplkode-sessions";
 import type { ThreadShell } from "@mp-lb/simplkode-contracts";
-import { backgroundWorkHoldsCompletion } from "@mp-lb/simplkode-shared/enginePendingBackgroundWork";
 import * as DateTime from "effect/DateTime";
 import { runtimeModeToAccess } from "./runtimeModeToAccess.ts";
 import { toModelChoice } from "./toModelChoice.ts";
 import { toSessionLineage } from "./toSessionLineage.ts";
-import { toSessionStatus } from "./toSessionStatus.ts";
+import { toSessionActivity } from "./toSessionActivity.ts";
 import { waitsOnUser } from "./waitsOnUser.ts";
 
 /** A session's summary from the engine's thread shell. */
 export const toSession = (thread: ThreadShell): Session => ({
   id: SessionId.make(thread.id),
   title: thread.title,
-  status: toSessionStatus(
+  ...toSessionActivity(
     thread.status,
     waitsOnUser(thread.pendingRuntimeRequest),
-    backgroundWorkHoldsCompletion(thread.pendingBackgroundTasks ?? []),
+    thread.pendingBackgroundTasks ?? [],
   ),
   model: toModelChoice(thread.modelSelection),
   access: runtimeModeToAccess(thread.runtimeMode),

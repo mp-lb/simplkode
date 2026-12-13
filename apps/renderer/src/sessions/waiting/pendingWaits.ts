@@ -28,7 +28,7 @@ export function pendingWaits(feed: FeedState): ReadonlyArray<PendingWait> {
   return tasks.flatMap((task) => {
     if (task.kind === "subagent") return []
     if (task.awaited !== true && task.kind !== "background_task") return []
-    const command = task.command ?? task.description ?? "Background work"
+    const command = task.description ?? task.command ?? "Background work"
 
     const seconds =
       task.command === undefined ? null : sleepSeconds(task.command)
@@ -42,6 +42,14 @@ export function pendingWaits(feed: FeedState): ReadonlyArray<PendingWait> {
         ? null
         : DateTime.toEpochMillis(startedAt) + seconds * 1000
 
-    return [{ kind: "work" as const, id: task.taskId, command, wakesAt }]
+    return [
+      {
+        kind: "work" as const,
+        id: task.taskId,
+        command,
+        wakesAt,
+        needsUserAction: task.needsUserAction,
+      },
+    ]
   })
 }

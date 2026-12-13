@@ -105,6 +105,18 @@ describe("sortIntoSections", () => {
     expect(ids(sections.idle)).toEqual(["a"])
   })
 
+  it("keeps a request for the user visible even with a queued lock", () => {
+    const sections = sortIntoSections(
+      [session("a", "waiting")],
+      new Map(),
+      0,
+      new Set(),
+      undefined,
+      new Set([session("a").id])
+    )
+    expect(ids(sections.idle)).toEqual(["a"])
+  })
+
   it("puts sessions waiting on background work in waiting", () => {
     const sections = sortIntoSections(
       [session("a"), session("b", "background")],

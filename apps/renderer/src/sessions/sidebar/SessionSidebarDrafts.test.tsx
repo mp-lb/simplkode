@@ -135,11 +135,16 @@ describe("SessionSidebar drafts filtering and Needs attention", () => {
 
     const sessions = [
       makeSession("focus-chat", "Focus chat"),
+      {
+        ...makeSession("ci", "Build", "background"),
+        waitReasons: ["Check CI"],
+      },
       makeSession("waiting-chat", "Waiting chat", "waiting"),
       makeSession("unread-chat", "Unread chat"),
     ]
 
     const labels = new Map<SessionId, SessionLabels>([
+      makeLabel("ci", ["focus"]),
       makeLabel("focus-chat", ["focus"], { readAt: NOW }),
       makeLabel("waiting-chat", ["other"]),
       makeLabel("unread-chat", ["other"]),
@@ -210,6 +215,12 @@ describe("SessionSidebar drafts filtering and Needs attention", () => {
         </sessionsConnectionContext.Provider>
       </Provider>
     )
+
+    const ci = screen.getByText("Check CI").closest("[data-session-id]")!
+    expect(
+      within(ci as HTMLElement).getByLabelText("Waiting on background work")
+    ).toBeTruthy()
+    expect(within(ci as HTMLElement).queryByLabelText("Unread")).toBeNull()
 
     // Hidden open drafts (due + plain) surface in Needs attention alongside
     // waiting and unread sessions; future scheduled draft stays hidden.

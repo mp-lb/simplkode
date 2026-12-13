@@ -9,6 +9,8 @@ export const Session = Schema.Struct({
   id: SessionId,
   title: Schema.String,
   status: SessionStatus,
+  /** Short descriptions of the background tasks holding this session. */
+  waitReasons: Schema.optional(Schema.Array(Schema.String)),
   model: ModelChoice,
   access: Access,
   /**

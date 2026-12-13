@@ -8,7 +8,7 @@ import * as Schema from "effect/Schema";
  * - `background`: the agent's turn is over, but it waits on background work
  *   it started (a subagent, a delegated task, or a background command it
  *   awaits) and carries on when that finishes;
- * - `waiting`: the agent is blocked on a request only the user can answer;
+ * - `waiting`: only the user can answer a request or unblock a background task;
  * - `failed`: the last turn ended in an error, which the transcript shows.
  *   The next prompt tries again.
  */

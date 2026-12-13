@@ -60,7 +60,6 @@ export const makeSessionMcpCredentials = Effect.fnUntraced(function* (ctx: Sessi
   const mcpPrepareLock = yield* KeyedLock.make<ThreadId>();
   /**
    * Serialize prepares per thread so concurrent rotations cannot revoke each other's credentials.
-   * simplkode: every credential carries only the orchestration capability (the delegation tools).
    */
   const prepareMcpSession = (
     threadId: ThreadId,
@@ -73,6 +72,11 @@ export const makeSessionMcpCredentials = Effect.fnUntraced(function* (ctx: Sessi
       : mcpPrepareLock.withLock(
           threadId,
           Effect.gen(function* () {
+            const supportsBackgroundWait = yield* ctx.registry.get(providerInstanceId).pipe(
+              Effect.flatMap((adapter) => adapter.getCapabilities()),
+              Effect.map((capabilities) => capabilities.tools.supportsBackgroundWait === true),
+              Effect.orElseSucceed(() => false),
+            );
             const subagent = yield* projectionStore.getThread(threadId).pipe(
               Effect.map((thread) => thread.lineage.relationshipToParent === "subagent"),
               Effect.orElseSucceed(() => false),
@@ -96,6 +100,7 @@ export const makeSessionMcpCredentials = Effect.fnUntraced(function* (ctx: Sessi
                 resolved !== undefined &&
                 resolved.thread.threadId === threadId &&
                 resolved.thread.providerInstanceId === providerInstanceId &&
+                resolved.capabilities.has("background_wait") === supportsBackgroundWait &&
                 // A credential issued while the lineage read failed is replaced once it works.
                 (resolved.thread.subagent === true) === subagent
               ) {
@@ -105,6 +110,7 @@ export const makeSessionMcpCredentials = Effect.fnUntraced(function* (ctx: Sessi
             }
             yield* mcpSessionRegistry.revokeThread(threadId);
             const credential = yield* mcpSessionRegistry.issue({
+              supportsBackgroundWait,
               threadId,
               providerInstanceId,
               subagent,

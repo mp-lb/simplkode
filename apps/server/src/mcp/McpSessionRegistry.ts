@@ -19,6 +19,7 @@ export interface McpCredentialRequest {
   readonly threadId: ThreadId;
   readonly providerInstanceId: ProviderInstanceId;
   readonly subagent?: boolean;
+  readonly supportsBackgroundWait?: boolean;
 }
 
 export interface McpIssuedCredential {
@@ -132,7 +133,9 @@ const makeWithOptions = Effect.fn("McpSessionRegistry.make")(function* (
           providerInstanceId: ProviderInstanceId.make(request.providerInstanceId),
           subagent: request.subagent === true,
         },
-        capabilities: new Set<McpInvocationContext.McpCapability>(["orchestration"]),
+        capabilities: new Set<McpInvocationContext.McpCapability>(
+          request.supportsBackgroundWait ? ["orchestration", "background_wait"] : ["orchestration"],
+        ),
         issuedAt: issuedAlive.wallMs,
       };
       yield* SynchronizedRef.update(state, ({ records }) => {

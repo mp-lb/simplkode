@@ -212,6 +212,7 @@ const ToolCapabilities = Schema.Struct({
   emitsToolOutput: Schema.Boolean,
   supportsMcpTools: Schema.Boolean,
   supportsDynamicToolCallbacks: Schema.Boolean,
+  supportsBackgroundWait: Schema.optional(Schema.Boolean),
 });
 type ToolCapabilities = typeof ToolCapabilities.Type;
 
@@ -858,6 +859,7 @@ const PendingBackgroundTaskFields = {
    * subagent. Only the agent knows whether a command is a wait or a dev server it left running.
    */
   awaited: Schema.optional(Schema.Literal(true)),
+  needsUserAction: Schema.optional(Schema.Literal(true)),
 };
 
 export const PendingBackgroundTask = kindUnionWithFallback(

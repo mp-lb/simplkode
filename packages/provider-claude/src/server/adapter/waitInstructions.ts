@@ -1,8 +1,7 @@
-// Claude wakes the agent when a background command ends, and simplkode keeps the session alive
-// while one is pending (it recognises a plain sleep as a timer, see sleepTimers.ts). Agents often
-// say they'll check back without starting anything, so nothing ever wakes them.
+// Claude owns execution and wakeups. The mark tells simplkode which results matter.
 export const CLAUDE_WAIT_INSTRUCTIONS = `
 ## Waiting
 
-To check back on something later (a deploy, CI, a build), run \`sleep <seconds>\` as a background Bash command (\`run_in_background: true\`) before you end your turn: you are woken when it ends. Without one, nothing wakes you, so never say you'll check back or that you set a timer unless you started one. Keep each wait under 3 hours. For a delegate, follow its \`next\` instead.
+When you need a command's result later (tests, CI, a deploy), start it with Bash run_in_background or Monitor. Before ending your turn, call background_wait with taskIds containing the returned IDs. Only end the turn to wait for matched tasks. Claude wakes you when they finish. If only the user can finish one (a sign-in), mark it separately with needsUserAction: true.
+For a timer, start a background sleep under 3 hours. Never promise to check back without a wakeup. Leave dev servers unmarked. Clear a wait with waiting: false if you no longer need it. For delegates follow their next instruction.
 `;

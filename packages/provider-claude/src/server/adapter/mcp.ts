@@ -15,6 +15,7 @@ const CLAUDE_ORCHESTRATION_MCP_TOOL_WILDCARD = `mcp__${ORCHESTRATION_MCP_SERVER_
 
 // Keep in sync with the tool server's Tool.Readonly annotations.
 const CLAUDE_READ_ONLY_ORCHESTRATION_MCP_ALLOWED_TOOLS: ReadonlyArray<string> = [
+  `mcp__${ORCHESTRATION_MCP_SERVER_NAME}__background_wait`,
   `mcp__${ORCHESTRATION_MCP_SERVER_NAME}__read_session`,
 ];
 

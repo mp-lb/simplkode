@@ -1,4 +1,4 @@
-// Modified from T3 Code: the delegation tools and request_secret only. Every credential belongs to a thread, so
+// Modified from T3 Code: delegation, background_wait and request_secret. Every credential belongs to a thread, so
 // T3's access wrappers (outside clients, links, read-only callers) have nothing to check.
 import * as Effect from "effect/Effect";
 
@@ -24,6 +24,11 @@ export const layer = OrchestratorToolkit.toLayer(
         Effect.gen(function* () {
           const scope = yield* McpInvocationContext.McpInvocationContext;
           return yield* service.cancelTask(scope, input);
+        }),
+      background_wait: (input) =>
+        Effect.gen(function* () {
+          const scope = yield* McpInvocationContext.McpInvocationContext;
+          return yield* service.backgroundWait(scope, input);
         }),
       request_secret: (input) =>
         Effect.gen(function* () {

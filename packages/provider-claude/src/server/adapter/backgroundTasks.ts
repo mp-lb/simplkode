@@ -111,9 +111,16 @@ export function isClaudeLocalCommandEcho(message: SDKMessage): boolean {
 export function claudePendingBackgroundTasksFromRoster(
   roster: ReadonlyMap<string, PendingBackgroundTask>,
   awaitedTaskIds: ReadonlySet<string>,
+  userActionTaskIds?: ReadonlySet<string>,
 ): ReadonlyArray<PendingBackgroundTask> {
   return Array.from(roster.values(), (task) =>
-    awaitedTaskIds.has(task.taskId) ? { ...task, awaited: true as const } : task,
+    awaitedTaskIds.has(task.taskId)
+      ? {
+          ...task,
+          awaited: true as const,
+          ...(userActionTaskIds?.has(task.taskId) ? { needsUserAction: true as const } : {}),
+        }
+      : task,
   );
 }
 

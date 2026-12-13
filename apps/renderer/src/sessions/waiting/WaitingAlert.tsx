@@ -51,9 +51,11 @@ export function WaitingAlert({ waits }: { waits: ReadonlyArray<PendingWait> }) {
                 />
               )}
               <span className="shrink-0">
-                {wait.wakesAt === null
-                  ? "Waiting on"
-                  : `Wakes at ${formatWake(new Date(wait.wakesAt).toISOString(), now)}:`}
+                {wait.needsUserAction
+                  ? "Waiting for you"
+                  : wait.wakesAt === null
+                    ? "Waiting on"
+                    : `Wakes at ${formatWake(new Date(wait.wakesAt).toISOString(), now)}:`}
               </span>
               <span className="min-w-0 truncate font-mono text-muted-foreground">
                 {wait.command}

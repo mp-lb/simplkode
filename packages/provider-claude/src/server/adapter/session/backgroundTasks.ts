@@ -26,6 +26,7 @@ export const makeClaudeSessionBackgroundTasks = (
     absorbedWakes,
     activeTurn,
     awaitedBackgroundTasksByNativeThread,
+    userActionTasksByNativeThread,
     claudeTaskOutcome,
     clearWakeReports,
     emitProviderEvent,
@@ -247,7 +248,10 @@ export const makeClaudeSessionBackgroundTasks = (
       providerSessionId: session.id,
       ...(input.status === undefined ? {} : { status: input.status }),
       pendingBackgroundTasks: [
-        ...publishedPendingBackgroundTasks(input.nativeThreadId, roster, awaitedTaskIds),
+        ...publishedPendingBackgroundTasks(
+          input.nativeThreadId, roster, awaitedTaskIds,
+          taskIdSetForNativeThread(yield* Ref.get(userActionTasksByNativeThread), input.nativeThreadId),
+        ),
         ...owedWakeTasks,
       ],
       ...(goalsByNativeThread.has(input.nativeThreadId)
@@ -306,7 +310,7 @@ export const makeClaudeSessionBackgroundTasks = (
         );
       }
       const listed = new Set(tasks.map((task) => task.taskId));
-      yield* Ref.update(awaitedBackgroundTasksByNativeThread, (current) => {
+      const keepListed = (current: Map<string, Set<string>>) => {
         const awaited = current.get(nativeThreadId);
         if (awaited === undefined) return current;
         const kept = new Set([...awaited].filter((taskId) => listed.has(taskId)));
@@ -315,7 +319,9 @@ export const makeClaudeSessionBackgroundTasks = (
         if (kept.size === 0) updated.delete(nativeThreadId);
         else updated.set(nativeThreadId, kept);
         return updated;
-      });
+      };
+      yield* Ref.update(awaitedBackgroundTasksByNativeThread, keepListed);
+      yield* Ref.update(userActionTasksByNativeThread, keepListed);
     });
   const upsertPendingBackgroundTask =
     /* Provider events include streaming deltas; avoid a span for each update. */
@@ -365,11 +371,10 @@ export const makeClaudeSessionBackgroundTasks = (
       return [true, updated] as const;
     }).pipe(
       Effect.tap(() =>
-        clearTaskIdFromNativeThreadSet(
-          awaitedBackgroundTasksByNativeThread,
-          nativeThreadId,
-          taskId,
-        ),
+        Effect.all([
+          clearTaskIdFromNativeThreadSet(awaitedBackgroundTasksByNativeThread, nativeThreadId, taskId),
+          clearTaskIdFromNativeThreadSet(userActionTasksByNativeThread, nativeThreadId, taskId),
+        ]),
       ),
     );
   const clearPendingBackgroundTasksForNativeThread =
@@ -383,6 +388,7 @@ export const makeClaudeSessionBackgroundTasks = (
         updated.delete(nativeThreadId);
         return updated;
       });
+      yield* clearNativeThreadTaskIdSet(userActionTasksByNativeThread, nativeThreadId);
       yield* clearNativeThreadTaskIdSet(awaitedBackgroundTasksByNativeThread, nativeThreadId);
       yield* endClaudeMonitorTasks((_taskId, task) => task.nativeThreadId === nativeThreadId);
     });

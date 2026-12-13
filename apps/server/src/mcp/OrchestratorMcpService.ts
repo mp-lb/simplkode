@@ -1,5 +1,5 @@
 // Modified from T3 Code: simplkode serves only the delegation tools (delegate_task, task_status,
-// task_cancel) and request_secret. Children run in their parent's folder: simplkode has no
+// task_cancel), background_wait and request_secret. Children run in their parent's folder: simplkode has no
 // projects or worktrees, and T3's default isolation ("shared") ran a child in its parent's
 // checkout. Secrets are always delivered as files (no secretRef). Linked environments, scheduled
 // tasks, thread listing and messaging, and capability listing are left out.
@@ -14,6 +14,8 @@ import {
   type Subagent,
   type ThreadProjection,
   type ThreadShell,
+  type BackgroundWaitInput,
+  type BackgroundWaitResult,
   OrchestratorMcpFailure,
   type OrchestratorMcpDelegateTaskInput,
   type OrchestratorMcpDelegateTaskResult,
@@ -135,6 +137,10 @@ export interface OrchestratorMcpServiceShape {
     scope: McpInvocationScope,
     input: OrchestratorMcpTaskCancelInput,
   ) => Effect.Effect<OrchestratorMcpTaskCancelResult, OrchestratorMcpFailure>;
+  readonly backgroundWait: (
+    scope: McpInvocationScope,
+    input: BackgroundWaitInput,
+  ) => Effect.Effect<BackgroundWaitResult, OrchestratorMcpFailure>;
   readonly requestSecret: (
     scope: McpInvocationScope,
     input: OrchestratorMcpRequestSecretInput,
@@ -1388,6 +1394,20 @@ const make = Effect.gen(function* () {
         taskId: input.taskId,
         status: "cancel_requested",
       };
+    }),
+    backgroundWait: Effect.fn("OrchestratorMcpService.backgroundWait")(function* (scope, input) {
+      yield* requireCapability(scope);
+      const { thread } = yield* requireThreadScope(scope, "background_wait");
+      if (!scope.capabilities.has("background_wait")) {
+        return yield* failure("capability_denied", "Background waits are unavailable on this provider.");
+      }
+      const result = yield* threadManagement
+        .awaitBackgroundTasks(thread.threadId, thread.providerInstanceId, input)
+        .pipe(Effect.mapError(threadManagementFailure));
+      if (input.waiting !== false && result.matched.length === 0) {
+        return yield* failure("invalid_request", "No matching task is running. Check the task result and ID before ending your turn.");
+      }
+      return result;
     }),
     requestSecret: Effect.fn("OrchestratorMcpService.requestSecret")(function* (scope, input) {
       const { scope: threadScope, parent } = yield* loadThreadCaller(scope, "request_secret");

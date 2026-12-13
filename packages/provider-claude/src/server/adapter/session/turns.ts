@@ -50,6 +50,7 @@ export const makeClaudeSessionTurns = (
     activeTurn,
     assistantDeltas,
     awaitedBackgroundTasksByNativeThread,
+    userActionTasksByNativeThread,
     clearNativeThreadTaskIdSet,
     clearPendingBackgroundTasksForNativeThread,
     clearUnansweredRequestWatch,
@@ -551,7 +552,11 @@ export const makeClaudeSessionTurns = (
               input.context.input.runOrdinal,
             lastRunOrdinal: input.context.input.runOrdinal,
             pendingBackgroundTasks: [
-              ...publishedPendingBackgroundTasks(nativeThreadId, roster, awaitedTaskIds),
+              ...publishedPendingBackgroundTasks(
+                nativeThreadId, roster, awaitedTaskIds,
+                nativeThreadId === null ? undefined :
+                  taskIdSetForNativeThread(yield* Ref.get(userActionTasksByNativeThread), nativeThreadId),
+              ),
               ...owedWakeTasks,
             ],
             status: input.status === "completed" ? "active" : "idle",

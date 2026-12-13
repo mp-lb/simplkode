@@ -1,5 +1,5 @@
 // Modified from T3 Code: simplkode issues tool server credentials only to its own threads,
-// for delegation, so a scope has no outside clients, links or other capabilities.
+// so a scope has no outside clients or links.
 import {
   type EnvironmentId,
   OrchestratorMcpFailure,
@@ -9,7 +9,7 @@ import {
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 
-export type McpCapability = "orchestration";
+export type McpCapability = "orchestration" | "background_wait";
 
 export interface McpThreadCaller {
   readonly threadId: ThreadId;

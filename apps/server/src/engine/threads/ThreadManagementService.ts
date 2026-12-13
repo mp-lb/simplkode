@@ -9,6 +9,8 @@ import * as ThreadCommandExecutor from "../commands/ThreadCommandExecutor.ts";
 import * as ServerSettings from "../../serverSettings.ts";
 import type { ProjectionRecords, ShellSnapshotOptions } from "../storage/projections/ProjectionStore.ts";
 import {
+  type BackgroundWaitInput,
+  type BackgroundWaitResult,
   CommandId,
   isWorkActive,
   type Actor,
@@ -55,6 +57,11 @@ export function withCreationProvenance(
 }
 
 export interface ThreadManagementServiceShape {
+  readonly awaitBackgroundTasks: (
+    threadId: ThreadId,
+    instanceId: ProviderInstanceId,
+    input: BackgroundWaitInput,
+  ) => Effect.Effect<BackgroundWaitResult, Error>;
   readonly dispatch: (
     command: ServerCommand,
   ) => Effect.Effect<
@@ -101,6 +108,7 @@ export class ThreadManagementService extends Context.Service<
 >()("simplkode/engine/ThreadManagementService") {}
 
 const make = Effect.gen(function* () {
+  const sessions = yield* ProviderSessionManager.ProviderSessionManager;
   const orchestrator = yield* Orchestrator.Orchestrator;
   const serverSettings = yield* ServerSettings.ServerSettingsService;
   const receipts = yield* CommandReceiptStore.CommandReceiptStore;
@@ -277,7 +285,33 @@ const make = Effect.gen(function* () {
     if (failures[0] !== undefined) return yield* failures[0];
   });
 
+  const awaitBackgroundTasks: ThreadManagementServiceShape["awaitBackgroundTasks"] = Effect.fn(
+    "ThreadManagementService.awaitBackgroundTasks",
+  )(function* (threadId, instanceId, input) {
+    const { thread, providerThreads } = yield* orchestrator.getThreadRecords(threadId, ["providerThreads"]);
+    const providerThread = providerThreads.find((candidate) =>
+      candidate.id === thread.activeProviderThreadId &&
+      candidate.appThreadId === threadId && candidate.providerInstanceId === instanceId,
+    );
+    if (thread.deletedAt !== null || providerThread?.providerSessionId == null) {
+      return yield* Effect.fail(new Error("No active provider thread for this wait."));
+    }
+    const runtime = Option.getOrUndefined(yield* sessions.get(providerThread.providerSessionId));
+    if (!runtime?.awaitBackgroundTasks) {
+      return yield* Effect.fail(new Error("This session cannot mark background tasks."));
+    }
+    const taskIds = [...new Set(input.taskIds)];
+    const { matched } = yield* runtime.awaitBackgroundTasks({
+      providerThread,
+      taskIds,
+      awaited: input.waiting !== false,
+      needsUserAction: input.needsUserAction === true && input.waiting !== false,
+    }).pipe(Effect.timeout("15 seconds"));
+    return { matched, unmatched: taskIds.filter((id) => !matched.includes(id)) };
+  });
+
   return ThreadManagementService.of({
+    awaitBackgroundTasks,
     dispatch,
     getThreadRecords: Effect.fn("ThreadManagementService.getThreadRecords")(
       function (threadId, fields, filter) {

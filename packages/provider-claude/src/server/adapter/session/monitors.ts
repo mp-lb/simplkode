@@ -122,8 +122,9 @@ export const makeClaudeSessionMonitors = (ctx: ClaudeSessionState) => {
     nativeThreadId: string | null,
     roster: ReadonlyMap<string, PendingBackgroundTask>,
     awaitedTaskIds: ReadonlySet<string>,
+    userActionTaskIds?: ReadonlySet<string>,
   ): ReadonlyArray<PendingBackgroundTask> => {
-    const tasks = claudePendingBackgroundTasksFromRoster(roster, awaitedTaskIds);
+    const tasks = claudePendingBackgroundTasksFromRoster(roster, awaitedTaskIds, userActionTaskIds);
     return nativeThreadId !== null && scheduledWakeupsByNativeThread.has(nativeThreadId)
       ? [...tasks, CLAUDE_SCHEDULED_WAKEUP_TASK]
       : tasks;

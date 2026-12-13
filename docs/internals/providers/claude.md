@@ -71,7 +71,11 @@ The session's working folder is its chat's `work/` folder. `additionalDirectorie
 
 ## Subagents and background work
 
-Claude's own subagents become child threads. Background commands, the Monitor tool and scheduled wake-ups are tracked from Claude's task events. When one finishes, the agent wakes and the engine records the wake as a notification. Monitor events are inferred, since Claude sends no notification for them. A background command that only sleeps is a timer (`adapter/sleepTimers.ts`), so the agent counts as waiting on it, and the system prompt tells Claude to start one whenever it says it will check back (`adapter/waitInstructions.ts`). While a chat waits, an orange alert under its composer lists what it waits on (its place in line for a lock, too), and when each timer wakes it (`apps/renderer/src/sessions/waiting/`).
+Claude's own subagents become child threads. Claude runs background commands, monitors and scheduled wake-ups and wakes the agent when work finishes. The adapter tracks their lifecycle from Claude's task events and infers monitor events when Claude sends no notification.
+
+Claude calls `background_wait` with the native IDs of commands or monitors it needs before continuing. The tool is visible only to providers with `tools.supportsBackgroundWait`. It marks live tasks on the caller's active provider thread. It never starts a process or schedules a second wake. A plain background sleep and a Monitor are marked automatically. An ordinary command left running, such as a dev server, leaves the chat idle. The mark survives roster refreshes and clears on completion, cancellation or an explicit `waiting: false`. An unknown ID cannot create a wait.
+
+When the turn ends, the sidebar moves a marked chat to Waiting and shows its task descriptions. A task marked `needsUserAction: true` instead gets the same attention as a question. The alert under the composer shows the pending work, timer wake times and lock queue positions. `E2E_SCENARIOS=backgroundWait` exercises the live Claude path without naming the tool in the test prompt.
 
 ## Undo
 

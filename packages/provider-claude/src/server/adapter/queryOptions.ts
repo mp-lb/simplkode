@@ -286,10 +286,9 @@ export function makeClaudeQueryOptions(input: {
           harness: "Claude Code",
           runtimePolicy: { cwd: input.cwd, workspace: input.workspace },
         }) +
-          CLAUDE_WAIT_INSTRUCTIONS +
           (input.mcpServers === undefined
             ? ""
-            : ORCHESTRATION_INSTRUCTIONS + CLAUDE_ORCHESTRATION_TOOL_SEARCH_INSTRUCTIONS),
+            : ORCHESTRATION_INSTRUCTIONS + CLAUDE_ORCHESTRATION_TOOL_SEARCH_INSTRUCTIONS + CLAUDE_WAIT_INSTRUCTIONS),
         ...launchAppendSystemPrompt,
       ].join("\n\n"),
     },
