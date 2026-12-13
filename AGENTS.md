@@ -113,9 +113,9 @@ Coding standards for this stack are skills. Use the matching one before changing
 - `fssstack-backend`: data modelling, errors, logging, events, roles and environment variables.
 - `fssstack-libraries`: publishable libraries and CLIs.
 
+To add a piece of technology (Clerk, MongoDB, Electron and so on), or a new app, backend or library, use `fssstack-extend`, which lists the extension skills (`fssstack-<extension>`).
+
 Patterns we use often are skills too, named `dev-*-pattern` (for example `dev-first-class-jobs-pattern` or `dev-plugin-module-pattern`). When asked to use a pattern by name, use its skill.
-
-
 
 
 ## Development
@@ -187,9 +187,12 @@ Use the shared theme tokens and existing component variants for colors, typograp
 
 CLI reference: https://ui.shadcn.com/docs/cli.
 
-### Loading UI
+### Loading and not-found UI
 
 Use Shad's `FullScreenLoading` and dot-matrix loader for full-screen application/session readiness and root Suspense gates. Keep inline loaders inline and preserve the repo theme. Electron offline recovery must use packaged assets, independently of the hosted frontend.
+
+Render Shad's `PageNotFound` from the router's catch-all route instead of redirecting unknown URLs home.
+
 
 
 
@@ -202,9 +205,9 @@ The window loads the bundled renderer from `dist/renderer` when packaged, and `D
 
 Local unsigned packaging, signing and release distribution are different operations. Follow the project's delivery instructions for releases, authentication handoff, offline recovery and updates.
 
-Setup and updates: `fm read extensions/electron/README.md --store mp-lb/fssstack`.
+Setup and updates: the `fssstack-electron` skill.
 
-Preserve the configured Electron Kit integration: window state, renderer-failure reload, `keepWindowAvailable` and the update feed in `apps/desktop/src/setupUpdates.ts`. See `fm read extensions/electron/integration.md --store mp-lb/fssstack`. When ArcNet is installed, activate its desktop release capability as part of Electron setup: `fm read desktop-releases.md --store mp-lb/arcnet`. Preserve release holds and custom workflows.
+Preserve the configured Electron Kit integration: window state, renderer-failure reload, `keepWindowAvailable` and the update feed in `apps/desktop/src/setupUpdates.ts`. See `fm read skills/fssstack-electron/integration.md --store mp-lb/fssstack`. When ArcNet is installed, activate its desktop release capability as part of Electron setup: `fm read desktop-releases.md --store mp-lb/arcnet`. Preserve release holds and custom workflows.
 
 
 ### Dev builds
@@ -246,7 +249,7 @@ Several agents may work in this checkout at once. Commit only your own files (`g
 
 This repo uses ArcNet. `.arcnet/arcnet.yaml` records its configured sources, consumers and selected deployment services. Read that configuration and the repo’s delivery instructions before changing infrastructure. Minimal installations may only manage secrets/variables; do not assume an application is deployed.
 
-Keep deployment build paths, runtime entrypoints, health settings and domains aligned with the actual applications. Local databases are not automatically deployment services. Verify the relevant workflow and runtime result after delivery.
+Keep deployment build paths, runtime entrypoints, health settings and domains aligned with the actual applications. Local databases are not automatically deployment services. Verify the relevant workflow and runtime result after delivery. To audit the ArcNet setup, follow the [ArcNet audit](https://hyperdoc.forumlabs.net/@/mp-lb/arcnet/audit.md).
 
 ## ArcNet secrets and variables
 
@@ -259,6 +262,7 @@ These delivery sources are distinct from local `.env` secrets and `.env.local` n
 ## Desktop releases
 
 Desktop release support is available even when this repo has no desktop app. The managed desktop workflow is installed during setup and skips when no app exists; do not add signing consumers to ordinary validation merely for readiness. When an Electron or Tauri app is added, the existing workflow discovers the app at runtime and, on each push to `main`, releases it when its installer inputs changed, versioned from the run number. Desktop releases do not require hosted services.
+
 
 
 
