@@ -5,12 +5,19 @@ import { fitChips } from "./fitChips"
  * Measures a sidebar row's hidden strip of labels and `+N` markers before
  * paint and on resize, returning how many of its `count` labels fit on the
  * row's one line, by index (all of them until measured). The last
- * `requiredCount` always show.
+ * `requiredCount` always show. A measurement only counts for the labels it
+ * measured: when a label comes or goes, every index shows until the next
+ * measurement, so a stale index never points past the end.
  */
 export function useFitRowLabels(count: number, requiredCount = 0) {
   const containerRef = useRef<HTMLSpanElement | null>(null)
   const measurementRef = useRef<HTMLSpanElement | null>(null)
-  const [shown, setShown] = useState<ReadonlyArray<number> | null>(null)
+
+  const [fit, setFit] = useState<{
+    readonly count: number
+    readonly requiredCount: number
+    readonly shown: ReadonlyArray<number>
+  } | null>(null)
 
   useLayoutEffect(() => {
     const container = containerRef.current
@@ -35,7 +42,7 @@ export function useFitRowLabels(count: number, requiredCount = 0) {
         gap: Number.parseFloat(getComputedStyle(container).columnGap) || 0,
       })
 
-      setShown(fitted.shown)
+      setFit({ count, requiredCount, shown: fitted.shown })
     }
 
     measure()
@@ -49,9 +56,14 @@ export function useFitRowLabels(count: number, requiredCount = 0) {
     return () => observer?.disconnect()
   }, [count, requiredCount])
 
+  const measured =
+    fit !== null && fit.count === count && fit.requiredCount === requiredCount
+
   return {
     containerRef,
     measurementRef,
-    shown: shown ?? Array.from({ length: count }, (_, index) => index),
+    shown: measured
+      ? fit.shown
+      : Array.from({ length: count }, (_, index) => index),
   }
 }
