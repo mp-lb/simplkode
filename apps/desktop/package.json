@@ -53,9 +53,7 @@
       ],
       "icon": "assets/icon-linux.png",
       "category": "Development",
-      "executableName": "simplkode-desktop",
-      "maintainer": "MAP Lab",
-      "description": "A coding agent orchestrator."
+      "executableName": "simplkode-desktop"
     },
     "deb": {
       "packageName": "simplkode-desktop",
