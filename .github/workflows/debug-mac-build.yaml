@@ -19,12 +19,10 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Run ArcNet's real macOS build, with its output visible
+      - name: Ask notarytool what Apple says about the account
         env:
           CI: "true"
-          ARCNET_DESKTOP_RELEASE_NUMBER: "9000"
           ARCNET_STANDARD_SECRETS_KEY: ${{ secrets.ARCNET_STANDARD_SECRETS_KEY }}
           ARCNET_PROJECT_SECRETS_KEY: ${{ secrets.ARCNET_PROJECT_SECRETS_KEY }}
         run: |
-          sed -i '' 's/: \["ignore", "pipe", "pipe"\]/: ["ignore", "inherit", "inherit"]/' node_modules/@mp-lb/arcnet/dist/desktop/runDesktopCommand.js
-          pnpm exec arcnet desktop build --app apps/desktop --platform mac 2>&1 | grep -v -i 'password\|BEGIN \|END \|dist/assets/'
+          pnpm exec arcnet env exec --consumer desktop -- sh -c 'xcrun notarytool history --apple-id "$APPLE_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" --team-id "$APPLE_TEAM_ID" --output-format json 2>&1 | head -c 2000; echo; echo "exit: $?"' 2>&1 | grep -v -i 'password'
