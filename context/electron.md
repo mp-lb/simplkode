@@ -8,7 +8,7 @@ Local unsigned packaging, signing and release distribution are different operati
 
 Setup and updates: the `fssstack-electron` skill.
 
-Preserve the configured Electron Kit integration: window state, renderer-failure reload, `keepWindowAvailable` and the update feed in `apps/desktop/src/setupUpdates.ts`. See `fm read skills/fssstack-electron/integration.md --store mp-lb/fssstack`. When ArcNet is installed, activate its desktop release capability as part of Electron setup: `fm read desktop-releases.md --store mp-lb/arcnet`. Preserve release holds and custom workflows.
+Preserve the configured Electron Kit integration: window state, renderer-failure reload, `keepWindowAvailable` and the update feed in `apps/desktop/src/setupUpdates.ts`. See `fm read skills/fssstack-electron/integration.md --store mp-lb/fssstack`. When ArcNet is installed, activate its desktop release capability as part of Electron setup (the `deploy` skill, desktop releases). Preserve release holds and custom workflows.
 
 
 ### Dev builds
