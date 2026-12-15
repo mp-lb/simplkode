@@ -1,8 +1,11 @@
 import type { SessionLabels } from "@mp-lb/simplkode-app"
 import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
+import * as Effect from "effect/Effect"
 import { createStore, Provider } from "jotai"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import type { SessionsConnection } from "../../server/SessionsConnection"
+import { sessionsConnectionContext } from "../../server/sessionsConnectionContext"
 import { sessionsDataContext } from "../data/sessionsDataContext"
 import { NotesLayout } from "./NotesLayout"
 import { NotesToggle } from "./NotesToggle"
@@ -92,12 +95,34 @@ describe("Notes panel", () => {
     expect(screen.queryByRole("complementary")).toBeNull()
   })
 
+  it("keeps editing until Save and supports clicking the note to edit again", () => {
+    const setNotes = vi.fn(() => Effect.void)
+    const connection = { app: { setNotes } } as unknown as SessionsConnection
+    render(
+      <sessionsConnectionContext.Provider value={connection}>
+        {chat(createStore(), "one", "First")}
+      </sessionsConnectionContext.Provider>
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }))
+    const editor = screen.getByRole("textbox", { name: "Notes" })
+    fireEvent.change(editor, { target: { value: "Second" } })
+    fireEvent.blur(editor)
+    expect(setNotes).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole("button", { name: "Save" }))
+    expect(setNotes).toHaveBeenCalledWith({ id: "one", notes: "Second" })
+    expect(screen.getByRole("button", { name: "Edit" })).toBeTruthy()
+    fireEvent.click(screen.getByText("First"))
+    expect(screen.getByRole("textbox", { name: "Notes" })).toBeTruthy()
+    fireEvent.click(screen.getByRole("button", { name: "Notes" }))
+    expect(screen.queryByRole("complementary")).toBeNull()
+  })
+
   it("edits empty notes without changing the hidden preference", () => {
     localStorage.setItem("simplkode.notes.shown", "false")
     const store = createStore()
     const { rerender } = render(chat(store, "one", ""))
     act(() => store.set(notesEditorAtom, "one" as SessionId))
-    fireEvent.blur(screen.getByRole("textbox", { name: "Notes" }))
+    fireEvent.click(screen.getByRole("button", { name: "Save" }))
     expect(screen.getByText("Add notes")).toBeTruthy()
     rerender(chat(store, "one", "Saved"))
     expect(screen.queryByRole("complementary")).toBeNull()
@@ -112,7 +137,7 @@ describe("Notes panel", () => {
     act(() => store.set(notesEditorAtom, "one" as SessionId))
     const editor = screen.getByRole("textbox", { name: "Notes" })
     rerender(chat(store, "one", "Updated"))
-    fireEvent.blur(editor)
+    fireEvent.keyDown(editor, { key: "Escape" })
     expect(screen.getByText("Updated")).toBeTruthy()
   })
 

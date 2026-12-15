@@ -18,7 +18,7 @@
   inset: -1.25rem;
   z-index: -1;
   pointer-events: none;
-  background-color: color-mix(in oklch, var(--foreground) 4%, transparent);
+  background-color: color-mix(in oklch, var(--foreground) 2%, transparent);
   opacity: 0;
   transition: opacity 400ms ease-out;
 }
@@ -46,22 +46,22 @@
     linear-gradient(
       in oklab 105deg,
       transparent 40%,
-      color-mix(in oklab, #a78bfa 2%, transparent) 46%,
-      color-mix(in oklab, #a78bfa 4%, transparent) 49%,
-      color-mix(in oklab, #67e8f9 4%, transparent) 51%,
-      color-mix(in oklab, #67e8f9 2%, transparent) 54%,
+      color-mix(in oklab, #a78bfa 3%, transparent) 46%,
+      color-mix(in oklab, #a78bfa 6%, transparent) 49%,
+      color-mix(in oklab, #67e8f9 6%, transparent) 51%,
+      color-mix(in oklab, #67e8f9 3%, transparent) 54%,
       transparent 60%
     ),
     linear-gradient(
       in oklab 105deg,
       transparent 28%,
-      color-mix(in oklab, var(--foreground) 0.5%, transparent) 34%,
-      color-mix(in oklab, var(--foreground) 2%, transparent) 40%,
-      color-mix(in oklab, var(--foreground) 4%, transparent) 46%,
-      color-mix(in oklab, var(--foreground) 5%, transparent) 50%,
-      color-mix(in oklab, var(--foreground) 4%, transparent) 54%,
-      color-mix(in oklab, var(--foreground) 2%, transparent) 60%,
-      color-mix(in oklab, var(--foreground) 0.5%, transparent) 66%,
+      color-mix(in oklab, var(--foreground) 0.25%, transparent) 34%,
+      color-mix(in oklab, var(--foreground) 1%, transparent) 40%,
+      color-mix(in oklab, var(--foreground) 2%, transparent) 46%,
+      color-mix(in oklab, var(--foreground) 2.5%, transparent) 50%,
+      color-mix(in oklab, var(--foreground) 2%, transparent) 54%,
+      color-mix(in oklab, var(--foreground) 1%, transparent) 60%,
+      color-mix(in oklab, var(--foreground) 0.25%, transparent) 66%,
       transparent 72%
     );
   background-size: 200% 100%;

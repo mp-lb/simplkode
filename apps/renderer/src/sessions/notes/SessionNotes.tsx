@@ -16,23 +16,22 @@ export function SessionNotes({ id }: { id: SessionId }) {
   return (
     <aside
       aria-label="Session notes"
-      className="h-full overflow-y-auto bg-muted/20"
+      className="flex h-full flex-col bg-muted/20"
     >
-      <h2 className="px-4 pt-3 text-xs font-medium text-muted-foreground">
-        Notes
-      </h2>
-      {!notes && editing !== id ? (
-        <Button
-          variant="link"
-          size="sm"
-          className="px-4"
-          onClick={() => setEditing(id)}
-        >
-          Add notes
-        </Button>
-      ) : null}
       <NotesRow
-        className="border-t-0 text-sm leading-relaxed [overflow-wrap:anywhere] text-foreground"
+        panelHeader={(save) => (
+          <header className="flex shrink-0 items-center justify-between pt-2 pr-2 pl-4">
+            <h2 className="text-xs font-medium text-muted-foreground">Notes</h2>
+            <Button
+              variant="ghost"
+              size="xs"
+              onClick={save ?? (() => setEditing(id))}
+            >
+              {save ? "Save" : notes ? "Edit" : "Add notes"}
+            </Button>
+          </header>
+        )}
+        className="min-h-0 overflow-y-auto border-t-0 text-sm leading-relaxed [overflow-wrap:anywhere] text-foreground"
         notes={notes}
         editing={editing === id}
         onEditingChange={(next) => setEditing(next ? id : null)}
