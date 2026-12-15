@@ -5,6 +5,7 @@ import {
 } from "@mp-lb/simplkode-contracts";
 import { isQuickChatDriver } from "@mp-lb/simplkode-provider-quickchat/server";
 import { isProviderReady } from "./isProviderReady.ts";
+import { toPlanUsage } from "./toPlanUsage.ts";
 import { toProviderId } from "./providerIds.ts";
 import { runtimeModeToAccess } from "./runtimeModeToAccess.ts";
 import { toSkills } from "./toSkills.ts";
@@ -27,6 +28,7 @@ export const toProvider = (provider: ServerProvider): Provider | null => {
     name: provider.displayName ?? provider.driver,
     kind: isQuickChatDriver(provider.driver) ? "quick_chat" : "agent",
     status: ready ? "ready" : "unavailable",
+    planUsage: ready ? toPlanUsage(provider) : undefined,
     message: ready
       ? null
       : (provider.unavailableReason ??

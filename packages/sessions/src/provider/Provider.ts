@@ -1,6 +1,7 @@
 import * as Schema from "effect/Schema";
 import { Access } from "../session/Access.ts";
 import { Model } from "./Model.ts";
+import { PlanUsage } from "./PlanUsage.ts";
 import { ProviderId } from "./ProviderId.ts";
 import { Skill } from "./Skill.ts";
 import { SlashCommand } from "./SlashCommand.ts";
@@ -19,6 +20,7 @@ export const Provider = Schema.Struct({
   status: Schema.Literals(["ready", "unavailable"]),
   message: Schema.NullOr(Schema.String),
   models: Schema.Array(Model),
+  planUsage: Schema.optional(PlanUsage),
   access: Schema.Array(Access),
   /** Machine-wide user-invocable skills reported by this provider. */
   skills: Schema.Array(Skill),

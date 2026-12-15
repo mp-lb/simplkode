@@ -17,6 +17,7 @@ import { useDrafts } from "./drafts/useDrafts"
 import { useSaveDraft } from "./drafts/useSaveDraft"
 import { providerKind } from "./kind/providerKind"
 import { ModelPicker } from "./model/ModelPicker"
+import { PlanUsageButton } from "./model/PlanUsageButton"
 import { toModelOptions } from "./model/toModelOptions"
 import { useSessionCall } from "./useSessionCall"
 
@@ -152,6 +153,12 @@ export function SessionComposer({
                 }}
               />
             )}
+            <PlanUsageButton
+              provider={providers?.find(
+                (item) => item.id === session.model.provider
+              )}
+              model={session.model.model}
+            />
             <ModelPicker
               options={options}
               value={session.model}
