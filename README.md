@@ -1,6 +1,6 @@
 # 👾 simplkode
 
-A coding agent orchestrator, shipped as an Electron desktop app. See `context/project.md` for the workspace layout.
+A coding agent orchestrator, shipped as an Electron desktop app. See `AGENTS.md` for the workspace layout.
 
 This repository is an FSS Stack project. It is a pnpm workspace with applications in `apps/`, shared packages in `packages/`, and project documentation in `docs/`.
 
