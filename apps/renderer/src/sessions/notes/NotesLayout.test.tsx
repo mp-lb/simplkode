@@ -103,6 +103,7 @@ describe("Notes panel", () => {
         {chat(createStore(), "one", "First")}
       </sessionsConnectionContext.Provider>
     )
+
     fireEvent.click(screen.getByRole("button", { name: "Edit" }))
     const editor = screen.getByRole("textbox", { name: "Notes" })
     fireEvent.change(editor, { target: { value: "Second" } })
