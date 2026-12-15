@@ -57,7 +57,7 @@ export function WaitingAlert({ waits }: { waits: ReadonlyArray<PendingWait> }) {
                     ? "Waiting on"
                     : `Wakes at ${formatWake(new Date(wait.wakesAt).toISOString(), now)}:`}
               </span>
-              <span className="min-w-0 truncate font-mono text-muted-foreground">
+              <span className="min-w-0 truncate font-medium">
                 {wait.command}
               </span>
             </>

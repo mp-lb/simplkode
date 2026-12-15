@@ -137,10 +137,9 @@ export function SessionRow({
               onClick={onSelect}
               // The selected chat shows only by its background: no outline (it's
               // also the focused row, so the background shows focus too). Taller
-              // than a plain menu row, for its tags and any wait reason.
+              // than a plain menu row, for its tags and held locks.
               className={cn(
-                "focus-visible:ring-0 data-active:font-normal",
-                session.waitReasons?.length ? "h-auto min-h-12" : "h-12",
+                "h-12 focus-visible:ring-0 data-active:font-normal",
                 // Room for a snooze's wake time, so the title shortens instead of
                 // running under it.
                 snoozed && "pr-20!"
@@ -148,10 +147,9 @@ export function SessionRow({
             >
               <RowTitle
                 title={session.title}
-                waitReasons={session.waitReasons}
                 repos={repos}
                 tags={labels?.tags ?? []}
-                locks={lockClaims}
+                locks={lockClaims.filter((claim) => claim.place === null)}
                 leading={
                   <>
                     {/* Needing the user: a warning dot once it's back from a

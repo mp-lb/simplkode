@@ -143,6 +143,16 @@ describe("SessionSidebar drafts filtering and Needs attention", () => {
       makeSession("unread-chat", "Unread chat"),
     ]
 
+    const locks = [
+      {
+        name: "deploy",
+        description: "Deploy",
+        createdAt: NOW,
+        holder: { sessionId: "focus-chat" as SessionId, note: "", since: NOW },
+        queue: [{ sessionId: "ci" as SessionId, note: "", since: NOW }],
+      },
+    ]
+
     const labels = new Map<SessionId, SessionLabels>([
       makeLabel("ci", ["focus"]),
       makeLabel("focus-chat", ["focus"], { readAt: NOW }),
@@ -189,7 +199,7 @@ describe("SessionSidebar drafts filtering and Needs attention", () => {
       <Provider store={store}>
         <sessionsConnectionContext.Provider value={null}>
           <sessionsDataContext.Provider
-            value={{ sessions, labels, repos: [], locks: [] }}
+            value={{ sessions, labels, repos: [], locks }}
           >
             <DraftsContext.Provider
               value={{
@@ -216,12 +226,24 @@ describe("SessionSidebar drafts filtering and Needs attention", () => {
       </Provider>
     )
 
-    const ci = screen.getByText("Check CI").closest("[data-session-id]")!
-    expect(
-      within(ci as HTMLElement).getByLabelText("Waiting on background work")
-    ).toBeTruthy()
+    const ci = screen
+      .getByText("Build")
+      .closest<HTMLElement>("[data-session-id]")!
 
-    expect(within(ci as HTMLElement).queryByLabelText("Unread")).toBeNull()
+    expect(within(ci).queryByText("Check CI")).toBeNull()
+    expect(within(ci).queryByText("deploy")).toBeNull()
+
+    const holder = screen
+      .getByText("Focus chat")
+      .closest<HTMLElement>("[data-session-id]")!
+
+    expect(
+      within(holder).getAllByTitle("Holds the lock deploy").length
+    ).toBeGreaterThan(0)
+
+    expect(within(ci).getByLabelText("Waiting on background work")).toBeTruthy()
+
+    expect(within(ci).queryByLabelText("Unread")).toBeNull()
 
     // Hidden open drafts (due + plain) surface in Needs attention alongside
     // waiting and unread sessions; future scheduled draft stays hidden.

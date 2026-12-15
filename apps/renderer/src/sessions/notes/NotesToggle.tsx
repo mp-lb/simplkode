@@ -1,10 +1,10 @@
-import { useAtom } from "jotai"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { NotebookPen } from "lucide-react"
 import { ActionButton } from "../ActionButton"
-import { notesShownAtom } from "./notesShownAtom"
+import { useNotesVisibility } from "./useNotesVisibility"
 
-export const NotesToggle = ({ hasNotes }: { hasNotes: boolean }) => {
-  const [shown, setShown] = useAtom(notesShownAtom)
+export const NotesToggle = ({ id }: { id: SessionId }) => {
+  const { hasNotes, shown, setShown } = useNotesVisibility(id)
   return (
     <ActionButton
       label="Notes"

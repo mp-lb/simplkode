@@ -20,7 +20,7 @@ const chat = (
       <sessionsDataContext.Provider
         value={{ labels, sessions: null, repos: null, locks: null }}
       >
-        <NotesToggle hasNotes={!!notes} />
+        <NotesToggle id={id} />
         <NotesLayout id={id}>
           <input aria-label="Draft" />
         </NotesLayout>
@@ -41,6 +41,8 @@ describe("Notes panel", () => {
     const { rerender } = render(chat(store, "one", ""))
     const draft = screen.getByLabelText("Draft")
     const toggle = screen.getByRole("button", { name: "Notes" })
+    expect(screen.queryByRole("complementary")).toBeNull()
+    fireEvent.click(toggle)
     expect(screen.getByText("Add notes")).toBeTruthy()
     expect(screen.getByRole("separator", { name: "Resize notes" })).toBeTruthy()
     rerender(chat(store, "one", "🟩 **First**\n🟧 Second\n⏳ Third"))
@@ -60,7 +62,46 @@ describe("Notes panel", () => {
     expect(screen.queryByRole("complementary")).toBeNull()
     fireEvent.click(toggle)
     expect(screen.getByLabelText("Draft")).toBe(draft)
+    expect(screen.getByText("Add notes")).toBeTruthy()
+    expect(localStorage.getItem("simplkode.notes.shown")).toBe("false")
+    rerender(chat(store, "one", "First"))
+    expect(screen.queryByRole("complementary")).toBeNull()
+    fireEvent.click(toggle)
     expect(localStorage.getItem("simplkode.notes.shown")).toBe("true")
+  })
+
+  it("starts empty notes closed on each visit even with a saved open preference", () => {
+    localStorage.setItem("simplkode.notes.shown", "true")
+    const store = createStore()
+    const { rerender } = render(chat(store, "one", ""))
+    const toggle = screen.getByRole("button", { name: "Notes" })
+    expect(screen.queryByRole("complementary")).toBeNull()
+    fireEvent.click(toggle)
+    expect(screen.getByText("Add notes")).toBeTruthy()
+    fireEvent.click(toggle)
+    expect(screen.queryByRole("complementary")).toBeNull()
+    expect(localStorage.getItem("simplkode.notes.shown")).toBe("true")
+    fireEvent.click(toggle)
+    rerender(chat(store, "two", ""))
+    expect(screen.queryByRole("complementary")).toBeNull()
+    rerender(chat(store, "one", ""))
+    expect(screen.queryByRole("complementary")).toBeNull()
+    rerender(chat(store, "one", "First"))
+    expect(screen.getByText("First")).toBeTruthy()
+    rerender(chat(store, "one", ""))
+    expect(screen.queryByRole("complementary")).toBeNull()
+  })
+
+  it("edits empty notes without changing the hidden preference", () => {
+    localStorage.setItem("simplkode.notes.shown", "false")
+    const store = createStore()
+    const { rerender } = render(chat(store, "one", ""))
+    act(() => store.set(notesEditorAtom, "one" as SessionId))
+    fireEvent.blur(screen.getByRole("textbox", { name: "Notes" }))
+    expect(screen.getByText("Add notes")).toBeTruthy()
+    rerender(chat(store, "one", "Saved"))
+    expect(screen.queryByRole("complementary")).toBeNull()
+    expect(localStorage.getItem("simplkode.notes.shown")).toBe("false")
   })
 
   it("restores a collapsed panel and reveals it for the edit shortcut", () => {

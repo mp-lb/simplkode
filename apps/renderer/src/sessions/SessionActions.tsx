@@ -77,7 +77,7 @@ export function SessionActions({ id }: { id: SessionId }) {
       <ActionButton label="Tags" onClick={() => editTags(id)}>
         <Tag />
       </ActionButton>
-      <NotesToggle hasNotes={Boolean(labels?.notes.trim())} />
+      <NotesToggle id={id} />
       <ActionButton
         label={pinned ? "Unpin" : "Pin"}
         onClick={() => {

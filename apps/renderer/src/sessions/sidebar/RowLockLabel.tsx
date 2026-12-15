@@ -4,7 +4,7 @@ import { LockClaimIcon } from "../../locks/LockClaimIcon"
 import { lockTone } from "../../locks/lockTone"
 import type { SessionLockClaim } from "../../locks/SessionLockClaim"
 
-/** A lock a sidebar row's chat holds or waits for, on its labels line. */
+/** A lock a sidebar row's chat holds, on its labels line. */
 export function RowLockLabel({ claim }: { claim: SessionLockClaim }) {
   return (
     <span
