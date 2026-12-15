@@ -140,6 +140,7 @@ describe("SessionWithSubagents", () => {
   it("opens a harness's own subagent read-only beside its parent", async () => {
     render(<Harness />)
 
+    fireEvent.click(await screen.findByRole("button", { name: "Notes" }))
     await openFromParent("Native task")
 
     expect(await within(pane()).findByText("Native child")).toBeVisible()
