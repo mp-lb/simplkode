@@ -208,7 +208,7 @@ Local unsigned packaging, signing and release distribution are different operati
 
 Setup and updates: the `fssstack-electron` skill.
 
-Preserve the configured Electron Kit integration: window state, renderer-failure reload, `keepWindowAvailable` and the update feed in `apps/desktop/src/setupUpdates.ts`. See `fm read skills/fssstack-electron/integration.md --store mp-lb/fssstack`. When ArcNet is installed, activate its desktop release capability as part of Electron setup (the `deploy` skill, desktop releases). Preserve release holds and custom workflows.
+Preserve the configured Electron Kit integration: window state, renderer-failure reload, `keepWindowAvailable` and the update feed in `apps/desktop/src/setupUpdates.ts`. See `fm read skills/fssstack-electron/integration.md --store mplb/fssstack`. When ArcNet is installed, activate its desktop release capability as part of Electron setup (the `deploy` skill, desktop releases). Preserve release holds and custom workflows.
 
 
 ### Dev builds
@@ -250,7 +250,7 @@ Several agents may work in this checkout at once. Commit only your own files (`g
 
 This repo uses ArcNet. `.arcnet/arcnet.yaml` records its configured sources, consumers and selected deployment services. Read that configuration and the repo’s delivery instructions before changing infrastructure. Minimal installations may only manage secrets/variables; do not assume an application is deployed.
 
-Keep deployment build paths, runtime entrypoints, health settings and domains aligned with the actual applications. Local databases are not automatically deployment services. Verify the relevant workflow and runtime result after delivery. To audit the ArcNet setup, follow the [ArcNet audit](https://hyperdoc.forumlabs.net/@/mp-lb/skills/deploy/arcnet/audit.md).
+Keep deployment build paths, runtime entrypoints, health settings and domains aligned with the actual applications. Local databases are not automatically deployment services. Verify the relevant workflow and runtime result after delivery. To audit the ArcNet setup, follow the [ArcNet audit](https://hyperdoc.forumlabs.net/@/mplb/skills/deploy/arcnet/audit.md).
 
 ## ArcNet secrets and variables
 
@@ -277,7 +277,7 @@ Push `main` to run the configured delivery workflows for applications and packag
 
 ## Secrets and variables
 
-ArcNet configuration lives in `.arcnet/arcnet.yaml`. Encrypted secret sources are Forum files in `mp-lb/mp-lb`: shared `/admin/standard-secrets.json.enc` and project `/repos/simplkode/secrets.json.enc`. Non-secret variables come from `/admin/standard-variables.json` and `/repos/simplkode/variables.json`; project values override standard ones.
+ArcNet configuration lives in `.arcnet/arcnet.yaml`. Encrypted secret sources are Forum files in `mplb/mplb`: shared `/admin/standard-secrets.json.enc` and project `/repos/simplkode/secrets.json.enc`. Non-secret variables come from `/admin/standard-variables.json` and `/repos/simplkode/variables.json`; project values override standard ones.
 
 The repository commits encrypted snapshots in `.arcnet/secrets/` and variable snapshots in `.arcnet/variables/`. GitHub holds only the decryption keys (`ARCNET_STANDARD_SECRETS_KEY`, `ARCNET_PROJECT_SECRETS_KEY`). After a source changes in Forum, refresh snapshots with `pnpm exec arcnet secrets sync` or `pnpm exec arcnet variables sync` and commit them.
 

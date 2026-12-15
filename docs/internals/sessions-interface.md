@@ -196,7 +196,7 @@ Sessions report `lastReplyAt`: when the agent last finished a turn (its latest r
 
 The server keeps a ledger of the tokens agents use (`apps/server/src/sessions/usage`): one row per provider turn in `token_usage_turns`, with its provider (the harness), model, finish time, input, cached input and output tokens. It follows the engine's event log in the background, recording each turn's `turnTokenUsage` as it's reported, and remembers how far it has read (`token_usage_cursor`), so it carries on after a restart and, the first time, counts the turns already in the log. Deleting a chat leaves its rows, so the totals don't shrink.
 
-Input counts everything sent to the model, cache reads included (usually almost all of it); output counts what it generated, reasoning included. Only the main agent's tokens count for now: Claude's figure for native subagents and compaction can't be trusted yet (see the issue `mp-lb/mp-lb::projects/simplkode/issues/claude-other-usage.md`).
+Input counts everything sent to the model, cache reads included (usually almost all of it); output counts what it generated, reasoning included. Only the main agent's tokens count for now: Claude's figure for native subagents and compaction can't be trusted yet (see the issue `mplb/mplb::projects/simplkode/issues/claude-other-usage.md`).
 
 `tokenUsage` boils the ledger down to today (since local midnight) and the last 7 and 30 days. The toolbar shows today's output, and hovering or clicking it opens the three periods (`apps/renderer/src/usage`). The per-provider and per-model rows are kept for later, not shown.
 

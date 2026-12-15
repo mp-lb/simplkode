@@ -33,7 +33,7 @@ services:
     env:
       - OPENROUTER_API_KEY
 variables:
-  store: mp-lb/mp-lb
+  store: mplb/mplb
   paths:
     - /admin/standard-variables.json
     - /repos/simplkode/variables.json
@@ -63,10 +63,10 @@ vercel:
 secrets:
   sources:
     - key: ARCNET_STANDARD_SECRETS_KEY
-      store: mp-lb/mp-lb
+      store: mplb/mplb
       path: /admin/standard-secrets.json.enc
     - key: ARCNET_PROJECT_SECRETS_KEY
-      store: mp-lb/mp-lb
+      store: mplb/mplb
       path: /repos/simplkode/secrets.json.enc
   consumers:
     deploy:

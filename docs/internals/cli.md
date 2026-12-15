@@ -1,6 +1,6 @@
 # The `simplkode` CLI
 
-`apps/cli` (the `simplkode` npm package) is simplkode's command line, installed as both `simplkode` and `sk`. It runs a computer headless (`simplkode up`, for the [fleet](fleet.md)), signs a computer in and out and shows where it stands, and exports and imports the repo list, so it can be backed up, compared and restored on another machine (the `simplkode-data-sync` skill in Forum's `mp-lb/skills` store uses it to keep a copy in Forum).
+`apps/cli` (the `simplkode` npm package) is simplkode's command line, installed as both `simplkode` and `sk`. It runs a computer headless (`simplkode up`, for the [fleet](fleet.md)), signs a computer in and out and shows where it stands, and exports and imports the repo list, so it can be backed up, compared and restored on another machine (the `simplkode-data-sync` skill in Forum's `mplb/skills` store uses it to keep a copy in Forum).
 
 ```sh
 simplkode up                                         # run this computer headless, until Ctrl+C

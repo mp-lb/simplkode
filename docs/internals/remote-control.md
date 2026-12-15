@@ -43,7 +43,7 @@ Status: deployed on ArcNet, with the relay at `wss://relay.simplkode.com` (Cloud
 
 ## MAP Lab accounts
 
-A MAP Lab account is the account every MAP Lab product signs in with (Sign in with MAP Lab). simplkode is a **public OAuth client**: it signs in with PKCE and has no secret. The issuers, the shared rules and every product's clients are in its provider doc: `fm read maplab-sign-in/provider.md --store mp-lb/skills`. The signing in itself is the shared `@mp-lb/maplab-accounts` package (in mp-lb/tools): the desktop uses `signInWithLoopback` and `createTokenRefresher`, the phone page `createBrowserAccount`, and the relay `accountTokenVerifier`. There's one simplkode client per issuer:
+A MAP Lab account is the account every MAP Lab product signs in with (Sign in with MAP Lab). simplkode is a **public OAuth client**: it signs in with PKCE and has no secret. The issuers, the shared rules and every product's clients are in its provider doc: `fm read maplab-sign-in/provider.md --store mplb/skills`. The signing in itself is the shared `@mp-lb/maplab-accounts` package (in mp-lb/tools): the desktop uses `signInWithLoopback` and `createTokenRefresher`, the phone page `createBrowserAccount`, and the relay `accountTokenVerifier`. There's one simplkode client per issuer:
 
 | Environment | Issuer                                          | Client ID          | Used by                                                       |
 | ----------- | ----------------------------------------------- | ------------------ | ------------------------------------------------------------- |
