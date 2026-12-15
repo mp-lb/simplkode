@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils"
 import { isMac } from "../../shortcuts/isMac"
 import { useShortcutBinding } from "../../shortcuts/useShortcutBinding"
 import { TagContextMenu } from "../tags/TagContextMenu"
+import { ClearFiltersButton } from "./ClearFiltersButton"
 import { type TagClickModifiers, tagClickAction } from "./tagClickAction"
 import { clickTag, NUMBERED_TAGS } from "./tagFilter"
 import { tagFilterAtom } from "./tagFilterAtom"
@@ -28,6 +29,7 @@ type TagFilterPanelProps = {
   pinned: ReadonlyArray<string>
   /** Which tags are repos' slugs. */
   repos: ReadonlySet<string>
+  onClear: (() => void) | undefined
 }
 
 /**
@@ -43,12 +45,20 @@ type TagFilterPanelProps = {
  */
 export function TagFilterPanel(props: TagFilterPanelProps) {
   // Without tags there's nothing to filter by (and no filterByTag shortcut).
-  if (props.tags.length === 0) return null
+  if (props.tags.length === 0) {
+    return props.onClear ? <ClearFiltersButton onClear={props.onClear} /> : null
+  }
 
   return <TagFilterStrip {...props} />
 }
 
-function TagFilterStrip({ tags, counts, pinned, repos }: TagFilterPanelProps) {
+function TagFilterStrip({
+  tags,
+  counts,
+  pinned,
+  repos,
+  onClear,
+}: TagFilterPanelProps) {
   const [state, setState] = useAtom(tagFilterAtom)
 
   const included = useMemo(
@@ -61,8 +71,22 @@ function TagFilterStrip({ tags, counts, pinned, repos }: TagFilterPanelProps) {
     [state.excluded, tags]
   )
 
-  const { containerRef, measurementRef, shownTags, overflowTags, wraps } =
-    useFitFilterTags({ tags, counts, pinned, repos, included, excluded })
+  const {
+    containerRef,
+    measurementRef,
+    clearRef,
+    shownTags,
+    overflowTags,
+    wraps,
+  } = useFitFilterTags({
+    tags,
+    counts,
+    pinned,
+    repos,
+    included,
+    excluded,
+    showClear: !!onClear,
+  })
 
   const mod = isMac() ? "⌘" : "Ctrl"
   const numberKeys = useShortcutBinding("filterByTagNumber") !== null
@@ -148,6 +172,7 @@ function TagFilterStrip({ tags, counts, pinned, repos }: TagFilterPanelProps) {
               excluded={excluded}
               onPick={pickTag}
             />
+            {onClear && <ClearFiltersButton ref={clearRef} onClear={onClear} />}
           </div>
         </TooltipProvider>
         {/* Clipped invisible strip measuring every chip and +N width before paint. */}

@@ -5,11 +5,11 @@ import {
   screen,
   within,
 } from "@testing-library/react"
-import { createStore, Provider } from "jotai"
+import { createStore, Provider, useAtomValue } from "jotai"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { noTagFilter } from "./tagFilter"
+import { SidebarFilters } from "./SidebarFilters"
+import { isFiltering, noTagFilter } from "./tagFilter"
 import { tagFilterAtom } from "./tagFilterAtom"
-import { TagFilterPanel } from "./TagFilterPanel"
 
 vi.mock("../tags/usePinnedTags", () => ({
   usePinnedTags: () => [],
@@ -50,6 +50,10 @@ function mockStripWidths(
         return { width: containerWidth } as DOMRect
       }
 
+      if (this.getAttribute("aria-label") === "Clear filters") {
+        return { width: 24 } as DOMRect
+      }
+
       const measure = this.parentElement
 
       if (measure?.hasAttribute("data-tag-filter-measure")) {
@@ -79,14 +83,22 @@ function renderPanel({
 
   const counts = new Map(tags.map((tag, index) => [tag, tags.length - index]))
 
-  const rendered = render(
-    <Provider store={store}>
-      <TagFilterPanel
+  function Filters() {
+    const filter = useAtomValue(tagFilterAtom)
+    return (
+      <SidebarFilters
         tags={tags}
         counts={counts}
         pinned={pinned}
         repos={new Set()}
+        filtering={isFiltering(filter)}
       />
+    )
+  }
+
+  const rendered = render(
+    <Provider store={store}>
+      <Filters />
     </Provider>
   )
 
@@ -129,8 +141,21 @@ describe("TagFilterPanel", () => {
     expect(screen.getByRole("button", { name: "2 more tags" })).toBeTruthy()
   })
 
+  it("reserves the clear button and gap after +N, then reclaims both on clear", () => {
+    // Three chips and +2 fit exactly at 220px, or 248px with Clear.
+    mockStripWidths(247)
+    renderPanel({ pinned: [] })
+    fireEvent.click(screen.getByRole("button", { name: /^alpha:/ }))
+    const clear = screen.getByRole("button", { name: "Clear filters" })
+    const more = screen.getByRole("button", { name: "3 more tags" })
+    expect(more.nextElementSibling).toBe(clear)
+    fireEvent.click(clear)
+    expect(screen.queryByRole("button", { name: "Clear filters" })).toBeNull()
+    expect(screen.getByRole("button", { name: "2 more tags" })).toBeTruthy()
+  })
+
   it("pulls a picked overflow tag onto the single line without wrapping", () => {
-    mockStripWidths(220)
+    mockStripWidths(248)
     renderPanel({
       initialFilter: { ...noTagFilter, included: ["epsilon"] },
     })
@@ -155,8 +180,8 @@ describe("TagFilterPanel", () => {
   })
 
   it("wraps when picked tags alone exceed one line and keeps optional tags in overflow", () => {
-    // 3 picked chips = 188px > 150px
-    mockStripWidths(150)
+    // Three picked chips and +1 fit at 220px, but Clear needs another 28px.
+    mockStripWidths(247)
     renderPanel({
       tags: ["alpha", "beta", "gamma", "delta"],
       pinned: ["alpha"],

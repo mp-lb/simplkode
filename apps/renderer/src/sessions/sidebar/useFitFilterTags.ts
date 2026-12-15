@@ -24,6 +24,7 @@ export function useFitFilterTags({
   repos,
   included,
   excluded,
+  showClear,
 }: {
   tags: ReadonlyArray<string>
   counts: ReadonlyMap<string, number>
@@ -31,7 +32,9 @@ export function useFitFilterTags({
   repos: ReadonlySet<string>
   included: ReadonlyArray<string>
   excluded: ReadonlyArray<string>
+  showClear: boolean
 }) {
+  const clearRef = useRef<HTMLButtonElement | null>(null)
   const containerRef = useRef<HTMLDivElement | null>(null)
   const measurementRef = useRef<HTMLDivElement | null>(null)
   const [fit, setFit] = useState<FitState | null>(null)
@@ -41,6 +44,7 @@ export function useFitFilterTags({
     const measurement = measurementRef.current
     if (!container || !measurement) return
 
+    const clear = clearRef.current
     const requiredSet = new Set([...included, ...excluded])
 
     const measure = () => {
@@ -66,7 +70,8 @@ export function useFitFilterTags({
       })
 
       const result = fitChips({
-        availableWidth: width,
+        availableWidth:
+          width - (clear ? clear.getBoundingClientRect().width + gap : 0),
         chipWidths,
         required,
         overflowWidths,
@@ -87,6 +92,7 @@ export function useFitFilterTags({
       typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null
 
     observer?.observe(container)
+    if (clear) observer?.observe(clear)
     for (const item of measurement.children) observer?.observe(item)
     window.addEventListener("resize", measure)
 
@@ -94,7 +100,7 @@ export function useFitFilterTags({
       observer?.disconnect()
       window.removeEventListener("resize", measure)
     }
-  }, [tags, counts, pinned, repos, included, excluded])
+  }, [tags, counts, pinned, repos, included, excluded, showClear])
 
   const requiredSet = new Set([...included, ...excluded])
   const shownSet = fit ? new Set(fit.shown) : null
@@ -108,6 +114,7 @@ export function useFitFilterTags({
     : []
 
   return {
+    clearRef,
     containerRef,
     measurementRef,
     shownTags,
