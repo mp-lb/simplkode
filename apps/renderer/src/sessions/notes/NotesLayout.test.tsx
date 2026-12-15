@@ -116,7 +116,7 @@ describe("Notes panel", () => {
     expect(screen.getByText("Updated")).toBeTruthy()
   })
 
-  it("resizes the left panel in a wide chat", () => {
+  it("remembers the right panel width even when opening empty notes", () => {
     vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(1001)
     vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(
       function (this: HTMLElement) {
@@ -128,8 +128,8 @@ describe("Notes panel", () => {
 
     vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(
       function (this: HTMLElement) {
-        if (this.id === "conversation") return 261
-        return this.hasAttribute("data-separator") ? 260 : 0
+        if (this.id === "notes") return 741
+        return this.hasAttribute("data-separator") ? 740 : 0
       }
     )
 
@@ -139,13 +139,23 @@ describe("Notes panel", () => {
       }
     )
 
-    render(chat(createStore(), "one", "First"))
+    const view = render(chat(createStore(), "one", "First"))
     const handle = screen.getByRole("separator", { name: "Resize notes" })
     const panel = document.getElementById("notes")
     expect(handle.getAttribute("aria-orientation")).toBe("vertical")
     expect(panel?.style.flexGrow).toBe("26")
-    fireEvent.keyDown(handle, { key: "ArrowRight" })
-    expect(Number(panel?.style.flexGrow)).toBeGreaterThan(26)
+    expect(handle.nextElementSibling).toBe(panel)
+    fireEvent.keyDown(handle, { key: "ArrowLeft" })
+    const size = Number(panel?.style.flexGrow)
+    expect(size).toBeGreaterThan(26)
+    expect(localStorage.getItem("simplkode.notes.width")).toBe(
+      String(size * 10)
+    )
+
+    view.unmount()
+    render(chat(createStore(), "two", ""))
+    fireEvent.click(screen.getByRole("button", { name: "Notes" }))
+    expect(Number(document.getElementById("notes")?.style.flexGrow)).toBe(size)
   })
 
   it("keeps Markdown list entries on separate lines", () => {

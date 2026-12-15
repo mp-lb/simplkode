@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/resizable"
 import { notesEditorAtom } from "./notesEditorAtom"
 import { useNotesVisibility } from "./useNotesVisibility"
+import { useNotesWidth } from "./useNotesWidth"
 import { SessionNotes } from "./SessionNotes"
 
 /** Keep the chat mounted when toggling notes, including its draft and scroll position. */
@@ -38,6 +39,7 @@ export const NotesLayout = ({
 
   const container = useRef<HTMLDivElement>(null)
   const [stacked, setStacked] = useState(false)
+  const { notesRef, conversationRef, width, saveWidth } = useNotesWidth(stacked)
 
   // A phone or a chat sharing the window with a subagent may be too narrow
   // for two columns, even when the window itself is wide.
@@ -53,29 +55,38 @@ export const NotesLayout = ({
 
   if (!id) return children
 
+  const notes = shown && (
+    <ResizablePanel
+      id="notes"
+      elementRef={notesRef}
+      defaultSize={stacked ? 112 : width}
+      minSize={stacked ? 64 : 180}
+      maxSize="45%"
+      groupResizeBehavior="preserve-pixel-size"
+    >
+      <SessionNotes key={id} id={id} />
+    </ResizablePanel>
+  )
+
+  const handle = shown && <ResizableHandle aria-label="Resize notes" />
+
   return (
     <div ref={container} className="min-h-0 flex-1">
-      <ResizablePanelGroup orientation={stacked ? "vertical" : "horizontal"}>
-        {shown && (
-          <>
-            <ResizablePanel
-              id="notes"
-              defaultSize={stacked ? 112 : 260}
-              minSize={stacked ? 64 : 180}
-              maxSize="45%"
-              groupResizeBehavior="preserve-pixel-size"
-            >
-              <SessionNotes key={id} id={id} />
-            </ResizablePanel>
-            <ResizableHandle aria-label="Resize notes" />
-          </>
-        )}
+      <ResizablePanelGroup
+        orientation={stacked ? "vertical" : "horizontal"}
+        onLayoutChanged={saveWidth}
+      >
+        {stacked && notes}
+        {stacked && handle}
         <ResizablePanel
           id="conversation"
+          elementRef={conversationRef}
           className="flex min-h-0 min-w-0 flex-col"
         >
           {children}
         </ResizablePanel>
+        {!stacked && handle}
+        {!stacked && notes}
       </ResizablePanelGroup>
     </div>
   )
