@@ -84,6 +84,7 @@ export const FleetState = Schema.Struct({
     "unauthorized",
     "closed",
   ]),
+  lastSettingsSync: Schema.optional(Schema.Number),
   computers: Schema.Array(FleetComputer),
   devices: Schema.Array(FleetDevice),
   /**

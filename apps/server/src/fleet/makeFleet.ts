@@ -141,6 +141,7 @@ export const makeFleet = (input: {
       },
       self: { id: identity.id, name },
       relay: joined ? joined.status() : "off",
+      lastSettingsSync: memory.lastSettingsSync,
       computers: joined?.drive?.computers() ?? [],
       devices: (joined?.devices() ?? [])
         .filter(
@@ -399,6 +400,27 @@ export const makeFleet = (input: {
       reachAll: (call: PeerCall) =>
         Effect.sync(() => {
           for (const id of online) reach(id, call);
+        }),
+      onlinePeers: Effect.sync(() =>
+        (joined?.drive?.computers() ?? []).flatMap((computer) => {
+          if (computer.state.status !== "online") return [];
+          const client = peer(computer.id);
+          return client
+            ? [{ client, capabilities: computer.version?.capabilities ?? [] }]
+            : [];
+        }),
+      ),
+      settingsSynced: (client) =>
+        Effect.sync(() => {
+          // Ignore a reply that arrived after disconnecting or signing out.
+          if (
+            !joined ||
+            (client &&
+              ![...peers.values()].some((entry) => entry.client === client))
+          )
+            return;
+          keepMemory({ ...memory, lastSettingsSync: Date.now() });
+          changed();
         }),
       finishSignIn: (address: string) =>
         Effect.sync(() => signingIn?.finish(address) ?? false),

@@ -63,7 +63,7 @@ The server holds the account, not the desktop app, so the desktop app and a head
 - **While signed in** it joins the fleet: it serves its `/sessions` and `/app` to the other devices, reaching its own server with a session of its own, and drives the other computers, for the window.
 - **Addresses:** releases use the hosted relay and phone page; `SIMPLKODE_RELAY_URL`, `SIMPLKODE_PHONE_URL` and `SIMPLKODE_ACCOUNTS=development` change them (dev desktop builds set them from `SIMPLKODE_REMOTE_RELAY_URL` and `SIMPLKODE_REMOTE_WEB_URL` in `.env.local`).
 - **What the window gets:** the app's `fleet` stream (`FleetState`: the account, this device, the relay's status, the other computers with their states, the phones, new devices and the phone page's address) and `signIn`, `signOut`, `retryComputer`, `removeDevice` and `acknowledgeNewDevices`.
-- **In the toolbar:** after the machine stats and a divider, a labelled Remote control button with a status dot and a lock (and a dot when a device is new). Its popover signs in, says prominently that it's end-to-end encrypted, lists the fleet's devices (each removable) with new ones called out, and shows the phone page's address and its QR code.
+- **In the toolbar:** the last group holds the MAP Lab account, Remote kontrol and [settings sync](fleet.md#settings-sync). The account shows the name or email and handles sign-out. Remote kontrol has a status dot and a dot when a device is new. Its popover offers sign-in, says prominently that it's end-to-end encrypted, lists the fleet's devices (each removable) with new ones called out, and shows the phone page's address and its QR code.
 
 ## Relay
 

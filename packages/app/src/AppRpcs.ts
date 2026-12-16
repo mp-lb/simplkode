@@ -190,6 +190,14 @@ export const AppRpcs = RpcGroup.make(
     },
   }),
   /** The pinned tags, in order, re-sent whenever they change. */
+  Rpc.make("readSyncedSettings", { success: SyncedSettings }),
+  Rpc.make("syncSettingsNow", {
+    success: Schema.Struct({
+      online: Schema.Number,
+      synced: Schema.Number,
+      outdated: Schema.Number,
+    }),
+  }),
   /**
    * Another computer's synced settings (pinned tags, the organizer's
    * instructions), passed on when one changes there or this computer comes

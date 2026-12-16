@@ -27,6 +27,7 @@ export interface FleetMemory {
   readonly seen: ReadonlyArray<SeenDevice>;
   readonly removed: ReadonlyArray<RemovedDevice>;
   /** Whether it has had its first device list (whose devices aren't news). */
+  readonly lastSettingsSync?: number;
   readonly baselined: boolean;
 }
 

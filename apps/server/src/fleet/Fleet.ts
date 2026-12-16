@@ -29,6 +29,13 @@ export class Fleet extends Context.Service<
     readonly reachAll: (
       call: (app: AppClient) => Effect.Effect<unknown, unknown>,
     ) => Effect.Effect<void>;
+    readonly onlinePeers: Effect.Effect<
+      ReadonlyArray<{
+        readonly client: AppClient;
+        readonly capabilities: ReadonlyArray<string>;
+      }>
+    >;
+    readonly settingsSynced: (client?: AppClient) => Effect.Effect<void>;
     readonly retry: (id: string) => Effect.Effect<void>;
     /** Removes a device from the fleet, on every computer. */
     readonly removeDevice: (id: string) => Effect.Effect<void>;

@@ -11,7 +11,7 @@ import { GitDialog } from "../git/GitDialog"
 import { IntegrationsDialog } from "../integrations/IntegrationsDialog"
 import { JobCenterButton } from "../jobCenter/JobCenterButton"
 import { LocksButton } from "../locks/LocksButton"
-import { RemoteControlButton } from "../remote/RemoteControlButton"
+import { AccountControls } from "./AccountControls"
 import { ReposDialog } from "../repos/ReposDialog"
 import { CommandPalette } from "../palette/CommandPalette"
 import { ShortcutsDialog } from "../shortcuts/ShortcutsDialog"
@@ -84,7 +84,7 @@ export function Toolbar() {
       <TokenUsageButton />
       <LocksButton />
       <JobCenterButton />
-      <RemoteControlButton />
+      <AccountControls />
       <UpdatesDialog />
       <CommandPalette />
       <GitDialog />

@@ -1,5 +1,4 @@
 import type { FleetState } from "@mp-lb/simplkode-app"
-import { AccountFooter } from "../account/AccountFooter"
 import { AccountSignIn } from "../account/AccountSignIn"
 import { EncryptedNote } from "./EncryptedNote"
 import { FleetMembers } from "./FleetMembers"
@@ -41,7 +40,6 @@ export function RemoteControlPanel({ state }: { state: FleetState }) {
         On your phone, open this and sign in with the same account.
       </p>
       <RemoteQrCode url={state.phoneUrl} />
-      <AccountFooter user={state.account.user} />
     </div>
   )
 }

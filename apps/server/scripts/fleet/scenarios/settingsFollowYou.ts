@@ -35,6 +35,14 @@ export const settingsFollowYou: FleetScenario = {
     "Pinned tags changed on one computer reach the others, including one that was offline, and the newest change wins",
   run: ({ computer, computerLink, addComputer, check }) =>
     Effect.gen(function* () {
+      const app = yield* computer.appClient();
+      const alone = yield* app.syncSettingsNow();
+      yield* check(
+        "no false success while alone",
+        alone.online === 0 &&
+          alone.synced === 0 &&
+          !(yield* computer.fleet)?.lastSettingsSync,
+      );
       const other = yield* addComputer;
       const both = () =>
         Effect.gen(function* () {
@@ -53,7 +61,30 @@ export const settingsFollowYou: FleetScenario = {
         });
       yield* check("the computers reach each other", yield* both());
 
+      const otherApp = yield* other.appClient();
+      const initial = yield* otherApp.settings().pipe(Stream.runHead);
+      if (initial._tag === "None") return yield* Effect.die("Missing settings");
+      yield* otherApp.saveSettings({
+        settings: {
+          ...initial.value,
+          organizerInstructions: "Keep labels short",
+          reposFolder: "/other-machine",
+        },
+      });
       yield* pin(computer, ["fleet-a"]);
+      const result = yield* app.syncSettingsNow();
+      yield* check(
+        "manual sync reaches the online computer",
+        result.synced === 1 && !!(yield* computer.fleet)?.lastSettingsSync,
+        result,
+      );
+      const pulled = yield* app.settings().pipe(Stream.runHead);
+      yield* check(
+        "the same sync pulls instructions and keeps paths local",
+        pulled._tag === "Some" &&
+          pulled.value.organizerInstructions === "Keep labels short" &&
+          pulled.value.reposFolder !== "/other-machine",
+      );
       const first = yield* pinnedOn(other, ["fleet-a"]);
       yield* check(
         "a change reaches the other computer",

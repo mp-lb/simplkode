@@ -1,5 +1,6 @@
 import type { SyncedSettings } from "@mp-lb/simplkode-app";
 import * as Effect from "effect/Effect";
+import * as Semaphore from "effect/Semaphore";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
@@ -59,21 +60,22 @@ export const makeSyncedSettings = (stores: {
     let last = yield* read;
     const changedHere = yield* SubscriptionRef.make(0);
 
+    // A manual sync can arrive before the change stream has run.
+    const lock = yield* Semaphore.make(1);
+    const recordChanges = Effect.gen(function* () {
+      const now = yield* read;
+      const changed = names.filter((name) => !same(now[name], last[name]));
+      last = now;
+      if (changed.length === 0) return;
+      const at = Date.now();
+      for (const name of changed) yield* keepStamp(name, at);
+      yield* SubscriptionRef.update(changedHere, (count) => count + 1);
+    });
     yield* Stream.merge(
       stores.pinnedTags.changes,
       stores.settings.changes,
     ).pipe(
-      Stream.runForEach(() =>
-        Effect.gen(function* () {
-          const now = yield* read;
-          const changed = names.filter((name) => !same(now[name], last[name]));
-          last = now;
-          if (changed.length === 0) return;
-          const at = Date.now();
-          for (const name of changed) yield* keepStamp(name, at);
-          yield* SubscriptionRef.update(changedHere, (count) => count + 1);
-        }),
-      ),
+      Stream.runForEach(() => lock.withPermits(1)(recordChanges)),
       Effect.forkScoped,
     );
 
@@ -90,6 +92,7 @@ export const makeSyncedSettings = (stores: {
     return {
       /** This computer's synced settings, each it has changed with when. */
       snapshot: Effect.gen(function* () {
+        yield* recordChanges;
         const values = yield* read;
         const settings: { -readonly [N in Name]?: SyncedSettings[N] } = {};
         for (const name of names) {
@@ -100,10 +103,11 @@ export const makeSyncedSettings = (stores: {
             });
         }
         return settings as SyncedSettings;
-      }),
+      }).pipe(lock.withPermits(1)),
       /** Keeps each of another computer's settings that changed later. */
       merge: (incoming: SyncedSettings) =>
         Effect.gen(function* () {
+          yield* recordChanges;
           for (const name of names) {
             const theirs = incoming[name];
             if (!theirs || theirs.changedAt <= (stamps.get(name) ?? 0))
@@ -112,7 +116,7 @@ export const makeSyncedSettings = (stores: {
             yield* keepStamp(name, theirs.changedAt);
             yield* apply(name, theirs.value);
           }
-        }),
+        }).pipe(lock.withPermits(1)),
       changedHere: SubscriptionRef.changes(changedHere).pipe(Stream.drop(1)),
     };
   });
