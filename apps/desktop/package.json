@@ -79,7 +79,7 @@
   "homepage": "https://simplkode.com",
   "desktopName": "simplkode-desktop.desktop",
   "dependencies": {
-    "@mp-lb/electron-kit": "0.1.14",
+    "@mp-lb/electron-kit": "0.1.15",
     "@mp-lb/simplkode-core": "workspace:*",
     "effect": "4.1.5",
     "electron-updater": "6.8.11"
