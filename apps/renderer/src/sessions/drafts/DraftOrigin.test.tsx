@@ -34,6 +34,7 @@ function setup(available = true) {
       </sessionsDataContext.Provider>
     </Provider>
   )
+
   return openChat
 }
 
