@@ -4,9 +4,8 @@ import * as Stream from "effect/Stream";
 import * as OrchestrationEventStore from "../../persistence/OrchestrationEventStore.ts";
 
 /**
- * Whether a stored event can change the thread list. A subagent's own progress
- * (its transcript, turns and tool calls) can't, so it's skipped; the set
- * remembers which threads are subagents as their creation events go by.
+ * Skip routine transcript updates in child threads. Nested subagent tasks
+ * still change the working count on the root session.
  */
 const changesThreadList = (
   stored: ApplicationStoredEvent,
@@ -23,7 +22,7 @@ const changesThreadList = (
   return !(
     subagentThreadIds.has(event.threadId) &&
     (event.type === "node.updated" ||
-      event.type === "turn-item.updated" ||
+      (event.type === "turn-item.updated" && event.payload.type !== "subagent") ||
       event.type === "provider-turn.updated" ||
       event.type === "message.updated")
   );

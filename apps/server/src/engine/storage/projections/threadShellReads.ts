@@ -1,6 +1,7 @@
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import {
+  isWorkActive,
   type ThreadProjection,
   type TurnItem,
   ProviderInstanceId,
@@ -606,6 +607,14 @@ export const makeThreadShellReads = (ctx: ProjectionSql) => {
     );
 
     return {
+      activeNativeSubagents: Array.from(pendingTurnItemsByThreadId).flatMap(
+        ([parentThreadId, items]) =>
+          items.flatMap((item) =>
+            item.type === "subagent" && item.origin === "provider_native" && isWorkActive(item.status)
+              ? [{ parentThreadId, childThreadId: item.childThreadId }]
+              : [],
+          ),
+      ),
       schemaVersion: PROJECTION_SCHEMA_VERSION,
       snapshotSequence: sequenceRows[0]?.snapshot_sequence ?? 0,
       threads: shells.filter((thread) => thread.archivedAt === null),

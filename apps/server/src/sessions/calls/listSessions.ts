@@ -12,7 +12,10 @@ export const listSessions = (
   const read = deps.engine.activeThreads.pipe(
     Effect.map((threads) =>
       threads
-        .map(toSession)
+        .map(({ thread, workingSubagents }) => ({
+          ...toSession(thread),
+          ...(workingSubagents ? { workingSubagents } : {}),
+        }))
         .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
     ),
   );

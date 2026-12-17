@@ -31,7 +31,7 @@ const label = (
 ]
 
 describe("countAgents", () => {
-  it("counts working (waiting on background work too), idle and snoozed agents, leaving out archived ones", () => {
+  it("counts working, waiting, idle and snoozed agents, leaving out archived ones", () => {
     const counts = countAgents(
       [
         session("a", "running"),
@@ -42,10 +42,17 @@ describe("countAgents", () => {
         session("f"),
       ],
       new Map([label("e", "2026-12-04T13:00:00.000Z"), label("f", null, true)]),
-      now
+      now,
+      new Set()
     )
 
-    expect(counts).toEqual({ working: 2, idle: 2, snoozed: 1 })
+    expect(counts).toEqual({
+      working: 1,
+      workingSubagents: 0,
+      waiting: 1,
+      idle: 2,
+      snoozed: 1,
+    })
   })
 
   it("counts a passed snooze as none, and pinned agents by their state", () => {
@@ -55,9 +62,37 @@ describe("countAgents", () => {
         label("a", null, false, "2026-12-01T00:00:00.000Z"),
         label("b", "2026-12-04T11:00:00.000Z"),
       ]),
-      now
+      now,
+      new Set()
     )
 
-    expect(counts).toEqual({ working: 1, idle: 1, snoozed: 0 })
+    expect(counts).toEqual({
+      working: 1,
+      workingSubagents: 0,
+      waiting: 0,
+      idle: 1,
+      snoozed: 0,
+    })
+  })
+
+  it("includes working children even while their parent waits, and respects lock queues", () => {
+    const counts = countAgents(
+      [
+        { ...session("a", "background"), workingSubagents: 2 },
+        { ...session("b", "running"), workingSubagents: 1 },
+        session("c"),
+        { ...session("d"), workingSubagents: 3 },
+      ],
+      new Map([label("d", null, true)]),
+      now,
+      new Set([session("b").id, session("c").id])
+    )
+    expect(counts).toEqual({
+      working: 4,
+      workingSubagents: 3,
+      waiting: 2,
+      idle: 0,
+      snoozed: 0,
+    })
   })
 })

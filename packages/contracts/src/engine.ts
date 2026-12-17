@@ -1904,6 +1904,11 @@ export const ThreadShell = Schema.Struct({
 export type ThreadShell = typeof ThreadShell.Type;
 
 export const ThreadShellSnapshot = Schema.Struct({
+  /** Native tasks have no run of their own, even while their parent is running. */
+  activeNativeSubagents: Schema.optional(Schema.Array(Schema.Struct({
+    parentThreadId: ThreadId,
+    childThreadId: Schema.NullOr(ThreadId),
+  }))),
   schemaVersion: PositiveInt,
   snapshotSequence: NonNegativeInt,
   threads: Schema.Array(ThreadShell),
