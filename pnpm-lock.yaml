@@ -35,8 +35,8 @@ importers:
         specifier: 0.67.1
         version: 0.67.1
       '@mp-lb/arcnet':
-        specifier: 0.7.69
-        version: 0.7.69
+        specifier: 0.7.73
+        version: 0.7.73
       '@mp-lb/fssstack-config':
         specifier: 0.3.1
         version: 0.3.1(@typescript-eslint/parser@8.59.3(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-config-next@16.4.6(@typescript-eslint/parser@8.59.3(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(prettier@3.8.3)(typescript@5.9.3)
@@ -101,8 +101,8 @@ importers:
   apps/desktop:
     dependencies:
       '@mp-lb/desktop-kit':
-        specifier: 0.1.0
-        version: 0.1.0(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@20.19.39)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
+        specifier: 0.1.1
+        version: 0.1.1(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@20.19.39)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
       '@mp-lb/simplkode-core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -2042,8 +2042,8 @@ packages:
   '@mongodb-js/saslprep@1.6.5':
     resolution: {integrity: sha512-MTNAZgvIvwTvtlrO2kvvdbI2NsGwBsEvBgTOSu8QelLlqbILl5xu7HyketKDgbvfsKFVkCTbAbZrWZKEuJlJsw==}
 
-  '@mp-lb/arcnet@0.7.69':
-    resolution: {integrity: sha512-ozy6bXoKmyuV+haQmo4EhDlOpWX7ZSFUsRl6uIRAKhhG7/uD2GCzBVR3pHgmrbSE1B6JlZMkXgTLhFPiKtLCtg==}
+  '@mp-lb/arcnet@0.7.73':
+    resolution: {integrity: sha512-88WjAHsU1vjNmBU3GBTzvW0bLTYCi8suZxeAOLQJaHnMaJx772+BkY+Q7KfMh0mqxkQVs0vgspPXwYWxvtpcLg==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -2054,6 +2054,20 @@ packages:
 
   '@mp-lb/desktop-kit@0.1.0':
     resolution: {integrity: sha512-b15FnkHbQncZSm0iBnadtKDs3JDNmb05u703z82djnoEPSyXrBc06nYdB8M0IRlUexRAzWSbzbPTy5ywaEi6ew==}
+    peerDependencies:
+      electron: '>=35'
+      react: '>=18'
+      vite: '>=7'
+    peerDependenciesMeta:
+      electron:
+        optional: true
+      react:
+        optional: true
+      vite:
+        optional: true
+
+  '@mp-lb/desktop-kit@0.1.1':
+    resolution: {integrity: sha512-zVUShxz44V/nk7IhLJNe8n6TomHCUKBSXcoOTiMRHXDyI+Ail9c5hVvZNoy3I3rhDagIQR2ylQGO4EQnWk85hw==}
     peerDependencies:
       electron: '>=35'
       react: '>=18'
@@ -8848,7 +8862,7 @@ snapshots:
     dependencies:
       sparse-bitfield: 3.0.3
 
-  '@mp-lb/arcnet@0.7.69':
+  '@mp-lb/arcnet@0.7.73':
     dependencies:
       '@mp-lb/code-signing': 0.1.1
       '@mp-lb/forum-secrets': 0.2.7
@@ -8873,6 +8887,12 @@ snapshots:
       electron: 44.11.5
       react: 19.3.1
       vite: 8.3.8(@types/node@24.19.3)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1)
+
+  '@mp-lb/desktop-kit@0.1.1(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@20.19.39)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))':
+    optionalDependencies:
+      electron: 44.11.5
+      react: 19.3.1
+      vite: 8.3.8(@types/node@20.19.39)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1)
 
   '@mp-lb/forum-secrets@0.2.7': {}
 
