@@ -1,3 +1,4 @@
+import { QuickChatSetupDialog } from "./kind/QuickChatSetupDialog"
 import { DeleteArchivedChatsDialog } from "../jobs/DeleteArchivedChatsDialog"
 import { LockDialog } from "../locks/LockDialog"
 import { CloneReposDialog } from "../repos/clone/CloneReposDialog"
@@ -14,6 +15,7 @@ import { SessionTagsDialog } from "./tags/SessionTagsDialog"
 export function SessionsDialogs() {
   return (
     <>
+      <QuickChatSetupDialog />
       <SessionTagsDialog />
       <SessionInfoDialog />
       <SnoozeDialog />

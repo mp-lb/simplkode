@@ -7,6 +7,8 @@ export const openDialogAtom = atom<
   | "settings"
   | "repos"
   | "integrations"
+  | "newQuickChatSetup"
+  | "draftQuickChatSetup"
   | "importT3"
   | "importClaude"
   | "updates"

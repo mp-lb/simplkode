@@ -253,7 +253,7 @@ export function DraftComposer({
       }))
 
     const choice = resolveDraftModel(ofKind("quick_chat"), lastQuickChatModel)
-    if (!choice) return setOpenDialog("integrations")
+    if (!choice) return setOpenDialog("draftQuickChatSetup")
     change((current) =>
       setByUser(
         setByUser(setByUser(current, "model", { model: choice }), "repos", {

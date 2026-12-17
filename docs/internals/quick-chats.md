@@ -17,7 +17,7 @@ Agents are the heart of the app, so starting a quick chat stays out of their way
 - takes a quick chat model, defaulting to `lastQuickChatModelAtom` (saved through the same "save as default" banner agents use), and its model picker offers only quick chat models;
 - drops its repos and worktrees, and hides them and the access picker.
 
-Turned off, the model, repos and worktrees go back to the organizer's picks. With no key saved yet, the toggle opens the integration center instead.
+Turned off, the model, repos and worktrees go back to the organizer's picks. If no quick chat model is available, both the toggle and the shortcut open quick chat setup. After connecting a provider, continue with the current draft (toggle) or a new quick chat (shortcut). Cancelling leaves the current screen unchanged.
 
 A quick chat isn't prepared: the organizer doesn't run for it, and unless the user names it, its label is the start of its message, cut at a word to at most 40 characters (`quickChatLabel`). So it can always launch straight away, and its label field asks to "Name this chat". The organizer offers only agent models, and leaves repos empty if the chat's model is a quick chat one.
 
