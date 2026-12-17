@@ -87,6 +87,7 @@ describe("countAgents", () => {
       now,
       new Set([session("b").id, session("c").id])
     )
+
     expect(counts).toEqual({
       working: 4,
       workingSubagents: 3,

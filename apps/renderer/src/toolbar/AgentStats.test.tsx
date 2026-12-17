@@ -18,6 +18,7 @@ it("shows the working total and its sub-agent breakdown alongside waiting", asyn
       <AgentStats />
     </TooltipProvider>
   )
+
   expect(screen.getByLabelText("Waiting: 1")).toBeTruthy()
   const working = screen.getByLabelText("Working: 3")
   fireEvent.mouseEnter(working)

@@ -61,7 +61,10 @@ export function HeroDownload({
         )}
       </p>
       {downloads.some(({ format }) => format === "rpm") && (
-        <a className="text-sm underline underline-offset-4" href="https://mplb.dev/linux.html">
+        <a
+          className="text-sm underline underline-offset-4"
+          href="https://mplb.dev/linux.html"
+        >
           Linux installation and RPM verification
         </a>
       )}

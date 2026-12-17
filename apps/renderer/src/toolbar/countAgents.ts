@@ -38,6 +38,7 @@ export function countAgents(
       counts.snoozed++
       continue
     }
+
     counts[sessionActivity(session.status, inLockQueue.has(session.id))]++
     counts.workingSubagents += session.workingSubagents ?? 0
   }

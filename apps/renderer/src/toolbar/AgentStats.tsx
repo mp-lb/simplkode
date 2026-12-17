@@ -13,12 +13,14 @@ export function AgentStats() {
   const labels = useSessionLabels()
   const now = useNow((now) => nextWake(labels, now))
   const locks = useLocks()
+
   const counts = countAgents(
     useSessionList(),
     labels,
     now,
     new Set(locks.flatMap((lock) => lock.queue.map((claim) => claim.sessionId)))
   )
+
   const { working, workingSubagents } = counts
   const summary = `${working} agent${working === 1 ? "" : "s"} working`
 
