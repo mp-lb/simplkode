@@ -1,6 +1,6 @@
 import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { useAtom, useSetAtom } from "jotai"
-import { Ellipsis, Info } from "lucide-react"
+import { Bot, Ellipsis, Info } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -13,6 +13,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useSessionLabels } from "./data/useSessionLabels"
+import { useDraftCreator } from "./drafts/useDraftCreator"
 import { feedViewAtom } from "./feed/feedViewAtom"
 import { type FeedView, feedViews } from "./feed/feedViews"
 import { sessionInfoAtom } from "./info/sessionInfoAtom"
@@ -21,6 +23,8 @@ import { sessionInfoAtom } from "./info/sessionInfoAtom"
 export function SessionOverflowMenu({ id }: { id: SessionId }) {
   const [view, setView] = useAtom(feedViewAtom)
   const showInfo = useSetAtom(sessionInfoAtom)
+  const draftedBy = useSessionLabels().get(id)?.draftedBy
+  const creator = useDraftCreator(draftedBy)
 
   return (
     <DropdownMenu>
@@ -32,6 +36,17 @@ export function SessionOverflowMenu({ id }: { id: SessionId }) {
         <Ellipsis />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
+        {draftedBy ? (
+          <>
+            <DropdownMenuItem disabled={!creator.open} onClick={creator.open}>
+              <Bot />
+              <span className="min-w-0 break-words">
+                Drafted by {creator.title}
+              </span>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+          </>
+        ) : null}
         <DropdownMenuGroup>
           <DropdownMenuLabel>Feed</DropdownMenuLabel>
           <DropdownMenuRadioGroup

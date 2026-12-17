@@ -300,7 +300,10 @@ export const AppRpcs = RpcGroup.make(
    * one waits for its next time.
    */
   Rpc.make("markDraftLaunched", {
-    payload: { id: Schema.NonEmptyString },
+    payload: {
+      id: Schema.NonEmptyString,
+      sessionId: Schema.optionalKey(SessionId),
+    },
   }),
   /**
    * Deletes a draft. Worktrees it held go to a job cleaning them up, as

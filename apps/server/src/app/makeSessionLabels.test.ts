@@ -18,6 +18,22 @@ const runWithStore = <A, E, R>(
   }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" })));
 
 describe("makeSessionLabels", () => {
+  it.effect(
+    "keeps the draft creator when other labels are cleared and the store reopens",
+    () =>
+      runWithStore((store) =>
+        Effect.gen(function* () {
+          const id = "started" as SessionId;
+          const creator = "creator" as SessionId;
+          yield* store.setDraftCreator(id, creator);
+          yield* store.setNotes(id, "notes");
+          yield* store.setNotes(id, "");
+          const reopened = yield* makeSessionLabels;
+          assert.strictEqual((yield* reopened.current)[0]?.draftedBy, creator);
+        }),
+      ),
+  );
+
   it.effect("cuts notes off at the limit and clears blank ones", () =>
     runWithStore((store) =>
       Effect.gen(function* () {

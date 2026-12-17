@@ -1,3 +1,4 @@
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { NotebookPen, Pin, PinOff, X } from "lucide-react"
 import type { DraftSchedule } from "@mp-lb/simplkode-app"
 import { type Ref, useState } from "react"
@@ -57,7 +58,7 @@ export function DraftHeader({
   /** Deletes the draft, leaving an empty new chat; absent until it's a draft. */
   onClear?: (() => void) | undefined
   /** The chat whose agent created it and its ref, or null if the user made it. */
-  origin?: { chat: string | null; draftRef: string } | null
+  origin?: { createdBy: SessionId; draftRef: string } | null
   /** While a kick-off holds the draft: only deleting stays enabled. */
   locked?: boolean
 }) {

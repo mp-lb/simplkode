@@ -1,3 +1,4 @@
+import { useProvideOpenChat } from "../palette/useProvideOpenChat"
 import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { useState } from "react"
 import { useSubagentTrail } from "./subagents/useSubagentTrail"
@@ -27,6 +28,8 @@ export function useSessionsScreen() {
     select(null)
     setDraft((current) => ({ id, key: current.key + 1 }))
   }
+
+  useProvideOpenChat(selectSession, selectDraft)
 
   const draftCreated = (id: string) =>
     setDraft((current) => ({ ...current, id }))

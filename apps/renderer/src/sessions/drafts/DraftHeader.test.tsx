@@ -1,13 +1,18 @@
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { fireEvent, render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { DraftHeader } from "./DraftHeader"
 
+vi.mock("../data/useSessionList", () => ({
+  useSessionList: () => [{ id: "creator", title: "forum sync bug" }],
+}))
+
 const renderHeader = (
   onClear?: () => void,
   locked = false,
   onLabelSubmit = vi.fn(),
-  origin: { chat: string | null; draftRef: string } | null = null
+  origin: { createdBy: SessionId; draftRef: string } | null = null
 ) =>
   render(
     <TooltipProvider>
@@ -59,7 +64,7 @@ describe("DraftHeader", () => {
 
   it("shows which chat's agent drafted it, and its ref", () => {
     renderHeader(undefined, false, vi.fn(), {
-      chat: "forum sync bug",
+      createdBy: "creator" as SessionId,
       draftRef: "07db0fe8",
     })
 

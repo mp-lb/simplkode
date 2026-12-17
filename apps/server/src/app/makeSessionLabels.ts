@@ -13,6 +13,7 @@ import { sameLabels } from "./sameLabels.ts";
 
 type Row = {
   readonly sessionId: string;
+  readonly draftedBy: SessionId | null;
   readonly snoozedUntil: string | null;
   readonly archived: number;
   readonly archivedAt: string | null;
@@ -49,7 +50,7 @@ export const makeSessionLabels = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
 
   const rows = yield* sql<Row>`
-    SELECT session_id AS "sessionId", snoozed_until AS "snoozedUntil", archived,
+    SELECT session_id AS "sessionId", drafted_by AS "draftedBy", snoozed_until AS "snoozedUntil", archived,
       archived_at AS "archivedAt", pinned_at AS "pinnedAt", pin_position AS "pinPosition",
       tags, repos, read_at AS "readAt", notes, snooze_note AS "snoozeNote"
     FROM app_session_labels
@@ -57,6 +58,7 @@ export const makeSessionLabels = Effect.gen(function* () {
   const all = yield* SubscriptionRef.make<ReadonlyArray<SessionLabels>>(
     rows.map((row) => ({
       id: row.sessionId as SessionId,
+      ...(row.draftedBy ? { draftedBy: row.draftedBy } : {}),
       snoozedUntil: row.snoozedUntil,
       archived: row.archived === 1,
       archivedAt: row.archivedAt,
@@ -95,9 +97,10 @@ export const makeSessionLabels = Effect.gen(function* () {
       yield* empty
         ? sql`DELETE FROM app_session_labels WHERE session_id = ${id}`
         : sql`
-            INSERT INTO app_session_labels (session_id, snoozed_until, archived, archived_at, pinned_at, pin_position, tags, repos, read_at, notes, snooze_note)
+            INSERT INTO app_session_labels (session_id, drafted_by, snoozed_until, archived, archived_at, pinned_at, pin_position, tags, repos, read_at, notes, snooze_note)
             VALUES (
               ${id},
+              ${labels.draftedBy ?? null},
               ${labels.snoozedUntil},
               ${labels.archived ? 1 : 0},
               ${labels.archivedAt},
@@ -110,6 +113,7 @@ export const makeSessionLabels = Effect.gen(function* () {
               ${labels.snoozeNote}
             )
             ON CONFLICT (session_id) DO UPDATE SET
+              drafted_by = excluded.drafted_by,
               snoozed_until = excluded.snoozed_until,
               archived = excluded.archived,
               archived_at = excluded.archived_at,
@@ -153,6 +157,8 @@ export const makeSessionLabels = Effect.gen(function* () {
     changes: SubscriptionRef.changes(all),
     /** Every session's labels now. */
     current: SubscriptionRef.get(all),
+    setDraftCreator: (id: SessionId, draftedBy: SessionId) =>
+      update(id, (current) => ({ ...current, draftedBy })),
     /**
      * Snoozing a session unarchives and unpins it; a null `until` wakes it.
      * A `note` replaces the snooze note (blank clears it); without one the

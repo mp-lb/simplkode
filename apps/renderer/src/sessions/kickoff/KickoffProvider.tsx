@@ -75,7 +75,7 @@ export function KickoffProvider({ children }: { children: ReactNode }) {
           },
         ])
 
-        drafts.launched(draftId)
+        drafts.launched(draftId, session)
         if (!watchers.current.get(draftId)) dismiss(draftId)
       })
     },

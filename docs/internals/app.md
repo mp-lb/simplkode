@@ -140,6 +140,8 @@ Agents running inside simplkode can create new-chat drafts, and change or delete
 
 **Naming a draft.** A draft's `ref` is the first eight characters of its id after `draft:` (`draftRef`, `packages/app`). An agent-created draft shows it under its heading, with the chat that created it ("Drafted by … · 07db0fe8", `drafts/DraftOrigin.tsx`), and the command palette finds the draft by it. The tools take either the full id or the ref, so the agent and the user can name the same draft.
 
+**Returning to the creator.** The chat name in the draft opens the creating chat. At launch the client sends the new session ID to `markDraftLaunched`, which copies `createdBy` into the new session’s `draftedBy` label before consuming the draft. The session header’s **More options** menu offers the same link. Both places use the current title and show “Drafted by an agent” without a link if the chat is gone.
+
 **An open draft follows its agent.** Each save by an agent stamps `agentSavedAt`; an open draft is keyed on it (`NewSessionView.tsx`), so it reloads with the agent's change rather than overwriting it on the user's next edit.
 
 ### Notes

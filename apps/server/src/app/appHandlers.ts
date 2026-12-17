@@ -165,7 +165,13 @@ export const appHandlers = (deps: {
       Effect.flatMap(deps.organizer.providers, (providers) =>
         deps.drafts.save(id, withoutQuickChatRepos(content, providers)),
       ),
-    markDraftLaunched: ({ id }) => deps.drafts.markLaunched(id),
+    markDraftLaunched: ({ id, sessionId }) =>
+      Effect.gen(function* () {
+        const draft = yield* deps.drafts.find(id);
+        if (sessionId && draft?.createdBy)
+          yield* deps.labels.setDraftCreator(sessionId, draft.createdBy);
+        yield* deps.drafts.markLaunched(id);
+      }),
     deleteDraft: ({ id }) => deleteDraft(deps, id),
     settings: () => deps.settings.changes,
     saveSettings: ({ settings }) => deps.settings.save(settings),

@@ -1,4 +1,5 @@
 import type { Draft, DraftContent } from "@mp-lb/simplkode-app"
+import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { createContext } from "react"
 
 /** The app's drafts by id (null until they've loaded), and how to change them. */
@@ -12,7 +13,7 @@ export type Drafts = {
    * Records that a draft started its chat, which takes over its worktrees:
    * a one-off is used up, and a scheduled one waits for its next time.
    */
-  readonly launched: (id: string) => void
+  readonly launched: (id: string, sessionId: SessionId) => void
 }
 
 export const DraftsContext = createContext<Drafts>({

@@ -2,6 +2,7 @@ import type { SessionLabels } from "@mp-lb/simplkode-app";
 
 /** Whether two sets of labels for a session say the same thing. */
 export const sameLabels = (a: SessionLabels, b: SessionLabels) =>
+  a.draftedBy === b.draftedBy &&
   a.snoozedUntil === b.snoozedUntil &&
   a.archived === b.archived &&
   a.archivedAt === b.archivedAt &&

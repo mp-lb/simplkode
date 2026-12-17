@@ -13,6 +13,8 @@ export const NOTES_MAX_LENGTH = 500;
  */
 export const SessionLabels = Schema.Struct({
   id: SessionId,
+  /** The chat whose agent created the draft this session started from. */
+  draftedBy: Schema.optionalKey(SessionId),
   /** When the snooze ends, or null when the session isn't snoozed. */
   snoozedUntil: Schema.NullOr(UtcTimestamp),
   /** Whether the user has put the session away, like an archived email. */

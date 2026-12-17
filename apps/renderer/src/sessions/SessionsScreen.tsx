@@ -1,7 +1,6 @@
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { ResizableSidebarLayout } from "../layout/ResizableSidebarLayout"
 import { useProvideCurrentChat } from "../palette/useProvideCurrentChat"
-import { useProvideOpenChat } from "../palette/useProvideOpenChat"
 import { GlobalShortcuts } from "../shortcuts/GlobalShortcuts"
 import { focusChatOnClick } from "./focusChatOnClick"
 import { SessionsDialogs } from "./SessionsDialogs"
@@ -17,7 +16,6 @@ import { ImportChatsDialog } from "../importers/ImportChatsDialog"
  */
 export function SessionsScreen() {
   const screen = useSessionsScreen()
-  useProvideOpenChat(screen.selectSession, screen.selectDraft)
   useProvideCurrentChat(screen.selectedId)
 
   return (

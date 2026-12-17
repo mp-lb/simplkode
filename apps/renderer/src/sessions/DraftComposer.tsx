@@ -24,7 +24,6 @@ import type { ComposerHandle } from "./composer/ComposerHandle"
 import { MessageComposer } from "./composer/MessageComposer"
 import { SaveDefaultsBanner } from "./SaveDefaultsBanner"
 import { useProviders } from "./data/useProviders"
-import { useSessionList } from "./data/useSessionList"
 import { DraftHeader } from "./drafts/DraftHeader"
 import { draftIds } from "./drafts/draftIds"
 import { startsDraft } from "./drafts/startsDraft"
@@ -109,7 +108,6 @@ export function DraftComposer({
   const allTags = useAllTags()
   const tagFilter = useAtomValue(tagFilterAtom)
   const drafts = useDrafts()
-  const sessions = useSessionList()
   const kickoffs = useKickoffs()
   const removeDraft = useDeleteDraft()
   const { schedule: queueSave, flush } = useSaveDraft()
@@ -173,8 +171,7 @@ export function DraftComposer({
   const origin =
     draftId && createdBy
       ? {
-          chat:
-            sessions.find((session) => session.id === createdBy)?.title ?? null,
+          createdBy,
           draftRef: draftRef(draftId),
         }
       : null

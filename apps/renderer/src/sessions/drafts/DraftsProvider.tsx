@@ -48,9 +48,9 @@ export function DraftsProvider({ children }: { children: ReactNode }) {
         if (connection) void callSessions(connection.app.deleteDraft({ id }))
       },
       deleted: deletedIds,
-      launched: (id) => {
+      launched: (id, sessionId) => {
         if (connection)
-          void callSessions(connection.app.markDraftLaunched({ id }))
+          void callSessions(connection.app.markDraftLaunched({ id, sessionId }))
       },
     }),
     [byId, connection, deletedIds]
