@@ -1,5 +1,5 @@
 // simplkode dev tool (not from T3 Code).
-import { startRelay } from "@mp-lb/simplkode-remote-relay";
+import { startRelay, testCloud } from "@mp-lb/simplkode-remote-relay";
 import { type FaultyLink, faultyLink } from "./faultyLink.ts";
 
 // Tokens are "token-<account>"; anything else is refused.
@@ -17,7 +17,8 @@ export const faultyRelay = async () => {
   let refusing = false;
   const verifyToken = async (token: string) =>
     refusing ? null : accountOf(token);
-  let relay = await startRelay({ verifyToken, limits });
+  const { cloud, close } = testCloud(process.env.TEST_MONGODB_URL);
+  let relay = await startRelay({ cloud, verifyToken, limits });
   const port = relay.port;
   const links: Array<FaultyLink> = [];
 
@@ -36,11 +37,12 @@ export const faultyRelay = async () => {
     restart: async (downMs = 0) => {
       await relay.stop();
       await new Promise((resolve) => setTimeout(resolve, downMs));
-      relay = await startRelay({ verifyToken, limits, port });
+      relay = await startRelay({ cloud, verifyToken, limits, port });
     },
     stop: async () => {
       await Promise.all(links.map((link) => link.stop()));
       await relay.stop();
+      await close();
     },
   };
 };

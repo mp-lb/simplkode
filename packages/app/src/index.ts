@@ -48,6 +48,7 @@ export { LockClaim } from "./LockClaim.ts";
 export { LockName } from "./LockName.ts";
 export { MAX_PINNED_TAGS, PinnedTags } from "./PinnedTags.ts";
 export { SyncedSettings } from "./SyncedSettings.ts";
+export { CloudRepo, CloudSettings } from "./CloudSettings.ts";
 export { OrganizerError } from "./OrganizerError.ts";
 export { mergeRepoConfig } from "./mergeRepoConfig.ts";
 export { PreparedRepos } from "./PreparedRepos.ts";

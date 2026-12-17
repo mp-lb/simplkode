@@ -1,4 +1,4 @@
-import type { AppClient, FleetState } from "@mp-lb/simplkode-app";
+import type { CloudSettings, FleetState } from "@mp-lb/simplkode-app";
 import type { RemoteStream } from "@mp-lb/simplkode-remote-protocol";
 import * as Context from "effect/Context";
 import type * as Effect from "effect/Effect";
@@ -18,24 +18,16 @@ export class Fleet extends Context.Service<
     /** Finishes a sign-in with the address its page came back to. */
     readonly finishSignIn: (address: string) => Effect.Effect<boolean>;
     readonly signOut: Effect.Effect<void>;
-    /**
-     * Makes `call` to each other computer's app as it comes online (and to
-     * those online now), in the background.
-     */
-    readonly whenOnline: (
-      call: (app: AppClient) => Effect.Effect<unknown, unknown>,
-    ) => Effect.Effect<void>;
-    /** Makes `call` to every other computer online now, in the background. */
-    readonly reachAll: (
-      call: (app: AppClient) => Effect.Effect<unknown, unknown>,
-    ) => Effect.Effect<void>;
-    readonly onlinePeers: Effect.Effect<
-      ReadonlyArray<{
-        readonly client: AppClient;
-        readonly capabilities: ReadonlyArray<string>;
-      }>
-    >;
-    readonly settingsSynced: (client?: AppClient) => Effect.Effect<void>;
+    readonly cloudSession: Effect.Effect<{
+      readonly account: string;
+      readonly enabled: boolean;
+      readonly exchange: (
+        data: CloudSettings,
+      ) => Effect.Effect<CloudSettings, Error>;
+      readonly active: () => boolean;
+      readonly complete: Effect.Effect<void>;
+    } | null>;
+    readonly stopSettingsSync: Effect.Effect<void>;
     readonly retry: (id: string) => Effect.Effect<void>;
     /** Removes a device from the fleet, on every computer. */
     readonly removeDevice: (id: string) => Effect.Effect<void>;

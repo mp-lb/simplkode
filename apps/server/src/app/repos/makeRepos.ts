@@ -1,3 +1,4 @@
+import { cloudRepos } from "./cloudRepos.ts";
 import {
   Repo,
   RepoError,
@@ -193,6 +194,7 @@ export const makeRepos = Effect.gen(function* () {
     });
 
   return {
+    cloud: cloudRepos(sql, SubscriptionRef.get(all), write, remove),
     changes: SubscriptionRef.changes(all),
     get: SubscriptionRef.get(all),
     create,

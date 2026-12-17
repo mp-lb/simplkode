@@ -1,5 +1,5 @@
 // simplkode dev tool (not from T3 Code).
-import { createServer } from "node:http";
+import { createServer, request as forward } from "node:http";
 import type { AddressInfo } from "node:net";
 import { type RawData, WebSocket, WebSocketServer } from "ws";
 
@@ -80,7 +80,24 @@ export const faultyLink = async (relayPort: () => number) => {
     }
   };
 
-  const http = createServer();
+  const http = createServer((req, res) => {
+    if (offline || req.url !== "/v1/settings") return res.writeHead(503).end();
+    const call = forward(
+      {
+        host: "127.0.0.1",
+        port: relayPort(),
+        path: req.url,
+        method: "POST",
+        headers: req.headers,
+      },
+      (response) => {
+        res.writeHead(response.statusCode ?? 500);
+        response.pipe(res);
+      },
+    );
+    call.on("error", () => res.destroy());
+    req.pipe(call);
+  });
   const sockets = new WebSocketServer({ server: http });
 
   sockets.on("connection", (device, request) => {

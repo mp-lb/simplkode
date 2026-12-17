@@ -5,6 +5,7 @@ import {
 } from "@mp-lb/maplab-accounts";
 import {
   type AppClient,
+  CloudSettings,
   type FleetState,
   makeAppClient,
 } from "@mp-lb/simplkode-app";
@@ -28,6 +29,7 @@ import {
 import { openUrl } from "@mp-lb/simplkode-system";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
+import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 import * as SubscriptionRef from "effect/SubscriptionRef";
 import { hostname } from "node:os";
@@ -126,6 +128,7 @@ export const makeFleet = (input: {
       });
     };
 
+    const accountId = () => (addresses.testToken ? "test" : tokens?.user.id);
     const snapshot = (): FleetState => ({
       account: {
         user: addresses.testToken
@@ -141,7 +144,10 @@ export const makeFleet = (input: {
       },
       self: { id: identity.id, name },
       relay: joined ? joined.status() : "off",
-      lastSettingsSync: memory.lastSettingsSync,
+      lastSettingsSync:
+        memory.cloud?.account === accountId()
+          ? memory.cloud?.syncedAt
+          : undefined,
       computers: joined?.drive?.computers() ?? [],
       devices: (joined?.devices() ?? [])
         .filter(
@@ -169,15 +175,13 @@ export const makeFleet = (input: {
     // Computers it was online with, to pass the removed list to each that
     // comes online.
     const online = new Set<string>();
-    // Calls made to each computer as it comes online.
-    const onOnline: Array<PeerCall> = [];
     const changed = () => {
       remember();
       for (const computer of joined?.drive?.computers() ?? []) {
         const now = computer.state.status === "online";
         if (now && !online.has(computer.id)) {
           online.add(computer.id);
-          for (const call of onOnline) reach(computer.id, call);
+          reach(computer.id, passRemoved);
         } else if (!now && online.delete(computer.id)) closePeer(computer.id);
       }
       Effect.runSync(SubscriptionRef.set(state, snapshot()));
@@ -235,7 +239,7 @@ export const makeFleet = (input: {
         ? Effect.void
         : client.forgetDevices({ devices: memory.removed });
 
-    onOnline.push(passRemoved);
+    let generation = 0;
 
     // Refuses these devices from now on: ends their connections here, and
     // stops reaching them.
@@ -338,6 +342,7 @@ export const makeFleet = (input: {
     };
 
     const signOut = Effect.gen(function* () {
+      generation++;
       signingIn?.cancel();
       yield* keepTokens(null);
       joined?.close();
@@ -392,36 +397,52 @@ export const makeFleet = (input: {
     return {
       changes: SubscriptionRef.changes(state),
       signIn,
-      whenOnline: (call: PeerCall) =>
-        Effect.sync(() => {
-          onOnline.push(call);
-          for (const id of online) reach(id, call);
-        }),
-      reachAll: (call: PeerCall) =>
-        Effect.sync(() => {
-          for (const id of online) reach(id, call);
-        }),
-      onlinePeers: Effect.sync(() =>
-        (joined?.drive?.computers() ?? []).flatMap((computer) => {
-          if (computer.state.status !== "online") return [];
-          const client = peer(computer.id);
-          return client
-            ? [{ client, capabilities: computer.version?.capabilities ?? [] }]
-            : [];
-        }),
-      ),
-      settingsSynced: (client) =>
-        Effect.sync(() => {
-          // Ignore a reply that arrived after disconnecting or signing out.
-          if (
-            !joined ||
-            (client &&
-              ![...peers.values()].some((entry) => entry.client === client))
-          )
-            return;
-          keepMemory({ ...memory, lastSettingsSync: Date.now() });
-          changed();
-        }),
+      cloudSession: Effect.sync(() => {
+        const account = accountId();
+        if (!account) return null;
+        const started = generation;
+        const active = () => started === generation && account === accountId();
+        return {
+          account,
+          active,
+          enabled: memory.cloud?.account === account,
+          exchange: (data: CloudSettings) =>
+            Effect.tryPromise({
+              try: async (signal) => {
+                const url = new URL("/v1/settings", addresses.relayUrl);
+                url.protocol = url.protocol === "ws:" ? "http:" : "https:";
+                const token = await relayToken();
+                if (!active()) throw new Error("Account changed");
+                const response = await fetch(url, {
+                  method: "POST",
+                  redirect: "error",
+                  signal,
+                  headers: {
+                    authorization: "Bearer " + token,
+                    "content-type": "application/json",
+                  },
+                  body: JSON.stringify(data),
+                });
+                if (!response.ok) throw new Error("Sync unavailable");
+                return Schema.decodeUnknownSync(CloudSettings)(
+                  await response.json(),
+                );
+              },
+              catch: () => new Error("Unable to sync settings"),
+            }),
+          complete: Effect.sync(() => {
+            if (!active()) return;
+            keepMemory({ ...memory, cloud: { account, syncedAt: Date.now() } });
+            changed();
+          }),
+        };
+      }),
+      stopSettingsSync: Effect.sync(() => {
+        generation++;
+        const { cloud: _cloud, ...rest } = memory;
+        keepMemory(rest);
+        changed();
+      }),
       finishSignIn: (address: string) =>
         Effect.sync(() => signingIn?.finish(address) ?? false),
       signOut,

@@ -1,3 +1,4 @@
+import { type Cloud, syncRequest } from "./cloud.ts";
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import {
@@ -25,6 +26,7 @@ import type { TokenVerifier } from "./TokenVerifier.ts";
  * phones.
  */
 export const startRelay = async (input: {
+  readonly cloud?: Cloud;
   readonly verifyToken: TokenVerifier;
   readonly port?: number;
   readonly host?: string;
@@ -38,6 +40,17 @@ export const startRelay = async (input: {
   const perAddress = new Map<string, number>();
 
   const http = createServer((request, response) => {
+    if (request.url === "/v1/settings") {
+      void syncRequest(request, response, input.verifyToken, input.cloud);
+      return;
+    }
+    if (request.url === "/health/settings" && input.cloud) {
+      void input.cloud.ready().then(
+        () => response.writeHead(204).end(),
+        () => response.writeHead(503).end(),
+      );
+      return;
+    }
     if (request.url === "/health") {
       response.writeHead(200, { "content-type": "text/plain" }).end("ok");
       return;
@@ -91,6 +104,13 @@ export const startRelay = async (input: {
         if (device) {
           if (!fleet.join(user, device, socket))
             socket.close(4029, "Too many devices");
+          else if (input.cloud) {
+            // A database outage must never block remote control.
+            void input.cloud
+              .remember(user, device, limits.devicesPerUser)
+              .then((entries) => fleet.restore(user, entries))
+              .catch(() => console.warn("Could not remember fleet clients"));
+          }
         } else if (role === "bridge") rooms.joinBridge(user, socket);
         else if (!rooms.joinPhone(user, socket))
           socket.close(4029, "Too many phones");

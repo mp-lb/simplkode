@@ -3,4 +3,4 @@
  * offers such a feature only on a computer whose descriptor lists it, and
  * greys it out elsewhere.
  */
-export const CAPABILITIES: ReadonlyArray<string> = ["readSyncedSettings"];
+export const CAPABILITIES: ReadonlyArray<string> = [];

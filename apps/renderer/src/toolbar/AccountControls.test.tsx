@@ -4,9 +4,7 @@ import * as Effect from "effect/Effect"
 import { expect, it, vi } from "vitest"
 import { AccountControls } from "./AccountControls"
 
-const syncSettingsNow = vi.fn(() =>
-  Effect.succeed({ online: 1, synced: 1, outdated: 0 })
-)
+const syncSettingsNow = vi.fn(() => Effect.succeed(null))
 
 const state: FleetState = {
   account: {
@@ -34,7 +32,7 @@ function openSync() {
   fireEvent.click(screen.getByRole("button", { name: "Settings sync" }))
 }
 
-it("groups the account, remote status and sync and explains when alone", async () => {
+it("groups the account, remote status and sync and allows a first upload with no peers", async () => {
   openSync()
   expect(screen.getByRole("button", { name: "Ada" })).toBeInTheDocument()
   expect(
@@ -42,22 +40,13 @@ it("groups the account, remote status and sync and explains when alone", async (
   ).toBeInTheDocument()
 
   expect(await screen.findByText("Never synced")).toBeInTheDocument()
-  expect(screen.getByRole("button", { name: "Sync now" })).toBeDisabled()
+  expect(screen.getByRole("button", { name: "Sync now" })).toBeEnabled()
 })
 
 it("shows the last sync and waits for a manual click", async () => {
   fleet.mockReturnValueOnce({
     ...state,
     lastSettingsSync: 123456789,
-    computers: [
-      {
-        id: "b",
-        name: "Desktop",
-        state: { status: "online" },
-        lastSeen: 123456789,
-        version: null,
-      },
-    ],
   })
 
   openSync()
@@ -65,7 +54,7 @@ it("shows the last sync and waits for a manual click", async () => {
   expect(syncSettingsNow).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole("button", { name: "Sync now" }))
   expect(
-    await screen.findByText("All online computers are up to date.")
+    await screen.findByText("Synced to your MAP Lab account.")
   ).toBeInTheDocument()
 
   expect(syncSettingsNow).toHaveBeenCalledTimes(1)

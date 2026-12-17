@@ -25,8 +25,7 @@ const send = (socket: WebSocket | null | undefined, message: object) => {
  * routing between them. A device's message names the device it's for in
  * `peer`; the relay delivers it with `peer` naming the sender. Every
  * device hears the account's device list when it joins and whenever it
- * changes. Devices that went are remembered (in memory, so a restart
- * forgets them until they connect again), up to `devicesPerUser`.
+ * changes. Restore previously seen clients as offline after a restart.
  */
 export const createFleetRooms = (limits: {
   readonly devicesPerUser: number;
@@ -69,6 +68,20 @@ export const createFleetRooms = (limits: {
   };
 
   return {
+    restore(
+      user: string,
+      clients: ReadonlyArray<{ device: Device; lastSeen: number }>,
+    ) {
+      const room = rooms.get(user);
+      if (!room) return;
+      const before = room.size;
+      for (const { device, lastSeen } of clients) {
+        if (room.size >= limits.devicesPerUser) break;
+        if (!room.has(device.id))
+          room.set(device.id, { device, lastSeen, socket: null });
+      }
+      if (room.size !== before) changed(room);
+    },
     /** A device signed in; false if the account has too many connected. */
     join: (user: string, device: Device, socket: WebSocket): boolean => {
       const room = rooms.get(user) ?? new Map<string, Entry>();

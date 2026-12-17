@@ -24,7 +24,6 @@ import { inspectRepoPath } from "./repos/inspectRepoPath.ts";
 import { missingRepos } from "./repos/missingRepos.ts";
 import type { PinnedTagsStore } from "./makePinnedTags.ts";
 import type { syncSettings } from "./syncSettings.ts";
-import type { SyncedSettingsStore } from "./makeSyncedSettings.ts";
 import type { Fleet } from "../fleet/Fleet.ts";
 import type { ReposStore } from "./repos/makeRepos.ts";
 import type { ResolvedReposStore } from "./repos/makeResolvedRepos.ts";
@@ -52,7 +51,6 @@ export const appHandlers = (deps: {
   /** The locks agents take, with their holders and queues. */
   readonly locks: Locks;
   readonly syncNow: Effect.Success<ReturnType<typeof syncSettings>>;
-  readonly synced: SyncedSettingsStore;
   readonly fleet: Fleet["Service"];
   /** Stops a session's agent if it's busy, before it's archived. */
   readonly stopBusySession: (id: SessionId) => Effect.Effect<void>;
@@ -147,12 +145,8 @@ export const appHandlers = (deps: {
     acknowledgeNewDevices: () => deps.fleet.acknowledgeNewDevices,
     forgetDevices: ({ devices }) => deps.fleet.forgetDevices(devices),
     setPinnedTags: ({ tags }) => deps.pinnedTags.set(tags),
-    readSyncedSettings: () => deps.synced.snapshot,
     syncSettingsNow: () => deps.syncNow,
-    mergeSyncedSettings: ({ settings }) =>
-      deps.synced
-        .merge(settings)
-        .pipe(Effect.andThen(deps.fleet.settingsSynced())),
+    stopSettingsSync: () => deps.fleet.stopSettingsSync,
     setNotes: ({ id, notes }) => deps.labels.setNotes(id, notes),
     organizeDraft: (input) =>
       organizeDraft(

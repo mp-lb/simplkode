@@ -11,6 +11,8 @@ identity:
   workloadIdentityProvider: projects/328456643076/locations/global/workloadIdentityPools/github/providers/github-actions
   serviceAccount: arc-deploy@arcnet-simplkode.iam.gserviceaccount.com
 services:
+  mongo:
+    module: shared-mongo-atlas
   # Remote control's relay. One instance: it joins each person's computer and
   # phones in memory, so they must reach the same one.
   relay:
@@ -70,6 +72,8 @@ secrets:
       path: /repos/simplkode/secrets.json.enc
   consumers:
     deploy:
+      MONGODB_ATLAS_PUBLIC_KEY: MONGODB_ATLAS_PUBLIC_KEY
+      MONGODB_ATLAS_PRIVATE_KEY: MONGODB_ATLAS_PRIVATE_KEY
       CLOUDFLARE_API_TOKEN: CLOUDFLARE_API_TOKEN
       VERCEL_API_TOKEN: VERCEL_API_TOKEN
       VERCEL_TOKEN: VERCEL_API_TOKEN

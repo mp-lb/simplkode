@@ -43,7 +43,13 @@ export const appRoute = Layer.unwrap(
     } = yield* AppStores.AppStores;
     const locks = yield* LocksService.LocksService;
     const fleet = yield* Fleet;
-    const syncNow = yield* syncSettings({ fleet, synced });
+    const syncNow = yield* syncSettings({
+      fleet,
+      synced,
+      settings,
+      repos,
+      labels,
+    });
     const engine = yield* makeEngine;
     const sessions = { engine, uploads: yield* makeUploads };
     // Background jobs: archived sessions' worktree cleanups, and deleting
@@ -86,7 +92,6 @@ export const appRoute = Layer.unwrap(
           settings,
           pinnedTags,
           locks,
-          synced,
           syncNow,
           fleet,
           stopBusySession: (id) => stopBusySession(sessions, id),

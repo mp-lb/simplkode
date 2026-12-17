@@ -24,7 +24,6 @@ const SETTERS = [
   "saveSettings",
   "acknowledgeNewDevices",
   "forgetDevices",
-  "mergeSyncedSettings",
 ] as const;
 
 /**

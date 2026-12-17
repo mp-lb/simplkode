@@ -34,7 +34,6 @@ import { LockName } from "./LockName.ts";
 import { PinnedTags } from "./PinnedTags.ts";
 import { NOTES_MAX_LENGTH, SessionLabels } from "./SessionLabels.ts";
 import { SessionRepo } from "./SessionRepo.ts";
-import { SyncedSettings } from "./SyncedSettings.ts";
 import { SetupEvent } from "./SetupEvent.ts";
 import { Worktree } from "./Worktree.ts";
 import { WorktreeError } from "./WorktreeError.ts";
@@ -189,23 +188,9 @@ export const AppRpcs = RpcGroup.make(
       ),
     },
   }),
-  /** The pinned tags, in order, re-sent whenever they change. */
-  Rpc.make("readSyncedSettings", { success: SyncedSettings }),
-  Rpc.make("syncSettingsNow", {
-    success: Schema.Struct({
-      online: Schema.Number,
-      synced: Schema.Number,
-      outdated: Schema.Number,
-    }),
-  }),
-  /**
-   * Another computer's synced settings (pinned tags, the organizer's
-   * instructions), passed on when one changes there or this computer comes
-   * online; this one keeps each that changed more recently than its own.
-   */
-  Rpc.make("mergeSyncedSettings", {
-    payload: { settings: SyncedSettings },
-  }),
+  /** Start or run cloud sync on this computer. */
+  Rpc.make("syncSettingsNow", { success: Schema.NullOr(Schema.String) }),
+  Rpc.make("stopSettingsSync", {}),
   /** Every lock, with its holder and queue, re-sent whenever any change. */
   Rpc.make("locks", {
     success: Schema.Array(Lock),

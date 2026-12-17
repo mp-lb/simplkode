@@ -90,7 +90,7 @@ Devices connect to `/v2/connect`. The code is `packages/remote-relay/src/createF
 
 - **Hello:** `{ type: "hello", token, device: { id, name, serves, key } }`. `id` is the device's own (made once and kept), `serves` says it's a computer, and `key` its public keys, which the relay passes on without reading.
 - **Rooms of devices:** each account has any number of devices by id, up to `devicesPerUser` (50) connected or remembered; the one gone longest is forgotten to make room. A newer connection of the same device replaces the older (`replaced`, 4000), so two copies never take turns.
-- **The device list:** `{ type: "devices", devices: [{ id, name, serves, key, online, lastSeen }] }`, sent to every connected device when one joins and whenever any changes. Devices that went are remembered with when they were last seen, in memory: a restart forgets them until they connect again, and computers keep their own copy, so nothing is lost but the relay's.
+- **The device list:** `{ type: "devices", devices: [{ id, name, serves, key, online, lastSeen }] }`, sent to every connected device when one joins and whenever any changes. MongoDB remembers the most recent 50 clients per account, including phones. After a relay restart they appear offline until connected. Only the live socket determines online status.
 - **Routing:** a message names the device it's for in `peer`, and the relay delivers it with `peer` naming the sender. It reads only `t` and `peer`, and drops messages to devices that aren't connected.
 - **Waiting:** a device alone on its account is closed after `waitMs` and reconnects, to bring devices back together after a deploy.
 
@@ -101,17 +101,19 @@ Devices connect to `/v2/connect`. The code is `packages/remote-relay/src/createF
 - **New chat on which computer?** The composer has a computer picker beside the model picker when there's more than one computer. It starts on this computer (on the phone, the first one reached); offline and `needsUpdate` computers are listed, with why, but can't be picked.
 - **Phone:** the same screens, with the list across computers. Signing in is all it asks for.
 
-Per computer: drafts and repos (paths are per machine). Your own preferences belong to [settings sync](#settings-sync).
+Drafts and checkout paths stay on each computer. Your own preferences belong to [settings sync](#settings-sync).
 
 ## Settings sync
 
-Chats never sync (rule 1), but your own settings are yours, not a computer's, so once signed in they follow you. Settings about you are kept on every computer and passed between them, the newest change winning per setting; settings about a machine (its repos and folders, its providers and integrations, whether it serves others) stay on it.
+Choose **Sync now** to merge this computer with the MAP Lab account and enable automatic sync every minute. Signing out or choosing **Turn off sync** stops it here and leaves the cloud copy in place. Other devices can be offline. Local saves work independently and the last success time changes only after a successful exchange.
 
-- **What syncs:** `SyncedSettings` in `packages/app`: the pinned tags and the organizer's instructions so far. Appearance and other window preferences live in the window's local storage and don't yet; a new synced setting is a field there and a line in `makeSyncedSettings`.
-- **Stamps:** each computer keeps when each synced setting last changed there (`app_synced_settings`, `makeSyncedSettings.ts` in `apps/server/src/app`). It notices changes however they're made (the window, the phone, renaming a tag) by following the stores, and stamps them now. A setting never changed is left out, so a new computer's defaults never overwrite yours.
-- **Passing them on** (`syncSettings.ts`): a computer passes its synced settings to each other computer as it comes online, and to every online one after a minute without further local edits (`mergeSyncedSettings`, through the fleet's `whenOnline` and `reachAll`). The other keeps each that's newer than its own, with its stamp, and doesn't pass it on, so nothing echoes; computers converge as they meet. Unknown settings are ignored, so adding one needs no API bump.
-- **Sync now** reads the settings from each online computer advertising `readSyncedSettings`, merges newer values here, then sends the combined snapshot back to each responding computer. The toolbar reports skipped or failed peers. Fleet memory keeps the time of the last received or acknowledged sync, automatic or manual, until sign-out. The relay stores no settings.
-- **The window and phone** see them as before, from their home computer.
+The desktop sends one authenticated HTTPS request to `POST /v1/settings` on the relay service. The service verifies the MAP Lab access token and uses its subject as the MongoDB document ID. The service can read these settings. Remote control continues to use separate end-to-end encrypted WebSocket messages.
+
+- **Preferences** include pinned tags, organizer instructions and integration switches. The most recent change wins per setting. Untouched defaults never replace a saved preference.
+- **Repos** carry the GitHub remote, slug, tags, emoji, description and pin. The newest change wins per case-insensitive slug, including deletions. New entries use the local repos folder. Existing paths and setup commands stay local. Removing a repo from the list never deletes a checkout. Plain folders stay local.
+- **Clients** are devices that sign in to the fleet. Every client has an ID, display name, public key and last seen time. A client with `serves` can also host agents. The service remembers clients even when settings sync is off.
+
+ArcNet provisions a scoped user on shared Atlas. Each collection has one document per account. Revision checks retry concurrent writes, and repeating a partially completed exchange is safe. `GET /health/settings` checks database access independently of relay health.
 
 ## Versions
 

@@ -24,10 +24,10 @@ export interface RemovedDevice {
  * the other computers so a removal sticks (a relay restart can't undo it).
  */
 export interface FleetMemory {
+  readonly cloud?: { readonly account: string; readonly syncedAt: number };
   readonly seen: ReadonlyArray<SeenDevice>;
   readonly removed: ReadonlyArray<RemovedDevice>;
   /** Whether it has had its first device list (whose devices aren't news). */
-  readonly lastSettingsSync?: number;
   readonly baselined: boolean;
 }
 

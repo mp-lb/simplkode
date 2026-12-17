@@ -2,8 +2,11 @@ import { assert, describe, it } from "@effect/vitest";
 import type { AppSettings } from "@mp-lb/simplkode-app";
 import * as NodeSqliteClient from "@mp-lb/simplkode-shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
-import * as Fiber from "effect/Fiber";
-import * as Stream from "effect/Stream";
+import {
+  DEFAULT_INTEGRATION_SETTINGS,
+  DEFAULT_ORGANIZER_INSTRUCTIONS,
+} from "@mp-lb/simplkode-app";
+
 import * as SubscriptionRef from "effect/SubscriptionRef";
 
 import { runMigrations } from "../persistence/Migrations.ts";
@@ -14,7 +17,8 @@ import { makeSyncedSettings } from "./makeSyncedSettings.ts";
 // The app settings, in memory: only the organizer's instructions matter.
 const fakeSettings = Effect.gen(function* () {
   const current = yield* SubscriptionRef.make({
-    organizerInstructions: "mine",
+    organizerInstructions: DEFAULT_ORGANIZER_INSTRUCTIONS,
+    integrations: DEFAULT_INTEGRATION_SETTINGS,
   } as AppSettings);
   const store: AppSettingsStore = {
     changes: SubscriptionRef.changes(current),
@@ -33,17 +37,12 @@ const setup = Effect.gen(function* () {
 });
 
 describe("makeSyncedSettings", () => {
-  it.effect("stamps a change made here, and says so", () =>
+  it.effect("stamps a change made immediately before sync", () =>
     Effect.gen(function* () {
       const { pinnedTags, synced } = yield* setup;
       assert.deepStrictEqual(yield* synced.snapshot, {});
-      const ticked = yield* synced.changedHere.pipe(
-        Stream.runHead,
-        Effect.forkScoped,
-      );
-      yield* Effect.yieldNow;
       yield* pinnedTags.set(["work"]);
-      yield* Fiber.join(ticked);
+
       const snapshot = yield* synced.snapshot;
       assert.deepStrictEqual(snapshot.pinnedTags?.value, ["work"]);
       assert.isUndefined(snapshot.organizerInstructions);
