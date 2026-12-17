@@ -1,6 +1,6 @@
 "use client"
 
-import type { DesktopDownload } from "@/lib/downloads/DesktopDownload"
+import type { DesktopDownload } from "@mp-lb/desktop-kit/downloads"
 import { recommendDesktopDownload } from "@/lib/downloads/recommendDesktopDownload"
 
 import { SplitDownloadButton } from "./SplitDownloadButton"
@@ -42,7 +42,7 @@ export function HeroDownload({
       <p className="font-mono text-[13px] text-muted-foreground">
         {downloads.length ? (
           <>
-            {version}
+            {version && `v${version}`}
             {formats.map((download) => (
               <span key={download.url}>
                 {" · "}

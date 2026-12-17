@@ -1,4 +1,4 @@
-import type { UpdaterApi } from "@mp-lb/electron-kit/react"
+import type { UpdaterApi } from "@mp-lb/desktop-kit/react"
 import type { BuildInfo } from "@mp-lb/simplkode-core"
 
 /** The narrow bridge exposed by apps/desktop/src/preload.ts. */

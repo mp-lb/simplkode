@@ -3,7 +3,7 @@ import {
   handleRendererFailure,
   keepWindowAvailable,
   rememberWindowState,
-} from "@mp-lb/electron-kit";
+} from "@mp-lb/desktop-kit";
 import {
   app,
   BrowserWindow,

@@ -77,7 +77,7 @@ Local unsigned packaging, signing and release distribution are different operati
 
 Setup and updates: the `mplb/knowledge::frameworks/fssstack/electron/README.md`.
 
-Preserve the configured Electron Kit integration: window state, renderer-failure reload, `keepWindowAvailable` and the update feed in `apps/desktop/src/setupUpdates.ts`. See `fm read frameworks/fssstack/electron/integration.md --store mplb/knowledge`. When ArcNet is installed, activate its desktop release capability as part of Electron setup (the `deploy` skill, desktop releases). Preserve release holds and custom workflows.
+Preserve the configured Desktop Kit integration: window state, renderer-failure reload, `keepWindowAvailable` and the update feed in `apps/desktop/src/setupUpdates.ts`. See `fm read frameworks/fssstack/electron/integration.md --store mplb/knowledge`. When ArcNet is installed, activate its desktop release capability as part of Electron setup (the `deploy` skill, desktop releases). Preserve release holds and custom workflows.
 
 
 ### Dev builds
@@ -87,7 +87,7 @@ Anything run from a checkout (`app.isPackaged` false) is a dev build. `apps/desk
 - app name `simplkode dev` (`simplkode dev (<instance>)` for other Zap instances) and its own `userData` folder;
 - window title `<name> · <branch>`, the amber DEV icon from `apps/desktop/dev-assets/` (not packaged), and a DEV badge in the toolbar;
 - a separate taskbar identity: on Linux it sets the Wayland app id / window class to `simplkode-dev[-<instance>]` and writes a hidden matching entry to `~/.local/share/applications/` so the dock shows the dev icon; on Windows it sets its own AppUserModelID; on macOS it sets the dock icon;
-- updates are off (Electron Kit skips checks when unpackaged, and the dialog says so).
+- updates are off (Desktop Kit skips checks when unpackaged, and the dialog says so).
 
 Main passes the build identity (`buildInfoSchema` in `packages/core`) to the sandboxed preload as a command-line argument; the preload exposes it as `window.simplkode.build`.
 

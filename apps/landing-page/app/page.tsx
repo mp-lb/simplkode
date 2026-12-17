@@ -7,12 +7,14 @@ import { ProvidersSection } from "@/components/landing/ProvidersSection"
 import { RemoteControlSection } from "@/components/landing/RemoteControlSection"
 import { SiteFooter } from "@/components/landing/SiteFooter"
 import { SiteHeader } from "@/components/landing/SiteHeader"
-import { getDesktopDownloads } from "@/lib/downloads/getDesktopDownloads"
+import { getDesktopDownloads } from "@mp-lb/desktop-kit/downloads"
 
 export const revalidate = 300
 
 export default async function Page() {
-  const release = await getDesktopDownloads()
+  const release = await getDesktopDownloads("simplkode", {
+    fetch: (url, init) => fetch(url, { ...init, next: { revalidate: 300 } }),
+  })
 
   return (
     <div className="flex min-h-svh flex-col overflow-x-clip">

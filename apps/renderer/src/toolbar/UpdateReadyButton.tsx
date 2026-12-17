@@ -1,4 +1,4 @@
-import { useUpdates } from "@mp-lb/electron-kit/react"
+import { useUpdates } from "@mp-lb/desktop-kit/react"
 import { CircleArrowUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { updates } from "../updates"

@@ -1,4 +1,4 @@
-import { createUpdaterBridge } from "@mp-lb/electron-kit/preload";
+import { createUpdaterBridge } from "@mp-lb/desktop-kit/preload";
 import { contextBridge, ipcRenderer } from "electron";
 
 import { createServerBridge } from "./backend/createServerBridge";

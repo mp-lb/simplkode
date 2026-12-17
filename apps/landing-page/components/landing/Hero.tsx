@@ -1,4 +1,4 @@
-import type { getDesktopDownloads } from "@/lib/downloads/getDesktopDownloads"
+import type { DesktopRelease } from "@mp-lb/desktop-kit/downloads"
 
 import { Container } from "./Container"
 import { HeroDownload } from "./HeroDownload"
@@ -6,7 +6,7 @@ import { HeroDownload } from "./HeroDownload"
 export function Hero({
   release,
 }: {
-  release: Awaited<ReturnType<typeof getDesktopDownloads>>
+  release: DesktopRelease
 }) {
   return (
     <Container className="grid gap-10 pt-12 pb-14 sm:pt-14 lg:grid-cols-[1fr_auto] lg:items-end lg:pb-16">

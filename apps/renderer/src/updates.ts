@@ -1,8 +1,8 @@
-import { createAutoUpdater } from "@mp-lb/electron-kit/react"
+import { createAutoUpdater } from "@mp-lb/desktop-kit/react"
 import { getDesktop } from "./getDesktop"
 
 /**
- * How often to check for an update. Electron Kit checks every 5 minutes,
+ * How often to check for an update. Desktop Kit checks every 5 minutes,
  * too slow for a release on every push; the feed's CDN can still serve a
  * copy up to 5 minutes old (raw.githubusercontent.com caches regardless of
  * query strings), so a release shows within about 5½ minutes.
