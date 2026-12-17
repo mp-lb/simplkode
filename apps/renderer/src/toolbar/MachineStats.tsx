@@ -25,6 +25,7 @@ export function MachineStats() {
       {stats.cpuPercent !== null ? (
         <ToolbarStat
           label="CPU"
+          reserveWidth="00%"
           value={`${Math.round(stats.cpuPercent)}%`}
           tooltip="CPU in use"
         >
@@ -34,6 +35,7 @@ export function MachineStats() {
       {stats.memory !== null ? (
         <ToolbarStat
           label="Memory"
+          reserveWidth="00%"
           value={`${Math.round((stats.memory.usedBytes / stats.memory.totalBytes) * 100)}%`}
           tooltip={`Memory: ${formatBytes(stats.memory.usedBytes)} of ${formatBytes(stats.memory.totalBytes)}`}
         >

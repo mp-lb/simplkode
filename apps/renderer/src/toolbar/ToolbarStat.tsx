@@ -9,12 +9,14 @@ import {
 export function ToolbarStat({
   label,
   value,
+  reserveWidth,
   tooltip,
   children,
 }: {
   /** What it is, read out with its value. */
   label: string
   value: string
+  reserveWidth?: string
   tooltip: ReactNode
   children: ReactNode
 }) {
@@ -29,7 +31,19 @@ export function ToolbarStat({
         }
       >
         {children}
-        {value}
+        {reserveWidth ? (
+          <span className="grid justify-items-end">
+            <span
+              aria-hidden="true"
+              className="invisible col-start-1 row-start-1"
+            >
+              {reserveWidth}
+            </span>
+            <span className="col-start-1 row-start-1">{value}</span>
+          </span>
+        ) : (
+          value
+        )}
       </TooltipTrigger>
       <TooltipContent>{tooltip}</TooltipContent>
     </Tooltip>
