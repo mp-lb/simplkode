@@ -33,7 +33,7 @@ export function SnoozeDialog() {
         if (!open) setId(null)
       }}
     >
-      <DialogContent size="sm">
+      <DialogContent size="sm" className="flex flex-col">
         {id !== null ? (
           <SnoozeForm
             key={id}
@@ -70,7 +70,7 @@ function SnoozeForm({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <>
       <DialogHeader>
         <DialogTitle>Snooze</DialogTitle>
         <DialogDescription>
@@ -78,21 +78,12 @@ function SnoozeForm({
           chat once it wakes.
         </DialogDescription>
       </DialogHeader>
-      <Textarea
-        autoFocus
-        aria-label="Note"
-        value={note}
-        maxLength={NOTES_MAX_LENGTH}
-        placeholder="A note for when it wakes (optional)"
-        className="max-h-40 min-h-16 text-sm"
-        onChange={(event) => setNote(event.target.value)}
-      />
-      <div className="-mx-2 flex max-h-64 flex-col overflow-y-auto px-2">
+      <div className="-mx-2 flex max-h-64 min-h-8 flex-col overflow-y-auto px-2">
         {moreSnoozeChoices(now).map((choice) => (
           <Button
             key={choice.label}
             variant="ghost"
-            className="shrink-0 justify-between gap-4 font-normal"
+            className="shrink-0 justify-between gap-4 font-normal focus:bg-muted"
             onClick={() => snooze(choice.until)}
           >
             <span className="truncate">{choice.label}</span>
@@ -102,6 +93,14 @@ function SnoozeForm({
           </Button>
         ))}
       </div>
-    </div>
+      <Textarea
+        aria-label="Note"
+        value={note}
+        maxLength={NOTES_MAX_LENGTH}
+        placeholder="A note for when it wakes (optional)"
+        className="max-h-40 min-h-16 shrink-0 text-sm"
+        onChange={(event) => setNote(event.target.value)}
+      />
+    </>
   )
 }
