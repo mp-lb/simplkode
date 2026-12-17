@@ -74,7 +74,7 @@ export function LoadedSessionView({
       <header className="shrink-0 border-b">
         <div className="flex h-10 min-w-0 items-center gap-2 px-4">
           {headerStart}
-          <div className="flex min-w-0 flex-1 items-center gap-2">
+          <div className="flex min-w-0 flex-1 items-center gap-1 [&>:first-child]:mr-1">
             <SessionHeading
               id={id}
               title={transcript.session.title ?? "Session"}
