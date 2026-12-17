@@ -1,5 +1,5 @@
 import { atomWithStorage } from "jotai/utils"
-import type { ThemeTemperature } from "./themeTemperatures"
+import type { ThemeTemperature } from "@mp-lb/theme"
 
 /** How the greys are tinted. */
 export const themeTemperatureAtom = atomWithStorage<ThemeTemperature>(

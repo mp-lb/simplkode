@@ -1,5 +1,5 @@
 import { atomWithStorage } from "jotai/utils"
-import type { ThemeMode } from "./themeModes"
+import type { ThemeMode } from "@mp-lb/theme"
 
 /** Light, dark or auto (follow the system). */
 export const themeModeAtom = atomWithStorage<ThemeMode>(

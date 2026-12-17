@@ -7,10 +7,13 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { themeFontAtom } from "../theme/themeFontAtom"
-import { type ThemeFont, themeFonts } from "../theme/themeFonts"
+import { type ThemeFont, themeFontOptions } from "@mp-lb/theme"
 import { SettingRow } from "./SettingRow"
 
-const items = themeFonts.map((font) => ({ value: font.id, label: font.label }))
+const items = themeFontOptions.map((font) => ({
+  value: font.id,
+  label: font.label,
+}))
 
 export function ThemeFontSetting() {
   const [font, setFont] = useAtom(themeFontAtom)
@@ -26,7 +29,7 @@ export function ThemeFontSetting() {
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          {themeFonts.map((option) => (
+          {themeFontOptions.map((option) => (
             <SelectItem
               key={option.id}
               value={option.id}

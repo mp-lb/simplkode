@@ -207,21 +207,6 @@ importers:
       '@base-ui/react':
         specifier: 1.9.0
         version: 1.9.0(@types/react@19.3.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@fontsource-variable/figtree':
-        specifier: 5.3.0
-        version: 5.3.0
-      '@fontsource-variable/hanken-grotesk':
-        specifier: 5.3.0
-        version: 5.3.0
-      '@fontsource-variable/ibm-plex-sans':
-        specifier: 5.3.0
-        version: 5.3.0
-      '@fontsource-variable/inter':
-        specifier: 5.3.0
-        version: 5.3.0
-      '@fontsource/spectral':
-        specifier: 5.3.0
-        version: 5.3.0
       '@mp-lb/desktop-kit':
         specifier: 0.1.0
         version: 0.1.0(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@24.19.3)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
@@ -249,6 +234,9 @@ importers:
       '@mp-lb/simplkode-shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@mp-lb/theme':
+        specifier: github:mp-lb/shad#edda33c88487702d5ed37b525572e8ed7beb5dd7
+        version: https://codeload.github.com/mp-lb/shad/tar.gz/edda33c88487702d5ed37b525572e8ed7beb5dd7(react@19.3.1)
       '@tailwindcss/vite':
         specifier: ^4
         version: 4.3.5(vite@8.3.8(@types/node@24.19.3)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
@@ -2127,6 +2115,12 @@ packages:
   '@mp-lb/monolith-mapper@0.1.2':
     resolution: {integrity: sha512-AyjdojmS6Iqt+9ao2L4M+r8/2m4N75FTvB7fWFTIN5zwe/Iqe7q1n1wnjkvBrxBLiMubWkPEDQvZG0yBAaKWaQ==}
     hasBin: true
+
+  '@mp-lb/theme@https://codeload.github.com/mp-lb/shad/tar.gz/edda33c88487702d5ed37b525572e8ed7beb5dd7':
+    resolution: {gitHosted: true, integrity: sha512-6wNCWg+X4N0YYUfmCKos1Ue5j9Len5CZZTThKwWzVBWKRxEg13ymhVwLs2D+SOrKU+seNHeuoclws5Zno9vsQQ==, tarball: https://codeload.github.com/mp-lb/shad/tar.gz/edda33c88487702d5ed37b525572e8ed7beb5dd7}
+    version: 0.1.0
+    peerDependencies:
+      react: ^19.0.0
 
   '@mp-lb/zapper-sdk@0.20.5':
     resolution: {integrity: sha512-MUiv4306LU47fzh470dsDSluZJvrpWg8Rv5clJOuLkZTOj9nKaiDYxjpn1KdpOc6HlLpXZUjnIoSwiKOcchRUg==}
@@ -8966,6 +8960,15 @@ snapshots:
       typescript: 5.9.3
       yaml: 2.9.1
       zod: 4.4.3
+
+  '@mp-lb/theme@https://codeload.github.com/mp-lb/shad/tar.gz/edda33c88487702d5ed37b525572e8ed7beb5dd7(react@19.3.1)':
+    dependencies:
+      '@fontsource-variable/figtree': 5.3.0
+      '@fontsource-variable/hanken-grotesk': 5.3.0
+      '@fontsource-variable/ibm-plex-sans': 5.3.0
+      '@fontsource-variable/inter': 5.3.0
+      '@fontsource/spectral': 5.3.0
+      react: 19.3.1
 
   '@mp-lb/zapper-sdk@0.20.5':
     dependencies:

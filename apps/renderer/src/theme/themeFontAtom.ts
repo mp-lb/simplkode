@@ -1,5 +1,5 @@
 import { atomWithStorage } from "jotai/utils"
-import type { ThemeFont } from "./themeFonts"
+import type { ThemeFont } from "@mp-lb/theme"
 
 /** The interface font. */
 export const themeFontAtom = atomWithStorage<ThemeFont>(
