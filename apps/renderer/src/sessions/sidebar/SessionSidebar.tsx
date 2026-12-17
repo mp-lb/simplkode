@@ -64,7 +64,7 @@ import { sortIntoSections } from "./sortIntoSections"
 import { navigableSections } from "./navigableSections"
 import { listNavigation as nav } from "../../lib/listNavigation"
 import { useSidebarShortcuts } from "./useSidebarShortcuts"
-import { snoozeMenuAtom } from "../snoozeMenuAtom"
+import { snoozeDialogAtom } from "../snooze/snoozeDialogAtom"
 import { usePinDrag } from "./usePinDrag"
 import { useProviders } from "../data/useProviders"
 import { focusChat } from "../../shortcuts/focusChat"
@@ -552,7 +552,7 @@ export function SessionSidebar({
   }, [setMoveSession])
 
   const editTags = useSetAtom(tagEditorAtom)
-  const setSnoozeMenu = useSetAtom(snoozeMenuAtom)
+  const openSnoozeDialog = useSetAtom(snoozeDialogAtom)
   const duplicate = useDuplicateChat(onSelectDraft)
   const setRenaming = useSetAtom(renameAtom)
 
@@ -600,8 +600,7 @@ export function SessionSidebar({
         pinSession(selectedId, labels.get(selectedId)?.pinnedAt == null)
     },
     snooze: () => {
-      if (selectedId)
-        setSnoozeMenu((open) => (open === selectedId ? null : selectedId))
+      if (selectedId) openSnoozeDialog(selectedId)
     },
     duplicate: () => {
       if (selectedId) duplicate(selectedId)

@@ -1,5 +1,5 @@
 import type { SessionId } from "@mp-lb/simplkode-sessions"
-import { useAtom, useAtomValue, useSetAtom } from "jotai"
+import { useAtomValue, useSetAtom } from "jotai"
 import {
   AlarmClock,
   Archive,
@@ -9,7 +9,6 @@ import {
   Sun,
   Tag,
 } from "lucide-react"
-import { useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -38,7 +37,6 @@ import { NotesToggle } from "./notes/NotesToggle"
 import { usePinSession } from "./pin/usePinSession"
 import { snoozeDialogAtom } from "./snooze/snoozeDialogAtom"
 import { useWakeSession } from "./snooze/useWakeSession"
-import { snoozeMenuAtom } from "./snoozeMenuAtom"
 import { tagEditorAtom } from "./tags/tagEditorAtom"
 
 /** Tags, notes, pin, snooze and archive buttons for the open session's header. */
@@ -50,13 +48,6 @@ export function SessionActions({ id }: { id: SessionId }) {
   const wakeSession = useWakeSession()
   const editTags = useSetAtom(tagEditorAtom)
   const openSnoozeDialog = useSetAtom(snoozeDialogAtom)
-  // Open from the button or the snooze shortcut.
-  const [snoozeMenu, setSnoozeMenu] = useAtom(snoozeMenuAtom)
-  // Leaving the chat closes it, so it doesn't open again on coming back.
-  useEffect(
-    () => () => setSnoozeMenu((open) => (open === id ? null : open)),
-    [id, setSnoozeMenu]
-  )
 
   const pinned = labels?.pinnedAt != null
   const archived = labels?.archived === true
@@ -86,10 +77,7 @@ export function SessionActions({ id }: { id: SessionId }) {
       >
         {pinned ? <PinOff /> : <Pin />}
       </ActionButton>
-      <DropdownMenu
-        open={snoozeMenu === id}
-        onOpenChange={(open) => setSnoozeMenu(open ? id : null)}
-      >
+      <DropdownMenu key={id}>
         <Tooltip>
           <TooltipTrigger
             render={

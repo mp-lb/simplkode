@@ -1,6 +1,7 @@
 import { NOTES_MAX_LENGTH, type SessionLabels } from "@mp-lb/simplkode-app"
 import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { useAtom, useAtomValue } from "jotai"
+import { Sun } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import {
@@ -17,10 +18,10 @@ import { isSnoozed } from "../sidebar/isSnoozed"
 import { moreSnoozeChoices } from "../sidebar/moreSnoozeChoices"
 import { moveSessionAtom } from "../sidebar/moveSessionAtom"
 import { snoozeDialogAtom } from "./snoozeDialogAtom"
+import { useWakeSession } from "./useWakeSession"
 
 /**
- * The snooze menu's "More…": every length and coming morning, and an
- * optional note to yourself for when the chat wakes.
+ * The shortcut and "More…" open the full set of snooze choices and an optional note.
  */
 export function SnoozeDialog() {
   const [id, setId] = useAtom(snoozeDialogAtom)
@@ -59,9 +60,12 @@ function SnoozeForm({
   const moveSession = useAtomValue(moveSessionAtom)
   const [now] = useState(() => new Date())
 
+  const wakeSession = useWakeSession()
+  const snoozed = isSnoozed(labels, now.getTime())
+
   // Snoozing again starts from the note the snooze already has.
   const [note, setNote] = useState(() =>
-    isSnoozed(labels, now.getTime()) ? (labels?.snoozeNote ?? "") : ""
+    snoozed ? (labels?.snoozeNote ?? "") : ""
   )
 
   const snooze = (until: Date) => {
@@ -79,6 +83,19 @@ function SnoozeForm({
         </DialogDescription>
       </DialogHeader>
       <div className="-mx-2 flex max-h-64 min-h-8 flex-col overflow-y-auto px-2">
+        {snoozed ? (
+          <Button
+            variant="ghost"
+            className="shrink-0 justify-start font-normal focus:bg-muted"
+            onClick={() => {
+              wakeSession(id)
+              onDone()
+            }}
+          >
+            <Sun />
+            Wake now
+          </Button>
+        ) : null}
         {moreSnoozeChoices(now).map((choice) => (
           <Button
             key={choice.label}

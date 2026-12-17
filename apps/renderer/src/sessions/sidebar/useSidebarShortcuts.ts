@@ -21,7 +21,7 @@ export function useSidebarShortcuts(actions: {
   toggleSection: () => void
   archive: () => void
   pin: () => void
-  /** Opens the snooze menu, or closes it when it's open. */
+  /** Opens the snooze dialog for the selected chat. */
   snooze: () => void
   duplicate: () => void
   editTags: () => void

@@ -10,6 +10,7 @@ import { SidebarProvider } from "@/components/ui/sidebar"
 import type { SessionsConnection } from "../../server/SessionsConnection"
 import { sessionsConnectionContext } from "../../server/sessionsConnectionContext"
 import { shortcutSchemeAtom } from "../../shortcuts/shortcutSchemeAtom"
+import { SnoozeDialog } from "../snooze/SnoozeDialog"
 import { sessionsDataContext } from "../data/sessionsDataContext"
 import { idleKickoffs } from "../kickoff/idleKickoffs"
 import { KickoffContext } from "../kickoff/kickoffContext"
@@ -128,6 +129,7 @@ function Harness({
       >
         <KickoffContext value={idleKickoffs}>
           <SidebarProvider>
+            <SnoozeDialog />
             <SessionSidebar
               selectedId={selectedId}
               selectedDraftId={null}
@@ -207,6 +209,20 @@ describe("SessionSidebar needs attention hold", () => {
   afterEach(() => {
     cleanup()
     vi.restoreAllMocks()
+  })
+
+  it("opens the snooze dialog for the selected chat with Ctrl+Shift+E", async () => {
+    renderSidebar()
+    fireEvent.click(screen.getByText("Attention 1"))
+    fireEvent.keyDown(document, {
+      key: "E",
+      code: "KeyE",
+      ctrlKey: true,
+      shiftKey: true,
+    })
+
+    expect(await screen.findByRole("dialog", { name: "Snooze" })).toBeVisible()
+    expect(screen.getByRole("textbox", { name: "Note" })).toBeVisible()
   })
 
   it("holds the next Needs attention chat when archiving the held one with Ctrl+E", async () => {
