@@ -8,6 +8,8 @@ Commands:
   status                                     Show the account, this computer and the fleet
   login                                      Sign in to MAP Lab, which joins this computer to your fleet
   logout                                     Sign out, which leaves the fleet
+  backup create <file>                       Offline experimental chat backup (unencrypted, Codex transcripts only)
+  backup restore <file> [--dry-run]          Restore a trusted backup to fresh folders at the same paths
   repos export [--output <file>]             Write every repo as JSON (stdout by default)
   repos import <file> [--dry-run] [--prune]  Merge repos from an export by slug ("-" reads stdin)
   version                                    Show the CLI's version

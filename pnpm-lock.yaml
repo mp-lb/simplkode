@@ -91,6 +91,9 @@ importers:
       effect:
         specifier: 4.1.5
         version: 4.1.5(patch_hash=14a7acd734809d8dddbf2c19c4ec01fdd2ffae60a612de42b5ed29860216052a)
+      tar:
+        specifier: 7.5.23
+        version: 7.5.23
       tsup:
         specifier: 8.5.0
         version: 8.5.0(jiti@2.7.0)(postcss@8.5.33)(tsx@4.20.6)(typescript@6.0.3)(yaml@2.9.1)

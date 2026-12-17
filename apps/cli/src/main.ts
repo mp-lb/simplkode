@@ -51,6 +51,31 @@ const run = async (argv: ReadonlyArray<string>) => {
   }
 
   const stateDir = serverStateDir({ home: values.home, dev: values.dev });
+  if (
+    group === "backup" &&
+    (command === "create" || command === "restore") &&
+    rest.length === 1
+  ) {
+    try {
+      const { backup } = await import("./commands/backup.ts");
+      const result = await backup({
+        action: command,
+        file: rest[0]!,
+        stateDir,
+        home: values.home,
+        dev: values.dev,
+        dryRun: values["dry-run"],
+      });
+      process.stdout.write(
+        `Backup ${command === "create" ? "created (unencrypted)" : values["dry-run"] ? "validated" : "restored"}. Codex transcripts: ${result.included} included, ${result.missing} unavailable. Skipped filesystem entries: ${result.skipped}. Other providers include Simplkode history only.\n`,
+      );
+      return;
+    } catch (error) {
+      throw new CliError(
+        error instanceof Error ? error.message : String(error),
+      );
+    }
+  }
   const server = () => findServer(stateDir);
   const alone = command === undefined;
 
