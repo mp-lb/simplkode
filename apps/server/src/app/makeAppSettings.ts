@@ -5,6 +5,8 @@ import {
   DEFAULT_ORGANIZER_INSTRUCTIONS,
   DEFAULT_REPOS_FOLDER,
 } from "@mp-lb/simplkode-app";
+import * as Context from "effect/Context";
+import * as Layer from "effect/Layer";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
@@ -20,7 +22,7 @@ const SettingsJson = Schema.fromJsonString(AppSettings);
  * Unreadable or missing settings fall back to the defaults; worktrees
  * default to `worktrees` in the app's data folder.
  */
-export const makeAppSettings = Effect.gen(function* () {
+const makeAppSettings = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
   const { dataDir } = yield* ServerConfig;
   const defaults: AppSettings = {
@@ -55,3 +57,8 @@ export const makeAppSettings = Effect.gen(function* () {
 });
 
 export type AppSettingsStore = Effect.Success<typeof makeAppSettings>;
+
+export class LocalSettings extends Context.Service<LocalSettings, AppSettingsStore>()(
+  "simplkode/app/LocalSettings",
+) {}
+export const localSettingsLayer = Layer.effect(LocalSettings, makeAppSettings);

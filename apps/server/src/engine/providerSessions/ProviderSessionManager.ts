@@ -1,5 +1,6 @@
 
 import * as Cause from "effect/Cause";
+import { AgentMemory } from "../../process/agentMemory.ts";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -181,6 +182,7 @@ export const layerWithOptions = (
   Layer.effect(
     ProviderSessionManager,
     Effect.gen(function* () {
+      const memory = yield* Effect.serviceOption(AgentMemory);
       const sessionManagerContext = yield* makeSessionManagerContext(options);
       const sessionMcpCredentials = yield* makeSessionMcpCredentials(sessionManagerContext);
       const sessionSubscribers = makeSessionSubscribers(sessionManagerContext);
@@ -306,6 +308,7 @@ export const layerWithOptions = (
                 return existing.exposedRuntime;
               }
 
+              if (Option.isSome(memory)) yield* memory.value.admit;
               const adapter = yield* registry.get(input.modelSelection.instanceId).pipe(
                 Effect.mapError(
                   (cause) =>

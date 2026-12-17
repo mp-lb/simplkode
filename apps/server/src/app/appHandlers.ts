@@ -1,4 +1,4 @@
-import { AppRpcs, archivedChatsToDelete } from "@mp-lb/simplkode-app";
+import { type MachineStats, AppRpcs, archivedChatsToDelete } from "@mp-lb/simplkode-app";
 import type { SessionId } from "@mp-lb/simplkode-sessions";
 import * as Effect from "effect/Effect";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
@@ -47,6 +47,7 @@ export const appHandlers = (deps: {
   readonly repos: ReposStore;
   readonly resolvedRepos: ResolvedReposStore;
   readonly settings: AppSettingsStore;
+  readonly agentMemory: Effect.Effect<NonNullable<MachineStats["agentMemory"]>>;
   readonly pinnedTags: PinnedTagsStore;
   /** The locks agents take, with their holders and queues. */
   readonly locks: Locks;
@@ -83,8 +84,7 @@ export const appHandlers = (deps: {
         yield* archived ? deps.cleanup.start(id, false) : deps.cleanup.stop(id);
       }),
     jobs: () => deps.jobs.changes,
-    machineStats: () =>
-      watchMachineStats({ config: deps.config, settings: deps.settings }),
+    machineStats: () => watchMachineStats(deps),
     retryJob: ({ id, force }) => deps.runner.retry(id, force),
     dismissJob: ({ id }) => deps.runner.remove(id),
     clearFinishedJobs: () => deps.jobs.forgetAllDone,

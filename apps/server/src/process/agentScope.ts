@@ -14,6 +14,8 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
+import * as Stream from "effect/Stream";
+import { AgentMemory, agentSliceMemoryLimits } from "./agentMemory.ts";
 import * as Semaphore from "effect/Semaphore";
 
 import * as ServerConfig from "../config.ts";
@@ -31,20 +33,6 @@ const AGENTS_PARENT_PROPERTIES = ["CPUWeight=10", "IOWeight=10", "TasksMax=25%"]
 function ownedAgentSlice(stateDir: string): string {
   const hash = NodeCrypto.createHash("sha256").update(stateDir).digest("hex").slice(0, 12);
   return `app-simplkode-agents-${hash}.slice`;
-}
-
-const GiB = 1024 ** 3;
-
-/**
- * Agents leave about 6 GB free before throttling and 4 GB before an OOM kill (at
- * least half and three quarters of RAM go to agents) so the server and sshd keep
- * working. Without swap, MemoryHigh stalls every agent and never reaches the kill.
- */
-function agentSliceMemoryLimits(totalBytes: number, hasSwap: boolean) {
-  return {
-    high: hasSwap ? Math.max(totalBytes - 6 * GiB, Math.floor(totalBytes / 2)) : "infinity",
-    max: Math.max(totalBytes - 4 * GiB, Math.floor(totalBytes * 0.75)),
-  };
 }
 
 interface ScopeState {
@@ -102,6 +90,7 @@ const make = Effect.gen(function* () {
   const platform = yield* HostProcess.Platform;
   if (platform !== "linux") return AgentScope.defaultValue();
 
+  const memory = yield* AgentMemory;
   const runner = yield* ProcessRunner.ProcessRunner;
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -214,18 +203,29 @@ const make = Effect.gen(function* () {
         Effect.orElseSucceed(() => true),
       );
       let appliedTotal: number | undefined;
-      let appliedHasSwap: boolean | undefined;
+      const group = yield* run(systemctl, [
+        "--user", "show", AGENT_SLICE, "--property=ControlGroup", "--value",
+      ]);
+      const dir = group._tag === "Some" ? group.value.stdout.trim() : "";
+      const usage = Effect.gen(function* () {
+        if (!dir) return null;
+        const raw = (yield* readCgroupFile(dir, "memory.current")).trim();
+        return /^\d+$/.test(raw) ? Number(raw) : null;
+      });
+      let previous: ReturnType<typeof agentSliceMemoryLimits> | undefined;
       const memoryLimitsLock = yield* Semaphore.make(1);
       const applyMemoryLimits = memoryLimitsLock.withPermits(1)(
         Effect.gen(function* () {
           const total = NodeOS.totalmem();
           const hasSwap = yield* readHasSwap;
-          if (total === appliedTotal && hasSwap === appliedHasSwap) return;
-          const limits = agentSliceMemoryLimits(total, hasSwap);
+          const limits = agentSliceMemoryLimits(total, hasSwap, yield* memory.limits);
+          if (previous?.high === limits.high && previous.max === limits.max) return;
           const applied = yield* setProperties(AGENT_SLICE, [
             `MemoryHigh=${limits.high}`,
             `MemoryMax=${limits.max}`,
           ]);
+          memory.report(applied ? (hasSwap ? "active" : "hard-only") : "failed", usage);
+          previous = applied ? limits : undefined;
           if (!applied) return;
           if (appliedTotal !== undefined) {
             yield* Effect.logInfo("Agent memory limits follow a memory change", {
@@ -236,14 +236,13 @@ const make = Effect.gen(function* () {
             });
           }
           appliedTotal = total;
-          appliedHasSwap = hasSwap;
         }),
       );
       yield* applyMemoryLimits;
       yield* setProperties(AGENTS_PARENT_SLICE, AGENTS_PARENT_PROPERTIES);
       yield* Effect.logInfo("Agent scopes are on", {
         slice: AGENT_SLICE,
-        ...agentSliceMemoryLimits(NodeOS.totalmem(), yield* readHasSwap),
+        ...previous,
         oomPolicy: supportsOomPolicy,
       });
       return {
@@ -258,7 +257,13 @@ const make = Effect.gen(function* () {
 
   // Layer acquisition is the startup barrier: recovery must not terminalize or
   // continue old runs while a previous server's providers can still execute.
-  yield* systemd;
+  const manager = yield* systemd;
+  if (manager) {
+    yield* memory.changes.pipe(
+      Stream.runForEach(() => manager.applyMemoryLimits),
+      Effect.forkScoped,
+    );
+  }
 
   // `shared` scopes serve other threads too: tracked only for OOM diagnosis on old systemd.
   const scopeByThread = new Map<string, { unit: string; oomKilled: boolean; shared: boolean }>();

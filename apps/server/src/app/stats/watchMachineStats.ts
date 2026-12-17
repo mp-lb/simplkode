@@ -17,6 +17,7 @@ import { readMemory } from "./readMemory.ts";
 export const watchMachineStats = (deps: {
   readonly config: Pick<ServerConfig["Service"], "dataDir" | "chatsDir">;
   readonly settings: AppSettingsStore;
+  readonly agentMemory: Effect.Effect<NonNullable<MachineStats["agentMemory"]>>;
 }): Stream.Stream<MachineStats> =>
   Stream.unwrap(
     Effect.gen(function* () {
@@ -39,6 +40,7 @@ export const watchMachineStats = (deps: {
           return {
             cpuPercent: cpu(),
             memory: readMemory(),
+            agentMemory: yield* deps.agentMemory,
             storageBytes: yield* Ref.get(storage),
           };
         }),

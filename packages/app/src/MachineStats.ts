@@ -5,6 +5,18 @@ import * as Schema from "effect/Schema";
  * can't be read, and then isn't shown.
  */
 export const MachineStats = Schema.Struct({
+  agentMemory: Schema.optionalKey(
+    Schema.Struct({
+      usedBytes: Schema.NullOr(Schema.Number),
+      enforcement: Schema.Literals([
+        "unavailable",
+        "failed",
+        "hard-only",
+        "active",
+      ]),
+      waiting: Schema.Number,
+    }),
+  ),
   /** How busy every CPU core is, together, from 0 to 100. */
   cpuPercent: Schema.NullOr(Schema.Number),
   /** Memory in use and in all, in bytes. */

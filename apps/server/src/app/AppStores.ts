@@ -1,7 +1,7 @@
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import { makeAppSettings, type AppSettingsStore } from "./makeAppSettings.ts";
+import { LocalSettings, localSettingsLayer, type AppSettingsStore } from "./makeAppSettings.ts";
 import { makeDrafts, type DraftsStore } from "./makeDrafts.ts";
 import { makePinnedTags, type PinnedTagsStore } from "./makePinnedTags.ts";
 import {
@@ -51,7 +51,7 @@ export const layer = Layer.effect(
     const drafts = yield* makeDrafts;
     const repos = yield* makeRepos;
     const resolvedRepos = yield* makeResolvedRepos(repos);
-    const settings = yield* makeAppSettings;
+    const settings = yield* LocalSettings;
     const pinnedTags = yield* makePinnedTags;
     const synced = yield* makeSyncedSettings({ pinnedTags, settings });
 
@@ -66,4 +66,4 @@ export const layer = Layer.effect(
       synced,
     });
   }),
-);
+).pipe(Layer.provide(localSettingsLayer));

@@ -108,4 +108,5 @@ export { isActiveJob } from "./isActiveJob.ts";
 export { JobId } from "./JobId.ts";
 export { JobTask } from "./JobTask.ts";
 export { archivedChatsToDelete } from "./archivedChatsToDelete.ts";
+export { MemoryLimits, DEFAULT_MEMORY_LIMITS } from "./MemoryLimits.ts";
 export { MachineStats } from "./MachineStats.ts";

@@ -1,6 +1,7 @@
-import { Cpu, HardDrive, MemoryStick } from "lucide-react"
+import { Cpu, HardDrive } from "lucide-react"
 import { Separator } from "@/components/ui/separator"
 import { formatBytes } from "./formatBytes"
+import { MemoryControl } from "./MemoryControl"
 import { ToolbarStat } from "./ToolbarStat"
 import { useMachineStats } from "./useMachineStats"
 
@@ -33,14 +34,7 @@ export function MachineStats() {
         </ToolbarStat>
       ) : null}
       {stats.memory !== null ? (
-        <ToolbarStat
-          label="Memory"
-          reserveWidth="00%"
-          value={`${Math.round((stats.memory.usedBytes / stats.memory.totalBytes) * 100)}%`}
-          tooltip={`Memory: ${formatBytes(stats.memory.usedBytes)} of ${formatBytes(stats.memory.totalBytes)}`}
-        >
-          <MemoryStick />
-        </ToolbarStat>
+        <MemoryControl memory={stats.memory} agents={stats.agentMemory} />
       ) : null}
       {stats.storageBytes !== null ? (
         <ToolbarStat

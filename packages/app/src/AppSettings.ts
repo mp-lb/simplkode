@@ -1,3 +1,4 @@
+import { MemoryLimits } from "./MemoryLimits.ts";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { DEFAULT_ORGANIZER_INSTRUCTIONS } from "./defaultOrganizerInstructions.ts";
@@ -28,6 +29,7 @@ export const AppSettings = Schema.Struct({
    * or `simplkode dev` for a dev build); the server fills that in.
    */
   worktreesFolder: Schema.NonEmptyString,
+  memoryLimits: Schema.optionalKey(MemoryLimits),
   /**
    * How the organizer should label and tag new sessions, in the user's own
    * words; blank leaves it to the organizer's own judgement.

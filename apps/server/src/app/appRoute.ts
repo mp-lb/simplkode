@@ -1,4 +1,5 @@
 import { AppRpcs } from "@mp-lb/simplkode-app";
+import { AgentMemory } from "../process/agentMemory.ts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import type * as FileSystem from "effect/FileSystem";
@@ -81,9 +82,11 @@ export const appRoute = Layer.unwrap(
       services: yield* Effect.context<IntegrationServices>(),
     };
     const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+    const memory = yield* AgentMemory;
     const handlers = AppRpcs.toLayer(
       Effect.succeed(
         appHandlers({
+          agentMemory: memory.stats,
           labels,
           imports,
           drafts,

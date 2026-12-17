@@ -3,6 +3,8 @@ import * as McpProviderSessions from "@mp-lb/simplkode-provider-core/server/McpP
 import * as McpSessionRegistryTestkit from "../../mcp/McpSessionRegistry.testkit.ts";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
+import { AgentMemory } from "../../process/agentMemory.ts";
+import { DEFAULT_MEMORY_LIMITS } from "@mp-lb/simplkode-app";
 import { AgentScope } from "@mp-lb/simplkode-shared/AgentScope";
 import {
   MessageId,
@@ -1153,6 +1155,52 @@ it.effect(
         Effect.provideService(AgentScope, agentScope),
       );
     }),
+);
+
+it.effect("only a fresh provider session waits for memory, before opening the adapter", () =>
+  Effect.gen(function* () {
+    const state = yield* Ref.make(emptyState);
+    const waiting = yield* Deferred.make<void>();
+    const resume = yield* Deferred.make<void>();
+    let checks = 0;
+    const effect = Effect.gen(function* () {
+      const eventSink = yield* EventSink.EventSink;
+      const idAllocator = yield* IdAllocator.IdAllocator;
+      const manager = yield* ProviderSessionManager.ProviderSessionManager;
+      const now = yield* DateTime.now;
+      const threadId = ThreadId.make("thread-provider-session-memory");
+      const providerSessionId = yield* idAllocator.allocate.providerSession({
+        providerInstanceId: modelSelection.instanceId,
+        threadId,
+      });
+      yield* eventSink.write({
+        events: [yield* makeThreadCreatedEvent({ idAllocator, threadId, now })],
+      });
+      const input = { threadId, providerSessionId, modelSelection, runtimePolicy };
+      const opening = yield* manager.open(input).pipe(Effect.forkScoped);
+      yield* Deferred.await(waiting);
+      assert.equal((yield* Ref.get(state)).openCount, 0);
+      yield* Deferred.succeed(resume, undefined);
+      yield* Fiber.join(opening);
+      yield* manager.open(input);
+      assert.equal(checks, 1);
+      assert.equal((yield* Ref.get(state)).openCount, 1);
+    });
+    yield* effect.pipe(
+      Effect.provide(layerTest({ state, idleTimeoutMs: 60_000 })),
+      Effect.provideService(AgentMemory, {
+        admit: Effect.gen(function* () {
+          checks++;
+          yield* Deferred.succeed(waiting, undefined);
+          yield* Deferred.await(resume);
+        }),
+        limits: Effect.succeed(DEFAULT_MEMORY_LIMITS),
+        changes: Stream.empty,
+        report: () => {},
+        stats: Effect.succeed({ usedBytes: null, enforcement: "unavailable" as const, waiting: 0 }),
+      }),
+    );
+  }),
 );
 
 it.effect("ProviderSessionManager cleans up an open interrupted mid-handshake", () =>
