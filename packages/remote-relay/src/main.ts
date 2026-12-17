@@ -17,10 +17,12 @@ const accounts =
 
 const url = process.env.MONGODB_URL;
 if (!url) throw new Error("Missing MONGODB_URL");
+
 const mongo = new MongoClient(url, {
   serverSelectionTimeoutMS: 5000,
   maxPoolSize: 10,
 });
+
 const relay = await startRelay({
   cloud: mongoCloud(mongo.db(process.env.MONGODB_DB_NAME)),
   verifyToken: accountTokenVerifier(accountConfigs[accounts]),
@@ -31,10 +33,12 @@ const relay = await startRelay({
 });
 
 console.log(`Remote relay listening on ${relay.url} (${accounts} accounts)`);
+
 const stop = () =>
   void relay
     .stop()
     .then(() => mongo.close())
     .then(() => process.exit(0));
+
 process.on("SIGINT", stop);
 process.on("SIGTERM", stop);

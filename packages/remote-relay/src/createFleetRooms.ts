@@ -75,11 +75,13 @@ export const createFleetRooms = (limits: {
       const room = rooms.get(user);
       if (!room) return;
       const before = room.size;
+
       for (const { device, lastSeen } of clients) {
         if (room.size >= limits.devicesPerUser) break;
         if (!room.has(device.id))
           room.set(device.id, { device, lastSeen, socket: null });
       }
+
       if (room.size !== before) changed(room);
     },
     /** A device signed in; false if the account has too many connected. */

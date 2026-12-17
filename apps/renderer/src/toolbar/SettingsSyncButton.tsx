@@ -21,9 +21,11 @@ export function SettingsSyncButton({ state }: { state: FleetState }) {
     if (!connection || busy) return
     setBusy(true)
     setMessage("")
+
     const result = stop
       ? await callSessions(connection.app.stopSettingsSync())
       : await callSessions(connection.app.syncSettingsNow())
+
     setBusy(false)
     if (!result.ok) return setMessage(result.message)
     setMessage(

@@ -39,10 +39,12 @@ export const mergeRepos = (
   b: CloudSettings["repos"],
 ) => {
   const repos = new Map(a.map((repo) => [repo.slug.toLowerCase(), repo]));
+
   for (const repo of b) {
     const key = repo.slug.toLowerCase();
     if ((repos.get(key)?.changedAt ?? 0) < repo.changedAt) repos.set(key, repo);
   }
+
   return [...repos.values()];
 };
 
@@ -63,6 +65,7 @@ export function mongoCloud(db: Db): Cloud {
       revision: number;
       value: T;
     }>(name, { ignoreUndefined: true });
+
     for (let attempt = 0; attempt < 8; attempt++) {
       const current = await collection.findOne({ _id: user });
       const value = merge(current?.value ?? initial);
@@ -70,12 +73,14 @@ export function mongoCloud(db: Db): Cloud {
       if (current && encoded === JSON.stringify(current.value)) return value;
       if (Buffer.byteLength(encoded) > maxBytes) throw new TooLarge();
       const revision = current?.revision ?? 0;
+
       try {
         const result = await collection.replaceOne(
           { _id: user, revision },
           { revision: revision + 1, value },
           { upsert: !current },
         );
+
         if (result.matchedCount || result.upsertedCount) return value;
       } catch (error) {
         if (
@@ -84,6 +89,7 @@ export function mongoCloud(db: Db): Cloud {
           throw error;
       }
     }
+
     throw new Error("Concurrent account writes");
   }
 
@@ -104,12 +110,14 @@ export function mongoCloud(db: Db): Cloud {
           return merged;
         },
       );
+
       const preferences = await update<SyncedSettings>(
         "preferences",
         user,
         {},
         (current) => mergePreferences(current, input.preferences),
       );
+
       return { preferences, repos };
     },
     remember: (user, device, limit) =>
@@ -129,26 +137,32 @@ export async function syncRequest(
   cloud?: Cloud,
 ) {
   response.setHeader("cache-control", "no-store");
+
   const end = (status: number) => {
     response.writeHead(status).end();
   };
+
   if (request.method !== "POST") return end(405);
   const token = request.headers.authorization?.match(/^Bearer (\S+)$/i)?.[1];
   if (!token) return end(401);
+
   try {
     const user = await verify(token);
     if (!user) return end(401);
     if (!cloud) return end(503);
     const chunks: Buffer[] = [];
     let bytes = 0;
+
     for await (const chunk of request) {
       bytes += chunk.length;
       if (bytes > maxBytes) return end(413);
       chunks.push(chunk);
     }
+
     const decoded = Schema.decodeUnknownOption(
       Schema.fromJsonString(CloudSettings),
     )(Buffer.concat(chunks).toString());
+
     if (decoded._tag === "None") return end(400);
     const data = await cloud.sync(user, decoded.value);
     response

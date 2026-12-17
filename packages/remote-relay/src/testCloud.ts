@@ -26,6 +26,7 @@ export function testCloud(url?: string): {
       },
     };
   }
+
   const accounts = new Map<string, CloudSettings>();
   return {
     cloud: {
@@ -33,6 +34,7 @@ export function testCloud(url?: string): {
       remember: async () => [],
       async sync(user, data) {
         const previous = accounts.get(user);
+
         const next = {
           preferences: mergePreferences(
             previous?.preferences ?? {},
@@ -40,6 +42,7 @@ export function testCloud(url?: string): {
           ),
           repos: mergeRepos(previous?.repos ?? [], data.repos),
         };
+
         accounts.set(user, next);
         return next;
       },

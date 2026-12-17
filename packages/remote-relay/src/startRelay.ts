@@ -44,13 +44,16 @@ export const startRelay = async (input: {
       void syncRequest(request, response, input.verifyToken, input.cloud);
       return;
     }
+
     if (request.url === "/health/settings" && input.cloud) {
       void input.cloud.ready().then(
         () => response.writeHead(204).end(),
         () => response.writeHead(503).end(),
       );
+
       return;
     }
+
     if (request.url === "/health") {
       response.writeHead(200, { "content-type": "text/plain" }).end("ok");
       return;
