@@ -62,23 +62,34 @@ It trades the token, hex-encoded, for a bearer session at `/oauth/token` exactly
 
 A new command is a file in `src/commands/` and a line in `main.ts` and `usage.ts`, built on an app call so the UI can share it.
 
-## Experimental offline chat backup
+## Local ZIP snapshots
 
-Quit Simplkode and Codex first. The CLI takes the same ownership lock as the server. Use the same Simplkode and Codex versions on both computers. From the checkout, build with `pnpm --filter simplkode build` and use `node apps/cli/dist/simplkode.mjs` in place of `sk` if your installed CLI lacks these commands.
+Finish or stop agent runs and background jobs, then quit Simplkode and Codex. With a checkout, build with `pnpm --filter simplkode build` and use `node apps/cli/dist/simplkode.mjs` in place of `sk` if the installed CLI lacks this command.
 
 ```sh
-# Source computer
-sk backup create chats.simplkode
+# Write a timestamped ZIP to an existing directory
+sk backup create ~/Backups
+
+# Or specify a new file
+sk backup create chats.zip
 
 # Fresh destination, before starting either app
-sk backup restore chats.simplkode --dry-run
-sk backup restore chats.simplkode
+sk backup restore chats.zip --dry-run
+sk backup restore chats.zip
 ```
 
-Keep the original until you have checked the restored chats. Only restore your own trusted archives. The gzip-compressed tar file is **unencrypted**. Chats, tool output, attachments and scratch files can contain secrets. The SHA-256 checksum detects accidental changes. It cannot establish who created an archive.
+Only restore trusted backups. The ZIP is **unencrypted**. Chats, tool output, attachments and scratch files can contain secrets. The checksums detect accidental changes but cannot establish who created an archive.
 
-- The source is `~/Documents/simplkode`, `~/Documents/simplkode dev` with `--dev`, or `<dir>/data` with `--home <dir>`. Codex uses `CODEX_HOME` or `~/.codex`. Use absolute paths. Custom provider instances are outside this prototype.
-- The archive contains a SQLite snapshot, chats (including working folders) and uploads. The snapshot drops auth sessions, local and synced settings, and locks. Repositories and external working folders must be set up separately. Links, special files and directories named `.secret` are skipped.
-- Native resume is experimental for Codex. Only dated rollout files under `sessions` matching Simplkode's recorded Codex thread IDs are included. Missing files count toward the unavailable total. Archived Codex rollouts, credentials, indexes and other providers' native files are excluded. Sign in again as needed.
-- Allow space for an uncompressed copy and SQLite temporary files in the system temp directory. Save to a new file on a filesystem supporting hard links. Restore stages a full copy beside the target and checks the paths, database and checksum even on a dry run.
-- Both absolute paths must match the source. The Simplkode data folder must be absent. When restoring native transcripts, Codex's sessions folder must also be absent and on the same filesystem. Existing folders are never merged. The CLI moves Codex sessions back to staging if installing the database fails. A crash between renames can leave the new sessions folder in place. Keep both apps closed and inspect the destination before retrying.
+### Consistency
+
+The CLI takes the server ownership lock and rejects unfinished runs and active jobs. It takes a SQLite snapshot with `VACUUM INTO`, checks for concurrent commits on the same connection and compares two inventories of the source files around the copy. Both reads must match the staged contents by SHA-256. The CLI checks database integrity, flushes the ZIP, then reads it back and verifies each file's CRC before publishing the name without overwriting anything. This costs several passes over the files. External tools do not share the lock. Keep them idle throughout capture.
+
+Allow room for the uncompressed copy and SQLite temporary files in system temp. Choose a destination supporting hard links. An interrupted export may leave temporary folders. Only the final ZIP is ready to transfer.
+
+### Coverage and portability
+
+- The source is `~/Documents/simplkode`, `~/Documents/simplkode dev` with `--dev`, or `<dir>/data` with `--home <dir>`. Codex uses `CODEX_HOME` or `~/.codex`. Custom provider instances are outside this prototype.
+- The ZIP contains a SQLite snapshot, chats including working folders, and uploads. It excludes auth sessions, local and synced settings, locks, special files, symlinks and directories named `.secret`. Repositories and external working folders must be set up separately.
+- Native resume is experimental for Codex. Only dated rollout files under `sessions` matching Simplkode's recorded Codex thread IDs are included. Check the unavailable and skipped counts. Archived Codex rollouts, credentials, indexes and other providers' native files are excluded. Sign in again as needed.
+- Use matching app and harness versions. Restore maps the old home, data and Codex roots to the destination using Windows or POSIX path rules. This covers known working directories, repo paths, chat folder lists and Codex session and turn metadata. Historical messages, code and arbitrary file contents retain original paths. Unsupported external paths can block relocation. Windows device names, invalid characters and conflicting case or Unicode names can block export. Earlier gzip tar backups still require matching paths.
+- Restore validates a staged copy beside the target, including on a dry run. The Simplkode data folder must be absent. When restoring native transcripts, Codex's sessions folder must also be absent and on the same filesystem. Existing folders are never merged. The CLI moves Codex sessions back to staging if installing the database fails. A crash between renames can leave the new sessions folder in place. Keep both apps closed and inspect the destination before retrying. Retain the original until you have verified the restored chats.

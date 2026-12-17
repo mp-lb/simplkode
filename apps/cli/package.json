@@ -35,9 +35,13 @@
     "@mp-lb/simplkode-server": "workspace:*",
     "@mp-lb/simplkode-sessions": "workspace:*",
     "@types/node": "24.12.4",
+    "@types/yauzl": "3.4.0",
+    "@types/yazl": "3.3.1",
     "effect": "4.1.5",
     "tar": "7.5.23",
     "tsup": "8.5.0",
-    "vitest": "5.1.1"
+    "vitest": "5.1.1",
+    "yauzl": "3.4.0",
+    "yazl": "3.3.1"
   }
 }

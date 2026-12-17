@@ -1,12 +1,12 @@
 # Moving to a new machine
 
-simplkode has no account sync yet. A new machine gets its repo list from an export, and its chats by copying.
+Settings sync does not transfer chat history. For a fresh machine, start with [local ZIP snapshots](cli.md#local-zip-snapshots). The CLI can relocate chat paths and includes linked Codex transcripts. The manual method below also covers Claude's separate files.
 
 ## Repos
 
 Export the repo list on the old machine and import it on the new one, from the repos dialog or with the [`simplkode` CLI](cli.md) (MAP Lab keeps a copy in Forum with the `simplkode-data-sync` skill). Then **Git clone** in the command palette clones the repos missing from this machine. See [Export and import](app.md#export-and-import).
 
-## Chats
+## Manual chat transfer
 
 The export doesn't cover chats. Chats are big (the engine's database plus one folder per chat), and each harness keeps its own records beside them, so they move by copying:
 
