@@ -120,7 +120,7 @@ export function SubagentAvatar({
     <span
       aria-hidden
       className={cn(
-        "relative inline-flex size-6 shrink-0 items-center justify-center rounded-none border border-border/70 bg-muted ring-2 ring-background",
+        "relative inline-flex size-6 shrink-0 items-center justify-center rounded-md border border-border/70 bg-muted ring-2 ring-background",
         className,
       )}
     >
@@ -132,7 +132,7 @@ export function SubagentAvatar({
       {status ? (
         <span
           className={cn(
-            "absolute -right-px -bottom-px size-2 rounded-none ring-2 ring-background",
+            "absolute -right-px -bottom-px size-2 rounded-md ring-2 ring-background",
             subagentStatusVisual(status).dotClass,
           )}
         />
@@ -289,7 +289,7 @@ function SubagentTimelineLink(props: {
     </>
   );
   const className =
-    "group/subagent flex w-full min-w-0 items-center gap-2.5 rounded-none px-2 py-1.5 text-left";
+    "group/subagent flex w-full min-w-0 items-center gap-2.5 rounded-md px-2 py-1.5 text-left";
   return open === null ? (
     <div data-v2-item-type="subagent" aria-description={statusLabel} className={className}>
       {content}

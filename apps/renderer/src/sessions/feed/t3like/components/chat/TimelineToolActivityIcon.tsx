@@ -152,7 +152,7 @@ function ToolActivityImageIcon(props: {
         <span
           className={cn(
             props.className,
-            "inline-block overflow-hidden rounded-none bg-background",
+            "inline-block overflow-hidden rounded-md bg-background",
             props.muted && "dark:opacity-70",
           )}
         >

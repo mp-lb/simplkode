@@ -235,8 +235,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/shared
       '@mp-lb/theme':
-        specifier: github:mp-lb/shad#edda33c88487702d5ed37b525572e8ed7beb5dd7
-        version: https://codeload.github.com/mp-lb/shad/tar.gz/edda33c88487702d5ed37b525572e8ed7beb5dd7(react@19.3.1)
+        specifier: github:mp-lb/shad#0cc845165876d29e3e1bf8ed227a27e59a67afd8
+        version: https://codeload.github.com/mp-lb/shad/tar.gz/0cc845165876d29e3e1bf8ed227a27e59a67afd8(react@19.3.1)
       '@tailwindcss/vite':
         specifier: ^4
         version: 4.3.5(vite@8.3.8(@types/node@24.19.3)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
@@ -2116,9 +2116,9 @@ packages:
     resolution: {integrity: sha512-AyjdojmS6Iqt+9ao2L4M+r8/2m4N75FTvB7fWFTIN5zwe/Iqe7q1n1wnjkvBrxBLiMubWkPEDQvZG0yBAaKWaQ==}
     hasBin: true
 
-  '@mp-lb/theme@https://codeload.github.com/mp-lb/shad/tar.gz/edda33c88487702d5ed37b525572e8ed7beb5dd7':
-    resolution: {gitHosted: true, integrity: sha512-6wNCWg+X4N0YYUfmCKos1Ue5j9Len5CZZTThKwWzVBWKRxEg13ymhVwLs2D+SOrKU+seNHeuoclws5Zno9vsQQ==, tarball: https://codeload.github.com/mp-lb/shad/tar.gz/edda33c88487702d5ed37b525572e8ed7beb5dd7}
-    version: 0.1.0
+  '@mp-lb/theme@https://codeload.github.com/mp-lb/shad/tar.gz/0cc845165876d29e3e1bf8ed227a27e59a67afd8':
+    resolution: {gitHosted: true, integrity: sha512-fXf1WHUhS4IjnP4moCSqvcuoUVi1LroPMh0gNjq76z0aZ1UOGzUmi3oNYFH2Rp0CAFAkCPk8KS4IgEmrrwULCQ==, tarball: https://codeload.github.com/mp-lb/shad/tar.gz/0cc845165876d29e3e1bf8ed227a27e59a67afd8}
+    version: 0.2.0
     peerDependencies:
       react: ^19.0.0
 
@@ -8961,7 +8961,7 @@ snapshots:
       yaml: 2.9.1
       zod: 4.4.3
 
-  '@mp-lb/theme@https://codeload.github.com/mp-lb/shad/tar.gz/edda33c88487702d5ed37b525572e8ed7beb5dd7(react@19.3.1)':
+  '@mp-lb/theme@https://codeload.github.com/mp-lb/shad/tar.gz/0cc845165876d29e3e1bf8ed227a27e59a67afd8(react@19.3.1)':
     dependencies:
       '@fontsource-variable/figtree': 5.3.0
       '@fontsource-variable/hanken-grotesk': 5.3.0

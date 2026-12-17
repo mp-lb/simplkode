@@ -45,7 +45,7 @@ export function OnboardingBlock({
         <span
           aria-hidden
           className={cn(
-            "grid size-6 shrink-0 place-items-center rounded-full border text-xs",
+            "grid size-6 shrink-0 place-items-center rounded-md border text-xs",
             done && "border-primary bg-primary text-primary-foreground"
           )}
         >

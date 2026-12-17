@@ -240,7 +240,7 @@
   overflow-x: clip;
   text-overflow: ellipsis;
   white-space: nowrap;
-  border-radius: 0;
+  border-radius: var(--radius);
   background: color-mix(in srgb, var(--contrast-foreground) 6%, transparent);
   padding: 0 0.3em;
   vertical-align: bottom;
@@ -270,7 +270,7 @@
 
 .chat-markdown :not(pre) > code {
   border: 1px solid transparent;
-  border-radius: 0;
+  border-radius: var(--radius);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   background: color-mix(in srgb, var(--contrast-foreground) 10%, transparent);
@@ -292,7 +292,7 @@
   max-width: 100%;
   overflow-x: auto;
   border: 1px solid var(--contrast-border);
-  border-radius: 0;
+  border-radius: var(--radius);
   background: var(--muted);
   padding: 0.8rem 0.9rem;
   scrollbar-width: thin;
@@ -310,7 +310,7 @@
 }
 
 .chat-markdown pre::-webkit-scrollbar-thumb {
-  border-radius: 0;
+  border-radius: var(--radius);
   background: color-mix(in srgb, var(--contrast-border) 78%, transparent);
 }
 

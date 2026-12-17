@@ -140,7 +140,7 @@ export function ModelPicker({
           type="button"
           variant="ghost"
           size="sm"
-          className="justify-start rounded-none border-t text-muted-foreground"
+          className="justify-start rounded-md border-t text-muted-foreground"
           onClick={() => {
             setOpen(false)
             setOpenDialog("integrations")
