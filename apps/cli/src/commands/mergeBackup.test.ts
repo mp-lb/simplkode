@@ -117,10 +117,18 @@ async function profile(ids: string[]) {
 
   return {
     sql,
+    data,
     folder,
     codexHome,
     file,
-    create: () => backup({ ...options, file, action: "create", dryRun: false }),
+    create: (includeArchived = false) =>
+      backup({
+        ...options,
+        file,
+        action: "create",
+        dryRun: false,
+        includeArchived,
+      }),
     merge: async (source: string, dryRun = false) => {
       const report = await backup({
         ...options,
@@ -317,3 +325,84 @@ it("migrates the staged backup and leaves the original ZIP unchanged", async () 
   expect((await to.merge(from.file))?.added).toBe(1);
   expect(fs.readFileSync(from.file).equals(archive)).toBe(true);
 });
+
+it.each([false, true])(
+  "filters archived sessions and their files together (includeArchived=%s)",
+  async (includeArchived) => {
+    const src = await profile(["active", "added", "child"]);
+    const dst = await profile(["local"]);
+    src.sql(
+      "UPDATE app_session_labels SET archived=1 WHERE session_id='added'",
+    );
+
+    src.sql(`INSERT INTO projection_subagents(subagent_id,thread_id,parent_node_id,provider,child_thread_id,origin,status,updated_at,payload_json)
+    VALUES('sub','added','node','codex','child','delegated','completed','a','{}')`);
+
+    src.sql(
+      `INSERT INTO app_drafts(id,session_id,text,attachments_json,created_at,updated_at) VALUES('reply','added','draft','[{"id":"pending-photo"}]','a','a')`,
+    );
+
+    const sourceData = src.data;
+    fs.mkdirSync(join(sourceData, "uploads"));
+    fs.writeFileSync(join(sourceData, "uploads", "pending-photo.png"), "photo");
+    const result = await src.create(includeArchived);
+    expect(result).toMatchObject({
+      archivedSkipped: includeArchived ? 0 : 1,
+      included: includeArchived ? 1 : 0,
+      missing: 0,
+    });
+
+    const unpacked = join(sourceData, "..", "unpacked");
+    fs.mkdirSync(unpacked);
+    const { readZip } = await import("./backupZip.ts");
+    await readZip(unpacked, src.file);
+
+    const db = new DatabaseSync(join(unpacked, "data", "state.sqlite"), {
+      readOnly: true,
+    });
+
+    try {
+      for (const table of [
+        "projection_threads",
+        "projection_messages",
+        "app_session_labels",
+        "orchestration_events",
+        "orchestration_command_receipts",
+      ]) {
+        expect(db.prepare("SELECT count(*) AS n FROM " + table).get()?.n).toBe(
+          includeArchived ? 3 : 1,
+        );
+      }
+
+      expect(db.prepare("SELECT count(*) AS n FROM app_drafts").get()?.n).toBe(
+        includeArchived ? 1 : 0,
+      );
+    } finally {
+      db.close();
+    }
+
+    expect(
+      fs.existsSync(join(unpacked, "data", "uploads", "pending-photo.png")),
+    ).toBe(includeArchived);
+
+    expect(
+      fs.existsSync(join(unpacked, "data", "chats", "codex", "added")),
+    ).toBe(includeArchived);
+
+    expect(
+      fs.existsSync(join(unpacked, "data", "chats", "codex", "child")),
+    ).toBe(includeArchived);
+
+    expect(fs.existsSync(join(unpacked, rollout))).toBe(includeArchived);
+    expect((await dst.merge(src.file))?.added).toBe(includeArchived ? 3 : 1);
+    expect(
+      dst.sql("SELECT session_id FROM app_session_labels WHERE archived=1"),
+    ).toEqual(includeArchived ? [{ session_id: "added" }] : []);
+
+    expect(src.sql("SELECT count(*) AS n FROM projection_threads")).toEqual([
+      { n: 3 },
+    ]);
+
+    expect(fs.existsSync(src.folder("added"))).toBe(true);
+  },
+);

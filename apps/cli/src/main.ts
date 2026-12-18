@@ -29,6 +29,7 @@ const run = async (argv: ReadonlyArray<string>) => {
     allowPositionals: true,
     options: {
       output: { type: "string", short: "o" },
+      "include-archived": { type: "boolean", default: false },
       "dry-run": { type: "boolean", default: false },
       prune: { type: "boolean", default: false },
       dev: { type: "boolean", default: false },
@@ -50,6 +51,11 @@ const run = async (argv: ReadonlyArray<string>) => {
     return;
   }
 
+  if (
+    values["include-archived"] &&
+    !(group === "backup" && command === "create")
+  )
+    throw new CliError("--include-archived applies to backup create only.");
   const stateDir = serverStateDir({ home: values.home, dev: values.dev });
 
   if (
@@ -60,7 +66,15 @@ const run = async (argv: ReadonlyArray<string>) => {
     try {
       const { backup } = await import("./commands/backup.ts");
 
+      if (command === "create")
+        process.stderr.write(
+          values["include-archived"]
+            ? "Exporting chats, including archived chats.\n"
+            : "Exporting chats. Skipping archived chats by default. Use --include-archived to include them.\n",
+        );
+
       const result = await backup({
+        includeArchived: values["include-archived"],
         action: command,
         file: rest[0]!,
         stateDir,
@@ -68,6 +82,11 @@ const run = async (argv: ReadonlyArray<string>) => {
         dev: values.dev,
         dryRun: values["dry-run"],
       });
+
+      if ("archivedSkipped" in result && result.archivedSkipped)
+        process.stderr.write(
+          `Archived chats skipped: ${result.archivedSkipped}.\n`,
+        );
 
       if ("merge" in result && result.merge) {
         const { added, duplicates, conflicts, unlinked, skipped } =

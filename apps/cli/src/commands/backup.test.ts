@@ -52,8 +52,9 @@ function fixture() {
     CREATE TABLE auth_sessions(token); INSERT INTO auth_sessions VALUES ('private');
     CREATE TABLE app_settings(id); CREATE TABLE app_synced_settings(id); CREATE TABLE app_locks(id);
     CREATE TABLE app_jobs(state); CREATE TABLE projection_runs(status);
-    CREATE TABLE projection_provider_threads(driver,payload_json);
-    INSERT INTO projection_provider_threads VALUES ('codex','{"nativeThreadRef":{"nativeId":"${id}"}}');`);
+    CREATE TABLE app_session_labels(session_id,archived);
+    CREATE TABLE projection_provider_threads(thread_id,driver,payload_json);
+    INSERT INTO projection_provider_threads VALUES ('one','codex','{"nativeThreadRef":{"nativeId":"${id}"}}');`);
 
   db.close();
   const create = () => backup({ ...input, action: "create" });

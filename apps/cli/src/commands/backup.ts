@@ -21,6 +21,11 @@ import { dirname, join, resolve, sep } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import * as Schema from "effect/Schema";
 import { extract } from "tar";
+import {
+  selectOmissions,
+  removeOmitted,
+  type Omissions,
+} from "./backupChats.ts";
 import { mergeBackup } from "./mergeBackup.ts";
 import { relocate } from "./backupPaths.ts";
 import { readZip, writeZip, portablePart } from "./backupZip.ts";
@@ -50,16 +55,17 @@ function requireFresh(path: string) {
     throw new CliError(`Already exists, refusing to replace ${path}`);
 }
 
-function threadIds(db: DatabaseSync) {
+function threadIds(db: DatabaseSync, omitted?: Omissions) {
   const rows = db
     .prepare(
-      `SELECT DISTINCT json_extract(payload_json, '$.nativeThreadRef.nativeId') AS id
+      `SELECT thread_id,json_extract(payload_json, '$.nativeThreadRef.nativeId') AS id
       FROM projection_provider_threads WHERE driver = 'codex'`,
     )
     .all();
 
   return new Set(
     rows
+      .filter((row) => !omitted?.ids.has(String(row.thread_id)))
       .map((row) => row.id)
       .filter(
         (id): id is string =>
@@ -68,11 +74,12 @@ function threadIds(db: DatabaseSync) {
   );
 }
 
-function database(path: string, sanitize = false) {
-  const db = new DatabaseSync(path, { readOnly: !sanitize });
+function database(path: string, omitted?: Omissions) {
+  const db = new DatabaseSync(path, { readOnly: !omitted });
 
   try {
-    if (sanitize) {
+    if (omitted) {
+      removeOmitted(db, omitted);
       // Remove machine state in the private copy. VACUUM also drops free pages.
       db.exec(`DELETE FROM auth_sessions;
         DELETE FROM app_settings;
@@ -168,7 +175,12 @@ function validName(name: string) {
 
 // Take two inventories around SQLite's point-in-time copy. Any external
 // writer changing a selected file, the set of files or the DB invalidates the cut.
-function sources(data: string, codex: string, ids: Set<string>) {
+function sources(
+  data: string,
+  codex: string,
+  ids: Set<string>,
+  omitted: Omissions,
+) {
   const buffer = Buffer.alloc(1024 * 1024);
   const contents = createHash("sha256");
   const entries: { from: string; name: string; folder: boolean }[] = [];
@@ -220,6 +232,17 @@ function sources(data: string, codex: string, ids: Set<string>) {
     }
 
     for (const child of readdirSync(from).sort()) {
+      if (base === data) {
+        if (depth === 1 && name.startsWith("chats/") && omitted.ids.has(child))
+          continue;
+        if (
+          name === "uploads" &&
+          (omitted.ids.has(child.slice(0, 36)) ||
+            omitted.uploads.has(child.split(".")[0]!))
+        )
+          continue;
+      }
+
       const next = name + "/" + child;
 
       if (base === codex) {
@@ -245,7 +268,12 @@ function sources(data: string, codex: string, ids: Set<string>) {
   };
 }
 
-function snapshot(root: string, data: string, codex: string) {
+function snapshot(
+  root: string,
+  data: string,
+  codex: string,
+  includeArchived: boolean,
+) {
   directory(join(root, "data"));
   directory(join(root, "sessions"));
   const source = join(data, "state.sqlite");
@@ -254,6 +282,7 @@ function snapshot(root: string, data: string, codex: string) {
   const path = join(root, "data", "state.sqlite");
   const db = new DatabaseSync(source, { readOnly: true });
   let skipped = 0;
+  let omitted: Omissions;
 
   try {
     const version = () => db.prepare("PRAGMA data_version").get()?.data_version;
@@ -268,8 +297,9 @@ function snapshot(root: string, data: string, codex: string) {
       throw new CliError("Finish or stop all agents before backing up.");
     if (db.prepare("SELECT 1 FROM app_jobs WHERE state = 'running'").get())
       throw new CliError("Finish background jobs before backing up.");
-    const linked = threadIds(db);
-    const before = sources(data, codex, linked);
+    omitted = selectOmissions(db, includeArchived);
+    const linked = threadIds(db, omitted);
+    const before = sources(data, codex, linked, omitted);
     skipped = before.skipped;
     db.prepare("VACUUM INTO ?").run(path);
 
@@ -298,7 +328,7 @@ function snapshot(root: string, data: string, codex: string) {
       hashFile(to, staged, buffer);
     }
 
-    const after = sources(data, codex, linked);
+    const after = sources(data, codex, linked, omitted);
     const current = stat(source);
     if (
       before.contents !== staged.digest("hex") ||
@@ -314,12 +344,14 @@ function snapshot(root: string, data: string, codex: string) {
     db.close();
   }
 
-  const ids = database(path, true);
+  const ids = database(path, omitted);
   const result = inventory(root, ids);
   writeFileSync(
     join(root, "manifest.json"),
     JSON.stringify({
       version: 2,
+      includeArchived,
+      archivedSkipped: omitted.archived,
       home: homedir(),
       windows: process.platform === "win32",
       data,
@@ -329,7 +361,7 @@ function snapshot(root: string, data: string, codex: string) {
     }),
   );
 
-  return { ...result, skipped };
+  return { ...result, skipped, archivedSkipped: omitted.archived };
 }
 
 async function unpack(root: string, file: string, data: string, codex: string) {
@@ -407,6 +439,7 @@ type BackupInput = {
   stateDir: string;
   dryRun: boolean;
   codexHome?: string;
+  includeArchived?: boolean;
 };
 
 export function backup(input: BackupInput) {
@@ -472,7 +505,13 @@ async function runOffline(input: BackupInput) {
 
   try {
     if (creating) {
-      const report = snapshot(root, data, codex);
+      const report = snapshot(
+        root,
+        data,
+        codex,
+        input.includeArchived ?? false,
+      );
+
       const output = mkdtempSync(join(parent, ".simplkode-output-"));
 
       try {

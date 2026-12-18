@@ -10,37 +10,7 @@ import * as Effect from "effect/Effect";
 import { CliError } from "../CliError.ts";
 import { planFiles } from "./mergeFiles.ts";
 
-// Projections are authoritative. Older events may already have been pruned.
-// Count tables are maintained by the destination's insert triggers.
-const tables = [
-  "projection_threads",
-  "projection_runs",
-  "projection_run_attempts",
-  "projection_nodes",
-  "projection_provider_sessions",
-  "projection_provider_threads",
-  "projection_provider_turns",
-  "projection_runtime_requests",
-  "projection_messages",
-  "projection_plans",
-  "projection_turn_items",
-  "projection_checkpoint_scopes",
-  "projection_checkpoints",
-  "projection_context_handoffs",
-  "projection_context_transfers",
-  "projection_subagents",
-  "turn_item_positions",
-  "projection_provider_session_bindings",
-  "app_session_labels",
-  "app_session_imports",
-];
-
-function owner(table: string) {
-  if (table.startsWith("app_")) return "session_id";
-  return table === "projection_context_transfers"
-    ? "target_thread_id"
-    : "thread_id";
-}
+import { chatTables, chatOwnerColumn } from "./backupChats.ts";
 
 function assertCompatible(db: DatabaseSync) {
   for (const schema of ["main", "incoming"]) {
@@ -76,8 +46,8 @@ function assertCompatible(db: DatabaseSync) {
 // Compare both directions by primary key. A newer local message, label or
 // deletion is a conflict even if the session UUID and title still match.
 function compare(db: DatabaseSync, conflicts: Set<string>) {
-  for (const table of tables) {
-    const key = owner(table);
+  for (const table of chatTables) {
+    const key = chatOwnerColumn(table);
     const columns = db.prepare(`PRAGMA main.table_info(${table})`).all();
 
     const same = columns
@@ -196,9 +166,9 @@ function skipDependentChats(
 }
 
 function insertChats(db: DatabaseSync) {
-  for (const table of tables) {
+  for (const table of chatTables) {
     db.exec(`INSERT INTO main.${table} SELECT * FROM incoming.${table}
-      WHERE ${owner(table)} IN (SELECT id FROM additions)`);
+      WHERE ${chatOwnerColumn(table)} IN (SELECT id FROM additions)`);
   }
 
   // Local sequences are per database. Keep stream versions and UUIDs,

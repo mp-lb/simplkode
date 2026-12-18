@@ -70,8 +70,8 @@ Finish or stop agent runs and background jobs, then quit Simplkode and Codex. Wi
 # Write a timestamped ZIP to an existing directory
 sk backup create ~/Backups
 
-# Or specify a new file
-sk backup create chats.zip
+# Include archived chats and specify a new file
+sk backup create chats.zip --include-archived
 
 # Existing installation, with both apps closed
 sk backup merge chats.zip --dry-run
@@ -81,6 +81,8 @@ sk backup merge chats.zip
 sk backup restore chats.zip --dry-run
 sk backup restore chats.zip
 ```
+
+By default, export skips chats in Simplkode’s archive, their subagents and reply drafts. The CLI announces this before export and reports how many archived chats it skipped. Use `--include-archived` to keep those chats and their archive status. This flag applies to Simplkode’s archive only. Codex’s own archived rollout directory remains excluded. Restore and merge use the selection already in the ZIP.
 
 Only restore trusted backups. The ZIP is **unencrypted**. Chats, tool output, attachments and scratch files can contain secrets. The checksums detect accidental changes but cannot establish who created an archive.
 

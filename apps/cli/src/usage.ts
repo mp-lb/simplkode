@@ -8,7 +8,7 @@ Commands:
   status                                     Show the account, this computer and the fleet
   login                                      Sign in to MAP Lab, which joins this computer to your fleet
   logout                                     Sign out, which leaves the fleet
-  backup create <directory-or-file>          Offline ZIP snapshot (unencrypted, Codex transcripts only)
+  backup create <path> [--include-archived]  Unencrypted ZIP snapshot, skipping archived chats by default
   backup merge <file> [--dry-run]            Add missing chats and report conflicts (local chats win)
   backup restore <file> [--dry-run]          Restore a trusted backup to fresh folders
   repos export [--output <file>]             Write every repo as JSON (stdout by default)
