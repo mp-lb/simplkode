@@ -21,6 +21,7 @@ import { dirname, join, resolve, sep } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import * as Schema from "effect/Schema";
 import { extract } from "tar";
+import { mergeBackup } from "./mergeBackup.ts";
 import { relocate } from "./backupPaths.ts";
 import { readZip, writeZip, portablePart } from "./backupZip.ts";
 import { CliError } from "../CliError.ts";
@@ -399,7 +400,7 @@ async function unpack(root: string, file: string, data: string, codex: string) {
 }
 
 type BackupInput = {
-  action: "create" | "restore";
+  action: "create" | "restore" | "merge";
   file: string;
   home?: string | undefined;
   dev: boolean;
@@ -455,11 +456,12 @@ async function runOffline(input: BackupInput) {
 
   const creating = input.action === "create";
   if (creating) {
-    if (input.dryRun) throw new CliError("--dry-run applies to restore only.");
+    if (input.dryRun)
+      throw new CliError("--dry-run applies to restore or merge.");
     requireFresh(file);
     if (file.startsWith(data + sep) || file.startsWith(sessions + sep))
       throw new CliError("Save the backup outside the source folders.");
-  } else requireFresh(data);
+  } else if (input.action === "restore") requireFresh(data);
   const parent = dirname(creating ? file : data);
   if (!creating) directory(parent);
 
@@ -485,6 +487,12 @@ async function runOffline(input: BackupInput) {
     }
 
     const report = await unpack(root, file, data, codex);
+
+    if (input.action === "merge") {
+      const merge = await mergeBackup(root, data, codex, input.dryRun);
+      return { ...report, file, merge };
+    }
+
     if (report.included) requireFresh(sessions);
     if (report.included && stat(codex) && !lstatSync(codex).isDirectory())
       throw new CliError("Expected a regular Codex home directory.");

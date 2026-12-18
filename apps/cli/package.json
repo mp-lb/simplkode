@@ -34,6 +34,7 @@
     "@mp-lb/simplkode-contracts": "workspace:*",
     "@mp-lb/simplkode-server": "workspace:*",
     "@mp-lb/simplkode-sessions": "workspace:*",
+    "@mp-lb/simplkode-shared": "workspace:*",
     "@types/node": "24.12.4",
     "@types/yauzl": "3.4.0",
     "@types/yazl": "3.3.1",

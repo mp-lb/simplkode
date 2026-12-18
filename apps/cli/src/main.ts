@@ -54,7 +54,7 @@ const run = async (argv: ReadonlyArray<string>) => {
 
   if (
     group === "backup" &&
-    (command === "create" || command === "restore") &&
+    (command === "create" || command === "restore" || command === "merge") &&
     rest.length === 1
   ) {
     try {
@@ -68,6 +68,28 @@ const run = async (argv: ReadonlyArray<string>) => {
         dev: values.dev,
         dryRun: values["dry-run"],
       });
+
+      if ("merge" in result && result.merge) {
+        const { added, duplicates, conflicts, unlinked, skipped } =
+          result.merge;
+
+        const count = (n: number, noun: string) =>
+          n + " " + noun + (n === 1 ? "" : "s");
+
+        process.stdout.write(
+          `${values["dry-run"] ? "Would add" : "Added"} ${count(added, "chat")}. ${count(duplicates, "duplicate")}. ${count(conflicts.length, "conflict")} kept local. ${count(unlinked, "unmatched repo link")}.\n`,
+        );
+
+        for (const id of skipped)
+          process.stdout.write(`Skipped chat linked to a conflict: ${id}\n`);
+        if (result.missing || result.skipped)
+          process.stdout.write(
+            `Backup has ${result.missing} unavailable Codex transcripts and ${result.skipped} skipped filesystem entries.\n`,
+          );
+        for (const id of conflicts)
+          process.stdout.write(`Kept local chat ${id}\n`);
+        return;
+      }
 
       process.stdout.write(
         `Backup ${result.file} ${command === "create" ? "created (unencrypted)" : values["dry-run"] ? "validated" : "restored"}. Codex transcripts: ${result.included} included, ${result.missing} unavailable. Skipped filesystem entries: ${result.skipped}. Other providers include Simplkode history only.\n`,

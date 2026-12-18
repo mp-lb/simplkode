@@ -9,7 +9,8 @@ Commands:
   login                                      Sign in to MAP Lab, which joins this computer to your fleet
   logout                                     Sign out, which leaves the fleet
   backup create <directory-or-file>          Offline ZIP snapshot (unencrypted, Codex transcripts only)
-  backup restore <file> [--dry-run]          Restore a trusted backup to fresh folders at the same paths
+  backup merge <file> [--dry-run]            Add missing chats and report conflicts (local chats win)
+  backup restore <file> [--dry-run]          Restore a trusted backup to fresh folders
   repos export [--output <file>]             Write every repo as JSON (stdout by default)
   repos import <file> [--dry-run] [--prune]  Merge repos from an export by slug ("-" reads stdin)
   version                                    Show the CLI's version

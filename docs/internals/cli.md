@@ -73,12 +73,25 @@ sk backup create ~/Backups
 # Or specify a new file
 sk backup create chats.zip
 
+# Existing installation, with both apps closed
+sk backup merge chats.zip --dry-run
+sk backup merge chats.zip
+
 # Fresh destination, before starting either app
 sk backup restore chats.zip --dry-run
 sk backup restore chats.zip
 ```
 
 Only restore trusted backups. The ZIP is **unencrypted**. Chats, tool output, attachments and scratch files can contain secrets. The checksums detect accidental changes but cannot establish who created an archive.
+
+### Merging into an existing installation
+
+Run `sk backup merge <file> --dry-run` to preview counts and conflicting session IDs. Run it again without `--dry-run` to add the missing chats. Keep the ZIP until you have checked the results. Use `restore` instead for a new installation.
+
+- Merge matches chats by session ID. It skips duplicates and keeps the local copy when chat records, labels or backed-up files differ. A local deletion also wins. It reports skipped additions connected to a conflict through subagents, shared provider sessions or context transfers. It never combines messages from divergent versions of one chat.
+- New chats bring their history, labels, chat files, session-owned attachments and available Codex transcripts. Existing repo links reconnect by ID or matching slug and remote. Unmatched links are counted and worktree ownership stays local. The destination keeps its settings, repo list, credentials, drafts, pending uploads, jobs and locks.
+- A conflicting native ID, file or internal record ID on a new chat stops the merge. Resolve the conflict before retrying. The destination database must be current. The CLI applies pending migrations to the extracted copy only.
+- The CLI tries the database inserts in a transaction and rolls them back during preview. Actual imports create files without replacing existing ones, then commit. File installation errors roll back new files and database rows. After a hard crash, some new files may remain. Retrying reuses identical files. The data and Codex folders must support hard links on the staging filesystem when adding files.
 
 ### Consistency
 
