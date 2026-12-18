@@ -35,16 +35,21 @@ export function summarizeSettings(
 ) {
   const details: string[] = []
   let reasoning, speed
+
   for (const setting of settings ?? []) {
     const override = choice?.settings?.[setting.id]
+
     const item = setting.choices.find(
       (c) => c.value === (override ?? setting.inherited)
     )
+
     if (!item) continue
     details.push(
       `${setting.label}: ${item.label}${override === undefined ? " (inherited)" : ""}`
     )
+
     if (setting.summary === "reasoning") reasoning = item.label
+
     if (
       setting.summary === "speed" &&
       !["default", "standard", false].includes(item.value)
@@ -55,5 +60,6 @@ export function summarizeSettings(
       )
     }
   }
+
   return { reasoning, speed, details }
 }

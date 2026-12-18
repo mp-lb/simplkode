@@ -12,6 +12,7 @@ import { resolveDraftModel } from "./resolveDraftModel"
 
 const provider = ProviderId.make("codex")
 const choice = { provider, model: "astra" }
+
 const option: ModelOption = {
   key: "codex:astra",
   choice,
@@ -42,6 +43,7 @@ const option: ModelOption = {
     },
   ],
 }
+
 describe("Model picker", () => {
   it("applies reasoning and speed together on close", async () => {
     const change = vi.fn()
@@ -53,11 +55,13 @@ describe("Model picker", () => {
         onChange={change}
       />
     )
+
     fireEvent.click(
       screen.getByRole("button", {
         name: /Model: Astra.*Medium.*Fast.*Increased usage/,
       })
     )
+
     fireEvent.click(await screen.findByRole("combobox", { name: "Reasoning" }))
     fireEvent.pointerDown(await screen.findByRole("option", { name: "High" }))
     fireEvent.click(await screen.findByRole("option", { name: "High" }))
@@ -65,6 +69,7 @@ describe("Model picker", () => {
     fireEvent.pointerDown(
       await screen.findByRole("option", { name: "Standard" })
     )
+
     fireEvent.click(await screen.findByRole("option", { name: "Standard" }))
     expect(change).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole("button", { name: "Done" }))
@@ -73,6 +78,7 @@ describe("Model picker", () => {
       settings: { reasoningEffort: "high", serviceTier: "default" },
     })
   })
+
   it("preserves explicit defaults and distinguishes inheritance from an equal current value", () => {
     const saved = withSetting(choice, "serviceTier", "priority")
     expect(resolveDraftModel([option], saved)).toEqual(saved)
@@ -84,6 +90,7 @@ describe("Model picker", () => {
         option.settings
       ).speed
     ).toBeUndefined()
+
     expect(
       sameConfiguration(
         { ...choice, settings: { a: false, b: "x" } },

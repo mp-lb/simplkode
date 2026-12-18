@@ -1,6 +1,7 @@
 import * as Schema from "effect/Schema";
 
 const SettingValue = Schema.Union([Schema.NonEmptyString, Schema.Boolean]);
+
 const ModelSetting = Schema.Struct({
   id: Schema.NonEmptyString,
   label: Schema.String,

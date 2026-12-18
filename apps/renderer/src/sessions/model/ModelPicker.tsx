@@ -41,6 +41,7 @@ export function ModelPicker({
   const choice = pending ?? value
   const selectedKey = choice ? modelChoiceKey(choice) : null
   const customized = !sameConfiguration(choice, defaultModel)
+
   const close = () => {
     if (pending && !sameConfiguration(pending, value)) onChange(pending)
     setActiveKey(null)
@@ -48,12 +49,14 @@ export function ModelPicker({
     setPending(null)
     setOpen(false)
   }
+
   const selected = options.find((option) => option.key === selectedKey)
 
   const { reasoning, speed, details } = summarizeSettings(
     choice,
     selected?.settings
   )
+
   const stale = Object.entries(choice?.settings ?? {}).some(
     ([id, value]) =>
       !selected?.settings?.some(
@@ -62,10 +65,12 @@ export function ModelPicker({
           setting.choices.some((item) => item.value === value)
       )
   )
+
   const title = [
     selected?.title ?? choice?.model ?? "No model",
     ...details,
   ].join(" · ")
+
   const visible = useMemo(
     () => filterModelOptions(options, query),
     [options, query]
@@ -83,8 +88,10 @@ export function ModelPicker({
       const previous = [value, defaultModel].find(
         (model) => model && modelChoiceKey(model) === option.key
       )
+
       setPending(previous ?? option.choice)
     }
+
     setQuery("")
     setActiveKey(null)
   }

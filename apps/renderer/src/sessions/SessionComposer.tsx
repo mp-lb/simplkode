@@ -65,6 +65,7 @@ export function SessionComposer({
 
   // A session keeps its provider; only that provider's models are offered.
   const allOptions = toModelOptions(providers ?? [])
+
   const options = allOptions.filter(
     (option) => option.providerId === session.model.provider
   )
@@ -76,6 +77,7 @@ export function SessionComposer({
     providerKind(providers, session.model.provider) === "quick_chat"
 
   const saved = useAtomValue(quickChat ? lastQuickChatModelAtom : lastModelAtom)
+
   const defaultModel = resolveDraftModel(
     allOptions.filter(
       (option) =>
@@ -84,6 +86,7 @@ export function SessionComposer({
     ),
     saved
   )
+
   const drafts = useDrafts()
   const { schedule, cancel } = useSaveDraft()
   const draftId = draftIds.reply(session.id)

@@ -25,9 +25,11 @@ export function ModelSettings({
         const inherited = setting.choices.find(
           (c) => c.value === setting.inherited
         )
+
         const index = setting.choices.findIndex(
           (c) => c.value === choice.settings?.[setting.id]
         )
+
         const items = [
           {
             value: "-1",
@@ -38,6 +40,7 @@ export function ModelSettings({
             label: c.label,
           })),
         ]
+
         const active = index === -1 ? inherited : setting.choices[index]
         return (
           <div key={setting.id} className="flex flex-col gap-1">

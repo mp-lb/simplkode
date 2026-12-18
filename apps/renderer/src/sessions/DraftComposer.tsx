@@ -230,11 +230,13 @@ export function DraftComposer({
   const kindDefault = quickChat ? lastQuickChatModel : lastModel
   // The organizer picks a model by name only. Keep its saved settings when
   // it picks the default, while respecting an explicit switch to Inherit.
+
   const organizedDefault =
     setup.model &&
     kindDefault &&
     !isUserSet(setup, "model") &&
     modelChoiceKey(setup.model) === modelChoiceKey(kindDefault)
+
   const model = resolveDraftModel(
     kindOptions,
     organizedDefault ? kindDefault : (setup.model ?? kindDefault)
