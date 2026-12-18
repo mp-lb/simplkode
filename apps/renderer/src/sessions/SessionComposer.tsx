@@ -1,4 +1,8 @@
 import type { AttachmentId, Delivery, Session } from "@mp-lb/simplkode-sessions"
+import { useAtomValue } from "jotai"
+import { lastModelAtom } from "./model/lastModelAtom"
+import { lastQuickChatModelAtom } from "./model/lastQuickChatModelAtom"
+import { resolveDraftModel } from "./model/resolveDraftModel"
 import type { Ref } from "react"
 import { useMemo } from "react"
 import { StopAgentShortcut } from "../chat/composer/StopAgentShortcut"
@@ -60,7 +64,8 @@ export function SessionComposer({
   )
 
   // A session keeps its provider; only that provider's models are offered.
-  const options = toModelOptions(providers ?? []).filter(
+  const allOptions = toModelOptions(providers ?? [])
+  const options = allOptions.filter(
     (option) => option.providerId === session.model.provider
   )
 
@@ -70,6 +75,15 @@ export function SessionComposer({
   const quickChat =
     providerKind(providers, session.model.provider) === "quick_chat"
 
+  const saved = useAtomValue(quickChat ? lastQuickChatModelAtom : lastModelAtom)
+  const defaultModel = resolveDraftModel(
+    allOptions.filter(
+      (option) =>
+        providerKind(providers, option.providerId) ===
+        (quickChat ? "quick_chat" : "agent")
+    ),
+    saved
+  )
   const drafts = useDrafts()
   const { schedule, cancel } = useSaveDraft()
   const draftId = draftIds.reply(session.id)
@@ -162,6 +176,7 @@ export function SessionComposer({
             <ModelPicker
               options={options}
               value={session.model}
+              defaultModel={defaultModel}
               disabled={!connection}
               onChange={(model) => {
                 if (connection)

@@ -15,6 +15,7 @@ export function toModelOptions(
         return {
           key: modelChoiceKey(choice),
           choice,
+          settings: model.settings,
           providerId: provider.id,
           title: model.name,
           description: `${provider.name} · ${model.id}`,

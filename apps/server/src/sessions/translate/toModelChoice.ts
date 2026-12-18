@@ -6,4 +6,11 @@ import { toProviderId } from "./providerIds.ts";
 export const toModelChoice = (selection: ModelSelection): ModelChoice => ({
   provider: toProviderId(selection.instanceId),
   model: selection.model,
+  ...(selection.options?.length
+    ? {
+        settings: Object.fromEntries(
+          selection.options.map(({ id, value }) => [id, value]),
+        ),
+      }
+    : {}),
 });

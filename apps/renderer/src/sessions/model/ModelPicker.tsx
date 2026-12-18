@@ -1,5 +1,5 @@
 import type { ModelChoice } from "@mp-lb/simplkode-sessions"
-import { Blocks } from "lucide-react"
+import { Blocks, Zap } from "lucide-react"
 import { useSetAtom } from "jotai"
 import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -15,36 +15,57 @@ import { ModelPickerSearch } from "./ModelPickerSearch"
 import { ProviderIcon } from "./ProviderIcon"
 import { filterModelOptions } from "./filterModelOptions"
 import { modelChoiceKey } from "./modelChoiceKey"
+import { ModelSettings } from "./ModelSettings"
+import { sameConfiguration, summarizeSettings } from "./modelConfiguration"
+import { cn } from "@/lib/utils"
 
-/**
- * The composer's model picker (Forum's design): usually an icon button
- * showing the provider's logo, opening a searchable list of models, with
- * a way into the integration center to set up more agents. While
- * `customized` (the model differs from the stored default, picked either
- * by the user or the organizer), it expands to show the model's name,
- * tinted so the change is noticed rather than missed.
- */
+/** Edit a model and its settings together, then apply once on dismissal. */
 export function ModelPicker({
   options,
   value,
   disabled = false,
-  customized = false,
+  defaultModel,
   onChange,
 }: {
   options: ReadonlyArray<ModelOption>
   value: ModelChoice | null
   disabled?: boolean
-  /** Whether the model differs from the stored default. */
-  customized?: boolean
+  defaultModel: ModelChoice | null
   onChange: (choice: ModelChoice) => void
 }) {
   const setOpenDialog = useSetAtom(openDialogAtom)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
   const [activeKey, setActiveKey] = useState<string | null>(null)
-  const selectedKey = value ? modelChoiceKey(value) : null
+  const [pending, setPending] = useState<ModelChoice | null>(null)
+  const choice = pending ?? value
+  const selectedKey = choice ? modelChoiceKey(choice) : null
+  const customized = !sameConfiguration(choice, defaultModel)
+  const close = () => {
+    if (pending && !sameConfiguration(pending, value)) onChange(pending)
+    setActiveKey(null)
+    setQuery("")
+    setPending(null)
+    setOpen(false)
+  }
   const selected = options.find((option) => option.key === selectedKey)
 
+  const { reasoning, speed, details } = summarizeSettings(
+    choice,
+    selected?.settings
+  )
+  const stale = Object.entries(choice?.settings ?? {}).some(
+    ([id, value]) =>
+      !selected?.settings?.some(
+        (setting) =>
+          setting.id === id &&
+          setting.choices.some((item) => item.value === value)
+      )
+  )
+  const title = [
+    selected?.title ?? choice?.model ?? "No model",
+    ...details,
+  ].join(" · ")
   const visible = useMemo(
     () => filterModelOptions(options, query),
     [options, query]
@@ -58,8 +79,14 @@ export function ModelPicker({
   const pick = (option: ModelOption | undefined) => {
     if (!option) return
 
-    onChange(option.choice)
-    setOpen(false)
+    if (option.key !== selectedKey) {
+      const previous = [value, defaultModel].find(
+        (model) => model && modelChoiceKey(model) === option.key
+      )
+      setPending(previous ?? option.choice)
+    }
+    setQuery("")
+    setActiveKey(null)
   }
 
   const move = (offset: number) => {
@@ -76,9 +103,8 @@ export function ModelPicker({
     <Popover
       open={open}
       onOpenChange={(next) => {
-        setOpen(next)
-        setQuery("")
-        setActiveKey(null)
+        if (next) setOpen(true)
+        else close()
       }}
     >
       <PopoverTrigger
@@ -86,19 +112,15 @@ export function ModelPicker({
           <Button
             type="button"
             variant="ghost"
-            size={customized ? "default" : "icon"}
+            size="sm"
             disabled={disabled}
-            className={
-              customized
-                ? "border border-amber-500/50 bg-amber-500/5 text-amber-600 hover:bg-amber-500/10 dark:text-amber-500"
-                : undefined
-            }
-            aria-label={`Model: ${selected?.title ?? value?.model ?? "none"}`}
-            title={
-              selected
-                ? `${selected.title} (${selected.description})`
-                : undefined
-            }
+            className={cn(
+              "min-w-0 shrink gap-1.5 px-2",
+              customized &&
+                "border border-amber-500/50 bg-amber-500/5 text-amber-600 hover:bg-amber-500/10 dark:text-amber-500"
+            )}
+            aria-label={`Model: ${title}`}
+            title={title}
           />
         }
       >
@@ -106,17 +128,21 @@ export function ModelPicker({
           providerId={selected?.providerId ?? value?.provider ?? null}
           className="size-4"
         />
-        {customized ? (selected?.title ?? value?.model ?? null) : null}
+        <span className="max-w-36 truncate">
+          {selected?.title ?? choice?.model}
+        </span>
+        {reasoning && <span className="shrink-0">· {reasoning}</span>}
+        {speed && <Zap aria-label={speed} className="size-3.5 fill-current" />}
       </PopoverTrigger>
       <PopoverContent
         side="top"
         align="end"
-        className="flex max-h-96 w-max max-w-[calc(100vw-2rem)] min-w-64 flex-col gap-0 overflow-hidden p-0"
+        className="flex max-h-[min(30rem,var(--available-height))] w-80 max-w-[calc(100vw-2rem)] flex-col gap-0 overflow-y-auto p-0"
       >
         <div
           role="listbox"
           aria-label="Models"
-          className="min-h-0 overflow-y-auto p-0.5"
+          className="min-h-16 overflow-y-auto p-0.5"
         >
           {visible.map((option) => (
             <ModelPickerItem
@@ -136,19 +162,44 @@ export function ModelPicker({
             </p>
           ) : null}
         </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="justify-start rounded-md border-t text-muted-foreground"
-          onClick={() => {
-            setOpen(false)
-            setOpenDialog("integrations")
-          }}
-        >
-          <Blocks />
-          Set up agents
-        </Button>
+        {stale && selected && (
+          <div className="flex items-center justify-between gap-2 border-t p-2">
+            Some settings are unavailable.
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setPending(selected.choice)}
+            >
+              Reset settings
+            </Button>
+          </div>
+        )}
+        {choice && selected?.settings?.length ? (
+          <ModelSettings
+            choice={choice}
+            settings={selected.settings}
+            onChange={setPending}
+          />
+        ) : null}
+        <div className="flex items-center justify-between border-t p-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="justify-start rounded-md text-muted-foreground"
+            onClick={() => {
+              close()
+              setOpenDialog("integrations")
+            }}
+          >
+            <Blocks />
+            Set up agents
+          </Button>
+          <Button type="button" size="sm" onClick={close}>
+            Done
+          </Button>
+        </div>
         <ModelPickerSearch
           query={query}
           onQueryChange={setQuery}

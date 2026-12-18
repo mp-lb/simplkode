@@ -43,6 +43,10 @@ export const launchSession = (
   Effect.gen(function* () {
     yield* refusePlanCommand(input.prompt);
     yield* refuseRelativeFolders(input.folders);
+    const modelSelection = yield* toModelSelection(
+      deps.engine.providers,
+      input.model,
+    );
     const attachments = yield* resolveAttachments(
       deps,
       input.prompt.attachments,
@@ -72,7 +76,7 @@ export const launchSession = (
         // No model titles it: clients name sessions themselves (the desktop
         // app's organizer picks a title before the session starts).
         generateTitle: false,
-        modelSelection: toModelSelection(input.model),
+        modelSelection,
         runtimeMode: accessToRuntimeMode(input.access ?? "full"),
         interactionMode: "default",
         folder,

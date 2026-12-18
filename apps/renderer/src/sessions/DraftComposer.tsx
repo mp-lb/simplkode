@@ -46,6 +46,7 @@ import { ModelPicker } from "./model/ModelPicker"
 import { lastQuickChatModelAtom } from "./model/lastQuickChatModelAtom"
 import { lastModelAtom } from "./model/lastModelAtom"
 import { modelChoiceKey } from "./model/modelChoiceKey"
+import { sameConfiguration } from "./model/modelConfiguration"
 import { resolveDraftModel } from "./model/resolveDraftModel"
 import { toModelOptions } from "./model/toModelOptions"
 import { SetupJobCard } from "./kickoff/SetupJobCard"
@@ -227,7 +228,17 @@ export function DraftComposer({
 
   const kindOptions = ofKind(quickChat ? "quick_chat" : "agent")
   const kindDefault = quickChat ? lastQuickChatModel : lastModel
-  const model = resolveDraftModel(kindOptions, setup.model ?? kindDefault)
+  // The organizer picks a model by name only. Keep its saved settings when
+  // it picks the default, while respecting an explicit switch to Inherit.
+  const organizedDefault =
+    setup.model &&
+    kindDefault &&
+    !isUserSet(setup, "model") &&
+    modelChoiceKey(setup.model) === modelChoiceKey(kindDefault)
+  const model = resolveDraftModel(
+    kindOptions,
+    organizedDefault ? kindDefault : (setup.model ?? kindDefault)
+  )
 
   // Unless the user names it, a quick chat is labelled by its message.
   const labelOf = (setup: DraftSetup, text: string) =>
@@ -279,9 +290,7 @@ export function DraftComposer({
   // noticeable and reversible with one click.
   const defaultModel = resolveDraftModel(kindOptions, kindDefault)
 
-  const modelCustomized =
-    (model ? modelChoiceKey(model) : null) !==
-    (defaultModel ? modelChoiceKey(defaultModel) : null)
+  const modelCustomized = !sameConfiguration(model, defaultModel)
 
   // Quick chats have one access level.
   const accessCustomized = !quickChat && access !== lastAccess
@@ -450,7 +459,7 @@ export function DraftComposer({
                 <ModelPicker
                   options={kindOptions}
                   value={model}
-                  customized={modelCustomized}
+                  defaultModel={defaultModel}
                   onChange={(choice: ModelChoice) =>
                     change((current) =>
                       setByUser(current, "model", { model: choice })

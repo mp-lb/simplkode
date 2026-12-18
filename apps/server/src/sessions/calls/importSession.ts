@@ -45,6 +45,10 @@ export const importSession = (
         message: "Only Claude conversations can be imported.",
       });
     }
+    const modelSelection = yield* toModelSelection(
+      deps.engine.providers,
+      input.model,
+    );
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const source = yield* fs.readFileString(input.transcript).pipe(
@@ -96,7 +100,7 @@ export const importSession = (
           (firstLine(messages.find((m) => m.role === "user")?.text ?? "", 80) ||
             "Imported session"),
         titleRenamed: true,
-        modelSelection: toModelSelection(input.model),
+        modelSelection,
         runtimeMode: accessToRuntimeMode(input.access ?? "full"),
         interactionMode: "default",
         folder: work,

@@ -10,7 +10,7 @@ export function resolveDraftModel(
   const lastKey = last ? modelChoiceKey(last) : null
 
   return (
-    options.find((option) => option.key === lastKey)?.choice ??
+    (options.some((option) => option.key === lastKey) ? last : null) ??
     options.find((option) => option.isDefault)?.choice ??
     options[0]?.choice ??
     null

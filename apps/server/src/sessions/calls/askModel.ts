@@ -12,16 +12,20 @@ export const askModel = (
     readonly model?: ModelChoice | undefined;
   },
 ) =>
-  deps.engine
-    .generateJson({
-      prompt: input.prompt,
-      jsonSchema: input.schema,
-      modelSelection:
-        input.model === undefined ? undefined : toModelSelection(input.model),
-    })
-    .pipe(
-      Effect.mapError(
-        (error) =>
-          new SessionError({ reason: "unavailable", message: error.message }),
-      ),
-    );
+  Effect.gen(function* () {
+    return yield* deps.engine
+      .generateJson({
+        prompt: input.prompt,
+        jsonSchema: input.schema,
+        modelSelection:
+          input.model === undefined
+            ? undefined
+            : yield* toModelSelection(deps.engine.providers, input.model),
+      })
+      .pipe(
+        Effect.mapError(
+          (error) =>
+            new SessionError({ reason: "unavailable", message: error.message }),
+        ),
+      );
+  });

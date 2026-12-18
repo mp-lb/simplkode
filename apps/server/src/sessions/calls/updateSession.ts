@@ -35,7 +35,10 @@ export const updateSession = (
         type: "thread.model-selection.set",
         commandId: commandIdFor(input.commandId, "model"),
         threadId,
-        modelSelection: toModelSelection(input.model),
+        modelSelection: yield* toModelSelection(
+          deps.engine.providers,
+          input.model,
+        ),
       });
     if (input.access !== undefined)
       yield* dispatch(deps, {

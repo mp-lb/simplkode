@@ -5,5 +5,12 @@ import { ProviderId } from "./ProviderId.ts";
 export const ModelChoice = Schema.Struct({
   provider: ProviderId,
   model: Schema.NonEmptyString,
+  /** Only explicit overrides. Missing keys follow the provider. */
+  settings: Schema.optional(
+    Schema.Record(
+      Schema.String,
+      Schema.Union([Schema.NonEmptyString, Schema.Boolean]),
+    ),
+  ),
 });
 export type ModelChoice = typeof ModelChoice.Type;
