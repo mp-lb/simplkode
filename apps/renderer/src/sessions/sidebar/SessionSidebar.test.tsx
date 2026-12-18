@@ -1,6 +1,14 @@
 import type { SessionLabels } from "@mp-lb/simplkode-app"
 import type { Session, SessionId } from "@mp-lb/simplkode-sessions"
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react"
 import * as Effect from "effect/Effect"
 import * as Stream from "effect/Stream"
 import { createStore, Provider } from "jotai"
@@ -221,7 +229,21 @@ describe("SessionSidebar needs attention hold", () => {
       shiftKey: true,
     })
 
-    expect(await screen.findByRole("dialog", { name: "Snooze" })).toBeVisible()
+    const dialog = await screen.findByRole("dialog", { name: "Snooze" })
+    expect(dialog).toBeVisible()
+
+    const options = within(dialog).getByRole("toolbar", {
+      name: "Snooze options",
+    })
+
+    const [first, second] = within(options).getAllByRole("button")
+    if (!first || !second) throw new Error("Expected two snooze options")
+    await waitFor(() => expect(first).toHaveFocus())
+    fireEvent.keyDown(first, { key: "ArrowDown" })
+    await waitFor(() => expect(second).toHaveFocus())
+    expect(first.tabIndex).toBe(-1)
+    fireEvent.keyDown(second, { key: "ArrowUp" })
+    await waitFor(() => expect(first).toHaveFocus())
     expect(screen.getByRole("textbox", { name: "Note" })).toBeVisible()
   })
 

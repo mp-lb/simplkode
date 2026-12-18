@@ -1,3 +1,4 @@
+import { Toolbar } from "@base-ui/react/toolbar"
 import { NOTES_MAX_LENGTH, type SessionLabels } from "@mp-lb/simplkode-app"
 import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { useAtom, useAtomValue } from "jotai"
@@ -82,10 +83,14 @@ function SnoozeForm({
           chat once it wakes.
         </DialogDescription>
       </DialogHeader>
-      <div className="-mx-2 flex max-h-64 min-h-8 flex-col overflow-y-auto px-2">
+      <Toolbar.Root
+        aria-label="Snooze options"
+        orientation="vertical"
+        className="-mx-2 flex max-h-64 min-h-8 flex-col overflow-y-auto px-2"
+      >
         {snoozed ? (
-          <Button
-            variant="ghost"
+          <Toolbar.Button
+            render={<Button variant="ghost" />}
             className="shrink-0 justify-start font-normal focus:bg-muted"
             onClick={() => {
               wakeSession(id)
@@ -94,12 +99,12 @@ function SnoozeForm({
           >
             <Sun />
             Wake now
-          </Button>
+          </Toolbar.Button>
         ) : null}
         {moreSnoozeChoices(now).map((choice) => (
-          <Button
+          <Toolbar.Button
             key={choice.label}
-            variant="ghost"
+            render={<Button variant="ghost" />}
             className="shrink-0 justify-between gap-4 font-normal focus:bg-muted"
             onClick={() => snooze(choice.until)}
           >
@@ -107,9 +112,9 @@ function SnoozeForm({
             <span className="shrink-0 text-muted-foreground">
               {formatWake(choice.until.toISOString(), now)}
             </span>
-          </Button>
+          </Toolbar.Button>
         ))}
-      </div>
+      </Toolbar.Root>
       <Textarea
         aria-label="Note"
         value={note}
