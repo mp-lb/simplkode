@@ -2,9 +2,10 @@
 import * as NodeOS from "node:os";
 
 /**
- * Memory in use and in all, in bytes, or null when it can't be read. In
- * use is what isn't available (on Linux, Node counts reclaimable cache as
- * available).
+ * System memory for both the toolbar and the session launch queue.
+ * On macOS freemem() excludes inactive and purgeable pages, so even an
+ * idle Mac can look full. On Linux freemem() already includes reclaimable
+ * cache and, unlike process.availableMemory(), ignores process limits.
  */
 export const readMemory = (): {
   readonly usedBytes: number;
@@ -12,9 +13,12 @@ export const readMemory = (): {
 } | null => {
   try {
     const totalBytes = NodeOS.totalmem();
-    const freeBytes = NodeOS.freemem();
     if (!(totalBytes > 0)) return null;
-    return { usedBytes: Math.max(0, totalBytes - freeBytes), totalBytes };
+    const availableBytes =
+      NodeOS.platform() === "darwin"
+        ? process.availableMemory()
+        : NodeOS.freemem();
+    return { usedBytes: Math.max(0, totalBytes - availableBytes), totalBytes };
   } catch {
     return null;
   }
