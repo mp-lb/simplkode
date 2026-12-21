@@ -74,10 +74,14 @@ export function fleetConnection(input: {
   let newChatsOn: string | null = null
   const listeners = new Set<() => void>()
   const changed = () => listeners.forEach((listener) => listener())
-  source.subscribe(changed)
+  source.subscribe(() => {
+    if (newChatsOn && source.visibility?.isHidden(newChatsOn)) newChatsOn = null
+    changed()
+  })
   chats.subscribe(changed)
 
   const fleet: FleetView = {
+    ...(source.visibility && { visibility: source.visibility }),
     members: source.computers,
     computerOf: chats.computerOf,
     newChatsOn: () => {

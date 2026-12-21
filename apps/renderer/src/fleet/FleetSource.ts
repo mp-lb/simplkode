@@ -20,6 +20,11 @@ export type FleetMember = {
  * connection is the only thing that retries reaching it; the UI reads.
  */
 export type FleetSource = {
+  /** Desktop-only preference. The account's device list stays complete. */
+  readonly visibility?: {
+    readonly isHidden: (id: string) => boolean
+    readonly setHidden: (id: string, hidden: boolean) => void
+  }
   readonly computers: () => ReadonlyArray<FleetMember>
   /**
    * Whether the computers are known well enough to show a list: the

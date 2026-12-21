@@ -24,12 +24,36 @@ export function windowFleetSource(
   const connections = new Map<string, SessionsConnection>()
   const listeners = new Set<() => void>()
 
+  const changed = () => listeners.forEach((listener) => listener())
+  let key = ""
+  let hidden = new Set<string>()
+
+  const visibility = {
+    isHidden: (id: string) => hidden.has(id),
+    setHidden: (id: string, hide: boolean) => {
+      if (!state?.computers.some((one) => one.id === id)) return
+      if (hide) hidden.add(id)
+      else hidden.delete(id)
+      try {
+        localStorage.setItem(key, JSON.stringify([...hidden]))
+      } catch {
+        // Keep the choice for this window if storage is unavailable.
+      }
+      changed()
+    },
+  }
+
   void Effect.runFork(
     local.app.fleet().pipe(
       Stream.runForEach((next) =>
         Effect.sync(() => {
           state = next
-          listeners.forEach((listener) => listener())
+          const nextKey = `simplkode-hidden-computers:${next.self.id}:${next.account.user?.id}`
+          if (nextKey !== key) {
+            key = nextKey
+            hidden = readHidden(key)
+          }
+          changed()
         })
       ),
       Effect.retry(Schedule.spaced("1 second"))
@@ -50,7 +74,9 @@ export function windowFleetSource(
 
     return [
       self,
-      ...state.computers.map((computer) => ({ ...computer, local: false })),
+      ...state.computers
+        .filter((computer) => !hidden.has(computer.id))
+        .map((computer) => ({ ...computer, local: false })),
     ]
   }
 
@@ -68,6 +94,7 @@ export function windowFleetSource(
   }
 
   return {
+    visibility,
     computers,
     settled: () => state !== null,
     subscribe: (listener) => {
@@ -77,6 +104,17 @@ export function windowFleetSource(
     connect,
     home: () => state?.self.id ?? LOCAL,
   }
+}
+
+function readHidden(key: string): Set<string> {
+  try {
+    const ids: unknown = JSON.parse(localStorage.getItem(key) ?? "[]")
+    if (Array.isArray(ids))
+      return new Set(ids.filter((id) => typeof id === "string"))
+  } catch {
+    // Invalid or unavailable preferences leave every computer visible.
+  }
+  return new Set()
 }
 
 // Another computer's clients, through this window's server.

@@ -1,9 +1,10 @@
 import type { FleetState } from "@mp-lb/simplkode-app"
-import { Laptop, RefreshCw, Smartphone, X } from "lucide-react"
+import { Eye, EyeOff, Laptop, RefreshCw, Smartphone, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useNow } from "../sessions/sidebar/useNow"
 import { cn } from "@/lib/utils"
 import { computerStateText } from "../fleet/computerStateText"
+import { useFleetView } from "../fleet/useFleetView"
 import { useFleetCalls } from "../fleet/useFleetCalls"
 import { formatAgo } from "../jobCenter/formatAgo"
 
@@ -14,6 +15,7 @@ import { formatAgo } from "../jobCenter/formatAgo"
  */
 export function FleetMembers({ state }: { state: FleetState }) {
   const { retry, remove } = useFleetCalls()
+  const visibility = useFleetView()?.visibility
   const now = useNow((now) => now + 60_000)
 
   return (
@@ -50,6 +52,13 @@ export function FleetMembers({ state }: { state: FleetState }) {
               <RefreshCw />
             </Button>
           )}
+          {visibility && (
+            <VisibilityButton
+              name={computer.name}
+              hidden={visibility.isHidden(computer.id)}
+              onChange={(hidden) => visibility.setHidden(computer.id, hidden)}
+            />
+          )}
           <RemoveButton
             name={computer.name}
             onRemove={() => remove(computer.id)}
@@ -74,6 +83,29 @@ export function FleetMembers({ state }: { state: FleetState }) {
         </li>
       ))}
     </ul>
+  )
+}
+
+function VisibilityButton({
+  name,
+  hidden,
+  onChange,
+}: {
+  name: string
+  hidden: boolean
+  onChange: (hidden: boolean) => void
+}) {
+  const label = `${hidden ? "Show" : "Hide"} chats from ${name} on this computer`
+  return (
+    <Button
+      size="icon-xs"
+      variant="ghost"
+      aria-label={label}
+      title={label}
+      onClick={() => onChange(!hidden)}
+    >
+      {hidden ? <EyeOff /> : <Eye />}
+    </Button>
   )
 }
 
