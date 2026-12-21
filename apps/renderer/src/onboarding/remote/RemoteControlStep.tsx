@@ -6,7 +6,7 @@ import { EncryptedNote } from "../../remote/EncryptedNote"
 import { StepActions } from "../StepActions"
 
 /**
- * A yes or no to remote kontrol. Yes asks for a MAP Lab account, which is
+ * Whether to connect devices. Yes asks for a MAP Lab account, which is
  * all it needs: signing in joins this computer to your devices.
  */
 export function RemoteControlStep({ onDone }: { onDone: () => void }) {
@@ -23,7 +23,9 @@ export function RemoteControlStep({ onDone }: { onDone: () => void }) {
   if (signedIn)
     return (
       <>
-        <p className="text-muted-foreground">Remote kontrol is on.</p>
+        <p className="text-muted-foreground">
+          This computer has joined your network.
+        </p>
         <StepActions onContinue={onDone} />
       </>
     )

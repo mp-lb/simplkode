@@ -9,7 +9,7 @@ import { Separator } from "@/components/ui/separator"
 import { AccountFooter } from "../account/AccountFooter"
 import { AccountSignIn } from "../account/AccountSignIn"
 import { useFleetState } from "../fleet/useFleetState"
-import { RemoteControlPanel } from "../remote/RemoteControlPanel"
+import { DevicesPanel } from "../remote/DevicesPanel"
 import { RemoteStatusDot } from "../remote/RemoteStatusDot"
 import { SettingsSyncButton } from "./SettingsSyncButton"
 
@@ -45,7 +45,7 @@ export function AccountControls() {
           ) : (
             <AccountSignIn
               state={state.account}
-              reason="Sign in to use remote kontrol and sync settings across your computers."
+              reason="Sign in to connect your devices and sync settings across your computers."
             />
           )}
         </PopoverContent>
@@ -61,7 +61,7 @@ export function AccountControls() {
           }
         >
           <RemoteStatusDot status={state.relay} />
-          Remote kontrol
+          Devices
           {state.newDevices.length > 0 ? (
             <span
               aria-label="New devices"
@@ -69,8 +69,11 @@ export function AccountControls() {
             />
           ) : null}
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-80">
-          <RemoteControlPanel state={state} />
+        <PopoverContent
+          align="end"
+          className="max-h-[var(--available-height)] w-96 max-w-[95vw] overflow-y-auto p-4"
+        >
+          <DevicesPanel key={user?.id} state={state} />
         </PopoverContent>
       </Popover>
       <SettingsSyncButton key={user?.id} state={state} />

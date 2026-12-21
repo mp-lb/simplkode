@@ -5,7 +5,7 @@ const steps = [
   },
   {
     title: "Open the page",
-    body: "Remote kontrol in the toolbar shows your phone's address and a QR code.",
+    body: "Open Devices in the toolbar and choose Add a device to see the link and QR code.",
   },
   {
     title: "Sign in there too",

@@ -5,6 +5,6 @@ export function RemoteControlSummary() {
   const state = useFleetState()
 
   return state?.account.user
-    ? "On. Open the phone page from Remote kontrol in the toolbar."
+    ? "Open Devices in the toolbar and choose Add a device to connect your phone."
     : "Off"
 }

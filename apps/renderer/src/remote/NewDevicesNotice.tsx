@@ -13,7 +13,7 @@ export function NewDevicesNotice({ state }: { state: FleetState }) {
   return (
     <div className="flex flex-col gap-2 rounded-md border border-primary/40 bg-primary/5 p-2">
       <p>
-        New in your fleet:{" "}
+        New on your network:{" "}
         <span className="font-medium">
           {state.newDevices.map((device) => device.name).join(", ")}
         </span>

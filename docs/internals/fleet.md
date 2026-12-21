@@ -8,7 +8,7 @@ The model and UX come from T3 Code (`~/Work/_scratch/t3code`: `docs/internals/05
 
 - **Computer:** a machine running simplkode's server, so it can run agents: the desktop app, or a headless `simplkode up`. Never "environment". A future hosted kind is a **cloud computer**.
 - **Device:** anything in the fleet with its own keys. Every computer is a device; a phone is a device that runs no agents. The desktop app is one device: its window drives other computers with its computer's identity.
-- **Fleet:** every device signed in to your MAP Lab account.
+- **Fleet** ("your network" in the app): every device signed in to your MAP Lab account.
 - **Device list:** the fleet's devices and their public keys, which every device keeps a copy of and checks for newcomers.
 - **Account:** your MAP Lab account. Signing in is the one switch: it joins the fleet, and turns on everything connected (see [Signing in is everything](#signing-in-is-everything)).
 
@@ -97,7 +97,7 @@ Devices connect to `/v2/connect`. The code is `packages/remote-relay/src/createF
 ## The UI
 
 - **Chat list:** one list across computers. Each chat shows its computer's name when there's more than one computer. An offline computer's chats come from cache, with when it was last seen.
-- **Account and devices:** the toolbar's Remote kontrol button is the account button. Signed out, it offers to sign in and says what that turns on. Signed in, it lists this device, every computer with its state and version, and the other devices, each removable, with new devices called out.
+- **Account and devices:** Devices in the toolbar lists computers and mobile devices on your network, flags newcomers and shows working agents for visible online computers. The eye hides a computer's chats and new-chat destination on this desktop only. Removal revokes access across the network. Add a device opens the phone link, QR code and computer sign-in instructions.
 - **New chat on which computer?** The composer has a computer picker beside the model picker when there's more than one computer. It starts on this computer (on the phone, the first one reached); offline and `needsUpdate` computers are listed, with why, but can't be picked.
 - **Phone:** the same screens, with the list across computers. Signing in is all it asks for.
 
