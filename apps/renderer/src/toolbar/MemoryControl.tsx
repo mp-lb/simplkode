@@ -3,7 +3,7 @@ import {
   type MachineStats,
   type MemoryLimits,
 } from "@mp-lb/simplkode-app"
-import { MemoryStick } from "lucide-react"
+import { ChevronDown, MemoryStick } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -41,6 +41,7 @@ export function MemoryControl({ memory, agents }: Props) {
         {waiting > 0 && (
           <span className="text-foreground">{waiting} waiting</span>
         )}
+        <ChevronDown className="size-3 opacity-70" />
       </PopoverTrigger>
       <PopoverContent
         align="end"
@@ -78,28 +79,51 @@ function MemoryPanel({ memory, agents, close }: Props & { close: () => void }) {
     limits.max < saved.max &&
     size(limits.max) < agents.usedBytes
 
-  const field = (key: keyof MemoryLimits, label: string) => (
-    <label className="flex items-center gap-1">
-      <span className="flex-1">{label}</span>
-      <Input
-        type="number"
-        min={1}
-        max={100}
-        required
-        className="h-7 w-16 tabular-nums"
-        aria-label={label}
-        value={Number.isNaN(limits[key]) ? "" : limits[key]}
-        onChange={(e) => {
-          setError("")
-          setDraft({ ...limits, [key]: e.currentTarget.valueAsNumber })
-        }}
-      />
-      %{" "}
-      <span className="w-16 text-right text-muted-foreground tabular-nums">
-        {Number.isFinite(limits[key]) ? formatBytes(size(limits[key])) : "—"}
-      </span>
-    </label>
-  )
+  const field = (key: keyof MemoryLimits, label: string) => {
+    const value = limits[key]
+
+    const sliderValue = Number.isFinite(value)
+      ? Math.max(1, Math.min(100, value))
+      : saved[key]
+
+    const update = (percent: number) => {
+      setError("")
+      setDraft({ ...limits, [key]: percent })
+    }
+
+    return (
+      <div className="grid gap-0.5">
+        <label className="flex items-center gap-1">
+          <span className="flex-1">{label}</span>
+          <Input
+            type="number"
+            min={1}
+            max={100}
+            required
+            className="h-7 w-16 tabular-nums"
+            aria-label={label}
+            value={Number.isNaN(value) ? "" : value}
+            onChange={(e) => update(e.currentTarget.valueAsNumber)}
+          />
+          %
+          <span className="w-16 text-right text-muted-foreground tabular-nums">
+            {Number.isFinite(value) ? formatBytes(size(value)) : "—"}
+          </span>
+        </label>
+        <input
+          type="range"
+          min={1}
+          max={100}
+          step={1}
+          className="h-5 w-full cursor-pointer accent-primary focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default"
+          aria-label={label}
+          aria-valuetext={`${sliderValue}% of RAM, ${formatBytes(size(sliderValue))}`}
+          value={sliderValue}
+          onChange={(e) => update(e.currentTarget.valueAsNumber)}
+        />
+      </div>
+    )
+  }
 
   return (
     <>
