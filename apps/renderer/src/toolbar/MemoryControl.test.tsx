@@ -25,6 +25,12 @@ it("edits the local memory budget without replacing unrelated settings", async (
   fireEvent.click(screen.getByRole("button", { name: /Memory: 50%/ }))
   const max = await screen.findByRole("spinbutton", { name: "Hard limit" })
   await waitFor(() => expect(max).toBeEnabled())
+  expect(screen.getAllByText("Off")).toHaveLength(3)
+  fireEvent.change(screen.getByRole("slider", { name: "Start throttling" }), {
+    target: { value: "60" },
+  })
+
+  fireEvent.change(max, { target: { value: "75" } })
   expect(screen.getByText("12 GB")).toBeInTheDocument()
   fireEvent.change(max, { target: { value: "50" } })
   expect(screen.getByRole("alert")).toHaveTextContent("below the hard limit")
@@ -37,16 +43,16 @@ it("edits the local memory budget without replacing unrelated settings", async (
   fireEvent.change(slider("Pause new launches"), { target: { value: "90" } })
   expect(saveSettings).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole("button", { name: "Reset to defaults" }))
-  expect(slider("Start throttling")).toHaveValue("60")
-  expect(slider("Hard limit")).toHaveValue("75")
-  expect(slider("Pause new launches")).toHaveValue("85")
+  expect(slider("Start throttling")).toHaveValue("100")
+  expect(slider("Hard limit")).toHaveValue("100")
+  expect(slider("Pause new launches")).toHaveValue("100")
   fireEvent.change(slider("Hard limit"), { target: { value: "70" } })
   fireEvent.click(screen.getByRole("button", { name: "Save" }))
   await waitFor(() =>
     expect(saveSettings).toHaveBeenCalledWith({
       settings: {
         ...settings,
-        memoryLimits: { throttle: 60, max: 70, pause: 85 },
+        memoryLimits: { throttle: 100, max: 70, pause: 100 },
       },
     })
   )

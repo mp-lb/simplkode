@@ -19,8 +19,12 @@ export function agentSliceMemoryLimits(
 ) {
   // Without swap MemoryHigh can stall every agent indefinitely.
   return {
-    high: swap ? Math.floor((total * limits.throttle) / 100) : "infinity",
-    max: Math.floor((total * limits.max) / 100),
+    high:
+      swap && limits.throttle < 100
+        ? Math.floor((total * limits.throttle) / 100)
+        : "infinity",
+    max:
+      limits.max === 100 ? "infinity" : Math.floor((total * limits.max) / 100),
   };
 }
 
@@ -31,15 +35,16 @@ export const makeLaunchGate = (
   Effect.gen(function* () {
     const queue = yield* Semaphore.make(1);
     let waiting = 0;
-    const blocked = Effect.gen(function* () {
-      const { pause } = yield* limits;
+    const blocked = (pause: number) => {
+      if (pause === 100) return false;
       const memory = sample();
       return (
         memory !== null && memory.usedBytes * 100 >= memory.totalBytes * pause
       );
-    });
+    };
     const admit = Effect.gen(function* () {
-      if (!waiting && !(yield* blocked)) return;
+      const { pause } = yield* limits;
+      if (pause === 100 || (!waiting && !blocked(pause))) return;
       yield* Effect.acquireUseRelease(
         Effect.sync(() => {
           waiting++;
@@ -48,9 +53,10 @@ export const makeLaunchGate = (
           queue.withPermits(1)(
             Effect.gen(function* () {
               // Recheck between queued launches so they don't all resume on one reading.
+              if ((yield* limits).pause === 100) return;
               do {
                 yield* Effect.sleep("1 second");
-              } while (yield* blocked);
+              } while (blocked((yield* limits).pause));
             }),
           ),
         () =>
