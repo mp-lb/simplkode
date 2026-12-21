@@ -1,24 +1,13 @@
 import { useLayoutEffect, useRef, useState } from "react"
 import { fitChips } from "./fitChips"
 
-/**
- * Measures a sidebar row's hidden strip of labels and `+N` markers before
- * paint and on resize, returning how many of its `count` labels fit on the
- * row's one line, by index (all of them until measured). The last
- * `requiredCount` always show. A measurement only counts for the labels it
- * measured: when a label comes or goes, every index shows until the next
- * measurement, so a stale index never points past the end.
- */
-export function useFitRowLabels(count: number, requiredCount = 0) {
+/** Measure the ordered prefix that fits, reserving the exact width of its +N. */
+export function useFitRowLabels(count: number, order: string) {
   const containerRef = useRef<HTMLSpanElement | null>(null)
   const measurementRef = useRef<HTMLSpanElement | null>(null)
+  const [shown, setShown] = useState(count)
 
-  const [fit, setFit] = useState<{
-    readonly count: number
-    readonly requiredCount: number
-    readonly shown: ReadonlyArray<number>
-  } | null>(null)
-
+  // Reordering can change which prefix fits without changing total width.
   useLayoutEffect(() => {
     const container = containerRef.current
     const measurement = measurementRef.current
@@ -28,42 +17,29 @@ export function useFitRowLabels(count: number, requiredCount = 0) {
       const availableWidth = container.getBoundingClientRect().width
       if (availableWidth <= 0) return
 
-      const widths = Array.from(measurement.children).map(
+      const widths = Array.from(
+        measurement.children,
         (item) => item.getBoundingClientRect().width
       )
 
       const fitted = fitChips({
         availableWidth,
         chipWidths: widths.slice(0, count),
-        required: new Set(
-          Array.from({ length: requiredCount }, (_, index) => count - 1 - index)
-        ),
-        overflowWidths: widths.slice(count, count * 2),
+        required: new Set(),
+        overflowWidths: widths.slice(count),
         gap: Number.parseFloat(getComputedStyle(container).columnGap) || 0,
       })
 
-      setFit({ count, requiredCount, shown: fitted.shown })
+      setShown(fitted.shown.length)
     }
 
     measure()
+    if (typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(measure)
+    observer.observe(container)
+    observer.observe(measurement)
+    return () => observer.disconnect()
+  }, [count, order])
 
-    const observer =
-      typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null
-
-    observer?.observe(container)
-    observer?.observe(measurement)
-
-    return () => observer?.disconnect()
-  }, [count, requiredCount])
-
-  const measured =
-    fit !== null && fit.count === count && fit.requiredCount === requiredCount
-
-  return {
-    containerRef,
-    measurementRef,
-    shown: measured
-      ? fit.shown
-      : Array.from({ length: count }, (_, index) => index),
-  }
+  return { containerRef, measurementRef, shown }
 }

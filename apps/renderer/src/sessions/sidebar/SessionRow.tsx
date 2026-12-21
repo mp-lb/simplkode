@@ -26,7 +26,6 @@ import { sessionActivity } from "./sessionActivity"
 import { isSnoozed } from "./isSnoozed"
 import { isUnread } from "./isUnread"
 import type { RowRepo } from "./RowRepo"
-import { RowComputer } from "./RowComputer"
 import { RowTitle } from "./RowTitle"
 import { rowCornerMarks } from "./rowCornerMarks"
 import { contextKit, dropdownKit } from "./menuKits"
@@ -147,6 +146,7 @@ export function SessionRow({
             >
               <RowTitle
                 title={session.title}
+                device={computer ? { computer, now } : undefined}
                 repos={repos}
                 tags={labels?.tags ?? []}
                 locks={lockClaims.filter((claim) => claim.place === null)}
@@ -167,9 +167,6 @@ export function SessionRow({
                         aria-label="Unread"
                         className="size-2 shrink-0 rounded-full bg-unread"
                       />
-                    ) : null}
-                    {computer ? (
-                      <RowComputer computer={computer} now={now} />
                     ) : null}
                     {hasDraft ? (
                       <Pencil

@@ -15,14 +15,12 @@ import { useMarkRead } from "./useMarkRead"
 import { SessionComposer } from "./SessionComposer"
 import { SessionTranscript } from "./SessionTranscript"
 import { SessionLabels } from "./SessionLabels"
-import { SessionLabelsButton } from "./SessionLabelsButton"
 import { SessionHeading } from "./title/SessionHeading"
 import { renameAtom } from "./title/renameAtom"
 import { PendingRequestCard } from "./requests/PendingRequestCard"
 import { NativeSubagentBar } from "./subagents/NativeSubagentBar"
 import { useRespond } from "./useRespond"
 import { SessionZapper } from "./zapper/SessionZapper"
-import { SessionLockChips } from "../locks/SessionLockChips"
 import { lockWaits } from "../locks/lockWaits"
 import { useLocks } from "../locks/useLocks"
 import { pendingWaits } from "./waiting/pendingWaits"
@@ -80,20 +78,13 @@ export function LoadedSessionView({
               title={transcript.session.title ?? "Session"}
               renamable={transcript.session.parentId === null}
             />
-            {/* On a phone the title needs the room: labels go behind a button. */}
-            {transcript.session.parentId === null ? (
-              <div className="hidden min-w-0 sm:contents">
-                <SessionLabels id={id} />
-              </div>
-            ) : null}
-            <SessionLockChips id={id} />
+            <SessionLabels
+              id={id}
+              subagent={transcript.session.parentId !== null}
+            />
           </div>
-          {/* Labels are for top-level sessions, not subagents. */}
           {transcript.session.parentId === null ? (
             <>
-              <div className="contents sm:hidden">
-                <SessionLabelsButton id={id} />
-              </div>
               <SessionZapper id={id} />
               <SessionActions id={id} />
             </>
