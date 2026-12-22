@@ -34,11 +34,13 @@ export function windowFleetSource(
       if (!state?.computers.some((one) => one.id === id)) return
       if (hide) hidden.add(id)
       else hidden.delete(id)
+
       try {
         localStorage.setItem(key, JSON.stringify([...hidden]))
       } catch {
         // Keep the choice for this window if storage is unavailable.
       }
+
       changed()
     },
   }
@@ -49,10 +51,12 @@ export function windowFleetSource(
         Effect.sync(() => {
           state = next
           const nextKey = `simplkode-hidden-computers:${next.self.id}:${next.account.user?.id}`
+
           if (nextKey !== key) {
             key = nextKey
             hidden = readHidden(key)
           }
+
           changed()
         })
       ),
@@ -114,6 +118,7 @@ function readHidden(key: string): Set<string> {
   } catch {
     // Invalid or unavailable preferences leave every computer visible.
   }
+
   return new Set()
 }
 

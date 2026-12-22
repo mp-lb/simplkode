@@ -78,6 +78,7 @@ export function fleetConnection(input: {
     if (newChatsOn && source.visibility?.isHidden(newChatsOn)) newChatsOn = null
     changed()
   })
+
   chats.subscribe(changed)
 
   const fleet: FleetView = {
