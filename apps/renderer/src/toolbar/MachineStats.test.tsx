@@ -3,26 +3,46 @@ import * as Effect from "effect/Effect"
 import * as Stream from "effect/Stream"
 import { expect, it, vi } from "vitest"
 import { sessionsConnectionContext } from "../server/sessionsConnectionContext"
-import { MemoryControl } from "./MemoryControl"
+import { MachineStats } from "./MachineStats"
 
 it("edits the local memory budget without replacing unrelated settings", async () => {
   const saveSettings = vi.fn(() => Effect.void)
   const settings = { worktreesFolder: "/tmp/worktrees", reposFolder: "~/Work" }
 
   const connection = {
-    app: { settings: () => Stream.succeed(settings), saveSettings },
+    app: {
+      settings: () => Stream.succeed(settings),
+      saveSettings,
+      machineStats: () =>
+        Stream.succeed({
+          cpuPercent: 25,
+          memory: { usedBytes: 8 * 1024 ** 3, totalBytes: 16 * 1024 ** 3 },
+          agentMemory: {
+            usedBytes: 6 * 1024 ** 3,
+            enforcement: "active",
+            waiting: 2,
+          },
+          storageBytes: 1024 ** 3,
+        }),
+    },
   } as never
 
   render(
     <sessionsConnectionContext.Provider value={connection}>
-      <MemoryControl
-        memory={{ usedBytes: 8 * 1024 ** 3, totalBytes: 16 * 1024 ** 3 }}
-        agents={{ usedBytes: 6 * 1024 ** 3, enforcement: "active", waiting: 2 }}
-      />
+      <MachineStats />
     </sessionsConnectionContext.Provider>
   )
 
-  fireEvent.click(screen.getByRole("button", { name: /Memory: 50%/ }))
+  const trigger = await screen.findByRole("button", { name: "Resource limits" })
+  expect(screen.getByLabelText("CPU: 25%")).toBeInTheDocument()
+  expect(screen.getByLabelText("Memory: 50% · 2 waiting")).toBeInTheDocument()
+  expect(screen.getByLabelText("Chat storage: 1.0 GB")).toBeInTheDocument()
+  expect(screen.getAllByRole("button")).toEqual([trigger])
+  fireEvent.click(trigger)
+  expect(
+    await screen.findByRole("heading", { name: "Memory" })
+  ).toBeInTheDocument()
+
   const max = await screen.findByRole("spinbutton", { name: "Hard limit" })
   await waitFor(() => expect(max).toBeEnabled())
   expect(screen.getAllByText("Off")).toHaveLength(3)

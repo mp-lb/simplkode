@@ -1,7 +1,7 @@
-import { Cpu, HardDrive } from "lucide-react"
+import { Cpu, HardDrive, MemoryStick } from "lucide-react"
 import { Separator } from "@/components/ui/separator"
 import { formatBytes } from "./formatBytes"
-import { MemoryControl } from "./MemoryControl"
+import { ResourceLimits } from "./ResourceLimits"
 import { ToolbarStat } from "./ToolbarStat"
 import { useMachineStats } from "./useMachineStats"
 
@@ -20,6 +20,13 @@ export function MachineStats() {
   )
     return null
 
+  const memory = stats.memory
+
+  const percent =
+    memory && Math.round((memory.usedBytes / memory.totalBytes) * 100)
+
+  const waiting = stats.agentMemory?.waiting ?? 0
+
   return (
     <>
       <Separator orientation="vertical" className="mx-1 my-2" />
@@ -33,8 +40,15 @@ export function MachineStats() {
           <Cpu />
         </ToolbarStat>
       ) : null}
-      {stats.memory !== null ? (
-        <MemoryControl memory={stats.memory} agents={stats.agentMemory} />
+      {memory !== null ? (
+        <ToolbarStat
+          label="Memory"
+          reserveWidth="00%"
+          value={`${percent}%${waiting ? ` · ${waiting} waiting` : ""}`}
+          tooltip={`Memory: ${formatBytes(memory.usedBytes)} of ${formatBytes(memory.totalBytes)}`}
+        >
+          <MemoryStick />
+        </ToolbarStat>
       ) : null}
       {stats.storageBytes !== null ? (
         <ToolbarStat
@@ -44,6 +58,9 @@ export function MachineStats() {
         >
           <HardDrive />
         </ToolbarStat>
+      ) : null}
+      {memory !== null ? (
+        <ResourceLimits memory={memory} agents={stats.agentMemory} />
       ) : null}
     </>
   )

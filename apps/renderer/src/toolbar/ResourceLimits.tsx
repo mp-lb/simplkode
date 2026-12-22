@@ -3,7 +3,7 @@ import {
   type MachineStats,
   type MemoryLimits,
 } from "@mp-lb/simplkode-app"
-import { ChevronDown, MemoryStick } from "lucide-react"
+import { SlidersHorizontal } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -24,29 +24,23 @@ type Props = {
   agents: MachineStats["agentMemory"]
 }
 
-export function MemoryControl({ memory, agents }: Props) {
+export function ResourceLimits({ memory, agents }: Props) {
   const [open, setOpen] = useState(false)
-  const percent = Math.round((memory.usedBytes / memory.totalBytes) * 100)
-  const waiting = agents?.waiting ?? 0
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
-        render={<Button variant="ghost" size="sm" />}
-        className="h-6 gap-1 px-1.5 text-xs font-normal text-muted-foreground tabular-nums [-webkit-app-region:no-drag]"
-        aria-label={`Memory: ${percent}%. Agent memory limits${waiting ? `, ${waiting} waiting` : ""}`}
-        title={`Memory: ${formatBytes(memory.usedBytes)} of ${formatBytes(memory.totalBytes)} · Manage agent limits`}
+        render={<Button variant="ghost" size="icon-sm" />}
+        className="text-muted-foreground [-webkit-app-region:no-drag]"
+        aria-label="Resource limits"
+        title="Resource limits"
       >
-        <MemoryStick />
-        <span className="min-w-[4ch] text-right">{percent}%</span>
-        {waiting > 0 && (
-          <span className="text-foreground">{waiting} waiting</span>
-        )}
-        <ChevronDown className="size-3 opacity-70" />
+        <SlidersHorizontal />
       </PopoverTrigger>
       <PopoverContent
         align="end"
         className="max-h-[var(--available-height)] w-88 max-w-[95vw] overflow-y-auto p-4"
       >
+        <PopoverTitle>Resource limits</PopoverTitle>
         <MemoryPanel
           memory={memory}
           agents={agents}
@@ -135,7 +129,7 @@ function MemoryPanel({ memory, agents, close }: Props & { close: () => void }) {
 
   return (
     <>
-      <PopoverTitle>Memory</PopoverTitle>
+      <h3 className="font-medium">Memory</h3>
       <dl className="grid grid-cols-[1fr_auto] gap-1 tabular-nums [&_dd]:text-right">
         <dt>System usage</dt>
         <dd>{usage(usedBytes)}</dd>
