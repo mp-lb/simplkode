@@ -8,6 +8,7 @@ import type { PhoneRemote } from "./PhoneRemote"
 import { PhoneListState } from "./PhoneListState"
 import { PhoneSessionsScreen } from "./PhoneSessionsScreen"
 import { PhoneSignIn } from "./PhoneSignIn"
+import { PhoneUpdateButton } from "./PhoneUpdateButton"
 
 /** The phone page: simplkode's sessions, through your computer. */
 export function PhoneApp({ remote }: { remote: PhoneRemote | null }) {
@@ -27,6 +28,7 @@ function SignedInPhoneApp({ remote }: { remote: PhoneRemote }) {
   if (!hasComputer)
     return (
       <div className="flex h-dvh flex-col">
+        <PhoneUpdateButton />
         <PhoneListState remote={remote} />
       </div>
     )
@@ -38,6 +40,7 @@ function SignedInPhoneApp({ remote }: { remote: PhoneRemote }) {
           <JobsProvider>
             <TooltipProvider>
               <div className="flex h-dvh flex-col">
+                <PhoneUpdateButton />
                 <PhoneSessionsScreen remote={remote} />
               </div>
             </TooltipProvider>
