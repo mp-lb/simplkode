@@ -2,6 +2,7 @@ import { linkKind } from "@mp-lb/simplkode-core"
 import Markdown, { type Components } from "react-markdown"
 import remarkBreaks from "remark-breaks"
 import remarkGfm from "remark-gfm"
+import { NoteParagraph } from "./NoteParagraph"
 
 // Notes are short, so only lists and inline formatting render; anything else (headings,
 // quotes) shows as its text.
@@ -21,7 +22,7 @@ const ALLOWED = [
 const COMPONENTS: Components = {
   ul: ({ children }) => <ul className="list-disc pl-4">{children}</ul>,
   ol: ({ children }) => <ol className="list-decimal pl-4">{children}</ol>,
-  p: ({ children }) => <p className="not-first:mt-1">{children}</p>,
+  p: NoteParagraph,
   a: ({ href, children }) =>
     href ? (
       // Opens with the system's handler: the desktop app sends new windows there.
@@ -29,7 +30,7 @@ const COMPONENTS: Components = {
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-foreground underline underline-offset-2 hover:text-primary"
+        className="underline underline-offset-2 hover:text-primary"
         onClick={(event) => event.stopPropagation()}
       >
         {children}

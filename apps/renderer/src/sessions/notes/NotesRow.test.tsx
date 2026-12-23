@@ -59,3 +59,22 @@ describe("NotesRow", () => {
     expect(onEditingChange).not.toHaveBeenCalled()
   })
 })
+
+it("styles line markers while preserving formatted content and links", () => {
+  renderNotes(
+    "Goal\n\n✓ Finished\n◉ **Checking**\n○ [Follow up](https://example.com)"
+  )
+
+  expect(screen.getByText("Done")).toBeTruthy()
+  expect(screen.getByText("Active")).toBeTruthy()
+  expect(screen.getByText("Outstanding")).toBeTruthy()
+  expect(screen.getByText("Checking").tagName).toBe("STRONG")
+  expect(screen.getByRole("link", { name: "Follow up" })).toBeTruthy()
+})
+
+it("leaves inline symbols, code and unspaced markers alone", () => {
+  renderNotes("Keep ✓ this\n`◉ literal`\n○word")
+  expect(screen.getByText(/Keep ✓ this/)).toBeTruthy()
+  expect(screen.getByText("◉ literal").tagName).toBe("CODE")
+  expect(screen.getByText(/○word/)).toBeTruthy()
+})

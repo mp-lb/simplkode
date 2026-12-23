@@ -20,7 +20,7 @@ export function SessionNotes({ id }: { id: SessionId }) {
     >
       <NotesRow
         panelHeader={(save) => (
-          <header className="flex shrink-0 items-center justify-between pt-2 pr-2 pl-4">
+          <header className="flex shrink-0 items-center justify-between border-b px-4 py-2">
             <h2 className="text-xs font-medium text-muted-foreground">Notes</h2>
             <Button
               variant="ghost"
@@ -31,7 +31,7 @@ export function SessionNotes({ id }: { id: SessionId }) {
             </Button>
           </header>
         )}
-        className="min-h-0 overflow-y-auto border-t-0 text-sm leading-relaxed [overflow-wrap:anywhere] text-foreground"
+        className="min-h-0 overflow-y-auto border-t-0 py-4 text-base leading-snug font-medium [overflow-wrap:anywhere] text-foreground [--notes-gap:1rem]"
         notes={notes}
         editing={editing === id}
         onEditingChange={(next) => setEditing(next ? id : null)}
