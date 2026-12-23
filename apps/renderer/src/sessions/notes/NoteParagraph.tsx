@@ -77,10 +77,9 @@ export function NoteParagraph({ children }: { children?: ReactNode }) {
   }
 
   const rows = lines.map(renderStatus)
-  if (!rows.some(Boolean))
-    return <p className="not-first:mt-[var(--notes-gap,0.25rem)]">{children}</p>
+  if (!rows.some(Boolean)) return <p>{children}</p>
   return (
-    <p className="flex flex-col gap-1 not-first:mt-[var(--notes-gap,0.25rem)]">
+    <p className="flex flex-col gap-0.5">
       {lines.map((line, index) => (
         <Fragment key={index}>{rows[index] ?? <span>{line}</span>}</Fragment>
       ))}

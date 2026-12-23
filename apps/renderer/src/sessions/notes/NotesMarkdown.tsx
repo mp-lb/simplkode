@@ -51,14 +51,16 @@ const keepOpenableLinks = (url: string) => (linkKind(url) ? url : "")
 /** A chat's notes as compact Markdown: links, bold, italics, code. */
 export function NotesMarkdown({ notes }: { notes: string }) {
   return (
-    <Markdown
-      remarkPlugins={[remarkGfm, remarkBreaks]}
-      allowedElements={ALLOWED}
-      unwrapDisallowed
-      urlTransform={keepOpenableLinks}
-      components={COMPONENTS}
-    >
-      {notes}
-    </Markdown>
+    <div className="flex flex-col gap-[var(--notes-gap,0.25rem)]">
+      <Markdown
+        remarkPlugins={[remarkGfm, remarkBreaks]}
+        allowedElements={ALLOWED}
+        unwrapDisallowed
+        urlTransform={keepOpenableLinks}
+        components={COMPONENTS}
+      >
+        {notes}
+      </Markdown>
+    </div>
   )
 }

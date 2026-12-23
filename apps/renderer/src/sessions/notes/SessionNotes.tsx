@@ -31,7 +31,7 @@ export function SessionNotes({ id }: { id: SessionId }) {
             </Button>
           </header>
         )}
-        className="min-h-0 overflow-y-auto border-t-0 py-4 text-base leading-snug font-medium [overflow-wrap:anywhere] text-foreground [--notes-gap:1rem]"
+        className="min-h-0 overflow-y-auto border-t-0 py-4 text-base leading-snug font-medium [overflow-wrap:anywhere] text-foreground [--notes-gap:1.75rem]"
         notes={notes}
         editing={editing === id}
         onEditingChange={(next) => setEditing(next ? id : null)}
