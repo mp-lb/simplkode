@@ -1,4 +1,5 @@
 import type { Model, ModelChoice } from "@mp-lb/simplkode-sessions"
+import type { ModelOption } from "./ModelOption"
 import { modelChoiceKey } from "./modelChoiceKey"
 
 export type Setting = NonNullable<Model["settings"]>[number]
@@ -16,17 +17,24 @@ export function sameConfiguration(
   )
 }
 
-export function withSetting(
-  choice: ModelChoice,
-  id: string,
-  value: string | boolean | undefined
-): ModelChoice {
+/** Fill older partial choices with the values shown by the provider. */
+export function resolveConfiguration(
+  choice: ModelChoice | null,
+  options: readonly ModelOption[]
+): ModelChoice | null {
+  if (!choice) return null
+  const option = options.find((item) => item.key === modelChoiceKey(choice))
   const settings = { ...choice.settings }
-  if (value === undefined) delete settings[id]
-  else settings[id] = value
-  return Object.keys(settings).length
-    ? { ...choice, settings }
-    : { provider: choice.provider, model: choice.model }
+
+  for (const { id, inherited, choices } of option?.settings ?? []) {
+    if (
+      inherited !== undefined &&
+      choices.some((item) => item.value === inherited)
+    )
+      settings[id] ??= inherited
+  }
+
+  return Object.keys(settings).length ? { ...choice, settings } : choice
 }
 
 export function summarizeSettings(
@@ -34,19 +42,15 @@ export function summarizeSettings(
   settings: Model["settings"]
 ) {
   const details: string[] = []
-  let reasoning, speed
+  let reasoning
 
   for (const setting of settings ?? []) {
-    const override = choice?.settings?.[setting.id]
-
     const item = setting.choices.find(
-      (c) => c.value === (override ?? setting.inherited)
+      (c) => c.value === choice?.settings?.[setting.id]
     )
 
     if (!item) continue
-    details.push(
-      `${setting.label}: ${item.label}${override === undefined ? " (inherited)" : ""}`
-    )
+    details.push(`${setting.label}: ${item.label}`)
 
     if (setting.summary === "reasoning") reasoning = item.label
 
@@ -54,12 +58,11 @@ export function summarizeSettings(
       setting.summary === "speed" &&
       !["default", "standard", false].includes(item.value)
     ) {
-      speed = item.value === true ? "Fast" : item.label
       details.push(
         item.description || "Faster responses use more of your allowance."
       )
     }
   }
 
-  return { reasoning, speed, details }
+  return { reasoning, details }
 }

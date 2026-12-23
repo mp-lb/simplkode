@@ -46,7 +46,10 @@ import { ModelPicker } from "./model/ModelPicker"
 import { lastQuickChatModelAtom } from "./model/lastQuickChatModelAtom"
 import { lastModelAtom } from "./model/lastModelAtom"
 import { modelChoiceKey } from "./model/modelChoiceKey"
-import { sameConfiguration } from "./model/modelConfiguration"
+import {
+  resolveConfiguration,
+  sameConfiguration,
+} from "./model/modelConfiguration"
 import { resolveDraftModel } from "./model/resolveDraftModel"
 import { toModelOptions } from "./model/toModelOptions"
 import { SetupJobCard } from "./kickoff/SetupJobCard"
@@ -229,7 +232,7 @@ export function DraftComposer({
   const kindOptions = ofKind(quickChat ? "quick_chat" : "agent")
   const kindDefault = quickChat ? lastQuickChatModel : lastModel
   // The organizer picks a model by name only. Keep its saved settings when
-  // it picks the default, while respecting an explicit switch to Inherit.
+  // it picks the default.
 
   const organizedDefault =
     setup.model &&
@@ -292,7 +295,12 @@ export function DraftComposer({
   // noticeable and reversible with one click.
   const defaultModel = resolveDraftModel(kindOptions, kindDefault)
 
-  const modelCustomized = !sameConfiguration(model, defaultModel)
+  const configuration = resolveConfiguration(model, kindOptions)
+
+  const modelCustomized = !sameConfiguration(
+    configuration,
+    resolveConfiguration(defaultModel, kindOptions)
+  )
 
   // Quick chats have one access level.
   const accessCustomized = !quickChat && access !== lastAccess
@@ -505,8 +513,10 @@ export function DraftComposer({
           {showSaveDefaults ? (
             <SaveDefaultsBanner
               onSave={() => {
-                if (model)
-                  (quickChat ? setLastQuickChatModel : setLastModel)(model)
+                if (configuration)
+                  (quickChat ? setLastQuickChatModel : setLastModel)(
+                    configuration
+                  )
                 if (!quickChat) setLastAccess(access)
               }}
             />

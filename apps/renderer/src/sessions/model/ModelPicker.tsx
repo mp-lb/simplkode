@@ -1,5 +1,5 @@
 import type { ModelChoice } from "@mp-lb/simplkode-sessions"
-import { Blocks, Zap } from "lucide-react"
+import { Blocks } from "lucide-react"
 import { useSetAtom } from "jotai"
 import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -16,7 +16,11 @@ import { ProviderIcon } from "./ProviderIcon"
 import { filterModelOptions } from "./filterModelOptions"
 import { modelChoiceKey } from "./modelChoiceKey"
 import { ModelSettings } from "./ModelSettings"
-import { sameConfiguration, summarizeSettings } from "./modelConfiguration"
+import {
+  resolveConfiguration,
+  sameConfiguration,
+  summarizeSettings,
+} from "./modelConfiguration"
 import { cn } from "@/lib/utils"
 
 /** Edit a model and its settings together, then apply once on dismissal. */
@@ -38,12 +42,15 @@ export function ModelPicker({
   const [query, setQuery] = useState("")
   const [activeKey, setActiveKey] = useState<string | null>(null)
   const [pending, setPending] = useState<ModelChoice | null>(null)
-  const choice = pending ?? value
+  const current = resolveConfiguration(value, options)
+  const standard = resolveConfiguration(defaultModel, options)
+  const choice = resolveConfiguration(pending, options) ?? current
   const selectedKey = choice ? modelChoiceKey(choice) : null
-  const customized = !sameConfiguration(choice, defaultModel)
+  const customized = !sameConfiguration(choice, standard)
 
   const close = () => {
-    if (pending && !sameConfiguration(pending, value)) onChange(pending)
+    if (pending && choice && !sameConfiguration(choice, current))
+      onChange(choice)
     setActiveKey(null)
     setQuery("")
     setPending(null)
@@ -52,10 +59,7 @@ export function ModelPicker({
 
   const selected = options.find((option) => option.key === selectedKey)
 
-  const { reasoning, speed, details } = summarizeSettings(
-    choice,
-    selected?.settings
-  )
+  const { reasoning, details } = summarizeSettings(choice, selected?.settings)
 
   const stale = Object.entries(choice?.settings ?? {}).some(
     ([id, value]) =>
@@ -135,11 +139,7 @@ export function ModelPicker({
           providerId={selected?.providerId ?? value?.provider ?? null}
           className="size-4"
         />
-        <span className="max-w-36 truncate">
-          {selected?.title ?? choice?.model}
-        </span>
-        {reasoning && <span className="shrink-0">· {reasoning}</span>}
-        {speed && <Zap aria-label={speed} className="size-3.5 fill-current" />}
+        {reasoning && <span className="max-w-20 truncate">{reasoning}</span>}
       </PopoverTrigger>
       <PopoverContent
         side="top"
@@ -189,7 +189,7 @@ export function ModelPicker({
             onChange={setPending}
           />
         ) : null}
-        <div className="flex items-center justify-between border-t p-1">
+        <div className="flex flex-wrap items-center justify-between border-t p-1">
           <Button
             type="button"
             variant="ghost"
@@ -201,8 +201,24 @@ export function ModelPicker({
             }}
           >
             <Blocks />
-            Set up agents
+            {options.length ? "Manage providers" : "Set up agents"}
           </Button>
+          {customized &&
+            standard &&
+            options.some((item) => item.key === modelChoiceKey(standard)) && (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  setPending(standard)
+                  setQuery("")
+                  setActiveKey(null)
+                }}
+              >
+                Use default
+              </Button>
+            )}
           <Button type="button" size="sm" onClick={close}>
             Done
           </Button>

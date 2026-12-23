@@ -8,7 +8,6 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import type { Setting } from "./modelConfiguration"
-import { withSetting } from "./modelConfiguration"
 
 export function ModelSettings({
   settings,
@@ -22,42 +21,34 @@ export function ModelSettings({
   return (
     <div className="flex shrink-0 flex-col gap-1.5 border-t p-2">
       {settings.map((setting) => {
-        const inherited = setting.choices.find(
-          (c) => c.value === setting.inherited
-        )
-
         const index = setting.choices.findIndex(
           (c) => c.value === choice.settings?.[setting.id]
         )
 
-        const items = [
-          {
-            value: "-1",
-            label: inherited ? `Inherit · ${inherited.label}` : "Inherit",
-          },
-          ...setting.choices.map((c, i) => ({
-            value: String(i),
-            label: c.label,
-          })),
-        ]
+        const items = setting.choices.map((c, i) => ({
+          value: String(i),
+          label: c.label,
+        }))
 
-        const active = index === -1 ? inherited : setting.choices[index]
+        const active = setting.choices[index]
         return (
           <div key={setting.id} className="flex flex-col gap-1">
             <div className="flex items-center justify-between gap-3">
               <span>{setting.label}</span>
               <Select
                 items={items}
-                value={String(index)}
+                value={active ? String(index) : null}
                 onValueChange={(value) => {
-                  if (value !== null)
-                    onChange(
-                      withSetting(
-                        choice,
-                        setting.id,
-                        setting.choices[Number(value)]?.value
-                      )
-                    )
+                  if (value === null) return
+                  const item = setting.choices[Number(value)]
+                  if (item)
+                    onChange({
+                      ...choice,
+                      settings: {
+                        ...choice.settings,
+                        [setting.id]: item.value,
+                      },
+                    })
                 }}
               >
                 <SelectTrigger
@@ -65,7 +56,7 @@ export function ModelSettings({
                   aria-label={setting.label}
                   className="max-w-48"
                 >
-                  <SelectValue />
+                  <SelectValue placeholder="Select…" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
