@@ -1,4 +1,5 @@
 import { defineConfig } from "tsup";
+import { serverDefines } from "../../etc/serverDefines.ts";
 
 export default defineConfig([
   // One self-contained file, so the linked `simplkode` runs without the
@@ -19,6 +20,7 @@ export default defineConfig([
   // The server `simplkode up` runs, bundled beside it as the desktop app
   // bundles it (apps/desktop/tsup.config.ts), and the helper it starts.
   {
+    define: serverDefines,
     entry: {
       server: "../server/src/simplkode/main.ts",
       "process-launcher": "../server/src/process-launcher.ts",

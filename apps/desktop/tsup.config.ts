@@ -1,4 +1,5 @@
 import { defineConfig } from "tsup";
+import { serverDefines } from "../../etc/serverDefines.ts";
 
 // Only dist/ is packaged, so bundle every dependency except Electron itself.
 // The build script empties dist/ first: the two bundles build side by side.
@@ -16,6 +17,7 @@ export default defineConfig([
   // The local server, which the packaged app runs as dist/server.mjs, and
   // the helper it starts; a dev build runs both from source instead.
   {
+    define: serverDefines,
     entry: {
       server: "../server/src/simplkode/main.ts",
       // The server starts this beside itself (ProcessLauncher.ts) on Linux.
