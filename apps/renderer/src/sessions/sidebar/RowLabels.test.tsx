@@ -28,6 +28,14 @@ describe("RowLabels", () => {
   beforeEach(measureLayout)
   afterEach(() => vi.restoreAllMocks())
 
+  it("shows No repos only when the second line is empty", () => {
+    const { rerender } = render(<RowLabels repos={[]} tags={[]} />)
+    expect(screen.getByText("No repos")).toBeInTheDocument()
+
+    rerender(<RowLabels repos={[]} tags={["research"]} />)
+    expect(screen.queryByText("No repos")).toBeNull()
+  })
+
   it("hides the labels that don't fit behind +N", () => {
     render(<RowLabels repos={[]} tags={["a", "b", "c", "d"]} />)
 

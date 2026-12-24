@@ -1,3 +1,4 @@
+import { SquircleDashed } from "lucide-react"
 import type { RowRepo } from "./RowRepo"
 import type { SessionLockClaim } from "../../locks/SessionLockClaim"
 import type { FleetMember } from "../../fleet/FleetSource"
@@ -39,5 +40,13 @@ export function RowLabels({
       id: claim.lock.name,
       face: <RowLockLabel claim={claim} />,
     })
-  return items.length ? <LabelRow variant="sidebar" items={items} /> : null
+
+  if (items.length) return <LabelRow variant="sidebar" items={items} />
+
+  return (
+    <span className="flex items-center gap-0.5 text-[13px] whitespace-nowrap text-muted-foreground/70">
+      <SquircleDashed className="size-3.5!" />
+      No repos
+    </span>
+  )
 }
