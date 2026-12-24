@@ -5,6 +5,8 @@ import { QueuedPromptId } from "./QueuedPromptId.ts";
 export const QueuedPrompt = Schema.Struct({
   id: QueuedPromptId,
   text: Schema.String,
+  /** Present for automatic follow-ups. Show the text as read-only details. */
+  systemSummary: Schema.optionalKey(Schema.String),
   /** The names of its attached files. */
   attachmentNames: Schema.Array(Schema.String),
   at: Schema.String,

@@ -52,3 +52,37 @@ describe("toQueue", () => {
     ]);
   });
 });
+
+it("identifies automatic follow-ups by metadata and preserves delivery order", () => {
+  const text = "Background command completed (exit 143): head -2";
+  const mixed = {
+    runs: [
+      run("r1", "queued", 2),
+      run("r2", "queued", 1),
+      run("r3", "queued", 3),
+    ],
+    messages: [
+      message("r1", text),
+      {
+        ...message("r2", text),
+        notification: {
+          source: { kind: "command" },
+          outcome: "failed",
+          summary: "Command failed",
+        },
+      },
+      {
+        ...message("r3", "Task result"),
+        delegatedCompletion: { taskIds: ["t1"] },
+      },
+    ],
+  } as unknown as ThreadProjection;
+  const queue = toQueue(mixed);
+  expect(
+    queue.map(({ id, text, systemSummary }) => [id, text, systemSummary]),
+  ).toEqual([
+    ["r2", text, "Background command failed"],
+    ["r1", text, undefined],
+    ["r3", "Task result", "Delegated work finished"],
+  ]);
+});
