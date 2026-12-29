@@ -19,6 +19,7 @@ import { rowCornerMarks } from "./rowCornerMarks"
  */
 export function DraftRow({
   draft,
+  quickChat,
   repos,
   selected,
   due,
@@ -28,6 +29,7 @@ export function DraftRow({
   onDeleted,
 }: {
   draft: Draft
+  quickChat: boolean
   /** The repos it will work on, as the row shows them. */
   repos: readonly RowRepo[]
   selected: boolean
@@ -59,6 +61,7 @@ export function DraftRow({
       >
         <RowTitle
           title={draftTitle(draft)}
+          quickChat={quickChat}
           repos={repos}
           tags={draft.tags}
           leading={

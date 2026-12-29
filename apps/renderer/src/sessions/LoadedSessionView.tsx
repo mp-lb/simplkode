@@ -1,3 +1,5 @@
+import { useProviders } from "./data/useProviders"
+import { providerKind } from "./kind/providerKind"
 import type { Transcript } from "@mp-lb/simplkode-sessions"
 import { useAtomValue } from "jotai"
 import { useRef, useState } from "react"
@@ -52,6 +54,7 @@ export function LoadedSessionView({
   stopShortcut = true,
 }: LoadedSessionViewProps) {
   // While its worktrees are being removed, the chat is read-only.
+  const providers = useProviders()
   const cleanup = useCleanupJob(id)
   useMarkRead(id, transcript.session.lastReplyAt ?? null)
   const { respond, responding } = useRespond(id)
@@ -80,6 +83,10 @@ export function LoadedSessionView({
             />
             <SessionLabels
               id={id}
+              quickChat={
+                providerKind(providers, transcript.session.model.provider) ===
+                "quick_chat"
+              }
               subagent={transcript.session.parentId !== null}
             />
           </div>

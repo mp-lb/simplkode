@@ -40,6 +40,7 @@ import { useLocks } from "../../locks/useLocks"
 export function SessionRow({
   session,
   labels,
+  quickChat,
   repos,
   now,
   selected,
@@ -53,6 +54,7 @@ export function SessionRow({
 }: {
   session: Session
   labels: SessionLabels | undefined
+  quickChat: boolean
   /** The repos it works on, as the row shows them. */
   repos: readonly RowRepo[]
   now: number
@@ -147,6 +149,7 @@ export function SessionRow({
               <RowTitle
                 title={session.title}
                 device={computer ? { computer, now } : undefined}
+                quickChat={quickChat}
                 repos={repos}
                 tags={labels?.tags ?? []}
                 locks={lockClaims.filter((claim) => claim.place === null)}

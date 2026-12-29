@@ -40,6 +40,7 @@ import { setByUser } from "./draftSetup/setByUser"
 import { toDraftSetup } from "./draftSetup/toDraftSetup"
 import { useDraftSetup } from "./draftSetup/useDraftSetup"
 import { providerKind } from "./kind/providerKind"
+import { QuickChatChip } from "./kind/QuickChatChip"
 import { quickChatLabel } from "./kind/quickChatLabel"
 import { quickChatRequestedAtom } from "./kind/quickChatRequestedAtom"
 import { ModelPicker } from "./model/ModelPicker"
@@ -406,7 +407,9 @@ export function DraftComposer({
           disabled={job !== undefined}
           className="flex min-w-0 flex-col gap-4"
         >
-          {quickChat ? null : (
+          {quickChat ? (
+            <QuickChatChip />
+          ) : (
             <DraftRepos
               selection={setup}
               reposSuggested={!isUserSet(setup, "repos")}

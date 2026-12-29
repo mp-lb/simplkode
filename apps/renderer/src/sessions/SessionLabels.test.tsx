@@ -55,3 +55,13 @@ it("keeps overflow actions available and counts all four types at narrow widths"
   fireEvent.click(list.getByTitle(/Waiting for the lock deploy/))
   expect(store.get(openLockAtom)).toBe("deploy")
 })
+
+it("shows Quick chat in the repo slot and keeps tag actions on phones", async () => {
+  render(<SessionLabels id={"chat" as never} subagent={false} quickChat />)
+
+  fireEvent.click(screen.getByRole("button", { name: "Session labels" }))
+  const list = within(await screen.findByRole("list", { name: "Labels" }))
+  expect(list.getByText("Quick chat")).toBeInTheDocument()
+  expect(list.queryByTitle("About app")).toBeNull()
+  expect(list.getByTitle("Filter by dev")).toBeInTheDocument()
+})

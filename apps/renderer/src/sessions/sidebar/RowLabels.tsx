@@ -1,3 +1,4 @@
+import { QuickChatChip } from "../kind/QuickChatChip"
 import { SquircleDashed } from "lucide-react"
 import type { RowRepo } from "./RowRepo"
 import type { SessionLockClaim } from "../../locks/SessionLockClaim"
@@ -9,11 +10,13 @@ import { RowRepoLabel } from "./RowRepoLabel"
 import { RowTagLabel } from "./RowTagLabel"
 
 export function RowLabels({
+  quickChat,
   device,
   repos,
   tags,
   locks = [],
 }: {
+  quickChat?: boolean
   device?: { computer: FleetMember; now: number } | undefined
   repos: readonly RowRepo[]
   tags: readonly string[]
@@ -26,7 +29,13 @@ export function RowLabels({
       id: device.computer.id,
       face: <RowComputer {...device} />,
     })
-  for (const repo of repos)
+  if (quickChat)
+    items.push({
+      type: "kind",
+      id: "quick_chat",
+      face: <QuickChatChip sidebar />,
+    })
+  for (const repo of quickChat ? [] : repos)
     items.push({
       type: "repo",
       id: repo.slug,

@@ -205,14 +205,15 @@ export function SessionSidebar({
     )
   )
 
+  const isQuickChat = (session: Session) =>
+    quickChatProviders.size > 0 && quickChatProviders.has(session.model.provider)
+
   const sorted = sortIntoSections(
     [...sessionsById.values()],
     labels,
     now,
     cleaningUp,
-    (session) =>
-      quickChatProviders.size > 0 &&
-      quickChatProviders.has(session.model.provider),
+    isQuickChat,
     new Set(locks.flatMap((lock) => lock.queue.map((claim) => claim.sessionId)))
   )
 
@@ -652,6 +653,7 @@ export function SessionSidebar({
       key={session.id}
       {...row}
       session={session}
+      quickChat={isQuickChat(session)}
       hasDraft={replyDrafts.has(session.id)}
       onArchive={() => archiveSession(session.id)}
       onSnooze={(until) => snoozeSession(session.id, until)}
@@ -671,6 +673,7 @@ export function SessionSidebar({
     <DraftRow
       key={draft.id}
       draft={draft}
+      quickChat={!!draft.model && quickChatProviders.has(draft.model.provider)}
       repos={draftRowRepos(draft, reposById)}
       selected={draft.id === selectedDraftId}
       due={isDue(draft, now)}

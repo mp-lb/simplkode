@@ -1,3 +1,4 @@
+import { QuickChatChip } from "./kind/QuickChatChip"
 import type { SessionId } from "@mp-lb/simplkode-sessions"
 import { useSetAtom } from "jotai"
 import { Badge } from "@/components/ui/badge"
@@ -24,9 +25,11 @@ import { TagContextMenu } from "./tags/TagContextMenu"
 /** The same actions are available inline, behind +N and in the phone popover. */
 export function SessionLabels({
   id,
+  quickChat,
   subagent,
 }: {
   id: SessionId
+  quickChat?: boolean
   subagent: boolean
 }) {
   const computer = useChatComputer(id)
@@ -45,8 +48,15 @@ export function SessionLabels({
       face: <RowComputer computer={computer} now={now} chip />,
     })
 
+  if (quickChat)
+    items.push({
+      type: "kind",
+      id: "quick_chat",
+      face: <QuickChatChip />,
+    })
+
   if (!subagent && labels) {
-    for (const repo of repos) {
+    for (const repo of quickChat ? [] : repos) {
       const link = labels.repos.find((one) => one.id === repo.id)
       if (!link) continue
       items.push({

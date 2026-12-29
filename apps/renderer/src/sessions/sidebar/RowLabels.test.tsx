@@ -36,6 +36,14 @@ describe("RowLabels", () => {
     expect(screen.queryByText("No repos")).toBeNull()
   })
 
+  it("shows Quick chat before tags in place of the repo label", () => {
+    render(<RowLabels quickChat repos={[]} tags={["dev", "two", "three"]} />)
+    expect(screen.queryByText("No repos")).toBeNull()
+    expect(screen.getByLabelText("2 more").parentElement?.textContent).toBe(
+      "Quick chatdev+2"
+    )
+  })
+
   it("hides the labels that don't fit behind +N", () => {
     render(<RowLabels repos={[]} tags={["a", "b", "c", "d"]} />)
 

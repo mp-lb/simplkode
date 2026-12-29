@@ -10,7 +10,7 @@ import {
 import { useFitRowLabels } from "./sidebar/useFitRowLabels"
 
 export type LabelItem = {
-  type: "device" | "repo" | "tag" | "lock"
+  type: "device" | "kind" | "repo" | "tag" | "lock"
   id: string
   /** Measure the same chip without mounting a second set of interactive controls. */
   face: ReactElement
