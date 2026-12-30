@@ -2,8 +2,7 @@ import type { SessionLabels } from "@mp-lb/simplkode-app"
 import type { Session, SessionId } from "@mp-lb/simplkode-sessions"
 import * as Effect from "effect/Effect"
 import * as Fiber from "effect/Fiber"
-import * as Schedule from "effect/Schedule"
-import * as Stream from "effect/Stream"
+import { keepFollowing } from "../server/keepFollowing"
 import { type CachedChats, fleetCache } from "./fleetCache"
 import type { FleetSource } from "./FleetSource"
 
@@ -75,24 +74,17 @@ export function followFleetChats(source: FleetSource): FleetChats {
   const follow = (id: string) => {
     const connection = source.connect(id)
 
-    const retrying = <A>(
-      stream: Stream.Stream<A, unknown>,
-      on: (a: A) => void
-    ) =>
-      stream.pipe(
-        Stream.runForEach((item) => Effect.sync(() => on(item))),
-        Effect.retry(Schedule.spaced("1 second"))
-      )
-
     following.set(
       id,
       Effect.runFork(
         Effect.all(
           [
-            retrying(connection.client.list(), (sessions) =>
+            keepFollowing(connection.client.list(), (sessions) =>
               set(id, { sessions })
             ),
-            retrying(connection.app.labels(), (labels) => set(id, { labels })),
+            keepFollowing(connection.app.labels(), (labels) =>
+              set(id, { labels })
+            ),
           ],
           { concurrency: "unbounded", discard: true }
         )

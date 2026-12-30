@@ -1,9 +1,8 @@
 import type { FleetState } from "@mp-lb/simplkode-app"
 import { sessionsSocketUrl } from "@mp-lb/simplkode-sessions"
 import * as Effect from "effect/Effect"
-import * as Schedule from "effect/Schedule"
-import * as Stream from "effect/Stream"
 import type { DesktopBridge } from "../DesktopBridge"
+import { keepFollowing } from "../server/keepFollowing"
 import { openSessionsConnection } from "../server/openSessionsConnection"
 import type { SessionsConnection } from "../server/SessionsConnection"
 import type { FleetMember, FleetSource } from "./FleetSource"
@@ -46,22 +45,17 @@ export function windowFleetSource(
   }
 
   void Effect.runFork(
-    local.app.fleet().pipe(
-      Stream.runForEach((next) =>
-        Effect.sync(() => {
-          state = next
-          const nextKey = `simplkode-hidden-computers:${next.self.id}:${next.account.user?.id}`
+    keepFollowing(local.app.fleet(), (next) => {
+      state = next
+      const nextKey = `simplkode-hidden-computers:${next.self.id}:${next.account.user?.id}`
 
-          if (nextKey !== key) {
-            key = nextKey
-            hidden = readHidden(key)
-          }
+      if (nextKey !== key) {
+        key = nextKey
+        hidden = readHidden(key)
+      }
 
-          changed()
-        })
-      ),
-      Effect.retry(Schedule.spaced("1 second"))
-    )
+      changed()
+    })
   )
 
   const computers = (): ReadonlyArray<FleetMember> => {

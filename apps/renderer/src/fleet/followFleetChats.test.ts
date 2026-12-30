@@ -1,5 +1,6 @@
+import * as Effect from "effect/Effect"
 import * as Stream from "effect/Stream"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import type { SessionsConnection } from "../server/SessionsConnection"
 import { fleetCache } from "./fleetCache"
 import { followFleetChats } from "./followFleetChats"
@@ -47,7 +48,10 @@ const source: FleetSource = {
   connect: () => desk,
 }
 
-afterEach(() => localStorage.clear())
+afterEach(() => {
+  localStorage.clear()
+  vi.restoreAllMocks()
+})
 
 describe("followFleetChats", () => {
   it("lists a computer offline for a day from cache, with when it was seen", async () => {
@@ -83,5 +87,38 @@ describe("followFleetChats", () => {
     })
 
     expect(fleetCache.read().laptop?.at).toBe(dayAgo)
+  })
+
+  it("lists new chats after the server's labels stream breaks", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {})
+    let labelReads = 0
+    const added = Promise.withResolvers<void>()
+
+    const breaking = {
+      client: {
+        list: () =>
+          Stream.concat(
+            Stream.make([{ ...laptopChat, id: "desk-chat" }]),
+            Stream.fromEffect(Effect.promise(() => added.promise)).pipe(
+              Stream.map(() => [{ ...laptopChat, id: "new-chat" }])
+            )
+          ),
+      },
+      app: {
+        labels: () =>
+          Stream.suspend(() =>
+            ++labelReads === 1 ? Stream.die("broken") : Stream.make([])
+          ),
+      },
+      httpBaseUrl: null,
+    } as unknown as SessionsConnection
+
+    const chats = followFleetChats({ ...source, connect: () => breaking })
+    await vi.waitFor(() => expect(labelReads).toBe(2), 3_000)
+    added.resolve()
+
+    await vi.waitFor(() =>
+      expect(chats.sessions()?.map((one) => one.id)).toEqual(["new-chat"])
+    )
   })
 })

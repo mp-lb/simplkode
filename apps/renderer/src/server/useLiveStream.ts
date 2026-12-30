@@ -1,8 +1,8 @@
 import * as Effect from "effect/Effect"
 import * as Fiber from "effect/Fiber"
-import * as Schedule from "effect/Schedule"
 import * as Stream from "effect/Stream"
 import { useEffect, useState } from "react"
+import { keepFollowing } from "./keepFollowing"
 
 /**
  * Follows a stream while mounted, folding its items into state. Each
@@ -27,14 +27,8 @@ export function useLiveStream<A, S>(
       : stream
 
     const fiber = Effect.runFork(
-      started.pipe(
-        Stream.runForEach((item) =>
-          Effect.sync(() => setState((current) => fold(current, item)))
-        ),
-        Effect.tapCause((cause) =>
-          Effect.sync(() => console.warn("Live stream failed", cause))
-        ),
-        Effect.retry(Schedule.spaced("1 second"))
+      keepFollowing(started, (item) =>
+        setState((current) => fold(current, item))
       )
     )
 
