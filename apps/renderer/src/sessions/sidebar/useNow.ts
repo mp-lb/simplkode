@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react"
 
-// setTimeout fires at once for delays past this.
-const MAX_DELAY = 2 ** 31 - 1
+// Timers stop while the computer sleeps, so a long one would run late by
+// that much. Checking the clock this often catches up soon after.
+const CHECK_EVERY = 15_000
 
 // Wakes a little late, so the change has surely happened by then.
 const MARGIN = 250
@@ -18,10 +19,19 @@ export function useNow(nextChangeAt: (now: number) => number | null): number {
   useEffect(() => {
     if (wakeAt === null) return
 
-    const timer = setTimeout(
-      () => setNow(Date.now()),
-      Math.min(Math.max(wakeAt - Date.now(), 0) + MARGIN, MAX_DELAY)
-    )
+    let timer: ReturnType<typeof setTimeout>
+
+    const wait = () => {
+      const left = Math.max(wakeAt - Date.now(), 0) + MARGIN
+      timer = setTimeout(check, Math.min(left, CHECK_EVERY))
+    }
+
+    const check = () => {
+      if (Date.now() >= wakeAt) setNow(Date.now())
+      else wait()
+    }
+
+    wait()
 
     return () => clearTimeout(timer)
   }, [wakeAt])

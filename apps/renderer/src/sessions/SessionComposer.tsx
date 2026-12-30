@@ -23,6 +23,7 @@ import { providerKind } from "./kind/providerKind"
 import { ModelPicker } from "./model/ModelPicker"
 import { PlanUsageButton } from "./model/PlanUsageButton"
 import { toModelOptions } from "./model/toModelOptions"
+import { useWakeOnReply } from "./snooze/useWakeOnReply"
 import { useSessionCall } from "./useSessionCall"
 
 /**
@@ -93,6 +94,8 @@ export function SessionComposer({
   const draft = drafts.byId?.get(draftId)
 
   const call = useSessionCall(onError)
+  const wake = useWakeOnReply(session.id)
+  const archived = labels.get(session.id)?.archived === true
 
   const send = async (
     text: string,
@@ -100,6 +103,8 @@ export function SessionComposer({
     delivery: Delivery
   ) => {
     if (!connection) return false
+
+    wake()
 
     const sent = await call(
       connection.client.send({
@@ -109,13 +114,14 @@ export function SessionComposer({
       })
     )
 
-    // Replying brings a snoozed or archived session back, and uses up its draft.
+    // Replying brings an archived session back, and uses up its draft.
     if (sent) {
       cancel()
       drafts.remove(draftId)
-      void callSessions(
-        connection.app.archive({ id: session.id, archived: false })
-      )
+      if (archived)
+        void callSessions(
+          connection.app.archive({ id: session.id, archived: false })
+        )
     }
 
     return sent

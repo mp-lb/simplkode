@@ -6,7 +6,10 @@ import { recordUndoAtom } from "../../undo/recordUndoAtom"
 import { useSessionLabels } from "../data/useSessionLabels"
 import { isSnoozed } from "../sidebar/isSnoozed"
 
-/** Wakes a snoozed chat, as Wake now does. Undoing snoozes it again until the same time. */
+/**
+ * Wakes a snoozed chat, as Wake now does. Undoing snoozes it again until the
+ * same time, unless that has passed.
+ */
 export function useWakeSession() {
   const connection = useSessionsConnection()
   const labels = useSessionLabels()
@@ -14,12 +17,14 @@ export function useWakeSession() {
 
   return (sessionId: SessionId) => {
     const current = labels.get(sessionId)
-    if (!connection || !isSnoozed(current, Date.now())) return
+    if (!connection || !current?.snoozedUntil) return
 
     void callSessions(connection.app.snooze({ id: sessionId, until: null }))
+
+    if (!isSnoozed(current, Date.now())) return
     recordUndo({
       eventType: "chat.woken",
-      details: { sessionId, snoozedUntil: current?.snoozedUntil ?? "" },
+      details: { sessionId, snoozedUntil: current.snoozedUntil },
     })
   }
 }

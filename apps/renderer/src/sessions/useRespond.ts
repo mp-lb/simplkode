@@ -6,10 +6,15 @@ import type {
 import { useState } from "react"
 import { callSessions } from "../server/callSessions"
 import { useSessionsConnection } from "../server/useSessionsConnection"
+import { useWakeOnReply } from "./snooze/useWakeOnReply"
 
-/** Answers a session's requests, tracking which answers are on their way. */
+/**
+ * Answers a session's requests, tracking which answers are on their way.
+ * Answering wakes a snoozed session, as replying does.
+ */
 export function useRespond(id: SessionId) {
   const connection = useSessionsConnection()
+  const wake = useWakeOnReply(id)
 
   const [responding, setResponding] = useState<ReadonlySet<RequestId>>(
     new Set()
@@ -18,6 +23,7 @@ export function useRespond(id: SessionId) {
   const respond = async (requestId: RequestId, response: RequestResponse) => {
     if (!connection) return { ok: false as const, message: "Not connected." }
 
+    wake()
     setResponding((current) => new Set(current).add(requestId))
 
     try {

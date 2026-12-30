@@ -19,6 +19,7 @@ import { sessionInfoAtom } from "../info/sessionInfoAtom"
 import { usePinSession } from "../pin/usePinSession"
 import { snoozeDialogAtom } from "../snooze/snoozeDialogAtom"
 import { useWakeSession } from "../snooze/useWakeSession"
+import { hasWoken } from "./hasWoken"
 import { isSnoozed } from "./isSnoozed"
 import { isUnread } from "./isUnread"
 import type { MenuKit } from "./MenuKit"
@@ -59,7 +60,8 @@ export function SessionMenuItems({
   const snoozed = isSnoozed(labels, now)
   const archived = labels?.archived === true
   const pinned = labels?.pinnedAt != null
-  const unread = isUnread(session, labels)
+  const woken = hasWoken(labels, now)
+  const unread = isUnread(session, labels) || woken
 
   const wakeSession = useWakeSession()
   const wake = () => wakeSession(session.id)
@@ -67,6 +69,9 @@ export function SessionMenuItems({
   const markRead = (read: boolean) => {
     if (connection)
       void callSessions(connection.app.markRead({ id: session.id, read }))
+
+    // Reading a chat that's back from a snooze clears the ended snooze.
+    if (read && woken) wake()
   }
 
   const pinSession = usePinSession()
