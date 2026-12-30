@@ -1,6 +1,6 @@
 import { ZapperError } from "@mp-lb/simplkode-app";
 import { openUrl } from "@mp-lb/simplkode-system";
-import { LinksCommand, Zapper } from "@mp-lb/zapper-sdk";
+import { LinksCommand, Zapper } from "@mplb/zapper-sdk";
 import * as Effect from "effect/Effect";
 
 /** Validates `url` against `folder`'s Zapper links and opens it in the browser. */

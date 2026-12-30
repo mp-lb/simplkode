@@ -1,4 +1,4 @@
-import { setupDesktopUpdates } from "@mp-lb/desktop-kit";
+import { setupDesktopUpdates } from "@mplb/desktop-kit";
 import type { BrowserWindow } from "electron";
 import { autoUpdater } from "electron-updater";
 

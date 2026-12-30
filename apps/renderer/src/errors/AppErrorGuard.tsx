@@ -1,4 +1,4 @@
-import { AppErrorBoundary } from "@mp-lb/desktop-kit/react"
+import { AppErrorBoundary } from "@mplb/desktop-kit/react"
 import type { ReactNode } from "react"
 import { AppErrorScreen } from "./AppErrorScreen"
 

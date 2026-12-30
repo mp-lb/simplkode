@@ -1,3 +1,3 @@
-import nodePreset from "@mp-lb/fssstack-testing/vitest/node";
+import nodePreset from "@mplb/fssstack-testing/vitest/node";
 
 export default nodePreset;

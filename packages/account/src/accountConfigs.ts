@@ -1,4 +1,4 @@
-import { type AccountConfig, mapLabIssuers } from "@mp-lb/maplab-accounts";
+import { type AccountConfig, mapLabIssuers } from "@mplb/maplab-accounts";
 
 /**
  * simplkode's public OAuth clients on MAP Lab accounts, one per issuer.

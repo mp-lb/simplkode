@@ -1,4 +1,4 @@
-import type { DesktopDownload } from "@mp-lb/desktop-kit/downloads"
+import type { DesktopDownload } from "@mplb/desktop-kit/downloads"
 
 /**
  * Picks the installer for the visitor's OS, architecture and Linux distro.

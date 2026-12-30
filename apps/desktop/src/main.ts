@@ -3,7 +3,7 @@ import {
   handleRendererFailure,
   keepWindowAvailable,
   rememberWindowState,
-} from "@mp-lb/desktop-kit";
+} from "@mplb/desktop-kit";
 import {
   app,
   BrowserWindow,

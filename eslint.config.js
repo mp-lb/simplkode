@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { createBaseEslintConfig } from "@mp-lb/fssstack-config/eslint";
+import { createBaseEslintConfig } from "@mplb/fssstack-config/eslint";
 
 // Packages holding code ported from T3 Code keep upstream's structure and style
 // so they stay diffable against upstream, and type-aware linting of their type

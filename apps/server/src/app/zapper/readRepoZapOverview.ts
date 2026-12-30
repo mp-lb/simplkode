@@ -1,5 +1,5 @@
 import type { RepoId, ZapperRepoOverview, ZapperTask, ZapperTaskParam } from "@mp-lb/simplkode-app";
-import { LinksCommand, StatusCommand, Zapper } from "@mp-lb/zapper-sdk";
+import { LinksCommand, StatusCommand, Zapper } from "@mplb/zapper-sdk";
 import * as Effect from "effect/Effect";
 
 const toTaskParam = (param: {

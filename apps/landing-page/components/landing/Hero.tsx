@@ -1,4 +1,4 @@
-import type { DesktopRelease } from "@mp-lb/desktop-kit/downloads"
+import type { DesktopRelease } from "@mplb/desktop-kit/downloads"
 
 import { Container } from "./Container"
 import { HeroDownload } from "./HeroDownload"

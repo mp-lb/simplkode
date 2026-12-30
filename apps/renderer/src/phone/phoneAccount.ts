@@ -1,7 +1,7 @@
 import {
   createBrowserAccount,
   localTokenStore,
-} from "@mp-lb/maplab-accounts/browser"
+} from "@mplb/maplab-accounts/browser"
 import { accountConfigs } from "@mp-lb/simplkode-account"
 
 /**

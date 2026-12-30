@@ -1,4 +1,4 @@
-import type { AccountConfig } from "@mp-lb/maplab-accounts";
+import type { AccountConfig } from "@mplb/maplab-accounts";
 import { accountConfigs } from "@mp-lb/simplkode-account";
 
 /** Where the fleet signs in and meets, and a test sign-in, if any. */

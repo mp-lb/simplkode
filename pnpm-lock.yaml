@@ -35,16 +35,16 @@ importers:
       '@effect/tsgo':
         specifier: 0.67.1
         version: 0.67.1
-      '@mp-lb/arcnet':
+      '@mplb/arcnet':
         specifier: 0.7.73
         version: 0.7.73
-      '@mp-lb/fssstack-config':
+      '@mplb/fssstack-config':
         specifier: 0.3.1
         version: 0.3.1(@typescript-eslint/parser@8.59.3(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-config-next@16.4.6(@typescript-eslint/parser@8.59.3(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(prettier@3.8.3)(typescript@5.9.3)
-      '@mp-lb/fssstack-testing':
+      '@mplb/fssstack-testing':
         specifier: 0.1.3
         version: 0.1.3(@testing-library/jest-dom@8.0.0(@testing-library/dom@10.4.2)(vitest@4.0.16(@types/node@20.19.39)(jiti@2.7.0)(jsdom@31.0.1(@noble/hashes@2.4.0))(lightningcss@1.33.0)(tsx@4.20.6)(yaml@2.9.1)))(mongodb@6.22.0(socks@2.8.11))(vitest@4.0.16(@types/node@20.19.39)(jiti@2.7.0)(jsdom@31.0.1(@noble/hashes@2.4.0))(lightningcss@1.33.0)(tsx@4.20.6)(yaml@2.9.1))
-      '@mp-lb/monolith-mapper':
+      '@mplb/monolith-mapper':
         specifier: 0.1.2
         version: 0.1.2
       '@types/node':
@@ -119,7 +119,7 @@ importers:
 
   apps/desktop:
     dependencies:
-      '@mp-lb/desktop-kit':
+      '@mplb/desktop-kit':
         specifier: 0.1.1
         version: 0.1.1(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@20.19.39)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
       '@mp-lb/simplkode-core':
@@ -159,7 +159,7 @@ importers:
 
   apps/landing-page:
     dependencies:
-      '@mp-lb/desktop-kit':
+      '@mplb/desktop-kit':
         specifier: 0.1.0
         version: 0.1.0(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@20.19.39)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
       class-variance-authority:
@@ -190,7 +190,7 @@ importers:
         specifier: 1.4.0
         version: 1.4.0
     devDependencies:
-      '@mp-lb/fssstack-config':
+      '@mplb/fssstack-config':
         specifier: 0.3.1
         version: 0.3.1(@typescript-eslint/parser@8.59.3(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-config-next@16.4.6(@typescript-eslint/parser@8.59.3(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(prettier@3.10.1)(typescript@5.9.3)
       '@tailwindcss/postcss':
@@ -226,10 +226,10 @@ importers:
       '@base-ui/react':
         specifier: 1.9.0
         version: 1.9.0(@types/react@19.3.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@mp-lb/desktop-kit':
+      '@mplb/desktop-kit':
         specifier: 0.1.0
         version: 0.1.0(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@24.19.3)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))
-      '@mp-lb/maplab-accounts':
+      '@mplb/maplab-accounts':
         specifier: 0.1.3
         version: 0.1.3(react@19.3.1)
       '@mp-lb/simplkode-account':
@@ -320,7 +320,7 @@ importers:
         specifier: 5.0.14
         version: 5.0.14(@types/react@19.3.1)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
     devDependencies:
-      '@mp-lb/fssstack-testing':
+      '@mplb/fssstack-testing':
         specifier: 0.1.3
         version: 0.1.3(@testing-library/jest-dom@8.0.0(@testing-library/dom@10.4.2)(vitest@4.0.16(@types/node@24.19.3)(jiti@2.7.0)(jsdom@31.0.1(@noble/hashes@2.4.0))(lightningcss@1.33.0)(tsx@4.20.6)(yaml@2.9.1)))(mongodb@6.22.0(socks@2.8.11))(vitest@4.0.16(@types/node@24.19.3)(jiti@2.7.0)(jsdom@31.0.1(@noble/hashes@2.4.0))(lightningcss@1.33.0)(tsx@4.20.6)(yaml@2.9.1))
       '@testing-library/jest-dom':
@@ -371,7 +371,7 @@ importers:
       '@effect/platform-node-shared':
         specifier: 4.1.5
         version: 4.1.5(patch_hash=06952843c6f431ca83c78762fd18d23cda76883801049ee311feced2438ecf14)(effect@4.1.5(patch_hash=14a7acd734809d8dddbf2c19c4ec01fdd2ffae60a612de42b5ed29860216052a))
-      '@mp-lb/maplab-accounts':
+      '@mplb/maplab-accounts':
         specifier: 0.1.3
         version: 0.1.3(react@19.3.1)
       '@mp-lb/simplkode-account':
@@ -437,7 +437,7 @@ importers:
       '@mp-lb/simplkode-system':
         specifier: workspace:*
         version: link:../../packages/system
-      '@mp-lb/zapper-sdk':
+      '@mplb/zapper-sdk':
         specifier: 0.20.5
         version: 0.20.5
       character-entities:
@@ -489,7 +489,7 @@ importers:
 
   packages/account:
     dependencies:
-      '@mp-lb/maplab-accounts':
+      '@mplb/maplab-accounts':
         specifier: 0.1.3
         version: 0.1.3(react@19.3.1)
     devDependencies:
@@ -937,7 +937,7 @@ importers:
 
   packages/remote-relay:
     dependencies:
-      '@mp-lb/maplab-accounts':
+      '@mplb/maplab-accounts':
         specifier: 0.1.3
         version: 0.1.3(react@19.3.1)
       '@mp-lb/simplkode-account':
@@ -2049,18 +2049,18 @@ packages:
   '@mongodb-js/saslprep@1.6.5':
     resolution: {integrity: sha512-MTNAZgvIvwTvtlrO2kvvdbI2NsGwBsEvBgTOSu8QelLlqbILl5xu7HyketKDgbvfsKFVkCTbAbZrWZKEuJlJsw==}
 
-  '@mp-lb/arcnet@0.7.73':
-    resolution: {integrity: sha512-88WjAHsU1vjNmBU3GBTzvW0bLTYCi8suZxeAOLQJaHnMaJx772+BkY+Q7KfMh0mqxkQVs0vgspPXwYWxvtpcLg==}
+  '@mplb/arcnet@0.7.73':
+    resolution: {integrity: sha512-onqa8T667sic4DlQBkPk6MgADUqkW9Vb0Vw5Vl8rvRiHT18FMfzDhHpM3xzI6T1ZDTzcV4Uv0hc1UVintNJCmg==}
     engines: {node: '>=22'}
     hasBin: true
 
-  '@mp-lb/code-signing@0.1.1':
-    resolution: {integrity: sha512-kUgS+ABSu2AEDmm0YX6bZ892hPXA/r9UgIqZSwFcvIYoyI2TuXK2KP2cF6pFyebykBMq9A+J1WwkQXDwDwVjcw==}
+  '@mplb/code-signing@0.1.1':
+    resolution: {integrity: sha512-+vEylWpDPn4QvxgKHncnS/UemA/iTWglBCmOmh4j3dxGqNy2cs0AdMgqvxsKWg8eNWxg1R91SFxWdCDcpvlqVw==}
     engines: {node: '>=22'}
     hasBin: true
 
-  '@mp-lb/desktop-kit@0.1.0':
-    resolution: {integrity: sha512-b15FnkHbQncZSm0iBnadtKDs3JDNmb05u703z82djnoEPSyXrBc06nYdB8M0IRlUexRAzWSbzbPTy5ywaEi6ew==}
+  '@mplb/desktop-kit@0.1.0':
+    resolution: {integrity: sha512-DMdIaVSfI4DTw7CHUB78tRzq/iE0J9VrXONvdH10qQF52r2FBn6RflKzF+Ike28vGyPjuGAzxzyqxLLTXMS7MA==}
     peerDependencies:
       electron: '>=35'
       react: '>=18'
@@ -2073,8 +2073,8 @@ packages:
       vite:
         optional: true
 
-  '@mp-lb/desktop-kit@0.1.1':
-    resolution: {integrity: sha512-zVUShxz44V/nk7IhLJNe8n6TomHCUKBSXcoOTiMRHXDyI+Ail9c5hVvZNoy3I3rhDagIQR2ylQGO4EQnWk85hw==}
+  '@mplb/desktop-kit@0.1.1':
+    resolution: {integrity: sha512-/iXfIDVMdNxQlQUoukcimyXj0B2Eyay8krhD+3oDJhpA1CuIM9uvvMgkRQjjQjTse9heyaL9So6gw9OLM2OLww==}
     peerDependencies:
       electron: '>=35'
       react: '>=18'
@@ -2087,13 +2087,13 @@ packages:
       vite:
         optional: true
 
-  '@mp-lb/forum-secrets@0.2.7':
-    resolution: {integrity: sha512-hXZmMa4jQuRGb03e8k1Z3BV04YUAlBA4Nt3G0MGIxjW3yiinRpqrm+X/voNOu15d+hVnZxf59ZH2QPrzB3F64A==}
+  '@mplb/forum-secrets@0.2.7':
+    resolution: {integrity: sha512-LH7lysWZKkLhKgYJ5ksyq+O5hDBeTfd98VPNAjTY491F3teTMxrv/HYsn1aLyBoKF9pSHzD7LcaG7t5Zbm2xhg==}
     engines: {node: '>=20'}
     hasBin: true
 
-  '@mp-lb/fssstack-config@0.3.1':
-    resolution: {integrity: sha512-JyBK9fVzSfdu8XyIIb33+o6jT9dnByJBP1juTrtirkkXJQU+DtZYfrXUHnU17NspK61NGw0V80VhIl0hVHBjPw==}
+  '@mplb/fssstack-config@0.3.1':
+    resolution: {integrity: sha512-ErZ9uHYfJ1G4W/LOnKa5f++2mNXfeBUnJmNyad0SJaliufj4aOSkp2ZKNVpmkeavLhJr44O2egPtWPSE4wfkfQ==}
     peerDependencies:
       eslint: '>=9'
       eslint-config-next: '>=15'
@@ -2103,8 +2103,8 @@ packages:
       eslint-config-next:
         optional: true
 
-  '@mp-lb/fssstack-testing@0.1.3':
-    resolution: {integrity: sha512-LS6sFsqK6hlSTGdkYysxbD25pNbFmd9gJJHQ/jr5GsD0qq8FyBIpTmCOcDOCwVsY06T8VeMNy+J/G8bZRV15Gg==}
+  '@mplb/fssstack-testing@0.1.3':
+    resolution: {integrity: sha512-3X+ISUo42g/hr7dnQQBDsX2BbF5+Cd7KC7znSsXk9hS7BMe3SlzvcrRx4jhg24m3jqEZv7jXzB/WBxyiwnwFQA==}
     peerDependencies:
       '@playwright/test': '>=1.48'
       '@testing-library/jest-dom': '>=6'
@@ -2123,16 +2123,16 @@ packages:
       vitest:
         optional: true
 
-  '@mp-lb/maplab-accounts@0.1.3':
-    resolution: {integrity: sha512-r4wSme0rTiw+1LgRv9Ag32cxuSrMkfwJwvi2RfFTbhreVlAP80qovmzh+s/40u00Mb6TDVnwq1pTDRRuo0o71g==}
+  '@mplb/maplab-accounts@0.1.3':
+    resolution: {integrity: sha512-7YkDa325UF00VovOBCPUWfrAl88wTbVXK6py85M7RSg+SSjs4A24ptCJBoKvJCnaRHu1Smpw+TRRzYEQqh+Chw==}
     peerDependencies:
       react: '>=18'
     peerDependenciesMeta:
       react:
         optional: true
 
-  '@mp-lb/monolith-mapper@0.1.2':
-    resolution: {integrity: sha512-AyjdojmS6Iqt+9ao2L4M+r8/2m4N75FTvB7fWFTIN5zwe/Iqe7q1n1wnjkvBrxBLiMubWkPEDQvZG0yBAaKWaQ==}
+  '@mplb/monolith-mapper@0.1.2':
+    resolution: {integrity: sha512-BEeqNupokCKfUShe+t+6o9XM0ZEFRv9Y2vW/O1ajnMeLq/OlUN1uI/CynehId9VYlyfevzCjg2K3am7kmoArww==}
     hasBin: true
 
   '@mp-lb/theme@https://codeload.github.com/mp-lb/shad/tar.gz/0cc845165876d29e3e1bf8ed227a27e59a67afd8':
@@ -2141,8 +2141,8 @@ packages:
     peerDependencies:
       react: ^19.0.0
 
-  '@mp-lb/zapper-sdk@0.20.5':
-    resolution: {integrity: sha512-MUiv4306LU47fzh470dsDSluZJvrpWg8Rv5clJOuLkZTOj9nKaiDYxjpn1KdpOc6HlLpXZUjnIoSwiKOcchRUg==}
+  '@mplb/zapper-sdk@0.20.5':
+    resolution: {integrity: sha512-bfrFKpaMUrtJbatCZbEicdaLwU5nrbSiCzEtJzN6JKVBSF4BvbrPvnOp+lPbq9PUs88JTseDhLTVyTxfSrhD5Q==}
     engines: {node: '>=18.0.0'}
 
   '@napi-rs/wasm-runtime@1.2.6':
@@ -8886,41 +8886,41 @@ snapshots:
     dependencies:
       sparse-bitfield: 3.0.3
 
-  '@mp-lb/arcnet@0.7.73':
+  '@mplb/arcnet@0.7.73':
     dependencies:
-      '@mp-lb/code-signing': 0.1.1
-      '@mp-lb/forum-secrets': 0.2.7
+      '@mp-lb/code-signing': '@mplb/code-signing@0.1.1'
+      '@mp-lb/forum-secrets': '@mplb/forum-secrets@0.2.7'
       commander: 14.0.3
       esbuild: 0.27.7
       yaml: 2.8.1
       zod: 4.4.1
 
-  '@mp-lb/code-signing@0.1.1':
+  '@mplb/code-signing@0.1.1':
     dependencies:
       commander: 14.0.3
       zod: 4.4.1
 
-  '@mp-lb/desktop-kit@0.1.0(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@20.19.39)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))':
+  '@mplb/desktop-kit@0.1.0(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@20.19.39)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))':
     optionalDependencies:
       electron: 44.11.5
       react: 19.3.1
       vite: 8.3.8(@types/node@20.19.39)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1)
 
-  '@mp-lb/desktop-kit@0.1.0(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@24.19.3)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))':
+  '@mplb/desktop-kit@0.1.0(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@24.19.3)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))':
     optionalDependencies:
       electron: 44.11.5
       react: 19.3.1
       vite: 8.3.8(@types/node@24.19.3)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1)
 
-  '@mp-lb/desktop-kit@0.1.1(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@20.19.39)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))':
+  '@mplb/desktop-kit@0.1.1(electron@44.11.5)(react@19.3.1)(vite@8.3.8(@types/node@20.19.39)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1))':
     optionalDependencies:
       electron: 44.11.5
       react: 19.3.1
       vite: 8.3.8(@types/node@20.19.39)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.20.6)(yaml@2.9.1)
 
-  '@mp-lb/forum-secrets@0.2.7': {}
+  '@mplb/forum-secrets@0.2.7': {}
 
-  '@mp-lb/fssstack-config@0.3.1(@typescript-eslint/parser@8.59.3(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-config-next@16.4.6(@typescript-eslint/parser@8.59.3(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(prettier@3.10.1)(typescript@5.9.3)':
+  '@mplb/fssstack-config@0.3.1(@typescript-eslint/parser@8.59.3(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-config-next@16.4.6(@typescript-eslint/parser@8.59.3(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(prettier@3.10.1)(typescript@5.9.3)':
     dependencies:
       '@eslint/js': 9.39.4
       eslint: 9.39.4(jiti@2.7.0)
@@ -8942,7 +8942,7 @@ snapshots:
       - eslint-import-resolver-webpack
       - supports-color
 
-  '@mp-lb/fssstack-config@0.3.1(@typescript-eslint/parser@8.59.3(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-config-next@16.4.6(@typescript-eslint/parser@8.59.3(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(prettier@3.8.3)(typescript@5.9.3)':
+  '@mplb/fssstack-config@0.3.1(@typescript-eslint/parser@8.59.3(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-config-next@16.4.6(@typescript-eslint/parser@8.59.3(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(prettier@3.8.3)(typescript@5.9.3)':
     dependencies:
       '@eslint/js': 9.39.4
       eslint: 9.39.4(jiti@2.7.0)
@@ -8964,26 +8964,26 @@ snapshots:
       - eslint-import-resolver-webpack
       - supports-color
 
-  '@mp-lb/fssstack-testing@0.1.3(@testing-library/jest-dom@8.0.0(@testing-library/dom@10.4.2)(vitest@4.0.16(@types/node@20.19.39)(jiti@2.7.0)(jsdom@31.0.1(@noble/hashes@2.4.0))(lightningcss@1.33.0)(tsx@4.20.6)(yaml@2.9.1)))(mongodb@6.22.0(socks@2.8.11))(vitest@4.0.16(@types/node@20.19.39)(jiti@2.7.0)(jsdom@31.0.1(@noble/hashes@2.4.0))(lightningcss@1.33.0)(tsx@4.20.6)(yaml@2.9.1))':
+  '@mplb/fssstack-testing@0.1.3(@testing-library/jest-dom@8.0.0(@testing-library/dom@10.4.2)(vitest@4.0.16(@types/node@20.19.39)(jiti@2.7.0)(jsdom@31.0.1(@noble/hashes@2.4.0))(lightningcss@1.33.0)(tsx@4.20.6)(yaml@2.9.1)))(mongodb@6.22.0(socks@2.8.11))(vitest@4.0.16(@types/node@20.19.39)(jiti@2.7.0)(jsdom@31.0.1(@noble/hashes@2.4.0))(lightningcss@1.33.0)(tsx@4.20.6)(yaml@2.9.1))':
     optionalDependencies:
       '@testing-library/jest-dom': 8.0.0(@testing-library/dom@10.4.2)(vitest@4.0.16(@types/node@20.19.39)(jiti@2.7.0)(jsdom@31.0.1(@noble/hashes@2.4.0))(lightningcss@1.33.0)(tsx@4.20.6)(yaml@2.9.1))
       mongodb: 6.22.0(socks@2.8.11)
       vitest: 4.0.16(@types/node@20.19.39)(jiti@2.7.0)(jsdom@31.0.1(@noble/hashes@2.4.0))(lightningcss@1.33.0)(tsx@4.20.6)(yaml@2.9.1)
 
-  '@mp-lb/fssstack-testing@0.1.3(@testing-library/jest-dom@8.0.0(@testing-library/dom@10.4.2)(vitest@4.0.16(@types/node@24.19.3)(jiti@2.7.0)(jsdom@31.0.1(@noble/hashes@2.4.0))(lightningcss@1.33.0)(tsx@4.20.6)(yaml@2.9.1)))(mongodb@6.22.0(socks@2.8.11))(vitest@4.0.16(@types/node@24.19.3)(jiti@2.7.0)(jsdom@31.0.1(@noble/hashes@2.4.0))(lightningcss@1.33.0)(tsx@4.20.6)(yaml@2.9.1))':
+  '@mplb/fssstack-testing@0.1.3(@testing-library/jest-dom@8.0.0(@testing-library/dom@10.4.2)(vitest@4.0.16(@types/node@24.19.3)(jiti@2.7.0)(jsdom@31.0.1(@noble/hashes@2.4.0))(lightningcss@1.33.0)(tsx@4.20.6)(yaml@2.9.1)))(mongodb@6.22.0(socks@2.8.11))(vitest@4.0.16(@types/node@24.19.3)(jiti@2.7.0)(jsdom@31.0.1(@noble/hashes@2.4.0))(lightningcss@1.33.0)(tsx@4.20.6)(yaml@2.9.1))':
     optionalDependencies:
       '@testing-library/jest-dom': 8.0.0(@testing-library/dom@10.4.2)(vitest@4.0.16(@types/node@24.19.3)(jiti@2.7.0)(jsdom@31.0.1(@noble/hashes@2.4.0))(lightningcss@1.33.0)(tsx@4.20.6)(yaml@2.9.1))
       mongodb: 6.22.0(socks@2.8.11)
       vitest: 4.0.16(@types/node@24.19.3)(jiti@2.7.0)(jsdom@31.0.1(@noble/hashes@2.4.0))(lightningcss@1.33.0)(tsx@4.20.6)(yaml@2.9.1)
 
-  '@mp-lb/maplab-accounts@0.1.3(react@19.3.1)':
+  '@mplb/maplab-accounts@0.1.3(react@19.3.1)':
     dependencies:
       '@noble/hashes': 2.4.0
       jose: 6.2.18
     optionalDependencies:
       react: 19.3.1
 
-  '@mp-lb/monolith-mapper@0.1.2':
+  '@mplb/monolith-mapper@0.1.2':
     dependencies:
       commander: 14.0.3
       fast-glob: 3.3.3
@@ -9000,7 +9000,7 @@ snapshots:
       '@fontsource/spectral': 5.3.0
       react: 19.3.1
 
-  '@mp-lb/zapper-sdk@0.20.5':
+  '@mplb/zapper-sdk@0.20.5':
     dependencies:
       dotenv: 17.4.2
       dotenv-expand: 12.0.3

@@ -5,7 +5,7 @@ import {
   exchangeCode,
   newPkce,
   newState,
-} from "@mp-lb/maplab-accounts";
+} from "@mplb/maplab-accounts";
 import { createServer } from "node:http";
 
 const page = (message: string) =>

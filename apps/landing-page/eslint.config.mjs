@@ -1,3 +1,3 @@
-import { createNextEslintConfig } from "@mp-lb/fssstack-config/eslint/next";
+import { createNextEslintConfig } from "@mplb/fssstack-config/eslint/next";
 
 export default createNextEslintConfig();

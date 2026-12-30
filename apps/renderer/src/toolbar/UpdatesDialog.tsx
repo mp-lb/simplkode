@@ -1,4 +1,4 @@
-import { useUpdates, type UpdaterStatus } from "@mp-lb/desktop-kit/react"
+import { useUpdates, type UpdaterStatus } from "@mplb/desktop-kit/react"
 import { useAtom } from "jotai"
 import { Button } from "@/components/ui/button"
 import {

@@ -1,4 +1,4 @@
-import type { DesktopDownload } from "@mp-lb/desktop-kit/downloads"
+import type { DesktopDownload } from "@mplb/desktop-kit/downloads"
 
 export const platformNames: Record<DesktopDownload["platform"], string> = {
   macos: "macOS",

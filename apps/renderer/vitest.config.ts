@@ -1,7 +1,7 @@
 import { resolve } from "node:path"
 import react from "@vitejs/plugin-react"
 import { defineConfig, mergeConfig } from "vitest/config"
-import reactPreset from "@mp-lb/fssstack-testing/vitest/react"
+import reactPreset from "@mplb/fssstack-testing/vitest/react"
 
 export default mergeConfig(
   reactPreset,

@@ -16,6 +16,7 @@ saveExact: true
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - '@mp-lb/*'
+  - '@mplb/*'
 
 # simplkode runs the person's installed Claude Code, so skip the SDK's
 # bundled per-platform binaries (as T3 Code does).

@@ -1,6 +1,6 @@
 "use client"
 
-import type { DesktopDownload } from "@mp-lb/desktop-kit/downloads"
+import type { DesktopDownload } from "@mplb/desktop-kit/downloads"
 import { recommendDesktopDownload } from "@/lib/downloads/recommendDesktopDownload"
 
 import { SplitDownloadButton } from "./SplitDownloadButton"

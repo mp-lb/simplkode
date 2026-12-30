@@ -2,7 +2,7 @@ import {
   AccountRejectedError,
   type AccountTokens,
   createTokenRefresher,
-} from "@mp-lb/maplab-accounts";
+} from "@mplb/maplab-accounts";
 import {
   type AppClient,
   CloudSettings,

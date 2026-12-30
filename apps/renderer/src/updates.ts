@@ -1,4 +1,4 @@
-import { createAutoUpdater } from "@mp-lb/desktop-kit/react"
+import { createAutoUpdater } from "@mplb/desktop-kit/react"
 import { getDesktop } from "./getDesktop"
 
 /**

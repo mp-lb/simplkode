@@ -7,7 +7,7 @@ import { ProvidersSection } from "@/components/landing/ProvidersSection"
 import { RemoteControlSection } from "@/components/landing/RemoteControlSection"
 import { SiteFooter } from "@/components/landing/SiteFooter"
 import { SiteHeader } from "@/components/landing/SiteHeader"
-import { getDesktopDownloads } from "@mp-lb/desktop-kit/downloads"
+import { getDesktopDownloads } from "@mplb/desktop-kit/downloads"
 
 export const revalidate = 300
 

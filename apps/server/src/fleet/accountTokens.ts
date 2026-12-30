@@ -1,4 +1,4 @@
-import type { AccountTokens } from "@mp-lb/maplab-accounts";
+import type { AccountTokens } from "@mplb/maplab-accounts";
 import type { ServerSecretStore } from "../auth/ServerSecretStore.ts";
 import { secretJson } from "./secretJson.ts";
 

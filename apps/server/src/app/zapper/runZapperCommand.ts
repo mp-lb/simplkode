@@ -5,7 +5,7 @@ import {
   TaskCommand,
   UpCommand,
   Zapper,
-} from "@mp-lb/zapper-sdk";
+} from "@mplb/zapper-sdk";
 import * as Effect from "effect/Effect";
 
 /** Runs a Zapper `up`, `down`, `restart` or `task` command in `folder`. */

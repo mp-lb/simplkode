@@ -30,7 +30,7 @@ const stripRange = (value: string) =>
   typeof value === "string" ? value.replace(/^[~^]/, "") : value;
 
 const FRONTEND_TSCONFIG = {
-  extends: "@mp-lb/fssstack-config/tsconfig/frontend.json",
+  extends: "@mplb/fssstack-config/tsconfig/frontend.json",
 };
 
 const args = getScriptArgs();
